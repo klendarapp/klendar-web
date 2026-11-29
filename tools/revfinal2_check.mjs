@@ -4,6 +4,9 @@
 //   palabras (y «Ya has entrado con esta reserva.» en un evento).
 // - P2: al validar, el panel dice lo mismo que la app (modo negocio); todos
 //   esos mensajes, con punto final (en la app también).
+// - P3: los avisos de error como los de la app: los colores del aviso normal
+//   (nada de rojo), el icono de su tipo (`assets/aviso-error.js`, como
+//   `errorIcon`) y 4 s (6 s con un botón), en «Tu cuenta» y el panel.
 // Cada texto, en los 8 idiomas («Tu cuenta» y el panel).
 //   node tools/revfinal2_check.mjs
 import { readFileSync } from 'node:fs';
@@ -89,6 +92,34 @@ for (const [clave, texto] of Object.entries(validar)) {
   ok(`P2 ${clave} con punto final`, /\.$/.test(texto));
   const faltan = traducido('panel', texto);
   ok(`P2 ${clave} en los 8 idiomas${faltan.length ? ` (faltan ${faltan})` : ''}`, !faltan.length);
+}
+
+// P3. Avisos de error como los de la app.
+{
+  const ctx = { window: {}, navigator: { onLine: true } };
+  runInNewContext(lee('assets/aviso-error.js'), ctx);
+  const A = ctx.window.KL_AVISO;
+  ok('P3 KL_AVISO: 4 s y 6 s con botón', A && A.DURA === 4000 && A.DURA_BOTON === 6000);
+  const tipos = { 'Failed to fetch': 'offline', 'timed out': 'timeout', server_error: 'server', 'JWT expired': 'sessionExpired',
+    offer_not_found: 'notFound', rate_limited: 'rateLimited', account_suspended: 'suspended', algo_raro: 'unknown' };
+  ok('P3 el tipo de cada error, como classifyError', Object.entries(tipos).every(([m, t]) => A.tipo(m) === t));
+  A.apunta('Failed to fetch', 'Sin red.');
+  A.apunta('algo_raro', 'Otra cosa.');
+  const sinRed = A.icono('Sin red.');
+  ok('P3 el icono: SVG oculto al lector, del color del texto', /^<svg class="aviso-icono"[^>]*aria-hidden="true"/.test(sinRed) && /fill="currentColor"/.test(sinRed));
+  ok('P3 cada tipo con su icono', sinRed !== A.icono('Otra cosa.') && A.icono('Otra cosa.') === A.icono('nunca visto'));
+  for (const [html, js, css] of [['cuenta.html', 'assets/cuenta/app.js', 'assets/cuenta/app.css'], ['panel.html', 'panel/panel.js', 'panel/panel.css']]) {
+    const h = lee(html);
+    const c = lee(js);
+    const estilo = lee(css);
+    ok(`P3 ${html} carga aviso-error.js antes que ${js}`, h.indexOf('/assets/aviso-error.js?v=') > 0
+      && h.indexOf('/assets/aviso-error.js?v=') < h.indexOf(`/${js}?v=`));
+    ok(`P3 ${js}: el error con su icono`, /KL_AVISO\.icono\(msg\)/.test(c));
+    ok(`P3 ${js}: 4 s, también los de error`, /KL_AVISO\?\.DURA \|\| 4000/.test(c) && !/bad \? 6000|malo \? 6000/.test(c));
+    ok(`P3 ${js}: se apunta el tipo al traducir el error`, /KL_AVISO\.apunta\(|apuntaAviso\(/.test(c));
+    ok(`P3 ${css}: el de error sin rojo`, !/\.toast\.bad\s*\{[^}]*(#C62828|#b3261e|red)/i.test(estilo));
+  }
+  ok('P3 panel: tinta sobre el rojo de admin.css', /\.toasts \.toast\.bad \{ background: var\(--ink\); color: var\(--surface\);/.test(lee('panel/panel.css')));
 }
 
 if (fallos) {

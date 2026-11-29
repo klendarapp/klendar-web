@@ -223,16 +223,20 @@ const notaLegal = () => (NUEVO
   : '');
 
 // ── Avisos y errores, en cristiano ────────────────────────────────────────
+/** El aviso de abajo. Los de error, como los de la app (P3 de §4zzz-revfinal,
+ * `assets/aviso-error.js`): con los colores del aviso normal, el icono de su
+ * tipo y 4 s, igual que los demás. */
 function toast(msg, malo = false) {
   const el = $('#toast');
-  el.textContent = msg;
+  if (malo && window.KL_AVISO) el.innerHTML = `${window.KL_AVISO.icono(msg)}<span>${esc(msg)}</span>`;
+  else el.textContent = msg;
   el.className = `toast${malo ? ' bad' : ''}`;
   el.classList.remove('mov-sale');
   clearTimeout(movOcultaAviso.t);
   el.hidden = false;
   anunciaAviso(el);
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => movOcultaAviso(el), malo ? 6000 : 3500);
+  toast.t = setTimeout(() => movOcultaAviso(el), window.KL_AVISO?.DURA || 4000);
 }
 
 /** El lector lee el aviso por `#anuncio`, que está siempre (§4zzz-revfinal):
@@ -258,7 +262,7 @@ function toastDeshacer(msg, alDeshacer) {
   clearTimeout(toast.t);
   anunciaAviso(el);
   el.querySelector('button').onclick = () => { movOcultaAviso(el); alDeshacer(); };
-  toast.t = setTimeout(() => movOcultaAviso(el), 6000);
+  toast.t = setTimeout(() => movOcultaAviso(el), window.KL_AVISO?.DURA_BOTON || 6000);
 }
 
 /** Lo que devuelve la base, contado para quien usa la app, no para quien la
@@ -296,7 +300,9 @@ const ERRORES = {
   not_enough_stamps: 'Todavía te faltan sellos para el premio.',
 };
 /** Un error de acceso (entrar, registrarse, códigos) dicho como en la app. */
-const errAuth = (error) => window.KL_AUTH_ERROR(error, LANG);
+const errAuth = (error) => apuntaAviso(error?.message || error, window.KL_AUTH_ERROR(error, LANG));
+/** Apunta de qué tipo es el error (para el icono del aviso; P3 de §4zzz-revfinal). */
+function apuntaAviso(crudo, texto) { return window.KL_AVISO ? window.KL_AVISO.apunta(String(crudo || ''), texto) : texto; }
 
 /** La comprobación anti-robots antes de pedir nada a Supabase Auth
  * (`KL_CAPTCHA`, en assets/auth-errors.js). Sin clave en el entorno no hace
@@ -328,7 +334,8 @@ function familiaError(m) {
   }
   return '';
 }
-function amable(msg) {
+function amable(msg) { return apuntaAviso(msg, amable0(msg)); }
+function amable0(msg) {
   const m = String(msg || '');
   for (const [k, v] of Object.entries(ERRORES)) {
     if (m === k || m.includes(k)) return t(v);

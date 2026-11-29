@@ -849,6 +849,10 @@ details.bloque .b-cuerpo { display: grid; gap: 14px; padding: 0 16px 16px; }
 .cola-voz { font-family: var(--display); font-weight: 800; font-size: 1.75rem; text-align: center; margin: 4px 0 10px; }
 .cola-stats p { margin: 4px 0 0; }
 /* «Deshacer» en el aviso de «Ha llegado», «No vino» o «Quitar». */
+/* Los avisos de error, como los de la app (P3 de §4zzz-revfinal): los colores
+ * del aviso normal (no el rojo de admin.css) y el icono de su tipo delante. */
+.toasts .toast.bad { background: var(--ink); color: var(--surface); display: flex; align-items: center; gap: 10px; }
+.toast .aviso-icono { flex: none; }
 .toast .toast-accion { margin-left: 10px; min-height: 32px; border: 0; background: none; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
 .cola-cifras { text-align: center; }
 .cola-cifras .cola-n { color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 1.5rem; letter-spacing: -.02em; margin: 0 0 4px; }

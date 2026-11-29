@@ -134,7 +134,11 @@ const sePuedePausar = (o) => ['active', 'sold_out'].includes(o.status) && !(finD
 const seComparte = (o) => o.moderation_status === 'approved' && sePuedePausar(o);
 const toast = (msg, bad = false) => {
   const t = document.createElement('div');
-  t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = I18N.t(msg);
+  t.className = 'toast' + (bad ? ' bad' : '');
+  // Los de error, como los de la app (P3 de §4zzz-revfinal, assets/aviso-error.js):
+  // con los colores del aviso normal, el icono de su tipo y 4 s, igual que los demás.
+  if (bad && window.KL_AVISO) t.innerHTML = `${window.KL_AVISO.icono(msg)}<span>${esc(I18N.t(msg))}</span>`;
+  else t.textContent = I18N.t(msg);
   $('#toasts').appendChild(t);
   // Se va con un fundido corto (sin él con «Reducir movimiento»).
   const quita = () => {
@@ -142,7 +146,7 @@ const toast = (msg, bad = false) => {
     t.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(6px)' }], { duration: 150, easing: 'cubic-bezier(.4, 0, 1, 1)' })
       .finished.then(() => t.remove(), () => t.remove());
   };
-  setTimeout(quita, bad ? 6000 : 3500);
+  setTimeout(quita, window.KL_AVISO?.DURA || 4000);
 };
 /** Hecho y con «Deshacer» unos segundos, en lugar de preguntar antes lo que
  * se puede deshacer (como `showUndoSnack` en la app): días cerrados, una
@@ -154,7 +158,7 @@ function toastDeshacer(msg, alDeshacer) {
   $('#toasts').appendChild(aviso);
   const fuera = () => aviso.isConnected && aviso.parentNode.removeChild(aviso);
   aviso.querySelector('button').onclick = () => { fuera(); alDeshacer(); };
-  setTimeout(fuera, 6000);
+  setTimeout(fuera, window.KL_AVISO?.DURA_BOTON || 6000);
 }
 /** Quitar algo que se puede deshacer sin preguntar: `ocultar()` ya, y
  * `hacer()` de verdad cuando se va el aviso sin «Deshacer» (`mostrar()` lo
@@ -283,6 +287,10 @@ function familiaError(m) {
  * claves repetidas, columnas) no se enseña crudo: no dice nada útil y asusta.
  */
 function friendly(msg) {
+  const texto = friendly0(msg);
+  return window.KL_AVISO ? window.KL_AVISO.apunta(String(msg || ''), texto) : texto;
+}
+function friendly0(msg) {
   const m = String(msg || '');
   if (ERRORS[m]) return ERRORS[m];
   // Los más largos primero: «too_many_sections» antes que «too_many».

@@ -299,5 +299,7 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/esqueleto.js
   Cache-Control: public, max-age=31536000, immutable
+/assets/aviso-error.js
+  Cache-Control: public, max-age=31536000, immutable
 /assets/zona.js
   Cache-Control: public, max-age=31536000, immutable
