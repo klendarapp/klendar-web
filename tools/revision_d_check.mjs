@@ -147,7 +147,7 @@ async function validar(nav, nombre, t, vp) {
   ok(/No puedes validar un código tuyo ni de tu equipo\./.test(r), `${nombre}/${t} team_code: su texto (${r.replace(/\s+/g, ' ')})`);
   // Un código a mano, como siempre.
   r = await valida('0882 7EC7');
-  ok(/Ese código no existe/.test(r) && llamadas(estado, 'validate_redemption').length === 2, `${nombre}/${t} un código tecleado, como siempre`);
+  ok(/Código no válido/.test(r) && llamadas(estado, 'validate_redemption').length === 2, `${nombre}/${t} un código tecleado, como siempre`);
   ok(errores.length === 0, `${nombre}/${t} validar sin errores JS ${errores.join(' | ')}`);
   await ctx.close();
   // En alemán.

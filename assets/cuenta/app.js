@@ -274,13 +274,13 @@ const ERRORES = {
   owns_business: 'Eres propietario de un negocio: dalo de baja o traspásalo antes de eliminar la cuenta.',
   image_not_allowed: 'Esa foto no se puede usar. Súbela desde Klendar.',
   offensive_name: 'Ese nombre no está permitido: no puede tener insultos ni palabras malsonantes. Elige otro.',
-  offer_not_found: 'Esa publicación ya no existe.',
-  not_redeemable: 'Esta publicación no se canjea con código.',
-  offer_not_active: 'Esta publicación ya no está activa.',
-  not_started: 'Todavía no ha empezado. Vuelve a la hora que dice.',
-  outside_window: 'Ahora mismo está fuera de su horario.',
-  adults_only: 'Esta publicación es solo para mayores de 18.',
-  already_redeemed: 'Ya la has canjeado.',
+  offer_not_found: 'Esta publicación ya no está.',
+  not_redeemable: 'Los eventos no se canjean con QR.',
+  offer_not_active: 'Esta oferta ya no está activa.',
+  not_started: 'Esta oferta todavía no ha empezado.',
+  outside_window: 'Esta oferta ya ha terminado.',
+  adults_only: 'Esta oferta es solo para mayores de 18 años.',
+  already_redeemed: 'Ya has canjeado esta oferta.',
   // Del equipo del negocio: sus códigos no se validan allí (revisión de códigos, 15-11).
   team_member: 'Eres del equipo de este negocio: tus códigos no se pueden validar aquí.',
   // Ni a la lista de espera de lo suyo (revisión de reservas, 16-11).
@@ -290,9 +290,9 @@ const ERRORES = {
   opening_not_pending: 'Las reservas ya han abierto.',
   opening_alerts_limit: 'Tienes muchos avisos pedidos. Quita alguno para pedir otro.',
   opening_off: 'Las reservas ya han abierto.',
-  sold_out: 'Se han acabado las plazas.',
+  sold_out: 'Se ha agotado: no quedan plazas.',
   not_enough_seats: 'Ya no quedan tantas plazas. Prueba con menos.',
-  rate_limited: 'Vas muy rápido. Espera un momento y vuelve a probar.',
+  rate_limited: 'Demasiados intentos. Espera un momento.',
   not_enough_stamps: 'Todavía te faltan sellos para el premio.',
 };
 /** Un error de acceso (entrar, registrarse, códigos) dicho como en la app. */
@@ -3185,6 +3185,14 @@ RUTAS.codigo = async ([id], params, crudo) => {
         : t('Esta oferta es solo para la primera visita a {negocio}, y ya has canjeado allí antes.')
           .replace('{negocio}', e.datos?.business_name || t('este negocio'));
       throw e;
+    }
+    // En un evento no se «canjea»: se entra con la reserva (como la app,
+    // `redeemErrorAlreadyUsedReservation`; P1 de §4zzz-revfinal).
+    if (e.clave === 'already_redeemed') {
+      try {
+        const fila = await llamar('offer_detail', { p_id: id, p_rp: rp || null });
+        if ((Array.isArray(fila) ? fila[0] : fila)?.kind === 'future_event') e.message = t('Ya has entrado con esta reserva.');
+      } catch { /* sin la ficha, el texto de una oferta */ }
     }
     // De RRPP (solo con su enlace, sin plazas en su lista, ya es tarde, es
     // tu propio enlace o eres del equipo): se cuenta en su pantalla.

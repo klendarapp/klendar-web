@@ -212,10 +212,10 @@ const ERRORS = {
   bad_menu: 'La carta tiene algo mal escrito. Revisa los precios y los nombres.',
   too_many_sections: 'Demasiadas secciones en la carta.',
   sold_out: 'Aforo completo: ya han entrado todas las plazas.',
-  code_expired: 'El código ha caducado: pide que generen otro.',
+  code_expired: 'Código caducado: pide al cliente que genere otro.',
   code_cancelled: 'Reserva anulada: este código ya no vale.',
-  already_validated: 'Ese código ya se usó.',
-  invalid_code: 'Ese código no existe.',
+  already_validated: 'Este código ya se usó.',
+  invalid_code: 'Código no válido.',
   auth_required: 'Tu sesión ha caducado. Vuelve a entrar para continuar.',
   invalid_reply: 'Escribe al menos 2 caracteres.',
   offer_archived: 'Una publicación archivada no se vuelve a publicar: crea otra a partir de ella.',
@@ -5004,16 +5004,16 @@ PAGES['antes-de-cerrar'] = async (v) => {
 /** Por qué no se ha podido validar un código, dicho para la puerta. Lo usan
  * el escáner y «Dar entrada» en Asistentes. */
 const ERR_VALIDAR = {
-  invalid_code: 'Ese código no existe.',
+  invalid_code: 'Código no válido.',
   not_authorized: 'Este código es de otro negocio.',
   // Un código tuyo o de alguien del equipo (la base, revisión 2026-10-22).
   team_code: 'No puedes validar un código tuyo ni de tu equipo.',
-  already_validated: 'Ese código ya se usó.',
-  code_expired: 'El código ha caducado: pide que generen otro.',
+  already_validated: 'Este código ya se usó.',
+  code_expired: 'Código caducado: pide al cliente que genere otro.',
   // Anulada por quien reservó o al cancelar el evento: su plaza ya no es suya.
   code_cancelled: 'Reserva anulada: este código ya no vale.',
   sold_out: 'Aforo completo: ya han entrado todas las plazas.',
-  rate_limited: 'Demasiados intentos seguidos. Espera un momento.',
+  rate_limited: 'Demasiados intentos. Espera un momento.',
   // Escaneado sin conexión y enviado tarde: la base acepta hasta 6 h
   // (`code_check_at`; decía 24 h, el límite de antes).
   scan_too_old: 'Se escaneó hace más de 6 horas: ya no se puede validar.',
