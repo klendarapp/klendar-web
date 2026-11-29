@@ -68,8 +68,7 @@ ok('toastDeshacer() lo anuncia', /anunciaAviso\(el\)/.test(deshacer));
   ok('panel: scan_too_old dice 6 horas', /scan_too_old: 'Se escaneó hace más de 6 horas: ya no se puede validar\.'/.test(panel));
   for (const f of ['panel/i18n.js', ...['ca', 'gl', 'eu', 'fr', 'de', 'it'].map((l) => `panel/i18n/${l}.js`)]) {
     const t = lee(f);
-    const linea = t.split('
-').find((l) => l.includes('Se escaneó hace más de')) || '';
+    const linea = t.split(/\r?\n/).find((l) => l.includes('Se escaneó hace más de')) || '';
     ok(`${f}: 6 horas y sin 24`, linea.includes('más de 6 horas') && !/24/.test(linea));
   }
 }
