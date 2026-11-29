@@ -230,8 +230,22 @@ function toast(msg, malo = false) {
   el.classList.remove('mov-sale');
   clearTimeout(movOcultaAviso.t);
   el.hidden = false;
+  anunciaAviso(el);
   clearTimeout(toast.t);
   toast.t = setTimeout(() => movOcultaAviso(el), malo ? 6000 : 3500);
+}
+
+/** El lector lee el aviso por `#anuncio`, que está siempre (§4zzz-revfinal):
+ * `#toast` salía quitando `hidden` a la vez que cambiaba su texto y algunos
+ * lectores no lo leían. Después de un momento, ya traducido. */
+function anunciaAviso(el) {
+  const a = document.getElementById('anuncio');
+  if (!a) return;
+  a.textContent = '';
+  setTimeout(() => {
+    const txt = (el.querySelector('span') || el).textContent.replace(/\s+/g, ' ').trim();
+    if (!el.hidden) a.textContent = txt;
+  }, 60);
 }
 
 /** Un aviso con «Deshacer» (como el de la app al quitar un favorito). */
@@ -242,6 +256,7 @@ function toastDeshacer(msg, alDeshacer) {
   clearTimeout(movOcultaAviso.t);
   el.hidden = false;
   clearTimeout(toast.t);
+  anunciaAviso(el);
   el.querySelector('button').onclick = () => { movOcultaAviso(el); alDeshacer(); };
   toast.t = setTimeout(() => movOcultaAviso(el), 6000);
 }

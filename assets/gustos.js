@@ -283,7 +283,12 @@
         ciudadPop = c;
         return rpc('popular_searches', { p_city: c.id, p_limit: 8 });
       })
-      .then(function (l) { return Array.isArray(l) ? l : []; });
+      .then(function (l) { return Array.isArray(l) ? l : []; }, function () {
+        // Sin red o un fallo: nada esta vez y se vuelve a pedir la próxima
+        // (antes la promesa fallida se quedaba hasta recargar la página).
+        populares = null;
+        return [];
+      });
     return populares;
   }
 

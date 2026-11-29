@@ -379,6 +379,13 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   const aperturaP = o.kind === 'future_event' && o.reservations_enabled
     ? rpc('reservation_opening_info', { p_offer: id }, H).catch(() => null)
     : Promise.resolve(null);
+  // La serie de la que forma parte («Seguir la serie») y, en un evento sin
+  // hora de fin, hasta cuándo sigue abierto: se piden ya, a la vez que los
+  // datos del negocio (antes, una detrás de otra; §4zzz-revfinal).
+  const serieP = rpc('offer_series_info', { p_offer: id }, H).catch(() => null);
+  const finAutoP = !o.redeem_end_at && !o.event_end_at && o.event_at
+    ? rpc('event_default_end', { p_business: o.business_id, p_at: o.event_at, p_elsewhere: !!o.venue_address }).catch(() => null)
+    : Promise.resolve(null);
   // La ficha del negocio, por su dirección con nombre, y si es una entidad.
   const datosNeg = await datosDeNegocios([o.business_id]);
   const bHref = bizPath(lang, datosNeg.slugs.get(o.business_id) || o.business_id);
@@ -390,7 +397,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   if (o.locked) return lockedOfferPage(o, lang, path, bHref, rpQ);
   // La serie de la que forma parte («Seguir la serie»), si tiene. Sin la
   // función (o sin red), la ficha sale igual.
-  const serie = await rpc('offer_series_info', { p_offer: id }, H).catch(() => null);
+  const serie = await serieP;
 
   const flash = o.kind === 'flash_offer';
   // «Antes de cerrar» (la bolsa sorpresa): su sello y «Quedan N bolsas».
@@ -399,9 +406,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   // Un evento sin hora de fin sigue abierto hasta el cierre del local (o 6 h
   // si ese día no tiene horario): lo mismo que dura su código, la cuenta de la
   // base (`event_default_end`).
-  const finAuto = !o.redeem_end_at && !o.event_end_at && o.event_at
-    ? await rpc('event_default_end', { p_business: o.business_id, p_at: o.event_at, p_elsewhere: !!o.venue_address }).catch(() => null)
-    : null;
+  const finAuto = await finAutoP;
   const fin = o.redeem_end_at || o.event_end_at || finAuto?.ends_at
     || (o.event_at ? new Date(new Date(o.event_at).getTime() + 6 * 3600e3).toISOString() : 0);
   const over = new Date(fin || 0) < new Date();
