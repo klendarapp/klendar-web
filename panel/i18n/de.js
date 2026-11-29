@@ -3115,7 +3115,7 @@ KL_DIC('de', {
   "Se cierra solo a las {hora}": "Schließt automatisch um {hora}",
   "Se crea una copia en cada local que marques, con su dirección y su propio código. Las cifras de cada uno van por separado.": "In jedem markierten Lokal wird eine Kopie erstellt, mit dessen Adresse und eigenem Code. Die Zahlen werden für jedes getrennt erfasst.",
   "Se descuenta un uso del bono que ya tiene el cliente.": "Eine Nutzung wird von der Mehrfachkarte abgezogen, die die Person schon hat.",
-  "Se escaneó hace más de 24 horas: ya no se puede validar.": "Vor mehr als 24 Stunden gescannt: Er kann nicht mehr geprüft werden.",
+  "Se escaneó hace más de 6 horas: ya no se puede validar.": "Vor mehr als 6 Stunden gescannt: Er kann nicht mehr geprüft werden.",
   "Se está sorteando…": "Wird gerade ausgelost…",
   "Se guarda en borrador y se publica sola a esa hora (para dejar preparada la del lunes el viernes).": "Wird als Entwurf gespeichert und zu dieser Zeit automatisch veröffentlicht (so kannst du den vom Montag schon am Freitag vorbereiten).",
   "Se guarda en borrador y se publica sola a esa hora.": "Wird als Entwurf gespeichert und zu dieser Zeit automatisch veröffentlicht.",

@@ -914,7 +914,7 @@ const I18N = makeI18N({
     "Ninguna a la vista: las que tienes están archivadas.": "Nothing showing: the ones you have are archived.",
     "Tiene canjes validados, así que no se borra: se archiva. Deja de verse, sigue contando en Cifras y puedes crear otra a partir de ella.": "It has validated redemptions, so it isn't deleted: it's archived. It stops showing, still counts in Stats and you can create another from it.",
     "Una publicación archivada no se vuelve a publicar: crea otra a partir de ella.": "An archived publication can't be published again: create another from it.",
-    "Se escaneó hace más de 24 horas: ya no se puede validar.": "It was scanned more than 24 hours ago: it can no longer be validated.",
+    "Se escaneó hace más de 6 horas: ya no se puede validar.": "It was scanned more than 6 hours ago: it can no longer be validated.",
     "Esta publicación está cancelada: el código ya no vale.": "This publication has been cancelled: the code is no longer valid.",
     "Klendar ha retirado esta publicación: el código ya no vale.": "Klendar has taken down this publication: the code is no longer valid.",
     "Tu negocio está desactivado: no se pueden validar códigos. Escríbenos a info@klendar.app.": "Your business has been deactivated: codes can't be validated. Email us at info@klendar.app.",

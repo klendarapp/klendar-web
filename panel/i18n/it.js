@@ -3115,7 +3115,7 @@ KL_DIC('it', {
   "Se cierra solo a las {hora}": "Si chiude da solo alle {hora}",
   "Se crea una copia en cada local que marques, con su dirección y su propio código. Las cifras de cada uno van por separado.": "Viene creata una copia in ogni locale che selezioni, con il suo indirizzo e il suo codice. I numeri di ciascuno restano separati.",
   "Se descuenta un uso del bono que ya tiene el cliente.": "Si scala un utilizzo dal carnet che il cliente ha già.",
-  "Se escaneó hace más de 24 horas: ya no se puede validar.": "È stato scansionato più di 24 ore fa: non si può più convalidare.",
+  "Se escaneó hace más de 6 horas: ya no se puede validar.": "È stato scansionato più di 6 ore fa: non si può più convalidare.",
   "Se está sorteando…": "Estrazione in corso…",
   "Se guarda en borrador y se publica sola a esa hora (para dejar preparada la del lunes el viernes).": "Si salva in bozza e si pubblica da sola a quell’ora (così il venerdì lasci pronta quella del lunedì).",
   "Se guarda en borrador y se publica sola a esa hora.": "Si salva come bozza e si pubblica da sola a quell’ora.",

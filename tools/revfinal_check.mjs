@@ -5,6 +5,8 @@
 // - «Búsquedas populares» de la lupa se vuelve a pedir si falló una vez.
 // - Los avisos de «Tu cuenta» se leen por `#anuncio`, la región que está
 //   siempre; `#toast` sin role=status (no se lee dos veces).
+// - «Se escaneó hace más de 6 horas» en el panel y sus 8 idiomas: la base
+//   corta a las 6 h (`code_check_at`); decía 24.
 //   node tools/revfinal_check.mjs
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
@@ -59,6 +61,18 @@ const toast = app.slice(app.indexOf('function toast('), app.indexOf('function to
 const deshacer = app.slice(app.indexOf('function toastDeshacer('), app.indexOf('const ERRORES'));
 ok('toast() lo anuncia', /anunciaAviso\(el\)/.test(toast));
 ok('toastDeshacer() lo anuncia', /anunciaAviso\(el\)/.test(deshacer));
+
+// 4. El límite de validar sin conexión, el de la base.
+{
+  const panel = lee('panel/panel.js');
+  ok('panel: scan_too_old dice 6 horas', /scan_too_old: 'Se escaneó hace más de 6 horas: ya no se puede validar\.'/.test(panel));
+  for (const f of ['panel/i18n.js', ...['ca', 'gl', 'eu', 'fr', 'de', 'it'].map((l) => `panel/i18n/${l}.js`)]) {
+    const t = lee(f);
+    const linea = t.split('
+').find((l) => l.includes('Se escaneó hace más de')) || '';
+    ok(`${f}: 6 horas y sin 24`, linea.includes('más de 6 horas') && !/24/.test(linea));
+  }
+}
 
 if (fallos) {
   console.error(`revfinal_check: ${fallos} fallo(s)`);

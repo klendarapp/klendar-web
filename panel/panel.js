@@ -5014,8 +5014,9 @@ const ERR_VALIDAR = {
   code_cancelled: 'Reserva anulada: este código ya no vale.',
   sold_out: 'Aforo completo: ya han entrado todas las plazas.',
   rate_limited: 'Demasiados intentos seguidos. Espera un momento.',
-  // Escaneado sin conexión y enviado tarde (la base acepta hasta 24 h).
-  scan_too_old: 'Se escaneó hace más de 24 horas: ya no se puede validar.',
+  // Escaneado sin conexión y enviado tarde: la base acepta hasta 6 h
+  // (`code_check_at`; decía 24 h, el límite de antes).
+  scan_too_old: 'Se escaneó hace más de 6 horas: ya no se puede validar.',
   offer_cancelled: 'Esta publicación está cancelada: el código ya no vale.',
   offer_removed: 'Klendar ha retirado esta publicación: el código ya no vale.',
   business_inactive: 'Tu negocio está desactivado: no se pueden validar códigos. Escríbenos a info@klendar.app.',

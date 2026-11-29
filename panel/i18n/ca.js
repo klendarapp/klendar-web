@@ -3115,7 +3115,7 @@ KL_DIC('ca', {
   "Se cierra solo a las {hora}": "Es tanca sol a les {hora}",
   "Se crea una copia en cada local que marques, con su dirección y su propio código. Las cifras de cada uno van por separado.": "Es crea una còpia a cada local que marquis, amb la seva adreça i el seu propi codi. Les xifres de cadascun van per separat.",
   "Se descuenta un uso del bono que ya tiene el cliente.": "Es descompta un ús del bo que ja té el client.",
-  "Se escaneó hace más de 24 horas: ya no se puede validar.": "Es va escanejar fa més de 24 hores: ja no es pot validar.",
+  "Se escaneó hace más de 6 horas: ya no se puede validar.": "Es va escanejar fa més de 6 hores: ja no es pot validar.",
   "Se está sorteando…": "S'està sortejant…",
   "Se guarda en borrador y se publica sola a esa hora (para dejar preparada la del lunes el viernes).": "Es desa en esborrany i es publica sola a aquella hora (per deixar preparada la de dilluns el divendres).",
   "Se guarda en borrador y se publica sola a esa hora.": "Es desa com a esborrany i es publica sola a aquella hora.",

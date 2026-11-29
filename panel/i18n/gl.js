@@ -3115,7 +3115,7 @@ KL_DIC('gl', {
   "Se cierra solo a las {hora}": "Péchase só ás {hora}",
   "Se crea una copia en cada local que marques, con su dirección y su propio código. Las cifras de cada uno van por separado.": "Créase unha copia en cada local que marques, co seu enderezo e o seu propio código. As cifras de cada un van por separado.",
   "Se descuenta un uso del bono que ya tiene el cliente.": "Descóntase un uso do bono que xa ten o cliente.",
-  "Se escaneó hace más de 24 horas: ya no se puede validar.": "Escaneouse hai máis de 24 horas: xa non se pode validar.",
+  "Se escaneó hace más de 6 horas: ya no se puede validar.": "Escaneouse hai máis de 6 horas: xa non se pode validar.",
   "Se está sorteando…": "Estase sorteando…",
   "Se guarda en borrador y se publica sola a esa hora (para dejar preparada la del lunes el viernes).": "Gárdase en borrador e publícase soa a esa hora (para deixar preparada a do luns o venres).",
   "Se guarda en borrador y se publica sola a esa hora.": "Gárdase en borrador e publícase soa a esa hora.",

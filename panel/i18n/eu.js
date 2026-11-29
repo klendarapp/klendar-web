@@ -3115,7 +3115,7 @@ KL_DIC('eu', {
   "Se cierra solo a las {hora}": "Berez itxiko da: {hora}",
   "Se crea una copia en cada local que marques, con su dirección y su propio código. Las cifras de cada uno van por separado.": "Markatzen duzun lokal bakoitzean kopia bat sortzen da, bere helbidearekin eta bere kodearekin. Bakoitzaren zenbakiak bereizita doaz.",
   "Se descuenta un uso del bono que ya tiene el cliente.": "Bezeroak duen bonutik erabilera bat kentzen da.",
-  "Se escaneó hace más de 24 horas: ya no se puede validar.": "Duela 24 ordu baino gehiago eskaneatu zen: ezin da jada balidatu.",
+  "Se escaneó hace más de 6 horas: ya no se puede validar.": "Duela 6 ordu baino gehiago eskaneatu zen: ezin da jada balidatu.",
   "Se está sorteando…": "Zozketa egiten ari da…",
   "Se guarda en borrador y se publica sola a esa hora (para dejar preparada la del lunes el viernes).": "Zirriborroan gordetzen da eta ordu horretan berez argitaratzen da (ostiralean astelehenekoa prest uzteko).",
   "Se guarda en borrador y se publica sola a esa hora.": "Zirriborro gisa gordetzen da, eta ordu horretan argitaratzen da bere kabuz.",
