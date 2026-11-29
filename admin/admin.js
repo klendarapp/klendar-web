@@ -44,6 +44,13 @@ const bytesDe = (b) => {
 // `espera`: otro tope (las Edge Functions que importan, «Importar ahora» y
 // «Buscar festivos», pueden tardar hasta su límite de 150 s; antes iban sin
 // ninguno y la aguja se podía quedar para siempre).
+// Una Edge Function cortada por ese tope (y no por la red): la tarea puede
+// seguir en marcha en el servidor, así que no se dice «Revisa tu conexión»
+// (revisión general, parte 5, P3, aprobada por Iván el 27-11).
+const esTope = (e) => navigator.onLine !== false && (e?.name === 'AbortError' || e?.name === 'TimeoutError');
+const textoTope = () => (I18N.lang === 'en'
+  ? "It's taking longer than usual. Check back in a while to see if it has finished."
+  : 'Está tardando más de lo normal. Mira en un rato si ha terminado.');
 function fetchConTope(entrada, init = {}, espera = 25000) {
   const ctrl = new AbortController();
   const propia = init.signal;
@@ -1391,12 +1398,24 @@ async function route() {
     if (n !== RUTA_N || e?.obsoleta) return;
     console.error(e);
     const msg = e?.message || window.KL_AUTH_TEXT('sinRed', I18N.lang);
+    // Una ficha que no está (`noEsta`: un id roto o uno que la base no
+    // encuentra): «No está» y «Volver a» su lista, en vez de «Algo ha fallado»
+    // y un «Reintentar» que no sirve de nada (revisión general, parte 5, P1,
+    // aprobada por Iván el 27-11). No se reintenta sola.
+    if (e?.noEsta) {
+      const lista = NAV_GRUPOS.flatMap((g) => g.items).find((x) => x[0] === page);
+      const volver = lista ? (I18N.lang === 'en' ? `Back to ${I18N.t(lista[2])}` : `Volver a ${lista[2]}`) : '';
+      v.innerHTML = `<section class="vacio" data-no-esta><h2>No está</h2><p>${esc(I18N.t(msg))}</p>
+        ${volver ? `<div class="vacio-botones"><a class="btn primary" href="/${esc(page)}" data-volver>${esc(volver)}</a></div>` : ''}</section>`;
+      I18N.translate(v);
+      return;
+    }
     // Nunca la pantalla en blanco: el error y «Reintentar».
     v.innerHTML = `<section class="vacio"><h2>Algo ha fallado</h2><p>${esc(I18N.t(msg))}</p>${/administradora/.test(msg) ? (I18N.lang === 'en' ? '<p class="muted">Ask another administrator to add you in “Administrators”, or run this in Supabase: <code>insert into public.admin_users (user_id) select id from auth.users where email = \'your@email\'</code></p>' : '<p class="muted">Pide a otro administrador que te dé de alta en «Administradores», o ejecuta en Supabase: <code>insert into public.admin_users (user_id) select id from auth.users where email = \'tu@email\'</code></p>') : ''}
       <div class="vacio-botones"><button class="btn primary" type="button" data-reintentar>Reintentar</button></div></section>`;
     $('[data-reintentar]', v).onclick = () => route();
     // Sin ser administradora no hay nada que reintentar solo.
-    if (!e?.noEsta && !/administradora/.test(msg)) reintentaSolo(v);
+    if (!/administradora/.test(msg)) reintentaSolo(v);
     I18N.translate(v);
   }
 }

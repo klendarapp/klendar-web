@@ -59,7 +59,7 @@ async function festImportar() {
       headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ accion: 'importar' }),
     }, 160000);
-  } catch { throw new Error(window.KL_AUTH_TEXT('sinRed', I18N.lang)); }
+  } catch (e) { throw new Error(esTope(e) ? textoTope() : window.KL_AUTH_TEXT('sinRed', I18N.lang)); }
   let j = null;
   try { j = await r.json(); } catch { j = null; }
   if (r.status === 429 || j?.error === 'too_soon') {

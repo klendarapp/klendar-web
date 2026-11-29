@@ -267,6 +267,8 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/cabecera.js
   Cache-Control: public, max-age=31536000, immutable
+/assets/sin-red.js
+  Cache-Control: public, max-age=31536000, immutable
 /assets/errores.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/fotos.js

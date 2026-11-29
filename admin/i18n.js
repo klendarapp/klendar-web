@@ -560,6 +560,8 @@ const I18N = makeI18N({
   "Importe no válido.": "Invalid amount.",
   "El fin del periodo es anterior al inicio.": "The end of the period is before the start.",
   "No encontrado.": "Not found.",
+  // Una ficha que no está (revisión general, parte 5, P1): «No está» y «Volver a…» (admin.js).
+  "No está": "Not found",
   "Negocio no encontrado.": "Business not found.",
   "Publicación no encontrada.": "Publication not found.",
   "Usuario no encontrado.": "User not found.",
