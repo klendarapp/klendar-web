@@ -66,6 +66,8 @@ if [ -n "$PW" ]; then
   PW="$PW" node tools/panel_rutas_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/panel_rutas_check.mjs (node tools/panel_rutas_check.mjs para ver qué); no se sube."; exit 1; }
   # El panel con las cuatro secciones de la app (§4zzz-panelapp): menú o barra según el tamaño, papeles, entidad, direcciones viejas (unos 25 s).
   PW="$PW" node tools/panel_app_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/panel_app_check.mjs (node tools/panel_app_check.mjs para ver qué); no se sube."; exit 1; }
+  # «Tu código» en ventanas bajas o apaisadas (§4zzz-codigoancho de la app): a 1280x720, 1024x820, 2560x1440 y el móvil tumbado, el QR a un lado y los textos al otro, todo a la vista; en el móvil, una columna; con el zoom al 200 %, nada se sale de lado (unos 20 s).
+  PW="$PW" node tools/codigo_ancho_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/codigo_ancho_check.mjs (node tools/codigo_ancho_check.mjs para ver qué); no se sube."; exit 1; }
   # Tamaños coherentes (§4zzz-coherencia1-3): el panel, la web pública y «Tu cuenta» y el admin; los bloques comparten los bordes, nada se sale de su tarjeta, los filtros de borde a borde y los campos con la misma letra, de 360 a 1.920, en Chromium y WebKit (unos 4 min).
   PW="$PW" node tools/coherencia_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/coherencia_check.mjs (node tools/coherencia_check.mjs para ver qué); no se sube."; exit 1; }
   # Nada pegado ni pisado, como la app (§4zzz-solapes-web): bloques hermanos a 4 px como poco, ningún texto fuera de su tarjeta y sin desplazamiento de lado;

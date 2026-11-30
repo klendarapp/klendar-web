@@ -56,6 +56,22 @@ body:has(#view > .cargando) footer { display: none; }
 /* Caducado: el QR se apaga, como en la app, para que nadie lo enseñe. */
 .qr { transition: opacity .3s; }
 .qr.caducado { opacity: .25; }
+/* «Tu código» en una ventana apaisada o baja (Chromebook, tablet o móvil
+   tumbados, el ordenador), como la app (§4zzz-codigoancho): el QR y su
+   código a un lado y lo demás (cuenta atrás, ayuda, «Ya no voy») al otro,
+   centrado a su altura; en una columna, lo de debajo del QR quedaba fuera
+   de la ventana. En el móvil y en vertical, una columna, como siempre. El QR,
+   de 200 a 360 según el alto (como en la app). */
+@media (min-width: 600px) and (min-aspect-ratio: 17/20) {
+  /* La columna ancha, como la de dos columnas de la app (1040). */
+  .cuenta:has(> .ticket.tu-codigo) { --ancho-cuenta: 1040px; }
+  .ticket.tu-codigo { max-width: 960px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr; grid-template-areas: "qr ." "qr cabeza" "qr resto" "qr ."; column-gap: 40px; }
+  .ticket.tu-codigo > .tk-qr { grid-area: qr; align-self: center; }
+  .ticket.tu-codigo > .tk-cabeza { grid-area: cabeza; }
+  .ticket.tu-codigo > .tk-resto { grid-area: resto; }
+  .ticket.tu-codigo .qr { width: clamp(200px, calc(100svh - 260px), 360px); max-width: 100%; margin: 8px auto 12px; }
+}
 .codigo { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .12em;
   font-size: 15px; word-break: break-all; }
 

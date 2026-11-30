@@ -2632,16 +2632,22 @@ function pintaCodigoGuardado(g) {
   const benef = beneficio(g.discount, g.price_cents, g.currency);
   pinta(`
     <p class="crumbs"><a href="/cuenta/codigos">${esc(t('Tus códigos'))}</a></p>
-    <div class="ticket">
+    <div class="ticket tu-codigo">
+      <div class="tk-cabeza">
       <p class="aviso-inv">${esc(t('Sin conexión: este es tu código guardado. Vale igual en el local.'))}</p>
       <p class="muted">${esc(g.business_name || '')}</p>
       <h1>${esc(g.offer_title || '')}</h1>
       ${(g.seats || 1) > 1 ? `<p class="muted"><b>${g.seats} ${esc(t('plazas'))}</b></p>` : ''}
       ${benef ? `<p><span class="tag grande">${esc(benef)}</span></p>` : ''}
+      </div>
+      <div class="tk-qr">
       <div class="qr" id="qr" role="img" aria-label="${esc(t('Código QR para que el negocio valide tu canje'))}"></div>
       <p><button type="button" class="codigo copiar" id="copiar" aria-label="${esc(t('Copiar el código'))}">${esc(codigoLegible(g.code))} ${ic('content_copy')}</button></p>
+      </div>
+      <div class="tk-resto">
       <p class="muted">${esc(t('Vale hasta el'))} ${esc(fecha(g.expires_at, undefined, g.tz || undefined))}</p>
       <p class="muted">${esc(t('Enseña este código en el local para que lo escaneen. Si no pueden escanearlo, que escriban el código de debajo. Solo vale una vez.'))}</p>
+      </div>
     </div>`);
   $('#copiar')?.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(g.code); toast(t('Código copiado')); } catch { toast(t('No se ha podido copiar'), true); }
@@ -3234,7 +3240,8 @@ RUTAS.codigo = async ([id], params, crudo) => {
   const benef = beneficio(tk.discount, tk.price_cents, tk.currency);
   pinta(`
     <p class="crumbs"><a href="/cuenta/codigos">${esc(t('Tus códigos'))}</a></p>
-    <div class="ticket">
+    <div class="ticket tu-codigo">
+      <div class="tk-cabeza">
       <p class="muted">${esc(tk.business_name || '')}</p>
       <h1>${esc(tk.offer_title || '')}</h1>
       ${tk.promoter_name ? `<p class="muted">${esc(EN ? `${tk.promoter_name}'s list` : `Lista de ${tk.promoter_name}`)}</p>` : ''}
@@ -3246,12 +3253,16 @@ RUTAS.codigo = async ([id], params, crudo) => {
         ? `<p class="muted">${esc(EN
           ? `${money(tk.price_cents, tk.currency)} each · ${money(tk.price_cents * tk.seats, tk.currency)} in total`
           : `${money(tk.price_cents, tk.currency)} por persona · ${money(tk.price_cents * tk.seats, tk.currency)} en total`)}</p>` : ''}
+      </div>
+      <div class="tk-qr">
       <div class="qr" id="qr" role="img" aria-label="${esc(t('Código QR para que el negocio valide tu canje'))}"></div>
       ${tk.named
         // Nominativa: sin el código suelto (ni copiarlo): solo vale el QR.
         ? `<p class="muted">${esc(t('Entrada nominativa: el QR cambia cada 30 segundos. Una captura no sirve.'))}</p>
       <p class="muted" id="qr-cambia" aria-hidden="true"></p>`
         : `<p><button type="button" class="codigo copiar" id="copiar" aria-label="${esc(t('Copiar el código'))}">${esc(codigoLegible(tk.code))} ${ic('content_copy')}</button></p>`}
+      </div>
+      <div class="tk-resto">
       <p class="muted" id="cuenta" aria-live="polite"></p>
       <div id="caducado" hidden>
         <p><b>${esc(t('El código ha caducado'))}</b></p>
@@ -3265,6 +3276,7 @@ RUTAS.codigo = async ([id], params, crudo) => {
       <div class="tus-respuestas" id="tusRespuestas" hidden></div>
       ${largo && (tk.offer_kind ?? 'future_event') === 'future_event' ? `<p><button class="pill" id="anular" type="button">${esc(t('Ya no voy: anular la reserva'))}</button></p>` : ''}
       ${(tk.offer_kind ?? 'future_event') !== 'future_event' ? `<p><button class="pill" id="ya-no" type="button">${esc(t('Ya no lo quiero'))}</button></p>` : ''}
+      </div>
     </div>`);
   // «Tus respuestas» (preguntas al reservar), en un evento con reserva.
   if ((tk.offer_kind ?? 'future_event') === 'future_event' && typeof pintaTusRespuestas === 'function') {
