@@ -17,7 +17,7 @@
 
 import { categoriasSinFoto } from './sinfoto.js';
 import { enlaceCuenta } from './cuenta.js';
-import { ARRANQUE, cabeceraEdad, compilaAlArrancar, edadDeclarada, esc, html, preguntaEdadEncendida, rows, rpc, rpcAll, supabasePublic, vistosEncendido, jsonEnScript } from './page.js';
+import { ARRANQUE, cabeceraEdad, compilaAlArrancar, edadDeclarada, esc, html, musicaDisponible, preguntaEdadEncendida, rows, rpc, rpcAll, supabasePublic, vistosEncendido, jsonEnScript } from './page.js';
 import KZ from '../../assets/zona.js';
 import KCe from '../../assets/celda.js';
 import { celdaDeConexion, zonaDeConexion } from './conexion.js';
@@ -747,13 +747,13 @@ const zonaDelMapa = (e) => (e.cerca ? (e.aprox ? `aprox:${e.celda}` : `celda:${e
 const dondeSitios = (e, S) => (e.cerca ? S.within(e.km) : e.city ? S.inPlace(e.cityName || PRETTY(e.city)) : '');
 
 /** «Quitar filtros» en Sitios: lo del sitio fuera; la zona y Sitios se quedan. */
-const sinFiltrosSitio = (link) => link({ cat: '', cats: [], abierto: false, traits: [], preciosLocal: [], menuDia: false, comerAhora: false, momento: '', q: '' });
+const sinFiltrosSitio = (link) => link({ cat: '', cats: [], abierto: false, traits: [], preciosLocal: [], menuDia: false, musica: [], comerAhora: false, momento: '', q: '' });
 
 /** Explorar › Sitios: la lista (o el mapa y debajo la primera parte), o la
  * pantalla vacía centrada con sus salidas. */
 function sitiosHtml({ items, lang, S, TSi, e, link, mapa, pedirQ, centro, vista = null }) {
   const en = lang === 'en';
-  const conFiltros = Boolean(e.q || e.cat || e.abierto || sitioSinNinos(e).length || e.preciosLocal?.length || e.menuDia || e.comerAhora || e.momento);
+  const conFiltros = Boolean(e.q || e.cat || e.abierto || sitioSinNinos(e).length || e.preciosLocal?.length || e.menuDia || e.musica?.length || e.comerAhora || e.momento);
   const quitaSolo = e.q ? `<p class="chip-solo"><a class="chip on chip-quitar" href="${esc(link({ que: '' }))}" aria-label="${esc(TSi.removeOnlyPlaces)}"><span>${esc(TSi.onlyPlaces)}</span>${ic('x', 16)}</a></p>` : '';
   const zoom = e.cerca ? (e.km <= 1 ? 15 : e.km <= 3 ? 14 : 13) : 13;
   const mapaH = mapa ? mapaSitios({
@@ -762,7 +762,7 @@ function sitiosHtml({ items, lang, S, TSi, e, link, mapa, pedirQ, centro, vista 
     filtros: {
       ...(e.catIds?.length ? { p_categories: e.catIds } : e.cat ? { p_category: e.cat } : {}), ...(e.abierto ? { p_open_now: true } : {}),
       ...(() => {
-        const t = [...sitioSinNinos(e), ...preciosTraits(e), ...(e.menuDia ? ['daily_menu'] : []),
+        const t = [...sitioSinNinos(e), ...preciosTraits(e), ...(e.menuDia ? ['daily_menu'] : []), ...musicaTraits(e),
           ...(e.comerAhora ? ['eat_now'] : []), ...(e.momento ? [KMO.trait(e.momento)] : [])];
         return t.length ? { p_traits: t } : {};
       })(),
@@ -984,9 +984,9 @@ function calendarioHtml({ items, lang, S, link, mes, dia, hoy, delDiaParte = nul
 /** Las claves de la dirección en cada idioma. */
 const CLAVES = {
   es: { city: 'ciudad', cat: 'categoria', kind: 'tipo', price: 'precio', when: 'cuando', discount: 'descuento', open: 'abierto', sort: 'orden', view: 'vista', month: 'mes', day: 'dia', show: 'ver', place: 'sitio', weather: 'tiempo',
-    age: 'edad', vprice: 'precio-local', vprices: 'precios-local', card: 'descuento-para', solo: 'solo', charity: 'solidario', entity: 'agenda-publica', closing: 'antes-de-cerrar', buzz: 'ambiente', menu: 'menu-del-dia', eat: 'comer-ahora', moment: 'momento', what: 'que', notastes: 'sin-gustos', search: 'buscar', cell: 'celda' },
+    age: 'edad', vprice: 'precio-local', vprices: 'precios-local', card: 'descuento-para', solo: 'solo', charity: 'solidario', entity: 'agenda-publica', closing: 'antes-de-cerrar', buzz: 'ambiente', menu: 'menu-del-dia', eat: 'comer-ahora', moment: 'momento', what: 'que', notastes: 'sin-gustos', search: 'buscar', cell: 'celda', music: 'musica' },
   en: { city: 'city', cat: 'category', kind: 'type', price: 'price', when: 'when', discount: 'discount', open: 'open', sort: 'sort', view: 'view', month: 'month', day: 'day', show: 'show', place: 'place', weather: 'weather',
-    age: 'age', vprice: 'venue-price', vprices: 'venue-prices', card: 'discount-for', solo: 'solo', charity: 'charity', entity: 'public-listings', closing: 'before-closing', buzz: 'buzz', menu: 'daily-menu', eat: 'food-now', moment: 'moment', what: 'what', notastes: 'no-tastes', search: 'search', cell: 'cell' },
+    age: 'age', vprice: 'venue-price', vprices: 'venue-prices', card: 'discount-for', solo: 'solo', charity: 'charity', entity: 'public-listings', closing: 'before-closing', buzz: 'buzz', menu: 'daily-menu', eat: 'food-now', moment: 'moment', what: 'what', notastes: 'no-tastes', search: 'search', cell: 'cell', music: 'music' },
 };
 /** Marcas (tanda A) en la dirección: edades «4-8», carné en cada idioma. */
 const EDAD_URL = { '0-3': '0_3', '4-8': '4_8', '9-12': '9_12', '13-17': '13_17' };
@@ -998,6 +998,8 @@ const carneAUrl = (c, en) => (en ? { student: 'students', youth: 'young', senior
 /** «Precio del local»: €, €€ y €€€, uno o varios (con «o»; Iván, 11-11;
  * migración 20261274600000). */
 const preciosTraits = (e) => (e.preciosLocal || []).map((l) => `price_is_${l}`);
+/** «Música» (¿Qué?, en Planes y en Sitios): `music_pop`… (con «o»). */
+const musicaTraits = (e) => (e.musica || []).map((m) => `music_${m}`);
 const traitsMarcas = (e) => [
   ...((e.traits || []).includes('kids') ? (e.edades || []).map((a) => `age_${a}`) : []),
   ...preciosTraits(e),
@@ -1006,6 +1008,8 @@ const traitsMarcas = (e) => [
   ...(e.solidario ? ['charity'] : []),
   // «Agenda pública»: lo de entidades (migración 20261130100000).
   ...(e.entidad ? ['entity'] : []),
+  // «Música» (¿Qué?; «Para ir», migración 20261293100000): varios con «o».
+  ...musicaTraits(e),
 ];
 /** Los valores, por dentro en inglés; en la dirección, en el idioma de la página. */
 const VALORES_ES = {
@@ -1126,6 +1130,10 @@ function leeEstado(qs) {
     // 20261289200000): `?descuento-para=estudiantes&descuento-para=mayores`
     // (o con comas), en el orden de `KM.CARDS`. El de antes (uno) vale igual.
     carnes: KM.CARDS.filter((c) => todos('card').flatMap((v) => String(v).split(',')).some((v) => CARNE_URL[v.trim()] === c)),
+    // «Música» (¿Qué?; «Para ir», migración 20261293100000 de la app):
+    // `?musica=pop&musica=rock` (o con comas), el identificador en los dos
+    // idiomas y en el orden de `KM.MUSICA`. Con varios, vale cualquiera.
+    musica: KM.musicas(todos('music').flatMap((v) => String(v).split(',')).map((v) => v.trim().slice(0, 20))),
     solo: de('solo', 2) === '1',
     solidario: de('charity', 2) === '1',
     entidad: de('entity', 2) === '1',
@@ -1223,6 +1231,7 @@ function query(e, lang, { soloCompartido = false } = {}) {
   if (e.entidad) p.set(K.entity, '1');
   if (e.antesCierre) p.set(K.closing, '1');
   if (e.menuDia) p.set(K.menu, '1');
+  for (const m of e.musica || []) p.append(K.music, m);
   if (e.comerAhora) p.set(K.eat, '1');
   if (e.momento) p.set(K.moment, KMO.aUrl(e.momento, en));
   if (!sit && !soloCompartido && e.vista === 'map' && e.ambiente) p.set(K.buzz, '1');
@@ -1377,6 +1386,10 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   // «Sorteos» solo con el interruptor encendido (se pide a la vez que lo demás).
   const conSorteos = sorteosEncendidos().catch(() => false);
   const e = leeEstado(url.searchParams);
+  // «Música» solo si la base la sabe (prod sin la migración: ni sale ni
+  // filtra; si no, no saldría nada).
+  e.musicaOk = await musicaDisponible();
+  if (!e.musicaOk) e.musica = [];
   // Un enlace de antes con tu punto (`?lat=&lng=`): a su celda, para siempre.
   if (e.celdaVieja) {
     const q = new URLSearchParams(url.search);
@@ -1450,7 +1463,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   // conserva para volver a ella.
   const vista = negocios ? (sitiosMapa ? 'map' : e.vista === 'list' ? 'list' : '') : e.vista;
   // Lo que se le pide a la base por «El sitio» en Sitios.
-  const traitsSitio = [...sitioSinNinos(e), ...preciosTraits(e),
+  const traitsSitio = [...sitioSinNinos(e), ...preciosTraits(e), ...musicaTraits(e),
     ...(menuDia ? ['daily_menu'] : []), ...(comerAhora ? ['eat_now'] : []), ...(e.momento ? [KMO.trait(e.momento)] : [])];
   // Un municipio es todo él: su radio desde su punto (25 km en las Ciudades
   // de Klendar; de 10 a 20 km en el resto), como la app (Iván, 2026-10-27 y
@@ -2004,6 +2017,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   const partesQue = [
     ...(negocios ? [] : (e.kinds || []).map((k) => (k === 'offers' ? S.offers : S.events))),
     e.menuDia ? S.dailyMenu : '', !negocios && antesCierre ? S.beforeClosing : '',
+    ...(e.musica || []).map((m) => M.musicOpt[m]),
     ...catsSel.map(nombreCat),
   ].filter(Boolean);
   // Las categorías: una cuadrícula de iconos grandes con su nombre, por los
@@ -2036,8 +2050,8 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
     summary: chipHoja('tipo', partesQue.join(', ') || S.all, partesQue.length > 0,
       `${S.whatQ}: ${partesQue.join(', ') || S.all}`, '', primeroMas(partesQue)),
     titulo: S.whatTitle, resetTxt: S.clearQ,
-    reset: link({ kind: '', kinds: [], menuDia: false, antesCierre: false, cat: '', cats: [] }),
-    ocultos: ocultosMenos(new Set([K.kind, K.menu, K.closing, K.cat])),
+    reset: link({ kind: '', kinds: [], menuDia: false, antesCierre: false, musica: [], cat: '', cats: [] }),
+    ocultos: ocultosMenos(new Set([K.kind, K.menu, K.closing, K.cat, K.music])),
     // El tipo, de varios a la vez y sin «Todo» (§4zzz-chips): ninguno o los
     // dos, todo. Casillas (el lector dice «marcada»).
     cuerpo: `${negocios ? '' : `<fieldset class="hoja-casillas"><legend>${esc(S.type)}</legend><div class="ops">
@@ -2048,6 +2062,9 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
         ${negocios ? '' : casilla(K.closing, S.beforeClosing, antesCierre)}
       </div><p class="hoja-nota hoja-nota-bajo">${esc(S.dailyMenu)}: ${esc(minus(S.dailyMenuHint))}</p>
       ${negocios ? '' : `<p class="hoja-nota hoja-nota-bajo">${esc(S.beforeClosing)}: ${esc(minus(S.beforeClosingHint))}</p>`}</fieldset>
+      ${e.musicaOk ? `<fieldset class="hoja-casillas hoja-musica"><legend>${esc(M.music)}</legend><div class="ops">
+        ${KM.MUSICA.map((m) => `<label class="op-r"><input type="checkbox" name="${K.music}" value="${m}"${(e.musica || []).includes(m) ? ' checked' : ''}><span>${esc(M.musicOpt[m])}</span></label>`).join('')}
+      </div><p class="hoja-nota hoja-nota-bajo">${esc(M.musicHint)}</p></fieldset>` : ''}
       ${catsHtml}`,
   });
 
@@ -2582,7 +2599,7 @@ ${GRUPOS_CSS}` : ''}`;
     // (la zona y la distancia se quedan, como `clearNarrowing` en la app).
     const quitarCal = conFiltros ? link({
       q: '', cat: '', cats: [], kind: '', kinds: [], price: '', when: '', soloDescuento: false, abierto: false, amigos: false, traits: [], edades: [],
-      preciosLocal: [], carnes: [], solo: false, solidario: false, entidad: false, antesCierre: false, menuDia: false, comerAhora: false, momento: '',
+      preciosLocal: [], carnes: [], solo: false, solidario: false, entidad: false, antesCierre: false, menuDia: false, musica: [], comerAhora: false, momento: '',
     }) : '';
     resultados = calendarioHtml({
       items, lang, S, link, mes, dia, hoy,

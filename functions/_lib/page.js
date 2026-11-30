@@ -324,6 +324,26 @@ export async function vistosEncendido() {
   return valor;
 }
 
+/** ¿Sabe la base de «Para ir»? (migración 20261293100000 de la app: la
+ * música para filtrar, `music_<estilo>` en los traits). Hasta que llegue a
+ * prod, el filtro «Música» no sale y una dirección con `?musica=` no filtra
+ * (si no, no saldría nada). Se pregunta por `music_style_slugs`: sabido que
+ * sí, 10 min en memoria; que no, 60 s. En local, `PARA_IR_FORZADO=1` (o `0`)
+ * lo fija para probarlo (tools/para_ir_check.mjs). */
+let MUSICA = { valor: false, hasta: 0 };
+export async function musicaDisponible() {
+  const forzado = typeof process !== 'undefined' ? process?.env?.PARA_IR_FORZADO : undefined;
+  if (forzado === '1' || forzado === '0') return forzado === '1';
+  if (Date.now() < MUSICA.hasta) return MUSICA.valor;
+  let valor = false;
+  try {
+    const r = await rpcAll('music_style_slugs', {});
+    valor = Array.isArray(r) && r.includes('pop');
+  } catch { valor = false; }
+  MUSICA = { valor, hasta: Date.now() + (valor ? 600_000 : 60_000) };
+  return valor;
+}
+
 /** 'es' o 'en' según el navegador (francés, alemán, italiano → inglés;
  * catalán, gallego, euskera → español: ver _lib/idioma.js). */
 export function pickLang(request) {

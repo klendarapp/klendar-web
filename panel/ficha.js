@@ -40,7 +40,10 @@ const PARTES_FICHA = [
   ['klendar', 'Datos para Klendar'],
   ['mayores', 'Solo para mayores de 18'],
 ];
-const tituloParte = (k) => (PARTES_FICHA.find((p) => p[0] === k) || [])[1]
+// Con «Para ir» (migración 20261293100000 de la app), el +18 del negocio es
+// su «Edad mínima» (16, 18, 21 o 25). Sin la migración, como antes.
+let PARA_IR_FICHA = false;
+const tituloParte = (k) => (k === 'mayores' && PARA_IR_FICHA ? 'Edad mínima' : (PARTES_FICHA.find((p) => p[0] === k) || [])[1])
   || (k === 'datos' ? 'Descargar los datos del negocio' : 'Tu ficha');
 
 // ── Horario ─────────────────────────────────────────────────────────────────
@@ -390,9 +393,48 @@ const htmlKlendar = (d) => `
   <p class="muted full" style="margin:0">Lo usamos para comprobar que el negocio es tuyo. No sale en tu ficha ni lo ve nadie fuera de Klendar.</p>
   <label class="f"><span>NIF / CIF</span><input name="tax_id" maxlength="20" placeholder="B12345678" value="${esc(d.tax_id || '')}"></label>`;
 
-const htmlMayores = (d) => `
+const htmlMayores = (d) => (d.para_ir ? htmlEdadLocal(d) : `
   <label class="f full casilla"><input type="checkbox" name="adults_only" ${d.adults_only ? 'checked' : ''}>
-    <span>Solo para mayores de 18 <small class="muted">Si lo que publicas menciona alcohol, se marca +18 solo y sale al momento. La publicidad de tabaco, vapeo o apuestas no está permitida. En un negocio +18, todo el equipo tiene que ser mayor de edad.</small></span></label>`;
+    <span>Solo para mayores de 18 <small class="muted">Si lo que publicas menciona alcohol, se marca +18 solo y sale al momento. La publicidad de tabaco, vapeo o apuestas no está permitida. En un negocio +18, todo el equipo tiene que ser mayor de edad.</small></span></label>`);
+
+/** «Edad mínima» del local (con «Para ir»): la de todas sus publicaciones
+ * (cada una la puede subir, no bajar). 18 o más es +18 (lo comprueba la base);
+ * 16, 21 y 25, el local en la puerta. */
+const htmlEdadLocal = (d) => {
+  const M = KlendarMarcas.t(I18N.lang);
+  const e = KlendarMarcas.edadDe(d.adults_only, d.para_ir.min_age);
+  return `
+  <div class="full"><p class="f-tit">${esc(M.minAge)}</p>
+    <div class="sitio-ops" role="radiogroup" aria-label="${esc(M.minAge)}">
+      ${[['', M.ageAny, ''], ...KlendarMarcas.EDADES.map((n) => [String(n), M.ageBadge(n), M.ageA11y(n)])].map(([val, txt, a11y]) =>
+    `<label class="sitio-op"><input type="radio" name="min_age" value="${val}" ${String(e ?? '') === val ? 'checked' : ''}><span${a11y ? ` aria-label="${esc(a11y)}"` : ''}>${esc(txt)}</span></label>`).join('')}
+    </div>
+    <p class="muted" style="margin:6px 0 0" data-edad-ayuda></p>
+    <p class="muted" style="margin:6px 0 0">Si lo que publicas menciona alcohol, se marca +18 solo y sale al momento. La publicidad de tabaco, vapeo o apuestas no está permitida. En un negocio +18, todo el equipo tiene que ser mayor de edad.</p></div>`;
+};
+
+/** «Cómo es tu local» › «Para ir»: vestimenta (sin «Temática», que es de
+ * cada publicación), «No se permite…» y música. Lo lleva cada publicación
+ * salvo que lo cambie o sea en otro sitio. */
+const htmlParaIrLocal = (pi) => {
+  const M = KlendarMarcas.t(I18N.lang);
+  const K = KlendarMarcas;
+  const varios = (name, lista, actuales, etiqueta) => `<div class="sitio-ops" role="group" aria-label="${esc(etiqueta)}">
+      ${lista.map(([k, txt]) => `<label class="sitio-op"><input type="checkbox" name="${name}" value="${k}" ${(actuales || []).includes(k) ? 'checked' : ''}><span>${esc(txt)}</span></label>`).join('')}</div>`;
+  return `
+  <div class="full pi-local"><h3 class="f-tit" style="margin:4px 0 4px">${esc(M.paraIr)}</h3>
+    <p class="muted" style="margin:0 0 10px">${esc(M.venueHint)}</p>
+    <p class="f-tit">${esc(M.dress)}</p>
+    <div class="sitio-ops" role="radiogroup" aria-label="${esc(M.dress)}">
+      ${[['', M.priceNone], ...K.VESTIMENTA.filter((k) => k !== 'themed').map((k) => [k, M.dressOpt[k]])].map(([k, txt]) =>
+    `<label class="sitio-op"><input type="radio" name="pi_dress" value="${k}" ${(pi.dress_code || '') === k ? 'checked' : ''}><span>${esc(txt)}</span></label>`).join('')}
+    </div>
+    <p class="f-tit" style="margin-top:12px">${esc(M.banned)}</p>
+    ${varios('pi_banned', K.PROHIBIDO.map((k) => [k, M.bannedOpt[k]]), pi.dress_banned, M.banned)}
+    <p class="f-tit" style="margin-top:12px">${esc(M.music)}</p>
+    ${varios('pi_music', K.MUSICA.map((k) => [k, M.musicOpt[k]]), pi.music_styles, M.music)}
+  </div>`;
+};
 
 /** ¿«Alérgenos y dietas» en «Cómo es tu local»? Si su tipo de negocio lo
  * lleva (`features.diets` de sus categorías, migración 20261275100000 de la
@@ -610,6 +652,7 @@ function campoOtrasCategorias(cont, d, cats, alCambiar) {
   });
 }
 
+let paraIrLeido = null;
 async function datosFicha() {
   const [{ data: b }, cats, privado, carta, enlaces, info] = await Promise.all([
     sb.from('businesses').select('id, name, description, category_id, address, city, phone, website, contact_email, social_links, logo_url, cover_image_url, gallery, opening_hours, kitchen_hours, adults_only, amenities, moments, price_level, crowd_enabled, menu_url, menu_images').eq('id', BIZ.id).maybeSingle(),
@@ -625,7 +668,11 @@ async function datosFicha() {
     // Las otras categorías (migración 20261275100010 de la app): sin la
     // columna, null y no se enseñan.
     extrasDeCategoria(BIZ.id),
-  ]).then((r) => { extrasLeidas = r[6]; return r; });
+    // «Para ir» (migración 20261293100000 de la app): sin las columnas, null
+    // y la ficha sale como antes.
+    sb.from('businesses').select('dress_code, dress_banned, music_styles, min_age').eq('id', BIZ.id).maybeSingle()
+      .then((r) => (r.error ? null : r.data), () => null),
+  ]).then((r) => { extrasLeidas = r[6]; paraIrLeido = r[7]; return r; });
   if (b) {
     b.links = Array.isArray(enlaces?.links) ? enlaces.links : [];
     b.menu_files = Array.isArray(enlaces?.menu_files) ? enlaces.menu_files : null;
@@ -635,6 +682,8 @@ async function datosFicha() {
     b.moments = Array.isArray(b.moments) ? b.moments : [];
     b.highlights = Array.isArray(info?.highlights) ? info.highlights : [];
     b.extra_category_ids = extrasLeidas;
+    b.para_ir = paraIrLeido;
+    PARA_IR_FICHA = Boolean(paraIrLeido);
   }
   return { b, cats, carta };
 }
@@ -682,7 +731,8 @@ function indiceFicha(v, b, cats, carta) {
   const nPdfCarta = b.menu_files ? b.menu_files.filter((f) => f.kind === 'pdf').length : 0;
   const sitioNombres = [KlendarMarcas.simbolo(Number(b.price_level)),
     ...SITIO_PANEL.filter(([k]) => b.amenities.includes(k)).map(([, n]) => I18N.t(n)),
-    ...b.moments.map((m) => globalThis.KlendarMomentos?.nombre(m, I18N.lang))].filter(Boolean);
+    ...b.moments.map((m) => globalThis.KlendarMomentos?.nombre(m, I18N.lang)),
+    ...(b.para_ir ? [KlendarMarcas.paraIrResumen({ dress: b.para_ir.dress_code, music: b.para_ir.music_styles }, I18N.lang)] : [])].filter(Boolean);
   const resumen = {
     fotos: une([b.cover_image_url && I18N.t('Portada'), b.logo_url && I18N.t('Logo'), (b.gallery || []).length && foto(b.gallery.length)].filter(Boolean), 'Sin fotos todavía'),
     basico: [nombreCat || (b.category_id ? '' : I18N.t('Sin categoría')), desc || I18N.t('sin descripción')].filter(Boolean).join(' · '),
@@ -696,7 +746,9 @@ function indiceFicha(v, b, cats, carta) {
       nFotosCarta && foto(nFotosCarta), nPdfCarta && (nPdfCarta === 1 ? '1 PDF' : `${nPdfCarta} PDF`), b.menu_url && I18N.t('Enlace')].filter(Boolean), 'Nada todavía'),
     local: sitioNombres.length ? [...sitioNombres.slice(0, 3), sitioNombres.length > 3 ? `+${sitioNombres.length - 3}` : ''].filter(Boolean).join(', ') : I18N.t('Sin marcar'),
     klendar: !b.tax_known || b.tax_id ? I18N.t('NIF/CIF · no lo ve la gente') : I18N.t('Falta el NIF/CIF'),
-    mayores: b.adults_only ? I18N.t('Sí') : I18N.t('No'),
+    mayores: b.para_ir
+      ? (KlendarMarcas.edadDe(b.adults_only, b.para_ir.min_age) ? KlendarMarcas.t(I18N.lang).ageBadge(KlendarMarcas.edadDe(b.adults_only, b.para_ir.min_age)) : KlendarMarcas.t(I18N.lang).ageAny)
+      : b.adults_only ? I18N.t('Sí') : I18N.t('No'),
     'que-pedir': une(b.highlights.map((h) => h.title).filter(Boolean), 'Nada todavía'),
   };
   const sinCategoria = !b.category_id;
@@ -716,7 +768,7 @@ function indiceFicha(v, b, cats, carta) {
     <nav class="card indice" aria-label="${esc(I18N.t('Apartados de la ficha'))}">
       ${PARTES_FICHA.filter(([k]) => !((esOrganizador() || esEntidad()) && ['horario', 'local', 'que-pedir'].includes(k)))
     .filter(([k]) => k !== 'klendar' || BIZ.role === 'owner').filter(([k]) => k !== 'carta' || conCarta)
-    .map(([k, titulo]) => fila(k, k === 'carta' ? CARTA_TITULO[TIPOS_CARTA.indexOf(tipoCarta())] : titulo, resumen[k], { mal: (k === 'basico' && sinCategoria) || (k === 'donde' && sinDireccion) })).join('')}
+    .map(([k, titulo]) => fila(k, k === 'carta' ? CARTA_TITULO[TIPOS_CARTA.indexOf(tipoCarta())] : tituloParte(k) || titulo, resumen[k], { mal: (k === 'basico' && sinCategoria) || (k === 'donde' && sinDireccion) })).join('')}
       ${fila('entidad', 'Cuenta de entidad', BIZ.entity?.kind ? entSello(BIZ.entity.kind)
         : BIZ.entity?.application?.status === 'pending' ? I18N.t('Pendiente de comprobar') : I18N.t('Ayuntamiento, asociación u ONG: pídela'))}
     </nav>
@@ -770,7 +822,8 @@ async function parteFicha(v, parte, b, cats) {
     'Optional. If you don’t set it, the kitchen follows the venue’s hours. Used on your page, in “Food served now” and in the daily menu.'))}</p>
         <div data-cocina ${cocinaOn ? '' : 'hidden'}></div></div>`,
     contacto: () => `${htmlContacto(d)}<div class="full enlaces-ficha" data-enlaces></div>`,
-    local: () => htmlSitio(b.amenities, { precio: b.price_level, aforo: b.crowd_enabled, dietas: dietasCaben([b.category_id, ...(b.extra_category_ids || [])], cats, b.amenities) }) + pedMomentosHtml(b.moments),
+    local: () => htmlSitio(b.amenities, { precio: b.price_level, aforo: b.crowd_enabled, dietas: dietasCaben([b.category_id, ...(b.extra_category_ids || [])], cats, b.amenities) }) + pedMomentosHtml(b.moments)
+      + (b.para_ir ? htmlParaIrLocal(b.para_ir) : ''),
     klendar: () => htmlKlendar(d),
     mayores: () => htmlMayores(d),
   }[parte];
@@ -793,9 +846,14 @@ async function parteFicha(v, parte, b, cats) {
       contacto: () => ({ phone: String(x.phone || '').trim(), website: String(x.website || '').trim(), contact_email: String(x.contact_email || '').trim(), social_links: socialDe(x) }),
       local: () => ({ amenities: $$('[name=sitio]:checked', v).map((c) => c.value).sort(),
         price_level: Number(x.price_level) || null, crowd_enabled: !!f().elements.crowd_enabled.checked,
-        moments: pedMomentosDe(v) }),
+        moments: pedMomentosDe(v),
+        ...(b.para_ir ? { para_ir: { dress: x.pi_dress || null, banned: $$('[name=pi_banned]:checked', v).map((c) => c.value).sort(),
+          music: $$('[name=pi_music]:checked', v).map((c) => c.value).sort() } } : {}) }),
       klendar: () => ({ tax_id: String(x.tax_id || '').trim() }),
-      mayores: () => ({ adults_only: !!f().elements.adults_only.checked }),
+      // Con «Para ir», la edad mínima: 18 o más es +18 y `min_age` lleva 16, 21 o 25.
+      mayores: () => (b.para_ir
+        ? (() => { const e = Number(x.min_age) || null; return { adults_only: (e || 0) >= 18, min_age: [16, 21, 25].includes(e) ? e : null }; })()
+        : { adults_only: !!f().elements.adults_only.checked }),
     }[parte]();
   };
 
@@ -831,6 +889,17 @@ async function parteFicha(v, parte, b, cats) {
     }
     if (parte === 'fotos') activaFotos(v, est, (sel) => { pinta(sel); });
     if (parte === 'contacto') activaEnlaces($('[data-enlaces]', v), enlaces);
+    if (parte === 'mayores' && b.para_ir) {
+      const M = KlendarMarcas.t(I18N.lang);
+      const ayudaEdad = () => {
+        const e = Number(new FormData(f()).get('min_age')) || null;
+        const el = $('[data-edad-ayuda]', v);
+        el.textContent = e === 18 ? M.ageHint18 : e ? M.ageHintDoor : '';
+        el.hidden = !e;
+      };
+      f().addEventListener('change', ayudaEdad);
+      ayudaEdad();
+    }
     f().onsubmit = guardar;
     sinDobleEnvio(v);
     if (foco) $(foco, v)?.focus();
@@ -867,6 +936,9 @@ async function parteFicha(v, parte, b, cats) {
         await rpc('set_business_place_extras', { p_business: BIZ.id, p_price_level: p.price_level, p_crowd_enabled: p.crowd_enabled });
         await rpc('set_business_moments', { p_business: BIZ.id, p_moments: p.moments });
         b.moments = p.moments;
+        if (p.para_ir) {
+          await rpc('set_business_para_ir', { p_business: BIZ.id, p_dress: p.para_ir.dress, p_dress_banned: p.para_ir.banned, p_music: p.para_ir.music });
+        }
       } else {
         const p = patch();
         await rpc('update_business', { p_id: BIZ.id, p_patch: p });

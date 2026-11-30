@@ -54,6 +54,25 @@
       fPriceHint: 'Lo que marca cada local: € económico, €⁠€ precio medio, €⁠€⁠€ caro o más. Marca uno o varios.',
       fCards: 'Descuentos para', fAny: 'Cualquiera',
       fKidAges: 'Edad de los niños', fKidAgesHint: 'Planes para todas las edades que marques.',
+      // «Para ir» (migración 20261293100000 de la app, §4zzz-parair).
+      paraIr: 'Para ir', dress: 'Vestimenta',
+      dressOpt: { casual: 'Informal', smart: 'Arreglado', elegant: 'Elegante', themed: 'Temática' },
+      themeLabel: 'Temática: ¿cuál?', themeHint: 'Años 80, todo de blanco, disfraces…',
+      dressLine: (value) => `Vestimenta: ${value}`, themedLine: (theme) => `Vestimenta: temática (${theme})`,
+      banned: 'No se permite…', bannedLine: (list) => `No se permite: ${list}`,
+      bannedOpt: { flip_flops: 'Chanclas', sportswear: 'Ropa deportiva', trainers: 'Zapatillas deportivas', caps: 'Gorras', shorts: 'Pantalón corto', sleeveless: 'Camisetas de tirantes', football_shirts: 'Camisetas de fútbol' },
+      music: 'Música', musicLine: (list) => `Música: ${list}`,
+      musicHint: 'Lo que pone cada local o cada plan. Marca uno o varios.',
+      musicOpt: { live: 'Música en directo', commercial: 'Comercial y remember', reggaeton: 'Reguetón y urbano', latin: 'Latina y salsa', pop: 'Pop', rock: 'Rock', indie: 'Indie', techno: 'Techno y electrónica', house: 'House', hiphop: 'Hip hop y rap', flamenco: 'Flamenco', jazz: 'Jazz y blues', classical: 'Clásica' },
+      minAge: 'Edad mínima', ageAny: 'Cualquier edad', ageBadge: (age) => `+${age}`, ageA11y: (age) => `${age} años o más`,
+      ageLine: (age) => `Edad mínima: ${age} años`,
+      ageVenueNote: 'Lo comprueba el local, no Klendar. Lleva el DNI.', ageKlendarNote: 'Klendar lo comprueba con tu fecha de nacimiento.',
+      ageHint18: 'Klendar lo comprueba con la fecha de nacimiento: sin 18 años no se consigue el código.',
+      ageHintDoor: 'Klendar no lo comprueba: lo mira tu equipo en la puerta (el escáner se lo recuerda).',
+      ageVenueFloor: (age) => `Tu local es +${age}: vale para todas tus publicaciones.`, ageScan: (age) => `Mira el DNI: +${age}`,
+      notes: 'Otros requisitos', notesHint: 'Se reserva el derecho de admisión, trae el DNI…',
+      emptySummary: 'Vestimenta, música y edad', atVenue: (summary) => `En tu local: ${summary}`,
+      venueHint: 'Lo de siempre de tu local. Cada publicación lo lleva, salvo que lo cambies en ella o sea en otro sitio.',
     },
     en: {
       price: ['Inexpensive', 'Moderate', 'Expensive', 'Very expensive'],
@@ -88,6 +107,25 @@
       fPriceHint: 'As each venue sets it: € inexpensive, €⁠€ moderate, €⁠€⁠€ expensive or more. Pick one or more.',
       fCards: 'Discounts for', fAny: 'Any',
       fKidAges: 'Children’s age', fKidAgesHint: 'Plans that suit every age you tick.',
+      // «Para ir» (migración 20261293100000 de la app, §4zzz-parair).
+      paraIr: 'Before you go', dress: 'Dress code',
+      dressOpt: { casual: 'Casual', smart: 'Smart casual', elegant: 'Smart', themed: 'Themed' },
+      themeLabel: 'Themed: which one?', themeHint: '80s, all white, fancy dress…',
+      dressLine: (value) => `Dress code: ${value}`, themedLine: (theme) => `Dress code: themed (${theme})`,
+      banned: 'Not allowed…', bannedLine: (list) => `Not allowed: ${list}`,
+      bannedOpt: { flip_flops: 'Flip-flops', sportswear: 'Sportswear', trainers: 'Trainers', caps: 'Caps', shorts: 'Shorts', sleeveless: 'Vest tops', football_shirts: 'Football shirts' },
+      music: 'Music', musicLine: (list) => `Music: ${list}`,
+      musicHint: 'As each venue or plan sets it. Pick one or more.',
+      musicOpt: { live: 'Live music', commercial: 'Chart hits and throwbacks', reggaeton: 'Reggaeton and urban', latin: 'Latin and salsa', pop: 'Pop', rock: 'Rock', indie: 'Indie', techno: 'Techno and electronic', house: 'House', hiphop: 'Hip hop and rap', flamenco: 'Flamenco', jazz: 'Jazz and blues', classical: 'Classical' },
+      minAge: 'Minimum age', ageAny: 'All ages', ageBadge: (age) => `${age}+`, ageA11y: (age) => `${age} or over`,
+      ageLine: (age) => `Minimum age: ${age}`,
+      ageVenueNote: 'The venue checks it, not Klendar. Bring ID.', ageKlendarNote: 'Klendar checks it with your date of birth.',
+      ageHint18: 'Klendar checks it with the date of birth: under-18s can’t get the code.',
+      ageHintDoor: 'Klendar doesn’t check it: your team does at the door (the scanner reminds them).',
+      ageVenueFloor: (age) => `Your venue is ${age}+: it applies to all your publications.`, ageScan: (age) => `Check ID: ${age}+`,
+      notes: 'Other requirements', notesHint: 'Right of admission reserved, bring ID…',
+      emptySummary: 'Dress code, music and age', atVenue: (summary) => `At your venue: ${summary}`,
+      venueHint: 'What usually applies at your venue. Each publication uses it unless you change it there or it’s somewhere else.',
     },
   };
   const t = (lang) => klBi(T, lang);
@@ -166,7 +204,7 @@
   const PRECIOS = [1, 2, 3];
   const precioDe = (traits) => PRECIOS.filter((l) => (traits || []).includes(`price_is_${l}`));
   const carneDe = (traits) => CARDS.find((c) => (traits || []).includes(`card_${c}`)) || '';
-  const esMarca = (x) => x === 'solo' || x === 'charity' || x === 'entity' || /^(price_(le|is)_[1-3]|card_(student|youth|senior)|age_(0_3|4_8|9_12|13_17))$/.test(x);
+  const esMarca = (x) => x === 'solo' || x === 'charity' || x === 'entity' || /^(price_(le|is)_[1-3]|card_(student|youth|senior)|age_(0_3|4_8|9_12|13_17)|music_[a-z]+)$/.test(x);
   /** El nombre corto de un filtro de marca (para el resumen). */
   function nombreFiltro(x, lang) {
     const s = t(lang);
@@ -179,9 +217,80 @@
     if (m) return m[1] === '1' ? '€' : s.fUpTo('€'.repeat(+m[1]));
     m = /^card_(\w+)$/.exec(x);
     if (m) return s.cardFor[m[1]] || '';
+    m = /^music_(\w+)$/.exec(x);
+    if (m) return s.musicOpt[m[1]] || '';
     m = /^age_(\w+)$/.exec(x);
     if (m) { const e = KID_AGES.find(([id]) => id === m[1]); return e ? s.kidAge(e[1]) : ''; }
     return '';
+  }
+
+
+  // ── «Para ir» (migración 20261293100000 de la app, §4zzz-parair) ─────────
+  // Vestimenta, «No se permite…», música, edad mínima y otros requisitos. Lo
+  // que llega de `offer_marks` (la publicación, con lo del local heredado) o
+  // de `business_para_ir` (lo de siempre del local): `dress`, `dress_theme`,
+  // `dress_banned`, `music`, `min_age`, `entry_notes`. Sin esas claves (una
+  // base sin la migración), no hay nada que enseñar.
+  const VESTIMENTA = ['casual', 'smart', 'elegant', 'themed'];
+  const PROHIBIDO = ['flip_flops', 'sportswear', 'trainers', 'caps', 'shorts', 'sleeveless', 'football_shirts'];
+  const MUSICA = ['live', 'commercial', 'reggaeton', 'latin', 'pop', 'rock', 'indie', 'techno', 'house', 'hiphop', 'flamenco', 'jazz', 'classical'];
+  const EDADES = [16, 18, 21, 25];
+  // Iconos de Material (checkroom, block, music_note, badge, info), 24 × 24.
+  const IC_PARA_IR = {
+    dress: 'M21.6 18.2 13 11.75v-.91c1.65-.49 2.8-2.17 2.43-4.05-.26-1.31-1.3-2.4-2.61-2.7C10.54 3.57 8.5 5.3 8.5 7.5h2c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5c0 .84-.69 1.52-1.53 1.5-.54-.01-.97.45-.97.99v1.76L2.4 18.2c-.77.58-.36 1.8.6 1.8h18c.96 0 1.37-1.22.6-1.8zM6 18l6-4.5 6 4.5H6z',
+    banned: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z',
+    music: 'M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z',
+    age: 'M20 7h-5V4c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM11 4h2v5h-2V4zm9 16H4V9h5c0 1.1.9 2 2 2h2c1.1 0 2-.9 2-2h5v11zm-11-5.5c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5-1.5.67-1.5 1.5.67 1.5 1.5 1.5zm2.08 1.72c-.64-.28-1.34-.43-2.08-.43s-1.44.15-2.08.43c-.56.24-.92.78-.92 1.39V18h6v-.39c0-.61-.36-1.15-.92-1.39zM13.5 16H18v-1.5h-4.5V16zm0-3H18v-1.5h-4.5V13z',
+    notes: 'M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z',
+  };
+  const escP = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /** En una frase, la lista en minúscula (en alemán, los nombres van en mayúscula). */
+  const enFrase = (x, lang) => (lang === 'de' ? x : x.charAt(0).toLowerCase() + x.slice(1));
+  /** Los estilos de música de una lista o de unos `traits` (`music_pop`), en su orden. */
+  const musicas = (lista) => MUSICA.filter((m) => (lista || []).includes(m) || (lista || []).includes(`music_${m}`));
+  const prohibidos = (lista) => PROHIBIDO.filter((m) => (lista || []).includes(m));
+  /** La edad de una fila con su +18 y su `min_age` (como `min_age_of` en la base). */
+  const edadDe = (adultos, min) => (Number(min) >= 21 ? Number(min) : adultos ? 18 : Number(min) === 16 ? 16 : null);
+  /** ¿Trae la respuesta lo de «Para ir»? (sin la migración, no). */
+  const conParaIr = (m) => Boolean(m) && ('music' in m || 'dress' in m || 'min_age' in m);
+
+  /** Las líneas de «Para ir»: [{id, texto, nota}] (vacío si no hay nada). */
+  function paraIrLineas(m, lang) {
+    if (!conParaIr(m)) return [];
+    const x = t(lang);
+    const out = [];
+    const d = VESTIMENTA.includes(m.dress) ? m.dress : '';
+    if (d === 'themed' && m.dress_theme) out.push({ id: 'dress', texto: x.themedLine(String(m.dress_theme)) });
+    else if (d) out.push({ id: 'dress', texto: x.dressLine(x.dressOpt[d]) });
+    const b = prohibidos(m.dress_banned);
+    if (b.length) out.push({ id: 'banned', texto: x.bannedLine(b.map((k) => enFrase(x.bannedOpt[k], lang)).join(', ')) });
+    const mu = musicas(m.music);
+    if (mu.length) out.push({ id: 'music', texto: x.musicLine(mu.map((k) => x.musicOpt[k]).join(', ')) });
+    const e = Number(m.min_age);
+    if (EDADES.includes(e)) out.push({ id: 'age', texto: x.ageLine(e), nota: e === 18 ? x.ageKlendarNote : x.ageVenueNote });
+    const n = String(m.entry_notes || '').trim();
+    if (n) out.push({ id: 'notes', texto: n, propio: true });
+    return out;
+  }
+
+  /** «Para ir» en HTML: una lista con su icono (sin el título). `trNotas`:
+   * la clave de «Traducir» de los otros requisitos (`offer:<id>:entry_notes`). */
+  function paraIrHtml(m, lang, { trNotas = '' } = {}) {
+    const lineas = paraIrLineas(m, lang);
+    if (!lineas.length) return '';
+    return `<ul class="para-ir">${lineas.map((l) => `<li class="para-ir-${l.id}"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="${IC_PARA_IR[l.id]}"/></svg><span><span${l.propio && trNotas ? ` data-tr="${escP(trNotas)}"` : ''}>${escP(l.texto)}</span>${l.nota ? `<small class="muted">${escP(l.nota)}</small>` : ''}</span></li>`).join('')}</ul>`;
+  }
+
+  /** La línea corta de «Para ir» (el bloque plegado del formulario):
+   * «Elegante · Pop +1 · +21». `p`: {dress, theme, music, age}. */
+  function paraIrResumen(p, lang) {
+    const x = t(lang);
+    const mu = musicas(p.music);
+    return [
+      p.dress === 'themed' && p.theme ? String(p.theme) : VESTIMENTA.includes(p.dress) ? x.dressOpt[p.dress] : '',
+      mu.length ? `${x.musicOpt[mu[0]]}${mu.length > 1 ? ` +${mu.length - 1}` : ''}` : '',
+      EDADES.includes(Number(p.age)) ? x.ageBadge(Number(p.age)) : '',
+    ].filter(Boolean).join(' · ');
   }
 
   const KlendarMarcas = {
@@ -189,6 +298,8 @@
     simbolo, significado, hace, nivel, carnes, documentos, edades, edadesTexto,
     ESCUCHA, SERVICIOS, normaliza, servicio, icono,
     precioDe, carneDe, esMarca, nombreFiltro,
+    VESTIMENTA, PROHIBIDO, MUSICA, EDADES, IC_PARA_IR, musicas, prohibidos, edadDe, conParaIr,
+    paraIrLineas, paraIrHtml, paraIrResumen,
   };
   globalThis.KlendarMarcas = KlendarMarcas;
   if (typeof module === 'object' && module && module.exports) module.exports = KlendarMarcas;

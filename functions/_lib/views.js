@@ -79,7 +79,7 @@ const pre = (lang) => (lang === 'en' ? '/en' : '');
  * marcado caduca a las 2 h): /assets/sitio-ahora.js. */
 export const sitioAhoraScripts = (lang) => {
   const sp = supabasePublic();
-  return `<script src="/assets/marcas.js?v=7" defer></script>
+  return `<script src="/assets/marcas.js?v=8" defer></script>
 <script src="/assets/sitio-ahora.js?v=3" defer data-url="${esc(sp.url)}" data-key="${esc(sp.key)}" data-lang="${lang === 'en' ? 'en' : 'es'}"></script>`;
 };
 
@@ -542,6 +542,10 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
     ? `<p class="nota-marca"><b>${esc(carnes.map((c) => M.card[c]).join(' · '))}</b><span class="muted">${esc(M.cardChecked)}</span></p>` : '';
   const edadesTxt = KM.edadesTexto(marcas.kid_ages, lang);
   const escucha = KM.servicio(marcas.listen_url);
+  // «Para ir» (migración 20261293100000 de la app): vestimenta, música, edad
+  // mínima y otros requisitos, con lo del local heredado. Sin la migración
+  // (`offer_marks` sin esas claves), nada.
+  const paraIrH = KM.paraIrHtml(marcas, lang, { trNotas: `offer:${o.id}:entry_notes` });
   // «Te apuntas a la lista de…» (siempre a la vista, junto al botón) y, en
   // una de RRPP, cuántas plazas quedan en su lista y hasta cuándo vale.
   const nombreRrpp = prom ? KR.nombreDe(prom, lang) : '';
@@ -668,6 +672,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
       ${o.description ? `<h2>${S.about}</h2><p data-tr="offer:${esc(o.id)}:description">${esc(o.description).replace(/\n/g, '<br>')}</p>` : ''}
       ${escucha ? `<h2>${esc(M.listenTitle)}</h2>
       <p class="acciones"><a class="pill escucha" href="${esc(marcas.listen_url)}" rel="nofollow noopener" target="_blank" aria-label="${esc(`${M.listenOn(escucha.nombre)} (${M.opensOutside})`)}">${KM.icono(escucha, 18)} <span>${esc(M.listenOn(escucha.nombre))}</span></a></p>` : ''}
+      ${paraIrH ? `<h2 id="para-ir">${esc(M.paraIr)}</h2>${paraIrH}` : ''}
       ${o.terms ? `<h2>${S.terms}</h2><p class="muted" data-tr="offer:${esc(o.id)}:terms">${esc(o.terms).replace(/\n/g, '<br>')}</p>` : ''}
       ${where ? `<h2>${S.where}</h2>
       <p class="info-linea">${icono('lugar')}<span>${o.lat ? `<a class="toque-alto" href="${esc(`https://www.google.com/maps/search/?api=1&query=${o.lat},${o.lng}`)}" rel="nofollow noopener" target="_blank">${esc(where)}</a>` : esc(where)}</span></p>
@@ -991,7 +996,7 @@ export async function businessPage(param, lang, search = '') {
   // ¿Ayer fue uno de sus días cerrados? (migración 20261284500030 de la app): la
   // madrugada de después sigue cerrada. Sin la función, como antes.
   const ayerCerradoP = rpc('business_closed_yesterday', { p_business: id }).then((x) => x === true).catch(() => false);
-  const [offers, cuentas, sellos, carta, opinionesRes, novedades, cierres, nVerificadas, local, partidosBar, grupoInfo, sorteos, organizador, enlacesNeg, fichaInfo, preguntasRes, preguntasLista, muni, catNeg] = await Promise.all([
+  const [offers, cuentas, sellos, carta, opinionesRes, novedades, cierres, nVerificadas, local, partidosBar, grupoInfo, sorteos, organizador, enlacesNeg, fichaInfo, preguntasRes, preguntasLista, muni, catNeg, paraIrNeg] = await Promise.all([
     ver ? [] : rpcAll('business_offers_page', { p_id: id, p_limit: POR_PAGINA_FICHA, p_offset: desde }),
     ver ? null : rpc('business_offer_counts', { p_id: id }).catch(() => null),
     rpcAll('stamp_cards_of', { p_business: id }).catch(() => []), // opcional: sin ella, la ficha sale igual
@@ -1032,6 +1037,9 @@ export async function businessPage(param, lang, search = '') {
     // Su categoría principal: cómo se llama su carta («Carta», «Servicios y
     // precios»…, Iván, 18-11) y su tipo para Google (Restaurant, BeautySalon…).
     categoriaDe(id, b.category_id),
+    // «Para ir» de siempre del local (migración 20261293100000 de la app):
+    // vestimenta, «No se permite…», música y edad mínima. Sin ella, nada.
+    rpc('business_para_ir', { p_business: id }).catch(() => null),
   ]);
   const tipoCarta = cartaDeCategoria(catNeg);
   // El negocio de revisión de las tiendas (`review_only`, migración
@@ -1514,6 +1522,10 @@ ${traducir(lang, `business:${b.id}`, '')}${ver === 'preguntas' ? `\n${PREGUNTAS_
   const descripcion = b.description ? `<p data-tr="business:${esc(b.id)}:description">${esc(b.description).replace(/\n/g, '<br>')}</p>
       <p data-tr-nota="business:${esc(b.id)}:description" hidden></p>` : '';
   const elSitio = marcasSitio || descripcion ? `<h2 id="el-sitio">${marcasSitio ? S.place : S.about}</h2>${descripcion}${marcasSitio}` : '';
+  // «Para ir»: lo de siempre del local (cada publicación lo lleva salvo que
+  // diga otra cosa o sea en otro sitio).
+  const paraIrNegH = parado ? '' : KM.paraIrHtml(paraIrNeg, lang);
+  const paraIrNegocio = paraIrNegH ? `<h2 id="para-ir">${esc(KM.t(lang).paraIr)}</h2>${paraIrNegH}` : '';
   // «Preguntas»: la más útil y «Ver todas (N)».
   const preguntasTop = (pq?.top || []).slice(0, 1);
   const preguntasHtml = conPreguntas ? `<h2 id="preguntas">${esc(S.questions)}${nPreguntas ? ` <small class="muted">(${nPreguntas})</small>` : ''}</h2>
@@ -1575,6 +1587,7 @@ ${traducir(lang, `business:${b.id}`, '')}${ver === 'preguntas' ? `\n${PREGUNTAS_
       ${offers.length || nFlash + nEvents || parado ? '' : `<p class="empty">${S.none}</p>`}
       ${quePedir}
       ${elSitio}
+      ${paraIrNegocio}
       ${cartaFicha}
       ${enlacesHtml ? `<div class="acciones neg-enlaces">${enlacesHtml}</div>` : ''}
       ${grupoHtml}

@@ -781,6 +781,13 @@ body.pagina-feed.solo-foto .tj--pantalla.con-solo .tj-panel { opacity: 0; visibi
   border: 1px solid var(--glass-border); border-radius: 16px; }
 .pub .nota-marca .muted { font-size: 13px; }
 .pub .note.edades { margin: 0 0 10px; font-weight: 600; color: var(--ink); }
+/* «Para ir» (§4zzz-parair): vestimenta, «No se permite…», música, edad mínima
+   y otros requisitos, una línea con su icono (como «Dónde»). */
+.pub ul.para-ir { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 10px; }
+.pub ul.para-ir li { display: flex; gap: 10px; align-items: flex-start; padding: 0; border: 0; background: none; }
+.pub ul.para-ir .ic { flex: none; margin-top: 2px; color: var(--ink-2); }
+.pub ul.para-ir li > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.pub ul.para-ir small { font-size: 13px; }
 .pub .precio-local { font-weight: 800; letter-spacing: .02em; }
 .pub .sitio-ahora { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 10px; padding: 6px 12px;
   border-radius: 999px; border: 1px solid var(--glass-border); background: var(--glass); font-weight: 700; font-size: 14px; }

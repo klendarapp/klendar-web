@@ -258,6 +258,7 @@ const I18N = makeI18N({
     'Sin caducidad': 'No expiry',
     'Canjes por persona': 'Redemptions per person',
     'Solo para mayores de 18': 'Over-18s only',
+    'Edad mínima': 'Minimum age',
     'Ayuntamiento': 'Council',
     'Junta de distrito': 'District council',
     'Asociación de comerciantes': "Traders' association",
