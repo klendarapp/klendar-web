@@ -1253,7 +1253,7 @@ KL_DIC('ca', {
   "Máximo por día (opcional)": "Màxim per dia (opcional)",
   "Mínimo 8 caracteres": "Mínim 8 caràcters",
   "Música": "Música",
-  "Música en directo": "Música en directe",
+  "En directo": "En directe",
   "Música: {list}": "Música: {list}",
   "Nada guardado para este día.": "No hi ha res desat per a aquest dia.",
   "Nada por aquí todavía": "Encara no hi ha res per aquí",

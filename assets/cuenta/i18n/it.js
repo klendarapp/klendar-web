@@ -1253,7 +1253,7 @@ KL_DIC('it', {
   "Máximo por día (opcional)": "Massimo al giorno (facoltativo)",
   "Mínimo 8 caracteres": "Minimo 8 caratteri",
   "Música": "Musica",
-  "Música en directo": "Musica dal vivo",
+  "En directo": "Dal vivo",
   "Música: {list}": "Musica: {list}",
   "Nada guardado para este día.": "Niente di salvato per questo giorno.",
   "Nada por aquí todavía": "Ancora niente qui",

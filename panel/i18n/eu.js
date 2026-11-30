@@ -2264,7 +2264,7 @@ KL_DIC('eu', {
   "Mínimo 8 caracteres": "Gutxienez 8 karaktere",
   "Míralo bien: no se leía del todo.": "Begiratu ondo: ez zen guztiz irakurtzen.",
   "Música": "Musika",
-  "Música en directo": "Zuzeneko musika",
+  "En directo": "Zuzenean",
   "Música: {list}": "Musika: {list}",
   "nada": "ezer ez",
   "Nada activado": "Ez dago ezer aktibatuta",

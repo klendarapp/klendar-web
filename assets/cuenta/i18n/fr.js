@@ -1253,7 +1253,7 @@ KL_DIC('fr', {
   "Máximo por día (opcional)": "Maximum par jour (facultatif)",
   "Mínimo 8 caracteres": "8 caractères minimum",
   "Música": "Musique",
-  "Música en directo": "Musique live",
+  "En directo": "En live",
   "Música: {list}": "Musique : {list}",
   "Nada guardado para este día.": "Rien d’enregistré pour ce jour.",
   "Nada por aquí todavía": "Rien par ici pour l’instant",

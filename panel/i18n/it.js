@@ -2264,7 +2264,7 @@ KL_DIC('it', {
   "Mínimo 8 caracteres": "Minimo 8 caratteri",
   "Míralo bien: no se leía del todo.": "Controlla bene: non si leggeva del tutto.",
   "Música": "Musica",
-  "Música en directo": "Musica dal vivo",
+  "En directo": "Dal vivo",
   "Música: {list}": "Musica: {list}",
   "nada": "niente",
   "Nada activado": "Niente di attivo",

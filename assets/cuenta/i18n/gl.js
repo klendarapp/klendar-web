@@ -1253,7 +1253,7 @@ KL_DIC('gl', {
   "Máximo por día (opcional)": "Máximo por día (opcional)",
   "Mínimo 8 caracteres": "Mínimo 8 caracteres",
   "Música": "Música",
-  "Música en directo": "Música en directo",
+  "En directo": "En directo",
   "Música: {list}": "Música: {list}",
   "Nada guardado para este día.": "Nada gardado para este día.",
   "Nada por aquí todavía": "Aínda nada por aquí",

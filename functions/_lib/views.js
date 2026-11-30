@@ -508,7 +508,8 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
     o.is_boosted ? `<span class="badge">${S.boostedBadge}</span>` : '',
     antesDeCerrar ? `<span class="badge">${S.beforeClosing}</span>` : '',
     o.is_trending ? `<span class="badge">${S.hot}</span>` : '',
-    o.adults_only ? '<span class="badge">+18</span>' : '',
+    // +18, o la edad mínima de «Para ir» si es mayor («+21»; la pone abajo).
+    o.adults_only ? '<span class="badge" data-edad>+18</span>' : '',
     deRrpp ? `<span class="badge">${en ? 'Promoter offer' : 'Oferta de RRPP'}</span>` : '',
     selloEntidad(entidad, lang),
   ].filter(Boolean).join('');
@@ -533,6 +534,10 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   // Las marcas de la publicación (las mismas que la app).
   const M = KM.t(lang);
   const marcas = (await marcasP) || {};
+  const edadMin = Number(marcas.min_age);
+  const badgesEdad = o.adults_only && edadMin > 18
+    ? badges.replace('<span class="badge" data-edad>+18</span>', `<span class="badge" data-edad>${esc(M.ageBadge(edadMin))}</span>`)
+    : badges;
   const sellosMarca = [
     marcas.charity ? `<span class="badge" title="${esc(M.charityHint)}">${esc(M.charity)}</span>` : '',
     marcas.solo ? `<span class="badge">${esc(M.solo)}</span>` : '',
@@ -566,7 +571,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
     <div class="d-head">
       <div class="d-top"><div class="badges"><span class="badge">${esc(flash && o.style?.badge === 'daily_menu'
         ? `${en ? 'Daily menu' : 'Menú del día'}${{ lunch: en ? ' · Lunch' : ' · Comida', dinner: en ? ' · Dinner' : ' · Cena', both: en ? ' · Lunch and dinner' : ' · Comida y cena' }[o.style?.meal] || ''}`
-        : flash ? (en ? 'Offer' : 'Oferta') : (en ? 'Event' : 'Evento'))}</span>${badges}${sellosMarca}</div>
+        : flash ? (en ? 'Offer' : 'Oferta') : (en ? 'Event' : 'Evento'))}</span>${badgesEdad}${sellosMarca}</div>
       ${masMenu([
     !flash && o.event_at && !over ? `<a href="${esc(icsHref(o, o.venue_address || where, `${BASE}${path}`))}" download="${esc((o.title || 'evento').replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 60))}.ics">${en ? 'Add to calendar' : 'Añadir al calendario'}</a>` : '',
     `<a href="#por-que">${S.why}</a>`,

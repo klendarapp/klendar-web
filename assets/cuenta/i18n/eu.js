@@ -1253,7 +1253,7 @@ KL_DIC('eu', {
   "Máximo por día (opcional)": "Eguneko gehienezkoa (aukerakoa)",
   "Mínimo 8 caracteres": "Gutxienez 8 karaktere",
   "Música": "Musika",
-  "Música en directo": "Zuzeneko musika",
+  "En directo": "Zuzenean",
   "Música: {list}": "Musika: {list}",
   "Nada guardado para este día.": "Ez dago ezer gordeta egun honetarako.",
   "Nada por aquí todavía": "Oraindik ez dago ezer hemen",

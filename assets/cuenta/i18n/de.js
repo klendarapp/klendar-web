@@ -1254,7 +1254,7 @@ KL_DIC('de', {
   "Máximo por día (opcional)": "Maximum pro Tag (optional)",
   "Mínimo 8 caracteres": "Mindestens 8 Zeichen",
   "Música": "Musik",
-  "Música en directo": "Livemusik",
+  "En directo": "Live",
   "Música: {list}": "Musik: {list}",
   "Nada guardado para este día.": "Für diesen Tag ist nichts gespeichert.",
   "Nada por aquí todavía": "Hier ist noch nichts",
