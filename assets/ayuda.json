@@ -1,5 +1,5 @@
 {
- "version": "8e824c517023",
+ "version": "ee9fe13eff13",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -600,7 +600,7 @@
     "q": "¿Puedo rellenar una publicación desde una foto, un enlace o un texto?",
     "a": [
      {
-      "t": "Sí. Al crear una publicación, pulsa «Rellenar desde…» y elige una foto de tu cartel, el enlace de la página de tu evento o un texto que tengas (un WhatsApp, por ejemplo); en «Carta», haz fotos a tu carta. Se rellena el formulario y, si hay varios eventos, sale una lista para revisarlos uno a uno. Lo lee una IA (Claude, de Anthropic, EE. UU.): revísalo, porque puede equivocarse, y mira bien lo marcado y los alérgenos. Si un enlace no se puede leer (Instagram o Facebook, muchas veces), usa una captura. No se publica nada sin ti y no se guarda lo que mandas, salvo que uses la foto o la imagen de la página como imagen. Si prefieres que no, escribe a mano: los permisos se quitan en Ajustes."
+      "t": "Sí. Al crear una publicación, pulsa «Rellenar desde…» y elige una foto de tu cartel, el enlace de la página de tu evento o un texto que tengas (un WhatsApp, por ejemplo); en «Carta», haz fotos a tu carta. Se rellena el formulario y, si hay varios eventos, sale una lista para revisarlos uno a uno. Lo lee una IA (Claude, de Anthropic, EE. UU. y otros países): revísalo, porque puede equivocarse, y mira bien lo marcado y los alérgenos. Si un enlace no se puede leer (Instagram o Facebook, muchas veces), usa una captura. No se publica nada sin ti y no se guarda lo que mandas, salvo que uses la foto o la imagen de la página como imagen. Si prefieres que no, escribe a mano: los permisos se quitan en Ajustes."
      }
     ]
    },
@@ -610,7 +610,7 @@
     "q": "¿Qué ayudas de IA hay para mi negocio?",
     "a": [
      {
-      "t": "Categoría y etiquetas propuestas. Al crear una publicación, una IA (Claude, de Anthropic, EE. UU.) lee el título y la descripción y te deja puestas la categoría y las marcas. Las cambias si quieres, y lo que ya hayas tocado no se cambia. Ideas para esta semana. Si las enciendes, cada semana te proponemos de 1 a 3 ideas según tus partidos, el tiempo, los festivos y lo que te ha funcionado. Tocas una y se abre el formulario relleno: revísala y pon el precio. No van el nombre de tu negocio ni nada de tus clientes. Las apagas en la misma tarjeta. Proponer respuesta. En «Reseñas», un borrador educado y corto en el idioma de la reseña, que cambias antes de enviarlo. Solo se envía el texto de la reseña, sin el nombre de quien la escribió. Alguna hay que contestarla a mano. El permiso de cada una se quita en Ajustes."
+      "t": "Categoría y etiquetas propuestas. Al crear una publicación, una IA (Claude, de Anthropic, EE. UU. y otros países) lee el título y la descripción y te deja puestas la categoría y las marcas. Las cambias si quieres, y lo que ya hayas tocado no se cambia. Ideas para esta semana. Si las enciendes, cada semana te proponemos de 1 a 3 ideas según tus partidos, el tiempo, los festivos y lo que te ha funcionado. Tocas una y se abre el formulario relleno: revísala y pon el precio. No van el nombre de tu negocio ni nada de tus clientes. Las apagas en la misma tarjeta. Proponer respuesta. En «Reseñas», un borrador educado y corto en el idioma de la reseña, que cambias antes de enviarlo. Solo se envía el texto de la reseña, sin el nombre de quien la escribió. Alguna hay que contestarla a mano. El permiso de cada una se quita en Ajustes."
      }
     ]
    },
@@ -1372,7 +1372,7 @@
     "q": "Can I fill in a publication from a photo, a link or some text?",
     "a": [
      {
-      "t": "Yes. When creating a publication, tap “Fill in from…” and choose a photo of your poster, the link to your event's page or some text you have (a WhatsApp message, say); in “Menu”, take photos of your menu. The form fills itself and, if there are several events, a list appears so you can check them one by one. An AI reads it (Claude, from Anthropic, US): check it, because it can make mistakes, and look closely at what's marked and at allergens. If a link can't be read (often Instagram or Facebook), use a screenshot. Nothing goes live without you and what you send isn't kept, unless you use the photo or the page's image as the image. If you'd rather not, type it in: you can withdraw permissions in Settings."
+      "t": "Yes. When creating a publication, tap “Fill in from…” and choose a photo of your poster, the link to your event's page or some text you have (a WhatsApp message, say); in “Menu”, take photos of your menu. The form fills itself and, if there are several events, a list appears so you can check them one by one. An AI reads it (Claude, from Anthropic, US and other countries): check it, because it can make mistakes, and look closely at what's marked and at allergens. If a link can't be read (often Instagram or Facebook), use a screenshot. Nothing goes live without you and what you send isn't kept, unless you use the photo or the page's image as the image. If you'd rather not, type it in: you can withdraw permissions in Settings."
      }
     ]
    },
@@ -1382,7 +1382,7 @@
     "q": "What AI help is there for my business?",
     "a": [
      {
-      "t": "Suggested category and tags. When creating a publication, an AI (Claude, from Anthropic, US) reads the title and description and fills in the category and marks. Change them if you like, and anything you've already touched isn't changed. Ideas for this week. If you turn them on, every week we suggest 1 to 3 ideas based on your matches, the weather, public holidays and what has worked for you. Tap one and the form opens filled in: check it and set the price. Your business name and anything about your customers aren't included. Turn them off on the same card. Suggest a reply. In “Reviews”, a short, polite draft in the language of the review, which you change before sending. Only the text of the review is sent, without the name of the person who wrote it. Some have to be answered by hand. You can withdraw each permission in Settings."
+      "t": "Suggested category and tags. When creating a publication, an AI (Claude, from Anthropic, US and other countries) reads the title and description and fills in the category and marks. Change them if you like, and anything you've already touched isn't changed. Ideas for this week. If you turn them on, every week we suggest 1 to 3 ideas based on your matches, the weather, public holidays and what has worked for you. Tap one and the form opens filled in: check it and set the price. Your business name and anything about your customers aren't included. Turn them off on the same card. Suggest a reply. In “Reviews”, a short, polite draft in the language of the review, which you change before sending. Only the text of the review is sent, without the name of the person who wrote it. Some have to be answered by hand. You can withdraw each permission in Settings."
      }
     ]
    },
