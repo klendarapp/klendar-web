@@ -2632,7 +2632,7 @@ function pintaCodigoGuardado(g) {
   const benef = beneficio(g.discount, g.price_cents, g.currency);
   pinta(`
     <p class="crumbs"><a href="/cuenta/codigos">${esc(t('Tus códigos'))}</a></p>
-    <div class="ticket tu-codigo">
+    <div class="ticket codigo-qr">
       <div class="tk-cabeza">
       <p class="aviso-inv">${esc(t('Sin conexión: este es tu código guardado. Vale igual en el local.'))}</p>
       <p class="muted">${esc(g.business_name || '')}</p>
@@ -3240,7 +3240,7 @@ RUTAS.codigo = async ([id], params, crudo) => {
   const benef = beneficio(tk.discount, tk.price_cents, tk.currency);
   pinta(`
     <p class="crumbs"><a href="/cuenta/codigos">${esc(t('Tus códigos'))}</a></p>
-    <div class="ticket tu-codigo">
+    <div class="ticket codigo-qr">
       <div class="tk-cabeza">
       <p class="muted">${esc(tk.business_name || '')}</p>
       <h1>${esc(tk.offer_title || '')}</h1>
