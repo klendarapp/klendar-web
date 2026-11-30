@@ -590,7 +590,7 @@ CAMBIOS = {
         ('26 de noviembre de 2026',
          'Si en el mismo móvil entran varias cuentas, lo que es de cada una (avisos desactivados en ese móvil, lo ya visto y la copia de sus planes para el widget) se guarda aparte y se borra al eliminar esa cuenta.',
          '26 November 2026',
-         "If several accounts sign in on the same phone, what belongs to each one (notifications turned off on that phone, what it has already seen and the copy of its plans for the widget) is kept separately and deleted when that account is deleted."),
+         "If several accounts log in on the same phone, what belongs to each one (notifications turned off on that phone, what it has already seen and the copy of its plans for the widget) is kept separately and deleted when that account is deleted."),
         ('26 de noviembre de 2026',
          'La app de Klendar en el Apple Watch: tu iPhone le pasa el código que toca por la conexión cifrada con el reloj, sin pasar por nuestros servidores. Y se aclara que en iPhone el identificador para quitar el código de la pantalla de bloqueo se pide aunque no hayas permitido las notificaciones (no se usa para mandarte avisos).',
          '26 November 2026',
