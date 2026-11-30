@@ -19,19 +19,19 @@ window.KAyudas = (() => {
       use: 'suggest_category',
       titulo: '¿Proponemos categoría y etiquetas con IA?',
       cuerpo: 'Para proponértelas, el título y la descripción que escribes se envían a Claude, la IA de Anthropic, una empresa de Estados Unidos. Klendar no guarda lo que se envía ni lo que contesta. Anthropic no lo usa para entrenar su IA y lo borra en 30 días; lo que sus sistemas marquen como grave puede guardarlo hasta 2 años. Procura no escribir datos de personas. Sin esto, el formulario sigue como siempre, y puedes cambiarlo en Ajustes.',
-      casilla: 'Acepto que el título y la descripción se envíen a Claude (Anthropic, Estados Unidos)',
+      casilla: 'Acepto que el título y la descripción se envíen a Claude (Anthropic, EE. UU. y otros países)',
     },
     ideas: {
       use: 'business_ideas',
       titulo: '¿Preparamos tus ideas con IA?',
       cuerpo: 'Una vez por semana se envían a Claude, la IA de Anthropic, una empresa de Estados Unidos: tu categoría, los partidos que pones, la previsión del tiempo de tu zona, los festivos y tus publicaciones de los últimos meses con sus vistas y canjes en total. No se envía el nombre de tu negocio, tu dirección ni nada de tus clientes. Las ideas se guardan en Klendar unas semanas para enseñártelas. Anthropic no lo usa para entrenar su IA y lo borra en 30 días; lo que sus sistemas marquen como grave puede guardarlo hasta 2 años. Las apagas cuando quieras.',
-      casilla: 'Acepto que esos datos se envíen a Claude (Anthropic, Estados Unidos) para preparar ideas',
+      casilla: 'Acepto que esos datos se envíen a Claude (Anthropic, EE. UU. y otros países) para preparar ideas',
     },
     replies: {
       use: 'review_replies',
       titulo: '¿Proponemos la respuesta con IA?',
       cuerpo: 'Para prepararla, el texto de la reseña y sus estrellas se envían a Claude, la IA de Anthropic, una empresa de Estados Unidos, sin el nombre ni nada más de quien la escribió. Klendar no guarda lo que se envía ni el borrador hasta que lo publiques tú. Anthropic no lo usa para entrenar su IA y lo borra en 30 días; lo que sus sistemas marquen como grave puede guardarlo hasta 2 años. Sin esto, contestas a mano como siempre, y puedes cambiarlo en Ajustes.',
-      casilla: 'Acepto que el texto de las reseñas se envíe a Claude (Anthropic, Estados Unidos) para proponerme respuestas',
+      casilla: 'Acepto que el texto de las reseñas se envíe a Claude (Anthropic, EE. UU. y otros países) para proponerme respuestas',
     },
   };
 

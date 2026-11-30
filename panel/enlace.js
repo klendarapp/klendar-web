@@ -46,7 +46,7 @@ window.KEnlaceRellena = (() => {
       title: t('¿Lo leemos con IA?'),
       intro: `${esc(t('Para rellenarlo, el texto que pegues, o el de la página que enlaces (la leemos nosotros), se envía a Claude, la IA de Anthropic, una empresa de Estados Unidos, que lo lee y nos lo devuelve. Antes quitamos correos y teléfonos. Klendar no guarda el enlace, el texto ni lo leído. Anthropic no lo usa para entrenar su IA y lo borra en 30 días; lo que sus sistemas marquen como grave puede guardarlo hasta 2 años. Sin esto, escribes a mano como siempre, y puedes cambiarlo en Ajustes.'))}
         <a class="link" href="/privacidad" target="_blank" rel="noopener">${esc(t('Más información'))}</a>`,
-      html: `<label class="f foto-permiso"><input type="checkbox" name="enlace_permiso" required><span>${esc(t('Acepto que lo que pegue o enlace se envíe a Claude (Anthropic, Estados Unidos) para leerlo'))}</span></label>`,
+      html: `<label class="f foto-permiso"><input type="checkbox" name="enlace_permiso" required><span>${esc(t('Acepto que lo que pegue o enlace se envíe a Claude (Anthropic, EE. UU. y otros países) para leerlo'))}</span></label>`,
       submit: t('Continuar'),
       cancel: t('Ahora no, lo escribo a mano'),
     });

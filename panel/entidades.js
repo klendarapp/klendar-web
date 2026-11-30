@@ -158,7 +158,7 @@ const entHtmlPersona = (d) => `
       <input type="file" name="ent_doc" accept="application/pdf,image/*" hidden></label>
   </div>
   <label class="f full casilla" data-ent-ia style="display:none"><input type="checkbox" name="ent_ia" ${d.ia ? 'checked' : ''}>
-    <span>Quiero que Claude, la IA de Anthropic (Estados Unidos), lea mi documento para compararlo con los datos y acabar antes. No se guarda lo que lee. Si no lo marcas, lo revisa una persona.</span></label>
+    <span>Quiero que Claude, la IA de Anthropic (EE. UU. y otros países), lea mi documento para compararlo con los datos y acabar antes. No se guarda lo que lee. Si no lo marcas, lo revisa una persona.</span></label>
   <label class="f full casilla"><input type="checkbox" name="ent_declaration" ${d.declaration ? 'checked' : ''}>
     <span>Declaro que los datos son ciertos y que puedo representar a esta entidad.</span></label>`;
 

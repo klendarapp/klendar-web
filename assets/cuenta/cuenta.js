@@ -797,28 +797,28 @@ RUTAS.ajustes = async ([sub]) => {
           <span>${esc(cons?.analytics_consent ? `${t('Desde el')} ${dia(cons.analytics_consent_at)}` : t('No mandamos estadísticas de cómo usas la app'))}</span></label></dd>
         <dt id="dt-ia" hidden>${esc(t('Revisar con IA lo que publico'))}</dt>
         <dd id="dd-ia" hidden><label class="check"><input type="checkbox" id="permiso-ia">
-          <span>${esc(t('Lo analiza Claude, de Anthropic (Estados Unidos). Sin esto, tus fotos pueden tardar más en publicarse.'))}</span></label></dd>
+          <span>${esc(t('Lo analiza Claude, de Anthropic (EE. UU. y otros países). Sin esto, tus fotos pueden tardar más en publicarse.'))}</span></label></dd>
         <dt id="dt-ia-foto" hidden>${esc(t('Leer mis fotos con IA'))}</dt>
         <dd id="dd-ia-foto" hidden><label class="check"><input type="checkbox" id="permiso-ia-foto">
-          <span>${esc(t('Para rellenar publicaciones y la carta desde una foto. Las fotos van a Claude (Anthropic, EE. UU.) y no se guardan en Klendar.'))}</span></label></dd>
+          <span>${esc(t('Para rellenar publicaciones y la carta desde una foto. Las fotos van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar.'))}</span></label></dd>
         <dt id="dt-ia-enlace" hidden>${esc(t('Leer mis enlaces y textos con IA'))}</dt>
         <dd id="dd-ia-enlace" hidden><label class="check"><input type="checkbox" id="permiso-ia-enlace">
-          <span>${esc(t('Para rellenar publicaciones desde un enlace o un texto pegado. Van a Claude (Anthropic, EE. UU.) y no se guardan en Klendar.'))}</span></label></dd>
+          <span>${esc(t('Para rellenar publicaciones desde un enlace o un texto pegado. Van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar.'))}</span></label></dd>
         <dt id="dt-ia-asistente" hidden>${esc(t('Asistente de ayuda con IA'))}</dt>
         <dd id="dd-ia-asistente" hidden><label class="check"><input type="checkbox" id="permiso-ia-asistente">
-          <span>${esc(t('Tus preguntas van a Claude (Anthropic, EE. UU.) y no se guardan en Klendar. Sin esto, tienes la Ayuda y el correo.'))}</span></label></dd>
+          <span>${esc(t('Tus preguntas van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar. Sin esto, tienes la Ayuda y el correo.'))}</span></label></dd>
         <dt id="dt-ia-sugiere" hidden>${esc(t('Proponer categoría y etiquetas con IA'))}</dt>
         <dd id="dd-ia-sugiere" hidden><label class="check"><input type="checkbox" id="permiso-ia-sugiere">
-          <span>${esc(t('Al crear una publicación, el título y la descripción van a Claude (Anthropic, EE. UU.) y no se guardan en Klendar.'))}</span></label></dd>
+          <span>${esc(t('Al crear una publicación, el título y la descripción van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar.'))}</span></label></dd>
         <dt id="dt-ia-ideas" hidden>${esc(t('Preparar ideas para mi negocio con IA'))}</dt>
         <dd id="dd-ia-ideas" hidden><label class="check"><input type="checkbox" id="permiso-ia-ideas">
-          <span>${esc(t('Una vez por semana, datos de tu negocio, sin nombre ni clientes, van a Claude (Anthropic, EE. UU.).'))}</span></label></dd>
+          <span>${esc(t('Una vez por semana, datos de tu negocio, sin nombre ni clientes, van a Claude (Anthropic, EE. UU. y otros países).'))}</span></label></dd>
         <dt id="dt-ia-resp" hidden>${esc(t('Proponer respuestas a reseñas con IA'))}</dt>
         <dd id="dd-ia-resp" hidden><label class="check"><input type="checkbox" id="permiso-ia-resp">
-          <span>${esc(t('El texto de la reseña, sin nombre, va a Claude (Anthropic, EE. UU.) y no se guarda en Klendar.'))}</span></label></dd>
+          <span>${esc(t('El texto de la reseña, sin nombre, va a Claude (Anthropic, EE. UU. y otros países) y no se guarda en Klendar.'))}</span></label></dd>
         <dt id="dt-ia-resena" hidden>${esc(t('Que mis reseñas no pasen por una IA'))}</dt>
         <dd id="dd-ia-resena" hidden><label class="check"><input type="checkbox" id="opone-ia-resena">
-          <span>${esc(t('El negocio puede pedir a una IA (Claude, de Anthropic, EE. UU.) un borrador para contestarte. Se envía el texto de tu reseña, sin tu nombre. Actívalo si prefieres que no.'))}</span></label></dd>
+          <span>${esc(t('El negocio puede pedir a una IA (Claude, de Anthropic, EE. UU. y otros países) un borrador para contestarte. Se envía el texto de tu reseña, sin tu nombre. Actívalo si prefieres que no.'))}</span></label></dd>
         <dt>${esc(t('Que mis amigos vean mis planes'))}</dt>
         <dd><label class="check"><input type="checkbox" id="compartir-planes"${cons?.share_plans !== false ? ' checked' : ''}>
           <span>${esc(t(cons?.share_plans !== false
@@ -2271,7 +2271,7 @@ RUTAS.reclamar = async ([id]) => {
         <label>${esc(t('Cómo podemos comprobarlo'))} <small>${esc(t('(opcional si añades una foto)'))}</small>
           <textarea name="texto" rows="4" maxlength="1000" placeholder="${esc(t('Por ejemplo: «Soy la titular y el teléfono de la ficha es el mío».'))}"></textarea></label>
       </fieldset>
-      ${leeDocs ? `<label class="check"><input type="checkbox" name="ia"> ${esc(t('Quiero que Claude, la IA de Anthropic (Estados Unidos), lea mi documento para compararlo con la ficha y acabar antes. No se guarda lo que lee. Si no lo marcas, lo revisa una persona.'))}</label>` : ''}
+      ${leeDocs ? `<label class="check"><input type="checkbox" name="ia"> ${esc(t('Quiero que Claude, la IA de Anthropic (EE. UU. y otros países), lea mi documento para compararlo con la ficha y acabar antes. No se guarda lo que lee. Si no lo marcas, lo revisa una persona.'))}</label>` : ''}
       <label class="check"><input type="checkbox" name="decl"> ${esc(t('Declaro que los datos son ciertos y que puedo representar a este negocio.'))}</label>
       <p class="err" id="err" role="alert"></p>
       <button class="pill accent" id="enviar">${esc(t('Enviar la reclamación'))}</button>
