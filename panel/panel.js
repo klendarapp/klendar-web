@@ -1118,7 +1118,14 @@ async function preparaNegocio() {
   // (entidades.js). Las tres preguntas van a la vez (antes, una tras otra).
   const conLocal = BIZ.id;
   const orgP = rpc('business_is_organizer', { p_business: conLocal }).catch(() => false);
-  const entidadLista = typeof entCarga === 'function' ? entCarga() : null;
+  // entidades.js carga detrás de panel.js: con la red lenta, esto llegaba
+  // antes que él (sin `entCarga`) y el panel de una entidad salía como el de
+  // un negocio más, con aforo, wifi, menú del día o pedidos por la dirección
+  // (revision_d_check, WebKit). Se espera a que estén todos los scripts.
+  const entidadLista = (async () => {
+    if (document.readyState === 'loading') await new Promise((listo) => document.addEventListener('DOMContentLoaded', listo, { once: true }));
+    return typeof entCarga === 'function' ? entCarga() : null;
+  })();
   if (!KZ.valida(BIZ.time_zone)) {
     try {
       const { data } = await sb.from('businesses').select('time_zone, rejection_reason_en').eq('id', BIZ.id).maybeSingle();
