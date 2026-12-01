@@ -262,7 +262,10 @@ PAGES['wifi-clientes'] = async (v) => {
         <h2 style="margin-top:0">${esc(bi('Carteles de mesa', 'Table cards'))}</h2>
         <p class="muted">${esc(bi('Cuatro por folio, para recortar. Se imprimen o se guardan en PDF desde el navegador.', 'Four per sheet, to cut out. Print them or save them as PDF from the browser.'))}</p>
         <label class="opcion"><input type="checkbox" id="numerar"><span>${esc(bi('Numerar las mesas («Mesa 1», «Mesa 2»…)', 'Number the tables (“Table 1”, “Table 2”…)'))}</span></label>
-        <label class="f" style="max-width:200px" id="mesasF" hidden><span>${esc(bi('Cuántas mesas', 'How many tables'))}</span><input type="number" id="mesas" min="1" max="200" value="12"></label>
+        <div id="mesasF" hidden>${Deslizador.html({
+    name: 'mesas', etiqueta: bi('Cuántas mesas', 'How many tables'), valor: 12, min: 1, max: 200, crecientes: true,
+    texto: (n) => (n === 1 ? bi('1 mesa', '1 table') : bi(`${n} mesas`, `${n} tables`)),
+  })}</div>
         <p class="acciones"><a class="btn primary" id="imprimir" href="${base}${esc(d.token)}" target="_blank" rel="noopener">${esc(bi('Imprimir carteles de mesa', 'Print table cards'))}</a>
           <a class="btn ghost" href="/m/${esc(d.token)}" target="_blank" rel="noopener">${esc(bi('Ver la página', 'See the page'))}</a></p>
         <p><b>${esc(bi(n === 0 ? 'Ningún escaneo este mes' : n === 1 ? '1 escaneo este mes' : `${num} escaneos este mes`,
@@ -283,11 +286,12 @@ PAGES['wifi-clientes'] = async (v) => {
   $('#qr', v).innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
 
   const enlace = () => {
-    const num = $('#numerar', v).checked ? Math.min(200, Math.max(1, Number($('#mesas', v).value) || 0)) : 0;
+    const num = $('#numerar', v).checked ? Math.min(200, Math.max(1, Number($('#mesasF [name=mesas]', v).value) || 12)) : 0;
     $('#imprimir', v).href = `${base}${d.token}${num ? `?mesas=${num}` : ''}`;
   };
   $('#numerar', v).onchange = () => { $('#mesasF', v).hidden = !$('#numerar', v).checked; enlace(); };
-  $('#mesas', v).oninput = enlace;
+  $('#mesasF', v).addEventListener('input', enlace);
+  $('#mesasF', v).addEventListener('change', enlace);
   const guarda = $('#guardaWifi', v);
   if (guarda) {
     guarda.onclick = async () => {

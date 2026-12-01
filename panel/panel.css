@@ -808,10 +808,7 @@ details.bloque .b-cuerpo { display: grid; gap: 14px; padding: 0 16px 16px; }
 .antes-ultima .antes-ic { display: grid; place-items: center; background: var(--glass, rgba(127,127,127,.12)); }
 .antes-ultima b, .antes-ultima small, .antes-ultima .antes-trato { display: block; }
 .antes-trato { color: var(--accent-text, #D6264A); font-weight: 700; }
-.antes-fila { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; }
-.antes-fila .etq { flex: 1; margin: 0; }
-.antes-fila .btn { min-width: 44px; min-height: 44px; justify-content: center; }
-.antes-fila output { min-width: 80px; text-align: center; font-weight: 800; }
+.antes-fila { margin: 6px 0 12px; }
 /* El importe no es un código: letra normal, a la izquierda. */
 .scan-box .ticket-in, .ticket-celda .ticket-in { font-size: 1rem; letter-spacing: normal; text-align: left; font-family: inherit; }
 .antes .f { max-width: 220px; }
@@ -1650,3 +1647,66 @@ dialog.modal { max-height: var(--cuadro-alto); }
   dialog.modal:not(.confirma)[open] { animation-name: mov-hoja-sube; }
   dialog.modal:not(.confirma) > form { padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Deslizadores y contadores (Iván, 30-11-2026; panel/deslizador.js), como la
+   app (`AmountSlider`, `CountStepper`). El número grande arriba es la casilla
+   (tocar y escribir); la barra, en tinta como las de filtros (el coral es para
+   la oferta y el botón principal); «Sin tope», un interruptor debajo. */
+.dz { display: grid; gap: 6px; min-width: 0; }
+.dz-etq { font-size: .875rem; font-weight: 600; color: var(--ink-2); }
+.dz-caja { display: grid; gap: 2px; padding: 10px 12px 6px; border: 1px solid var(--glass-border); background: var(--glass);
+  border-radius: 16px; min-width: 0; }
+.dz-cifra { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 6px; min-height: 48px;
+  padding: 2px 8px; border-radius: 12px; cursor: text; text-align: center; }
+.dz-cifra:hover { background: var(--soft); }
+.dz-antes, .dz-despues { font-size: 1rem; font-weight: 600; color: var(--ink-2); overflow-wrap: anywhere; }
+.dz-antes:empty, .dz-despues:empty { display: none; }
+/* El número: tan ancho como lo escrito (`--ch`, lo pone deslizador.js), 16 px o más (iOS no amplía). */
+.dz .dz-cifra input.dz-num[inputmode] { width: calc(var(--ch, 2) * 1ch + 14px); min-width: 3ch; max-width: 100%; height: 48px; padding: 0 6px; border: 0;
+  border-bottom: 2px dashed var(--field-border); border-radius: 8px 8px 0 0; background: transparent; color: var(--ink);
+  font: inherit; font-size: 1.75rem !important; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; }
+.dz .dz-cifra input.dz-num[inputmode]:focus { outline: none; border-bottom: 2px solid var(--ink); background: var(--elevated); }
+.dz input.dz-num:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.dz input.dz-num[aria-invalid="true"] { border-bottom-color: var(--ink); }
+.dz-lapiz { align-self: center; font-size: 18px; color: var(--ink-2); }
+.dz-ayuda { text-align: center; font-size: .8125rem; color: var(--ink-2); font-weight: 500; }
+.dz-err { margin: 2px 0; padding: 8px 12px; border-radius: 12px; background: var(--soft); font-size: .8125rem; font-weight: 600;
+  color: var(--ink); text-align: center; }
+.dz-err[hidden] { display: none; }
+.dz-barra { --pulgar: 24px; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer;
+  -webkit-appearance: none; appearance: none; accent-color: var(--ink); touch-action: pan-y; }
+.dz-barra:focus { outline: none; }
+.dz-barra:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 12px; }
+.dz-barra::-webkit-slider-runnable-track { height: 4px; border-radius: 4px;
+  background: linear-gradient(var(--ink), var(--ink)) 0 0 / calc(var(--p, 0) * 100%) 100% no-repeat, var(--field-border); }
+.dz-barra::-moz-range-track { height: 4px; border-radius: 4px; background: var(--field-border); }
+.dz-barra::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--ink); }
+.dz-barra::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--pulgar); height: var(--pulgar); margin-top: -10px;
+  border-radius: 50%; background: var(--ink); border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.dz-barra::-moz-range-thumb { width: var(--pulgar); height: var(--pulgar); border-radius: 50%; background: var(--ink);
+  border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.25); box-sizing: border-box; }
+.dz-extremos { display: flex; justify-content: space-between; gap: 12px; padding: 0 4px 2px; font-size: .8125rem; font-weight: 600;
+  color: var(--ink-2); }
+.dz-extremos span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-sin-valor { margin: 0; text-align: center; font-size: 1.5rem; font-weight: 800; color: var(--ink); }
+.dz-sin-valor:empty { display: none; }
+/* «Sin tope»: sin número, sin barra. */
+.dz.dz-sin-on .dz-cifra, .dz.dz-sin-on .dz-ayuda, .dz.dz-sin-on .dz-barra, .dz.dz-sin-on .dz-extremos, .dz.dz-sin-on .dz-err { display: none; }
+.dz-sin { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-size: .875rem; cursor: pointer; padding: 4px 2px; }
+.dz-sin input { width: 20px; height: 20px; margin: 2px 0 0; }
+.dz-sin small { display: block; font-weight: 500; margin-top: 2px; }
+/* El contador «− 2 +» de lo que se cuenta en directo. */
+.contador-f { display: grid; gap: 6px; }
+.contador { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 4px; padding: 4px 6px;
+  border: 1px solid var(--glass-border); background: var(--glass); border-radius: 16px; }
+.contador-b { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--field-border); border-radius: 50%;
+  background: transparent; color: var(--ink); font: inherit; font-size: 1.375rem; line-height: 1; cursor: pointer; }
+.contador-b:hover:not(:disabled) { background: var(--soft); }
+.contador-b:disabled { opacity: .38; cursor: default; }
+.contador-b:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.contador-v { text-align: center; font-weight: 800; font-size: 1.0625rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rrpp-horas { margin: 0 0 0 28px; }
+/* La barra no es una casilla: sin el borde ni el fondo de los campos del formulario. */
+.dz .dz-caja input.dz-barra[type=range] { width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.dz .dz-caja input.dz-barra[type=range]:focus { box-shadow: none; border: 0; }
+.dz.dz-sin-on .dz-pie { display: none; }

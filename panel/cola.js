@@ -78,18 +78,32 @@ PAGES.cola = async (v) => {
   const firmaDe = (x) => JSON.stringify([x.code, x.join_from_profile === true, x.queue && [x.queue.status, x.queue.waiting, x.queue.served, x.queue.pace_minutes,
     x.queue.auto_paused, (x.queue.entries || []).map((e) => [e.id, e.status])]]);
 
-  /** Ajustes para abrir (o cambiar tope y minutos). */
-  const camposAbrir = (max, min) => `
-      <label class="f"><span>${esc(I18N.t('Tope de personas'))}</span><input name="max" type="number" inputmode="numeric" min="5" max="300" required value="${esc(max)}"></label>
-      <label class="f"><span>${esc(I18N.t('Minutos para presentarse'))}</span><input name="min" type="number" inputmode="numeric" min="2" max="30" required value="${esc(min)}">
-        <small class="muted">${esc(I18N.t('Si no llega en ese tiempo, pasa el siguiente.'))}</small></label>`;
+  /** Ajustes para abrir (o cambiar tope y minutos): los deslizadores, como
+   * la app. `null` es «Sin tope de personas» / «Sin límite de tiempo»; solo
+   * se ofrece si la base ya lo sabe (`unlimited_people` en la respuesta;
+   * prod sin la migración 20261295300000 diría que null no vale). */
+  const sinTope = () => Object.prototype.hasOwnProperty.call(d || {}, 'unlimited_people');
+  const camposAbrir = (max, min, ultMax, ultMin) => `
+      ${Deslizador.html({
+    name: 'max', etiqueta: I18N.t('Tope de personas'), valor: max, min: 5, max: 300, paso: 5,
+    texto: (n) => (n === 1 ? bi('1 persona', '1 person') : bi(`${n} personas`, `${n} people`)),
+    sin: sinTope() ? { etiqueta: I18N.t('Sin tope de personas'), pista: I18N.t('Se apunta todo el que quiera hasta que cierres la cola.'), valor: I18N.t('Sin tope'), defecto: ultMax || 40 } : null,
+  })}
+      ${Deslizador.html({
+    name: 'min', etiqueta: I18N.t('Minutos para presentarse'), valor: min, min: 2, max: 30,
+    texto: (n) => `${n} min`,
+    sin: sinTope() ? { etiqueta: I18N.t('Sin límite de tiempo'), pista: I18N.t('Sin límite: espera hasta que lo quites tú.'), valor: I18N.t('Sin límite'), defecto: ultMin || 5 } : null,
+    ayuda: I18N.t('Si no llega en ese tiempo, pasa el siguiente.'),
+  })}`;
   const leeAbrir = (form) => {
-    const max = Number(form.max.value);
-    const min = Number(form.min.value);
-    if (!Number.isInteger(max) || max < 5 || max > 300) return { error: colaError('bad_max_people') };
-    if (!Number.isInteger(min) || min < 2 || min > 30) return { error: colaError('bad_call_minutes') };
+    const max = Deslizador.valor(form, 'max');
+    const min = Deslizador.valor(form, 'min');
+    if (max !== null && (!Number.isInteger(max) || max < 5 || max > 300)) return { error: colaError('bad_max_people') };
+    if (min !== null && (!Number.isInteger(min) || min < 2 || min > 30)) return { error: colaError('bad_call_minutes') };
     return { max, min };
   };
+  /** Lo de la última vez: el número, o null si era «sin tope». */
+  const conSin = (x, num, sin) => (sin === true && sinTope() ? null : num || x);
 
   /** La tarjeta del cartel (todas las pantallas). */
   const cartelCard = () => `<div class="card cola-cartel">
@@ -117,7 +131,7 @@ PAGES.cola = async (v) => {
         ${d.can_manage ? `
           <form class="card form cola-abrir" id="f-cola" novalidate>
             <div class="full">${helpBox(I18N.t('¿Cómo funciona?'), `<p>${esc(I18N.t('Quien llega escanea el cartel de la puerta, coge número y le avisamos en el móvil cuando le toca. Tú solo tocas «Avisar al siguiente». A quien no tenga la app lo apuntas tú y le llamas en voz alta. La lista se borra sola a las 6:00.'))}</p>`)}</div>
-            ${camposAbrir(d.max_people || 40, d.call_minutes || 5)}
+            ${camposAbrir(conSin(40, d.max_people, d.unlimited_people), conSin(5, d.call_minutes, d.unlimited_minutes), d.max_people, d.call_minutes)}
             <p class="err full" id="cola-err" role="alert"></p>
             <div class="full"><button class="btn primary" type="submit">${esc(I18N.t('Abrir la cola de hoy'))}</button></div>
           </form>`
@@ -150,7 +164,8 @@ PAGES.cola = async (v) => {
       </div>
       ${avisados.length ? `<h2 class="cola-h2">${esc(I18N.t('Avisados'))}</h2>
         <div class="card cola-lista">${avisados.map((e) => fila(e, `
-          <p class="cola-queda" data-plazo="${esc(e.call_deadline)}">${esc(bi(`Le quedan ${colaQueda(e.call_deadline)}`, `${colaQueda(e.call_deadline)} left`))}</p>
+          ${e.call_deadline ? `<p class="cola-queda" data-plazo="${esc(e.call_deadline)}">${esc(bi(`Le quedan ${colaQueda(e.call_deadline)}`, `${colaQueda(e.call_deadline)} left`))}</p>`
+    : `<p class="cola-queda">${esc(I18N.t('Sin límite de tiempo'))}</p>`}
           ${e.guest ? `<p class="cola-nota-fuerte">${ms('campaign')}${esc(I18N.t('Sin la app: llámale en voz alta'))}</p>` : ''}
           ${e.on_way_at ? `<p class="cola-nota-fuerte">${ms('check_circle_outline')}${esc(I18N.t('Va de camino'))}</p>` : ''}
           <div class="cola-dos"><button class="btn" type="button" data-llega="${esc(e.id)}">${esc(I18N.t('Ha llegado'))}</button>
@@ -301,7 +316,8 @@ PAGES.cola = async (v) => {
             intro: esc(I18N.t('Para quien no tiene la app: le llamas tú cuando le toque.')),
             fields: [
               { name: 'name', label: I18N.t('Nombre'), maxlength: 40, required: true },
-              { name: 'party', label: I18N.t('¿Cuántas personas?'), type: 'select', value: '1', options: Array.from({ length: 20 }, (_, i) => [String(i + 1), String(i + 1)]) },
+              { name: 'party', label: I18N.t('¿Cuántas personas?'), type: 'contador', value: 1, min: 1, max: 20,
+                texto: (n) => (n === 1 ? bi('1 persona', '1 person') : bi(`${n} personas`, `${n} people`)) },
             ],
             submit: I18N.t('Apuntar'),
           });
@@ -313,7 +329,9 @@ PAGES.cola = async (v) => {
           const q = d.queue || {};
           const r = await modal({
             title: I18N.t(que === 'abrir' ? 'Volver a abrir' : 'Cambiar tope y minutos'),
-            html: `<div class="form" style="grid-template-columns:1fr;margin:0">${camposAbrir(q.max_people || d.max_people || 40, q.call_minutes || d.call_minutes || 5)}</div>`,
+            html: `<div class="form" style="grid-template-columns:1fr;margin:0">${camposAbrir(
+              conSin(d.max_people || 40, q.max_people, q.unlimited_people), conSin(d.call_minutes || 5, q.call_minutes, q.unlimited_minutes),
+              q.max_people || d.max_people, q.call_minutes || d.call_minutes)}</div>`,
             submit: I18N.t(que === 'abrir' ? 'Volver a abrir' : 'Guardar'),
           });
           if (r === null) return;

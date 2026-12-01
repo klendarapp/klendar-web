@@ -807,11 +807,12 @@ function rrppFormularioHtml(o, datos) {
     </div>
   </div>`;
   const codigo = `<div id="rrppCod" class="rrpp-opc bl-fila" ${oculto}>
-    <p class="rrpp-preg">${esc(bi('Plazas por RRPP', 'Places per promoter'))}</p>
-    <div class="rrpp-fila">
-      <label class="opcion"><input type="checkbox" name="rrpp_sin_limite" ${o.promoter_quota ? '' : 'checked'}><span>${esc(bi('Sin límite', 'No limit'))}</span></label>
-      <input type="number" name="promoter_quota" min="1" max="10000" step="1" value="${esc(o.promoter_quota ?? '')}" aria-label="${esc(bi('Plazas por RRPP', 'Places per promoter'))}" ${o.promoter_quota ? '' : 'disabled'}>
-    </div>
+    ${Deslizador.html({
+    name: 'promoter_quota', etiqueta: bi('Plazas por RRPP', 'Places per promoter'), valor: o.promoter_quota || null,
+    min: 1, max: 10000, crecientes: true, hasta: 1000,
+    texto: (n) => (n === 1 ? bi('1 plaza', '1 place') : bi(`${n} plazas`, `${n} places`)),
+    sin: { etiqueta: bi('Sin tope por RRPP', 'No limit per promoter'), pista: bi('Cada RRPP puede apuntar a todas las personas que quiera.', 'Each promoter can add as many people as they like.'), valor: bi('Sin tope', 'No limit'), defecto: 50 },
+  })}
     <p class="hint">${esc(bi('Los códigos anulados o caducados devuelven la plaza. Puedes cambiarlo para un RRPP concreto en «RRPP».', 'Cancelled or expired codes give the place back. You can change it for a particular promoter in “Promoters”.'))}</p>
     <p class="rrpp-preg">${esc(bi('¿Hasta cuándo vale el código?', 'How long is the code valid?'))}</p>
     <label class="opcion"><input type="radio" name="rrpp_validez" value="siempre" ${validez === 'siempre' ? 'checked' : ''}><span>${esc(bi('Mientras dure la publicación', 'While the publication lasts'))}</span></label>
@@ -820,11 +821,11 @@ function rrppFormularioHtml(o, datos) {
       <label class="opcion"><input type="radio" name="rrpp_validez" value="hasta" ${validez === 'hasta' ? 'checked' : ''}><span>${esc(bi('Hasta una hora fija', 'Until a set time'))}</span></label>
       <input type="time" name="promoter_code_until" value="${esc(hasta || '01:00')}" aria-label="${esc(bi('Hasta una hora fija', 'Until a set time'))}">
     </div>
-    <div class="rrpp-fila">
-      <label class="opcion"><input type="radio" name="rrpp_validez" value="horas" ${validez === 'horas' ? 'checked' : ''}><span>${esc(bi('Durante', 'For'))}</span></label>
-      <input type="number" name="promoter_code_hours" min="1" max="24" step="1" value="${esc(o.promoter_code_hours || 3)}" aria-label="${esc(bi('Horas', 'Hours'))}">
-      <span>${esc(bi('horas desde que se apunta', 'hours after signing up'))}</span>
-    </div>
+    <label class="opcion"><input type="radio" name="rrpp_validez" value="horas" ${validez === 'horas' ? 'checked' : ''}><span>${esc(bi('Durante unas horas desde que se apunta', 'For some hours after signing up'))}</span></label>
+    <div class="rrpp-horas">${Deslizador.html({
+    name: 'promoter_code_hours', etiqueta: bi('Horas desde que se apunta', 'Hours after signing up'), valor: Math.min(24, Math.max(1, Number(o.promoter_code_hours || 3))),
+    min: 1, max: 24, texto: (n) => (n === 1 ? bi('1 hora', '1 hour') : bi(`${n} horas`, `${n} hours`)),
+  })}</div>
     <p class="hint" style="margin:6px 0 0">${esc(bi('Nunca pasa del final de la publicación.', 'It never goes past the end of the publication.'))}</p>
   </div>`;
   const resumen = `<div class="card rrpp-resumen" id="rrppRes" style="margin:14px 0 0;padding:12px 14px" aria-live="polite" ${oculto}>
@@ -843,10 +844,8 @@ function rrppFormularioEngancha(v) {
     const ttl = $('#ttlRow', v);
     if (ttl && aud === 'promoters') ttl.hidden = true;
     $('#rrppAlgunos', v).hidden = ($('[name=promoter_scope]:checked', v)?.value || 'all') !== 'some';
-    const sin = $('[name=rrpp_sin_limite]', v).checked;
-    $('[name=promoter_quota]', v).disabled = sin;
   };
-  $$('[name=audience], [name=promoter_scope], [name=rrpp_sin_limite]', v).forEach((el) => el.addEventListener('change', sync));
+  $$('[name=audience], [name=promoter_scope]', v).forEach((el) => el.addEventListener('change', sync));
   // Sin RRPP: al volver de «Invitar a un RRPP» (otra pestaña), la lista otra
   // vez; con alguno, la elección («Todos» de serie).
   const alVolver = async () => {
@@ -878,7 +877,7 @@ function rrppFormularioEngancha(v) {
     const validez = $('[name=rrpp_validez]:checked', v)?.value || 'siempre';
     const h = $('[name=promoter_code_until]', v)?.value || '';
     const n = Number($('[name=promoter_code_hours]', v)?.value) || 0;
-    const sin = $('[name=rrpp_sin_limite]', v)?.checked;
+    const sin = $('[name=promoter_quota]', v)?.disabled;
     const cupo = Number($('[name=promoter_quota]', v)?.value) || 0;
     const algunos = ($('[name=promoter_scope]:checked', v)?.value || 'all') === 'some';
     const elegidos = $$('[name=rrpp_elegido]:checked', v).map((x) => x.closest('label')?.querySelector('span')?.firstChild?.textContent?.trim()).filter(Boolean);
@@ -897,7 +896,10 @@ function rrppFormularioEngancha(v) {
   resumen();
   // Escribir una hora o unas horas ya elige esa opción.
   $('[name=promoter_code_until]', v).addEventListener('input', () => { $('[name=rrpp_validez][value=hasta]', v).checked = true; });
-  $('[name=promoter_code_hours]', v).addEventListener('input', () => { $('[name=rrpp_validez][value=horas]', v).checked = true; });
+  const horas = $('[name=promoter_code_hours]', v).closest('.dz');
+  const eligeHoras = () => { $('[name=rrpp_validez][value=horas]', v).checked = true; };
+  horas.addEventListener('input', eligeHoras);
+  horas.addEventListener('change', eligeHoras);
   sync();
 }
 
@@ -909,10 +911,10 @@ function rrppFormularioLee(v) {
   const scope = !sinRrpp && $('[name=promoter_scope]:checked', v)?.value === 'some' ? 'some' : 'all';
   const ids = sinRrpp ? [] : $$('[name=rrpp_elegido]:checked', v).map((el) => el.value);
   if (scope === 'some' && !ids.length) return { error: bi('Marca al menos un RRPP o elige «Todos».', 'Tick at least one promoter or choose “All”.'), el: $('[name=promoter_scope][value=some]', v) };
-  let quota = null;
-  if (!$('[name=rrpp_sin_limite]', v).checked) {
-    quota = Number($('[name=promoter_quota]', v).value);
-    if (!Number.isInteger(quota) || quota < 1 || quota > 10000) return { error: bi('Las plazas por RRPP van de 1 a 10.000 (o «Sin límite»).', 'Places per promoter go from 1 to 10,000 (or “No limit”).'), el: $('[name=promoter_quota]', v) };
+  // «Sin tope por RRPP» es null (como antes «Sin límite»).
+  const quota = Deslizador.valor(v, 'promoter_quota');
+  if (quota !== null && (!Number.isInteger(quota) || quota < 1 || quota > 10000)) {
+    return { error: bi('Las plazas por RRPP van de 1 a 10.000 (o «Sin tope»).', 'Places per promoter go from 1 to 10,000 (or “No limit”).'), el: $('[name=promoter_quota]', v) };
   }
   const validez = $('[name=rrpp_validez]:checked', v)?.value || 'siempre';
   let until = null;
@@ -921,7 +923,7 @@ function rrppFormularioLee(v) {
     until = String($('[name=promoter_code_until]', v).value || '').slice(0, 5);
     if (!/^\d{2}:\d{2}$/.test(until)) return { error: bi('Elige hasta qué hora vale el código.', 'Choose the time the code is valid until.'), el: $('[name=promoter_code_until]', v) };
   } else if (validez === 'horas') {
-    hours = Number($('[name=promoter_code_hours]', v).value);
+    hours = Deslizador.valor(v, 'promoter_code_hours');
     if (!Number.isInteger(hours) || hours < 1 || hours > 24) return { error: bi('El código puede valer de 1 a 24 horas.', 'The code can be valid for 1 to 24 hours.'), el: $('[name=promoter_code_hours]', v) };
   }
   return {

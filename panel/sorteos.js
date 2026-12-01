@@ -276,15 +276,21 @@ async function sorteoForm(v, d, g) {
       <label class="f"><span>${esc(bi('Qué incluye (opcional)', "What's included (optional)"))}</span><textarea name="desc" rows="3" maxlength="600">${esc(g?.description || '')}</textarea></label>
       <label class="f"><span>${esc(bi('Valor aproximado', 'Approximate value'))} (€)</span><input name="value" inputmode="decimal" maxlength="10" required placeholder="${en ? '50.00' : '50,00'}" value="${esc(valor)}"></label>
       <p class="sorteo-irpf" id="sorteo-irpf" hidden>${esc(bi('Más de 300 €: tienes que hacer el ingreso a cuenta del 19 % del IRPF y pedir el NIF a quien gane.', 'Over €300: you have to make the 19% income tax payment on account and ask the winner for their tax ID.'))}</p>
-      <label class="f"><span>${esc(bi('Número de ganadores', 'Number of winners'))}</span><select name="winners">${[...Array(10)].map((_, i) => `<option value="${i + 1}"${(g?.winners || 1) === i + 1 ? ' selected' : ''}>${i + 1}</option>`).join('')}</select>
-        <small class="muted" id="sorteo-sup"></small></label>
+      <div class="f">${Deslizador.html({
+    name: 'winners', etiqueta: bi('Número de ganadores', 'Number of winners'), valor: Math.min(10, Math.max(1, Number(g?.winners || 1))), min: 1, max: 10,
+    texto: (n) => (n === 1 ? bi('1 ganador', '1 winner') : bi(`${n} ganadores`, `${n} winners`)),
+  })}
+        <small class="muted" id="sorteo-sup"></small></div>
       <label class="f"><span>${esc(bi('Termina', 'Ends'))}</span><input name="ends" type="datetime-local" required min="${esc(min)}" max="${esc(max)}" value="${esc(fin)}">
         <small class="muted">${esc(bi('De 1 hora a 90 días desde ahora.', 'From 1 hour to 90 days from now.'))}</small></label>
       <label class="opcion"><input type="checkbox" name="fav"${g ? (g.requires_favorite ? ' checked' : '') : ' checked'}><span><b>${esc(bi('Requisito: tener tu negocio en favoritos', 'Requirement: have your business in their favourites'))}</b><br>
         <small class="muted">${esc(bi('Es lo único que se puede pedir: participar es gratis y sin compra.', "It's the only thing you can ask for: entering is free, no purchase needed."))}</small></span></label>
       <label class="opcion"><input type="checkbox" name="adults"${g?.adults_only ? ' checked' : ''}><span><b>${esc(bi('Solo mayores de 18', '18+ only'))}</b><br>
         <small class="muted">${esc(bi('Si el premio lleva alcohol. Si lo detectamos, lo marcamos nosotros.', "If the prize includes alcohol. If we spot it, we'll mark it ourselves."))}</small></span></label>
-      <label class="f"><span>${esc(bi('Plazo para aceptar el premio (días)', 'Time to accept the prize (days)'))}</span><input name="claim" type="number" inputmode="numeric" min="3" max="30" required value="${esc(g?.claim_days || 7)}"></label>
+      ${Deslizador.html({
+    name: 'claim', etiqueta: bi('Plazo para aceptar el premio', 'Time to accept the prize'), valor: Math.min(30, Math.max(3, Number(g?.claim_days || 7))), min: 3, max: 30,
+    texto: (n) => bi(`${n} días`, `${n} days`),
+  })}
       <label class="f"><span>${esc(bi('Condiciones (opcional)', 'Conditions (optional)'))}</span><textarea name="terms" rows="3" maxlength="1000">${esc(g?.terms || '')}</textarea>
         <small class="muted">${esc(bi('Cómo y dónde se recoge, fechas para usarlo…', 'How and where to collect it, dates to use it…'))}</small></label>
       <fieldset class="sorteo-organiza"><legend>${esc(bi('Quién organiza', "Who's running it"))}</legend>

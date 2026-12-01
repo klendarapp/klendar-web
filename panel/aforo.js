@@ -331,13 +331,13 @@ async function afdAjustes(v) {
         <span><b>${esc(bi('Aforo en directo', 'Live capacity'))}</b> <small class="muted">${esc(bi('Cuenta en la puerta con +1 y −1, y «¿Hay sitio ahora?» se pone solo.', 'Count at the door with +1 and −1, and “Room right now?” sets itself.'))}</small></span></label>
       <label class="f full casilla"><input type="checkbox" name="show" ${st.show_public === false ? '' : 'checked'}>
         <span><b>${esc(bi('Enseñar en mi ficha si hay sitio', 'Show on my page if there’s room'))}</b> <small class="muted" id="afdShowTxt"></small></span></label>
-      <label class="f full"><span>${esc(bi('Aforo máximo', 'Maximum capacity'))}</span>
-        <span class="afd-con-unidad"><input name="max" type="number" inputmode="numeric" min="1" max="100000" step="1" value="${esc(st.max ?? '')}"><span class="muted">${esc(bi('personas', 'people'))}</span></span>
-        <small class="err-txt" data-err="max" hidden></small></label>
-      <label class="f"><span>${esc(bi('Casi lleno desde', 'Nearly full from'))}</span>
-        <span class="afd-con-unidad"><input name="almost" type="number" inputmode="numeric" min="10" max="95" step="1" value="${esc(st.almost_pct ?? 70)}"><span class="muted">%</span></span></label>
-      <label class="f"><span>${esc(bi('Lleno desde', 'Full from'))}</span>
-        <span class="afd-con-unidad"><input name="full" type="number" inputmode="numeric" min="15" max="100" step="1" value="${esc(st.full_pct ?? 95)}"><span class="muted">%</span></span></label>
+      ${Deslizador.html({
+    name: 'max', etiqueta: bi('Aforo máximo', 'Maximum capacity'), valor: st.max ?? 120, min: 1, max: 100000, crecientes: true, hasta: 2000, clase: 'full',
+    texto: (n) => (n === 1 ? bi('1 persona', '1 person') : bi(`${n} personas`, `${n} people`)),
+  })}
+      <small class="err-txt full" data-err="max" hidden></small>
+      ${Deslizador.html({ name: 'almost', etiqueta: bi('Casi lleno desde', 'Nearly full from'), valor: st.almost_pct ?? 70, min: 10, max: 95, paso: 5, texto: (n) => `${n} %` })}
+      ${Deslizador.html({ name: 'full', etiqueta: bi('Lleno desde', 'Full from'), valor: st.full_pct ?? 95, min: 15, max: 100, paso: 5, texto: (n) => `${n} %` })}
       <p class="hint full" id="afdCasiTxt">${esc(casiTxt(st.almost_pct ?? 70))}</p>
       <small class="err-txt full" data-err="pct" hidden></small>
       <p class="help full afd-aviso">${esc(bi('El aforo lo pones y lo cuentas tú, y tiene que ser real. Klendar no controla el aforo legal de tu local.', 'You set the capacity and you do the counting, and it has to be real. Klendar doesn’t check your venue’s legal capacity.'))}</p>
@@ -354,10 +354,16 @@ async function afdAjustes(v) {
   };
   showTxt();
   el.show.addEventListener('change', showTxt);
-  el.almost.addEventListener('input', () => {
+  // «Casi lleno» manda: «Lleno» queda al menos 5 puntos por encima (como la app).
+  const casi = () => {
     const n = Number(el.almost.value);
-    if (Number.isFinite(n) && n > 0) $('#afdCasiTxt', v).textContent = casiTxt(n);
-  });
+    if (!Number.isFinite(n) || n <= 0) return;
+    $('#afdCasiTxt', v).textContent = casiTxt(n);
+    if (Number(el.full.value) < n + 5) Deslizador.pon(el.full, Math.min(100, n + 5));
+  };
+  const almostDz = el.almost.closest('.dz');
+  almostDz.addEventListener('input', casi);
+  almostDz.addEventListener('change', casi);
   f.onsubmit = async (e) => {
     e.preventDefault();
     err('max', ''); err('pct', '');

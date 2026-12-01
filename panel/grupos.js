@@ -70,7 +70,10 @@ PAGES.grupos = async (v) => {
       <summary><b>${esc(S.weTake)}</b> <span class="muted">${esc(cfg.enabled ? `${S.upTo(cfg.max_people)} · ${kinds.map((k) => KGp.plural(k, L)).join(' · ')}` : bi('Sin activar', 'Off'))}</span></summary>
       <form class="form grupo-ajustes" id="f-grupos" novalidate>
       <label class="opcion"><input type="checkbox" name="enabled"${cfg.enabled ? ' checked' : ''}><span><b>${esc(S.weTake)}</b></span></label>
-      <label class="f"><span>${esc(S.maxPeople)}</span><input name="max" type="number" inputmode="numeric" min="2" max="500" value="${esc(cfg.max_people || 20)}" required></label>
+      ${Deslizador.html({
+    name: 'max', etiqueta: S.maxPeople, valor: Math.min(500, Math.max(2, Number(cfg.max_people || 20))), min: 2, max: 500, crecientes: true,
+    texto: (n) => (I18N.lang === 'en' ? `${n} people` : I18N.t(`${n} personas`)),
+  })}
       <fieldset class="grupo-para-que"><legend>${esc(S.forWhat)}</legend>
         ${KGp.KINDS.map((k) => `<label class="opcion"><input type="checkbox" name="kind" value="${k}"${kinds.includes(k) ? ' checked' : ''}><span>${esc(KGp.plural(k, L))}</span></label>`).join('')}
       </fieldset>

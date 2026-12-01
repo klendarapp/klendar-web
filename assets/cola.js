@@ -33,6 +33,7 @@
       noPace: 'La espera aproximada sale cuando avancen los primeros',
       login: 'Entrar para coger número',
       help: (x) => `Te avisamos en el móvil cuando te toque. Tendrás ${x} minutos para presentarte.`,
+      helpSinLimite: 'Te avisamos en el móvil cuando te toque. Te esperan hasta que llegues.',
       none: 'Hoy no hay cola virtual',
       noneBody: (b) => `${b} no ha abierto la cola. Pregunta en la puerta.`,
       ended: 'La cola de hoy ha terminado',
@@ -56,6 +57,7 @@
       noPace: 'The estimated wait appears once the first people have been seen',
       login: 'Log in to get a number',
       help: (x) => `We'll let you know on your phone when it's your turn. You'll have ${x} minutes to get there.`,
+      helpSinLimite: 'We’ll let you know on your phone when it’s your turn. They’ll wait until you get there.',
       none: 'No virtual queue today',
       noneBody: (b) => `${b} hasn't opened the queue. Ask at the door.`,
       ended: "Today's queue has finished",
@@ -152,7 +154,7 @@
           <a class="pill accent" href="${esc(entrar(lang, code))}" rel="nofollow">${esc(S.login)}</a>
           ${verLocal('')}
         </div>
-        <p class="muted cola-ayuda">${esc(S.help(q.call_minutes || 5))}</p>
+        <p class="muted cola-ayuda">${esc(q.unlimited_minutes ? S.helpSinLimite : S.help(q.call_minutes || 5))}</p>
       </section>`;
   }
 

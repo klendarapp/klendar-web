@@ -69,6 +69,11 @@ const encEstado = (s) => bi(...(ENC_ESTADO[s] || ENC_ESTADO.pending));
 const encQue = (o) => (o.quantity > 1 ? `${o.quantity} × ${o.item_name}` : o.item_name);
 const encDia = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'short' });
 const encVivo = (s) => ['pending', 'accepted', 'ready'].includes(s);
+/** La antelación y el plazo para anular (horas): los pasos del deslizador,
+ * los mismos que la app (`preorderLeadChoices`, `preorderCancelChoices`);
+ * se puede escribir cualquiera (0–720 y 0–168, como la base). */
+const ENC_ANTELACION = [0, 1, 2, 3, 4, 6, 8, 12, 18, 24, 36, 48, 72, 96, 120, 168, 336, 504, 720];
+const ENC_ANULAR = [0, 1, 2, 3, 4, 6, 8, 12, 24, 48, 72, 96, 168];
 const ENC_DIAS = [[1, 'Lunes', 'Monday'], [2, 'Martes', 'Tuesday'], [3, 'Miércoles', 'Wednesday'], [4, 'Jueves', 'Thursday'],
   [5, 'Viernes', 'Friday'], [6, 'Sábado', 'Saturday'], [7, 'Domingo', 'Sunday']];
 
@@ -209,14 +214,25 @@ function encFormulario(caja, d, i, hecho) {
       <br><label><input type="checkbox" name="al_none" ${i?.allergens_none ? 'checked' : ''}> ${esc(bi('Sin alérgenos de la lista', 'None of the listed allergens'))}</label></fieldset>
     <label class="f"><span>${esc(bi('Opciones (opcional)', 'Options (optional)'))}</span><textarea name="options" rows="3" placeholder="${esc(bi('Tamaño: Pequeño, Mediano, Grande', 'Size: Small, Medium, Large'))}">${esc((i?.options || []).map((g) => `${g.name}: ${g.values.join(', ')}`).join('\n'))}</textarea>
       <small class="muted">${esc(bi('Una por línea: «Nombre: valor, valor». Hasta 4.', 'One per line: “Name: value, value”. Up to 4.'))}</small></label>
-    <label class="f"><span>${esc(bi('Antelación mínima', 'Minimum notice'))}</span>${sel('lead', [0, 2, 4, 12, 24, 48, 72, 168].map((h) => [h, horas(h, true)]), i?.lead_hours ?? 24)}</label>
+    ${Deslizador.html({
+    name: 'lead', etiqueta: bi('Antelación mínima', 'Minimum notice'), valor: Math.min(720, Math.max(0, Number(i?.lead_hours ?? 24))),
+    min: 0, max: 720, pasos: ENC_ANTELACION, sufijo: 'h', texto: (h) => horas(h, true),
+  })}
     <label class="f"><span>${esc(bi('Días y horas de recogida', 'Pick-up days and times'))}</span>${sel('mode', [['week', bi('Días de la semana', 'Days of the week')], ['dates', bi('Fechas', 'Dates')]], sch.mode)}</label>
     <div id="encSemana">${ENC_DIAS.map(([n, es, en]) => `<label class="f"><span>${esc(bi(es, en))}</span><input name="w${n}" value="${esc(franjas(sch.week?.[n]))}" placeholder="09:00-14:00, 17:00-20:00"></label>`).join('')}</div>
     <div id="encFechas"><label class="f"><span>${esc(bi('Desde', 'From'))}</span><input type="date" name="from" value="${esc(sch.from || '')}"></label>
       <label class="f"><span>${esc(bi('Hasta', 'To'))}</span><input type="date" name="to" value="${esc(sch.to || '')}"></label>
       <label class="f"><span>${esc(bi('Franjas de cada día', 'Time slots each day'))}</span><input name="slots" value="${esc(franjas(sch.slots))}" placeholder="10:00-14:00"></label></div>
-    <label class="f"><span>${esc(bi('Máximo por día (opcional)', 'Daily maximum (optional)'))}</span><input name="max" type="number" min="1" max="999" value="${i?.daily_max ?? ''}"></label>
-    <label class="f"><span>${esc(bi('Plazo para anular', 'Cancellation deadline'))}</span>${sel('cancel', [0, 2, 12, 24, 48].map((h) => [h, horas(h, false)]), i?.cancel_hours ?? 24)}</label>
+    ${Deslizador.html({
+    name: 'max', etiqueta: bi('Máximo por día', 'Daily maximum'), valor: i?.daily_max ?? null, min: 1, max: 999, crecientes: true, hasta: 200,
+    texto: (n) => bi(`${n} al día`, `${n} a day`),
+    sin: { etiqueta: bi('Sin tope por día', 'No daily limit'), pista: bi('Haces todas las que te pidan: ningún día se llena.', 'You make as many as people order: no day fills up.'), valor: bi('Sin tope', 'No limit'), defecto: 10 },
+    ayuda: bi('Cuántas puedes hacer cada día. Lleno el día, no se ofrece.', 'How many you can make each day. Once a day is full, it isn’t offered.'),
+  })}
+    ${Deslizador.html({
+    name: 'cancel', etiqueta: bi('Plazo para anular', 'Cancellation deadline'), valor: Math.min(168, Math.max(0, Number(i?.cancel_hours ?? 24))),
+    min: 0, max: 168, pasos: ENC_ANULAR, sufijo: 'h', texto: (h) => horas(h, false),
+  })}
     <label><input type="checkbox" name="adults" ${i?.adults_only ? 'checked' : ''}> ${esc(bi('Solo mayores de 18', 'Over-18s only'))}</label>
     <div class="foot"><button type="submit" class="btn primary principal">${esc(i ? bi('Guardar', 'Save') : bi('Crear', 'Create'))}</button></div></form>`;
   const f = $('#encF', caja);
@@ -251,8 +267,8 @@ function encFormulario(caja, d, i, hecho) {
       : { mode: 'dates', from: fe.from.value, to: fe.to.value, slots: lee(fe.slots.value) };
     const p = {
       name: fe.name.value, description: fe.description.value, photo_url: foto, price_from_cents: Number.isFinite(precio) ? precio : -1,
-      options: opciones, lead_hours: Number(fe.lead.value), schedule, daily_max: fe.max.value ? Number(fe.max.value) : null,
-      cancel_hours: Number(fe.cancel.value), adults_only: fe.adults.checked,
+      options: opciones, lead_hours: Deslizador.valor(f, 'lead') ?? 24, schedule, daily_max: Deslizador.valor(f, 'max'),
+      cancel_hours: Deslizador.valor(f, 'cancel') ?? 24, adults_only: fe.adults.checked,
       allergens: [...f.querySelectorAll('[name="al"]:checked')].map((c) => c.value), allergens_none: fe.al_none.checked,
     };
     try {

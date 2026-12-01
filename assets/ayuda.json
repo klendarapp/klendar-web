@@ -1,5 +1,5 @@
 {
- "version": "24ff7d90d427",
+ "version": "3ec026c6b187",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -190,7 +190,7 @@
     "q": "¿Cómo funciona la cola virtual?",
     "a": [
      {
-      "t": "Si un local tiene cola virtual, en la puerta hay un cartel con un QR. Lo escaneas, dices cuántos sois y coges número (con tu cuenta, en la app o en la web). Ves cuántos tienes delante y una espera aproximada, y cuando te toca te avisamos en el móvil: tienes unos minutos para presentarte. Si te vas, «Salir de la cola». La lista se borra al acabar el día."
+      "t": "Si un local tiene cola virtual, en la puerta hay un cartel con un QR. Lo escaneas, dices cuántos sois y coges número (con tu cuenta, en la app o en la web). Ves cuántos tienes delante y una espera aproximada, y cuando te toca te avisamos en el móvil: tienes unos minutos para presentarte (si el local no pone límite de tiempo, te esperan hasta que llegues). Si te vas, «Salir de la cola». La lista se borra al acabar el día."
      }
     ]
    },
@@ -737,7 +737,7 @@
     "q": "¿Cómo pongo una cola virtual en la puerta?",
     "a": [
      {
-      "t": "En Mi negocio → «Cola virtual» (también en el panel web): imprime el «Cartel para la puerta» y abre la cola cada día con el tope de personas y los minutos que tiene cada uno para presentarse. Quien llega escanea el cartel y coge número; tú solo tocas «Avisar al siguiente» y le avisamos en el móvil. A quien no tenga la app lo apuntas tú. La lista se borra sola al acabar el día (a las 6:00) o al pulsar «Terminar por hoy»."
+      "t": "En Mi negocio → «Cola virtual» (también en el panel web): imprime el «Cartel para la puerta» y abre la cola cada día con el tope de personas y los minutos que tiene cada uno para presentarse: con el deslizador o tocando el número para escribirlo. También puedes dejarla «Sin tope de personas» o «Sin límite de tiempo» (entonces, a quien avisas lo esperan hasta que lo quites tú). Quien llega escanea el cartel y coge número; tú solo tocas «Avisar al siguiente» y le avisamos en el móvil. A quien no tenga la app lo apuntas tú. La lista se borra sola al acabar el día (a las 6:00) o al pulsar «Terminar por hoy»."
      }
     ]
    },
@@ -962,7 +962,7 @@
     "q": "How does the virtual queue work?",
     "a": [
      {
-      "t": "If a venue has a virtual queue, there's a poster with a QR code on the door. Scan it, say how many of you there are and get a number (with your account, in the app or on the web). You see how many people are ahead of you and an estimated wait, and when it's your turn we let you know on your phone: you have a few minutes to get there. If you leave, tap “Leave the queue”. The list is deleted at the end of the day."
+      "t": "If a venue has a virtual queue, there's a poster with a QR code on the door. Scan it, say how many of you there are and get a number (with your account, in the app or on the web). You see how many people are ahead of you and an estimated wait, and when it's your turn we let you know on your phone: you have a few minutes to get there (if the venue sets no time limit, they wait until you arrive). If you leave, tap “Leave the queue”. The list is deleted at the end of the day."
      }
     ]
    },
@@ -1509,7 +1509,7 @@
     "q": "How do I set up a virtual queue at the door?",
     "a": [
      {
-      "t": "In My business → “Virtual queue” (also on the web dashboard): print the “Poster for the door” and open the queue each day with the maximum number of people and the minutes each person has to show up. People scan the poster when they arrive and get a number; you just tap “Call the next one” and we let them know on their phone. You add anyone without the app yourself. The list deletes itself at the end of the day (at 6:00) or when you tap “Finish for today”."
+      "t": "In My business → “Virtual queue” (also on the web dashboard): print the “Poster for the door” and open the queue each day with the maximum number of people and the minutes each person has to show up: with the slider or by tapping the number to type it. You can also leave it with “No limit on people” or “No time limit” (then whoever you call is waited for until you take them off). People scan the poster when they arrive and get a number; you just tap “Call the next one” and we let them know on their phone. You add anyone without the app yourself. The list deletes itself at the end of the day (at 6:00) or when you tap “Finish for today”."
      }
     ]
    },

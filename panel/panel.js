@@ -751,6 +751,8 @@ function modal({ title, intro, html = '', fields = [], submit = 'Guardar', dange
     const field = (f) => {
       if (f.type === 'select') return `<label class="f"><span>${esc(f.label)}</span><select name="${f.name}">${f.options.map((o) => `<option value="${esc(o[0])}" ${o[0] == f.value ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`;
       if (f.type === 'checkbox') return `<label class="f" style="grid-template-columns:auto 1fr;align-items:center"><input type="checkbox" name="${f.name}" ${f.value ? 'checked' : ''}><span>${esc(f.label)}</span></label>`;
+      // Lo que se cuenta en directo («¿Cuántas personas?»): − / +.
+      if (f.type === 'contador') return Contador.html({ name: f.name, etiqueta: f.label, valor: Number(f.value) || f.min, min: f.min, max: f.max, texto: f.texto });
       const extra = `${f.required ? 'required' : ''} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''} ${f.maxlength ? `maxlength="${f.maxlength}"` : ''} ${f.min ? `min="${esc(f.min)}"` : ''} ${f.max ? `max="${esc(f.max)}"` : ''}`;
       const help = f.help ? `<small class="muted">${esc(f.help)}</small>` : '';
       if (f.type === 'textarea') return `<label class="f"><span>${esc(f.label)}</span><textarea name="${f.name}" rows="${f.rows || 5}" ${extra}>${esc(f.value ?? '')}</textarea>${help}</label>`;
@@ -3599,7 +3601,12 @@ async function offerForm(v, id, kindDefault, desde = null) {
           <label class="f" id="entradasRow"><span>Enlace de entradas <small>(opcional)</small></span><input name="external_url" value="${esc(o.external_url || '')}" placeholder="https://"></label>
           <p class="hint" id="entradasAyuda" hidden></p>
         </div>
-        <label class="f"><span>Aforo / unidades</span><input name="max_redemptions" type="number" min="1" value="${o.max_redemptions ?? ''}" placeholder="${esc(I18N.t('Vacío = sin límite'))}"></label>
+        ${Deslizador.html({
+    name: 'max_redemptions', etiqueta: I18N.t('Aforo / unidades'), valor: o.max_redemptions ?? null,
+    min: 1, max: 100000, crecientes: true, hasta: 1000,
+    texto: (n) => (n === 1 ? bi('1 plaza', '1 place') : bi(`${n} plazas`, `${n} places`)),
+    sin: { etiqueta: I18N.t('Sin tope de plazas'), pista: I18N.t('Se puede canjear o reservar sin un número máximo.'), valor: I18N.t('Sin tope'), defecto: 50 },
+  })}
         <div id="plazasRow" class="bl-fila">
           <p class="etq">Cómo se llenan las plazas</p>
           ${elige('holds_seats', [['si', I18N.t('El código guarda la plaza')], ['no', I18N.t('Por orden de llegada')]], o.holds_seats === false ? 'no' : 'si', I18N.t('Cómo se llenan las plazas'))}
@@ -3608,8 +3615,10 @@ async function offerForm(v, id, kindDefault, desde = null) {
         <p class="hint" id="esperaNota">Si se llena, la gente puede apuntarse a la lista de espera.</p>
         <div id="reservaRow" class="bl-fila">
           <label class="opcion"><input type="checkbox" name="reservations_enabled" ${o.reservations_enabled ? 'checked' : ''}><span><b>Reserva de plaza (sin pago)</b><br><small class="muted">Reservan desde la app y enseñan el código en la puerta.</small></span></label>
-          <label class="f" id="seatsRow"><span>Plazas por persona <small>(con un mismo código)</small></span><select name="max_seats">
-            ${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}" ${Number(o.max_seats || 1) === n ? 'selected' : ''}>${n === 1 ? esc(I18N.t('1 (solo quien reserva)')) : esc(bi(`${n} personas`, `${n} people`))}</option>`).join('')}</select></label>
+          <div id="seatsRow">${Deslizador.html({
+    name: 'max_seats', etiqueta: I18N.t('Plazas por persona (con un mismo código)'), valor: Math.min(6, Math.max(1, Number(o.max_seats || 1))),
+    min: 1, max: 6, texto: (n) => (n === 1 ? I18N.t('1 (solo quien reserva)') : bi(`${n} personas`, `${n} people`)),
+  })}</div>
           <div id="nominativasRow" class="bl-fila">
             <p class="etq">Entradas</p>
             ${elige('named_tickets', [['no', I18N.t('Normales')], ['si', I18N.t('Nominativas')]], o.named_tickets === true ? 'si' : 'no', I18N.t('Entradas'))}
@@ -3630,7 +3639,10 @@ async function offerForm(v, id, kindDefault, desde = null) {
           ${elige('code_ttl_minutes', [[5, I18N.t('5 minutos')], [30, I18N.t('30 minutos')], [180, I18N.t('3 horas')], [1440, I18N.t('1 día')], ['', I18N.t('Sin caducidad')]], o.code_ttl_minutes ?? '', I18N.t('¿Cuánto vale el código?'))}
           <p class="hint">Desde que la persona lo consigue.</p>
         </div>
-        <label class="f" id="porPersonaRow"><span>Canjes por persona</span><input name="max_per_user" type="number" min="1" max="20" value="${o.max_per_user ?? 1}"></label>
+        <div id="porPersonaRow">${Deslizador.html({
+    name: 'max_per_user', etiqueta: I18N.t('Canjes por persona'), valor: Math.min(20, Math.max(1, Number(o.max_per_user ?? 1))),
+    min: 1, max: 20, texto: (n) => (n === 1 ? bi('1 canje por persona', '1 redemption per person') : bi(`Hasta ${n} canjes por persona`, `Up to ${n} redemptions per person`)),
+  })}</div>
         ${ayuda([
           [I18N.t('El código guarda la plaza'), I18N.t('Quien tiene código tiene sitio. Para talleres, cenas o mesas. Si alguien no va y no anula, su plaza se queda sin usar.')],
           [I18N.t('Por orden de llegada'), I18N.t('El código no guarda sitio: cuentan los que entran. Para conciertos o fiestas, donde siempre falla alguien. Cuando se llena, los que lleguen después ya no pasan.')],
@@ -3729,6 +3741,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     const els = $$(`[name=${n}]`, v);
     if (!els.length) return;
     if (els[0].type === 'radio') els.forEach((r) => { r.checked = r.value === String(x ?? ''); });
+    else if (els[0].classList.contains('dz-num')) Deslizador.pon(els[0], x);
     else els[0].value = x ?? '';
   };
 
@@ -3809,6 +3822,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     syncKind();
   });
   campo('max_redemptions').addEventListener('input', syncKind);
+  campo('max_redemptions').addEventListener('change', syncKind);
   $$('[name=holds_seats], [name=audience], [name=named_tickets]', v).forEach((r) => r.addEventListener('change', syncKind));
 
   // Un evento sin hora de fin termina al cierre del local (o 6 horas después
@@ -4303,7 +4317,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     const ttlTxt = { 5: bi('5 minutos', '5 minutes'), 30: bi('30 minutos', '30 minutes'), 180: bi('3 horas', '3 hours'), 1440: bi('1 día', '1 day') }[ttl] || `${ttl} min`;
     const porPersona = Number(campo('max_per_user').value) || 1;
     const asientos = Number(campo('max_seats').value) || 1;
-    const cupo = rrpp && !$('[name=rrpp_sin_limite]', v)?.checked ? Number($('[name=promoter_quota]', v)?.value) || null : null;
+    const cupo = rrpp ? Deslizador.valor(v, 'promoter_quota') : null;
     const validez = $('[name=rrpp_validez]:checked', v)?.value || 'siempre';
     const horas = Number($('[name=promoter_code_hours]', v)?.value) || 3;
     const hasta = String($('[name=promoter_code_until]', v)?.value || '01:00').replace(/^0(\d)/, '$1');
@@ -5280,11 +5294,12 @@ PAGES['antes-de-cerrar'] = async (v) => {
         ${u.image ? `<img src="${esc(KFotos.mini(u.image))}" data-original="${esc(u.image)}" alt="" loading="lazy">` : `<span class="antes-ic">${svg('bolsa', 26)}</span>`}
         <div><b>${esc(u.title)}</b>${trato ? `<span class="antes-trato">${esc(trato)}</span>` : ''}${u.terms ? `<small class="muted">${esc(u.terms)}</small>` : ''}</div>
       </div>
-      <div class="antes-fila">
-        <span class="etq">${esc(bi('Bolsas', 'Bags'))}</span>
-        <button class="btn sm" type="button" data-bolsas="-1" aria-label="${esc(bi('Una bolsa menos', 'One bag fewer'))}">−</button>
-        <output id="bolsas" aria-live="polite">${esc(bolsasTxt(bolsas))}</output>
-        <button class="btn sm" type="button" data-bolsas="1" aria-label="${esc(bi('Una bolsa más', 'One more bag'))}">+</button>
+      <div class="contador-f antes-fila"><span class="dz-etq" id="bolsasEtq">${esc(bi('Bolsas', 'Bags'))}</span>
+        <div class="contador" role="group" aria-labelledby="bolsasEtq">
+          <button class="contador-b" type="button" data-bolsas="-1" aria-label="${esc(bi('Una bolsa menos', 'One bag fewer'))}" ${bolsas <= 1 ? 'disabled' : ''}>−</button>
+          <output id="bolsas" class="contador-v" aria-live="polite">${esc(bolsasTxt(bolsas))}</output>
+          <button class="contador-b" type="button" data-bolsas="1" aria-label="${esc(bi('Una bolsa más', 'One more bag'))}" ${bolsas >= 500 ? 'disabled' : ''}>+</button>
+        </div>
       </div>
       <label class="f"><span>${esc(bi('Recogida desde', 'Pick-up from'))}</span><input type="time" id="desde" value="${esc(hhmm(s.window.from))}"></label>
       <p class="hint" id="ventana">${esc(ventana())}</p>
@@ -5307,6 +5322,10 @@ PAGES['antes-de-cerrar'] = async (v) => {
     b.onclick = () => {
       bolsas = Math.max(1, Math.min(500, bolsas + Number(b.dataset.bolsas)));
       $('#bolsas', v).textContent = bolsasTxt(bolsas);
+      const [menos, mas] = $$('[data-bolsas]', v);
+      menos.disabled = bolsas <= 1;
+      mas.disabled = bolsas >= 500;
+      if (b.disabled) (b === menos ? mas : menos).focus();
     };
   });
   $('#desde', v).onchange = async () => {
@@ -6482,9 +6501,11 @@ async function tarjetaForm(v, id) {
         <input name="name" maxlength="40" required placeholder="Cafés" value="${esc(rev?.name || c?.name || '')}">
         <small class="muted">Lo ve la gente: «Cafés», «Menús», «Manicuras»…</small></label>
       ${rev?.name && !rev.paused ? `<div class="full">${revisionTexto(rev.name, c.name)}</div>` : ''}
-      <label class="f"><span>Sellos para el premio</span><select name="goal">
-        ${Array.from({ length: 19 }, (_, i) => i + 2).map((n) => `<option value="${n}" ${Number(c?.goal || 10) === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
-        <small class="muted" id="metaAyuda" role="status" hidden></small></label>
+      <div class="f">${Deslizador.html({
+    name: 'goal', etiqueta: I18N.t('Sellos para el premio'), valor: Math.min(20, Math.max(2, Number(c?.goal || 10))), min: 2, max: 20,
+    texto: (n) => bi(`${n} sellos`, `${n} stamps`),
+  })}
+        <small class="muted" id="metaAyuda" role="status" hidden></small></div>
       <label class="f full"><span>Premio</span>
         <input name="reward" maxlength="80" required placeholder="Un café con leche gratis" value="${esc(rev?.reward || c?.reward || '')}"></label>
       ${rev?.reward && !rev.paused ? `<div class="full">${revisionTexto(rev.reward, c.reward)}</div>` : ''}
@@ -6733,7 +6754,8 @@ async function tarjetaClientes(v, id) {
       ${huecos(p.stamps, meta)}
       <p><b>${esc(premiosTxt({ ...p, goal: meta }))}</b></p>
       <form id="fp" class="form persona-form">
-        <label class="f"><span>¿Cuántos sellos?</span><input name="n" type="number" min="1" max="20" value="1" inputmode="numeric"></label>
+        ${Contador.html({ name: 'n', etiqueta: I18N.t('¿Cuántos sellos?'), valor: 1, min: 1, max: 20,
+    texto: (n) => (n === 1 ? bi('1 sello', '1 stamp') : bi(`${n} sellos`, `${n} stamps`)) })}
         <div class="f full dos-botones">
           <button class="btn" type="button" id="quita" ${p.stamps ? '' : 'disabled'}>Quitar</button>
           <button class="btn" type="button" id="pone">Añadir</button>

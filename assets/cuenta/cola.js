@@ -70,6 +70,10 @@ const colaDesfase = (d) => {
 };
 const colaAyuda = (x) => (EN ? `We'll let you know on your phone when it's your turn. You'll have ${x} minutes to get there.`
   : `Te avisamos en el móvil cuando te toque. Tendrás ${x} minutos para presentarte.`);
+/** «Sin límite de tiempo» (migración 20261295300000): sin minutos ni hora. */
+const colaAyudaSinLimite = () => (EN ? 'We’ll let you know on your phone when it’s your turn. They’ll wait until you get there.'
+  : t('Te avisamos en el móvil cuando te toque. Te esperan hasta que llegues.'));
+const colaSinLimite = () => (EN ? 'Head to the door: they’re expecting you.' : t('Preséntate en la puerta: te esperan.'));
 
 /** «20:40» en la hora del local. */
 const colaHora = (iso, tz) => fecha(iso, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, tz);
@@ -247,8 +251,9 @@ RUTAS.cola = async ([code]) => {
           ${llamado ? `
             <p class="cola-campana">${COLA_CAMPANA}</p>
             <p class="cola-toca">${esc(t('¡Te toca!'))}</p>
-            <p class="cola-linea"><b>${esc(EN ? `Get to the door ${colaAntesDe(me.call_deadline, tz)}` : `Preséntate en la puerta ${colaAntesDe(me.call_deadline, tz)}`)}</b></p>
-            <p class="cola-cuenta" id="cola-cuenta" aria-live="off">${esc(EN ? `You have ${colaQueda(me.call_deadline)} left` : `Te quedan ${colaQueda(me.call_deadline)}`)}</p>` : ''}
+            ${me.call_deadline ? `<p class="cola-linea"><b>${esc(EN ? `Get to the door ${colaAntesDe(me.call_deadline, tz)}` : `Preséntate en la puerta ${colaAntesDe(me.call_deadline, tz)}`)}</b></p>
+            <p class="cola-cuenta" id="cola-cuenta" aria-live="off">${esc(EN ? `You have ${colaQueda(me.call_deadline)} left` : `Te quedan ${colaQueda(me.call_deadline)}`)}</p>`
+    : `<p class="cola-linea"><b>${esc(colaSinLimite())}</b></p>`}` : ''}
           <p class="cola-tu">${esc(t('Tu número'))}</p>
           <p class="cola-numero">${esc(colaNumero(me.number))}</p>
           ${me.party_size ? `<p class="muted">${esc(EN ? (me.party_size === 1 ? '1 person' : `${me.party_size} people`) : (me.party_size === 1 ? '1 persona' : `${me.party_size} personas`))}</p>` : ''}
@@ -375,7 +380,7 @@ RUTAS.cola = async ([code]) => {
           ${contactoYo.enabled ? campoContacto('c-cola', { perfil: contactoYo.phone, estado: telCola }) : ''}
           <button class="pill accent" type="submit">${esc(t('Coger número'))}</button>
         </form>` : `<div class="cola-botones"><a class="pill accent" href="/cuenta/entrar?siguiente=${encodeURIComponent(`cola/${codigo}`)}">${esc(t('Entrar para coger número'))}</a></div>`}
-        <p class="muted cola-ayuda">${esc(colaAyuda(q.call_minutes || 5))}</p>
+        <p class="muted cola-ayuda">${esc(q.unlimited_minutes ? colaAyudaSinLimite() : colaAyuda(q.call_minutes || 5))}</p>
       </section>`);
     const f = $('#f-cola');
     if (!f) return;
@@ -419,7 +424,7 @@ RUTAS.cola = async ([code]) => {
       const antes = info.me;
       info = d;
       if (antes?.status === 'waiting' && d.me?.id === antes.id && d.me.status === 'called') {
-        colaAvisa(d.business?.name || '', d.me.number, colaAntesDe(d.me.call_deadline, tz));
+        colaAvisa(d.business?.name || '', d.me.number, d.me.call_deadline ? colaAntesDe(d.me.call_deadline, tz) : colaSinLimite());
       }
       if (forzar || firmaDe(d) !== firma) { pintaCola(d); I18N.translate(view); }
     } catch (e) {
@@ -432,7 +437,7 @@ RUTAS.cola = async ([code]) => {
   const reloj = setInterval(() => mira(), 10000);
   const segundos = setInterval(() => {
     const c = $('#cola-cuenta');
-    if (!c || info.me?.status !== 'called') return;
+    if (!c || info.me?.status !== 'called' || !info.me.call_deadline) return;
     c.textContent = EN ? `You have ${colaQueda(info.me.call_deadline)} left` : `Te quedan ${colaQueda(info.me.call_deadline)}`;
     // Se acabó el tiempo: la base dirá «No vino» (o que ya te atendieron).
     if (new Date(info.me.call_deadline).getTime() <= Date.now() + COLA_DESFASE - 2000 && !mirando) mira(true);
@@ -460,7 +465,7 @@ async function colaTarjetasHtml(turnos) {
     const b = x.business || {};
     const tz = zona({ business_id: b.id });
     const linea = x.status === 'called'
-      ? `${t('¡Te toca!')} ${EN ? `Before ${colaHora(x.call_deadline, tz)}` : t(`Antes de las ${colaHora(x.call_deadline, tz)}`)}`
+      ? `${t('¡Te toca!')} ${!x.call_deadline ? colaSinLimite() : EN ? `Before ${colaHora(x.call_deadline, tz)}` : t(`Antes de las ${colaHora(x.call_deadline, tz)}`)}`
       : [colaNumero(x.number),
         // Cada trozo por el diccionario: unidos con « · » ya no casan con él.
         // Personas, no grupos (como la app).

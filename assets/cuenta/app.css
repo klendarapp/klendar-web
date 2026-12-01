@@ -730,9 +730,12 @@ body.cola-llamado .cola-botones .pill:not(.accent) { background: transparent; co
 /* «¿Cuántos sois?» con − y +, como la app. */
 .cola-paso-t { font-weight: 600; color: var(--ink-2); margin: 0; }
 .cola-paso { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; border: 1px solid var(--glass-border); background: var(--glass); border-radius: 16px; padding: 4px 6px; }
-.cola-paso-b { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--ink); font-size: 1.5rem; line-height: 1; border-radius: 12px; cursor: pointer; }
+/* El contador «− 2 +» (cuántos sois, cuántos encargas): el mismo que la app
+   (`CountStepper`) y el panel (`.contador`): botones redondos con borde. */
+.cola-paso-b { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--field-border); background: transparent; color: var(--ink); font-size: 1.375rem; line-height: 1; border-radius: 50%; cursor: pointer; }
+.cola-paso-b:hover:not(:disabled) { background: var(--soft); }
 .cola-paso-b:disabled { color: var(--ink-3, var(--ink-2)); opacity: .4; cursor: default; }
-.cola-paso-v { text-align: center; font-weight: 700; font-size: 1.0625rem; }
+.cola-paso-v { text-align: center; font-weight: 800; font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
 .cola-toca { font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: -.02em; }
 .cola-turno .cola-numero { font-family: var(--display); font-weight: 800; font-size: 64px; line-height: 1; letter-spacing: -.03em; margin: 6px 0 14px; }
 .cola-cuenta { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 22px; }

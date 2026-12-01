@@ -138,7 +138,10 @@ async function bonoForm(v, id) {
     <form class="card form" id="f-bono" novalidate>
       ${t?.sold ? `<p class="muted">${esc(bi(`Ya has vendido ${fmtNum(t.sold)}. Lo que cambies vale para los próximos: los vendidos siguen como se vendieron.`, `You've already sold ${fmtNum(t.sold)}. Changes apply to future sales: those sold stay as they were sold.`))}</p>` : ''}
       <label class="f"><span>Nombre</span><input name="name" maxlength="60" required placeholder="10 cafés" value="${esc(t?.name || '')}"></label>
-      <label class="f"><span>Número de usos</span><input name="uses" type="number" min="1" max="100" required value="${esc(t?.uses ?? 10)}"></label>
+      ${Deslizador.html({
+    name: 'uses', etiqueta: I18N.t('Número de usos'), valor: Math.min(100, Math.max(1, Number(t?.uses ?? 10))), min: 1, max: 100, crecientes: true,
+    texto: (n) => (n === 1 ? bi('1 uso', '1 use') : bi(`${n} usos`, `${n} uses`)),
+  })}
       <label class="f"><span>Precio en tu local</span><input name="price" inputmode="decimal" required placeholder="12,00" value="${esc(precio)}">
         <small class="muted">Lo cobras tú en el local, como siempre: Klendar no cobra nada. Lo usamos para tus cifras.</small></label>
       <label class="f"><span>Qué incluye (opcional)</span><textarea name="includes" rows="2" maxlength="200" placeholder="Café solo, con leche o cortado">${esc(t?.includes || '')}</textarea></label>

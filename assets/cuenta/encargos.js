@@ -190,9 +190,10 @@ RUTAS.encargar = async ([negocio], params) => {
   }).join('')}</div>
       ${i ? `
         <h2 class="seccion-t">${esc(L('Cuántos', 'How many'))}</h2>
-        <p><button type="button" class="pill" data-qty="-1" aria-label="${esc(L('Uno menos', 'One fewer'))}">−</button>
-          <b class="encargo-n">${st.qty}</b>
-          <button type="button" class="pill" data-qty="1" aria-label="${esc(L('Uno más', 'One more'))}">+</button></p>
+        <div class="cola-paso" role="group" aria-label="${esc(L('Cuántos', 'How many'))}">
+          <button type="button" class="cola-paso-b" data-qty="-1" aria-label="${esc(L('Uno menos', 'One fewer'))}"${st.qty <= 1 ? ' disabled' : ''}>−</button>
+          <output class="cola-paso-v encargo-n" aria-live="polite">${st.qty}</output>
+          <button type="button" class="cola-paso-b" data-qty="1" aria-label="${esc(L('Uno más', 'One more'))}"${st.qty >= Math.min(20, i.daily_max || 20) ? ' disabled' : ''}>+</button></div>
         ${(i.options || []).map((g) => `<h2 class="seccion-t">${esc(g.name)}</h2>
           <p class="chips">${g.values.map((v) => `<button type="button" class="pill${st.opts[g.name] === v ? ' accent' : ''}" data-op="${esc(g.name)}" data-val="${esc(v)}" aria-pressed="${st.opts[g.name] === v}">${esc(v)}</button>`).join(' ')}</p>`).join('')}
         <h2 class="seccion-t">${esc(L('Día de recogida', 'Pick-up day'))}</h2>

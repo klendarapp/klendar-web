@@ -104,7 +104,8 @@ PAGES.momento = async (v) => {
       </fieldset>
       <div data-para="stamps" hidden>
         <label class="f"><span>¿De qué tarjeta?</span><select name="card">${cards.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} · ${esc(`Premio: ${c.reward}`)}</option>`).join('')}</select></label>
-        <label class="f"><span>¿Cuántos?</span><select name="stamps">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}">${n === 1 ? '1 sello' : `${n} sellos`}</option>`).join('')}</select></label>
+        ${Contador.html({ name: 'stamps', etiqueta: I18N.t('¿Cuántos?'), valor: 1, min: 1, max: 5,
+    texto: (n) => (n === 1 ? bi('1 sello', '1 stamp') : bi(`${n} sellos`, `${n} stamps`)) })}
       </div>
       <div data-para="pass_use" hidden>
         <label class="f"><span>¿De qué bono?</span><select name="pass">${passes.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(momentoTienen(p.active))}</option>`).join('')}</select></label>
@@ -115,8 +116,11 @@ PAGES.momento = async (v) => {
         ${(o.recent_gifts || []).length ? `<p class="hint">Lo último que has dado</p>
           <div class="momento-recientes">${o.recent_gifts.map((g) => `<button type="button" class="pill" data-reciente="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : ''}
       </div>
-      <label class="f"><span>¿Para cuántas personas?</span><select name="max_people">
-        <option value="">Sin tope</option>${Array.from({ length: 20 }, (_, i) => i + 1).map((n) => `<option value="${n}">${esc(momentoParaN(n))}</option>`).join('')}</select></label>
+      ${Deslizador.html({
+    name: 'max_people', etiqueta: I18N.t('¿Para cuántas personas?'), valor: null, min: 1, max: 20,
+    texto: (n) => I18N.t(momentoParaN(n)),
+    sin: { etiqueta: I18N.t('Sin tope de personas'), valor: I18N.t('Sin tope'), defecto: 10 },
+  })}
       <p class="hint">Al llegar a ese número, el QR se cierra solo.</p>
       <p class="hint">El cliente escanea el QR con la app o con la cámara del móvil y lo acepta. Una vez por persona; como mucho 5 al día en tu negocio.</p>
       <button class="btn primary grande" type="submit" ${primero ? '' : 'disabled'}>${ms('qr_code_2')}Enseñar el QR</button>

@@ -339,7 +339,7 @@ PAGINAS['precios'] = (
 import ayuda  # noqa: E402
 
 AYUDA_V = 'cat1'  # ?v= de assets/ayuda.js y ayuda.css (uno que nunca se haya pedido; §4zzz-faq)
-ASISTENTE_V = 4  # ?v= de assets/asistente.css (apagado no sale nada; RUNBOOK §4zi de la app)
+ASISTENTE_V = 5  # ?v= de assets/asistente.css (apagado no sale nada; RUNBOOK §4zi de la app)
 ASISTENTE_JS_V = '20261126cargas'  # ?v= de assets/asistente.js (§4zzz-cargas: una sola aguja)
 
 AYUDA_T = {
