@@ -1356,6 +1356,27 @@ a.hoy-linea:hover .title { text-decoration: underline; }
 .neg-grupo > h2 { font-size: 1.0625rem; margin: 0 0 10px; }
 .neg-grupo > h2:focus { outline: none; }
 .neg-grupo > h2:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+/* «Buscar herramienta: cola, bono, cartel…» y lo que encuentra (como la app,
+   §4zzz-buscador). El campo, a todo el ancho; el número o «Ninguna
+   herramienta con…», en su línea viva. */
+.neg-buscar { margin: 14px 0 0; }
+.neg-buscar input { width: 100%; min-height: 44px; }
+.neg-busca-n { margin: 8px 4px 0; min-height: 0; }
+.neg-busca-n:empty { display: none; }
+.neg-resultados { margin-top: 10px; }
+.neg-resultados > .neg-grupo { margin-top: 18px; }
+.neg-otras-linea { margin: -6px 0 10px; font-size: .8125rem; }
+/* «Otras herramientas ▾»: plegada al final de las baldosas, con su línea
+   siempre a la vista y, plegada, qué hay dentro. */
+details.neg-otras { margin: 24px 0 0; scroll-margin-top: 84px; }
+details.neg-otras > summary { row-gap: 2px; }
+details.neg-otras .b-linea, details.neg-otras .b-res { grid-column: 1; }
+details.neg-otras > summary::after { grid-row: 1 / span 3; }
+details.neg-otras .b-linea { color: var(--ink-2); font-size: .8125rem; }
+details.neg-otras .b-res { font-weight: 700; }
+details.neg-otras .b-cuerpo { padding: 0 12px 12px; }
+details.neg-otras[open] .b-cuerpo { animation: mov-sube var(--mov-base) var(--mov-entra) both; }
+@media (prefers-reduced-motion: reduce) { details.neg-otras[open] .b-cuerpo { animation: none; } }
 /* ── La pieza común de baldosas: filas equilibradas (Iván, 30-11) ─────────
    La misma regla que la app (`balancedRows` de lib/shared/widgets/tile_grid.dart):
    nunca queda una baldosa sola en una fila y la última se estira para llenar.

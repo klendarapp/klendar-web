@@ -324,7 +324,7 @@
       var maxUsos = Number(o.max_per_user) || 1;
       if (tipo === 'codigo' && Number(o.my_redemptions) > 0 && Number(o.my_redemptions) >= maxUsos) {
         var hecho = document.createElement('span');
-        hecho.className = principal.className.replace(/accent/, '').trim();
+        hecho.className = principal.className.replace(/\baccent\b/, '').trim();
         hecho.setAttribute('aria-disabled', 'true');
         hecho.textContent = o.kind === 'future_event' ? T.usedUpEvent : T.usedUp;
         principal.replaceWith(hecho);
