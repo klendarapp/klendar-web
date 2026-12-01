@@ -121,7 +121,8 @@ for (const [t, vp] of [['escritorio', { width: 1280, height: 900 }], ['movil', {
     await pg.goto(`${ADMIN}/cifras`, { waitUntil: 'networkidle' });
     await pg.waitForSelector('#cfAlta');
     const v = await pg.locator('#view').innerText();
-    ok(/falta la migración 20261281700000/.test(v) && /Activación/.test(v) && /Sacan su primer código/.test(v), `${t}: sin migración, Cifras sale y avisa`);
+    // Desde el 20-11 (revisión general, parte 3) el aviso ya no nombra la migración (está en prod): dice que no se ha podido cargar.
+    ok(/No se ha podido cargar/.test(v) && /Activación/.test(v) && /Sacan su primer código/.test(v), `${t}: sin migración, Cifras sale y avisa`);
     ok(!/Confirman el correo/.test(v), `${t}: sin migración, sin los pasos nuevos`);
     ok(errores.length === 0, `${t}: sin migración, sin errores JS ${errores.join(' | ')}`);
     await ctx.close();
