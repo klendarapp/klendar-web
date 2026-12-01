@@ -25,6 +25,7 @@
     "/panel/bonos.js",
     "/panel/cerrado.js",
     "/panel/cola.js",
+    "/panel/deslizador.js",
     "/panel/encargos.js",
     "/panel/enlace.js",
     "/panel/entidades.js",
