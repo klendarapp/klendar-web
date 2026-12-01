@@ -1,9 +1,11 @@
-/* «Tu cuenta»: «Te aviso cuando esté listo» (tanda D, migración
- * 20261235100000 de la app).
+/* «Tu cuenta»: «Te aviso cuando esté listo» (tanda D, migraciones
+ * 20261235100000 y 20261295100000 de la app).
  *
  * - `/cuenta/listo/<código>`: «Tu pedido», lo mismo que `/listo/<código>` en la
- *   app. Sin pedido: el local y «Avísame cuando esté listo» (sin sesión,
- *   «Entrar para que te avisemos»). Con pedido: «Tu número», «Preparando…» y
+ *   app. El código es el del QR que enseña el equipo al crear el pedido: el
+ *   local, «Tu número» y «Avísame cuando esté listo» (sin sesión, «Entrar
+ *   para que te avisemos»). Un código que ya usó otra persona, un pedido ya
+ *   cerrado o el cartel viejo del mostrador lo dicen con sus palabras. Con pedido: «Tu número», «Preparando…» y
  *   «Ya no lo espero»; al marcarlo, «¡Listo! Pasa a recogerlo», y si la
  *   página está abierta suena, vibra y, si lo has permitido, sale un aviso
  *   del navegador. Mientras espera, «Mientras esperas»: «Añadir a favoritos»
@@ -21,14 +23,35 @@
 /** Los errores, en palabras (los mismos que la app). */
 const LISTO_ERR = {
   rate_limited: 'Demasiados intentos. Espera un minuto.',
+  too_many: 'Ya tienes 3 pedidos esperando aquí.',
   orders_off: 'Este local no avisa de pedidos ahora',
   orders_paused: 'Ahora no se pueden pedir avisos aquí',
   orders_ended: 'Los avisos han terminado por hoy',
   team: 'Eres del equipo de este local.',
   adults_only: 'Solo para mayores de 18 años.',
-  bad_code: 'Este cartel ya no funciona.',
+  bad_code: 'Este código ya no vale',
 };
-const listoError = (e) => (LISTO_ERR[e?.clave] ? t(LISTO_ERR[e.clave]) : (e?.message || amable('')));
+/** Por qué no deja apuntarse un código (`reason` de la base). */
+const LISTO_AVISO = {
+  taken: ['person', 'Este pedido ya tiene a alguien apuntado', 'Cada código vale para una sola persona. Si el pedido es tuyo, dilo en el mostrador.'],
+  used: ['qr_code_2', 'Este código ya no vale', 'Ese pedido ya se recogió o se cerró. Si es tuyo, pregunta en el mostrador.'],
+  counter: ['qr_code_scanner', 'Pide en el mostrador y escanea el código de tu pedido', 'Al pedir, te enseñan un código solo para tu pedido. Escanéalo y te avisamos en el móvil cuando esté listo.'],
+};
+const listoError = (e) => {
+  const aviso = e?.clave === 'bad_code' && LISTO_AVISO[e.datos?.reason];
+  if (aviso) return t(aviso[1]);
+  return LISTO_ERR[e?.clave] ? t(LISTO_ERR[e.clave]) : (e?.message || amable(''));
+};
+/** `orders_info` como dato aunque diga que no: el cartel viejo, un pedido de
+ * otra persona o ya cerrado traen el local y su `reason`. */
+async function listoInfo(codigo) {
+  try {
+    return await llamar('orders_info', { p_code: codigo });
+  } catch (e) {
+    if (e.clave === 'bad_code' && LISTO_AVISO[e.datos?.reason] && e.datos?.business) return { ...e.datos, aviso: e.datos.reason };
+    throw e;
+  }
+}
 
 /** El icono (takeout_dining), en SVG: no está en la fuente recortada. */
 const LISTO_SVG = '<svg class="ms-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m7.79 18-.51-7h9.46l-.51 7H7.79zM9.83 5h4.33l2.8 2.73L16.87 9H7.12l-.09-1.27L9.83 5zM22 7.46l-1.41-1.41L19 7.63l.03-.56L14.98 3H9.02L4.97 7.07l.03.5-1.59-1.56L2 7.44l3.23 3.11.7 9.45h12.14l.7-9.44L22 7.46z"/></svg>';
@@ -52,8 +75,8 @@ function listoAvisa(negocio, numero) {
 
 const listoCartelMalo = () => pinta(pantallaVacia({
   icono: 'qr_code_2', h: 'h1',
-  titulo: t('Este cartel ya no funciona'),
-  texto: t('Puede que el local lo haya cambiado. Pregunta en el mostrador.'),
+  titulo: t('Este código ya no vale'),
+  texto: t('Los pedidos se borran cada día a las 6:00. Si acabas de pedir, pregunta en el mostrador.'),
   // Como la página pública y la app: a ver qué hay cerca.
   botones: `<a class="pill accent" href="${PUB_EN ? '/en/discover' : '/descubre'}">${esc(t('Ver qué hay cerca'))}</a>`,
 }));
@@ -86,7 +109,7 @@ RUTAS.listo = async ([code]) => {
   if (!codigo) { listoCartelMalo(); return; }
   let info;
   try {
-    info = await llamar('orders_info', { p_code: codigo });
+    info = await listoInfo(codigo);
   } catch (e) {
     if (e.clave === 'bad_code') { listoCartelMalo(); return; }
     throw e;
@@ -95,7 +118,7 @@ RUTAS.listo = async ([code]) => {
   let mirando = false;
   let mientras = '';
 
-  const firmaDe = (d) => JSON.stringify([d.team, d.state, d.me && [d.me.id, d.me.status]]);
+  const firmaDe = (d) => JSON.stringify([d.team, d.state, d.aviso, d.order?.number, d.me && [d.me.id, d.me.status]]);
 
   const cabecera = (b) => `
     <p class="crumbs"><a href="/cuenta/codigos">${esc(t('Tus códigos'))}</a></p>
@@ -125,9 +148,16 @@ RUTAS.listo = async ([code]) => {
       pinta(pantallaVacia({
         icono: 'storefront', h: 'h1',
         titulo: EN ? `You're on the ${b.name} team` : t(`Eres del equipo de ${b.name}`),
-        texto: t('Los pedidos se llevan desde «Pedidos de hoy», en Mi negocio.'),
-        botones: `<a class="pill accent" href="/panel/pedidos?biz=${esc(b.id)}">${esc(t('Ir a Pedidos de hoy'))}</a>`,
+        texto: t('Los pedidos se llevan desde «Te aviso cuando esté listo», en Negocio.'),
+        botones: `<a class="pill accent" href="/panel/pedidos?biz=${esc(b.id)}">${esc(t('Ver los pedidos de hoy'))}</a>`,
       }));
+      return;
+    }
+    // El cartel viejo, un pedido de otra persona o ya cerrado.
+    if (!me && LISTO_AVISO[d.aviso]) {
+      const [icono, tit, txt] = LISTO_AVISO[d.aviso];
+      pinta(pantallaVacia({ icono, h: 'h1', titulo: t(tit), texto: t(txt), botones: verLocal() })
+        .replace('<section class="vacio">', `<section class="vacio"><p class="cola-kicker">${esc(b.name || '')}</p>`));
       return;
     }
     if (vivo) {
@@ -178,20 +208,18 @@ RUTAS.listo = async ([code]) => {
       return;
     }
     const disponible = d.state === 'available';
-    const otro = `<button type="button" class="pill accent" id="listo-otro">${esc(t('Avísame de otro pedido'))}</button>`;
     if (me) {
       const fin = {
         picked_up: ['check_circle', '¡Que aproveche!', 'Has recogido tu pedido.'],
         expired: ['timer_off', 'Tu pedido se cerró solo', 'Pasaron 2 horas sin recogerlo. Si aún lo esperas, pregunta en el mostrador.'],
         removed: ['block', 'Tu pedido ya no está en la lista', 'El local lo ha quitado. Si es un error, pregunta en el mostrador.'],
-        left: ['close', 'Ya no esperas este pedido', 'Si ha sido sin querer, pide otro aviso.'],
-      }[me.status] || ['close', 'Ya no esperas este pedido', 'Si ha sido sin querer, pide otro aviso.'];
+        left: ['close', 'Ya no esperas este pedido', 'Si ha sido sin querer, pregunta en el mostrador.'],
+      }[me.status] || ['close', 'Ya no esperas este pedido', 'Si ha sido sin querer, pregunta en el mostrador.'];
       pinta(`<p class="crumbs"><a href="/cuenta/codigos">${esc(t('Tus códigos'))}</a></p>
         ${pantallaVacia({
-    icono: fin[0], h: 'h1', titulo: t(fin[1]), texto: t(fin[2]),
-    botones: disponible ? otro : verLocal(),
+    // Otro pedido lleva otro código: el que enseñan en el mostrador.
+    icono: fin[0], h: 'h1', titulo: t(fin[1]), texto: t(fin[2]), botones: verLocal(),
   }).replace('<section class="vacio">', `<section class="vacio"><p class="cola-kicker">${esc(b.name || '')} · ${esc(listoNumero(me.number))}</p>`)}`);
-      $('#listo-otro')?.addEventListener('click', (ev) => pedir(ev.currentTarget));
       return;
     }
     if (!disponible) {
@@ -205,12 +233,14 @@ RUTAS.listo = async ([code]) => {
     }
     pinta(`${cabecera(b)}
       <section class="cola-turno">
-        <p class="cola-cuantos listo-intro">${esc(t('¿Has pedido en el mostrador? Te avisamos en el móvil cuando esté listo.'))}</p>
+        ${d.order?.number ? `<p class="cola-tu">${esc(t('Tu número'))}</p>
+        <p class="cola-numero">${esc(String(d.order.number))}</p>` : ''}
+        <p class="cola-cuantos listo-intro">${esc(t('Te avisamos en el móvil cuando esté listo.'))}</p>
         <div class="cola-botones">
           ${YO ? `<button type="button" class="pill accent" id="listo-pedir">${esc(t('Avísame cuando esté listo'))}</button>`
     : `<a class="pill accent" href="/cuenta/entrar?siguiente=${encodeURIComponent(`listo/${codigo}`)}">${esc(t('Entrar para que te avisemos'))}</a>`}
         </div>
-        <p class="muted cola-ayuda">${esc(t('Te daremos un número: es el que dicen en el mostrador.'))}</p>
+        <p class="muted cola-ayuda">${esc(t('Es el número que te dicen en el mostrador.'))}</p>
         ${b.adults_only ? `<p class="muted cola-ayuda">${esc(t('Solo para mayores de 18 años.'))}</p>` : ''}
       </section>`);
     $('#listo-pedir')?.addEventListener('click', (ev) => pedir(ev.currentTarget));
@@ -254,7 +284,7 @@ RUTAS.listo = async ([code]) => {
     if (mirando || (!forzar && document.visibilityState === 'hidden')) return;
     mirando = true;
     try {
-      const d = await llamar('orders_info', { p_code: codigo });
+      const d = await listoInfo(codigo);
       const antes = info.me;
       info = d;
       if (antes?.status === 'waiting' && d.me?.id === antes.id && d.me.status === 'ready') {

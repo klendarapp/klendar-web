@@ -1,8 +1,11 @@
 // La página pública de «Te aviso cuando esté listo»: klendar.app/listo/<código>
-// (y /en/ready/<código>), la dirección del QR del «Cartel para el mostrador».
-// Enseña el local y si se puede pedir el aviso (`orders_info`, sin sesión), o
-// que el local no lo usa, que está en pausa, que ha terminado por hoy o que el
-// cartel ya no funciona.
+// (y /en/ready/<código>), la dirección del QR que enseña el equipo al crear un
+// pedido (migración 20261295100000 de la app). Enseña el local, el número del
+// pedido y si se puede pedir el aviso (`orders_info`, sin sesión), o que el
+// local no lo usa, que está en pausa, que ha terminado por hoy, que el código
+// ya lo usó otra persona, que el pedido ya se cerró, que el código ya no
+// vale o, con el código del cartel viejo del mostrador, «Pide en el mostrador
+// y escanea el código de tu pedido».
 //
 // El pedido en vivo («Avísame cuando esté listo», tu número, «Preparando…» y
 // «¡Listo! Pasa a recogerlo» con sonido y vibración) vive en «Tu cuenta»
@@ -18,40 +21,53 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[c]));
-  /** El código del cartel: 16 letras, números, guiones o guiones bajos. */
+  /** El código de un pedido (o del cartel viejo): 16 letras, números,
+   * guiones o guiones bajos. */
   const codigoValido = (c) => (/^[A-Za-z0-9_-]{16}$/.test(String(c || '')) ? String(c) : '');
 
   const T = {
     es: {
       kicker: 'Te aviso cuando esté listo',
-      intro: '¿Has pedido en el mostrador? Te avisamos en el móvil cuando esté listo.',
+      intro: 'Te avisamos en el móvil cuando esté listo.',
       login: 'Entrar para que te avisemos',
-      hint: 'Te daremos un número: es el que dicen en el mostrador.',
+      hint: 'Es el número que te dicen en el mostrador.',
+      number: 'Tu número',
       off: 'Este local no avisa de pedidos ahora',
       offBody: 'Pregunta en el mostrador.',
       paused: 'Ahora no se pueden pedir avisos aquí',
       pausedBody: (b) => `${b} no está atendiendo en Klendar en este momento. Pregunta en el mostrador.`,
       ended: 'Los avisos han terminado por hoy',
       endedBody: (b) => `${b} ya no avisa de más pedidos hoy. Pregunta en el mostrador.`,
-      bad: 'Este cartel ya no funciona',
-      badBody: 'Puede que el local lo haya cambiado. Pregunta en el mostrador.',
+      bad: 'Este código ya no vale',
+      badBody: 'Los pedidos se borran cada día a las 6:00. Si acabas de pedir, pregunta en el mostrador.',
+      counter: 'Pide en el mostrador y escanea el código de tu pedido',
+      counterBody: 'Al pedir, te enseñan un código solo para tu pedido. Escanéalo y te avisamos en el móvil cuando esté listo.',
+      taken: 'Este pedido ya tiene a alguien apuntado',
+      takenBody: 'Cada código vale para una sola persona. Si el pedido es tuyo, dilo en el mostrador.',
+      usedBody: 'Ese pedido ya se recogió o se cerró. Si es tuyo, pregunta en el mostrador.',
       venue: 'Ver el local',
       explore: 'Ver qué hay cerca',
       adults: 'Solo para mayores de 18 años.',
     },
     en: {
       kicker: 'Ready alert',
-      intro: 'Ordered at the counter? We’ll let you know on your phone when it’s ready.',
+      intro: 'We’ll let you know on your phone when it’s ready.',
       login: 'Log in so we can tell you',
-      hint: 'You’ll get a number: it’s the one they’ll call at the counter.',
+      hint: 'It’s the number they’ll call at the counter.',
+      number: 'Your number',
       off: 'This venue isn’t sending order alerts right now',
       offBody: 'Ask at the counter.',
       paused: 'You can’t ask for alerts here right now',
       pausedBody: (b) => `${b} isn’t serving on Klendar right now. Ask at the counter.`,
       ended: 'Alerts have finished for today',
       endedBody: (b) => `${b} isn’t sending any more order alerts today. Ask at the counter.`,
-      bad: 'This poster no longer works',
-      badBody: 'The venue may have changed it. Ask at the counter.',
+      bad: 'This code no longer works',
+      badBody: 'Orders are cleared every day at 6:00. If you’ve just ordered, ask at the counter.',
+      counter: 'Order at the counter and scan your order’s code',
+      counterBody: 'When you order, they’ll show you a code just for your order. Scan it and we’ll let you know on your phone when it’s ready.',
+      taken: 'Someone has already signed up for this order',
+      takenBody: 'Each code works for one person only. If the order is yours, say so at the counter.',
+      usedBody: 'That order has already been picked up or closed. If it’s yours, ask at the counter.',
       venue: 'See the venue',
       explore: "See what's nearby",
       adults: 'Over-18s only.',
@@ -79,10 +95,23 @@
       <div class="vacio-botones">${botones}</div>
     </section>`;
 
-  /** Lo que se ve, según `orders_info` (`null` o `{ok:false}` = no vale). */
+  /** Por qué no deja apuntarse (`reason` de la base), con el local. */
+  const aviso = (info) => (info && info.ok === false && info.business
+    && ['counter', 'taken', 'used'].includes(info.reason) ? info.reason : '');
+
+  /** Lo que se ve, según `orders_info` (`null` o `{ok:false}` sin local = no
+   * vale). */
   function cuerpo(info, lang, code) {
     const en = lang === 'en';
     const S = T[en ? 'en' : 'es'];
+    const porQue = aviso(info);
+    if (porQue) {
+      const b = info.business;
+      const [tit, txt] = { counter: [S.counter, S.counterBody], taken: [S.taken, S.takenBody], used: [S.bad, S.usedBody] }[porQue];
+      return vacio(S, tit, txt, `<a class="pill accent" href="${esc(ficha(lang, b))}">${esc(S.venue)}</a>`)
+        .replace(`<h1>`, `<p class="muted">${esc(b.name || '')}</p>
+      <h1>`);
+    }
     if (!info || info.ok !== true || !info.business) {
       return vacio(S, S.bad, S.badBody,
         `<a class="pill accent" href="${en ? '/en/discover' : '/descubre'}">${esc(S.explore)}</a>`);
@@ -100,6 +129,8 @@
           ${dir ? `<p class="muted">${esc(dir)}</p>` : ''}</div>
       </header>
       <section class="cola-estado">
+        ${info.order?.number ? `<p class="cola-kicker">${esc(S.number)}</p>
+        <p class="listo-num-pub">${esc(String(info.order.number))}</p>` : ''}
         <p class="cola-cuantos listo-intro">${esc(S.intro)}</p>
         <div class="vacio-botones">
           <a class="pill accent" href="${esc(entrar(lang, code))}" rel="nofollow">${esc(S.login)}</a>
@@ -112,6 +143,7 @@
 
   function titulo(info, lang) {
     const S = T[lang === 'en' ? 'en' : 'es'];
+    if (aviso(info)) return `${S.kicker} · ${info.business.name || ''}`;
     if (!info || info.ok !== true || !info.business) return S.bad;
     return `${S.kicker} · ${info.business.name || ''}`;
   }
@@ -126,7 +158,7 @@
     return `<script src="/assets/salto-sesion.js?v=1" data-clave="${esc(k)}" data-destino="${esc(destino)}"></script>`;
   }
 
-  const KlendarListo = { T, esc, codigoValido, cuerpo, titulo, saltoConSesion };
+  const KlendarListo = { T, esc, codigoValido, cuerpo, titulo, saltoConSesion, aviso };
   globalThis.KlendarListo = KlendarListo;
   if (typeof module === 'object' && module && module.exports) module.exports = KlendarListo;
 })();

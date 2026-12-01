@@ -552,11 +552,13 @@ export async function queuePosterPage(code, lang) {
   });
 }
 
-// ── El cartel de «Te aviso cuando esté listo» ───────────────────────────────
-// «Cartel para el mostrador»: el mismo folio que el de la cola (solo A4), con
-// «Te aviso cuando esté listo» y un QR a klendar.app/listo/<código>. Cartel
-// propio y no el de la cola: va en otro sitio (el mostrador, no la puerta),
-// dice otra cosa y su código se cambia por separado.
+// ── El cartel de «Te aviso cuando esté listo» (ya no se usa) ────────────────
+// Hasta el 1-12-2026, «Cartel para el mostrador»: el mismo folio que el de la
+// cola con un QR a klendar.app/listo/<código>. Desde la migración
+// 20261295100000 de la app cada pedido lleva su propio código («Nuevo
+// pedido») y el cartel fijo ya no apunta a nadie: esta página lo dice (la
+// 0.1.14 aún tiene el botón «Imprimir»). Con una base sin la migración
+// (`orders_info` sin `kind`), el cartel de antes.
 
 const TL = {
   es: {
@@ -566,6 +568,8 @@ const TL = {
     help: 'Para el mostrador. Se imprime igual en blanco y negro.',
     changed: 'Este cartel ya no funciona',
     changedBody: 'El local ha cambiado el código del cartel. Imprime el nuevo desde el panel o desde la app.',
+    gone: 'Este cartel ya no se usa',
+    goneBody: 'Ahora cada pedido lleva su propio código: al tomarlo, toca «Nuevo pedido» en «Te aviso cuando esté listo» (en la app o en el panel) y el cliente escanea el código de su pedido.',
   },
   en: {
     lang: 'en', title: 'Poster for the counter', point: 'Point your phone camera here', print: 'Print',
@@ -574,6 +578,8 @@ const TL = {
     help: 'For the counter. It prints fine in black and white.',
     changed: 'This poster no longer works',
     changedBody: 'The venue has changed the poster code. Print the new one from the dashboard or the app.',
+    gone: 'This poster is no longer used',
+    goneBody: 'Each order now has its own code: when you take it, tap “New order” in “Ready alert” (in the app or the dashboard) and the customer scans their order’s code.',
   },
 };
 
@@ -581,13 +587,16 @@ export async function ordersPosterPage(code, lang) {
   const S = TL[lang === 'en' ? 'en' : 'es'];
   const valido = /^[A-Za-z0-9_-]{16}$/.test(code || '');
   const info = valido ? await rpc('orders_info', { p_code: code }) : null;
-  const b = info?.ok === true ? info.business : null;
+  // La base nueva (con `kind` o «Pide en el mostrador…»): el cartel ya no se usa.
+  const yaNo = !!(info && (info.kind || info.reason === 'counter'));
+  const b = info?.ok === true && !info.kind ? info.business : null;
   if (!b?.name) {
-    return html(`${CABEZA(S, S.changed)}
+    const [tit, txt] = yaNo ? [S.gone, S.goneBody] : [S.changed, S.changedBody];
+    return html(`${CABEZA(S, tit)}
 <link rel="stylesheet" href="/assets/site.css?v=20261201hojas">
 </head>
 <body><main class="open"><section class="vacio" style="max-width:460px;margin:60px auto;padding:24px">
-<h1>${esc(S.changed)}</h1><p>${esc(S.changedBody)}</p>
+<h1>${esc(tit)}</h1><p>${esc(txt)}</p>
 </section></main></body></html>`, valido ? 410 : 404, 'no-store');
   }
   return paginaCartel({

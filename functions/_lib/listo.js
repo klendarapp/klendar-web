@@ -1,6 +1,7 @@
 // klendar.app/listo/<código> y /en/ready/<código>: la página pública de «Te
-// aviso cuando esté listo» (la dirección del QR del «Cartel para el
-// mostrador»). La pinta `assets/listo.js`; aquí se pide `orders_info` sin
+// aviso cuando esté listo» (la dirección del QR de un pedido, que enseña el
+// equipo al crearlo; también la del cartel viejo del mostrador, que ahora
+// dice «Pide en el mostrador y escanea el código de tu pedido»). La pinta `assets/listo.js`; aquí se pide `orders_info` sin
 // sesión y se envuelve en la página de siempre. Como la de la cola: ni
 // buscadores, ni canonical, ni caché compartida, ni contador de visitas; con
 // una sesión de «Tu cuenta» guardada, la etiqueta del <head> lleva al pedido
@@ -25,6 +26,7 @@ const HEAD = `<meta name="robots" content="noindex, nofollow">
 .cola-cuantos { font-family: var(--display); font-size: 22px; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; margin: 0 0 6px; }
 .cola-estado .vacio-botones { margin-top: 18px; }
 .cola-estado .cola-ayuda { font-size: 14px; margin: 14px auto 0; max-width: 40ch; }
+.listo-num-pub { font-family: var(--display); font-size: clamp(56px, 18vw, 88px); font-weight: 800; line-height: 1; letter-spacing: -.03em; margin: 2px 0 12px; font-variant-numeric: tabular-nums; }
 </style>`;
 
 export async function ordersPublicPage(rawCode, lang) {
@@ -32,13 +34,14 @@ export async function ordersPublicPage(rawCode, lang) {
   const code = KL.codigoValido(rawCode);
   const path = `${en ? '/en/ready' : '/listo'}/${code || encodeURIComponent(String(rawCode || '').slice(0, 32))}`;
   const info = code ? await rpc('orders_info', { p_code: code }) : null;
-  const vale = info?.ok === true && !!info.business;
+  // Con el local (también el cartel viejo o un pedido de otra persona): 200.
+  const vale = (info?.ok === true || !!KL.aviso(info)) && !!info.business;
   const S = KL.T[en ? 'en' : 'es'];
   const res = html(publicPage({
     lang,
     path,
     title: KL.titulo(info, lang),
-    description: vale ? S.intro : S.badBody,
+    description: info?.ok === true && info.business ? S.intro : S.badBody,
     image: vale && /^https:\/\//.test(info.business.logo_url || '') ? info.business.logo_url : null,
     // Con sesión, al pedido en vivo antes de pintar nada.
     head: `${HEAD}${code && vale ? `\n${KL.saltoConSesion(lang, code, new URL(supabasePublic().url).hostname.split('.')[0])}` : ''}`,

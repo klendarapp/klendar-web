@@ -3,6 +3,31 @@
 'use strict';
 
 const I18N = makeI18N({
+  // «Te aviso cuando esté listo»: el pedido lo crea el equipo (Iván, 30-11)
+  "La nota puede tener hasta 40 letras.": "The note can be up to 40 characters.",
+  "Tomas el pedido y tocas «Nuevo pedido».": "You take the order and tap “New order”.",
+  "El cliente escanea el código de su pedido con la cámara o la app.": "The customer scans their order’s code with their camera or the app.",
+  "Tocas «Listo» y le avisamos en el móvil.": "You tap “Ready” and we tell them on their phone.",
+  "Volver a la lista": "Back to the list",
+  "Código del pedido": "Order code",
+  "Este pedido ya no está en la lista.": "This order is no longer on the list.",
+  "Escanéalo con la cámara o con la app de Klendar y te avisamos en el móvil cuando esté listo.": "Scan it with your camera or the Klendar app and we’ll let you know on your phone when it’s ready.",
+  "Esperando a que lo escanee…": "Waiting for them to scan it…",
+  "Le avisamos en el móvil cuando su pedido esté listo.": "We tell people on their phone when their order is ready.",
+  "Lo activa el propietario o un encargado.": "The owner or a manager turns them on.",
+  "Así funciona": "How it works",
+  "sin escanear": "not scanned",
+  "Enseñar el código": "Show the code",
+  "Un nombre o lo que ha pedido": "A name or what they ordered",
+  "Nuevo pedido": "New order",
+  "Nota (opcional)": "Note (optional)",
+  "{n} se ha apuntado: le avisaremos cuando toques «Listo».": "{n} is signed up: we’ll tell them when you tap “Ready”.",
+  "Se ha apuntado: le avisaremos cuando toques «Listo».": "They’re signed up: we’ll tell them when you tap “Ready”.",
+  "Si escaneó el código, le avisamos de que su pedido ya no está en la lista.": "If they scanned the code, we’ll let them know their order is no longer on the list.",
+  "Para crear pedidos falta una actualización del servidor. Vuelve a intentarlo más tarde.": "Creating orders needs a server update. Try again later.",
+  "No hay pedidos preparándose. Toca «Nuevo pedido» al tomar uno.": "No orders being prepared. Tap “New order” when you take one.",
+  "El {n}, listo. No escaneó el código: dilo en el mostrador.": "No. {n} is ready. They didn’t scan the code: call it out at the counter.",
+  "Código QR del pedido {n}": "QR code for order {n}",
   // «Falta: título y fecha» junto a «Publicar» y el formulario plegado (§4zzz-plegados, 1-12-2026)
   "Falta": "Missing",
   "Falta:": "Missing:",

@@ -917,6 +917,45 @@ details.bloque .b-cuerpo { display: grid; gap: 14px; padding: 0 16px 16px; }
 .listo-apagado h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; }
 .listo-apagado .btn.primary { margin-top: 12px; }
 .listo-apagado .listo-pronto { margin: 12px 0 0; }
+/* «Nuevo pedido» (Iván, 30-11): arriba, a un toque; la nota es opcional. */
+.listo-nuevo { display: grid; gap: 4px; }
+.listo-nuevo label { display: grid; gap: 4px; }
+.listo-nuevo input { width: 100%; box-sizing: border-box; }
+.listo-nuevo .btn.grande { margin-top: 8px; }
+.listo-nuevo p { margin: 6px 0 0; }
+.listo-ver-qr { flex: none; }
+/* Los tres pasos, con su dibujo. */
+.listo-pasos-t { font-size: .9375rem; margin: 16px 0 8px; }
+.listo-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: paso; }
+.listo-pasos li { counter-increment: paso; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px;
+  background: var(--glass); border: 1px solid var(--glass-border); font-weight: 600; }
+.listo-pasos li .svg { flex: none; width: 44px; height: 44px; padding: 9px; border-radius: 50%; background: var(--soft); box-sizing: border-box; }
+.listo-pasos li span::before { content: counter(paso) ". "; }
+details.help .listo-pasos { margin-top: 8px; }
+/* El QR de un pedido: el número en grande y el QR en negro sobre blanco; en
+   una tablet tumbada o el escritorio, el QR a un lado y lo demás al otro. */
+.listo-qr { display: grid; gap: 16px; justify-items: center; text-align: center; }
+.listo-qr-cabeza, .listo-qr-resto { display: grid; gap: 6px; width: 100%; max-width: 520px; }
+/* `.card p` (site.css) los dejaba en 15 px y gris: con `.listo-qr` delante. */
+.listo-qr p { margin: 0; }
+.listo-qr .listo-qr-num { color: var(--ink); font-family: var(--display); font-weight: 800; font-size: clamp(2.6rem, 9vw, 4rem); line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.listo-qr .listo-qr-nota { color: var(--ink); font-weight: 700; font-size: 1.125rem; overflow-wrap: anywhere; }
+.listo-qr .listo-qr-ayuda { color: var(--ink); font-size: 1.0625rem; }
+.listo-qr .listo-qr-estado { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink-2); min-height: 1.5em; }
+.listo-qr.apuntado .listo-qr-estado { color: var(--ink); font-weight: 700; font-size: 1.125rem; }
+.listo-qr-caja { width: min(420px, 100%); padding: 16px; background: #fff; border-radius: 24px; box-sizing: border-box; }
+.listo-qr-caja svg { display: block; width: 100%; height: auto; }
+.listo-qr-botones { display: grid; gap: 8px; margin-top: 8px; width: 100%; }
+.listo-qr-botones .btn { justify-content: center; }
+.listo-qr-botones .btn.grande { margin-top: 0; }
+@media (min-width: 900px) and (orientation: landscape) {
+  .listo-qr:not(.apuntado) { grid-template-columns: minmax(220px, 1fr) minmax(0, min(440px, 60vh)); grid-template-areas: "cabeza caja" "resto caja";
+    align-content: center; column-gap: 32px; text-align: left; justify-items: start; }
+  .listo-qr:not(.apuntado) .listo-qr-cabeza { grid-area: cabeza; align-self: end; }
+  .listo-qr:not(.apuntado) .listo-qr-resto { grid-area: resto; align-self: start; }
+  .listo-qr:not(.apuntado) .listo-qr-caja { grid-area: caja; width: 100%; }
+  .listo-qr:not(.apuntado) .listo-qr-estado { justify-content: flex-start; }
+}
 .cola-acciones .btn { white-space: normal; text-align: center; }
 .cola-cartel h2 { margin-top: 0; }
 .filas-inicio { display: grid; gap: 8px; margin: 0 0 14px; }

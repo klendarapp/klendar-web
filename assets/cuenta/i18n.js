@@ -2,6 +2,20 @@
 'use strict';
 
 const APP_EN = {
+  // «Te aviso cuando esté listo»: el pedido lo crea el equipo (Iván, 30-11)
+  "Ya tienes 3 pedidos esperando aquí.": "You already have 3 orders waiting here.",
+  "Este código ya no vale": "This code no longer works",
+  "Los pedidos se borran cada día a las 6:00. Si acabas de pedir, pregunta en el mostrador.": "Orders are cleared every day at 6:00. If you’ve just ordered, ask at the counter.",
+  "Los pedidos se llevan desde «Te aviso cuando esté listo», en Negocio.": "Orders are run from “Ready alert”, in Business.",
+  "Ver los pedidos de hoy": "See today’s orders",
+  "Te avisamos en el móvil cuando esté listo.": "We’ll let you know on your phone when it’s ready.",
+  "Es el número que te dicen en el mostrador.": "It’s the number they’ll call at the counter.",
+  "Este pedido ya tiene a alguien apuntado": "Someone has already signed up for this order",
+  "Cada código vale para una sola persona. Si el pedido es tuyo, dilo en el mostrador.": "Each code works for one person only. If the order is yours, say so at the counter.",
+  "Ese pedido ya se recogió o se cerró. Si es tuyo, pregunta en el mostrador.": "That order has already been picked up or closed. If it’s yours, ask at the counter.",
+  "Pide en el mostrador y escanea el código de tu pedido": "Order at the counter and scan your order’s code",
+  "Al pedir, te enseñan un código solo para tu pedido. Escanéalo y te avisamos en el móvil cuando esté listo.": "When you order, they’ll show you a code just for your order. Scan it and we’ll let you know on your phone when it’s ready.",
+  "Si ha sido sin querer, pregunta en el mostrador.": "If it was a mistake, ask at the counter.",
   // Borrar la propia reseña (cuenta, 2026-11-26), como la app.
   "Borrar mi reseña": "Delete my review",
   "¿Borrar tu reseña?": "Delete your review?",
