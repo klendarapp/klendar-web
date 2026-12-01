@@ -821,7 +821,7 @@ const dos = (n) => String(n).padStart(2, '0');
 /** El calendario llega a este mes y los 12 siguientes (13), como la app. */
 const MESES_CAL = 12;
 /** El `?v=` de la cabecera del mes y su selector (/assets/mes-selector.*). */
-const MES_V = '20261201mes';
+const MES_V = '20261202titulo';
 /** Los días (AAAA-MM-DD, hora de Madrid) que cuentan con «¿Cuándo?», o null
  * sin él: el calendario solo marca esos y abre en el primero (como la app,
  * `whenDays`). */
