@@ -212,9 +212,10 @@ async function parteWeb() {
             ok(fila, `${t}: las tarjetas del día, con la foto a la izquierda (como la lista)`);
           }
           if (nombre === 'cuenta-ajustes' && w > 560) {
-            const filas = await p.$$eval('#view .consen > dt:not([hidden])', (dts) => dts.length > 0 && dts.every((dt) => {
-              const dd = dt.nextElementSibling;
-              return dd && Math.abs(dd.getBoundingClientRect().top - dt.getBoundingClientRect().top) < 4 && dd.getBoundingClientRect().left > dt.getBoundingClientRect().right;
+            // Desde el 30-11, filas iguales (icono, título y línea, y la flecha o el interruptor).
+            const filas = await p.$$eval('#view :is(#privacidad-filas, #permisos-filas) > .fila:not([hidden])', (fs) => fs.length > 0 && fs.every((f) => {
+              const ico = f.firstElementChild; const tx = f.querySelector('.fila-t');
+              return getComputedStyle(f).display === 'flex' && ico && tx && ico.getBoundingClientRect().right <= tx.getBoundingClientRect().left;
             }));
             ok(filas, `${t}: Privacidad, cada apartado en su fila`);
           }
