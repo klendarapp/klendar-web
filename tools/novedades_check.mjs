@@ -72,10 +72,16 @@ async function contexto(nav, vp, { clave = null, rpc = {}, lang = 'es' } = {}) {
   return { ctx, p, estado, errores };
 }
 
+// Las versiones, de assets/novedades.json: la más nueva que aún no está en las tiendas («proxima») y
+// la más vieja (antes, 0.1.9 y 0.1.7 a mano: la prueba se quedaba vieja con cada versión).
+const NOVEDADES = JSON.parse((await import('node:fs')).readFileSync(new URL('../assets/novedades.json', import.meta.url), 'utf8')).versiones;
+const PROX = NOVEDADES.find((x) => x.proxima)?.version;
+const VIEJA = NOVEDADES.at(-1).version;
+
 async function paginas(nav, nombre, t, vp) {
   for (const [ruta, titulo, prox, version, lang] of [
-    ['/novedades', 'Novedades · Klendar', 'Versión 0.1.9 · próximamente', 'Versión 0.1.7', 'es'],
-    ['/en/whats-new', "What's new · Klendar", 'Version 0.1.9 · coming soon', 'Version 0.1.7', 'en'],
+    ['/novedades', 'Novedades · Klendar', PROX ? `Versión ${PROX} · próximamente` : '', `Versión ${VIEJA}`, 'es'],
+    ['/en/whats-new', "What's new · Klendar", PROX ? `Version ${PROX} · coming soon` : '', `Version ${VIEJA}`, 'en'],
   ]) {
     // Cada una con su idioma: la web pasa sola a la versión del idioma elegido.
     const { ctx, p, errores } = await contexto(nav, vp, { lang });
@@ -83,7 +89,7 @@ async function paginas(nav, nombre, t, vp) {
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
     ok(await p.title() === titulo, `${nombre}/${t} ${ruta}: «${titulo}»`);
     const v = await p.locator('main').innerText();
-    ok(v.includes(prox) && v.includes(version), `${nombre}/${t} ${ruta}: las versiones, la 0.1.9 «próximamente»`);
+    ok(v.includes(prox) && v.includes(version), `${nombre}/${t} ${ruta}: las versiones, la ${PROX || '(ninguna)'} «próximamente»`);
     ok(await p.locator('main li').count() >= 9, `${nombre}/${t} ${ruta}: sus puntos`);
     ok(!/€|IVA|VAT|Madrid/.test(v), `${nombre}/${t} ${ruta}: sin precios ni Madrid`);
     await p.screenshot({ path: `${OUT}/web${ruta.replace(/\//g, '-')}-${nombre}-${t}.png`, fullPage: true });
