@@ -536,8 +536,9 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   const M = KM.t(lang);
   const marcas = (await marcasP) || {};
   const edadTxt = KM.etiquetaEdad(o.adults_only, marcas.min_age, lang);
+  // `data-edad-marca`, no `data-edad`: ese es la pregunta «¿Tienes 18 años o más?» (assets/edad.js la busca).
   const badgesEdad = badges.replace('<!--edad-->', edadTxt
-    ? `<span class="badge" data-edad aria-label="${esc(KM.etiquetaEdadA11y(o.adults_only, marcas.min_age, lang))}">${esc(edadTxt)}</span>` : '');
+    ? `<span class="badge" data-edad-marca aria-label="${esc(KM.etiquetaEdadA11y(o.adults_only, marcas.min_age, lang))}">${esc(edadTxt)}</span>` : '');
   const sellosMarca = [
     marcas.charity ? `<span class="badge" title="${esc(M.charityHint)}">${esc(M.charity)}</span>` : '',
     marcas.solo ? `<span class="badge">${esc(M.solo)}</span>` : '',
