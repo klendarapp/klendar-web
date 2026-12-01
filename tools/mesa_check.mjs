@@ -190,7 +190,8 @@ async function panel(nav, nombre, t, vp) {
   ok(w.p_ssid === 'Casa_Clientes' && w.p_password === 'nueva clave', `${nombre}/${t} wifi: guarda red y contraseña`);
   ok((await p.getAttribute('#imprimir', 'href')).endsWith(`/cartel/mesa/${TOKEN}`), `${nombre}/${t} wifi: enlace de los carteles`);
   await p.check('#numerar');
-  await p.fill('#mesas', '6');
+  await p.fill('#mesasF [name=mesas]', '6');
+  await p.press('#mesasF [name=mesas]', 'Enter');
   ok((await p.getAttribute('#imprimir', 'href')).endsWith(`/cartel/mesa/${TOKEN}?mesas=6`), `${nombre}/${t} wifi: numerados (?mesas=6)`);
   ok(await p.locator('#qr svg').count() === 1, `${nombre}/${t} wifi: el QR dibujado`);
   await p.screenshot({ path: `${OUT}/panel-wifi-clientes-${nombre}-${t}.png`, fullPage: true });

@@ -172,11 +172,16 @@ const Deslizador = (() => {
     const v = lee(c, ni.value);
     if (v == null) {
       const antes = c.ultimo;
-      fallo(r, ni.value.trim() === '' || ni.value.trim() === String(antes) ? '' : error(c));
+      const malo = !(ni.value.trim() === '' || ni.value.trim() === String(antes));
+      // Lo escrito no valía: si este mismo toque era «Guardar», no se guarda
+      // con el número de antes sin que se vea el aviso (ver `submit`, abajo).
+      if (malo) r.dataset.rechazo = String(Date.now());
+      fallo(r, malo ? error(c) : '');
       pinta(r, c, antes);
       return false;
     }
     fallo(r, '');
+    delete r.dataset.rechazo;
     if (v !== c.ultimo) { c.ultimo = v; ni.dataset.ultimo = String(v); }
     pinta(r, c, v);
     return true;
@@ -189,6 +194,7 @@ const Deslizador = (() => {
     const r = el instanceof Element ? raiz(el) : null;
     const c = conf(r);
     if (!c) return;
+    delete r.dataset.rechazo;
     if (el.classList.contains('dz-barra')) {
       const v = c.pasos[Math.round(Number(el.value))];
       fallo(r, '');
@@ -242,6 +248,17 @@ const Deslizador = (() => {
       pinta(r, c, c.ultimo);
     }
   });
+
+  // «Guardar» justo después de escribir un número que no vale (el `change`
+  // llega antes que el toque): no se envía; se queda el aviso a la vista.
+  document.addEventListener('submit', (ev) => {
+    const malos = [...ev.target.querySelectorAll('[data-dz][data-rechazo]')]
+      .filter((r) => Date.now() - Number(r.dataset.rechazo) < 1500);
+    if (!malos.length) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    malos[0].querySelector('.dz-err')?.scrollIntoView({ block: 'center' });
+  }, true);
 
   // Al tocar el número se selecciona entero: escribir lo sustituye.
   document.addEventListener('focusin', (ev) => {

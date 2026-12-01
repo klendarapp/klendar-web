@@ -258,7 +258,9 @@ async function ajustes(nav, nombre, t, vp) {
   await p.fill('input[name=max]', '0');
   await p.click('#afdForm button[type=submit]');
   await p.waitForTimeout(300);
-  ok(llamadas(estado, 'set_capacity_settings').length === 0 && /entre 1 y 100\.000 personas/.test(await vista(p)), `${nombre}/${t} ajustes: aforo 0 no se manda`);
+  // El deslizador (§4zzz-deslizadores): 0 no vale, lo dice y vuelve al de antes, sin guardar.
+  ok(llamadas(estado, 'set_capacity_settings').length === 0 && /Escribe un número de 1 a 100\.000\./.test(await vista(p))
+    && await p.inputValue('input[name=max]') === '120', `${nombre}/${t} ajustes: aforo 0 no se manda`);
   await p.fill('input[name=max]', '150');
   await p.fill('input[name=almost]', '80');
   await p.fill('input[name=full]', '82');
