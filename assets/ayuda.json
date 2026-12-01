@@ -1,5 +1,5 @@
 {
- "version": "ee9fe13eff13",
+ "version": "bf80458e2f5b",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -570,7 +570,7 @@
     "q": "¿Cómo publico una oferta o un evento?",
     "a": [
      {
-      "t": "Desde la app (en Mi negocio, «Publicar») o desde el panel del ordenador: una oferta, con cuenta atrás y aforo, o un evento con fecha. Al crear una en blanco tienes «Ideas» de tu gremio para empezar, y puedes guardar las tuyas como plantillas."
+      "t": "Desde la app, en la pestaña «Publicar», o desde el panel del ordenador: arriba, Oferta (con cuenta atrás y aforo), Evento (con fecha), Menú del día o Novedad; lo demás, en «Más formas de publicar». En el formulario, arriba va lo de siempre (título, fotos, cuándo y precio o descuento) y lo demás en bloques plegados, cada uno con una línea de lo que lleva. Junto a «Publicar», «Falta: …» dice lo que te queda y, si lo tocas, te lleva hasta ello. Al crear una en blanco tienes «Ideas» de tu gremio para empezar, y puedes guardar las tuyas como plantillas."
      }
     ]
    },
@@ -590,7 +590,7 @@
     "q": "¿Cómo publico lo que me sobra del día?",
     "a": [
      {
-      "t": "Con «Antes de cerrar», en Mi negocio (panaderías, cafeterías, restaurantes y parecidos): se publica en dos toques con lo de la última vez, hasta la hora de cierre, y se paga en tu local. Puedes pedir que te lo recordemos cada día."
+      "t": "Con «Antes de cerrar», en Publicar (panaderías, cafeterías, restaurantes y parecidos; si no está arriba, en «Más formas de publicar» › «Para hoy»): se publica en dos toques con lo de la última vez, hasta la hora de cierre, y se paga en tu local. Puedes pedir que te lo recordemos cada día."
      }
     ]
    },
@@ -697,7 +697,7 @@
     "q": "¿Puedo hacer una oferta solo para clientes nuevos?",
     "a": [
      {
-      "t": "Sí, una oferta de primera visita: en Publicar, «Oferta de primera visita» (o en Mi negocio → «Ofertas de primera visita»; también en el panel web). Solo la puede canjear quien nunca ha canjeado nada en tu negocio, y en la publicación pone «Primera visita». Es lo más parecido a una bienvenida: Klendar no da ningún cupón automático a quien viene por primera vez."
+      "t": "Sí, una oferta de primera visita: en Publicar › «Más formas de publicar» › «Primera visita» (también en el panel web). Solo la puede canjear quien nunca ha canjeado nada en tu negocio, y en la publicación pone «Primera visita». Es lo más parecido a una bienvenida: Klendar no da ningún cupón automático a quien viene por primera vez."
      }
     ]
    },
@@ -1342,7 +1342,7 @@
     "q": "How do I publish a deal or an event?",
     "a": [
      {
-      "t": "From the app (in My business, “Publish”) or from the dashboard on a computer: an offer, with a countdown and a capacity, or an event with a date. When you create one from scratch you get “Ideas” from your trade to start with, and you can save your own as templates."
+      "t": "From the app, in the “Publish” tab, or from the dashboard on a computer: at the top, Offer (with a countdown and a capacity), Event (with a date), Daily menu or News; the rest, in “More ways to publish”. In the form, the usual things go at the top (title, photos, when and price or discount) and everything else in folded sections, each with a line saying what it has. Next to “Publish”, “Missing: …” tells you what is left and, if you tap it, takes you there. When you create one from scratch you get “Ideas” from your trade to start with, and you can save your own as templates."
      }
     ]
    },
@@ -1362,7 +1362,7 @@
     "q": "How do I post what's left over at the end of the day?",
     "a": [
      {
-      "t": "With “Before closing”, in My business (bakeries, cafés, restaurants and similar): it's published in two taps with last time's details, until closing time, and paid at your place. You can ask us to remind you every day."
+      "t": "With “Before closing”, in Publish (bakeries, cafés, restaurants and similar; if it isn't at the top, in “More ways to publish” › “For today”): it's published in two taps with last time's details, until closing time, and paid at your place. You can ask us to remind you every day."
      }
     ]
    },
@@ -1469,7 +1469,7 @@
     "q": "Can I make an offer just for new customers?",
     "a": [
      {
-      "t": "Yes, a first-visit offer: in Publish, “First-visit offer” (or in My business → “First-visit offers”; also on the web dashboard). Only people who have never redeemed anything at your place can redeem it, and the publication says “First visit”. It's the closest thing to a welcome: Klendar doesn't give an automatic coupon to first-time visitors."
+      "t": "Yes, a first-visit offer: in Publish › “More ways to publish” › “First visit” (also on the web dashboard). Only people who have never redeemed anything at your place can redeem it, and the publication says “First visit”. It's the closest thing to a welcome: Klendar doesn't give an automatic coupon to first-time visitors."
      }
     ]
    },

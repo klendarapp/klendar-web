@@ -747,6 +747,17 @@ details.bloque .b-cuerpo { display: grid; gap: 14px; padding: 0 16px 16px; }
 .barra-pub { position: sticky; bottom: 0; z-index: 5; margin: 4px -20px 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
   background: var(--elevated); border-top: 1px solid var(--glass-border); border-radius: 0 0 20px 20px; }
 .barra-pub .err:empty { display: none; }
+/* «Falta: título y fecha» (Iván, 30-11): lo obligatorio que falta, encima de
+   los botones; tocarlo lleva al primero. Sin nada, no ocupa sitio. */
+.falta-linea { margin: 0 0 8px; }
+.falta-linea:has(> .falta-btn[hidden]) { display: none; }
+.falta-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; max-width: 100%; padding: 2px 0; border: 0; background: none;
+  color: var(--ink-2); font: inherit; font-size: .875rem; font-weight: 600; text-align: start; text-decoration: underline; text-underline-offset: 3px;
+  overflow-wrap: anywhere; cursor: pointer; }
+.falta-btn::before { content: 'i'; flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid currentColor;
+  border-radius: 50%; font-size: .6875rem; font-weight: 800; font-style: normal; text-decoration: none; }
+.falta-btn:hover { color: var(--ink); }
+.falta-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
 .barra-pub .err { margin: 0 0 8px; }
 .barra-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .barra-botones .btn { width: 100%; justify-content: center; min-height: 48px; }

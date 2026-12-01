@@ -3155,7 +3155,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     ...(desde?.rrpp ? { audience: 'promoters' } : {}),
     // Desde «Fidelizar» › «Crear una exclusiva» (?exclusiva=1): solo para
     // quien te tiene en favoritos (se cambia a clientes en «Más opciones»).
-    ...(!desde && /[?&]exclusiva=1/.test(location.search) ? { audience: 'favorites' } : {}) };
+    ...(!desde && /[?&]exclusiva=1\b/.test(location.search) ? { audience: 'favorites' } : {}) };
   // La vista previa usa la portada del local si la publicación no trae fotos.
   await portadaNegocio();
   if (id) {
@@ -3429,6 +3429,19 @@ async function offerForm(v, id, kindDefault, desde = null) {
             </div>
           </div>
         </fieldset>`;
+  // «Quién la ve» (y los RRPP) y «Solo para quien viene por primera vez»: en
+  // «Más opciones» o, en una de RRPP, una exclusiva o una de primera visita
+  // (nueva o al editarla), arriba y sin plegar: es lo que define ese tipo
+  // (Iván, 30-11, como la app). Se decide al abrir y no se mueve.
+  const primera0 = o.style?.first_visit === true || (!id && /[?&]primera=1\b/.test(location.search));
+  const quienArriba = !entidadPub && ((o.audience || 'all') !== 'all' || primera0);
+  const quienHtml = `
+        <fieldset class="f full filtro-sellos solo-negocio${quienArriba ? ' plano' : ''}" id="quienSet"><legend>Quién la ve</legend>
+          ${AUDIENCIAS.map(([k, t]) => `<label class="opcion"><input type="radio" name="audience" value="${k}" ${(o.audience || 'all') === k ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}
+          <p class="hint" id="audAyuda" ${['all', 'promoters'].includes(o.audience || 'all') ? 'hidden' : ''}>Los demás ven que es exclusiva, sin el beneficio.</p>
+          ${rrppHtml.quien}
+        </fieldset>
+        <label class="opcion bl-fila solo-negocio" id="primeraRow"${(o.audience || 'all') === 'promoters' ? ' hidden' : ''}><input type="checkbox" name="first_visit" ${primera0 ? 'checked' : ''}><span><b>${esc(bi('Solo para quien viene por primera vez', 'First-time visitors only'))}</b><br><small class="muted">${esc(bi('Solo la podrá sacar quien no haya canjeado nunca nada en tu negocio. Tu equipo no cuenta.', "Only people who have never redeemed anything at your business can get it. Your team doesn't count."))}</small></span></label>`;
   v.innerHTML = `
     <div class="page-head"><a class="btn sm ghost" href="/panel/publicar">← Volver</a><h1 id="pubTitulo">${esc(titulo())}</h1><span class="spacer"></span>
       <details class="mas tpl-menu"><summary class="btn sm ghost">Tus plantillas</summary>
@@ -3464,7 +3477,6 @@ async function offerForm(v, id, kindDefault, desde = null) {
         <p class="hint">${TZ === KZ.CANARIAS ? 'Las fechas y horas son las de Canarias, donde está tu local.' : 'Las fechas y horas son las de la península (hora de Madrid), donde está tu local.'}</p>
       </fieldset>
       ${organizador ? dondeHtml : ''}
-      ${quienActuaHtml()}
       <fieldset class="f plano solo-negocio" id="descuento"><legend>Descuento</legend>
         ${elige('discount_type', [['', I18N.t('Sin descuento')], ['percent', '%'], ['fixed', I18N.t('Precio fijo')], ['2x1', '2x1'], ['free', I18N.t('Gratis')], ['other', I18N.t('Otro')]], disc.type || '', I18N.t('Descuento'))}
         <div class="dos" id="descFila">
@@ -3479,8 +3491,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
         </div>
       </fieldset>
       <label class="f solo-negocio"><span>Precio <small>(opcional)</small></span><input name="price" inputmode="decimal" value="${o.price_cents == null ? '' : (o.price_cents / 100).toFixed(2).replace('.', ',')}" placeholder="12,00"></label>
-      <label class="f" id="entradasRow"><span>Enlace de entradas <small>(opcional)</small></span><input name="external_url" value="${esc(o.external_url || '')}" placeholder="https://"></label>
-      <p class="hint" id="entradasAyuda" hidden></p>
+      ${quienArriba ? quienHtml : ''}
       ${ayuda([
         ...(entidadPub ? [
           [I18N.t('Evento'), I18N.t('Con fecha y hora, gratis. Puede llevar un enlace para apuntarse.')],
@@ -3518,6 +3529,10 @@ async function offerForm(v, id, kindDefault, desde = null) {
         </div>`)}
 
       ${bloque('bPlazas', I18N.t('Plazas y código'), `
+        <div class="bl-fila" id="entradasCaja">
+          <label class="f" id="entradasRow"><span>Enlace de entradas <small>(opcional)</small></span><input name="external_url" value="${esc(o.external_url || '')}" placeholder="https://"></label>
+          <p class="hint" id="entradasAyuda" hidden></p>
+        </div>
         <label class="f"><span>Aforo / unidades</span><input name="max_redemptions" type="number" min="1" value="${o.max_redemptions ?? ''}" placeholder="${esc(I18N.t('Vacío = sin límite'))}"></label>
         <div id="plazasRow" class="bl-fila">
           <p class="etq">Cómo se llenan las plazas</p>
@@ -3562,13 +3577,9 @@ async function offerForm(v, id, kindDefault, desde = null) {
 
       ${guiasHtml()}
       ${bloque('bMas', I18N.t('Más opciones'), `
+        ${quienActuaHtml()}
         <label class="opcion bl-fila" id="cierreRow"><input type="checkbox" name="before_closing" ${o.style?.badge === 'before_closing' ? 'checked' : ''}><span><b>Antes de cerrar</b><br><small class="muted">Lo que te sobra del día, con descuento y para recoger hasta el cierre. Sale con su sello y en el filtro «Antes de cerrar».</small></span></label>
-        <fieldset class="f full filtro-sellos solo-negocio"><legend>Quién la ve</legend>
-          ${AUDIENCIAS.map(([k, t]) => `<label class="opcion"><input type="radio" name="audience" value="${k}" ${(o.audience || 'all') === k ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}
-          <p class="hint" id="audAyuda" ${['all', 'promoters'].includes(o.audience || 'all') ? 'hidden' : ''}>Los demás ven que es exclusiva, sin el beneficio.</p>
-          ${rrppHtml.quien}
-        </fieldset>
-        <label class="opcion bl-fila solo-negocio" id="primeraRow"${(o.audience || 'all') === 'promoters' ? ' hidden' : ''}><input type="checkbox" name="first_visit" ${o.style?.first_visit === true || /[?&]primera=1\b/.test(location.search) ? 'checked' : ''}><span><b>${esc(bi('Solo para quien viene por primera vez', 'First-time visitors only'))}</b><br><small class="muted">${esc(bi('Solo la podrá sacar quien no haya canjeado nunca nada en tu negocio. Tu equipo no cuenta.', "Only people who have never redeemed anything at your business can get it. Your team doesn't count."))}</small></span></label>
+        ${quienArriba ? '' : quienHtml}
         <div class="bl-fila">
           <p class="etq">${esc(MK.cardTitle)}</p>
           ${eligeVarios('card_requirements', KMp.CARDS.map((c) => [c, MK.card[c]]), o.card_requirements, MK.cardTitle)}
@@ -3613,6 +3624,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
 
       <div class="barra-pub" id="barraPub">
         <p class="programada" id="programadaTxt" hidden><span id="programadaCuando"></span> <button type="button" class="linkbtn" id="quitaProg">Quitar</button></p>
+        <div class="falta-linea" role="status" aria-live="polite"><button type="button" class="falta-btn" id="faltaBtn" hidden></button></div>
         <div class="err" id="formErr" role="alert"></div>
         <div class="barra-botones">
           <button type="button" class="btn" id="btnBorrador"></button>
@@ -3694,7 +3706,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     const conCodigo = flash || conReserva;
     const deRrpp = (val('audience') || 'all') === 'promoters';
     const conAforo = !!String(campo('max_redemptions').value || '').trim();
-    $('#entradasRow', v).hidden = flash;
+    $('#entradasCaja', v).hidden = flash;
     $('#solidarioRow', v).hidden = flash;
     $('#escuchaRow', v).hidden = flash;
     if (flash) $('#entradasAyuda', v).hidden = true; else pintaEntradas();
@@ -3850,9 +3862,8 @@ async function offerForm(v, id, kindDefault, desde = null) {
   };
   $$('[name=discount_type], [name=alcohol]', v).forEach((r) => r.addEventListener('change', syncDiscount));
   // La ayuda de «Quién la ve» solo hace falta si no es para todo el mundo.
-  // Una exclusiva recién pedida desde «Fidelizar»: «Más opciones» abierto,
-  // para ver a quién va.
-  if (!id && /[?&]exclusiva=1/.test(location.search) && $('#bMas', v)) $('#bMas', v).open = true;
+  // Los bloques, plegados siempre (Iván, 30-11): una exclusiva recién pedida
+  // desde «Fidelizar» tiene «Quién la ve» arriba (`quienArriba`).
   $$('[name=audience]', v).forEach((r) => {
     r.addEventListener('change', () => {
       $('#audAyuda', v).hidden = ['all', 'promoters'].includes(val('audience') || 'all');
@@ -4231,6 +4242,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     const horas = Number($('[name=promoter_code_hours]', v)?.value) || 3;
     const hasta = String($('[name=promoter_code_until]', v)?.value || '01:00').replace(/^0(\d)/, '$1');
     $('#bPlazasRes', v).innerHTML = t([
+      ...(!flash && String(campo('external_url').value || '').trim() ? [I18N.t('con enlace de entradas')] : []),
       cap ? bi(cap === 1 ? '1 plaza' : `${cap} plazas`, cap === 1 ? '1 place' : `${cap} places`) : bi('Sin límite', 'No limit'),
       ...(flash ? [] : [reserva ? bi('con reserva', 'with reservations') : bi('sin reserva', 'no reservations')]),
       ...(cupo ? [bi(cupo === 1 ? '1 persona por RRPP' : `${cupo} personas por RRPP`, cupo === 1 ? '1 person per promoter' : `${cupo} people per promoter`)] : []),
@@ -4248,10 +4260,15 @@ async function offerForm(v, id, kindDefault, desde = null) {
     const edadR = edadSel();
     const ninos = val('for_kids');
     const set = val('setting');
+    // «Quién actúa» (eventos): el primero y cuántos más, como la app.
+    let arts = [];
+    try { arts = flash ? [] : artistas.lista(); } catch { /* aún no está */ }
     $('#bMasRes', v).innerHTML = t([
       ...(isFlash() && estilo.before_closing ? [bi('Antes de cerrar', 'Before closing')] : []),
-      ...(estilo.first_visit && aud !== 'promoters' ? [bi('Primera visita', 'First visit')] : []),
-      { all: bi('Para todo el mundo', 'For everyone'), favorites: bi('Solo favoritos', 'Favourites only'), customers: bi('Solo clientes', 'Customers only'), promoters: bi('Solo RRPP', 'Promoters only') }[aud],
+      ...(arts.length ? [arts.length > 1 ? `${arts[0].name} +${arts.length - 1}` : arts[0].name] : []),
+      // «Quién la ve» arriba (`quienArriba`) no es de este bloque.
+      ...(!quienArriba && estilo.first_visit && aud !== 'promoters' ? [bi('Primera visita', 'First visit')] : []),
+      ...(quienArriba ? [] : [{ all: bi('Para todo el mundo', 'For everyone'), favorites: bi('Solo favoritos', 'Favourites only'), customers: bi('Solo clientes', 'Customers only'), promoters: bi('Solo RRPP', 'Promoters only') }[aud]]),
       ...(organizador ? [] : [!lugar.activo() ? bi('en tu local', 'at your place') : sitio || bi('en otro sitio', 'somewhere else')]),
       // Con «Para ir», la edad va en su bloque.
       ...(!paraIrOk && edadR ? ['+18'] : []),
@@ -4275,6 +4292,57 @@ async function offerForm(v, id, kindDefault, desde = null) {
         : KMp.paraIrResumen({ dress: d.dress_code, theme: d.dress_theme, music: d.music_styles, age: edadR }, I18N.lang);
       $('#bParaIrRes', v).innerHTML = t(txt || MK.emptySummary);
     }
+    pintaFalta();
+  }
+
+  // ── «Falta: título y fecha», junto a «Publicar» (Iván, 30-11, como la app) ─
+  // Lo obligatorio que falta, en el orden del formulario: lo mismo que
+  // «Publicar» no deja pasar, dicho antes. Se va cuando está todo; tocarlo
+  // lleva al primero (abriendo su bloque). Un dato mal puesto (un fin antes
+  // del inicio) lo dice al publicar.
+  function faltan() {
+    const out = [];
+    const flash = isFlash();
+    const txt = (n) => String(campo(n)?.value || '').trim();
+    if (txt('title').length < 3) out.push([I18N.t('título'), campo('title')]);
+    if (!txt('start') || (flash && !txt('end'))) out.push([I18N.t('fecha'), campo(!txt('start') ? 'start' : 'end')]);
+    const sitio = () => {
+      if (!lugar.activo()) return;
+      if (txt('venue_address').length < 5) out.push([I18N.t('sitio'), campo('venue_address')]);
+      else if (!lugar.punto) out.push([I18N.t('sitio'), $('#buscarLugar', v)]);
+    };
+    const rrppFalta = () => {
+      if ((val('audience') || 'all') !== 'promoters' || $('#rrppElige', v)?.hidden !== false) return;
+      if (val('promoter_scope') === 'some' && !$$('[name=rrpp_elegido]:checked', v).length) out.push([I18N.t('qué RRPP'), $('[name=promoter_scope][value=some]', v)]);
+    };
+    if (organizador) sitio();
+    if (!entidadPub) {
+      const t = val('discount_type');
+      const n = parseFloat(txt('discount_value').replace(',', '.'));
+      if ((t === 'percent' && !(n >= 1 && n <= 100)) || (t === 'fixed' && !(n > 0))) {
+        out.push([t === 'fixed' ? I18N.t('precio') : I18N.t('descuento'), campo('discount_value')]);
+      }
+      const antes = parseFloat(txt('prior_price').replace(',', '.'));
+      if (['percent', 'fixed'].includes(t) && !(antes > 0)) out.push([I18N.t('precio anterior'), campo('prior_price')]);
+      if (t === '2x1' && !val('alcohol')) out.push([I18N.t('si lleva alcohol'), $('[name=alcohol]', v)]);
+    }
+    if (quienArriba) rrppFalta();
+    // Lo de «Más opciones», en su orden.
+    if (!quienArriba) rrppFalta();
+    if (!organizador) sitio();
+    return out;
+  }
+  const yLista = (xs) => {
+    try { return new Intl.ListFormat(LOC(), { type: 'conjunction' }).format(xs); } catch { return xs.join(', '); }
+  };
+  function pintaFalta() {
+    const b = $('#faltaBtn', v);
+    if (!b) return;
+    const f = faltan();
+    const texto = f.length ? `${I18N.t('Falta:')} ${yLista(f.map(([x]) => x))}` : '';
+    // Solo si cambia: la región viva lo anuncia una vez, no a cada tecla.
+    if (b.textContent !== texto) b.textContent = texto;
+    b.hidden = !f.length;
   }
 
   // Cualquier cambio del formulario se ve al momento en la tarjeta y en los
@@ -4400,9 +4468,10 @@ async function offerForm(v, id, kindDefault, desde = null) {
   if (!id && !desde && !partido?.id && !ideaIA && window.KFotoRellena) {
     (window.KEnlaceRellena || KFotoRellena).oferta($('#fotoRellena', v), {
       campo, pon, val,
-      // El sitio (enlace o texto): se pone sin punto en el mapa y se abre «Más opciones» para verlo.
+      // El sitio (enlace o texto): se pone sin punto en el mapa. «Más opciones» sigue plegado (su línea
+      // lo dice) y «Falta: sitio» lleva hasta el mapa.
       sitio: () => ({ on: campo('venue_on').checked, name: String(val('venue_name') || '').trim(), address: String(val('venue_address') || '').trim() }),
-      ponSitio: (x) => { lugar.pon(x); if (x && !organizador && $('#bMas', v)) $('#bMas', v).open = true; },
+      ponSitio: (x) => { lugar.pon(x); resumenes(); },
       tipo: () => kind,
       ponTipo: (k) => { if (k !== kind) $('#cambiaTipo', v).click(); },
       categoria: (cid) => pintaCatOferta(cid ? [cid] : []),
@@ -4542,6 +4611,17 @@ async function offerForm(v, id, kindDefault, desde = null) {
     };
     for (const ev of ['input', 'change']) caja.addEventListener(ev, quita, { once: true });
     if (navigator.vibrate) navigator.vibrate(20);
+    const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'center', behavior: suave ? 'smooth' : 'auto' });
+    el.focus({ preventScroll: true });
+  };
+
+  // «Falta: …»: al primero que falta, abriendo su bloque, con el foco en él.
+  $('#faltaBtn', v).onclick = () => {
+    const el = faltan()[0]?.[1];
+    if (!el) return;
+    const bloqueEl = el.closest('details.bloque');
+    if (bloqueEl && !bloqueEl.open) bloqueEl.open = true;
     const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ block: 'center', behavior: suave ? 'smooth' : 'auto' });
     el.focus({ preventScroll: true });

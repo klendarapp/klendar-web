@@ -3,6 +3,18 @@
 'use strict';
 
 const I18N = makeI18N({
+  // «Falta: título y fecha» junto a «Publicar» y el formulario plegado (§4zzz-plegados, 1-12-2026)
+  "Falta": "Missing",
+  "Falta:": "Missing:",
+  "título": "title",
+  "fecha": "date",
+  "precio": "price",
+  "descuento": "discount",
+  "precio anterior": "previous price",
+  "si lleva alcohol": "whether it includes alcohol",
+  "sitio": "venue",
+  "qué RRPP": "which promoters",
+  "con enlace de entradas": "with ticket link",
   // La barra de arriba del panel (§4zzz-tabletojo, 23-11-2026)
   "Volver a Klendar": "Back to Klendar",
   // La campana y el idioma en el menú lateral (§4zzz-sinfoto, 24-11-2026)
