@@ -650,6 +650,15 @@ def tablas(toks, valor_es, valor_en, pares):
     pares += emparejados(valor_es, valor_en)
 
 
+def sin_generado(src: str) -> str:
+    """[src] sin los bloques `// <generado:…>` (datos, no textos: las palabras
+    del buscador de Negocio en los 8 idiomas, `NEG_PALABRAS`). Deja las líneas
+    vacías para que los números de línea sigan valiendo."""
+    salto = chr(10)
+    return re.sub(r'// <generado:.*?// </generado:[^' + salto + ']*',
+                  lambda m: salto * m.group(0).count(salto), src, flags=re.S)
+
+
 def extrae_js(src: str):
     """[(español, inglés o None)] de un fichero JavaScript."""
     toks, _, _ = tokeniza(src)
@@ -821,7 +830,7 @@ def textos_area(area: str) -> dict[str, tuple[str | None, str]]:
             if s and s not in IGNORAR and (f.startswith(carpeta) or s in ingles):
                 mete(s, None, f)
         # …y lo que va en los dos idiomas a mano.
-        for es, en in extrae_js(src):
+        for es, en in extrae_js(sin_generado(src)):
             mete(es, en, f)
     # La página de «Tu cuenta» está en /cuenta y sus scripts en /assets/cuenta/.
     pagina = 'cuenta' if area == 'cuenta' else carpeta
