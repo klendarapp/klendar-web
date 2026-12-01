@@ -243,6 +243,13 @@ tiene sentido dentro de la app). Prueba local: `npx wrangler@3 pages dev .`.
   en el navegador («Tus publicaciones», su calendario y la vista previa del
   formulario). En la web pública, el vídeo, la cuenta atrás y la distancia
   los pone `/assets/tarjetas.js`.
+- Una sola cabecera de calendario de mes (como `MonthCalendar` en la app):
+  `KL_MES` en `assets/mes-selector.js` (+ `.css`), en Explorar › Calendario
+  (la pinta el servidor), «Tu cuenta» › Planes › Calendario y el panel ›
+  Calendario. `‹ Mes de año ▾ (Hoy) ›`: el título abre «Cambiar de mes» (año
+  y 12 meses, solo los de dentro de los límites de cada sitio), «Hoy» sale si
+  no se ve hoy y deslizar con el dedo sobre la rejilla cambia de mes. Prueba:
+  `node tools/calendario_mes_check.mjs` (unos 90 s).
 
 ## URLs legales para terceros (`/legal/...`)
 
