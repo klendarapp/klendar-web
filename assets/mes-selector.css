@@ -14,7 +14,11 @@ a.mes-nav:hover, button.mes-nav:hover:not(:disabled) { background: var(--soft); 
 .mes-cab .mes-centro h2.mes-h { margin: 0; font-size: 20px; line-height: 1.2; text-align: center; min-width: 0; }
 .mes-titulo { display: inline-flex; align-items: center; gap: 0; min-height: 44px; padding: 4px 2px 4px 10px; margin: 0;
   border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer;
-  white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: transform var(--mov-rapido) var(--mov-entra); }
+  max-width: 100%; text-align: center; -webkit-tap-highlight-color: transparent; transition: transform var(--mov-rapido) var(--mov-entra); }
+/* En una línea mientras quepa (antes baja «Hoy» a la fila de abajo); con la
+   letra muy grande en el móvil (al 200 %, «Diciembre de 2026»), el título se
+   parte en dos en vez de salirse por la derecha (en la app encoge: FittedBox). */
+.mes-titulo-t { min-width: 0; text-wrap: balance; }
 .mes-titulo:hover { background: var(--soft); }
 .mes-titulo:active { transform: scale(var(--mov-escala)); transition-duration: var(--mov-pulsar); }
 .mes-despliega { flex: none; color: var(--ink-2); transition: transform var(--mov-base) var(--mov-mueve); }
