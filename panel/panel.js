@@ -5106,9 +5106,11 @@ PAGES.calendario = async (v, param) => {
     }
     const delDia = porDia.get(dia) || [];
     const proximo = delDia.length ? null : await siguienteDe(dia);
+    // «Publicar este día»: «¿Qué quieres publicar?» con ese día ya puesto
+    // (Iván, 30-11; antes, solo «Oferta este día» y «Evento este día»). Las
+    // mismas reglas de qué sale que en Publicar (`herrCrearHtml`).
     const crear = gestiona() ? `<div class="actions cal-crear">
-        ${esEntidad() ? '' : `<a class="btn sm" href="/panel/publicaciones/nueva-flash?dia=${dia}">${ms('local_offer')}${esc(I18N.t('Oferta este día'))}</a>`}
-        <a class="btn sm" href="/panel/publicaciones/nuevo-evento?dia=${dia}">${ms('event')}${esc(I18N.t('Evento este día'))}</a></div>` : '';
+        <button type="button" class="btn sm" id="calPublicar" aria-haspopup="dialog">${icono('mas')}${esc(I18N.t('Publicar este día'))}</button></div>` : '';
     // La cabecera del mes, la misma en toda la web (/assets/mes-selector.js):
     // ‹ el mes ▾ (Hoy) ›. El título abre «Cambiar de mes» (cualquier mes y
     // año) y «Hoy» sale si no se ve hoy.
@@ -5160,6 +5162,11 @@ PAGES.calendario = async (v, param) => {
     });
     const vaHoy = $('[data-mes-hoy]', v);
     if (vaHoy) vaHoy.onclick = () => { dia = hoy; mes = hoyMes; history.replaceState(null, '', `/panel/calendario/${dia}${location.search}`); pinta('dia').catch((e) => toast(friendly(e.message), true)); };
+    const publicar = $('#calPublicar', v);
+    if (publicar) {
+      publicar.onclick = () => herrPublicarDia(dia, rel(dia) ? `${rel(dia)} · ${largo(dia)}` : mayus(largo(dia)), publicar)
+        .catch((e) => toast(friendly(e.message), true));
+    }
     // El título (elegir un mes), deslizar y, tras cambiar de mes, el foco
     // (en la flecha o en el título) y el anuncio: los pone la cabecera.
     window.KL_MES.monta($('[data-mes-cab]', v), { ir: (m) => { mes = m; pinta().catch((e) => toast(friendly(e.message), true)); } });

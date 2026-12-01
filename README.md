@@ -250,6 +250,11 @@ tiene sentido dentro de la app). Prueba local: `npx wrangler@3 pages dev .`.
   y 12 meses, solo los de dentro de los límites de cada sitio), «Hoy» sale si
   no se ve hoy y deslizar con el dedo sobre la rejilla cambia de mes. Prueba:
   `node tools/calendario_mes_check.mjs` (unos 90 s).
+- «Publicar este día» del panel › Calendario (como la app): un solo botón que
+  abre «¿Qué quieres publicar?» (`herrCrearHtml({ dia })` en un diálogo,
+  `herrPublicarDia`, panel/herramientas.js) con ese día puesto en lo que tiene
+  fecha (`?dia=`) y sin lo que no la tiene. Prueba:
+  `node tools/publicar_dia_check.mjs` (unos 60 s).
 
 ## URLs legales para terceros (`/legal/...`)
 

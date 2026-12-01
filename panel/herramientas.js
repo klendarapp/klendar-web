@@ -30,6 +30,8 @@ Object.assign(SVG, {
   aforo: 'M9 17l3-2.94c-.39-.04-.68-.06-1-.06-2.67 0-8 1.34-8 4v2h9l-3-3zm2-5c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm4.47 8.5L12 17l1.4-1.41 2.07 2.08 5.13-5.17 1.4 1.41-6.53 6.59z',
   // «Novedad» (post_add, como la app; antes campaign, el de «Avisar»).
   post_add: 'M17 19.22H5V7h7V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7h-2v7.22zM19 2h-2v3h-3c.01.01 0 2 0 2h3v2.99c.01.01 2 0 2 0V7h3V5h-3V2zM7 9h8v2H7V9zm0 3v2h8v-2H7zm0 3v2h8v-2H7z',
+  // «Publicar este día» del calendario (add).
+  mas: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
   candado: 'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z',
 });
 
@@ -105,16 +107,35 @@ let herrMasAbierto = false;
  * `herrNuevoEncima`). Solo sale lo que va con ese negocio, con las reglas
  * de su sitio: sin local fijo, sin menú del día, antes de cerrar ni partidos;
  * una entidad, solo evento y novedad; los encargos con `app_config.preorders`
- * y su tipo; los sorteos con `app_config.giveaways`. */
-async function herrCrearHtml() {
+ * y su tipo; los sorteos con `app_config.giveaways`.
+ *
+ * Con `dia` (AAAA-MM-DD; «Publicar este día» del calendario, Iván, 30-11,
+ * como `PublishOptions.day` de la app): solo lo que va en un día, con ese
+ * día ya puesto (`?dia=`): oferta, evento, primera visita, exclusivas y
+ * para RRPP; el menú del día y antes de cerrar publican para hoy, así que
+ * solo salen si es hoy; «Oferta para el partido», si cae en las dos semanas
+ * de «Partidos que pones» (que abre en la de ese día, `?semana=1`). Lo que no
+ * tiene fecha (novedad, avisar, bonos, sellos, encargos, sorteos) no sale:
+ * una línea abajo dice que está en Publicar. `diaTexto`, el día como lo
+ * titula el calendario, va debajo de la pregunta. */
+async function herrCrearHtml({ dia = null, diaTexto = '' } = {}) {
   const o = herrAhora();
+  // Desde un día: ¿es hoy? y en qué semana de «Partidos que pones» cae.
+  const hoyD = KZ.hoy(TZ);
+  const esHoy = !dia || dia === hoyD;
+  const diasHasta = dia ? Math.round((Date.parse(`${dia}T12:00:00Z`) - Date.parse(`${hoyD}T12:00:00Z`)) / 864e5) : 0;
+  const semana = Math.floor(diasHasta / 7);
+  const conPartidos = !dia || (diasHasta >= 0 && semana <= 1);
+  // El formulario empezando ese día.
+  const conDia = (destino) => (dia ? `${destino}${destino.includes('?') ? '&' : '?'}dia=${dia}` : destino);
   const ent = esEntidad();
   const local = !esOrganizador() && !ent;
   const conSorteos = !ent && typeof sorteosEnPanel === 'function' && await sorteosEnPanel().catch(() => false);
   const cosas = herrNum(o, 'preorders', 'items_all');
   const conEncargos = !ent && herrSi(o, 'preorders', 'enabled') && herrLleva(o, 'preorders', cosas > 0);
-  const menu = herrMenuSugerido();
-  const antes = herrAntesSugerido();
+  // El menú del día y antes de cerrar son de hoy.
+  const menu = herrMenuSugerido() && esHoy;
+  const antes = herrAntesSugerido() && esHoy;
   // Las de Negocio, tal cual: [clave, grupo, icono, corto, completo, destino].
   const neg = typeof negHerramientas === 'function' ? negHerramientas({ ...negContexto(), sorteos: conSorteos }) : [];
   const deNegocio = (clave, nuevo = false) => {
@@ -122,6 +143,8 @@ async function herrCrearHtml() {
     if (!t) return null;
     const x = [...t];
     if (nuevo) x[5] = `${x[5]}${x[5].includes('?') ? '&' : '?'}nuevo=1`;
+    // Primera visita y exclusivas: su formulario, empezando ese día.
+    else if (x[5].startsWith('/panel/publicaciones/')) x[5] = conDia(x[5]);
     return x;
   };
   // Una propia de Publicar: [clave, grupo, icono, corto, completo, destino].
@@ -130,46 +153,86 @@ async function herrCrearHtml() {
   const pequena = (t) => negBaldosa(t).replace('class="neg-tile"', `class="neg-tile" data-crear="${t[0]}"`);
   // Una entidad publica eventos y novedades, gratis (la base tampoco le deja
   // crear una oferta; §4zzz-propent).
+  const novedad = propia('post', 'post_add', bi('Novedad', 'News'), null, '/panel/novedades');
   const arriba = [
-    ent ? null : propia('offer', 'local_offer', bi('Oferta', 'Offer'), null, '/panel/publicaciones/nueva-flash'),
-    propia('event', 'event', bi('Evento', 'Event'), null, '/panel/publicaciones/nuevo-evento'),
+    ent ? null : propia('offer', 'local_offer', bi('Oferta', 'Offer'), null, conDia('/panel/publicaciones/nueva-flash')),
+    propia('event', 'event', bi('Evento', 'Event'), null, conDia('/panel/publicaciones/nuevo-evento')),
     menu ? deNegocio('dailyMenu') : antes ? deNegocio('beforeClosing') : null,
-    propia('post', 'post_add', bi('Novedad', 'News'), null, '/panel/novedades'),
+    // Una novedad no tiene fecha: se publica al momento.
+    dia ? null : novedad,
   ].filter(Boolean);
   const delDia = [
     menu && antes ? deNegocio('beforeClosing') : null,
     // Se elige el partido en «Partidos que pones».
-    local && gestiona() && herrSi(o, 'broadcasts', 'suggested')
-      ? propia('broadcastOffer', 'live_tv', bi('Oferta para el partido', 'Offer for the match'), null, '/panel/partidos') : null,
+    local && gestiona() && herrSi(o, 'broadcasts', 'suggested') && conPartidos
+      ? propia('broadcastOffer', 'live_tv', bi('Oferta para el partido', 'Offer for the match'), null, `/panel/partidos${dia && semana === 1 ? '?semana=1' : ''}`) : null,
+  ].filter(Boolean);
+  // Lo que no va en un día: desde un día, no sale (lo dice una línea).
+  const avisar = deNegocio('message');
+  const sinFecha = ent ? [] : [
+    deNegocio('passes', true),
+    deNegocio('stamps', true),
+    conEncargos ? deNegocio('preorders', true) : null,
+    conSorteos ? deNegocio('giveaways', true) : null,
   ].filter(Boolean);
   const tuyos = ent ? [] : [
     deNegocio('firstVisit'),
     deNegocio('exclusives'),
     // Una oferta que solo se ve con el enlace de un RRPP (no es «RRPP» de
     // Negocio: por eso otro nombre).
-    propia('promoterOffer', 'badge', bi('Para RRPP', 'For promoters'), bi('Oferta para RRPP', 'Promoter offer'), '/panel/publicaciones/nueva-flash?rrpp=1'),
-    deNegocio('message'),
+    propia('promoterOffer', 'badge', bi('Para RRPP', 'For promoters'), bi('Oferta para RRPP', 'Promoter offer'), conDia('/panel/publicaciones/nueva-flash?rrpp=1')),
+    dia ? null : avisar,
   ].filter(Boolean);
-  const vender = ent ? [] : [
-    deNegocio('passes', true),
-    deNegocio('stamps', true),
-    conEncargos ? deNegocio('preorders', true) : null,
-    conSorteos ? deNegocio('giveaways', true) : null,
-  ].filter(Boolean);
+  const vender = dia ? [] : sinFecha;
+  const fuera = dia ? [novedad, ent ? null : avisar, ...sinFecha].filter(Boolean).map((x) => x[3]) : [];
   const grupo = (titulo, lista) => (lista.length ? `<h3 class="crear-grupo">${esc(titulo)}</h3>
     <ul class="neg-tiles baldosas">${lista.map(pequena).join('')}</ul>` : '');
   // Plegado, qué hay dentro (los tres primeros nombres).
   const dentro = [...delDia, ...tuyos, ...vender].map((x) => x[3]);
   const resumen = dentro.slice(0, 3).join(' · ') + (dentro.length > 3 ? '…' : '');
-  return `<section class="crear" aria-labelledby="crearT"><h2 id="crearT">${esc(bi('¿Qué quieres publicar?', 'What do you want to publish?'))}</h2>
+  const lista = (xs) => (xs.length > 1 && typeof Intl.ListFormat === 'function'
+    ? new Intl.ListFormat(LOC(), { type: 'conjunction' }).format(xs) : xs.join(', '));
+  const linea = !fuera.length ? '' : (fuera.length === 1
+    ? bi('{lista} no va en un día: está en Publicar.', '{lista} isn’t tied to a day: it’s in Publish.')
+    : bi('{lista} no van en un día: están en Publicar.', '{lista} aren’t tied to a day: they’re in Publish.')).replace('{lista}', lista(fuera));
+  return `<section class="crear${dia ? ' crear-dia' : ''}" aria-labelledby="crearT"><h2 id="crearT">${esc(bi('¿Qué quieres publicar?', 'What do you want to publish?'))}</h2>
+    ${dia && diaTexto ? `<p class="muted crear-cuando">${esc(diaTexto)}</p>` : ''}
     <ul class="baldosas grandes crear-arriba">${arriba.map(grande).join('')}</ul>
     ${dentro.length ? `<details class="bloque crear-mas"${herrMasAbierto ? ' open' : ''}>
       <summary><span class="b-tit">${esc(bi('Más formas de publicar', 'More ways to publish'))}</span><span class="b-res" translate="no">${esc(resumen)}</span></summary>
       <div class="b-cuerpo">
-        ${grupo(bi('Para hoy', 'For today'), delDia)}
+        ${grupo(esHoy ? bi('Para hoy', 'For today') : bi('Para ese día', 'For that day'), delDia)}
         ${grupo(bi('Para los tuyos', 'For your people'), tuyos)}
         ${grupo(bi('Para vender o dar en el local', 'To sell or give at your venue'), vender)}
-      </div></details>` : ''}</section>`;
+      </div></details>` : ''}
+    ${linea ? `<p class="crear-sin-dia">${esc(linea)}</p>` : ''}</section>`;
+}
+
+/** «Publicar este día» del calendario (Iván, 30-11; como la hoja de la
+ * app): «¿Qué quieres publicar?» en un diálogo, con [dia] ya puesto en lo que
+ * tiene fecha (ver `herrCrearHtml`). Al elegir algo se cierra y se va allí;
+ * «Cerrar», Esc o fuera lo cierran y el foco vuelve al botón. */
+async function herrPublicarDia(dia, diaTexto, boton) {
+  const d = $('#modal');
+  // Qué sale depende de su tipo (menú del día, partidos…): si no está
+  // guardado de antes, se pide (como Publicar).
+  if (!herrAhora()) await herrEstado();
+  const html = await herrCrearHtml({ dia, diaTexto });
+  d.innerHTML = `<form method="dialog" class="crear-dlg">${html}
+    <div class="foot"><button type="button" class="btn" data-cancel>${esc(bi('Cerrar', 'Close'))}</button></div></form>`;
+  const form = $('form', d);
+  const cerrar = () => { d.onclick = null; d.close(); boton?.focus(); };
+  $('[data-cancel]', d).onclick = cerrar;
+  d.oncancel = (e) => { e.preventDefault(); cerrar(); };
+  // Fuera del cuadro lo cierra (como «Cambiar de mes»).
+  d.onclick = (e) => { if (e.target === d) cerrar(); };
+  // Un enlace de dentro: se cierra y el panel navega (el clic sigue hasta el
+  // documento, donde está el enrutador).
+  form.addEventListener('click', (e) => {
+    if (e.target.closest('a[href]')) { d.onclick = null; d.close(); }
+  });
+  herrCrearActiva(form);
+  d.showModal();
 }
 /** Después de pintarlo: recordar si «Más formas de publicar» está abierto. */
 function herrCrearActiva(caja) {

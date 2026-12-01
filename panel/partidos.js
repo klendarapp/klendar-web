@@ -43,6 +43,15 @@ function errorPartido(code) {
 
 PAGES.partidos = async (v, param) => {
   if (param === 'nuevo') return nuevoPartido(v);
+  // «Publicar este día» del calendario con un día de la semana próxima
+  // (`?semana=1`): se abre en esa semana y se quita de la dirección (al
+  // cambiar de semana se vuelve a pintar con la misma).
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('semana')) {
+    PT.semana = qs.get('semana') === '1' ? 1 : 0;
+    qs.delete('semana');
+    history.replaceState(history.state, '', `${location.pathname}${qs.size ? `?${qs}` : ''}`);
+  }
   const S = SP();
   const lang = I18N.lang;
   const desde = KZ.hoy(TZ, PT.semana ? 7 : 0);

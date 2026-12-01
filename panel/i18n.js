@@ -1176,8 +1176,7 @@ const I18N = makeI18N({
     "Sin fotos se usa la portada de tu local.": "Without photos, your venue's cover photo is used.",
     "Hoy": "Today",
     "Mañana": "Tomorrow",
-    "Oferta este día": "Offer on this day",
-    "Evento este día": "Event on this day",
+    "Publicar este día": "Publish on this day",
     "Mes anterior": "Previous month",
     "Mes siguiente": "Next month",
     // El selector de mes del calendario (2026-12-01), como la app.

@@ -981,6 +981,12 @@ details.bloque .b-cuerpo { display: grid; gap: 14px; padding: 0 16px 16px; }
 .crear { margin: 0 0 18px; }
 .crear > h2 { font-size: 1.0625rem; margin: 0 0 4px; }
 .crear-bloqueado { margin: 0 0 18px; }
+/* «Publicar este día» del calendario: la misma lista en un diálogo, con el
+   día debajo de la pregunta y, al final, lo que no va en un día. */
+.crear-cuando { margin: 0 0 10px; }
+.crear-sin-dia { margin: 14px 0 0; color: var(--ink-2); font-size: .875rem; }
+dialog.modal form.crear-dlg { gap: 4px; }
+dialog.modal form.crear-dlg .crear { margin: 0; padding: 0; }
 .crear-ops { display: grid; gap: 8px; margin: 12px 0 4px; }
 /* Desde la tablet, de dos en dos, a lo ancho de la pantalla (como las
    ideas y las publicaciones de debajo); si sobra una, a lo ancho. */
