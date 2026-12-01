@@ -342,11 +342,16 @@ async function cuentaCodigos(nav, n, t, vp) {
 // ── La ficha pública, con las Functions de verdad ───────────────────────────
 function supabaseFicha() {
   return createServer((req, res) => {
+    // Con CORS, como Supabase: la ficha pide desde el navegador la cola y los
+    // encargos (assets/cola-ficha.js, assets/encargo-ficha.js) a esta base, y
+    // sin estas cabeceras WebKit lo cuenta como error de la página.
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
+    if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
     const url = new URL(req.url, 'http://x');
     let cuerpo = '';
     req.on('data', (c) => { cuerpo += c; });
     req.on('end', () => {
-      const json = (b) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(b)); };
+      const json = (b) => { res.writeHead(200, { 'content-type': 'application/json', ...cors }); res.end(JSON.stringify(b)); };
       let args = {};
       try { args = JSON.parse(cuerpo || '{}'); } catch { /* */ }
       const f = url.pathname.replace('/rest/v1/rpc/', '');

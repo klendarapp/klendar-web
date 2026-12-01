@@ -14,7 +14,8 @@
 //     fila de filtros, no la tarjeta.
 //  2. Explorar (Planes y Sitios; lista, mapa y calendario), la agenda de una
 //     ciudad, la ficha /b/, «Tu cuenta» y el panel (en el móvil; en el
-//     escritorio el panel va con la barra lateral): tras la rueda y el
+//     escritorio el panel no tiene barra de arriba y el menú lateral va de
+//     arriba abajo, 2bfcc0f7): tras la rueda y el
 //     scroll programático, la cabecera entera en la ventana (top 0) y
 //     `elementFromPoint` en varios puntos de la cabecera cae dentro de ella
 //     (está por encima de fotos, chips y tarjetas) y es casi opaca (≥ 95 %:
@@ -210,17 +211,35 @@ for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
       await p2.waitForTimeout(1500);
       await relleno('#view');
       await rueda(p2, vp);
-      // La cabecera de toda la web arriba (la misma en todas las páginas,
-      // 2026-11-02) y la fila del panel (negocio y «Menú») pegada debajo.
-      await cabeceraBien(p2, 'header.top', `${t} panel (rueda):`);
-      // En el escritorio, la columna del panel empieza justo debajo.
-      const sub = await p2.evaluate((m) => {
-        const h = document.querySelector('header.top').getBoundingClientRect();
-        const b = document.querySelector(m ? '.topbar' : '.side').getBoundingClientRect();
-        return { hueco: Math.round(b.top - h.bottom), alto: Math.round(b.height), abajo: Math.round(b.bottom - innerHeight) };
-      }, forma === 'movil');
-      ok(Math.abs(sub.hueco) <= 1 && sub.alto > 30 && (forma === 'movil' || Math.abs(sub.abajo) <= 1),
-        `${t} panel (rueda): ${forma === 'movil' ? 'la fila del panel' : 'la columna del panel'}, justo debajo de la cabecera (${JSON.stringify(sub)})`);
+      if (forma === 'movil') {
+        // En el móvil, la cabecera de toda la web arriba (la misma en todas
+        // las páginas, 2026-11-02) y la fila del panel (negocio y «Menú»)
+        // pegada debajo.
+        await cabeceraBien(p2, 'header.top', `${t} panel (rueda):`);
+        const sub = await p2.evaluate(() => {
+          const h = document.querySelector('header.top').getBoundingClientRect();
+          const b = document.querySelector('.topbar').getBoundingClientRect();
+          return { hueco: Math.round(b.top - h.bottom), alto: Math.round(b.height) };
+        });
+        ok(Math.abs(sub.hueco) <= 1 && sub.alto > 30, `${t} panel (rueda): la fila del panel, justo debajo de la cabecera (${JSON.stringify(sub)})`);
+      } else {
+        // En el escritorio (desde 901 px), sin barra de arriba (2bfcc0f7,
+        // §4zzz-sinfoto): la campana, el idioma y «Volver a Klendar» van en el
+        // menú lateral, que ocupa la ventana de arriba abajo y no se mueve
+        // con la rueda, por encima del contenido.
+        const sub = await p2.evaluate(() => {
+          const h = document.querySelector('header.top');
+          const b = document.querySelector('.side').getBoundingClientRect();
+          const x = Math.round(b.left + b.width / 2);
+          const encima = [0.1, 0.5, 0.9].map((f) => {
+            const el = document.elementFromPoint(x, Math.round(b.top + b.height * f));
+            return !!el && document.querySelector('.side').contains(el);
+          });
+          return { cabecera: !!h && h.getBoundingClientRect().height > 0, arriba: Math.round(b.top), abajo: Math.round(b.bottom - innerHeight), encima };
+        });
+        ok(!sub.cabecera && Math.abs(sub.arriba) <= 1 && Math.abs(sub.abajo) <= 1 && sub.encima.every(Boolean),
+          `${t} panel (rueda): sin barra de arriba y el menú lateral de arriba abajo, por encima del contenido (${JSON.stringify(sub)})`);
+      }
       await p2.screenshot({ path: `${OUT}/cabecera-${nombre}-${forma}-panel.png` });
     }
     await ctx2.close();

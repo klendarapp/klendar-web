@@ -164,7 +164,8 @@ async function validar(nav, nombre, t, vp) {
   await de.p.click('#go');
   await de.p.waitForTimeout(500);
   r = await de.p.locator('#result').innerText();
-  ok(/Du kannst keinen Code von dir oder deinem Team prüfen/.test(r), `${nombre}/${t} team_code en alemán`);
+  // El texto de la app desde la revisión parte 6 (30c50efd, Iván 30-11).
+  ok(/Du kannst keinen eigenen Code und keinen deines Teams prüfen/.test(r), `${nombre}/${t} team_code en alemán (${r.replace(/\s+/g, ' ')})`);
   await de.ctx.close();
 }
 
@@ -260,14 +261,17 @@ async function listas(nav, nombre, t, vp) {
   await enlace.click();
   await p.waitForSelector('#code');
   await p.waitForTimeout(800);
-  ok(/Nadie se ha apuntado aún esta noche/.test(await vista(p)), `${nombre}/${t} empleado sin nadie apuntado: lo dice`);
+  // «Nadie en las listas de esta noche» desde la Ayuda guiada, parte C
+  // (c23cfe97, vacíos que enseñan; antes «Nadie se ha apuntado aún esta noche»).
+  const VACIA = /Nadie en las listas de esta noche/;
+  ok(VACIA.test(await vista(p)), `${nombre}/${t} empleado sin nadie apuntado: lo dice`);
   // Validar a secas (sin venir de ahí): sin la caja vacía.
   await p.goto(`${BASE}/panel/hoy`);
   await p.waitForSelector('#view h1');
   await p.goto(`${BASE}/panel/validar`);
   await p.waitForSelector('#code');
   await p.waitForTimeout(800);
-  ok(!/Nadie se ha apuntado aún esta noche/.test(await vista(p)), `${nombre}/${t} «Validar códigos» a secas: sin la caja vacía`);
+  ok(!VACIA.test(await vista(p)), `${nombre}/${t} «Validar códigos» a secas: sin la caja vacía`);
   ok(errores.length === 0, `${nombre}/${t} listas sin errores JS ${errores.join(' | ')}`);
   await ctx.close();
 }
@@ -299,10 +303,13 @@ async function entidad(nav, nombre, t, vp) {
   await p.waitForSelector('#view h1, #view .page-head');
   for (const r of ['aforo', 'wifi-clientes', 'menu-del-dia', 'pedidos']) {
     await p.goto(`${BASE}/panel/${r}`);
-    await p.waitForTimeout(900);
-    // Vuelve a Hoy (la dirección lo dice) sin abrir la herramienta.
-    const hoy = await p.evaluate(() => location.pathname + location.search) === '/panel/hoy' && await p.locator('#view .hoy-cab').count() === 1;
-    ok(hoy && (!PIDE[r] || llamadas(estado, PIDE[r]).length === 0), `${nombre}/${t} entidad: /panel/${r} vuelve a Hoy${PIDE[r] ? ` (sin pedir ${PIDE[r]})` : ''}`);
+    // Vuelve a Hoy (la dirección lo dice) sin abrir la herramienta. Se espera
+    // a que llegue (con el ordenador ocupado, WebKit pasaba de los 900 ms fijos).
+    await p.waitForFunction(() => location.pathname === '/panel/hoy' && document.querySelector('#view .hoy-cab'), null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const donde = await p.evaluate(() => location.pathname + location.search);
+    const hoy = donde === '/panel/hoy' && await p.locator('#view .hoy-cab').count() === 1;
+    ok(hoy && (!PIDE[r] || llamadas(estado, PIDE[r]).length === 0), `${nombre}/${t} entidad: /panel/${r} vuelve a Hoy${PIDE[r] ? ` (sin pedir ${PIDE[r]})` : ''}${hoy ? '' : ` (está en ${donde}: «${(await vista(p).catch(() => '')).replace(/\s+/g, ' ').slice(0, 80)}»)`}`);
   }
   ok(errores.length === 0, `${nombre}/${t} entidad sin errores JS ${errores.join(' | ')}`);
   await ctx.close();
@@ -354,7 +361,11 @@ async function cuenta(nav, nombre, t, vp) {
 
 // ── 12 y 13. Explorar (con datos de mentira) ────────────────────────────
 async function explorar(nav, nombre, t, vp) {
-  const ctx = await nav.newContext({ viewport: vp, locale: 'es-ES' });
+  // El WebKit de Playwright para Windows se cae («Page crashed») al pulsar un
+  // enlace a otra página con la View Transition de site.css (lo mismo que en
+  // listas_check y crecer_check): en WebKit, con «Reducir movimiento». Aquí
+  // se miran los filtros, no el movimiento.
+  const ctx = await nav.newContext({ viewport: vp, locale: 'es-ES', reducedMotion: nombre === 'webkit' ? 'reduce' : 'no-preference' });
   const p = await ctx.newPage();
   const errores = [];
   p.on('pageerror', (e) => errores.push(e.message));
@@ -416,11 +427,16 @@ const OFERTAS = {
 };
 function supabaseFicha() {
   return createServer((req, res) => {
+    // Con CORS, como Supabase: la ficha pide desde el navegador la cola y los
+    // encargos (assets/cola-ficha.js, assets/encargo-ficha.js) a esta base, y
+    // sin estas cabeceras WebKit lo cuenta como error de la página.
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
+    if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
     const url = new URL(req.url, 'http://x');
     let cuerpo = '';
     req.on('data', (c) => { cuerpo += c; });
     req.on('end', () => {
-      const json = (b) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(b)); };
+      const json = (b) => { res.writeHead(200, { 'content-type': 'application/json', ...cors }); res.end(JSON.stringify(b)); };
       let args = {};
       try { args = JSON.parse(cuerpo || '{}'); } catch { /* */ }
       if (url.pathname === '/rest/v1/rpc/offer_detail') {

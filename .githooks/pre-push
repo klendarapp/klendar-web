@@ -60,6 +60,12 @@ if [ -n "$PW" ]; then
   PW="$PW" AVISO_RAPIDO=1 node tools/aviso_ubicacion_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/aviso_ubicacion_check.mjs (node tools/aviso_ubicacion_check.mjs para ver qué); no se sube."; exit 1; }
   # «Imprimir cartel» y la pegatina de escaparate (§4zzz-cartel): el QR a la publicación o a la ficha, los 8 idiomas, una página al imprimir (unos 15 s).
   PW="$PW" node tools/cartel_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/cartel_check.mjs (node tools/cartel_check.mjs para ver qué); no se sube."; exit 1; }
+  # Las que fallaban sin que nadie las mirara (limpieza del 1-12; cada una con sus datos de mentira y su servidor, Chromium y WebKit; de 30 a 70 s cada una, unos 4 min las cinco):
+  # movimiento (transform y opacidad, «Reducir movimiento»), la fila de filtros igual en las cinco vistas, los QR personales (momento, entradas nominativas),
+  # Explorar › Sitios y las listas por partes (panel, «Tu cuenta» y la ficha).
+  for c in movimiento_check fila_igual_check qr_check sitios_check listas_check; do
+    PW="$PW" node "tools/$c.mjs" >/dev/null 2>&1 || { echo "pre-push: falla tools/$c.mjs (node tools/$c.mjs para ver qué); no se sube."; exit 1; }
+  done
   # El admin en su subdominio en Chromium y WebKit: la 404 de lo viejo, la sesión vieja borrada en klendar.app, entrar con el segundo factor, «Confirma que eres tú» y la sesión solo allí (unos 30 s).
   PW="$PW" node tools/admin_dominio_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/admin_dominio_check.mjs (node tools/admin_dominio_check.mjs para ver qué); no se sube."; exit 1; }
   # Las direcciones del panel en Chromium y WebKit: cada sección en su ruta sin `#` ni recargar, atrás y adelante, recargar, la barra final y `#/x` a /panel (unos 30 s).

@@ -19,14 +19,19 @@
 //  6. Sin errores en la consola.
 // Chromium y WebKit, móvil (375) y escritorio. Capturas en OUT.
 //
-//   SUPABASE_BLOQUEADO=1 PORT=8814 node tools/serve_dev.mjs &
-//   PW=<ruta a playwright> OUT=<carpeta> BASE=http://localhost:8814 node tools/qr_check.mjs
+//   PW=<ruta a playwright> OUT=<carpeta> node tools/qr_check.mjs
+// Sin BASE arranca su web (tools/_web_con_datos.mjs: serve_dev con Supabase
+// cortado) en PORT, 8814, o en otro libre; con BASE usa esa
+// (SUPABASE_BLOQUEADO=1 PORT=… node tools/serve_dev.mjs).
+// (Antes había que arrancarla a mano y, sin SUPABASE_BLOQUEADO, no empezaba.)
 import { createHmac } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { playwright, REF, SUPA, realtimeMudo, servidorSeguro } from './_supabase_simulado.mjs';
+import { webConDatos } from './_web_con_datos.mjs';
 
 const { chromium, webkit } = playwright();
-const BASE = process.env.BASE || 'http://localhost:8814';
+const web = process.env.BASE ? null : await webConDatos({ puerto: Number(process.env.PORT || 8814) });
+const BASE = process.env.BASE || web.BASE;
 // La web local no puede llegar a Supabase (ver _supabase_simulado).
 await servidorSeguro(BASE);
 // Las capturas, en tools/out/ (git las ignora): en la raíz se publicaban
@@ -41,7 +46,9 @@ const SECRET = '00112233445566778899aabbccddeeff00112233';
 const CKEY = 'fedcba9876543210';
 const CSECRET = 'ffeeddccbbaa99887766554433221100ffeeddcc';
 const CODE = 'a1b2c3d4e5f60718293a4b5c';
-const OFFER = 'o1000000-0000-4000-8000-00000000b0b0';
+// Un id de verdad (hex): «Tu cuenta» no abre lo que no lo es («Ese enlace no
+// está completo»; antes era `o1000000-…`).
+const OFFER = 'f1000000-0000-4000-8000-00000000b0b0';
 let fallos = 0;
 const ok = (c, m) => { if (!c) { fallos++; console.log('FALLA:', m); } else console.log('ok:', m); };
 
@@ -178,7 +185,13 @@ async function prueba(nav, nombre, t, vp) {
     await p.waitForSelector('#momentoForm');
     await p.check('input[name=kind][value=gift]');
     await p.fill('input[name=gift]', 'Postre invitado');
-    await p.selectOption('select[name=max_people]', '2');
+    // «¿Para cuántas personas?» es un deslizador desde el 30-11 (334fa663,
+    // panel/deslizador.js), con «Sin tope» puesto de serie: se quita y se
+    // escribe el 2 en el número (Intro lo confirma).
+    await p.uncheck('#momentoForm .dz-sin-c');
+    await p.fill('#momentoForm input[name=max_people]', '2');
+    await p.press('#momentoForm input[name=max_people]', 'Enter');
+    ok(/Para 2 personas/.test(await p.locator('#momentoForm .dz-barra').getAttribute('aria-valuetext')), `${nombre}/${t} panel: el deslizador dice «Para 2 personas»`);
     ok(/Al llegar a ese número, el QR se cierra solo/.test(await texto(p)), `${nombre}/${t} panel: «¿Para cuántas personas?» y su ayuda`);
     await foto('momento-tope', p);
     await p.click('#momentoForm button[type=submit]');
@@ -312,7 +325,11 @@ async function prueba(nav, nombre, t, vp) {
     await c.p.goto(`${BASE}/cuenta/codigo/${OFFER}`, { waitUntil: 'networkidle' });
     const conf = c.p.locator('#confirmaEnlace');
     if (await conf.count()) await conf.click();
-    await c.p.waitForSelector('#qr svg', { timeout: 10000 });
+    if (!await c.p.waitForSelector('#qr svg', { timeout: 10000 }).then(() => true).catch(() => false)) {
+      ok(false, `${nombre}/${t} Tu cuenta: sin el QR de la entrada («${(await texto(c.p)).replace(/\s+/g, ' ').slice(0, 300)}» ${c.errores.join(' | ')})`);
+      await c.ctx.close();
+      return;
+    }
     await c.p.waitForFunction(() => /\/r\/[0-9a-f]{24}\.[0-9]+\.[0-9a-f]{12}$/.test(window.__ultimoQr || ''));
     const qr = await c.p.evaluate(() => window.__ultimoQr);
     ok(entradaBuena(qr), `${nombre}/${t} Tu cuenta: el QR de la entrada nominativa cambia y va firmado (${qr})`);
@@ -332,4 +349,5 @@ for (const [nombre, nav] of [['chromium', chromium], ['webkit', webkit]]) {
   await b.close();
 }
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo bien');
+if (web) await web.cierra();
 process.exit(fallos ? 1 : 0);

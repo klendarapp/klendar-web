@@ -195,7 +195,11 @@ for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
         ok(b === (reducido ? 'none' : 'mov-sube'), `${tag} el bloque se despliega con ${b}`);
       }
       const anH = (await animaciones(page)).filter((a) => a.iter !== Infinity);
-      ok(anH.every((a) => a.props.every((x) => PERMITIDAS.has(x))), `${tag} hoja: solo transform y opacidad ${JSON.stringify(anH)}`);
+      // Como arriba: con «Reducir movimiento», todo cambio es una transición de
+      // 0,01 ms (en el móvil, el tamaño de letra y los huecos de la hoja al
+      // abrirse): instantánea, no es movimiento.
+      const rarasH = anH.filter((a) => a.dur > 0.01 && a.props.some((x) => !PERMITIDAS.has(x)));
+      ok(rarasH.length === 0, `${tag} hoja: solo transform y opacidad ${JSON.stringify(rarasH)}`);
       if (reducido) ok(anH.every((a) => a.dur <= 1), `${tag} hoja: quieta con «Reducir movimiento»`);
       await page.screenshot({ path: `${OUT}/mov-hoja-${nombre}-${forma}${reducido ? '-reducido' : ''}.png` });
 

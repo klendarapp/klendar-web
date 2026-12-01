@@ -1,18 +1,23 @@
 // La fila de filtros idéntica en las cinco vistas (Iván, 2026-10-28), en la
-// web local contra dev y solo leyendo: Descubre, Planes (lista, calendario y
+// web local con sus propios datos (tools/_web_con_datos.mjs) y solo leyendo: Descubre, Planes (lista, calendario y
 // mapa) y Sitios (lista y mapa). En un mismo ancho, los mismos textos, los
 // mismos iconos y cada botón en el mismo sitio y del mismo tamaño (como la
 // app, `test/fila_filtros_igual_test.dart`). Con «Cerca de ti» y sin
 // ubicación («Todas las ciudades»), en 360 y 390 px, Chromium y WebKit.
 // En 360 px sin ubicación, «Todo» entero y el dónde dice «Todas».
 //
-//   SUPABASE_BLOQUEADO=1 PORT=8857 node tools/serve_dev.mjs &
-//   PW=<ruta a playwright> OUT=<carpeta> BASE=http://localhost:8857 node tools/fila_igual_check.mjs
+//   PW=<ruta a playwright> OUT=<carpeta> node tools/fila_igual_check.mjs
+// Sin BASE arranca su web con datos de mentira en PORT, 8857 (o en otro
+// libre). Antes iba contra un serve_dev arrancado a mano con la base vacía y
+// lo que piden los mapas (map_offers, map_places…) salía como petición sin
+// simular: la prueba fallaba sin decir nada de la fila.
 import { mkdirSync } from 'node:fs';
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
+import { webConDatos } from './_web_con_datos.mjs';
 
 const { chromium, webkit } = playwright();
-const BASE = process.env.BASE || 'http://localhost:8857';
+const web = process.env.BASE ? null : await webConDatos({ puerto: Number(process.env.PORT || 8857) });
+const BASE = process.env.BASE || web.BASE;
 // La web local no puede llegar a Supabase (ver _supabase_simulado).
 await servidorSeguro(BASE);
 // Las capturas, en tools/out/ (git las ignora): en la raíz se publicaban
@@ -95,4 +100,5 @@ for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
   await nav.close();
 }
 console.log(fallos ? `${fallos} fallo(s)` : 'todo bien');
+if (web) await web.cierra();
 process.exit(fallos ? 1 : 0);

@@ -19,7 +19,8 @@
 //  9. La lista de un día del calendario de Planes, por partes (`?p=`).
 // 10. Sin errores en la consola.
 // 11. La ficha a medias (migración 20261274500000 de la app): sin foto ni
-//     logo, las iniciales (en la fila y en el marcador); sin horario,
+//     logo, el icono de su tipo y las iniciales (en la fila; en el marcador,
+//     las iniciales); sin horario,
 //     «Horario no indicado».
 // Chromium y WebKit, móvil (375) y escritorio. Capturas en OUT.
 //
@@ -98,7 +99,11 @@ for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
     // de la página.
     // («Load failed» es como WebKit dice que no ha podido bajar una fuente del
     // mapa; las peticiones de la página van con su try/catch.)
-    const deMapbox = (x) => /mapbox|webgl|tile|Failed to load resource|^Error$|Load failed/i.test(x);
+    // «ResizeObserver loop completed with undelivered notifications» no es un
+    // error de la página: el navegador avisa de que deja para el siguiente
+    // fotograma lo que cambió de tamaño en este (WebKit, a veces, con el mapa y
+    // la fila de filtros al girar de vista); no se pierde nada.
+    const deMapbox = (x) => /mapbox|webgl|tile|Failed to load resource|^Error$|Load failed|ResizeObserver loop/i.test(x);
     page.on('console', (m) => { if (m.type() === 'error' && !deMapbox(m.text())) errores.push(m.text()); });
     page.on('pageerror', (e) => { if (!deMapbox(`${e.message} ${e.stack || ''}`)) errores.push(String(e)); });
     const t = `[${nombre} ${forma}]`;
@@ -117,8 +122,11 @@ for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
     ok(/^(Abierto|Cerrado)/.test(hora), `${t} el horario de ahora («${hora}»)`);
     ok(/\d+(,\d)?\s?(m|km)/.test(await page.locator('.sitio-fila .muted').first().innerText()), `${t} categoría y distancia`);
     // 11. Ficha a medias.
+    // El hueco sin foto de toda la web (assets/sin-foto.js, §4zzz-sinfoto):
+    // el icono de su tipo de negocio y, debajo, sus iniciales.
     const bar = page.locator('.sitio-fila', { hasText: 'Bar Sonda' });
-    ok(await bar.locator('.ph.iniciales').innerText() === 'BS', `${t} sin foto ni logo, sus iniciales («BS»)`);
+    const hueco = bar.locator('.ph.sin-foto');
+    ok(await hueco.locator('svg').count() === 1 && await hueco.locator('b').innerText() === 'BS', `${t} sin foto ni logo, su icono y sus iniciales («BS»)`);
     const pan = page.locator('.sitio-fila', { hasText: 'Panadería Muestra' });
     const sinHora = await pan.locator('.sitio-hora').innerText().catch(() => '');
     ok(sinHora === 'Horario no indicado', `${t} sin horario, «Horario no indicado» («${sinHora}»)`);
