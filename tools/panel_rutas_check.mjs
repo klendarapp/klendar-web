@@ -261,8 +261,10 @@ async function abre(nav, { sesion = true } = {}) {
   // Una petición que sigue en vuelo al navegar (recargar, atrás…) WebKit la
   // cuenta como error («Fetch API cannot load … due to access control
   // checks»); con el ordenador ocupado pasa más (ruido de WebKit, como en
-  // cuenta_rutas_check: no es de la página).
-  pg.on('pageerror', (e) => { if (!/Fetch API cannot load[\s\S]* due to access control checks/.test(e.message)) errores.push(e.message); });
+  // cuenta_rutas_check: no es de la página). A veces WebKit lo dice sin «Fetch
+  // API cannot load», solo «<dirección> due to access control checks.» (al
+  // recargar Publicar, con la edad de cada publicación en vuelo, 1-12).
+  pg.on('pageerror', (e) => { if (!/(Fetch API cannot load[\s\S]*|^\S+) due to access control checks\.?$/.test(e.message)) errores.push(e.message); });
   // Con el ordenador ocupado (otras pruebas a la vez) todo va más lento: se
   // espera a que pase lo que se mira, con margen (§4zzz-revweb, 26-11).
   pg.setDefaultTimeout(30000);
