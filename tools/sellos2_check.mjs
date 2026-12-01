@@ -44,7 +44,8 @@ ok('2. Fidelizar › Tarjetas de sellos: botón también para el personal («Ver
   /titulo: bi\('Tarjetas de sellos'[\s\S]{0,600}boton: configurar,/.test(fiel));
 const lista = panel.slice(panel.indexOf('PAGES.sellos = async'), panel.indexOf('async function tarjetaForm'));
 ok('2. lista: «Nueva tarjeta» y el cartel solo con can_edit', lista.includes('const edita = d.can_edit ?? gestiona();')
-  && /edita \? `<button class="btn sm primary" type="button" id="nueva"/.test(lista)
+  // Desde la parte D (§4zzz-quevuelvan), «Crear…» con la forma común (`qvPagina`).
+  && /crear: edita \? \{\s*texto: I18N\.t\('Nueva tarjeta'\)/.test(lista)
   && lista.includes("esOrganizador() || !edita ? ''"));
 const form = panel.slice(panel.indexOf('async function tarjetaForm'), panel.indexOf('async function tarjetaClientes'));
 ok('2. cambiar las reglas: el personal no entra', form.includes("if (!(d.can_edit ?? gestiona()))"));

@@ -238,11 +238,11 @@ async function topes(nav, nombre, t, vp) {
   });
   await p.goto(`${BASE}/panel/sorteos`);
   await p.waitForSelector('.page-head');
-  ok(await p.locator('.page-head button[disabled]', { hasText: 'Crear un sorteo' }).count() === 1 && await p.locator('a[href="/panel/sorteos/nuevo"]').count() === 0
+  ok(await p.locator('.qv-crear button[disabled]', { hasText: 'Crear un sorteo' }).count() === 1 && await p.locator('a[href="/panel/sorteos/nuevo"]').count() === 0
     && /Puedes tener 3 sorteos abiertos a la vez/.test(await vista(p)), `${nombre}/${t} 3 sorteos abiertos: «Crear un sorteo» desactivado y por qué`);
   await p.goto(`${BASE}/panel/bonos`);
   await p.waitForSelector('.kpis');
-  ok(await p.locator('.page-head button[disabled]', { hasText: 'Crear un bono' }).count() === 1 && await p.locator('a[href="/panel/bonos/nuevo"]').count() === 0
+  ok(await p.locator('.qv-crear button[disabled]', { hasText: 'Crear un bono' }).count() === 1 && await p.locator('a[href="/panel/bonos/nuevo"]').count() === 0
     && /Como mucho 20 bonos/.test(await vista(p)), `${nombre}/${t} 20 bonos: «Crear un bono» desactivado y por qué`);
   ok(errores.length === 0, `${nombre}/${t} topes sin errores JS ${errores.join(' | ')}`);
   await ctx.close();
