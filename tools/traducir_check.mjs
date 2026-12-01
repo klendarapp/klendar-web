@@ -210,26 +210,26 @@ async function oferta(nav, nombre, t, vp) {
   let { c, p, errores } = await empieza(nav, vp);
   await p.goto(`http://localhost:${FICHA_PORT}/en/o/${OFERTA}`, { waitUntil: 'networkidle' });
   const nota = p.locator(`[data-tr-nota="offer:${OFERTA}:"]`);
-  await nota.locator('button').waitFor({ timeout: 8000 });
-  ok(await nota.locator('button').innerText() === 'Translate', `${nombre}/${t} oferta: «Translate» bajo el título`);
+  await nota.locator('button.tr-boton').waitFor({ timeout: 8000 });
+  ok(await nota.locator('button.tr-boton').innerText() === 'Translate', `${nombre}/${t} oferta: «Translate» bajo el título`);
   ok(traducciones().length === 0, `${nombre}/${t} oferta: nada pedido sin tocar`);
   const g = await pegado(p, 'h1', `[data-tr-nota="offer:${OFERTA}:"]`);
   ok(g.hueco >= 0 && g.hueco <= 8 && g.zona.every((z) => z === true), `${nombre}/${t} oferta: pegado al título ${JSON.stringify(g)}`);
   await p.screenshot({ path: `${OUT}/web-oferta-traducir-${nombre}-${t}.png` });
-  await nota.locator('button').click();
+  await nota.locator('button.tr-boton').click();
   await p.waitForFunction(() => /\[EN\]/.test(document.querySelector('h1').textContent));
   ok(await p.locator('h1').innerText() === '[EN] Cata de vermús de Madrid', `${nombre}/${t} oferta: título traducido`);
   ok(await p.locator('h1').getAttribute('lang') === 'en-x-mtfrom-es', `${nombre}/${t} oferta: marcado como traducción automática`);
   ok(/\[EN\] Cinco vermús/.test(await p.locator(`[data-tr="offer:${OFERTA}:description"]`).innerText()), `${nombre}/${t} oferta: descripción traducida`);
-  ok(await nota.locator('button').innerText() === 'See original' && await nota.locator('.tr-atrib').innerText() === '· Translated by Google'
+  ok(await nota.locator('button.tr-boton').innerText() === 'See original' && await nota.locator('.tr-atrib').innerText() === '· Translated by Google'
     && (await nota.boundingBox()).height < 30,
     `${nombre}/${t} oferta: «See original» y la atribución`);
   ok(traducciones().length === 1 && traducciones()[0].kind === 'offer' && traducciones()[0].lang === 'en', `${nombre}/${t} oferta: una petición ${JSON.stringify(traducciones())}`);
   await p.screenshot({ path: `${OUT}/web-oferta-traducida-${nombre}-${t}.png` });
-  await nota.locator('button').click();
-  ok(await p.locator('h1').innerText() === 'Cata de vermús de Madrid' && await nota.locator('button').innerText() === 'See translation'
+  await nota.locator('button.tr-boton').click();
+  ok(await p.locator('h1').innerText() === 'Cata de vermús de Madrid' && await nota.locator('button.tr-boton').innerText() === 'See translation'
     && await p.locator('h1').getAttribute('lang') === null, `${nombre}/${t} oferta: «See original»`);
-  await nota.locator('button').click();
+  await nota.locator('button.tr-boton').click();
   ok(/\[EN\]/.test(await p.locator('h1').innerText()) && traducciones().length === 1, `${nombre}/${t} oferta: «See translation» sin volver a pedir`);
   ok(errores.length === 0, `${nombre}/${t} oferta sin errores JS ${errores.join(' | ')}`);
   await c.close();
@@ -245,19 +245,22 @@ async function oferta(nav, nombre, t, vp) {
   ({ c, p, errores } = await empieza(nav, vp, { modo: 'ia' }));
   await p.goto(`http://localhost:${FICHA_PORT}/en/o/${OFERTA}`, { waitUntil: 'networkidle' });
   const ia = p.locator(`[data-tr-nota="offer:${OFERTA}:"]`);
-  await ia.locator('button').click();
+  await ia.locator('button.tr-boton').click();
   await p.waitForSelector('.tr-atrib', { timeout: 8000 }).catch(() => null);
-  ok(await ia.locator('.tr-atrib').innerText().catch(() => '') === 'Automatic translation ·' && await ia.locator('button').innerText() === 'See original',
+  ok(await ia.locator('.tr-atrib').innerText().catch(() => '') === 'Automatic translation ·' && await ia.locator('button.tr-boton').innerText() === 'See original',
     `${nombre}/${t} con IA: «Automatic translation · See original»`);
-  const [cajaE, cajaB] = [await ia.locator('.tr-atrib').boundingBox(), await ia.locator('button span').boundingBox()];
-  ok(cajaE.x < cajaB.x && Math.abs((cajaE.y + cajaE.height / 2) - (cajaB.y + cajaB.height / 2)) < 3 && (await ia.boundingBox()).height < 30,
+  const [cajaE, cajaB] = [await ia.locator('.tr-atrib').boundingBox(), await ia.locator('button.tr-boton span').boundingBox()];
+  // La bandera «Avisar de esta respuesta» (desde el 13-11) mide 32 px y va en la misma línea: la nota, menos de 40.
+  const cajaA = await ia.locator('.aviso-ia-btn').boundingBox().catch(() => null);
+  ok(cajaE.x < cajaB.x && Math.abs((cajaE.y + cajaE.height / 2) - (cajaB.y + cajaB.height / 2)) < 3 && (await ia.boundingBox()).height < 40
+    && (!cajaA || Math.abs((cajaA.y + cajaA.height / 2) - (cajaB.y + cajaB.height / 2)) < 3),
     `${nombre}/${t} con IA: una sola línea, con la etiqueta delante ${JSON.stringify({ cajaE, cajaB })}`);
   ok(!/Claude|Translated by/.test(await ia.innerText()), `${nombre}/${t} con IA: no nombra a nadie`);
   await p.screenshot({ path: `${OUT}/web-oferta-traducida-ia-${nombre}-${t}.png` });
   await ia.locator('.tr-atrib').click();
   ok(/\[EN\]/.test(await p.locator('h1').innerText()), `${nombre}/${t} con IA: la etiqueta no es el enlace`);
-  await ia.locator('button').click();
-  ok(await p.locator('h1').innerText() === 'Cata de vermús de Madrid' && await ia.locator('button').innerText() === 'See translation'
+  await ia.locator('button.tr-boton').click();
+  ok(await p.locator('h1').innerText() === 'Cata de vermús de Madrid' && await ia.locator('button.tr-boton').innerText() === 'See translation'
     && await ia.locator('.tr-atrib').innerText() === 'Automatic translation ·', `${nombre}/${t} con IA: «Automatic translation · See translation»`);
   ok(errores.length === 0, `${nombre}/${t} con IA sin errores JS ${errores.join(' | ')}`);
   await c.close();
@@ -265,8 +268,8 @@ async function oferta(nav, nombre, t, vp) {
   // Tope del mes.
   ({ c, p, errores } = await empieza(nav, vp, { modo: 'tope' }));
   await p.goto(`http://localhost:${FICHA_PORT}/en/o/${OFERTA}`, { waitUntil: 'networkidle' });
-  await nota.locator('button').waitFor({ timeout: 8000 }).catch(() => null);
-  await p.locator(`[data-tr-nota="offer:${OFERTA}:"] button`).click();
+  await nota.locator('button.tr-boton').waitFor({ timeout: 8000 }).catch(() => null);
+  await p.locator(`[data-tr-nota="offer:${OFERTA}:"] button.tr-boton`).click();
   await p.waitForSelector('.tr-falla', { timeout: 8000 }).catch(() => null);
   ok(await p.locator('.tr-falla').innerText().catch(() => '') === "Couldn't translate right now"
     && await p.locator('h1').innerText() === 'Cata de vermús de Madrid', `${nombre}/${t} tope: «Couldn't translate right now» y el original`);
@@ -284,8 +287,9 @@ async function oferta(nav, nombre, t, vp) {
 async function ficha(nav, nombre, t, vp) {
   let { c, p, errores } = await empieza(nav, vp);
   await p.goto(`http://localhost:${FICHA_PORT}/en/b/${BIZ}`, { waitUntil: 'networkidle' });
-  await p.waitForSelector('.tr-nota button', { timeout: 8000 }).catch(() => null);
-  const notas = async (pre) => p.locator(`[data-tr-nota="${pre}"] button`).count();
+  // Solo el de traducir: al traducir con la IA, al lado sale «Avisar de esta respuesta» (desde el 13-11).
+  await p.waitForSelector('.tr-nota button.tr-boton', { timeout: 8000 }).catch(() => null);
+  const notas = async (pre) => p.locator(`[data-tr-nota="${pre}"] button.tr-boton`).count();
   ok(await notas(`business:${BIZ}:description`) === 1 && await notas(`post:${POST1}:`) === 1 && await notas(`post:${POST2}:`) === 1
     && await notas('highlight:') === 1 && await notas('menu_') === 1,
     `${nombre}/${t} ficha: «Translate» bajo la descripción, cada novedad, «Qué pedir aquí» y la carta`);
@@ -295,18 +299,18 @@ async function ficha(nav, nombre, t, vp) {
     const g = await pegado(p, texto, nota);
     ok(g.hueco >= 0 && g.hueco <= 8 && g.zona.every((z) => z === true), `${nombre}/${t} ficha: pegado ${nota} ${JSON.stringify(g)}`);
   }
-  await p.locator(`[data-tr-nota="post:${POST1}:"] button`).click();
+  await p.locator(`[data-tr-nota="post:${POST1}:"] button.tr-boton`).click();
   await p.waitForFunction((id) => /\[EN\]/.test(document.querySelector(`[data-tr="post:${id}:body"]`).textContent), POST1);
   ok(JSON.stringify(traducciones()[0]?.only) === JSON.stringify([`post:${POST1}:`]) && traducciones()[0].kind === 'business',
     `${nombre}/${t} ficha: una novedad pide solo lo suyo ${JSON.stringify(traducciones())}`);
   ok(!/\[EN\]/.test(await p.locator(`[data-tr="post:${POST2}:body"]`).innerText())
     && !/\[EN\]/.test(await p.locator(`[data-tr="business:${BIZ}:description"]`).innerText()), `${nombre}/${t} ficha: lo demás, en el original`);
-  await p.locator(`[data-tr-nota="menu_"] button`).click();
+  await p.locator(`[data-tr-nota="menu_"] button.tr-boton`).click();
   await p.waitForFunction((id) => /\[EN\]/.test(document.querySelector(`[data-tr="menu_item:${id}:name"]`).textContent), ITEM);
   ok(traducciones()[1]?.kind === 'menu' && !traducciones()[1].only, `${nombre}/${t} ficha: la carta entera de una vez`);
   // Cada texto se queda con su proveedor: lo de Google lo sigue diciendo aunque lo siguiente sea de la IA.
   estado.modo = 'ia';
-  await p.locator(`[data-tr-nota="post:${POST2}:"] button`).click();
+  await p.locator(`[data-tr-nota="post:${POST2}:"] button.tr-boton`).click();
   await p.waitForFunction((id) => /\[EN\]/.test(document.querySelector(`[data-tr="post:${id}:body"]`).textContent), POST2);
   ok(await p.locator(`[data-tr-nota="post:${POST1}:"] .tr-atrib`).innerText() === '· Translated by Google'
     && await p.locator(`[data-tr-nota="post:${POST2}:"] .tr-atrib`).innerText() === 'Automatic translation ·',
