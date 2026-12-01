@@ -940,3 +940,25 @@ a.pl-dia:hover { background: var(--soft); }
    queda para el lector, sin verse debajo (antes, texto y aguja uno encima
    del otro). */
 .medio.subiendo .medio-sube { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* La foto de una persona, en grande (como la app; el visor de las fichas,
+   `.visor` de /assets/tarjeta.css, con una sola foto). */
+.foto-persona { display: block; margin: 0 auto; padding: 0; border: 0; background: none; border-radius: 50%; cursor: zoom-in; color: inherit; font: inherit; }
+.foto-persona:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.avatar-fila .foto-persona { margin: 0; }
+html.con-visor { overflow: hidden; }
+.visor { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: #000; color: #fff; overflow: hidden; }
+.visor::backdrop { background: #000; }
+.visor[open] { animation: visor-entra .2s ease-out; }
+@keyframes visor-entra { from { opacity: 0; } to { opacity: 1; } }
+.visor-barra { position: absolute; z-index: 6; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  pointer-events: none; }
+.visor-barra > * { pointer-events: auto; }
+.visor-cerrar { width: 44px; height: 44px; display: grid; place-items: center; border: 0; padding: 0; cursor: pointer; border-radius: 50%;
+  background: rgba(10,10,10,.6); color: #fff; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.visor-cerrar:hover { background: rgba(40,40,40,.8); }
+.visor-cerrar:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.visor-persona .visor-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; touch-action: pinch-zoom; }
+@media (prefers-reduced-motion: reduce) { .visor[open] { animation: none; } }

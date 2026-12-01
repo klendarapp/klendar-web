@@ -1460,3 +1460,21 @@ body.en-panel header.top .top-acciones { flex: none; }
    `.sin-foto` en /assets/tarjeta.css): el icono de su categoría. */
 table.tbl .ph.sin-foto { display: inline-grid; background: var(--sf-fondo); }
 .neg-logo.sin-foto { display: grid; background: var(--sf-fondo); }
+
+/* ── «Últimos validados»: cada fila se toca y abre su detalle (como la app,
+   Iván 30-11); la flecha, a la derecha. */
+table.tbl tr.fila-toca { cursor: pointer; }
+@media (hover: hover) { table.tbl tr.fila-toca:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } }
+table.tbl .fila-flecha { padding: 4px; min-width: 36px; justify-content: center; }
+table.tbl .fila-flecha .ms { margin: 0; }
+@media (max-width: 640px) {
+  table.tbl tr.fila-toca { position: relative; padding-right: 48px; }
+  table.tbl tr.fila-toca td:has(> .fila-flecha) { position: absolute; top: 10px; right: 6px; padding: 0; }
+}
+.det-validado { display: grid; gap: 8px; margin: 4px 0 0; }
+.det-validado > div { display: grid; grid-template-columns: minmax(96px, 30%) 1fr; gap: 12px; align-items: baseline; }
+.det-validado dt { color: var(--ink-2); font-size: .8125rem; }
+.det-validado dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.det-validado dd small { display: block; font-weight: 400; color: var(--ink-2); }
+.det-boton { margin: 0; }
+.det-boton .btn { width: 100%; justify-content: center; }

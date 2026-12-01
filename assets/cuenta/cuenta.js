@@ -1271,7 +1271,7 @@ RUTAS.perfil = async () => {
     <h1>${esc(t('Editar perfil'))}</h1>
     <form class="formu" id="f-perfil" novalidate>
       <div class="avatar-fila">
-        <span class="avatar" id="avatar">${p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="">` : esc(inicial)}</span>
+        <span id="avatarCaja">${fotoTocable(p.avatar_url, p.display_name || t('Usuario de Klendar'), `<span class="avatar" id="avatar">${p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="">` : esc(inicial)}</span>`)}</span>
         <label class="pill">${esc(t('Cambiar foto'))}<input type="file" name="foto" accept="image/*" hidden></label>
       </div>
       <label>${esc(t('Nombre'))} <small>${esc(t('Cómo quieres que te vean en las reseñas'))}</small>
@@ -1290,7 +1290,12 @@ RUTAS.perfil = async () => {
   let foto = null;
   fp.foto.addEventListener('change', () => {
     foto = fp.foto.files[0] || null;
-    if (foto) $('#avatar').innerHTML = `<img src="${URL.createObjectURL(foto)}" alt="">`;
+    if (!foto) return;
+    const nueva = URL.createObjectURL(foto);
+    $('#avatar').innerHTML = `<img src="${nueva}" alt="">`;
+    // En grande, la que se ve (aún sin guardar).
+    const grande = $('#avatarCaja .foto-persona');
+    if (grande) grande.dataset.fotoGrande = nueva;
   });
   fp.addEventListener('submit', (ev) => {
     ev.preventDefault();

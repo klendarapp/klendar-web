@@ -4061,3 +4061,50 @@ ENLACE.then((r) => {
     toast(r.sesion ? t('Listo: tu correo ya está cambiado') : t('Confirmado desde este correo. Falta confirmarlo también desde el otro.'));
   }
 });
+
+// ── La foto de una persona, en grande ─────────────────────────────────────
+// Como la app (`PersonPhotoButton`, Iván 30-11): tocar la foto de un amigo o
+// la tuya la abre a pantalla completa en el visor de las fichas (el `.visor`
+// de /assets/tarjeta.css: negro, la foto entera, «Cerrar» arriba a la
+// izquierda; Escape, tocar fuera de la foto o arrastrarla hacia abajo cierran
+// y el foco vuelve a la foto). Sin foto (la inicial) no es un botón.
+/** `html` (el avatar tal cual se ve) dentro de un botón que abre `url`. */
+const fotoTocable = (url, nombre, html) => (/^https:\/\//.test(url || '')
+  ? `<button type="button" class="foto-persona" data-foto-grande="${esc(url)}" aria-label="${esc(EN ? `View ${nombre}'s photo` : `Ver la foto de ${nombre}`)}">${html}</button>`
+  : html);
+function abreFotoGrande(url, desde) {
+  if (document.querySelector('dialog.visor[open]')) return;
+  const d = document.createElement('dialog');
+  d.className = 'visor visor-persona';
+  d.setAttribute('aria-label', EN ? 'Photo' : 'Foto');
+  d.innerHTML = `<div class="visor-barra"><button type="button" class="visor-cerrar" data-visor-cierra aria-label="${esc(EN ? 'Close' : 'Cerrar')}" title="${esc(EN ? 'Close' : 'Cerrar')}" autofocus><span class="ms" aria-hidden="true">close</span></button></div>
+    <img class="visor-foto" src="${esc(url)}" alt="" referrerpolicy="no-referrer">`;
+  const cierra = () => {
+    if (!d.isConnected) return;
+    d.close();
+    d.remove();
+    document.documentElement.classList.remove('con-visor');
+    if (desde && desde.isConnected) desde.focus({ preventScroll: true });
+  };
+  d.addEventListener('cancel', (e) => { e.preventDefault(); cierra(); });
+  d.addEventListener('click', (e) => { if (e.target.closest('[data-visor-cierra]') || e.target === d) cierra(); });
+  // Arrastrar hacia abajo cierra (con el dedo), como en las fichas y la app.
+  const foto = d.querySelector('.visor-foto');
+  let y0 = 0; let dy = 0; let uno = false;
+  d.addEventListener('touchstart', (e) => { uno = e.touches.length === 1; y0 = uno ? e.touches[0].clientY : 0; dy = 0; }, { passive: true });
+  d.addEventListener('touchmove', (e) => {
+    if (!uno || e.touches.length !== 1) { uno = false; return; }
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    foto.style.transform = `translateY(${dy}px)`;
+  }, { passive: true });
+  d.addEventListener('touchend', () => { if (uno && dy > 120) { cierra(); return; } foto.style.transform = ''; }, { passive: true });
+  document.body.appendChild(d);
+  document.documentElement.classList.add('con-visor');
+  d.showModal();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target instanceof Element ? e.target.closest('[data-foto-grande]') : null;
+  if (!b) return;
+  e.preventDefault();
+  abreFotoGrande(b.dataset.fotoGrande, b);
+});

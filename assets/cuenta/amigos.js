@@ -306,7 +306,7 @@ async function fichaDeAmigo(id) {
   const pintaPlan = (p) => `<div class="plan-amigo" data-plan-amigo="${esc(p.id)}">${tarjeta(p)}<div class="plan-acc">${accion(p)}</div></div>`;
   pinta(`${migas}
     <div class="ficha-amigo">
-      ${avatarDeAmigo(amigo, 'av-grande')}
+      ${fotoTocable(amigo && amigo.avatar, nombre, avatarDeAmigo(amigo, 'av-grande'))}
       <h1>${esc(nombre)}</h1>
       ${desde ? `<p class="muted">${esc(EN ? `Friends since ${desde}` : `Amigos desde ${desde}`)}</p>` : ''}
       ${juntos > 0 ? `<p class="juntos-amigo">${ic('group')}<span>${esc(planesJuntos(juntos))}</span></p>` : ''}
@@ -363,7 +363,7 @@ async function fichaDeAmigo(id) {
 function pintaEnlaceAbierto({ quien, titulo, texto, botones }) {
   pinta(`
     <div class="ticket enlace-abierto">
-      ${quien ? avatarDeAmigo(quien, 'av-grande') : `<p class="hecho-ic" aria-hidden="true">${ic('group')}</p>`}
+      ${quien ? fotoTocable(quien.avatar, nombreDeAmigo(quien), avatarDeAmigo(quien, 'av-grande')) : `<p class="hecho-ic" aria-hidden="true">${ic('group')}</p>`}
       <h1>${esc(titulo)}</h1>
       ${texto ? `<p class="muted">${esc(texto)}</p>` : ''}
       <p class="acciones">${botones}</p>

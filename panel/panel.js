@@ -5228,6 +5228,59 @@ const ERR_DESHACER = {
 };
 /** ¿Se puede deshacer todavía? (`undo_until` de la base). */
 const sePuedeDeshacer = (r) => !r.undone && !!r.undo_until && new Date(r.undo_until) > new Date();
+
+/** El detalle de un validado de «Últimos validados» (como la app,
+ * `RecentValidationDetail`): qué era y su título, el código, a quién, cuándo,
+ * quién lo validó y el importe del ticket. Durante 24 h, «Añadir ticket» o
+ * «Cambiar» (la misma caja de la lista); después, «Ya no se puede cambiar».
+ * «Deshacer la validación» en sus 10 minutos y «Ver la publicación» si es de
+ * una (`offer_id`, migración 20261294200000 de la app; una base de antes no
+ * lo manda y no sale el botón). [recarga]: al cambiar algo, la lista. */
+async function detalleValidado(r, recarga) {
+  const hay = r.has_ticket === true || r.ticket_cents != null;
+  const ticket = ['flash_offer', 'future_event'].includes(r.kind) && !r.undone;
+  const editable = ticket && !!r.ticket_until && new Date(r.ticket_until) > new Date() && (gestiona() || !hay);
+  const importe = r.ticket_cents != null ? fmtMoney(r.ticket_cents, r.currency)
+    : r.estimate_cents != null ? `${bi('Estimado', 'Estimated')}: ${fmtMoney(r.estimate_cents, r.currency)}`
+      : hay ? bi('Ticket apuntado', 'Receipt added') : bi('Sin apuntar', 'Not added');
+  const codigo = String(r.code || '').toUpperCase().replace(/(.{4})(?=.)/g, '$1 ');
+  const quien = [personaValidada(r), r.promoter_name ? bi(`Lista de ${r.promoter_name}`, `${r.promoter_name}'s list`) : ''].filter(Boolean).join(' · ');
+  const linea = (k, v, nota = '') => `<div><dt>${esc(k)}</dt><dd>${esc(v)}${nota ? `<small>${esc(nota)}</small>` : ''}</dd></div>`;
+  const html = `<p class="muted" style="margin:0">${esc(queValidado(r))}${etiquetaDeshecha(r)}</p>
+    <dl class="det-validado">
+      ${codigo ? linea(bi('Código', 'Code'), codigo) : ''}
+      ${linea(bi('Persona', 'Person'), quien)}
+      ${linea(bi('Cuándo', 'When'), [fmtDate(r.at), r.offline ? bi('sin conexión', 'offline') : ''].filter(Boolean).join(' · '))}
+      ${Number(r.seats) > 1 && r.kind !== 'spot' ? linea(bi('Plazas', 'Places'), String(r.seats)) : ''}
+      ${r.by ? linea(r.undone ? bi('Deshecha por', 'Undone by') : bi('Validado por', 'Validated by'), r.by) : ''}
+      ${ticket ? linea(bi('Importe del ticket', 'Receipt total'), importe, editable ? '' : bi('Ya no se puede cambiar', 'Can no longer be changed')) : ''}
+    </dl>
+    ${editable ? `<div id="detTicket"><button class="btn sm" type="button" data-det-ticket>${esc(I18N.t(r.ticket_cents != null ? 'Cambiar' : 'Añadir ticket'))}</button></div>` : ''}
+    ${sePuedeDeshacer(r) ? `<p class="det-boton"><button class="btn ghost" type="button" data-det-deshaz>${esc(I18N.t('Deshacer la validación'))}</button></p>` : ''}
+    ${r.offer_id ? `<p class="det-boton"><a class="btn" href="/o/${encodeURIComponent(r.offer_id)}">${esc(bi('Ver la publicación', 'View publication'))}</a></p>` : ''}`;
+  const abierto = modal({ title: r.title || queValidado(r), html, submit: I18N.t('Cerrar'), cancel: '' });
+  const d = $('#modal');
+  // El título lo escribió el negocio: no se traduce.
+  $('h2', d)?.setAttribute('translate', 'no');
+  const cierra = () => $('form', d)?.requestSubmit();
+  const bt = $('[data-det-ticket]', d);
+  if (bt) {
+    bt.onclick = () => {
+      const caja = $('#detTicket', d);
+      cajaTicket(caja, r.code, r.ticket_cents ?? null);
+      $('.ticket-in', caja)?.focus();
+    };
+  }
+  const bd = $('[data-det-deshaz]', d);
+  if (bd) {
+    bd.onclick = async () => {
+      cierra();
+      if (await deshazValidacion(r.code)) recarga?.();
+    };
+  }
+  await abierto;
+  recarga?.();
+}
 /** Pregunta y deshace. Devuelve true si se ha deshecho. */
 async function deshazValidacion(code) {
   const ok = await confirmDlg(I18N.t('¿Deshacer la validación?'),
@@ -5616,12 +5669,26 @@ PAGES.validar = async (v) => {
         // Validado por error: «Deshacer» durante 10 minutos (como la app).
         { h: '', r: (r) => (sePuedeDeshacer(r)
           ? `<button class="btn sm ghost" type="button" data-deshaz="${esc(r.code)}">${esc(I18N.t('Deshacer'))}</button>` : '') },
+        // La flecha de las filas que se tocan (como la app): abre el detalle
+        // y es el botón para el teclado y el lector.
+        { h: '', r: (r, i) => `<button class="btn sm ghost fila-flecha" type="button" data-detalle="${i}" aria-label="${esc(bi(`Ver el detalle: ${r.title}`, `View details: ${r.title}`))}">${ms('chevron_right')}</button>` },
       ],
       rows: rows || [],
       empty: 'Todavía no has validado ningún código.',
     }) + (recientesMas ? botonVerMas('recientes') : '');
     const verMas = $('[data-ver-mas="recientes"]', caja);
     if (verMas) verMas.onclick = () => { verMas.disabled = true; loadRecent(true); };
+    // Cada fila se toca siempre (también pasadas las 24 h) y abre su detalle,
+    // como la app (Iván, 30-11: pasado el día no respondían y parecía roto).
+    // Los botones y el campo del ticket de la fila siguen a lo suyo.
+    $$('tr[data-i]', caja).forEach((tr) => {
+      tr.classList.add('fila-toca');
+      tr.onclick = (e) => {
+        if (e.target.closest('button:not([data-detalle]), a, input, label, .ticket-caja')) return;
+        const r = rows[Number(tr.dataset.i)];
+        if (r) detalleValidado(r, () => loadRecent());
+      };
+    });
     $$('[data-deshaz]', caja).forEach((b) => {
       b.onclick = async () => {
         b.disabled = true;
