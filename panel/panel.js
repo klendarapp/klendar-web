@@ -882,6 +882,60 @@ const bi = (es, en) => (I18N.lang === 'en' ? en : I18N.t(es));
 const biTrozos = (es, en) => (I18N.lang === 'en' ? en : es);
 const helpBox = (title, body) => `<details class="help"><summary>${esc(title)}</summary>${body}</details>`;
 
+// ── «Que vuelvan»: la misma forma en todas (parte D, Iván 30-11) ────────────
+// Bonos, Tarjetas de sellos, Sorteos, Cupón, Cumpleaños y Agradecer se leen
+// igual (como la app, `ComeBackToolView` de `widgets/come_back_tool.dart`;
+// RUNBOOK de la app §4zzz-quevuelvan), de arriba abajo: una línea de qué es
+// (la de Fidelizar) y, en las de una sola cosa, su estado · «¿Cómo
+// funciona?» plegado · las cifras y de cuándo son · la lista (cada fila con
+// su etiqueta y su flecha) o el vacío (título y una línea con un ejemplo; al
+// empleado, qué verá aquí) · lo de las de una sola cosa (su formulario) ·
+// «Crear…» (solo a quien crea) · «Escanear cliente» · lo demás.
+
+/** El estado de lo creado, con la misma etiqueta en todas: en marcha (a la
+ * venta, encendida, abierto, activado), en pausa (pausado o apagado), en
+ * revisión y terminó (un sorteo sorteado o cancelado). */
+const QV_CLASE = { live: 'st-active', paused: 'dim', review: 'warn', ended: 'dim' };
+const qvEstadoTexto = (e) => (e === 'live' ? bi('En marcha', 'Active') : e === 'paused' ? bi('En pausa', 'Paused')
+  : e === 'review' ? bi('En revisión', 'In review') : bi('Terminó', 'Ended'));
+const qvEtiqueta = (e) => `<span class="tag ${QV_CLASE[e]} qv-estado" data-estado="${e}">${esc(qvEstadoTexto(e))}</span>`;
+/** Una fila de la lista: el nombre con su estado, la primera línea en
+ * negrita y las demás en gris, y la flecha si se abre (sin `href`, no: el
+ * personal no cambia un bono). */
+function qvFila({ titulo, estado, lineas = [], href }) {
+  const dentro = `<div class="ts-top"><h2>${esc(titulo)}</h2>${qvEtiqueta(estado)}${href ? '<span class="ms" aria-hidden="true">chevron_right</span>' : ''}</div>
+    ${lineas.filter(Boolean).map((l, i) => (i === 0 ? `<p class="ts-meta"><b>${esc(l)}</b></p>` : `<p class="muted">${esc(l)}</p>`)).join('')}`;
+  return href ? `<a class="card tarjeta-sellos qv-fila" href="${esc(href)}">${dentro}</a>` : `<div class="card tarjeta-sellos qv-fila">${dentro}</div>`;
+}
+/** La página de una herramienta de «Que vuelvan». `filas` null en las de una
+ * sola cosa (van en `cuerpo`); `cifras`, [[número, nombre]…]; `crear`,
+ * { texto, href, desactivado, nota } o nada (quien no crea). El icono de
+ * crear, `add_box` (el de Publicar): `add` no está en la fuente recortada. */
+function qvPagina({ titulo, volver = '', frase, estado, ayuda, cifras = [], cifrasSinNada = false, periodo, filas = null, vacio, trasLista = '', cuerpo = '', crear, escanear = false, mas = '', pie = '' }) {
+  const vacia = Array.isArray(filas) && !filas.length;
+  const boton = !crear ? '' : `<p class="qv-crear">${crear.desactivado
+    ? `<button class="btn primary" type="button" disabled>${ms('add_box')}<span>${esc(crear.texto)}</span></button>`
+    : `<a class="btn primary" href="${esc(crear.href)}">${ms('add_box')}<span>${esc(crear.texto)}</span></a>`}</p>
+    ${crear.nota ? `<p class="muted qv-nota">${esc(crear.nota)}</p>` : ''}`;
+  return `${volver}
+    <div class="page-head"><h1>${esc(titulo)}</h1></div>
+    <div class="qv">
+    <p class="muted qv-frase">${esc(frase)}</p>
+    ${estado ? `<p class="qv-estado-linea">${qvEtiqueta(estado)}</p>` : ''}
+    ${ayuda ? helpBox(bi('¿Cómo funciona?', 'How does it work?'), ayuda) : ''}
+    ${cifras.length && (!vacia || cifrasSinNada) ? `<div class="kpis qv-cifras">${cifras.map(([n, l]) => `<div class="kpi"><b>${esc(fmtNum(n))}</b><span>${esc(l)}</span></div>`).join('')}</div>
+    ${periodo ? `<p class="muted qv-periodo">${esc(periodo)}</p>` : ''}` : ''}
+    ${Array.isArray(filas) ? `<div class="qv-lista">${vacia && vacio
+    ? `<div class="empty qv-vacio"><b>${esc(vacio.titulo)}</b><br>${esc(vacio.linea)}</div>`
+    : filas.join('')}${trasLista}</div>` : ''}
+    ${cuerpo}
+    ${boton}
+    ${escanear ? `<p class="qv-escanear"><a class="btn ghost" href="/panel/validar">${ms('qr_code_scanner')}<span>${esc(bi('Escanear cliente', 'Scan customer'))}</span></a></p>` : ''}
+    ${mas}
+    ${pie}
+    </div>`;
+}
+
 // ── Ofertas sugeridas que se repiten solas (alta rápida, 2026-11-05) ──────
 // Las mismas que la app (`panel/sugerencias.js`, generado desde
 // `tool/ofertas_sugeridas.json` de la app): títulos en los 8 idiomas, sus
@@ -6343,36 +6397,53 @@ PAGES.sellos = async (v, param) => {
   // Crear tarjetas y el cartel, la gestión; el personal las ve (sin el dato,
   // una base de antes: solo la gestión llegaba aquí).
   const edita = d.can_edit ?? gestiona();
-  v.innerHTML = `
-    <div class="page-head"><h1>Tarjetas de sellos</h1><span class="spacer"></span>
-      ${esOrganizador() || !edita ? '' : '<a class="btn sm ghost" href="/panel/cartel-local">Imprimir el cartel del local</a>'}
-      ${edita ? `<button class="btn sm primary" type="button" id="nueva" ${lleno ? 'disabled' : ''}>Nueva tarjeta</button>` : ''}</div>
-    ${helpBox('¿Cómo funciona?', bi(`<p>Cada tarjeta tiene su meta, su premio y lo que da sello: todas las publicaciones, solo las ofertas, solo los eventos, ciertas categorías o ciertas publicaciones. Cuando validas un código, <b>cada tarjeta encendida que encaje da su sello</b>, como mucho uno al día por persona y tarjeta.</p>
+  const suma = (k) => cards.reduce((n, c) => n + (Number(c[k]) || 0), 0);
+  // La forma de todo «Que vuelvan» (`qvPagina`).
+  v.innerHTML = qvPagina({
+    titulo: I18N.t('Tarjetas de sellos'),
+    frase: bi('Para premiar a quien repite: cada canje (o cada visita con el QR del local) suma un sello y al llegar a la meta hay premio.', 'To reward people who come back: each redemption (or visit with the venue QR) adds a stamp, and reaching the goal earns a prize.'),
+    ayuda: bi(`<p>Cada tarjeta tiene su meta, su premio y lo que da sello: todas las publicaciones, solo las ofertas, solo los eventos, ciertas categorías o ciertas publicaciones. Cuando validas un código, <b>cada tarjeta encendida que encaje da su sello</b>, como mucho uno al día por persona y tarjeta.</p>
       <p>Si marcas <b>«También por visita con el QR del local»</b>, quien escanee el cartel del local en tu negocio se lleva además un sello, con el mismo tope de uno al día.</p>
       <p>El premio es otro código que validas igual, o lo entregas tú desde la lista de clientes de la tarjeta, donde también puedes añadir o quitar sellos y ponerla a 0. Si apagas una tarjeta, <b>nadie pierde los sellos que tiene</b>.</p>`,
       `<p>Each card has its goal, its reward and what earns a stamp: all publications, offers only, events only, certain categories or certain publications. When you validate a code, <b>every card that is on and matches gives its stamp</b>, one a day per person and card at most.</p>
       <p>If you tick <b>“Also per visit with the venue QR code”</b>, whoever scans the venue poster at your place also gets a stamp, with the same limit of one a day.</p>
-      <p>The reward is another code you validate the same way, or you hand it over yourself from the card's customer list, where you can also add or remove stamps and reset it to 0. If you turn a card off, <b>nobody loses the stamps they have</b>.</p>`))}
-    ${lleno && edita ? `<p class="muted">${esc(bi(`Ya tienes ${d.max}, el máximo. Borra o cambia alguna para crear otra.`, `You already have ${d.max}, the maximum. Delete or change one to create another.`))}</p>` : ''}
-    ${cards.length ? cards.map((c) => `
-      <a class="card tarjeta-sellos" href="/panel/sellos/${esc(c.id)}">
-        <div class="ts-top"><h2>${esc(c.name)}</h2>${estadoTarjeta(c)}<span class="ms" aria-hidden="true">chevron_right</span></div>
-        <p class="ts-meta"><b>${esc(metaPremio(c))}</b></p>
-        <p class="muted">${esc(filtroSellos(c, d.offers))}</p>
-        ${c.stamps ? `<p class="muted">${esc(origenSellos(c))}</p>` : ''}
-        <p class="muted">${esc(bi(
-          `${c.people === 0 ? 'Nadie con sellos ahora' : c.people === 1 ? '1 persona con sellos' : `${fmtNum(c.people)} personas con sellos`} · ${c.rewards_given === 0 ? 'ningún premio entregado' : c.rewards_given === 1 ? '1 premio entregado' : `${fmtNum(c.rewards_given)} premios entregados`}`,
-          `${c.people === 0 ? 'Nobody with stamps now' : c.people === 1 ? '1 person with stamps' : `${fmtNum(c.people)} people with stamps`} · ${c.rewards_given === 0 ? 'no rewards handed over' : c.rewards_given === 1 ? '1 reward handed over' : `${fmtNum(c.rewards_given)} rewards handed over`}`))}</p>
-        ${c.people_old_goal > 0 ? `<p class="muted">${esc(bi(
-          `${c.people_old_goal === 1 ? '1 persona sigue' : `${fmtNum(c.people_old_goal)} personas siguen`} con una meta anterior, más baja, hasta su premio.`,
-          `${c.people_old_goal === 1 ? '1 person keeps' : `${fmtNum(c.people_old_goal)} people keep`} an earlier, lower goal until their reward.`))}</p>` : ''}
-      </a>`).join('')
-    : `<div class="empty"><b>${esc(I18N.t('Todavía no tienes ninguna tarjeta'))}</b><br>${esc(edita
-      ? bi(`Crea la primera: «al décimo café, uno gratis». Puedes tener hasta ${d.max || 5}, cada una con lo suyo.`, `Create the first one: “the tenth coffee is on us”. You can have up to ${d.max || 5}, each with its own rules.`)
-      // El personal no crea tarjetas (como la app, «Ayuda guiada»).
-      : bi('Cuando quien lleva el negocio cree una, la verás aquí.', 'When whoever runs the business creates one, you’ll see it here.'))}</div>`}`;
-  const nueva = $('#nueva', v);
-  if (nueva) nueva.onclick = () => { go('/panel/sellos/nueva'); };
+      <p>The reward is another code you validate the same way, or you hand it over yourself from the card's customer list, where you can also add or remove stamps and reset it to 0. If you turn a card off, <b>nobody loses the stamps they have</b>.</p>`),
+    // Lo que ya da la lista: cuántas en marcha, gente con sellos y premios
+    // entregados (sumados). Como la app.
+    cifras: [
+      [cards.filter((c) => c.is_active && !c.review).length, bi('En marcha', 'Active')],
+      [suma('people'), bi('Con sellos', 'With stamps')],
+      [suma('rewards_given'), bi('Premios entregados', 'Rewards handed over')],
+    ],
+    periodo: bi('En marcha y con sellos: ahora. Premios entregados: desde el principio.', 'Active and with stamps: now. Rewards handed over: since the start.'),
+    filas: cards.map((c) => qvFila({
+      titulo: c.name,
+      estado: c.review ? 'review' : c.is_active ? 'live' : 'paused',
+      lineas: [metaPremio(c), filtroSellos(c, d.offers), bi(
+        `${c.people === 0 ? 'Nadie con sellos ahora' : c.people === 1 ? '1 persona con sellos' : `${fmtNum(c.people)} personas con sellos`} · ${c.rewards_given === 0 ? 'ningún premio entregado' : c.rewards_given === 1 ? '1 premio entregado' : `${fmtNum(c.rewards_given)} premios entregados`}`,
+        `${c.people === 0 ? 'Nobody with stamps now' : c.people === 1 ? '1 person with stamps' : `${fmtNum(c.people)} people with stamps`} · ${c.rewards_given === 0 ? 'no rewards handed over' : c.rewards_given === 1 ? '1 reward handed over' : `${fmtNum(c.rewards_given)} rewards handed over`}`),
+      c.stamps ? origenSellos(c) : '',
+      c.people_old_goal > 0 ? bi(
+        `${c.people_old_goal === 1 ? '1 persona sigue' : `${fmtNum(c.people_old_goal)} personas siguen`} con una meta anterior, más baja, hasta su premio.`,
+        `${c.people_old_goal === 1 ? '1 person keeps' : `${fmtNum(c.people_old_goal)} people keep`} an earlier, lower goal until their reward.`) : ''],
+      href: `/panel/sellos/${c.id}`,
+    })),
+    vacio: {
+      titulo: I18N.t('Todavía no tienes ninguna tarjeta'),
+      linea: edita
+        ? bi(`Crea la primera: «al décimo café, uno gratis». Puedes tener hasta ${d.max || 5}, cada una con lo suyo.`, `Create the first one: “the tenth coffee is on us”. You can have up to ${d.max || 5}, each with its own rules.`)
+        // El personal no crea tarjetas (como la app, «Ayuda guiada»).
+        : bi('Cuando quien lleva el negocio cree una, la verás aquí.', 'When whoever runs the business creates one, you’ll see it here.'),
+    },
+    crear: edita ? {
+      texto: I18N.t('Nueva tarjeta'), href: '/panel/sellos/nueva', desactivado: lleno,
+      nota: lleno ? bi(`Ya tienes ${d.max}, el máximo. Borra o cambia alguna para crear otra.`, `You already have ${d.max}, the maximum. Delete or change one to create another.`) : '',
+    } : null,
+    // Los sellos caen al validar sus códigos (sin tarjetas, ninguno).
+    escanear: cards.length > 0,
+    // El sello por visita necesita el cartel del local (solo la gestión).
+    mas: esOrganizador() || !edita ? '' : `<p class="qv-mas"><a class="btn ghost" href="/panel/cartel-local">${ms('qr_code_2')}<span>${esc(I18N.t('Imprimir el cartel del local'))}</span></a></p>`,
+  });
 };
 
 /** Crear (id null) o cambiar una tarjeta. */
@@ -7880,10 +7951,17 @@ PAGES.cumpleanos = async (v) => {
   const m = d.redeemed_this_year || 0;
   const alcance = d.reachable || 0;
   const ro = edita ? '' : 'disabled';
-  v.innerHTML = `
-    <div class="page-head"><h1>Regalo de cumpleaños</h1></div>
-    ${helpBox('¿Cómo funciona?', '<p>El día de su cumpleaños, quien tiene tu negocio en favoritos recibe una notificación y un código de regalo que validas como cualquier otro.</p>')}
-    ${edita ? '' : '<div class="help" style="max-width:820px">Solo el propietario o un encargado pueden cambiarlo.</div>'}
+  // La forma de todo «Que vuelvan» (`qvPagina`): qué es, su estado y las
+  // cifras arriba; el formulario, debajo. Encendido con el regalo aún por
+  // revisar (y ninguno de antes): en revisión. Como la app.
+  v.innerHTML = qvPagina({
+    titulo: I18N.t('Regalo de cumpleaños'),
+    frase: bi('Para tener un detalle en su cumpleaños: a quien te tiene en favoritos le llega un regalo para canjear.', 'A treat on their birthday: people who have you in favourites get a gift to redeem.'),
+    estado: !d.enabled ? 'paused' : !d.gift && d.pending_gift ? 'review' : 'live',
+    ayuda: `<p>${esc(I18N.t('El día de su cumpleaños, quien tiene tu negocio en favoritos recibe una notificación y un código de regalo que validas como cualquier otro.'))}</p>`,
+    cifras: [[n, bi('Dados', 'Given')], [m, bi('Canjeados', 'Redeemed')], [alcance, bi('Pueden recibirlo', 'Can get it')]],
+    periodo: bi('Dados y canjeados: este año. Pueden recibirlo: a lo largo del año.', 'Given and redeemed: this year. Can get it: over the year.'),
+    cuerpo: `${edita ? '' : '<div class="help" style="max-width:820px">Solo el propietario o un encargado pueden cambiarlo.</div>'}
     <form id="f" class="form" novalidate>
       <label class="f full" style="grid-template-columns:auto 1fr;align-items:center"><input type="checkbox" name="activo" ${d.enabled ? 'checked' : ''} ${ro}><span>Dar un regalo de cumpleaños</span></label>
       <label class="f full"><span>Qué regalas</span>
@@ -7895,13 +7973,8 @@ PAGES.cumpleanos = async (v) => {
       <p class="hint full" id="alcohol" ${d.adults_only ? '' : 'hidden'}>Menciona alcohol: solo lo recibirán mayores de edad.</p>
       ${edita ? '<div class="full"><button class="btn primary" type="submit">Guardar</button></div>' : ''}
       <p class="err full" id="regaloErr" role="alert"></p>
-    </form>
-    <div class="card">
-      <p style="margin:0">${esc(bi(`Este año: ${n === 1 ? '1 regalo' : `${fmtNum(n)} regalos`} · ${m === 1 ? '1 canjeado' : `${fmtNum(m)} canjeados`}`,
-        `This year: ${n === 1 ? '1 gift' : `${fmtNum(n)} gifts`} · ${fmtNum(m)} redeemed`))}</p>
-      <p class="muted" style="margin:6px 0 0">${esc(bi(alcance === 1 ? 'Puede llegar a 1 persona a lo largo del año.' : `Puede llegar a ${fmtNum(alcance)} personas a lo largo del año.`,
-        alcance === 1 ? 'It can reach 1 person over the year.' : `It can reach ${fmtNum(alcance)} people over the year.`))}</p>
-    </div>`;
+    </form>`,
+  });
   if (!edita) return;
   const f = $('#f', v);
   f.onsubmit = async (e) => {
@@ -7926,6 +7999,9 @@ PAGES.cumpleanos = async (v) => {
       $('#regaloRevision', v).innerHTML = '';
       toast('Guardado');
     }
+    // Su estado, al día (como la app al volver a pedirlo).
+    const linea = $('.qv-estado-linea', v);
+    if (linea) linea.innerHTML = qvEtiqueta(!activo ? 'paused' : !d.gift && r.status === 'review' ? 'review' : 'live');
   };
 };
 

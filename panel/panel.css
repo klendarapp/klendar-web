@@ -367,6 +367,23 @@ a.card.tarjeta-sellos:hover { border-color: var(--ink-2); }
 .ts-top h2 { margin: 0; font-size: 1.125rem; min-width: 0; overflow-wrap: anywhere; grid-column: 1; }
 .ts-top .tag { grid-column: 1; justify-self: start; }
 .ts-top .ms { grid-column: 2; grid-row: 1 / span 2; color: var(--ink-2); }
+/* «Que vuelvan» con la misma forma en todas (parte D, Iván 30-11; `qvPagina`
+ * de panel.js, como `ComeBackToolView` de la app): qué es y su estado ·
+ * «¿Cómo funciona?» · cifras y de cuándo son · la lista o el vacío · su
+ * formulario · «Crear…» a lo ancho · «Escanear cliente» · lo demás. */
+.qv-frase { max-width: 640px; margin: 0 0 8px; }
+.qv-estado-linea { margin: 0 0 10px; }
+.qv > .help { margin: 8px 0 14px; }
+.qv-cifras { margin: 14px 0 4px; }
+.qv-periodo { margin: 0 0 4px; font-size: .875rem; }
+.qv-lista { display: grid; gap: 12px; margin: 14px 0 0; }
+.qv-lista > .card, .qv-lista > .empty { margin: 0; }
+.qv-lista > .ver-mas { margin: 2px 0 0; }
+.qv-crear { margin: 20px 0 0; }
+.qv-escanear, .qv-mas { margin: 8px 0 0; }
+.qv-crear .btn, .qv-escanear .btn, .qv-mas .btn { width: 100%; justify-content: center; white-space: normal; text-align: center; }
+.qv-nota { text-align: center; margin: 6px 0 0; font-size: .875rem; }
+.qv > form { margin-top: 16px; }
 .filtro-sellos { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
 .filtro-sellos legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
 .opcion { display: flex; align-items: center; gap: 10px; cursor: pointer; }

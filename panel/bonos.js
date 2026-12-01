@@ -83,37 +83,44 @@ PAGES.bonos = async (v, param) => {
   const d = await rpc('business_pass_types', { p_business: BIZ.id });
   const tipos = d.types || [];
   const tt = d.totals || {};
-  v.innerHTML = `
-    <div class="page-head"><h1>Bonos</h1><span class="spacer"></span>
-      ${d.can_manage ? `<a class="btn sm ghost" href="/panel/bonos/vendidos">Bonos vendidos</a>
-      ${tipos.length >= 20 ? '<button class="btn sm primary" type="button" disabled>Crear un bono</button>' : '<a class="btn sm primary" href="/panel/bonos/nuevo">Crear un bono</a>'}` : ''}</div>
-    ${d.can_manage && tipos.length >= 20 ? `<p class="muted">${esc(I18N.t(BONO_ERR.too_many_passes))}</p>` : ''}
-    ${helpBox('¿Cómo funciona?', bi(
+  const algo = tipos.length || tt.sold || tt.uses || tt.active;
+  // La forma de todo «Que vuelvan» (`qvPagina`, panel.js).
+  v.innerHTML = qvPagina({
+    titulo: I18N.t('Bonos'),
+    frase: bi('Para vender en tu local bonos de varios usos (5 cafés, 10 clases…). Cada uso se descuenta con el QR del cliente.', 'To sell multi-use passes at your venue (5 coffees, 10 classes…). Each use is taken off with the customer’s QR.'),
+    ayuda: bi(
       `<p>Vende bonos en tu local («10 cafés por 12 €», «5 clases por 40 €»): <b>el cliente te paga a ti, como siempre</b>, y Klendar lleva la cuenta de los usos. Klendar no cobra nada.</p>
       <p>Para cargar un bono o descontar un uso, escanea su <b>QR de cliente</b> (lo tiene en «Tus códigos») desde «Validar códigos». Durante 10 minutos puedes cargar o descontar sin volver a escanear, y deshacer si te equivocas.</p>
       <p>Pausar un bono deja de venderlo, pero <b>los vendidos siguen valiendo</b>: tienes que cumplirlos.</p>`,
       `<p>Sell passes at your venue (“10 coffees for €12”, “5 classes for €40”): <b>the customer pays you, as usual</b>, and Klendar keeps count of the uses. Klendar doesn't charge anything.</p>
       <p>To add a pass or use one, scan their <b>customer QR code</b> (it's in “Your codes”) from “Validate codes”. For 10 minutes you can add or use passes without scanning again, and undo if you make a mistake.</p>
-      <p>Pausing a pass stops selling it, but <b>passes already sold are still valid</b>: you have to honour them.</p>`))}
-    <div class="kpis">
-      <div class="kpi"><b>${fmtNum(tt.sold)}</b><span>Bonos vendidos</span></div>
-      <div class="kpi"><b>${fmtNum(tt.uses)}</b><span>Usos</span></div>
-      <div class="kpi"><b>${fmtNum(tt.active)}</b><span>Bonos activos</span></div>
-    </div>
-    <p class="muted">Vendidos y usos: últimos 30 días. Activos: ahora.</p>
-    ${tipos.length ? tipos.map((t) => {
-      const dentro = `
-        <div class="ts-top"><h2>${esc(t.name)}</h2><span class="tag ${t.status === 'paused' ? 'off' : 'st-active'}">${esc(I18N.t(t.status === 'paused' ? 'En pausa' : 'A la venta'))}</span>${d.can_manage ? '<span class="ms" aria-hidden="true">chevron_right</span>' : ''}</div>
-        <p class="ts-meta"><b>${esc(`${bonoUsos(t.uses)} · ${fmtMoney(t.price_cents, t.currency)}`)}</b></p>
-        <p class="muted">${esc(bonoValidez(t.valid_months))}</p>
-        ${t.includes ? `<p class="muted">${esc(t.includes)}</p>` : ''}
-        <p class="muted">${esc(bi(`${t.sold === 1 ? '1 vendido' : `${fmtNum(t.sold)} vendidos`} · ${t.active === 1 ? '1 activo' : `${fmtNum(t.active)} activos`}`, `${fmtNum(t.sold)} sold · ${fmtNum(t.active)} active`))}</p>`;
-      return d.can_manage ? `<a class="card tarjeta-sellos" href="/panel/bonos/${esc(t.id)}">${dentro}</a>` : `<div class="card tarjeta-sellos">${dentro}</div>`;
-    }).join('')
-    : `<div class="empty"><b>${esc(I18N.t('Aún no vendes bonos'))}</b><br>${esc(d.can_manage
-      ? bi('Crea uno, por ejemplo «10 cafés por 12 €» o «5 clases por 40 €». Lo cobras tú en el local y Klendar lleva la cuenta de los usos.', 'Create one, for example “10 coffees for €12” or “5 classes for €40”. You charge for it at your venue and Klendar keeps count of the uses.')
-      : I18N.t('Cuando quien lleva el negocio cree un bono, lo verás aquí para venderlo.'))}</div>`}
-    <p><a class="btn ghost envuelve" href="/panel/validar">${ms('qr_code_scanner')}Vender o usar un bono: Validar códigos</a></p>`;
+      <p>Pausing a pass stops selling it, but <b>passes already sold are still valid</b>: you have to honour them.</p>`),
+    cifras: [[tt.sold, I18N.t('Bonos vendidos')], [tt.uses, I18N.t('Usos')], [tt.active, I18N.t('Bonos activos')]],
+    // Quitados todos, lo vendido sigue contando y usándose.
+    cifrasSinNada: !!algo,
+    periodo: I18N.t('Vendidos y usos: últimos 30 días. Activos: ahora.'),
+    filas: tipos.map((t) => qvFila({
+      titulo: t.name,
+      estado: t.status === 'paused' ? 'paused' : 'live',
+      lineas: [`${bonoUsos(t.uses)} · ${fmtMoney(t.price_cents, t.currency)}`, bonoValidez(t.valid_months), t.includes,
+        bi(`${t.sold === 1 ? '1 vendido' : `${fmtNum(t.sold)} vendidos`} · ${t.active === 1 ? '1 activo' : `${fmtNum(t.active)} activos`}`, `${fmtNum(t.sold)} sold · ${fmtNum(t.active)} active`)],
+      // El personal los vende, pero no los cambia.
+      href: d.can_manage ? `/panel/bonos/${t.id}` : null,
+    })),
+    vacio: {
+      titulo: I18N.t('Aún no vendes bonos'),
+      linea: d.can_manage
+        ? bi('Crea uno, por ejemplo «10 cafés por 12 €» o «5 clases por 40 €». Lo cobras tú en el local y Klendar lleva la cuenta de los usos.', 'Create one, for example “10 coffees for €12” or “5 classes for €40”. You charge for it at your venue and Klendar keeps count of the uses.')
+        : I18N.t('Cuando quien lleva el negocio cree un bono, lo verás aquí para venderlo.'),
+    },
+    crear: d.can_manage ? {
+      texto: I18N.t('Crear un bono'), href: '/panel/bonos/nuevo', desactivado: tipos.length >= 20,
+      nota: tipos.length >= 20 ? I18N.t(BONO_ERR.too_many_passes) : '',
+    } : null,
+    // Vender y usar: con «Validar códigos» (sin ningún bono, nada que hacer).
+    escanear: !!algo,
+    mas: d.can_manage ? `<p class="qv-mas"><a class="btn ghost" href="/panel/bonos/vendidos">${ms('people')}<span>${esc(I18N.t('Bonos vendidos'))}</span></a></p>` : '',
+  });
 };
 
 /** Crear (id null) o cambiar un bono. */

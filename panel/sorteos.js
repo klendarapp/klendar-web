@@ -113,29 +113,46 @@ PAGES.sorteos = async (v, param) => {
     if (new URLSearchParams(location.search).get('editar') === '1') return sorteoForm(v, d, g);
     return sorteoDetalle(v, d, g);
   }
-  const abiertos = lista.filter((g) => g.status === 'active').length;
   const pinta = () => {
-  v.innerHTML = `
-    <div class="page-head"><h1>${esc(KSp.t(sorteoL()).title)}</h1><span class="spacer"></span>
-      ${d.can_manage ? (abiertos >= 3
-    ? `<button class="btn sm primary" type="button" disabled>${esc(bi('Crear un sorteo', 'Create a giveaway'))}</button>`
-    : `<a class="btn sm primary" href="/panel/sorteos/nuevo">${esc(bi('Crear un sorteo', 'Create a giveaway'))}</a>`) : ''}</div>
-    ${d.can_manage && abiertos >= 3 ? `<p class="muted">${esc(bi('Puedes tener 3 sorteos abiertos a la vez.', 'You can have 3 open giveaways at a time.'))}</p>` : ''}
-    ${helpBox(bi('¿Cómo funciona?', 'How does it work?'), bi(
+  const abiertos = lista.filter((g) => g.status === 'active').length;
+  // Participantes y favoritos nuevos de los abiertos y de los que terminaron
+  // en los últimos 30 días (lo que ya trae cada sorteo, sumado; como la app).
+  const desde = Date.now() - 30 * 864e5;
+  const cuentan = lista.filter((g) => g.status === 'active' || new Date(g.ends_at).getTime() > desde);
+  const suma = (k) => cuentan.reduce((n, g) => n + (Number(g.stats?.[k]) || 0), 0);
+  // La forma de todo «Que vuelvan» (`qvPagina`, panel.js).
+  v.innerHTML = qvPagina({
+    titulo: KSp.t(sorteoL()).title,
+    frase: bi('Para darte a conocer: un sorteo gratis en el que participa quien te añade a favoritos.', 'To get known: a free giveaway people enter by adding you to their favourites.'),
+    ayuda: bi(
       `<p>Sorteas algo tuyo (una manicura, una cena para dos…) entre quien participe en la app o en klendar.app. <b>Participar es gratis y sin compra</b>; lo único que puedes pedir es tener tu negocio en favoritos.</p>
       <p>Al terminar, Klendar sortea solo con un sistema verificable: cualquiera puede comprobar el resultado. Quien gana lo acepta en la app y tú se lo entregas en tu local y lo marcas como entregado.</p>
       <p>Tú organizas el sorteo: las bases legales se generan con tus datos (razón social y NIF) y te comprometes a entregar el premio. Como mucho 3 sorteos abiertos a la vez.</p>`,
       `<p>You give away something of yours (a manicure, dinner for two…) among the people who enter in the app or on klendar.app. <b>Entering is free, no purchase needed</b>; the only thing you can ask is to have your business in their favourites.</p>
       <p>When it ends, Klendar draws the winners with a verifiable system: anyone can check the result. The winner accepts the prize in the app and you hand it over at your venue and mark it as handed over.</p>
-      <p>You run the giveaway: the rules are generated with your details (company name and tax ID) and you commit to handing over the prize. Up to 3 open giveaways at a time.</p>`))}
-    ${lista.length ? lista.map((g) => `<a class="card tarjeta-sellos sorteo-item" href="/panel/sorteos/${esc(g.id)}">
-        <div class="ts-top"><h2>${esc(g.prize)}</h2><span class="tag ${sorteoAbierto(g) ? 'st-active' : 'off'}">${esc(sorteoEstado(g))}</span><span class="ms" aria-hidden="true">chevron_right</span></div>
-        <p class="muted">${esc(sorteoCifras(g.stats))}</p>
-      </a>`).join('')
-    : `<div class="empty"><b>${esc(bi('Aún no has hecho ningún sorteo', "You haven't run any giveaways yet"))}</b><br>${esc(d.can_manage
-      ? bi('Sortea algo entre quienes te tienen en favoritos, por ejemplo «una cena para dos»: es gratis para ellos y te trae gente nueva.', 'Give something away to people who have you in their favourites, for example “dinner for two”: it’s free for them and brings you new people.')
-      : bi('Cuando quien lleva el negocio cree un sorteo, lo verás aquí.', 'When whoever runs the business creates a giveaway, you’ll see it here.'))}</div>`}
-    ${hayMas ? botonVerMas('sorteos') : ''}`;
+      <p>You run the giveaway: the rules are generated with your details (company name and tax ID) and you commit to handing over the prize. Up to 3 open giveaways at a time.</p>`),
+    cifras: [[abiertos, bi('Abiertos', 'Open')], [suma('participants'), bi('Participantes', 'Entries')], [suma('new_favorites'), bi('Favoritos nuevos', 'New favourites')]],
+    periodo: bi('Abiertos: ahora. Participantes y favoritos nuevos: los abiertos y los que terminaron en los últimos 30 días.', 'Open: now. Entries and new favourites: the open ones and those that ended in the last 30 days.'),
+    filas: lista.map((g) => qvFila({
+      titulo: g.prize,
+      // Abierto, en marcha; ya cerrado (sorteándose), sorteado, cancelado o
+      // retirado, terminó (la línea de debajo dice cuál). Como la app.
+      estado: sorteoAbierto(g) ? 'live' : 'ended',
+      lineas: [sorteoEstado(g), sorteoCifras(g.stats)],
+      href: `/panel/sorteos/${g.id}`,
+    })),
+    trasLista: hayMas ? botonVerMas('sorteos') : '',
+    vacio: {
+      titulo: bi('Aún no has hecho ningún sorteo', "You haven't run any giveaways yet"),
+      linea: d.can_manage
+        ? bi('Sortea algo entre quienes te tienen en favoritos, por ejemplo «una cena para dos»: es gratis para ellos y te trae gente nueva.', 'Give something away to people who have you in their favourites, for example “dinner for two”: it’s free for them and brings you new people.')
+        : bi('Cuando quien lleva el negocio cree un sorteo, lo verás aquí.', 'When whoever runs the business creates a giveaway, you’ll see it here.'),
+    },
+    crear: d.can_manage ? {
+      texto: bi('Crear un sorteo', 'Create a giveaway'), href: '/panel/sorteos/nuevo', desactivado: abiertos >= 3,
+      nota: abiertos >= 3 ? bi('Puedes tener 3 sorteos abiertos a la vez.', 'You can have 3 open giveaways at a time.') : '',
+    } : null,
+  });
   const mas = $('[data-ver-mas="sorteos"]', v);
   if (mas) {
     mas.onclick = async () => {

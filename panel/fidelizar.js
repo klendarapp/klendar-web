@@ -203,11 +203,16 @@ PAGES.cupon = async (v) => {
   dias.sort((a, b) => a - b);
   const dados = c.given_month || 0;
   const canjeados = c.redeemed_month || 0;
-  v.innerHTML = `
-    <p style="margin:0 0 6px"><a class="link" href="/panel/fidelizar">${esc(bi('‹ Fidelizar', '‹ Loyalty'))}</a></p>
-    <div class="page-head"><h1>${esc(bi('Cupón para la próxima visita', 'Coupon for the next visit'))}</h1></div>
-    <p class="muted" style="max-width:640px">${esc(bi('Para que vuelvan: al validar un canje, la persona recibe un cupón para su próxima visita.', 'To bring them back: when you validate a redemption, the person gets a coupon for their next visit.'))}</p>
-    ${edita ? '' : fielLectura()}
+  // La forma de todo «Que vuelvan» (`qvPagina`, panel.js): qué es, su
+  // estado y las cifras arriba; el formulario, debajo.
+  v.innerHTML = qvPagina({
+    volver: `<p style="margin:0 0 6px"><a class="link" href="/panel/fidelizar">${esc(bi('‹ Fidelizar', '‹ Loyalty'))}</a></p>`,
+    titulo: bi('Cupón para la próxima visita', 'Coupon for the next visit'),
+    frase: bi('Para que vuelvan: al validar un canje, la persona recibe un cupón para su próxima visita.', 'To bring them back: when you validate a redemption, the person gets a coupon for their next visit.'),
+    estado: c.enabled ? 'live' : 'paused',
+    cifras: [[dados, bi('Dados', 'Given')], [canjeados, bi('Canjeados', 'Redeemed')]],
+    periodo: bi('Este mes.', 'This month.'),
+    cuerpo: `${edita ? '' : fielLectura()}
     <form id="f" class="form" novalidate>
       <label class="f full" style="grid-template-columns:auto 1fr;align-items:center"><input type="checkbox" name="activo" ${c.enabled ? 'checked' : ''} ${ro}><span>${esc(bi('Al validar, regala un cupón para la próxima visita', 'When validating, give a coupon for the next visit'))}</span></label>
       <fieldset class="f full filtro-sellos"><legend>${esc(bi('Qué regalas', 'What you give'))}</legend>
@@ -229,9 +234,8 @@ PAGES.cupon = async (v) => {
       <p class="hint full" id="alcohol" ${c.adults_only ? '' : 'hidden'}>${esc(bi('Menciona alcohol: solo lo recibirán mayores de edad.', 'It mentions alcohol: only adults will get it.'))}</p>
       ${edita ? `<div class="full"><button class="btn primary" type="submit">${esc(bi('Guardar', 'Save'))}</button></div>` : ''}
       <p class="err full" id="cupErr" role="alert"></p>
-    </form>
-    <div class="card"><p style="margin:0">${esc(bi(`Este mes: ${dados === 1 ? '1 dado' : `${fmtNum(dados)} dados`} · ${canjeados === 1 ? '1 canjeado' : `${fmtNum(canjeados)} canjeados`}`,
-    `This month: ${fmtNum(dados)} given · ${fmtNum(canjeados)} redeemed`))}</p></div>`;
+    </form>`,
+  });
   const f = $('#f', v);
   const tipo = () => (f.elements.kind.value === 'gift' ? 'gift' : 'percent');
   const pinta = () => { $('#pctRow', v).hidden = tipo() !== 'percent'; $('#regaloRow', v).hidden = tipo() !== 'gift'; };
@@ -255,6 +259,9 @@ PAGES.cupon = async (v) => {
         p_valid_days: Number(f.elements.dias.value), p_monthly_cap: Number(f.elements.tope.value),
       });
       $('#alcohol', v).hidden = !r.adults_only;
+      // Su estado, al día (como la app al volver a pedirlo).
+      const linea = $('.qv-estado-linea', v);
+      if (linea) linea.innerHTML = qvEtiqueta(activo ? 'live' : 'paused');
       toast(bi('Cupón guardado', 'Coupon saved'));
     } catch (x) { err.textContent = x.message; }
   };
@@ -273,10 +280,18 @@ PAGES.habituales = async (v) => {
   const enviado = d.sent;
   const n = d.recipients || 0;
   const cuando = d.sent_at ? new Date(d.sent_at).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', timeZone: TZ }) : '';
-  v.innerHTML = `
-    <p style="margin:0 0 6px"><a class="link" href="/panel/fidelizar">${esc(bi('‹ Fidelizar', '‹ Loyalty'))}</a></p>
-    <div class="page-head"><h1>${esc(bi('Agradecer a los habituales', 'Thank your regulars'))}</h1></div>
-    <p class="muted" style="max-width:640px">${esc(bi('Para cuidar a quien más viene: una vez al mes, regala algo a tus 10 clientes más fieles con un mensaje.', 'To look after the people who come most: once a month, send your 10 most loyal customers a gift with a message.'))}</p>
+  // La forma de todo «Que vuelvan» (`qvPagina`, panel.js). Los canjeados del
+  // último regalo, del resumen de Fidelizar (sin él, una raya).
+  const resumen = await fielRpc('business_loyalty', { p_business: BIZ.id }).catch(() => null);
+  const canjeados = resumen?.thanks?.redeemed;
+  v.innerHTML = qvPagina({
+    volver: `<p style="margin:0 0 6px"><a class="link" href="/panel/fidelizar">${esc(bi('‹ Fidelizar', '‹ Loyalty'))}</a></p>`,
+    titulo: bi('Agradecer a los habituales', 'Thank your regulars'),
+    frase: bi('Para cuidar a quien más viene: una vez al mes, regala algo a tus 10 clientes más fieles con un mensaje.', 'To look after the people who come most: once a month, send your 10 most loyal customers a gift with a message.'),
+    estado: d.enabled ? 'live' : 'paused',
+    cifras: [[n, bi('Dados', 'Given')], [canjeados ?? '–', bi('Canjeados', 'Redeemed')]],
+    periodo: bi(`El regalo de ${mes}.`, `The ${mes} gift.`),
+    cuerpo: `
     <form id="onf" class="form" novalidate>
       <label class="f full" style="grid-template-columns:auto 1fr;align-items:center"><input type="checkbox" name="on" ${d.enabled ? 'checked' : ''}><span><b>${esc(bi('Proponerme cada mes a quién agradecer', 'Suggest who to thank every month'))}</b><br><small class="muted">${esc(bi('Te avisamos a primeros de mes. Mandar el regalo siempre lo decides tú.', "We'll let you know at the start of each month. You always decide whether to send the gift."))}</small></span></label>
     </form>
@@ -296,7 +311,8 @@ PAGES.habituales = async (v) => {
         <div class="full"><button class="btn primary" type="submit" id="mandar"></button></div>
         <p class="err full" id="gErr" role="alert"></p>`}
       </form>`}
-    </div>`}`;
+    </div>`}`,
+  });
   $('#onf [name=on]', v).addEventListener('change', async (e) => {
     try {
       await fielRpc('save_thanks_enabled', { p_business: BIZ.id, p_enabled: e.target.checked });
