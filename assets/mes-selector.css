@@ -62,7 +62,7 @@ a.mes-nav:hover, button.mes-nav:hover:not(:disabled) { background: var(--soft); 
 
 /* El selector: en el centro (hasta 420 px) o, en un móvil, hoja desde abajo. */
 .mes-dlg { border: 1px solid var(--glass-border); border-radius: 28px; padding: 0; background: var(--elevated); color: var(--ink);
-  width: min(420px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); overflow: auto; box-shadow: var(--shadow); }
+  width: min(420px, calc(100vw - 32px)); max-width: none; max-height: var(--cuadro-alto, calc(100dvh - 32px)); overflow: auto; box-shadow: var(--shadow); }
 .mes-dlg::backdrop { background: rgba(0, 0, 0, .45); }
 .mes-dlg[open] { animation: mov-crece var(--mov-base) var(--mov-entra); }
 .mes-dlg[open]::backdrop { animation: mov-funde var(--mov-base) var(--mov-entra); }
@@ -86,7 +86,7 @@ a.mes-dlg-mes:hover, button.mes-dlg-mes:hover:not(:disabled) { background: color
 .mes-dlg-mes[aria-current="true"], .mes-dlg-mes[aria-current="true"]:hover { background: var(--ink); color: var(--surface); box-shadow: none; }
 .mes-dlg-mes:disabled { background: none; color: var(--ink-2); opacity: .45; cursor: default; }
 @media (max-width: 599px) {
-  .mes-dlg { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 28px 28px 0 0; border-bottom: 0; max-height: 90dvh; }
+  .mes-dlg { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 28px 28px 0 0; border-bottom: 0; max-height: var(--hoja-max, 88dvh); }
   .mes-dlg[open] { animation-name: mov-hoja-sube; }
   .mes-dlg-caja { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 }

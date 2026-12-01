@@ -243,10 +243,10 @@
     // Los estilos van con el componente: se usa en páginas con hojas de estilo
     // distintas (Explorar, «Tu cuenta», el panel).
     const ESTILO = `
-.selcat { width: min(560px, calc(100vw - 24px)); max-height: min(86vh, 760px); padding: 0; border: 1px solid var(--glass-border, rgba(127,127,127,.25));
+.selcat { width: min(560px, calc(100vw - 24px)); max-height: min(var(--cuadro-alto, 86vh), 760px); padding: 0; border: 1px solid var(--glass-border, rgba(127,127,127,.25));
   border-radius: 28px; background: var(--elevated, var(--surface, #fff)); color: var(--ink, inherit); box-shadow: 0 30px 80px -20px rgba(0,0,0,.5); }
 .selcat::backdrop { background: rgba(0,0,0,.45); }
-@media (max-width: 640px) { .selcat { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 28px 28px 0 0; border-bottom: 0; max-height: 88vh; } }
+@media (max-width: 640px) { .selcat { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 28px 28px 0 0; border-bottom: 0; max-height: var(--hoja-max, 88vh); } }
 .selcat-c { display: flex; flex-direction: column; max-height: inherit; margin: 0; }
 .selcat-cab { display: flex; align-items: center; gap: 8px; padding: 18px 20px 0; }
 .selcat-cab h2 { flex: 1; margin: 0; font-size: 22px; }

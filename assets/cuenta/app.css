@@ -579,7 +579,7 @@ button.codigo.copiar .ms { font-size: 18px; color: var(--ink-2); letter-spacing:
 .titulo-acc .pill { flex: none; }
 .amigo-fila .mas-menu > summary { width: 36px; height: 36px; border: 0; background: none; color: var(--ink-2); }
 .amigo-fila .mas-menu > summary:hover { background: var(--soft); }
-.hoja-amigo { position: relative; max-width: min(460px, calc(100vw - 32px)); }
+.hoja-amigo { max-width: min(460px, calc(100vw - 32px)); }
 .hoja-amigo h2 { padding-right: 36px; }
 .hoja-amigo .enlace-amigo { margin-top: 0; background: none; border: 0; padding: 0; }
 @media (max-width: 460px) { .hoja-amigo .enlace-acc { grid-template-columns: 1fr; } }
@@ -591,8 +591,19 @@ button.codigo.copiar .ms { font-size: 18px; color: var(--ink-2); letter-spacing:
 /* «Legal»: una fila que abre los tres textos (como la app). */
 .fila-btn { width: 100%; background: none; border: 0; border-top: 1px solid var(--glass-border); font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .lista > .fila-btn:first-child { border-top: 0; }
-.hoja-legal { position: relative; width: min(420px, calc(100vw - 32px)); }
+.hoja-legal { width: min(420px, calc(100vw - 32px)); }
 .hoja-legal h2 { padding-right: 36px; margin-bottom: 14px; }
+/* (Sin `position: relative`: un diálogo abierto va `fixed` en el centro; con
+   él quedaba arriba, pegado al borde. La × se coloca igual.)
+   Las hojas de «Tu cuenta» (amigo, legal, seguir, grupo): en el móvil suben
+   desde abajo, como en la app, y nunca pasan del hueco de arriba (--hoja-max,
+   site.css; Iván, 30-11). Un «¿Seguro?» sigue en el centro. */
+@media (max-width: 599px) {
+  .dialogo:is(.hoja-amigo, .hoja-legal, .hoja-equipos, .grupo-hoja) { width: 100%; max-width: 100%; margin: auto 0 0;
+    border-radius: 28px 28px 0 0; border-bottom: 0; max-height: var(--hoja-max); overflow-y: auto;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .dialogo:is(.hoja-amigo, .hoja-legal, .hoja-equipos, .grupo-hoja)[open] { animation-name: mov-hoja-sube; }
+}
 
 /* Un título de sección con su enlace a la derecha («Ver todos»). */
 .seccion-t.con-enlace { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -622,7 +633,7 @@ button.codigo.copiar .ms { font-size: 18px; color: var(--ink-2); letter-spacing:
 .equipos-lista .bloque { padding: 6px 0 0; margin-top: 18px; }
 .equipos-lista .bloque h2 { font-family: var(--display); font-size: 18px; color: var(--ink); margin: 12px 0 2px; }
 .equipos-lista .bloque .muted { margin: 2px 0 10px; }
-.hoja-equipos { position: relative; width: min(480px, calc(100vw - 32px)); max-width: min(480px, calc(100vw - 32px)); }
+.hoja-equipos { width: min(480px, calc(100vw - 32px)); max-width: min(480px, calc(100vw - 32px)); }
 .hoja-equipos h2 { padding-right: 36px; }
 .hoja-equipos .formu { margin: 12px 0 8px; }
 .hoja-equipos .formu input[type=search] { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--field-border);

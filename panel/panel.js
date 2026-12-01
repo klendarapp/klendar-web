@@ -761,10 +761,22 @@ function modal({ title, intro, html = '', fields = [], submit = 'Guardar', dange
       ${html}
       <div class="foot">${cancel ? `<button type="button" class="btn ghost" data-cancel>${esc(cancel)}</button>` : ''}<button type="submit" class="btn ${danger ? 'bad' : 'primary'}">${esc(submit)}</button></div></form>`;
     const form = $('form', d);
-    const close = (v) => { d.close(); resolve(v); };
+    // Sin campos es un «¿Seguro?»: en el móvil, en el centro; lo demás sube
+    // desde abajo (panel.css).
+    d.classList.toggle('confirma', !fields.length && !html);
+    const close = (v) => {
+      // Los otros cuadros que usan #modal (Crear, el wifi…) no la heredan.
+      d.classList.remove('confirma'); d.onclick = null; d.onpointerdown = null; d.close(); resolve(v);
+    };
     const c = $('[data-cancel]', d);
     if (c) c.onclick = () => close(null);
     d.oncancel = (e) => { e.preventDefault(); close(null); };
+    // Tocar fuera (el hueco de arriba de la hoja) cancela, como en la app y
+    // en «Cambiar de mes». Solo si el toque empieza y acaba fuera: al
+    // seleccionar texto de un campo y soltar fuera, no.
+    let fuera = false;
+    d.onpointerdown = (e) => { fuera = e.target === d; };
+    d.onclick = (e) => { if (fuera && e.target === d) close(null); };
     form.onsubmit = (e) => {
       e.preventDefault();
       const fd = new FormData(form); const out = {};

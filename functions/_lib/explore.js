@@ -2326,7 +2326,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   </div>
   <script src="/assets/fila-mide.js?v=1"></script>
   <p id="cercaErr" class="aviso-error" role="alert" hidden></p>
-  <script src="/assets/categorias.js?v=7" defer></script>
+  <script src="/assets/categorias.js?v=8" defer></script>
   <script src="/assets/gustos.js?v=20261129revfinal" defer data-lang="${en ? 'en' : 'es'}"></script>
   <script src="/assets/municipios.js?v=20261126revweb" defer></script>
   <link rel="stylesheet" href="/assets/barra-filtro.css?v=20261125p1p2">

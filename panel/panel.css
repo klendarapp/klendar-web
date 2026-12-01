@@ -1598,3 +1598,16 @@ table.tbl .fila-flecha .ms { margin: 0; }
 .det-validado dd small { display: block; font-weight: 400; color: var(--ink-2); }
 .det-boton { margin: 0; }
 .det-boton .btn { width: 100%; justify-content: center; }
+
+/* Hojas y cuadros (Iván, 30-11; GLOSARIO › Aspecto › «Hoja desde abajo o pantalla completa»): en el
+   móvil, lo de un paso (una novedad, «Cifras», «Crear», «Días cerrados › Añadir», «Klendar en tu web»…) sube
+   desde abajo, como en la app, y nunca pasa del hueco de arriba (--hoja-max,
+   site.css, el mismo que `sheetTopGap` de la app). Una confirmación (sin campos,
+   `.confirma`) sigue en el centro, con el hueco arriba y abajo. Tocar fuera
+   cierra (panel.js, `modal`). */
+dialog.modal { max-height: var(--cuadro-alto); }
+@media (max-width: 599px) {
+  dialog.modal:not(.confirma) { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 28px 28px 0 0; max-height: var(--hoja-max); }
+  dialog.modal:not(.confirma)[open] { animation-name: mov-hoja-sube; }
+  dialog.modal:not(.confirma) > form { padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+}
