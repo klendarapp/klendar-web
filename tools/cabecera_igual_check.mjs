@@ -5,7 +5,7 @@
 //
 //  1. La cabecera: en la portada, Descubre, Explorar, una ficha /o/ y /b/, la
 //     agenda, una selección, Para negocios, Precios, Preguntas, Prensa, una
-//     legal, Soporte, «Tu cuenta» y el panel (con sesión), en ES y EN, móvil
+//     legal, Soporte y «Tu cuenta» (el panel, no: §4zzz-panelapp), en ES y EN, móvil
 //     y escritorio, sin y con sesión: los mismos botones en el mismo orden
 //     (logo · pestañas · ✨ · lupa · campana con sesión · Para negocios ·
 //     idioma · Entrar o tu inicial · ☰), 65 px de alto y la pestaña activa
@@ -180,7 +180,10 @@ const PAGINAS = [
   [FICHA, null], ['/agenda/madrid/', 'explorar'], ['/coleccion/finde/', 'explorar'],
   ['/para-negocios', ''], ['/precios', ''], ['/preguntas', ''], ['/prensa', ''], ['/aviso-legal', ''], ['/soporte', ''],
   ['/en', ''], ['/en/discover', 'descubre'], ['/en/explore', 'explorar'], ['/en/faq', ''],
-  ['/cuenta', 'cuenta'], ['/panel/hoy', 'cuenta'],
+  ['/cuenta', 'cuenta'],
+  // El panel ya no lleva la cabecera de la web: desde el 23-11 tiene la del modo negocio de la app
+  // (§4zzz-panelapp: el local arriba y la barra de abajo en el móvil, el menú de la izquierda en el
+  // escritorio). Eso lo mira tools/panel_app_check.mjs.
 ];
 
 const NAVS = (process.env.NAVS || 'chromium,webkit').split(',');
