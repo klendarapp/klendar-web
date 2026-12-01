@@ -211,7 +211,11 @@ const estado2 = { on: false };
   await p.waitForSelector('.foto-hecho');
   await p.click('#fotoImagen');
   await p.waitForFunction(() => document.querySelector('.foto-hecho')?.innerText.includes('Foto añadida'));
-  ok(estado.subidas.length === 1, 'usar la foto como imagen: se sube solo entonces');
+  // La foto y su miniatura (`…-thumb.jpg`, desde el 19-11: «Medios ligeros»), las dos solo entonces.
+  const fotosSubidas = estado.subidas.filter((x) => !/-thumb\.jpg$/.test(x));
+  ok(fotosSubidas.length === 1 && estado.subidas.length <= 2
+    && estado.subidas.every((x) => x === fotosSubidas[0] || x === fotosSubidas[0].replace(/\.jpg$/, '-thumb.jpg')),
+    `usar la foto como imagen: se sube solo entonces (${estado.subidas.join(', ')})`);
   await p.click('#btnPublicar');
   await p.click('#pubAhora');
   await p.waitForFunction(() => location.pathname.includes('publicaciones') && !location.pathname.includes('nueva'), null, { timeout: 8000 }).catch(() => {});

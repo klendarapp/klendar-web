@@ -253,7 +253,8 @@ for (const [nombre, r, texto] of [
   await pregunta(p, 'Dos');
   ok(estado.ia[1].body.history.length === 1 && estado.ia[1].body.history[0].q === 'Uno', 'lleva la conversación');
   ok(!(await p.locator('.asis-form').isVisible()), 'al máximo de turnos no deja seguir');
-  await p.click('.asis-log button');
+  // Por su nombre: en la conversación también está «Avisar de esta respuesta» de cada respuesta (desde el 13-11).
+  await p.locator('.asis-log button', { hasText: 'Empezar otra conversación' }).click();
   ok(await p.locator('.asis-form').isVisible() && await p.locator('.asis-q').count() === 0, '«Empezar otra conversación»');
   await ctx.close();
 }
