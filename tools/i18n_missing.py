@@ -76,7 +76,18 @@ CODIGO = re.compile(r"^[\w.-]+$|[{}=;()\[\]]|=>|\.(js|css|png|svg)\b|^#|^/|https
 
 def candidatos(texto: str):
     abiertos = 0  # paréntesis de un `bi(` que sigue en las líneas de abajo
+    generado = False  # dentro de un bloque `// <generado:…>` (datos, no textos)
     for linea in texto.splitlines():
+        # Lo generado (las palabras del buscador de Negocio, `NEG_PALABRAS`, en
+        # los 8 idiomas) son datos para buscar, no textos que se enseñan.
+        if '// </generado:' in linea:
+            generado = False
+            continue
+        if '// <generado:' in linea:
+            generado = True
+            continue
+        if generado:
+            continue
         # Las líneas que ya eligen idioma a mano (`en ? '…' : '…'`, `bi(…)`).
         if abiertos > 0 or 'bi(' in linea:
             # Nunca por debajo de 0: una línea que cierra más de lo que abre
