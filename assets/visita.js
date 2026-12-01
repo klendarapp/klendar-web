@@ -157,7 +157,7 @@
         return { t: c.added ? T.added(c.name, c.stamps, c.goal) : T.already(c.name, c.stamps, c.goal), fuerte: true };
       });
       if (tarjetas.some(function (c) { return c.goal > 0 && c.stamps >= c.goal; })) lineas.push({ t: T.reward });
-      pinta(r.stamp === 'stamped' ? '✓' : 'ⓘ', lineas, { texto: T.cards, href: cuenta('sellos') });
+      pinta(r.stamp === 'stamped' ? '✓' : 'ⓘ', lineas, { texto: T.cards, href: cuenta('tarjetas') });
     } else if (r.stamp === 'too_far') {
       pinta('ⓘ', [T.far(distancia(r.distance_m || 0))], { texto: T.retry, fn: function () { sellar(true); } });
     } else if (r.stamp === 'no_location') {

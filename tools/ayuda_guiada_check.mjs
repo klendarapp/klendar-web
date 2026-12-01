@@ -71,8 +71,9 @@ for (const s of CUENTA) {
   ok(en.includes(`${js(s)}:`), `1. cuenta en: «${s.slice(0, 30)}…»`);
   for (const l of IDIOMAS) ok(lee(`assets/cuenta/i18n/${l}.js`).includes(`${js(s)}:`), `1. cuenta ${l}: «${s.slice(0, 30)}…»`);
 }
-ok(/t\('Ver ofertas'\)[\s\S]{0,200}t\('Tu QR de cliente'\)/.test(app), '1. Tus códigos vacío: «Ver ofertas» y, debajo, «Tu QR de cliente»');
-ok(/t\('Descubre'\)\)\}<\/a>\$\{navigator\.mediaDevices\?\.getUserMedia[\s\S]{0,120}t\('Escanear un QR'\)/.test(app), '1. Sellos vacío: «Descubre» y «Escanear un QR» (con cámara)');
+// Desde el 30-11 el QR de cliente y los bonos están en «Tarjetas y bonos» (`/cuenta/tarjetas`).
+ok(/t\('Ver ofertas'\)\)\}<\/a>`,/.test(app) && !/t\('Ver ofertas'\)[\s\S]{0,200}t\('Tu QR de cliente'\)/.test(app), '1. Tus códigos vacío: solo «Ver ofertas»');
+ok(/Funcionan como las de cartón[\s\S]{0,400}camara \? `[^`]*escanear[\s\S]{0,120}t\('Escanear un QR'\)/.test(app), '1. Tarjetas y bonos sin tarjetas: cómo funcionan y «Escanear un QR» (con cámara)');
 ok(en.includes('"Ver ofertas": "See offers"'), '1. «Ver ofertas» en inglés');
 ok(!/pantalla de bloqueo/.test(CUENTA[3]), '2. la frase de la web no nombra la pantalla de bloqueo');
 
@@ -211,8 +212,7 @@ async function navegador() {
       const { ctx, pg, errores } = await contexto({ start_redemption: ticket, offer_tz: 'Europe/Madrid', my_stamp_cards: [], my_redemptions: [] });
       for (const [ruta, buscar, botones, foto] of [
         ['planes', 'por fechas', ['Descubre'], 'cuenta-planes'],
-        ['codigos', 'para enseñarlo en el local', ['Ver ofertas', 'Tu QR de cliente'], 'cuenta-codigos'],
-        ['sellos', 'Funcionan como las de cartón', ['Descubre'], 'cuenta-sellos'],
+        ['codigos', 'para enseñarlo en el local', ['Ver ofertas'], 'cuenta-codigos'],
       ]) {
         await pg.goto(`${BASE}/cuenta/${ruta}`);
         await pg.waitForSelector('.vacio', { timeout: 15000 }).catch(() => null);

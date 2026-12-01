@@ -5,7 +5,7 @@
 // «Próximas fechas» (también la de un organizador sin local fijo en /b/).
 //
 // Como el resto de páginas públicas: se pinta en el servidor y va sin
-// JavaScript. «Seguir» lleva a «Tu cuenta» (`/cuenta/artistas?seguir=<id>`); con
+// JavaScript. «Seguir» lleva a «Tu cuenta» (`/cuenta/sigues?apartado=artistas&seguir=<id>`); con
 // una sesión guardada, /assets/seguir.js lo hace sin salir de la página
 // (lo mismo que «Seguir a un equipo» de «Dónde ver el partido»).
 
@@ -20,7 +20,7 @@ export const artistaPath = (lang, slug) => `${lang === 'en' ? '/en' : ''}/a/${en
 const ofertaPath = (lang, id) => `${lang === 'en' ? '/en' : ''}/o/${encodeURIComponent(id)}`;
 const cuentaBase = enlaceCuenta;
 /** «Seguir» sin sesión: a «Tu cuenta», que lo hace al entrar. */
-const seguirHref = (lang, a) => `${cuentaBase(lang, `artistas?seguir=${encodeURIComponent(a.id)}&nombre=${encodeURIComponent(a.name || '')}`)}`;
+const seguirHref = (lang, a) => `${cuentaBase(lang, `sigues?apartado=artistas&seguir=${encodeURIComponent(a.id)}&nombre=${encodeURIComponent(a.name || '')}`)}`;
 
 /** Los estilos de estas piezas (página del artista, «Actúa», fechas). */
 export const ARTISTAS_CSS = '<link rel="stylesheet" href="/assets/artistas.css?v=1">';

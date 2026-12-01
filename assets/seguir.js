@@ -12,7 +12,7 @@
  *    sin salir de la página. Al seguir, se guarda la zona de los filtros para
  *    los avisos (`set_broadcast_area`, la misma para equipos y artistas).
  * Sin sesión no carga nada: el botón lleva a «Tu cuenta»
- * (`/cuenta/equipos?seguir=<id>` o `/cuenta/artistas?seguir=<id>`), que lo hace al
+ * (`/cuenta/sigues?apartado=equipos&seguir=<id>` o `…apartado=artistas&seguir=<id>`), que lo hace al
  * entrar, con la marca de que se ha pulsado aquí (así no vuelve a preguntar;
  * ver `hayIntencion` en app.js).
  *
@@ -156,7 +156,7 @@
   function misEquipos(lista) {
     var base = caja.getAttribute('data-base') || '/partidos';
     var zona = caja.getAttribute('data-zona') || '';
-    var cuenta = en ? '/cuenta/equipos?lang=en' : '/cuenta/equipos';
+    var cuenta = en ? '/cuenta/sigues?apartado=equipos&lang=en' : '/cuenta/sigues?apartado=equipos';
     caja.innerHTML = '<p class="mis-equipos-t">' + esc(T.teams) + '</p><div class="mis-equipos-chips">'
       + lista.map(function (x) {
         var q = new URLSearchParams(zona);

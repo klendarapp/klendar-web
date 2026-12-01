@@ -124,6 +124,12 @@ function destinoWeb(ruta) {
   if (r.startsWith('/my-redemptions')) return '/cuenta/codigos';
   // Bonos: «Bono cargado», pocos usos, caduca pronto… → ese bono.
   if ((m = r.match(/^\/passes\/([0-9a-f-]{36})/i))) return `/cuenta/bono/${m[1]}`;
+  // Sellos y premios, y tu QR de cliente: en «Tarjetas y bonos» (Iván, 30-11).
+  if (/^\/stamps([/?]|$)/.test(r)) return '/cuenta/tarjetas';
+  if (/^\/my-qr([/?]|$)/.test(r)) return '/cuenta/qr-cliente';
+  // Series, equipos y artistas que sigues: «Lo que sigues», en su apartado.
+  if (/^\/series([/?]|$)/.test(r)) return '/cuenta/sigues?apartado=series';
+  if (/^\/artistas([/?]|$)/.test(r)) return '/cuenta/sigues?apartado=artistas';
   if (r.startsWith('/profile')) return '/cuenta/ajustes';
   // «Ana está en tus amigos»: tu lista de amigos.
   if (r.startsWith('/friends')) return '/cuenta/amigos';
@@ -132,17 +138,17 @@ function destinoWeb(ruta) {
   // «Te han pausado como RRPP», «Vuelves a ser RRPP»: tu lista de ese local.
   if ((m = r.match(/^\/promoter\/([0-9a-f-]{36})/i))) return `/cuenta/rrpp/${m[1]}`;
   // «Real Madrid – Barça, hoy a las 21:00»: la página pública del partido,
-  // con los bares que lo ponen. «Equipos y deportistas que sigues», a la suya.
-  if (r.startsWith('/partidos/equipos')) return '/cuenta/equipos';
+  // con los bares que lo ponen. Los equipos que sigues, a «Lo que sigues».
+  if (r.startsWith('/partidos/equipos')) return '/cuenta/sigues?apartado=equipos';
   if ((m = r.match(/^\/partidos\/([0-9a-f-]{36})/i))) return `${PUB_EN ? '/en/matches/' : '/partidos/'}${m[1]}`;
   if (r.startsWith('/partidos')) return PUB_EN ? '/en/matches' : '/partidos';
   // «DJ Nano actúa cerca» va a la publicación (`/offer/<id>`, arriba). La
-  // página de un artista y «Artistas que sigues», por si llegan.
+  // página de un artista y los artistas que sigues, por si llegan.
   if ((m = r.match(/^\/artists?\/([a-z0-9-]+)$/i)) && m[1] !== 'following') return `${pre}/a/${m[1].toLowerCase()}`;
   // «Klendar ya está en Teruel» (crecer): a Descubre. «[Local] ya está en
   // Klendar» va a su ficha (`/business/<id>`, arriba).
   if (r === '/') return PUB_EN ? '/en/discover' : '/descubre';
-  if (r.startsWith('/artists')) return '/cuenta/artistas';
+  if (r.startsWith('/artists')) return '/cuenta/sigues?apartado=artistas';
   return '';
 }
 
@@ -643,6 +649,12 @@ RUTAS.alerta = async ([id], params, crudo) => {
 };
 
 // ── Ajustes ───────────────────────────────────────────────────────────────
+// Todo en filas iguales, como la app (Iván, 30-11, «todo de una manera»):
+// icono, título, una línea y flecha; lo de un paso (el idioma, la ubicación,
+// los planes con amigos, los términos) en una hoja; lo que se mira con calma
+// (Tus datos, Personas bloqueadas) en su pantalla; los permisos, filas con su
+// interruptor. Las explicaciones largas, debajo de cada lista.
+
 /** El texto de «Mostrar los planes a los que he ido con cada amigo» según
  * «Que mis amigos vean mis planes» (`comparte`) y el propio interruptor. */
 function textoPlanesJuntos(comparte, encendido) {
@@ -651,11 +663,63 @@ function textoPlanesJuntos(comparte, encendido) {
     ? t('En la ficha de cada amigo: «Habéis ido juntos a N planes». Solo el número, sin decir cuáles ni cuándo. Si uno de los dos lo apaga, no lo ve ninguno')
     : t('Nadie ve a cuántos planes habéis ido juntos, y tú tampoco lo ves en la ficha de tus amigos');
 }
+/** La línea de «Que mis amigos vean mis planes», encendido o apagado. */
+const textoComparte = (comparte) => t(comparte
+  ? 'Tus amigos ven a qué vas («Voy», una plaza reservada o un código): en cada plan, en tu ficha de amigo y, si lo piden, con un aviso'
+  : 'No sales en el «quién va» de tus amigos');
 
 /** Copia de «Traducir siempre automáticamente» para las fichas públicas
  * (`/assets/traducir.js` la lee sin sesión ni peticiones). */
 function guardaTraduccionLocal(encendida) {
   try { localStorage.setItem('klendar.traducir', encendida ? '1' : '0'); } catch { /* sin permisos */ }
+}
+
+/** Iconos de Ajustes que no están en la fuente recortada de «Tu cuenta»
+ * (Material Icons, Apache 2.0), en SVG: el idioma y traducir. */
+const SVG_AJUSTES = {
+  idioma: 'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z',
+  traducir: 'M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z',
+};
+const icAjuste = (n) => `<svg class="ms-svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="${SVG_AJUSTES[n]}"/></svg>`;
+
+/** Una fila que abre una hoja (o hace algo): como `fila()`, pero botón. */
+const filaBoton = ({ id, icono, titulo, detalle = '', idDetalle = '', flecha = true, clase = '' }) => `
+  <button type="button" class="fila fila-btn${clase ? ` ${clase}` : ''}" id="${id}"${flecha ? ' aria-haspopup="dialog"' : ''}>${icono}
+    <span class="fila-t"><b>${esc(titulo)}</b><small${idDetalle ? ` id="${idDetalle}"` : ''}${detalle ? '' : ' hidden'}>${esc(detalle)}</small></span>${flecha ? ic('chevron_right') : ''}</button>`;
+/** Una fila con su interruptor a la derecha (toda la fila lo cambia).
+ * `idFila`/`idLinea`: para enseñarla u ocultarla y cambiar su línea. */
+const filaInterruptor = ({ id, icono, titulo, detalle = '', encendido = false, apagado = false, oculta = false, idFila = '', idLinea = '' }) => `
+  <label class="fila fila-sw"${idFila ? ` id="${idFila}"` : ''}${oculta ? ' hidden' : ''}>${icono}
+    <span class="fila-t"><b>${esc(titulo)}</b><small${idLinea ? ` id="${idLinea}"` : ''}${(detalle || idLinea) && !oculta ? '' : ' hidden'}>${esc(detalle)}</small></span>
+    <input type="checkbox" class="interruptor" role="switch" id="${id}"${encendido ? ' checked' : ''}${apagado ? ' disabled' : ''}>
+  </label>`;
+
+/** Una hoja de Ajustes (las `.hoja-*` de «Tu cuenta», como Legal): en el
+ * móvil sube desde abajo con el hueco de arriba; en el escritorio, en el
+ * centro. La × , Esc y tocar fuera la cierran, y el foco vuelve a `desde`
+ * (la fila que la abrió). `alAbrir(d)`: engancha lo de dentro. */
+function abreHojaAjuste({ clase = '', titulo, cuerpo, desde, alAbrir }) {
+  const d = document.createElement('dialog');
+  d.className = `dialogo hoja-ajuste${clase ? ` ${clase}` : ''}`;
+  d.setAttribute('aria-labelledby', 'hoja-ajuste-t');
+  d.innerHTML = `<button type="button" class="cerrar-hoja" aria-label="${esc(t('Cerrar'))}">×</button>
+    <h2 id="hoja-ajuste-t">${esc(titulo)}</h2>${cuerpo}`;
+  document.body.appendChild(d);
+  I18N.translate(d);
+  d.querySelector('.cerrar-hoja').onclick = () => d.close();
+  // Fuera del cuadro (el fondo oscuro), no en su relleno.
+  d.addEventListener('click', (e) => {
+    if (e.target !== d) return;
+    const r = d.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+  });
+  d.addEventListener('close', () => {
+    d.remove();
+    if (desde && desde.isConnected) desde.focus({ preventScroll: true });
+  });
+  d.showModal();
+  if (alAbrir) alAbrir(d);
+  return d;
 }
 
 /**
@@ -682,8 +746,8 @@ async function vistosEnMarcha() {
     return Number.isFinite(desde) && Date.now() >= desde;
   } catch { return false; }
 }
-const casillaVistos = () => `<label class="check"><input type="checkbox" id="vistos"${vistosQuerido() ? ' checked' : ''}>
-        <span><b>${esc(t('Poner al final lo que ya he visto'))}</b><br><small>${esc(t('Al volver a cargar Descubre, lo que ya viste en los últimos 7 días va al final, sin esconder nada. Solo lo recuerda este navegador; si lo apagas, se borra.'))}</small></span></label>`;
+const filaVistos = () => filaInterruptor({ id: 'vistos', icono: ic('visibility'), titulo: t('Poner al final lo que ya he visto'), encendido: vistosQuerido() });
+const notaVistos = () => `<p class="muted">${esc(t('Al volver a cargar Descubre, lo que ya viste en los últimos 7 días va al final, sin esconder nada. Solo lo recuerda este navegador; si lo apagas, se borra.'))}</p>`;
 const atiendeVistos = () => {
   const c = $('#vistos');
   if (c) c.addEventListener('change', () => ponVistos(c.checked));
@@ -695,9 +759,26 @@ function ajustesLoQueVes() {
     <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
     <h1>${esc(t('Lo que ves'))}</h1>
     <section class="bloque">
-      ${casillaVistos()}
+      <div class="lista">${filaVistos()}</div>
+      ${notaVistos()}
     </section>`);
   atiendeVistos();
+}
+
+/** «N personas bloqueadas» (como `blockedCount` de la app). */
+const textoBloqueadas = (n) => (n === 0 ? t('No has bloqueado a nadie')
+  : n === 1 ? t('1 persona bloqueada') : t('{n} personas bloqueadas').replace('{n}', n));
+
+/** Ajustes › Personas bloqueadas (`/cuenta/ajustes/bloqueadas`): su pantalla,
+ * con «Desbloquear» en cada una. Llega desde Ajustes y desde el enlace de
+ * amigo de alguien bloqueado. */
+function ajustesBloqueadas() {
+  pinta(`
+    <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a> › <a href="/cuenta/ajustes">${esc(t('Ajustes'))}</a></p>
+    <h1>${esc(t('Personas bloqueadas'))}</h1>
+    <p class="muted">${esc(t('No ves sus reseñas, no pueden ser tus amigos ni invitarte. No saben que las has bloqueado.'))}</p>
+    <div class="bloque" id="lista-bloqueadas">${esc(t('Un momento…'))}</div>`);
+  return pintaBloqueadas();
 }
 
 RUTAS.ajustes = async ([sub]) => {
@@ -705,6 +786,7 @@ RUTAS.ajustes = async ([sub]) => {
   if (sub === 'calendario') return ajustesCalendario();
   if (sub === 'lo-que-ves') return ajustesLoQueVes();
   if (!exigeSesion(sub === 'bloqueadas' ? 'ajustes/bloqueadas' : 'ajustes')) return;
+  if (sub === 'bloqueadas') return ajustesBloqueadas();
   // «Traducir siempre automáticamente» (en el perfil, como en la app; apagado,
   // se traduce solo al tocar «Traducir» en las fichas) y si hay proveedor
   // (sin clave en el servidor, «Llega pronto»).
@@ -737,6 +819,23 @@ RUTAS.ajustes = async ([sub]) => {
       <span class="estado">${esc(activa ? t('Activa') : t('Sin usar'))}</span></div>`;
   const p = perfil || {};
   const dia = (iso) => fecha(iso, { day: 'numeric', month: 'long', year: 'numeric' });
+  // Lo que cambia sin repintar: el idioma, la ubicación y los planes con amigos.
+  const estado = {
+    idioma: p.locale || '',
+    ubicacion: cons?.location_consent_at || null,
+    comparte: cons?.share_plans !== false,
+    juntos: cons?.share_plans_together !== false,
+  };
+  const nombreIdioma = (l) => (l ? KL_NOMBRE_IDIOMA[l] : t('El del móvil o el navegador'));
+  const lineaUbicacion = () => (estado.ubicacion ? `${t('Compartida desde el')} ${dia(estado.ubicacion)}` : t('No guardamos tu posición'));
+  const lineaPlanes = () => t(estado.comparte ? 'Tus amigos ven a qué vas' : 'No sales en el «quién va» de tus amigos');
+  const lineaTerminos = cons?.terms_accepted_at
+    ? `${t('Aceptados el')} ${dia(cons.terms_accepted_at)}${cons.terms_version ? ` (${t('versión')} ${cons.terms_version})` : ''}`
+    : t('Sin registro');
+  const desde = (consentido, at, no) => (consentido ? `${t('Desde el')} ${dia(at)}` : t(no));
+  // Los permisos de IA salen ocultos y se enseñan cuando toca (abajo). Los
+  // ids `dt-ia*` (la fila) y `dd-ia*` (su línea) son los de siempre.
+  const filaIa = (sufijo, id, icono, titulo, linea) => filaInterruptor({ id, icono: ic(icono), titulo: t(titulo), detalle: t(linea), oculta: true, idFila: `dt-ia${sufijo}`, idLinea: `dd-ia${sufijo}` });
 
   pinta(`
     <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
@@ -749,26 +848,24 @@ RUTAS.ajustes = async ([sub]) => {
 
     <section class="bloque" id="sec-idioma">
       <h2>${esc(t('Idioma'))}</h2>
-      <div class="formu">
-      <label><small>${esc(t('De la web, la app y las notificaciones y correos que te enviamos'))}</small>
-        <select id="idioma" aria-label="${esc(t('Idioma'))}">
-          <option value=""${!p.locale ? ' selected' : ''}>${esc(t('El del móvil o el navegador'))}</option>
-          ${KL_IDIOMAS.map((l) => `<option value="${l}" lang="${l}"${p.locale === l ? ' selected' : ''}>${KL_NOMBRE_IDIOMA[l]}</option>`).join('')}
-        </select></label>
-      <label class="check"><input type="checkbox" id="traducir"${tradOk && trad?.translate_content ? ' checked' : ''}${tradOk ? '' : ' disabled'}>
-        <span><b>${esc(t('Traducir siempre automáticamente'))}</b><br><small>${esc(tradOk
-    ? t('Lo que escriben los negocios en otro idioma sale ya traducido al de la web. Si no, toca «Traducir» debajo del texto. Las reseñas y los nombres no se traducen; al servicio de traducción solo van esos textos, nunca datos tuyos.')
-    : t('Llega pronto: podrás tocar «Traducir» debajo de lo que escriban los negocios en otro idioma.'))}</small></span></label>
+      <div class="lista">
+        ${filaBoton({ id: 'fila-idioma', icono: icAjuste('idioma'), titulo: t('Idioma'), detalle: nombreIdioma(estado.idioma), idDetalle: 'idioma-linea' })}
+        ${filaInterruptor({ id: 'traducir', icono: icAjuste('traducir'), titulo: t('Traducir siempre automáticamente'), encendido: tradOk && trad?.translate_content, apagado: !tradOk })}
       </div>
+      <p class="muted">${esc(t('De la web, la app y las notificaciones y correos que te enviamos'))}</p>
+      <p class="muted">${esc(tradOk
+    ? t('Lo que escriben los negocios en otro idioma sale ya traducido al de la web. Si no, toca «Traducir» debajo del texto. Las reseñas y los nombres no se traducen; al servicio de traducción solo van esos textos, nunca datos tuyos.')
+    : t('Llega pronto: podrás tocar «Traducir» debajo de lo que escriban los negocios en otro idioma.'))}</p>
     </section>
 
     <section class="bloque">
       <h2>${esc(t('Lo que ves'))}</h2>
       <div class="lista">
         ${fila({ href: '/cuenta/gustos', icono: 'favorite', titulo: t('Tus gustos'), detalle: resumenGustos(KlendarGustos.lee(), cats, ciudades), id: 'fila-gustos' })}
+        ${conVistos ? filaVistos() : ''}
       </div>
       <p class="muted">${esc(t('Lo de esas categorías sale antes en Descubre, sin esconder lo demás. Tu ciudad sirve para avisarte cuando estés de viaje.'))}</p>
-      ${conVistos ? casillaVistos() : ''}
+      ${conVistos ? notaVistos() : ''}
     </section>
 
     <section class="bloque" id="correo-cuenta"></section>
@@ -788,100 +885,79 @@ RUTAS.ajustes = async ([sub]) => {
     <section class="bloque" id="sec-privacidad">
       <h2>${esc(t('Privacidad y datos'))}</h2>
       <p class="muted">${esc(t('Qué has consentido y cuándo. Puedes retirar cada permiso por separado y descargar todo lo que guardamos de ti.'))}</p>
-      <dl class="consen">
-        <dt>${esc(t('Comunicaciones comerciales'))}</dt>
-        <dd><label class="check"><input type="checkbox" id="marketing"${cons?.marketing_consent ? ' checked' : ''}>
-          <span>${esc(cons?.marketing_consent ? `${t('Desde el')} ${dia(cons.marketing_consent_at)}` : t('No recibes novedades de Klendar por correo'))}</span></label></dd>
-        <dt>${esc(t('Estadísticas de uso de la app'))}</dt>
-        <dd><label class="check"><input type="checkbox" id="estadisticas"${cons?.analytics_consent ? ' checked' : ''}>
-          <span>${esc(cons?.analytics_consent ? `${t('Desde el')} ${dia(cons.analytics_consent_at)}` : t('No mandamos estadísticas de cómo usas la app'))}</span></label></dd>
-        <dt id="dt-ia" hidden>${esc(t('Revisar con IA lo que publico'))}</dt>
-        <dd id="dd-ia" hidden><label class="check"><input type="checkbox" id="permiso-ia">
-          <span>${esc(t('Lo analiza Claude, de Anthropic (EE. UU. y otros países). Sin esto, tus fotos pueden tardar más en publicarse.'))}</span></label></dd>
-        <dt id="dt-ia-foto" hidden>${esc(t('Leer mis fotos con IA'))}</dt>
-        <dd id="dd-ia-foto" hidden><label class="check"><input type="checkbox" id="permiso-ia-foto">
-          <span>${esc(t('Para rellenar publicaciones y la carta desde una foto. Las fotos van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar.'))}</span></label></dd>
-        <dt id="dt-ia-enlace" hidden>${esc(t('Leer mis enlaces y textos con IA'))}</dt>
-        <dd id="dd-ia-enlace" hidden><label class="check"><input type="checkbox" id="permiso-ia-enlace">
-          <span>${esc(t('Para rellenar publicaciones desde un enlace o un texto pegado. Van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar.'))}</span></label></dd>
-        <dt id="dt-ia-asistente" hidden>${esc(t('Asistente de ayuda con IA'))}</dt>
-        <dd id="dd-ia-asistente" hidden><label class="check"><input type="checkbox" id="permiso-ia-asistente">
-          <span>${esc(t('Tus preguntas van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar. Sin esto, tienes la Ayuda y el correo.'))}</span></label></dd>
-        <dt id="dt-ia-sugiere" hidden>${esc(t('Proponer categoría y etiquetas con IA'))}</dt>
-        <dd id="dd-ia-sugiere" hidden><label class="check"><input type="checkbox" id="permiso-ia-sugiere">
-          <span>${esc(t('Al crear una publicación, el título y la descripción van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar.'))}</span></label></dd>
-        <dt id="dt-ia-ideas" hidden>${esc(t('Preparar ideas para mi negocio con IA'))}</dt>
-        <dd id="dd-ia-ideas" hidden><label class="check"><input type="checkbox" id="permiso-ia-ideas">
-          <span>${esc(t('Una vez por semana, datos de tu negocio, sin nombre ni clientes, van a Claude (Anthropic, EE. UU. y otros países).'))}</span></label></dd>
-        <dt id="dt-ia-resp" hidden>${esc(t('Proponer respuestas a reseñas con IA'))}</dt>
-        <dd id="dd-ia-resp" hidden><label class="check"><input type="checkbox" id="permiso-ia-resp">
-          <span>${esc(t('El texto de la reseña, sin nombre, va a Claude (Anthropic, EE. UU. y otros países) y no se guarda en Klendar.'))}</span></label></dd>
-        <dt id="dt-ia-resena" hidden>${esc(t('Que mis reseñas no pasen por una IA'))}</dt>
-        <dd id="dd-ia-resena" hidden><label class="check"><input type="checkbox" id="opone-ia-resena">
-          <span>${esc(t('El negocio puede pedir a una IA (Claude, de Anthropic, EE. UU. y otros países) un borrador para contestarte. Se envía el texto de tu reseña, sin tu nombre. Actívalo si prefieres que no.'))}</span></label></dd>
-        <dt>${esc(t('Que mis amigos vean mis planes'))}</dt>
-        <dd><label class="check"><input type="checkbox" id="compartir-planes"${cons?.share_plans !== false ? ' checked' : ''}>
-          <span>${esc(t(cons?.share_plans !== false
-            ? 'Tus amigos ven a qué vas («Voy», una plaza reservada o un código): en cada plan, en tu ficha de amigo y, si lo piden, con un aviso'
-            : 'No sales en el «quién va» de tus amigos'))}</span></label></dd>
-        <dt>${esc(t('Mostrar los planes a los que he ido con cada amigo'))}</dt>
-        <dd><label class="check"><input type="checkbox" id="planes-juntos"${cons?.share_plans !== false && cons?.share_plans_together !== false ? ' checked' : ''}${cons?.share_plans === false ? ' disabled' : ''}>
-          <span id="planes-juntos-texto">${esc(textoPlanesJuntos(cons?.share_plans !== false, cons?.share_plans_together !== false))}</span></label></dd>
-        <dt>${esc(t('Personas bloqueadas'))}</dt>
-        <dd class="muted">${esc(t('No ves sus reseñas, no pueden ser tus amigos ni invitarte. No saben que las has bloqueado.'))}</dd>
-        <dd id="dd-bloqueadas">${esc(t('Un momento…'))}</dd>
-        <dt>${esc(t('Ubicación'))}</dt>
-        <dd id="dd-ubicacion">${cons?.location_consent_at ? `${esc(`${t('Compartida desde el')} ${dia(cons.location_consent_at)}`)}
-          <button class="linkbtn" id="sin-ubicacion">${esc(t('Dejar de compartir'))}</button>` : esc(t('No guardamos tu posición'))}</dd>
-        <dt>${esc(t('Términos y privacidad'))}</dt>
-        <dd>${cons?.terms_accepted_at ? esc(`${t('Aceptados el')} ${dia(cons.terms_accepted_at)}${cons.terms_version ? ` (${t('versión')} ${cons.terms_version})` : ''}`) : esc(t('Sin registro'))}
-          <br>${[
-    // Los tres textos que se aceptan, como en la app.
-    [PUB_EN ? 'terms' : 'terminos', 'Términos de uso'],
-    [PUB_EN ? 'privacy' : 'privacidad', 'Política de privacidad'],
-    [PUB_EN ? 'community-guidelines' : 'normas', 'Normas de la comunidad'],
-  ].map(([ruta, txt]) => `<a href="${pre}/${ruta}" target="_blank" rel="noopener">${esc(t(txt))}</a>`).join(' · ')}${notaLegal()}</dd>
-      </dl>
-      <!-- Descargar tus datos está en «Tus datos» (Cuenta): aquí, el camino hasta allí, no un segundo botón que hace lo mismo (revisión 19-11), como la app. -->
-      <p><a class="pill" href="/cuenta/tus-datos">${ic('privacy_tip')} ${esc(t('Tus datos'))}</a></p>
-      <p class="muted">${esc(t('Qué guardamos, descargarlo y borrar tus historiales'))}</p>
+      <!-- Lo que se mira o se hace en otro sitio: Tus datos (su pantalla), la
+           ubicación (hoja), las personas bloqueadas (su pantalla), los planes
+           con amigos (hoja) y los términos (hoja). -->
+      <div class="lista" id="privacidad-filas">
+        ${fila({ href: '/cuenta/tus-datos', icono: 'privacy_tip', titulo: t('Tus datos'), detalle: t('Qué guardamos, descargarlo y borrar tus historiales'), id: 'fila-tus-datos' })}
+        ${filaBoton({ id: 'fila-ubicacion', icono: ic('my_location'), titulo: t('Ubicación'), detalle: lineaUbicacion(), idDetalle: 'ubicacion-linea' })}
+        <a class="fila" href="/cuenta/ajustes/bloqueadas" id="fila-bloqueadas">${ic('block')}
+          <span class="fila-t"><b>${esc(t('Personas bloqueadas'))}</b><small id="bloqueadas-linea">${esc(t('Un momento…'))}</small></span>${ic('chevron_right')}</a>
+        ${filaBoton({ id: 'fila-planes', icono: ic('group'), titulo: t('Planes con amigos'), detalle: lineaPlanes(), idDetalle: 'planes-linea' })}
+        ${filaBoton({ id: 'fila-terminos', icono: ic('gavel'), titulo: t('Términos y privacidad'), detalle: lineaTerminos })}
+      </div>
+      <!-- Los permisos, cada uno con su interruptor. -->
+      <div class="lista" id="permisos-filas">
+        ${filaInterruptor({ id: 'marketing', icono: ic('mail'), titulo: t('Comunicaciones comerciales'), encendido: cons?.marketing_consent, detalle: desde(cons?.marketing_consent, cons?.marketing_consent_at, 'No recibes novedades de Klendar por correo') })}
+        ${filaInterruptor({ id: 'estadisticas', icono: ic('smartphone'), titulo: t('Estadísticas de uso de la app'), encendido: cons?.analytics_consent, detalle: desde(cons?.analytics_consent, cons?.analytics_consent_at, 'No mandamos estadísticas de cómo usas la app') })}
+        ${filaIa('', 'permiso-ia', 'rule', 'Revisar con IA lo que publico', 'Lo analiza Claude, de Anthropic (EE. UU. y otros países). Sin esto, tus fotos pueden tardar más en publicarse.')}
+        ${filaIa('-foto', 'permiso-ia-foto', 'visibility', 'Leer mis fotos con IA', 'Para rellenar publicaciones y la carta desde una foto. Las fotos van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar.')}
+        ${filaIa('-enlace', 'permiso-ia-enlace', 'link', 'Leer mis enlaces y textos con IA', 'Para rellenar publicaciones desde un enlace o un texto pegado. Van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar.')}
+        ${filaIa('-asistente', 'permiso-ia-asistente', 'help_outline', 'Asistente de ayuda con IA', 'Tus preguntas van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar. Sin esto, tienes la Ayuda y el correo.')}
+        ${filaIa('-sugiere', 'permiso-ia-sugiere', 'lightbulb', 'Proponer categoría y etiquetas con IA', 'Al crear una publicación, el título y la descripción van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar.')}
+        ${filaIa('-ideas', 'permiso-ia-ideas', 'storefront', 'Preparar ideas para mi negocio con IA', 'Una vez por semana, datos de tu negocio, sin nombre ni clientes, van a Claude (Anthropic, EE. UU. y otros países).')}
+        ${filaIa('-resp', 'permiso-ia-resp', 'description', 'Proponer respuestas a reseñas con IA', 'El texto de la reseña, sin nombre, va a Claude (Anthropic, EE. UU. y otros países) y no se guarda en Klendar.')}
+        ${filaIa('-resena', 'opone-ia-resena', 'visibility_off', 'Que mis reseñas no pasen por una IA', 'El negocio puede pedir a una IA (Claude, de Anthropic, EE. UU. y otros países) un borrador para contestarte. Se envía el texto de tu reseña, sin tu nombre. Actívalo si prefieres que no.')}
+      </div>
       <p class="muted">${esc(t('Si no usas Klendar en 24 meses, te avisamos por correo; si sigues sin entrar, la cuenta se borra a los 36 meses. Basta con entrar una vez para conservarla.'))}</p>
     </section>
 
     <section class="bloque" id="sec-cuenta">
       <h2>${esc(t('Sesión y cuenta'))}</h2>
-      <p class="acciones">
-        <button class="pill" id="salir-todo">${esc(t('Cerrar sesión en todos los dispositivos'))}</button>
-      </p>
-      <p class="muted">${esc(t('Si entraste desde un móvil o un ordenador que no es tuyo, esto cierra la sesión también allí.'))}</p>
-      <h3>${esc(t('Eliminar mi cuenta'))}</h3>
-      <p class="muted">${esc(t('Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'))}</p>
-      <p><button class="pill peligro" id="borrar">${esc(t('Eliminar mi cuenta'))}</button></p>
+      <div class="lista">
+        ${filaBoton({ id: 'salir-todo', icono: ic('logout'), titulo: t('Cerrar sesión en todos los dispositivos'), detalle: t('Si entraste desde un móvil o un ordenador que no es tuyo, esto cierra la sesión también allí.'), flecha: false })}
+        ${filaBoton({ id: 'borrar', icono: ic('person_remove'), titulo: t('Eliminar mi cuenta'), detalle: t('Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'), flecha: false, clase: 'peligro-t' })}
+      </div>
     </section>`);
 
   // Correo: con qué entras, «Cambiar correo» y el aviso si rebota (correo.js).
   correoSeccion($('#correo-cuenta'));
 
-  // Idioma y «Traducir…»: se guardan al cambiarlos, como en la app (antes,
-  // con «Guardar» del perfil, que además pedía el nombre).
-  $('#idioma').addEventListener('change', async (ev) => {
-    const sel = ev.currentTarget;
-    const idioma = sel.value || null;
-    sel.disabled = true;
-    try {
-      await tabla(sb.from('profiles').update({ locale: idioma }).eq('id', YO.id));
-      // El idioma viaja también en la cuenta: los correos lo leen de ahí.
-      const { error: eCuenta } = await sb.auth.updateUser({ data: { locale: idioma } });
-      if (eCuenta) throw new Error(errAuth(eCuenta));
-      try {
-        if (idioma) localStorage.setItem('klendar_lang', idioma); else localStorage.removeItem('klendar_lang');
-      } catch { /* sin permisos */ }
-      toast(t('Guardado'));
-      const ahora = idioma || klIdiomaElegido();
-      if (ahora !== LANG) location.reload();
-    } catch (e) { toast(e.message, true); } finally { sel.disabled = false; }
+  // El idioma: una hoja con los idiomas (como la app); se guarda al elegirlo
+  // (antes, un desplegable). Si cambia el de la página, se vuelve a cargar.
+  $('#fila-idioma').addEventListener('click', (ev) => {
+    const fila1 = ev.currentTarget;
+    const opcion = (l) => `<button type="button" class="fila fila-btn" data-idioma-elige="${l}"${l ? ` lang="${l}" translate="no"` : ''}${l === estado.idioma ? ' aria-current="true"' : ''}>
+        <span class="fila-t"><b>${esc(nombreIdioma(l))}</b></span>${l === estado.idioma ? `<span class="estado">${esc(t('Elegido'))}</span>` : ''}</button>`;
+    abreHojaAjuste({
+      clase: 'hoja-idioma',
+      titulo: t('Idioma'),
+      desde: fila1,
+      cuerpo: `<p class="muted">${esc(t('De la web, la app y las notificaciones y correos que te enviamos'))}</p>
+        <div class="lista" role="group" aria-label="${esc(t('Idioma'))}">${['', ...KL_IDIOMAS].map(opcion).join('')}</div>`,
+      alAbrir: (d) => {
+        d.querySelectorAll('[data-idioma-elige]').forEach((b) => b.addEventListener('click', () => ocupado(b, async () => {
+          const idioma = b.dataset.idiomaElige || null;
+          await tabla(sb.from('profiles').update({ locale: idioma }).eq('id', YO.id));
+          // El idioma viaja también en la cuenta: los correos lo leen de ahí.
+          const { error: eCuenta } = await sb.auth.updateUser({ data: { locale: idioma } });
+          if (eCuenta) throw new Error(errAuth(eCuenta));
+          try {
+            if (idioma) localStorage.setItem('klendar_lang', idioma); else localStorage.removeItem('klendar_lang');
+          } catch { /* sin permisos */ }
+          estado.idioma = idioma || '';
+          const linea = $('#idioma-linea');
+          if (linea) linea.textContent = nombreIdioma(estado.idioma);
+          toast(t('Guardado'));
+          d.close();
+          const ahora = idioma || klIdiomaElegido();
+          if (ahora !== LANG) location.reload();
+        })));
+      },
+    });
   });
   atiendeVistos();
+  // «Traducir…»: se guarda al cambiarlo, como en la app.
   $('#traducir').addEventListener('change', async (ev) => {
     const caja = ev.currentTarget;
     caja.disabled = true;
@@ -893,17 +969,116 @@ RUTAS.ajustes = async ([sub]) => {
   });
 
   // Privacidad
-  pintaBloqueadas();
-  // /cuenta/ajustes/bloqueadas (desde el enlace de amigo de alguien bloqueado): a la lista.
-  if (sub === 'bloqueadas') $('#dd-bloqueadas')?.previousElementSibling?.scrollIntoView({ block: 'start' });
+  // Personas bloqueadas: cuántas, en su fila (la lista, en su pantalla).
+  llamar('my_blocks', {}).then((r) => {
+    const linea = $('#bloqueadas-linea');
+    if (linea) linea.textContent = textoBloqueadas((r?.blocks || []).length + (r?.anonymous || []).length);
+  }).catch(() => { const linea = $('#bloqueadas-linea'); if (linea) linea.hidden = true; });
   // Desde «Tus datos»: los permisos o «Eliminar mi cuenta», a la vista.
   if (sub === 'privacidad' || sub === 'cuenta') $(`#sec-${sub}`)?.scrollIntoView({ block: 'start' });
+
+  // Ubicación: una hoja con qué guardamos y, si hay posición, «Dejar de compartir».
+  $('#fila-ubicacion').addEventListener('click', (ev) => {
+    abreHojaAjuste({
+      clase: 'hoja-ubicacion',
+      titulo: t('Ubicación'),
+      desde: ev.currentTarget,
+      cuerpo: `<p class="muted">${esc(t('Tu ubicación, solo si nos das permiso, para enseñarte lo que tienes cerca.'))}</p>
+        <p class="hoja-estado" id="ubicacion-estado"><b>${esc(lineaUbicacion())}</b></p>
+        ${estado.ubicacion ? `<p class="acciones"><button type="button" class="pill" id="sin-ubicacion">${esc(t('Dejar de compartir'))}</button></p>` : ''}`,
+      alAbrir: (d) => {
+        d.querySelector('#sin-ubicacion')?.addEventListener('click', async (e) => {
+          const boton = e.currentTarget;
+          if (!(await confirma({
+            titulo: t('Dejar de compartir'),
+            texto: t('Borramos tu última posición y desactivamos las notificaciones de «Cerca de ti».'),
+            aceptar: t('Dejar de compartir'),
+          }))) return;
+          ocupado(boton, async () => {
+            await llamar('revoke_location_consent', {});
+            toast(t('Ya no guardamos tu posición'));
+            estado.ubicacion = null;
+            // La base apaga también «Cerca de ti» (Ajustes → Notificaciones).
+            const est = d.querySelector('#ubicacion-estado');
+            if (est) est.innerHTML = `<b>${esc(lineaUbicacion())}</b>`;
+            boton.closest('.acciones')?.remove();
+            const linea = $('#ubicacion-linea');
+            if (linea) linea.textContent = lineaUbicacion();
+          });
+        });
+      },
+    });
+  });
+
+  // Planes con amigos: una hoja con sus dos interruptores. «Que mis amigos
+  // vean mis planes» apagado: no sales en el «quién va» de nadie (ni por
+  // «Voy» ni por una plaza o un código). Y sin él tampoco vale «Mostrar los
+  // planes a los que he ido con cada amigo» (sale apagado y quieto, como en
+  // la app).
+  $('#fila-planes').addEventListener('click', (ev) => {
+    abreHojaAjuste({
+      clase: 'hoja-planes',
+      titulo: t('Planes con amigos'),
+      desde: ev.currentTarget,
+      cuerpo: `<div class="lista">
+          ${filaInterruptor({ id: 'compartir-planes', icono: ic('group'), titulo: t('Que mis amigos vean mis planes'), encendido: estado.comparte, detalle: textoComparte(estado.comparte), idLinea: 'compartir-planes-texto' })}
+          ${filaInterruptor({ id: 'planes-juntos', icono: ic('bookmark'), titulo: t('Mostrar los planes a los que he ido con cada amigo'), encendido: estado.comparte && estado.juntos, apagado: !estado.comparte, detalle: textoPlanesJuntos(estado.comparte, estado.juntos), idLinea: 'planes-juntos-texto' })}
+        </div>`,
+      alAbrir: (d) => {
+        const caja1 = d.querySelector('#compartir-planes');
+        const caja2 = d.querySelector('#planes-juntos');
+        const pintaJuntos = () => {
+          caja2.checked = estado.comparte && estado.juntos;
+          caja2.disabled = !estado.comparte;
+          d.querySelector('#planes-juntos-texto').textContent = textoPlanesJuntos(estado.comparte, estado.juntos);
+        };
+        caja1.addEventListener('change', async () => {
+          caja1.disabled = true;
+          try {
+            await llamar('set_share_plans', { p_value: caja1.checked });
+            estado.comparte = caja1.checked;
+            d.querySelector('#compartir-planes-texto').textContent = textoComparte(estado.comparte);
+            const linea = $('#planes-linea');
+            if (linea) linea.textContent = lineaPlanes();
+            pintaJuntos();
+          } catch (e) { caja1.checked = !caja1.checked; toast(e.message, true); } finally { caja1.disabled = false; }
+        });
+        // «Habéis ido juntos a N planes» en la ficha de cada amigo: si uno de
+        // los dos lo apaga, no lo ve ninguno.
+        caja2.addEventListener('change', async () => {
+          caja2.disabled = true;
+          try {
+            await llamar('set_share_plans_together', { p_value: caja2.checked });
+            estado.juntos = caja2.checked;
+          } catch (e) { caja2.checked = !caja2.checked; toast(e.message, true); } finally { pintaJuntos(); }
+        });
+      },
+    });
+  });
+
+  // Términos y privacidad: cuándo los aceptaste y los tres textos que se
+  // aceptan, como en la app.
+  $('#fila-terminos').addEventListener('click', (ev) => {
+    abreHojaAjuste({
+      clase: 'hoja-terminos',
+      titulo: t('Términos y privacidad'),
+      desde: ev.currentTarget,
+      cuerpo: `<p class="hoja-estado"><b>${esc(lineaTerminos)}</b></p>
+        <div class="lista">
+          ${fila({ href: `${pre}/${PUB_EN ? 'terms' : 'terminos'}`, icono: 'description', titulo: t('Términos de uso'), fuera: true })}
+          ${fila({ href: `${pre}/${PUB_EN ? 'privacy' : 'privacidad'}`, icono: 'privacy_tip', titulo: t('Política de privacidad'), fuera: true })}
+          ${fila({ href: `${pre}/${PUB_EN ? 'community-guidelines' : 'normas'}`, icono: 'rule', titulo: t('Normas de la comunidad'), fuera: true })}
+        </div>${notaLegal()}`,
+      alAbrir: (d) => { d.querySelectorAll('a').forEach((a) => { a.addEventListener('click', () => d.close()); }); },
+    });
+  });
+
   $('#marketing').addEventListener('change', async (ev) => {
     const caja = ev.currentTarget;
     try {
       await llamar('set_marketing_consent', { p_value: caja.checked });
       toast(caja.checked ? t('Te mandaremos novedades de vez en cuando') : t('No te mandaremos más novedades'));
-      const texto = caja.closest('label')?.querySelector('span');
+      const texto = caja.closest('label')?.querySelector('small');
       if (texto) texto.textContent = caja.checked ? `${t('Desde el')} ${dia(new Date().toISOString())}` : t('No recibes novedades de Klendar por correo');
     } catch (e) { caja.checked = !caja.checked; toast(e.message, true); }
   });
@@ -915,152 +1090,53 @@ RUTAS.ajustes = async ([sub]) => {
     try {
       await llamar('set_analytics_consent', { p_value: caja.checked });
       toast(caja.checked ? t('Gracias: nos ayudas a mejorar Klendar') : t('La app ya no mandará estadísticas de uso'));
-      const texto = caja.closest('label')?.querySelector('span');
+      const texto = caja.closest('label')?.querySelector('small');
       if (texto) texto.textContent = caja.checked ? `${t('Desde el')} ${dia(new Date().toISOString())}` : t('No mandamos estadísticas de cómo usas la app');
     } catch (e) { caja.checked = !caja.checked; toast(e.message, true); }
   });
+  /** Enseña la fila de un permiso de IA (`sufijo`: '', '-foto'…) con su
+   * interruptor `id` en `valor`, y guarda cada cambio con `guarda`. */
+  const permisoIa = (sufijo, id, valor, guarda) => {
+    const filaIa1 = $(`#dt-ia${sufijo}`);
+    const caja = $(id);
+    if (!filaIa1 || !caja) return;
+    filaIa1.hidden = false;
+    $(`#dd-ia${sufijo}`).hidden = false;
+    caja.checked = valor === true;
+    caja.addEventListener('change', async () => {
+      try { await guarda(caja.checked); } catch (e) { caja.checked = !caja.checked; toast(e.message, true); }
+    });
+  };
   // El permiso para el moderador con IA: solo sale con el moderador encendido.
   llamar('ai_consent_status', {}).then((ia) => {
     if (!ia?.active) return;
-    $('#dt-ia').hidden = false;
-    $('#dd-ia').hidden = false;
-    const caja = $('#permiso-ia');
-    caja.checked = ia.granted === true;
-    caja.addEventListener('change', async () => {
-      try {
-        await llamar('set_ai_consent', { p_granted: caja.checked });
-      } catch (e) { caja.checked = !caja.checked; toast(e.message, true); }
-    });
+    permisoIa('', '#permiso-ia', ia.granted, (v) => llamar('set_ai_consent', { p_granted: v }));
   }).catch(() => { /* si falla, no se ve */ });
   // El permiso de «Rellenar desde una foto»: solo sale si ya ha contestado alguna vez.
   llamar('photo_fill_status', { p_business: null }).then((ia) => {
     if (!ia?.asked) return;
-    $('#dt-ia-foto').hidden = false;
-    $('#dd-ia-foto').hidden = false;
-    const caja = $('#permiso-ia-foto');
-    caja.checked = ia.consent === true;
-    caja.addEventListener('change', async () => {
-      try {
-        await llamar('set_ai_consent', { p_granted: caja.checked, p_use: 'photo_fill' });
-      } catch (e) { caja.checked = !caja.checked; toast(e.message, true); }
-    });
+    permisoIa('-foto', '#permiso-ia-foto', ia.consent, (v) => llamar('set_ai_consent', { p_granted: v, p_use: 'photo_fill' }));
   }).catch(() => { /* si falla, no se ve */ });
   // El permiso de «Rellenar desde un enlace o un texto»: igual, solo si ya ha contestado alguna vez.
   llamar('link_fill_status', { p_business: null }).then((ia) => {
     if (!ia?.asked) return;
-    $('#dt-ia-enlace').hidden = false;
-    $('#dd-ia-enlace').hidden = false;
-    const caja = $('#permiso-ia-enlace');
-    caja.checked = ia.consent === true;
-    caja.addEventListener('change', async () => {
-      try {
-        await llamar('set_ai_consent', { p_granted: caja.checked, p_use: 'link_fill' });
-      } catch (e) { caja.checked = !caja.checked; toast(e.message, true); }
-    });
+    permisoIa('-enlace', '#permiso-ia-enlace', ia.consent, (v) => llamar('set_ai_consent', { p_granted: v, p_use: 'link_fill' }));
   }).catch(() => { /* si falla, no se ve */ });
   // El asistente de ayuda: el permiso, solo si ya ha contestado alguna vez (assets/asistente.js).
   llamar('assistant_status').then((st) => {
     if (!st?.asked) return;
-    $('#dt-ia-asistente').hidden = false;
-    $('#dd-ia-asistente').hidden = false;
-    const caja = $('#permiso-ia-asistente');
-    caja.checked = st.consent === true;
-    caja.addEventListener('change', async () => {
-      try {
-        await llamar('set_ai_consent', { p_granted: caja.checked, p_use: 'help_assistant' });
-      } catch (e) { caja.checked = !caja.checked; toast(e.message, true); }
-    });
+    permisoIa('-asistente', '#permiso-ia-asistente', st.consent, (v) => llamar('set_ai_consent', { p_granted: v, p_use: 'help_assistant' }));
   }).catch(() => { /* si falla, no se ve */ });
   // Las ayudas de IA para negocios: cada permiso, solo si ya ha contestado alguna vez; y quien escribe
   // reseñas puede oponerse, con el aviso puesto o si ya lo hizo.
   Promise.all([llamar('ai_help_status', { p_business: null }), llamar('review_ai_notice')]).then(([ia, aviso]) => {
     if (!ia) return;
-    const interruptor = (sufijo, id, valor, guarda) => {
-      $(`#dt-ia-${sufijo}`).hidden = false;
-      $(`#dd-ia-${sufijo}`).hidden = false;
-      const caja = $(id);
-      caja.checked = valor === true;
-      caja.addEventListener('change', async () => {
-        try { await guarda(caja.checked); } catch (e) { caja.checked = !caja.checked; toast(e.message, true); }
-      });
-    };
     const permiso = (use) => (v) => llamar('set_ai_consent', { p_granted: v, p_use: use });
-    if (ia.suggest?.asked) interruptor('sugiere', '#permiso-ia-sugiere', ia.suggest.consent, permiso('suggest_category'));
-    if (ia.ideas?.asked) interruptor('ideas', '#permiso-ia-ideas', ia.ideas.consent, permiso('business_ideas'));
-    if (ia.replies?.asked) interruptor('resp', '#permiso-ia-resp', ia.replies.consent, permiso('review_replies'));
-    if (aviso === true || ia.review_optout) interruptor('resena', '#opone-ia-resena', ia.review_optout, (v) => llamar('set_review_ai_optout', { p_out: v }));
+    if (ia.suggest?.asked) permisoIa('-sugiere', '#permiso-ia-sugiere', ia.suggest.consent, permiso('suggest_category'));
+    if (ia.ideas?.asked) permisoIa('-ideas', '#permiso-ia-ideas', ia.ideas.consent, permiso('business_ideas'));
+    if (ia.replies?.asked) permisoIa('-resp', '#permiso-ia-resp', ia.replies.consent, permiso('review_replies'));
+    if (aviso === true || ia.review_optout) permisoIa('-resena', '#opone-ia-resena', ia.review_optout, (v) => llamar('set_review_ai_optout', { p_out: v }));
   }).catch(() => { /* si falla, no se ve */ });
-  // «Que mis amigos vean mis planes»: apagado, no sales en el «quién va» de
-  // nadie (ni por «Voy» ni por una plaza o un código). Y sin él tampoco vale
-  // «Mostrar los planes a los que he ido con cada amigo» (sale apagado y
-  // quieto, como en la app).
-  let juntosEncendido = cons?.share_plans_together !== false;
-  const pintaJuntos = (comparte) => {
-    const caja = $('#planes-juntos');
-    if (!caja) return;
-    caja.checked = comparte && juntosEncendido;
-    caja.disabled = !comparte;
-    $('#planes-juntos-texto').textContent = textoPlanesJuntos(comparte, juntosEncendido);
-  };
-  $('#compartir-planes').addEventListener('change', async (ev) => {
-    const caja = ev.currentTarget;
-    caja.disabled = true;
-    try {
-      await llamar('set_share_plans', { p_value: caja.checked });
-      const texto = caja.closest('label')?.querySelector('span');
-      if (texto) {
-        texto.textContent = caja.checked
-          ? t('Tus amigos ven a qué vas («Voy», una plaza reservada o un código): en cada plan, en tu ficha de amigo y, si lo piden, con un aviso')
-          : t('No sales en el «quién va» de tus amigos');
-      }
-      pintaJuntos(caja.checked);
-    } catch (e) { caja.checked = !caja.checked; toast(e.message, true); } finally { caja.disabled = false; }
-  });
-  // «Habéis ido juntos a N planes» en la ficha de cada amigo: si uno de los
-  // dos lo apaga, no lo ve ninguno.
-  $('#planes-juntos').addEventListener('change', async (ev) => {
-    const caja = ev.currentTarget;
-    caja.disabled = true;
-    try {
-      await llamar('set_share_plans_together', { p_value: caja.checked });
-      juntosEncendido = caja.checked;
-      $('#planes-juntos-texto').textContent = textoPlanesJuntos(true, juntosEncendido);
-    } catch (e) { caja.checked = !caja.checked; toast(e.message, true); } finally { caja.disabled = false; }
-  });
-  $('#sin-ubicacion')?.addEventListener('click', async (ev) => {
-    const boton = ev.currentTarget;
-    if (!(await confirma({
-      titulo: t('Dejar de compartir'),
-      texto: t('Borramos tu última posición y desactivamos las notificaciones de «Cerca de ti».'),
-      aceptar: t('Dejar de compartir'),
-    }))) return;
-    ocupado(boton, async () => {
-      await llamar('revoke_location_consent', {});
-      toast(t('Ya no guardamos tu posición'));
-      const dd = $('#dd-ubicacion');
-      if (dd) dd.textContent = t('No guardamos tu posición');
-      // La base apaga también «Cerca de ti» (Ajustes → Notificaciones).
-    });
-  });
-
-  // Las capturas de «Sugerencias y mejoras» están en un Storage privado:
-  // export_my_data da sus rutas (`media`) y aquí se piden enlaces firmados de
-  // 24 horas (`media_links`, en el mismo orden; la RLS deja leer lo propio),
-  // como en la app. Si no se pueden pedir, el archivo sale igual.
-  async function enlacesDeCapturas(datos) {
-    const rutas = (datos?.feedback || []).flatMap((f) => (Array.isArray(f.media) ? f.media : []));
-    if (!rutas.length) return;
-    try {
-      const { data, error } = await sb.storage.from('feedback-media').createSignedUrls(rutas, 86400);
-      if (error || !data) return;
-      const enlaces = new Map(data.filter((d) => d.signedUrl && !d.error).map((d) => [d.path, d.signedUrl]));
-      if (!enlaces.size) return;
-      for (const f of datos.feedback) {
-        if (Array.isArray(f.media) && f.media.length) f.media_links = f.media.map((r) => enlaces.get(r)).filter(Boolean);
-      }
-      datos.feedback_media_links_expire_at = new Date(Date.now() + 86400e3).toISOString();
-    } catch { /* sin red: los datos salen igual, con las rutas */ }
-  }
 
   // Sesión y cuenta
   $('#salir-todo').addEventListener('click', async (ev) => {
@@ -1117,6 +1193,27 @@ RUTAS.ajustes = async ([sub]) => {
     });
   });
 };
+
+// Las capturas de «Sugerencias y mejoras» están en un Storage privado:
+// export_my_data da sus rutas (`media`) y aquí se piden enlaces firmados de
+// 24 horas (`media_links`, en el mismo orden; la RLS deja leer lo propio),
+// como en la app. Si no se pueden pedir, el archivo sale igual. (Antes vivía
+// dentro de Ajustes y «Descargar mis datos», en «Tus datos», no la veía.)
+async function enlacesDeCapturas(datos) {
+  const rutas = (datos?.feedback || []).flatMap((f) => (Array.isArray(f.media) ? f.media : []));
+  if (!rutas.length) return;
+  try {
+    const { data, error } = await sb.storage.from('feedback-media').createSignedUrls(rutas, 86400);
+    if (error || !data) return;
+    const enlaces = new Map(data.filter((d) => d.signedUrl && !d.error).map((d) => [d.path, d.signedUrl]));
+    if (!enlaces.size) return;
+    for (const f of datos.feedback) {
+      if (Array.isArray(f.media) && f.media.length) f.media_links = f.media.map((r) => enlaces.get(r)).filter(Boolean);
+    }
+    datos.feedback_media_links_expire_at = new Date(Date.now() + 86400e3).toISOString();
+  } catch { /* sin red: los datos salen igual, con las rutas */ }
+}
+
 /** «Descargar mis datos»: el JSON de `export_my_data` (en «Tus datos»). */
 async function descargaMisDatos() {
   const datos = await llamar('export_my_data', {});
@@ -1198,7 +1295,8 @@ RUTAS['tus-datos'] = async () => {
       ${filaBorrar('td-busquedas', 'smartphone', t('Lo que buscaste'),
     nBusq === 1 ? t('1 búsqueda · solo en este navegador') : nBusq ? t('{n} búsquedas · solo en este navegador').replace('{n}', nBusq) : t('Ninguna · solo en este navegador'), nBusq > 0)}
       ${conVistos ? filaBorrar('td-vistos', 'visibility', t('Lo que has visto en Descubre'), t('Solo en este navegador.'), nVistos > 0) : ''}
-      ${YO ? `${fila({ href: '/cuenta/codigos', icono: 'local_activity', titulo: t('Tus códigos'), detalle: t('Quita los usados, los caducados y los bonos gastados') })}
+      ${YO ? `${fila({ href: '/cuenta/codigos', icono: 'qr_code_2', titulo: t('Tus códigos'), detalle: t('Quita los usados y los caducados') })}
+      ${fila({ href: '/cuenta/tarjetas', icono: 'local_activity', titulo: t('Tarjetas y bonos'), detalle: t('Quita los bonos gastados y los caducados') })}
       ${sorteos ? fila({ href: '/cuenta/sorteos', icono: 'redeem', titulo: t('En los que participas'), detalle: t('Quita los sorteos terminados') }) : ''}
       ${fila({ href: '/cuenta/notificaciones', icono: 'notifications', titulo: t('Notificaciones'), detalle: t('Borra una o todas') })}
       ${fila({ href: '/cuenta/alertas', icono: 'add_alert', titulo: t('Avísame si…'), detalle: t('Borra una o todas') })}
@@ -2655,9 +2753,9 @@ RUTAS.bloquear = async ([id]) => {
   });
 };
 
-/** Ajustes → Privacidad: las personas bloqueadas, con «Desbloquear». */
+/** Ajustes › Personas bloqueadas: la lista, con «Desbloquear». */
 async function pintaBloqueadas() {
-  const caja = $('#dd-bloqueadas');
+  const caja = $('#lista-bloqueadas');
   if (!caja) return;
   let lista = [];
   // `anonymous`: bloqueadas desde una pregunta en la app (no se sabe quién son).

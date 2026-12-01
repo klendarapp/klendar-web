@@ -82,7 +82,7 @@ body:has(#view > .cargando) footer { display: none; }
 .recibo dd { margin: 0; font-weight: 600; }
 
 .sello { border: 1px solid var(--glass-border); border-radius: 18px; padding: 18px; margin: 0 0 14px; background: var(--elevated); }
-.sello h2 { margin: 0 0 2px; font-size: 18px; }
+.sello h2, .sello h3 { margin: 0 0 2px; font-size: 18px; }
 .sello .sello-negocio { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
 .sello .sello-negocio a { color: var(--ink-2); }
 .sello .sello-filtro { margin: 0 0 10px; font-size: 14px; }
@@ -599,10 +599,10 @@ button.codigo.copiar .ms { font-size: 18px; color: var(--ink-2); letter-spacing:
    desde abajo, como en la app, y nunca pasan del hueco de arriba (--hoja-max,
    site.css; Iván, 30-11). Un «¿Seguro?» sigue en el centro. */
 @media (max-width: 599px) {
-  .dialogo:is(.hoja-amigo, .hoja-legal, .hoja-equipos, .grupo-hoja) { width: 100%; max-width: 100%; margin: auto 0 0;
+  .dialogo:is(.hoja-amigo, .hoja-legal, .hoja-equipos, .grupo-hoja, .hoja-ajuste) { width: 100%; max-width: 100%; margin: auto 0 0;
     border-radius: 28px 28px 0 0; border-bottom: 0; max-height: var(--hoja-max); overflow-y: auto;
     padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
-  .dialogo:is(.hoja-amigo, .hoja-legal, .hoja-equipos, .grupo-hoja)[open] { animation-name: mov-hoja-sube; }
+  .dialogo:is(.hoja-amigo, .hoja-legal, .hoja-equipos, .grupo-hoja, .hoja-ajuste)[open] { animation-name: mov-hoja-sube; }
 }
 
 /* Un título de sección con su enlace a la derecha («Ver todos»). */
@@ -631,7 +631,7 @@ button.codigo.copiar .ms { font-size: 18px; color: var(--ink-2); letter-spacing:
 
 /* «Equipos que sigues» (assets/cuenta/partidos.js): la lista y el buscador «Seguir a un equipo». */
 .equipos-lista .bloque { padding: 6px 0 0; margin-top: 18px; }
-.equipos-lista .bloque h2 { font-family: var(--display); font-size: 18px; color: var(--ink); margin: 12px 0 2px; }
+.equipos-lista .bloque :is(h2, h3) { font-family: var(--display); font-size: 18px; color: var(--ink); margin: 12px 0 2px; }
 .equipos-lista .bloque .muted { margin: 2px 0 10px; }
 .hoja-equipos { width: min(480px, calc(100vw - 32px)); max-width: min(480px, calc(100vw - 32px)); }
 .hoja-equipos h2 { padding-right: 36px; }
@@ -653,8 +653,8 @@ button.codigo.copiar .ms { font-size: 18px; color: var(--ink-2); letter-spacing:
 .art-av { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; background: var(--soft);
   display: inline-grid; place-items: center; font-weight: 800; color: var(--ink-2); }
 .art-fila { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
-.equipos-lista .art-fila h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.art-fila h2 a { color: inherit; }
+.equipos-lista .art-fila :is(h2, h3) { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.art-fila :is(h2, h3) a { color: inherit; }
 .eq-fila .art-av { width: 40px; height: 40px; }
 
 /* Bonos pagados en el local (assets/cuenta/bonos.js): «Te quedan 7 de 10» y su barra,
@@ -975,3 +975,40 @@ html.con-visor { overflow: hidden; }
 .visor-cerrar:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .visor-persona .visor-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; touch-action: pinch-zoom; }
 @media (prefers-reduced-motion: reduce) { .visor[open] { animation: none; } }
+
+/* ═══ Ajustes en filas iguales (Iván, 30-11) ════════════════════════════════
+   Las hojas de un paso (idioma, ubicación, planes con amigos, términos):
+   `.hoja-ajuste`, como Legal (en el móvil, desde abajo con el hueco). */
+.hoja-ajuste { width: min(460px, calc(100vw - 32px)); max-width: min(460px, calc(100vw - 32px)); }
+.hoja-ajuste h2 { padding-right: 36px; margin-bottom: 12px; }
+.hoja-ajuste .hoja-estado { margin: 0 0 14px; }
+.hoja-ajuste .lista { margin-top: 4px; }
+.hoja-ajuste .lista + .nota-legal { margin-top: 12px; }
+.hoja-ajuste .acciones { margin: 0; }
+.fila .estado { font-size: 13px; font-weight: 700; color: var(--ink-2); flex: none; }
+.fila-btn[aria-current="true"] .fila-t b { color: var(--ink); }
+#sec-privacidad > .lista, #sec-idioma > .lista, #sec-cuenta > .lista { margin-top: 8px; }
+.bloque > .lista + .muted { margin-top: 10px; }
+
+/* «Tarjetas y bonos» y «Lo que sigues»: un apartado por cosa, con su número.
+   Al llevar a uno (`?apartado=`, `/cuenta/ajustes/privacidad`), no queda
+   debajo de la cabecera fija. */
+.apartado, .cuenta .bloque[id^="sec-"] { scroll-margin-top: 84px; }
+.apartado { padding: 0; }
+.apartado .seccion-t .apartado-n { font-weight: 600; }
+.apartado-vacio { margin: 0 4px 10px; }
+.apartado > .acciones { margin: 0 0 4px; }
+/* Los bonos gastados y caducados, plegados abajo. */
+.plegado-bonos { margin: 4px 0 10px; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass); padding: 0 14px; }
+.plegado-bonos > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 52px; cursor: pointer; font-weight: 700; color: var(--ink); }
+.plegado-bonos > summary::-webkit-details-marker { display: none; }
+.plegado-bonos > summary .plegado-t { flex: 1; min-width: 0; }
+.plegado-bonos > summary .plegado-n { color: var(--ink-2); font-weight: 600; }
+.plegado-bonos > summary .ms { color: var(--ink-2); transition: transform .15s; }
+.plegado-bonos[open] > summary .ms { transform: rotate(90deg); }
+.plegado-bonos > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 12px; }
+.plegado-bonos .plegado-acc { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+.plegado-bonos .plegado-acc .pill { margin: 0; }
+.plegado-bonos .olist { margin-bottom: 14px; }
+.plegado-bonos .ver-mas { margin: 0 0 14px; }
+@media (prefers-reduced-motion: reduce) { .plegado-bonos > summary .ms { transition: none; } }

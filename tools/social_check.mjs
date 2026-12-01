@@ -294,16 +294,17 @@ async function sorteos(nav, nombre, t, vp) {
 }
 
 async function dejarDeSeguir(nav, nombre, t, vp) {
-  for (const [ruta, fn, lista] of [
-    ['artistas', 'unfollow_artist', { my_followed_artists: [{ id: 'a1', name: 'DJ Nano', slug: 'dj-nano', next: null }] }],
-    ['equipos', 'unfollow_broadcast_team', { my_followed_teams: [{ id: 't1', name: 'Real Madrid', sport: 'football', next: null }] }],
+  // Desde el 30-11, las dos en «Lo que sigues» (/cuenta/sigues; las direcciones de antes llevan allí).
+  for (const [ruta, fn, lista, boton] of [
+    ['artistas', 'unfollow_artist', { my_followed_artists: [{ id: 'a1', name: 'DJ Nano', slug: 'dj-nano', next: null }] }, '[data-dejar-artista]'],
+    ['equipos', 'unfollow_broadcast_team', { my_followed_teams: [{ id: 't1', name: 'Real Madrid', sport: 'football', next: null }] }, '[data-dejar-equipo]'],
   ]) {
     const { ctx, p, estado, errores } = await contexto(nav, vp, CUENTA({ ...lista, [fn]: { ok: true } }));
     await p.goto(`${BASE}/cuenta/${ruta}`, { waitUntil: 'networkidle' });
-    await p.waitForSelector('[data-dejar]');
+    await p.waitForSelector(boton);
     const v = await p.locator('#view').innerText();
     ok(/Sin (fechas|partidos) a la vista/.test(v), `${nombre}/${t} ${ruta}: «Sin … a la vista»`);
-    await p.click('[data-dejar]');
+    await p.click(boton);
     await p.waitForSelector('dialog.dialogo[open]');
     ok(/Sigues a (DJ Nano|Real Madrid)/.test(await p.locator('dialog.dialogo[open]').innerText()), `${nombre}/${t} ${ruta}: dejar de seguir pregunta antes`);
     await p.click('dialog.dialogo[open] button[value=si]');
@@ -321,11 +322,13 @@ async function ajustes(nav, nombre, t, vp) {
     my_auth_methods: { has_password: true }, my_blocks: { blocks: [] },
   }), { fn: { translate: { available: true } }, perfil: { display_name: 'Ana', avatar_url: null, locale: null, birth_date: '1990-05-01' } });
   await p.goto(`${BASE}/cuenta/ajustes`, { waitUntil: 'networkidle' });
-  await p.waitForSelector('#idioma');
+  await p.waitForSelector('#fila-idioma');
   const v = await p.locator('#view').innerText();
   ok(!/Tu perfil/.test(v) && await p.locator('#f-perfil').count() === 0, `${nombre}/${t} Ajustes: sin «Tu perfil» dentro`);
   await p.screenshot({ path: `${OUT}/web-ajustes-${nombre}-${t}.png`, fullPage: true });
-  await p.selectOption('#idioma', 'es');
+  // El idioma, en una hoja (Iván, 30-11).
+  await p.click('#fila-idioma');
+  await p.click('dialog.hoja-idioma [data-idioma-elige="es"]');
   await p.waitForTimeout(800);
   ok(estado.llamadas.some(([f, b]) => f === 'profiles' && b.locale === 'es') && estado.llamadas.some(([f, b]) => f === 'auth_update' && b.data?.locale === 'es'),
     `${nombre}/${t} Ajustes: el idioma se guarda al elegirlo`);

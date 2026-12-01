@@ -88,7 +88,7 @@ async function abre(nav, misBloqueos) {
   p.setDefaultTimeout(15000);
   await p.goto(`${BASE}/cuenta/ajustes/bloqueadas`, { waitUntil: 'load' });
   await p.waitForFunction(() => {
-    const c = document.querySelector('#dd-bloqueadas');
+    const c = document.querySelector('#lista-bloqueadas');
     return c && !/Un momento/.test(c.textContent);
   });
   return { ctx, p, estado, errores };
@@ -101,7 +101,7 @@ const nav = await chromium.launch();
     blocks: [{ id: '88888888-0000-4000-8000-000000000002', name: 'Bea Sonda', avatar: null, since: '2026-11-01T10:00:00Z' }],
     anonymous: [{ id: ANONIMA, business: 'La Taberna', since: '2026-11-02T10:00:00Z' }],
   });
-  const texto = await p.locator('#dd-bloqueadas').textContent();
+  const texto = await p.locator('#lista-bloqueadas').textContent();
   ok(texto.includes('Bea Sonda'), 'sale quien se bloqueó con nombre');
   ok(texto.includes('Alguien que preguntó en La Taberna'), 'sale quien se bloqueó desde una pregunta, sin nombre', texto);
   await p.click(`[data-desbloquear-anonima="${ANONIMA}"]`);
@@ -114,7 +114,7 @@ const nav = await chromium.launch();
 }
 {
   const { ctx, p, errores } = await abre(nav, { ok: true, blocks: [{ id: '88888888-0000-4000-8000-000000000002', name: 'Bea Sonda', avatar: null, since: '2026-11-01T10:00:00Z' }] });
-  ok((await p.locator('#dd-bloqueadas').textContent()).includes('Bea Sonda'), 'sin `anonymous` (prod antes de la migración), igual que antes');
+  ok((await p.locator('#lista-bloqueadas').textContent()).includes('Bea Sonda'), 'sin `anonymous` (prod antes de la migración), igual que antes');
   ok(!errores.length, 'sin errores en la página', errores.join(' | '));
   await ctx.close();
 }

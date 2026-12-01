@@ -612,9 +612,9 @@ const RUTAS = {};
  * assets/esqueleto.js). Una pantalla nueva: aquí también (lo mira
  * tools/esqueletos_check.py en el pre-push). `''` es el inicio. */
 const ESQUELETO_DE = {
-  tarjetas: ['', 'codigos', 'favoritos', 'planes', 'sellos', 'sorteos', 'series', 'pedidos', 'listo', 'cola', 'rrpp', 'guardar',
+  tarjetas: ['', 'codigos', 'favoritos', 'planes', 'tarjetas', 'sellos', 'sorteos', 'series', 'pedidos', 'listo', 'cola', 'rrpp', 'guardar',
     'seguir', 'sugerencias'],
-  lista: ['alertas', 'amigos', 'invitaciones', 'equipos', 'artistas', 'grupos', 'invitar'],
+  lista: ['alertas', 'amigos', 'invitaciones', 'sigues', 'equipos', 'artistas', 'grupos', 'invitar'],
   filas: ['avisos', 'notificaciones'],
   formulario: ['ajustes', 'alerta', 'avisame', 'avisame-palabra', 'bloquear', 'denunciar', 'entrar', 'codigo-correo', 'idioma',
     'movil', 'nueva-clave', 'opinar', 'pedir-local', 'perfil', 'preguntar', 'reclamar', 'recuperar', 'registro', 'tus-datos',
@@ -1123,7 +1123,7 @@ RUTAS[''] = async () => {
     <div class="lista lista-arriba">
       ${fila({ href: '/cuenta/codigos', icono: 'qr_code_2', titulo: t('Tus códigos') })}
       ${fila({ href: '/cuenta/favoritos', icono: 'favorite', titulo: t('Favoritos') })}
-      ${fila({ href: '/cuenta/sellos', icono: 'local_activity', titulo: t('Tarjetas de sellos') })}
+      ${fila({ href: '/cuenta/tarjetas', icono: 'local_activity', titulo: t('Tarjetas y bonos') })}
       <a class="fila" href="/cuenta/notificaciones">
         <span class="fila-ic-globo">${ic('notifications')}<span class="badge-n" id="sin-leer" hidden></span></span>
         <span class="fila-t"><b>${esc(t('Notificaciones'))}</b></span>
@@ -1152,11 +1152,11 @@ RUTAS[''] = async () => {
     <h2 class="seccion-t">${esc(t('Preferencias'))}</h2>
     <div class="lista">
       ${fila({ href: '/cuenta/alertas', icono: 'add_alert', titulo: t('Avísame si…'), detalle: t('Que te avisemos cuando salga algo que te interesa cerca') })}
-      ${fila({ href: '/cuenta/series', icono: 'event_repeat', titulo: EN ? 'Series you follow' : 'Series que sigues', detalle: EN ? "We'll tell you about each new date" : 'Te avisamos de cada fecha nueva' })}
-      ${typeof filaEquipos === 'function' ? filaEquipos() : ''}
-      ${typeof filaArtistas === 'function' ? filaArtistas() : ''}
+      <!-- Series, equipos y artistas, en una fila (Iván, 30-11; antes, tres). «Tus datos», solo en Ajustes. -->
+      <a class="fila" href="/cuenta/sigues">${ic('event_repeat')}
+        <span class="fila-t"><b>${esc(t('Lo que sigues'))}</b><small><span>${esc(t('Series, equipos y artistas'))}</span><span id="sigues-n"></span></small></span>
+        ${ic('chevron_right')}</a>
       ${typeof filaPedidos === 'function' ? filaPedidos() : ''}
-      ${fila({ href: '/cuenta/tus-datos', icono: 'privacy_tip', titulo: t('Tus datos'), detalle: t('Qué guardamos, descargarlo y borrar tus historiales') })}
       ${fila({ href: '/cuenta/ajustes', icono: 'tune', titulo: t('Ajustes'), detalle: t('Idioma, notificaciones, privacidad y cuenta') })}
     </div>
 
@@ -1165,6 +1165,8 @@ RUTAS[''] = async () => {
     <button class="pill ancho" id="salir">${ic('logout')} ${esc(t('Cerrar sesión'))}</button>`);
   pintaSinLeer();
   pintaArribaCuenta($('#arriba-codigo'));
+  // «Series, equipos y artistas · 7»: el total, cuando llega (si falla, sin número).
+  cuantoSigues().then((n) => { const caja = $('#sigues-n'); if (caja && n != null) caja.textContent = ` · ${n}`; });
   if (typeof pintaAhorroFila === 'function') pintaAhorroFila();
   $('#legal').onclick = abreLegal;
   // Su correo nos devuelve los mensajes: que lo revise o lo cambie.
@@ -2300,7 +2302,7 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
     + (listoHtml ? `<h2 class="seccion-t">${esc(t('Tu pedido'))}</h2>${listoHtml}` : '');
   // «Sigues 2 series», arriba (sin series, nada), como la app.
   const nSeries = (series || []).length;
-  const filaSeries = nSeries ? `<div class="lista">${fila({ href: '/cuenta/series', icono: 'event_repeat',
+  const filaSeries = nSeries ? `<div class="lista">${fila({ href: '/cuenta/sigues?apartado=series', icono: 'event_repeat',
     titulo: EN ? (nSeries === 1 ? 'You follow 1 series' : `You follow ${nSeries} series`) : (nSeries === 1 ? 'Sigues 1 serie' : `Sigues ${nSeries} series`) })}</div>` : '';
   const saved = guardados || [];
   const savedPast = guardadosPasados || [];
@@ -2761,13 +2763,13 @@ RUTAS.codigos = async (_partes, params) => {
   if (!exigeSesion('codigos')) return;
   // Los regalos de cumpleaños van aparte y arriba; si fallan, los códigos
   // salen igual.
-  const [lista, regalos, premios, misBonos, turnos, dados, pedidosListo, encargos] = await Promise.all([
+  // Los bonos y «Tu QR de cliente» ya no están aquí: en «Tarjetas y bonos»
+  // (`/cuenta/tarjetas`; Iván, 30-11).
+  const [lista, regalos, premios, turnos, dados, pedidosListo, encargos] = await Promise.all([
     llamar('my_redemptions', { p_limit: CODIGOS_POR_PARTE }),
     misRegalos().catch(() => []),
     // Los premios de las tarjetas de sellos, también aparte.
     llamar('my_stamp_rewards', {}).catch(() => []),
-    // Los bonos pagados en el local (assets/cuenta/bonos.js), arriba del todo.
-    bonosMios().catch(() => ({ bonos: [], mas: false })),
     // Tu turno en una cola virtual (assets/cuenta/cola.js), encima de todo.
     llamar('my_queue_turns', {}).catch(() => []),
     // Lo que te dieron con «Dar en el momento» (assets/cuenta/momento.js), ya canjeado.
@@ -2792,12 +2794,10 @@ RUTAS.codigos = async (_partes, params) => {
     .map((r) => ({ ...r, tz: zona(r) })), true);
   const conRegalos = Array.isArray(regalos) && regalos.length > 0;
   const conPremios = Array.isArray(premios) && premios.length > 0;
-  const bonos = misBonos.bonos;
-  const conBonos = bonos.length > 0;
   const conDados = Array.isArray(dados) && dados.length > 0;
   // Con un turno o un pedido a la vista no está vacío (como la app).
   const encargosCaja = typeof encargosHtml === 'function' ? encargosHtml(encargos, quitar) : '';
-  const nada = !(lista || []).length && !conRegalos && !conPremios && !conBonos && !conDados && !turnoHtml && !encargosCaja;
+  const nada = !(lista || []).length && !conRegalos && !conPremios && !conDados && !turnoHtml && !encargosCaja;
   // Desde una notificación (`/cuenta/codigos?offer=<id>`: cambio de fecha,
   // cancelación…): el código de esa publicación, a la vista y resaltado. El
   // vivo si hay varios; si no, el más reciente (la lista llega ordenada).
@@ -2812,10 +2812,6 @@ RUTAS.codigos = async (_partes, params) => {
       ${navigator.mediaDevices?.getUserMedia ? `<a class="pill" href="/cuenta/escanear">${ic('qr_code_scanner')} ${esc(t('Escanear un QR'))}</a>` : ''}</div>
     ${turnoHtml}
     ${encargosCaja}
-    ${nada ? '' : `<div class="olist">${bonoFilaQr()}</div>`}
-    ${conBonos ? `${seccionQuitable(t('Bonos'), quitar && bonos.some((b) => b.state !== 'active') ? 'passes' : '')}
-      <div class="olist" id="codigosBonos">${bonos.map((b) => quitable(bonoFila(b), b.id, quitar && b.state !== 'active')).join('')}</div>
-      ${misBonos.mas ? `<p class="ver-mas"><button type="button" class="pill" data-ver-mas="bonos">${esc(t('Ver más'))}</button></p>` : ''}` : ''}
     ${conRegalos ? `<h2 class="seccion-t">${esc(t('Regalos y cupones'))}</h2>
       <div class="olist">${regalos.map(filaRegalo).join('')}</div>` : ''}
     ${conPremios ? `${seccionQuitable(t('Premios de tarjetas de sellos'), quitarPremios && premios.some((p) => !premioVivo(p)) ? 'rewards' : '')}
@@ -2835,11 +2831,9 @@ RUTAS.codigos = async (_partes, params) => {
         icono: 'qr_code_2',
         titulo: t('Todavía no tienes códigos'),
         texto: t('Cuando consigas el código de una oferta o reserves plaza en un evento, lo tendrás aquí para enseñarlo en el local.'),
-        // Para empezar, las ofertas (como la app, «Ayuda guiada»); el QR de
-        // cliente sigue a mano, debajo: es lo que se enseña para comprar el
-        // primer bono.
-        botones: `<a class="pill accent" href="${PUB_EN ? '/en/discover' : '/descubre'}">${esc(t('Ver ofertas'))}</a>
-          <a class="pill" href="/cuenta/qr-cliente">${esc(t('Tu QR de cliente'))}</a>`,
+        // Para empezar, las ofertas (como la app, «Ayuda guiada»). El QR de
+        // cliente está en «Tarjetas y bonos».
+        botones: `<a class="pill accent" href="${PUB_EN ? '/en/discover' : '/descubre'}">${esc(t('Ver ofertas'))}</a>`,
       })}`);
   $('#codigo-pedido')?.scrollIntoView({ block: 'center' });
   // Cuando caduca el primero de «Para usar», se vuelve a pintar: si no,
@@ -2849,27 +2843,8 @@ RUTAS.codigos = async (_partes, params) => {
     const despierta = setTimeout(() => navegar(), Math.min(proxima - Date.now() + 1000, 2147483000));
     alSalir(() => clearTimeout(despierta));
   }
-  if (quitar) { conectaQuitar($('#codigosBonos'), 'passes'); conectaQuitar($('#codigosPasados'), 'codes'); conectaQuitar($('#codigosEncargos'), 'preorders'); }
+  if (quitar) { conectaQuitar($('#codigosPasados'), 'codes'); conectaQuitar($('#codigosEncargos'), 'preorders'); }
   if (quitarPremios) conectaQuitar($('#codigosPremios'), 'rewards');
-  // Los bonos gastados o caducados siguientes, al final de «Bonos».
-  const masBonos = $('[data-ver-mas="bonos"]');
-  if (masBonos) {
-    masBonos.onclick = async () => {
-      masBonos.disabled = true;
-      try {
-        const parte = await bonosMas(bonos[bonos.length - 1]);
-        bonos.push(...parte);
-        const caja = $('#codigosBonos');
-        const antes = caja.children.length;
-        caja.insertAdjacentHTML('beforeend', parte.map((b) => quitable(bonoFila(b), b.id, quitar && b.state !== 'active')).join(''));
-        if (quitar) conectaQuitar(caja, 'passes');
-        const nuevo = caja.children[antes];
-        (nuevo?.matches?.('a') ? nuevo : nuevo?.querySelector?.('a'))?.focus?.();
-        if (parte.length < BONOS_POR_PARTE) masBonos.closest('.ver-mas').remove();
-        else masBonos.disabled = false;
-      } catch (e) { masBonos.disabled = false; toast(e.message || String(e), true); }
-    };
-  }
   // Los siguientes (más antiguos): se añaden a «Pasados».
   let cargados = (lista || []).length;
   const mas = $('[data-ver-mas="codigos"]');
@@ -2899,7 +2874,7 @@ RUTAS.codigos = async (_partes, params) => {
 };
 
 /** Un premio de tarjeta de sellos en «Tus códigos»: pendiente abre su QR
- * (como la app); usado o caducado, «Tarjetas de sellos». */
+ * (como la app); usado o caducado, «Tarjetas y bonos». */
 function filaPremio(p) {
   const vivo = p.status === 'pending' && !!p.code;
   const estado = p.status === 'validated'
@@ -2912,7 +2887,7 @@ function filaPremio(p) {
         <span class="muted">${esc(`${p.card_name} · ${p.business_name} · ${cuando}`)}</span>
         <span class="ocard-meta"><span class="tag${vivo ? '' : ' off'}">${esc(estado)}</span></span>
       </span>`;
-  return `<a class="ocard" href="/cuenta/sellos${vivo && p.card_id ? `?premio=${esc(p.card_id)}` : ''}">${dentro}</a>`;
+  return `<a class="ocard" href="/cuenta/tarjetas${vivo && p.card_id ? `?premio=${esc(p.card_id)}` : ''}">${dentro}</a>`;
 }
 
 // ── Regalos de cumpleaños, cupones y regalos a los habituales ────────────
@@ -3116,7 +3091,7 @@ async function sellosDelCanje(code) {
       const card = c.name || t('Tarjeta de sellos');
       const count = c.stamps;
       const goal = c.goal;
-      return `<a class="ocard sello-canje" href="/cuenta/sellos">
+      return `<a class="ocard sello-canje" href="/cuenta/tarjetas">
         <span class="ph">${ic('local_activity')}</span>
         <span class="ocard-body"><b>${esc(EN ? `One more stamp on ${card}: ${count} of ${goal}` : `Un sello más en ${card}: llevas ${count} de ${goal}`)}</b>
           <span class="muted">${esc(listo ? t('¡Te toca premio!') : falta === 1 ? t('Te falta 1 sello') : (EN ? `${falta} stamps to go` : `Te faltan ${falta} sellos`))}</span>
@@ -3717,19 +3692,19 @@ function queSellaBase(c) {
   return t('Cuentan todas las publicaciones');
 }
 
+/** Las direcciones de antes (`/cuenta/sellos`, `?premio=` incluido): a
+ * «Tarjetas y bonos», sin dejar la vieja en «atrás». */
 RUTAS.sellos = async (_partes, params = new URLSearchParams()) => {
-  if (!exigeSesion('sellos')) return;
-  // Desde «Tus códigos» (`?premio=<tarjeta>`): directamente su QR.
-  const premio = params.get('premio') || '';
-  const lista = await llamar('my_stamp_cards', {});
-  await zonasDe(lista); // la hora del canje, en la del negocio
-  pinta(`
-    <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
-    <h1>${esc(t('Tarjetas de sellos'))}</h1>
-    ${(lista || []).length ? lista.map((c) => { const count = c.stamps; const goal = c.goal; const cardGoal = c.card_goal; return `
+  irA(`tarjetas${params.get('premio') ? `?premio=${encodeURIComponent(params.get('premio'))}` : ''}`, { reemplaza: true });
+};
+
+/** Una tarjeta de sellos (en «Tarjetas y bonos»). */
+function selloHtml(c) {
+  const count = c.stamps; const goal = c.goal; const cardGoal = c.card_goal;
+  return `
       <div class="sello">
         <p class="sello-negocio"><a href="${pre}/b/${esc(c.business_id)}">${esc(c.business_name)}</a></p>
-        <h2>${esc(c.name || t('Tarjeta de sellos'))}</h2>
+        <h3>${esc(c.name || t('Tarjeta de sellos'))}</h3>
         <p class="muted sello-filtro">${esc(queSella(c))}</p>
         <div class="huecos" role="img" aria-label="${esc(EN ? `${count} of ${goal} stamps` : `${count} de ${goal} sellos`)}">${Array.from({ length: c.goal }, (_, i) => `<span class="${i < c.stamps ? 'lleno' : ''}"></span>`).join('')}</div>
         <p>${esc(t('Premio'))}: <b>${esc(c.reward)}</b></p>
@@ -3739,17 +3714,77 @@ RUTAS.sellos = async (_partes, params = new URLSearchParams()) => {
           : `Tu meta es ${goal}: la tarjeta ha subido a ${cardGoal}, pero a ti te vale la de antes hasta conseguir el premio.`)}</p>` : ''}
         ${!c.is_active ? `<p class="muted">${esc(t('En pausa: ahora mismo no se dan sellos nuevos. Los tuyos siguen aquí.'))}</p>` : ''}
         ${c.pending_code || c.stamps >= c.goal ? `<button class="pill accent" data-premio="${esc(c.id)}" data-reward="${esc(c.reward)}" data-negocio="${esc(c.business_name)}" data-biz="${esc(c.business_id)}">${esc(c.pending_code ? t('Ver el código') : t('Pedir el premio'))}</button>` : ''}
-      </div>`; }).join('')
-    : pantallaVacia({
-      icono: 'local_activity',
-      titulo: t('Todavía no tienes ninguna'),
-      texto: t('Funcionan como las de cartón: cada canje en un sitio con tarjeta suma un sello y, al completarla, tienes tu premio. Se abren solas con el primero, o escaneando el QR del local.'),
-      // Para empezar, los sitios; o el QR del local, que la abre ya (como la
-      // app). Escanear, solo con cámara.
-      botones: `<a class="pill accent" href="${PUB_EN ? '/en/discover' : '/descubre'}">${esc(t('Descubre'))}</a>${navigator.mediaDevices?.getUserMedia
-        ? `
-        <a class="pill" href="/cuenta/escanear">${esc(t('Escanear un QR'))}</a>` : ''}`,
-    })}`);
+      </div>`;
+}
+
+// ── Tarjetas y bonos ──────────────────────────────────────────────────────
+// Las tarjetas de sellos y los bonos juntos (Iván, 30-11; como la app): arriba
+// «Tu QR de cliente» (con él se compran y se usan los bonos); luego las
+// tarjetas y luego los bonos, los que están en uso arriba y los gastados o
+// caducados plegados abajo, con «Quitar» y «Quitar todos». `?premio=<tarjeta>`
+// (desde «Tus códigos») abre directamente el QR de su premio.
+RUTAS.tarjetas = async (_partes, params = new URLSearchParams()) => {
+  if (!exigeSesion('tarjetas')) return;
+  const premio = params.get('premio') || '';
+  const [lista, misBonos, quitar] = await Promise.all([
+    llamar('my_stamp_cards', {}),
+    bonosMios(),
+    quitarEnBase(),
+  ]);
+  await zonasDe(lista); // la hora del canje, en la del negocio
+  const bonos = misBonos.bonos;
+  const enUso = bonos.filter((b) => b.state === 'active');
+  const hechos = bonos.filter((b) => b.state !== 'active');
+  const camara = Boolean(navigator.mediaDevices?.getUserMedia);
+  const filaHecho = (b) => quitable(bonoFila(b), b.id, quitar);
+  pinta(`
+    <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
+    <h1>${esc(t('Tarjetas y bonos'))}</h1>
+    <div class="lista">
+      ${fila({ href: '/cuenta/qr-cliente', icono: 'qr_code_2', titulo: t('Tu QR de cliente'), detalle: t('Para comprar o usar bonos en el local'), id: 'fila-qr-cliente' })}
+    </div>
+
+    <section class="apartado" id="ap-sellos" aria-labelledby="ap-sellos-t">
+      <h2 class="seccion-t" id="ap-sellos-t">${esc(t('Tarjetas de sellos'))}</h2>
+      ${(lista || []).length ? lista.map(selloHtml).join('') : `
+        <p class="muted apartado-vacio">${esc(t('Funcionan como las de cartón: cada canje en un sitio con tarjeta suma un sello y, al completarla, tienes tu premio. Se abren solas con el primero, o escaneando el QR del local.'))}</p>
+        ${camara ? `<p class="acciones"><a class="pill" href="/cuenta/escanear">${ic('qr_code_scanner')} ${esc(t('Escanear un QR'))}</a></p>` : ''}`}
+    </section>
+
+    <section class="apartado" id="ap-bonos" aria-labelledby="ap-bonos-t">
+      <h2 class="seccion-t" id="ap-bonos-t">${esc(t('Bonos'))}</h2>
+      ${enUso.length ? `<div class="olist" id="bonosEnUso">${enUso.map(bonoFila).join('')}</div>` : ''}
+      ${hechos.length ? `<details class="plegado-bonos" id="bonosHechos">
+        <summary><span class="plegado-t">${esc(t('Gastados y caducados'))}</span><span class="plegado-n" id="bonosHechos-n">${hechos.length}${misBonos.mas ? '+' : ''}</span>${ic('chevron_right')}</summary>
+        ${quitar ? `<p class="plegado-acc"><button type="button" class="pill ghost" data-quitar-todos="passes">${esc(t('Quitar todos'))}</button></p>` : ''}
+        <div class="olist" id="codigosBonos">${hechos.map(filaHecho).join('')}</div>
+        ${misBonos.mas ? `<p class="ver-mas"><button type="button" class="pill" data-ver-mas="bonos">${esc(t('Ver más'))}</button></p>` : ''}
+      </details>` : ''}
+      ${bonos.length ? '' : `<p class="muted apartado-vacio">${esc(t('Aún no tienes bonos. Se compran en el local enseñando tu QR de cliente.'))}</p>`}
+    </section>`);
+
+  if (quitar) conectaQuitar($('#codigosBonos'), 'passes');
+  // Los gastados o caducados siguientes, al final de los plegados.
+  const masBonos = $('[data-ver-mas="bonos"]');
+  if (masBonos) {
+    masBonos.onclick = async () => {
+      masBonos.disabled = true;
+      try {
+        const parte = await bonosMas(bonos[bonos.length - 1]);
+        bonos.push(...parte);
+        const caja = $('#codigosBonos');
+        const antes = caja.children.length;
+        caja.insertAdjacentHTML('beforeend', parte.map(filaHecho).join(''));
+        if (quitar) conectaQuitar(caja, 'passes');
+        const nuevo = caja.children[antes];
+        (nuevo?.matches?.('a') ? nuevo : nuevo?.querySelector?.('a'))?.focus?.();
+        if (parte.length < BONOS_POR_PARTE) {
+          masBonos.closest('.ver-mas').remove();
+          $('#bonosHechos-n').textContent = String(caja.children.length);
+        } else masBonos.disabled = false;
+      } catch (e) { masBonos.disabled = false; toast(e.message || String(e), true); }
+    };
+  }
 
   $$('[data-premio]').forEach((b) => { b.onclick = () => ocupado(b, async () => {
     const r = await llamar('claim_stamp_reward', { p_card: b.dataset.premio });
@@ -3757,7 +3792,7 @@ RUTAS.sellos = async (_partes, params = new URLSearchParams()) => {
     qr.addData(`https://klendar.app/r/${r.code}`);
     qr.make();
     pinta(`
-      <p class="crumbs"><a href="/cuenta/sellos">${esc(t('Tarjetas de sellos'))}</a></p>
+      <p class="crumbs"><a href="/cuenta/tarjetas">${esc(t('Tarjetas y bonos'))}</a></p>
       <div class="ticket">
         <p class="muted">${esc(t('Tu premio'))}</p>
         <h1>${esc(r.reward || b.dataset.reward)}</h1>
@@ -3768,7 +3803,7 @@ RUTAS.sellos = async (_partes, params = new URLSearchParams()) => {
     I18N.translate(view);
     // Igual que un código de oferta: al validarlo en el local, se ve aquí.
     alSalir(vigilaCanje(r.code, (at) => pintaCanjeado({
-      titulo: r.reward || b.dataset.reward, negocio: b.dataset.negocio, at, volver: '/cuenta/sellos', tz: ZONAS.get(b.dataset.biz),
+      titulo: r.reward || b.dataset.reward, negocio: b.dataset.negocio, at, volver: '/cuenta/tarjetas', tz: ZONAS.get(b.dataset.biz),
     }), 'stamp_rewards'));
   }); });
   if (premio) $$('[data-premio]').find((b) => b.dataset.premio === premio)?.click();
@@ -3897,7 +3932,7 @@ RUTAS.visita = async ([token]) => {
 // Lo mismo que la app (migración 20261107100000_series): desde la ficha
 // (`/o/<id>` → `/cuenta/serie/<id>`) se sigue la serie; quien la sigue recibe un
 // aviso con cada fecha nueva y, si quiere, cada fecha va a sus planes.
-// «Series que sigues» (`/cuenta/series`) con dejar de seguir.
+// En «Lo que sigues» (`/cuenta/sigues?apartado=series`), con dejar de seguir.
 
 /** «los jueves», «lunes, miércoles»…: los días de una regla (0 = domingo),
  * lunes primero, como la app. */
@@ -3937,14 +3972,14 @@ RUTAS.serie = async ([id]) => {
       titulo: EN ? 'This series is no longer available' : 'Esta serie ya no está disponible',
       texto: EN ? 'It may have ended, or this publication is no longer visible.' : 'Puede que haya terminado o que esta publicación ya no se vea.',
       h: 'h1',
-      botones: `<a class="pill accent" href="/cuenta/series">${esc(EN ? 'Series you follow' : 'Series que sigues')}</a>
+      botones: `<a class="pill accent" href="/cuenta/sigues?apartado=series">${esc(t('Lo que sigues'))}</a>
         <a class="pill" href="${esc(ficha)}">${esc(EN ? 'Back to the publication' : 'Volver a la publicación')}</a>`,
     }));
     return;
   }
   const datos = [s.business_name, repiteSerie(s), masFechas(s.upcoming || 0)].filter(Boolean).join(' · ');
   const cabeza = `
-    <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a> · <a href="/cuenta/series">${esc(EN ? 'Series you follow' : 'Series que sigues')}</a></p>
+    <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a> · <a href="/cuenta/sigues?apartado=series">${esc(t('Lo que sigues'))}</a></p>
     <div class="ticket">
       <p class="muted">${esc(EN ? 'Part of a series' : 'Forma parte de una serie')}</p>
       <h1>${esc(s.name)}</h1>
@@ -3976,7 +4011,7 @@ RUTAS.serie = async ([id]) => {
           texto: conPlanes ? textoGuardadas(r?.saved || 0)
             : (EN ? "We'll let you know about each new date." : 'Te avisaremos de cada fecha nueva.'),
           volver: ficha, volverTxt: EN ? 'Back to the publication' : 'Volver a la publicación',
-          lista: '/cuenta/series', listaTxt: EN ? 'Series you follow' : 'Series que sigues',
+          lista: '/cuenta/sigues?apartado=series', listaTxt: t('Lo que sigues'),
         });
       } catch (e) { toast(errorSerie(e), true); }
     }));
@@ -4024,48 +4059,102 @@ function enganchaSerie(serie, nombre, caja, boton, trasDejar) {
   });
 }
 
-/** «Series que sigues». */
-RUTAS.series = async () => {
-  if (!exigeSesion('series')) return;
-  const lista = (await llamar('my_followed_series', {})) || [];
-  const titulo = EN ? 'Series you follow' : 'Series que sigues';
+/** `/cuenta/series` (enlaces de antes): a «Lo que sigues», en su apartado. */
+RUTAS.series = async () => { irA('sigues?apartado=series', { reemplaza: true }); };
+
+/** «Series» en «Lo que sigues»: las series que sigues, cada una con su
+ * próxima fecha, «Añadir cada fecha a mis planes» y «Dejar de seguir». Sin
+ * ninguna, cómo se sigue una. `alCambiar`: repinta la pantalla. */
+async function apartadoSeries(lista, alCambiar) {
   if (!lista.length) {
-    pinta(`
-      <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
-      <h1>${esc(titulo)}</h1>
-      ${pantallaVacia({
-        icono: 'notifications',
-        titulo: EN ? "You're not following any series yet" : 'Aún no sigues ninguna serie',
-        texto: EN ? "On the page of something that repeats (“Thursday open mic”), tap “Follow the series” and we'll let you know about each new date."
-          : 'En la ficha de algo que se repite («Micro abierto de los jueves»), toca «Seguir la serie» y te avisamos de cada fecha nueva.',
-        // Como la app: a Descubre.
-        botones: `<a class="pill accent" href="${PUB_EN ? '/en/discover' : '/descubre'}">${esc(t('Descubre'))}</a>`,
-      })}`);
-    return;
+    return {
+      html: `<p class="muted apartado-vacio">${esc(EN ? "On the page of something that repeats (“Thursday open mic”), tap “Follow the series” and we'll let you know about each new date."
+        : 'En la ficha de algo que se repite («Micro abierto de los jueves»), toca «Seguir la serie» y te avisamos de cada fecha nueva.')}</p>`,
+      engancha: () => {},
+    };
   }
   const zona = await zonasDe(lista.map((x) => ({ business_id: x.business_id })));
-  pinta(`
-    <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
-    <h1>${esc(titulo)}</h1>
-    <div class="lista series-lista">${lista.map((x, i) => {
+  return {
+    html: `<div class="equipos-lista series-lista">${lista.map((x, i) => {
       const n = x.next;
       const cuando = n?.starts_at ? fecha(n.starts_at, undefined, zona({ business_id: x.business_id })) : '';
       const proxima = n
         ? `<div class="lista">${fila({ href: `${pre}/o/${n.offer_id}`, icono: 'explore', titulo: EN ? `Next: ${cuando || n.title}` : `Próxima: ${cuando || n.title}`, detalle: cuando ? n.title : '' })}</div>`
         : `<p class="muted">${esc(EN ? 'No dates posted yet' : 'Por ahora no hay fechas publicadas')}</p>`;
       return `<section class="bloque serie" data-i="${i}">
-        <h2>${esc(x.name)}</h2>
+        <h3>${esc(x.name)}</h3>
         <p class="muted">${esc([x.business_name, repiteSerie(x)].filter(Boolean).join(' · '))}</p>
         ${proxima}
         <form class="formu" novalidate><label class="check"><input type="checkbox" name="auto"${x.auto_plan ? ' checked' : ''}>
           <span><b>${esc(EN ? 'Add each date to my plans' : 'Añadir cada fecha a mis planes')}</b></span></label></form>
-        <p><button type="button" class="pill" data-dejar>${esc(EN ? 'Unfollow' : 'Dejar de seguir')}</button></p>
+        <p><button type="button" class="pill" data-dejar-serie>${esc(EN ? 'Unfollow' : 'Dejar de seguir')}</button></p>
       </section>`;
-    }).join('')}</div>`);
-  $$('.serie').forEach((sec) => {
-    const x = lista[Number(sec.dataset.i)];
-    enganchaSerie(x.series_id, x.name, $('input[name=auto]', sec), $('[data-dejar]', sec), () => RUTAS.series());
-  });
+    }).join('')}</div>`,
+    engancha: () => {
+      $$('.serie').forEach((sec) => {
+        const x = lista[Number(sec.dataset.i)];
+        enganchaSerie(x.series_id, x.name, $('input[name=auto]', sec), $('[data-dejar-serie]', sec), alCambiar);
+      });
+    },
+  };
+}
+
+// ── Lo que sigues ─────────────────────────────────────────────────────────
+// Series, equipos y deportistas, y artistas, en una pantalla (Iván, 30-11;
+// como la app): tres apartados, cada uno con su número junto al título y su
+// lista de siempre. `?apartado=series|equipos|artistas` lo pone a la vista
+// (adonde llevan las direcciones de antes: `/cuenta/series`, `/cuenta/equipos`
+// y `/cuenta/artistas`). Con `?seguir=<id>` (equipos o artistas: «Seguir»
+// desde la web pública sin sesión), primero se sigue, como antes.
+const APARTADOS_SIGUES = ['series', 'equipos', 'artistas'];
+/** Cuántas cosas sigues en total (series, equipos y artistas), o null si no se sabe. */
+async function cuantoSigues() {
+  try {
+    const [a, b, c] = await Promise.all([
+      llamar('my_followed_series', {}),
+      llamar('my_followed_teams', { p_lang: LANG }),
+      llamar('my_followed_artists', {}),
+    ]);
+    return (a || []).length + (b || []).length + (c || []).length;
+  } catch { return null; }
+}
+RUTAS.sigues = async (_partes, params = new URLSearchParams()) => {
+  const apartado = APARTADOS_SIGUES.includes(params.get('apartado')) ? params.get('apartado') : '';
+  // Para volver aquí tras entrar, con lo que traiga (`seguir`, `nombre`…).
+  const q = new URLSearchParams([...params].filter(([k]) => !FIJOS.includes(k)));
+  if (!exigeSesion(`sigues${q.toString() ? `?${q}` : ''}`)) return;
+  if (params.get('seguir')) {
+    const hecho = apartado === 'equipos' ? await seguirEquipoDeEnlace(params)
+      : apartado === 'artistas' ? await seguirArtistaDeEnlace(params) : true;
+    if (!hecho) return;
+  }
+  const [series, equipos, artistas] = await Promise.all([
+    llamar('my_followed_series', {}).then((x) => x || []),
+    llamar('my_followed_teams', { p_lang: LANG }).then((x) => x || []),
+    llamar('my_followed_artists', {}).then((x) => x || []),
+  ]);
+  // Tras seguir o dejar de seguir algo, se repinta con ese apartado a la vista.
+  const repinta = (ap) => () => RUTAS.sigues([], new URLSearchParams({ apartado: ap }));
+  const [aSeries, aEquipos, aArtistas] = await Promise.all([
+    apartadoSeries(series, repinta('series')),
+    apartadoEquipos(equipos, repinta('equipos')),
+    apartadoArtistas(artistas, repinta('artistas')),
+  ]);
+  const seccion = (id, titulo, n, html) => `
+    <section class="apartado" id="ap-${id}" aria-labelledby="ap-${id}-t">
+      <h2 class="seccion-t" id="ap-${id}-t"><span>${esc(titulo)}</span><span class="apartado-n"> · ${n}</span></h2>
+      ${html}
+    </section>`;
+  pinta(`
+    <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
+    <h1>${esc(t('Lo que sigues'))}</h1>
+    ${seccion('series', t('Series'), series.length, aSeries.html)}
+    ${seccion('equipos', t('Equipos y deportistas'), equipos.length, aEquipos.html)}
+    ${seccion('artistas', t('Artistas'), artistas.length, aArtistas.html)}`);
+  aSeries.engancha();
+  aEquipos.engancha();
+  aArtistas.engancha();
+  if (apartado) $(`#ap-${apartado}`)?.scrollIntoView({ block: 'start' });
 };
 
 // ── Arranque ──────────────────────────────────────────────────────────────

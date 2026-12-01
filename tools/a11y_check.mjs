@@ -65,7 +65,7 @@ const PUBLICAS = [
   '/accesibilidad', '/privacidad', '/en', '/alta', '/cuenta', '/panel',
 ];
 const CON_SESION = [
-  '/cuenta', '/cuenta/planes', '/cuenta/codigos', '/cuenta/sellos', '/cuenta/favoritos', '/cuenta/ajustes',
+  '/cuenta', '/cuenta/planes', '/cuenta/codigos', '/cuenta/tarjetas', '/cuenta/sigues', '/cuenta/favoritos', '/cuenta/ajustes',
   '/cuenta/notificaciones', '/cuenta/tus-datos', '/cuenta/amigos',
   '/panel/hoy', '/panel/publicar', '/panel/negocio', '/panel/ficha', '/panel/validar', '/panel/ayuda',
 ];

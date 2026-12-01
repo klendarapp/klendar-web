@@ -37,7 +37,7 @@ export const PANTALLAS = [
   ['eliminar-cuenta', '/eliminar-cuenta', 'pub'],
   ['cuenta', '/cuenta', 'cuenta'], ['cuenta-planes', '/cuenta/planes', 'cuenta'], ['cuenta-planes-cal', '/cuenta/planes?vista=calendario', 'cuenta'],
   ['cuenta-codigos', '/cuenta/codigos', 'cuenta'], ['cuenta-codigo', `/cuenta/codigo/${oferta.id}`, 'cuenta'], ['cuenta-favoritos', '/cuenta/favoritos', 'cuenta'],
-  ['cuenta-sellos', '/cuenta/sellos', 'cuenta'], ['cuenta-ajustes', '/cuenta/ajustes', 'cuenta'], ['cuenta-ajustes-notif', '/cuenta/ajustes/notificaciones', 'cuenta'],
+  ['cuenta-tarjetas', '/cuenta/tarjetas', 'cuenta'], ['cuenta-sigues', '/cuenta/sigues', 'cuenta'], ['cuenta-ajustes', '/cuenta/ajustes', 'cuenta'], ['cuenta-ajustes-notif', '/cuenta/ajustes/notificaciones', 'cuenta'],
   ['cuenta-notificaciones', '/cuenta/notificaciones', 'cuenta'], ['cuenta-alertas', '/cuenta/alertas', 'cuenta'], ['cuenta-avisame', '/cuenta/avisame-palabra', 'cuenta'],
   ['cuenta-pedidos', '/cuenta/pedidos', 'cuenta'], ['cuenta-perfil', '/cuenta/perfil', 'cuenta'], ['cuenta-datos', '/cuenta/tus-datos', 'cuenta'],
   ['cuenta-gustos', '/cuenta/gustos', 'cuenta'], ['cuenta-reservar', `/cuenta/reservar/${evento.id}`, 'cuenta'], ['cuenta-ahorro', '/cuenta/ahorro', 'cuenta'],

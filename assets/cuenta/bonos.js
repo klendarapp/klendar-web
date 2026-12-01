@@ -5,7 +5,8 @@
  *   vale): la clave y el secreto se piden a `customer_qr_key` y la firma se
  *   calcula aquí con HMAC-SHA256, igual que la app y que la base
  *   (`customer_qr_check`). El secreto solo vive en la memoria de la página.
- * - En «Tus códigos», arriba: el QR de cliente y la sección «Bonos».
+ * - En «Tarjetas y bonos» (/cuenta/tarjetas, app.js): arriba el QR de cliente y,
+ *   debajo de las tarjetas de sellos, el apartado «Bonos».
  * - Cada bono (/cuenta/bono/<id>): usos que quedan, caducidad, qué incluye,
  *   condiciones e historial de usos.
  *
@@ -67,17 +68,7 @@ function bonoEstado(p) {
 /** La barra de lo que queda (neutra: el texto lo dice todo). */
 const bonoBarra = (p) => `<span class="bono-barra" aria-hidden="true"><span style="width:${p.uses_total ? Math.round((p.uses_left / p.uses_total) * 100) : 0}%"></span></span>`;
 
-/** «Tu QR de cliente», arriba en «Tus códigos». */
-function bonoFilaQr() {
-  return `<a class="ocard" href="/cuenta/qr-cliente">
-      <span class="ph">${ic('qr_code_2')}</span>
-      <span class="ocard-body"><b>${esc(t('Tu QR de cliente'))}</b>
-        <span class="muted">${esc(t('Para comprar o usar bonos en el local'))}</span>
-      </span>
-    </a>`;
-}
-
-/** Un bono en «Tus códigos». */
+/** Un bono en «Tarjetas y bonos». */
 function bonoFila(p) {
   return `<a class="ocard bono" href="/cuenta/bono/${esc(p.id)}">
       ${p.business_logo ? `<img src="${esc(p.business_logo)}" alt="" loading="lazy">` : `<span class="ph">${ic('local_activity')}</span>`}
@@ -111,7 +102,7 @@ RUTAS['qr-cliente'] = async () => {
   const desfase = Number(clave.now || 0) - Math.floor(Date.now() / 1000);
   const paso = Number(clave.step || 30);
   pinta(`
-    <p class="crumbs"><a href="/cuenta/codigos">${esc(t('Tus códigos'))}</a></p>
+    <p class="crumbs"><a href="/cuenta/tarjetas">${esc(t('Tarjetas y bonos'))}</a></p>
     <div class="ticket">
       <h1>${esc(t('Tu QR de cliente'))}</h1>
       <p>${esc(t('Enséñaselo al negocio para cargar un bono o descontar un uso.'))}</p>
@@ -149,14 +140,14 @@ RUTAS.bono = async ([id]) => {
   const p = await bonoMio(id);
   if (!p) {
     pinta(pantallaVacia({ icono: 'local_activity', titulo: t('Ese bono no está'), h: 'h1',
-      texto: t('Puede que el negocio deshiciera la venta. Tus bonos están en «Tus códigos».'),
-      botones: `<a class="pill accent" href="/cuenta/codigos">${esc(t('Tus códigos'))}</a>` }));
+      texto: t('Puede que el negocio deshiciera la venta. Tus bonos están en «Tarjetas y bonos».'),
+      botones: `<a class="pill accent" href="/cuenta/tarjetas">${esc(t('Tarjetas y bonos'))}</a>` }));
     return;
   }
   const usos = p.uses || [];
   const dato = (k, v) => (v ? `<div class="fila fila-dato"><span class="fila-t"><small>${esc(k)}</small><b>${esc(v)}</b></span></div>` : '');
   pinta(`
-    <p class="crumbs"><a href="/cuenta/codigos">${esc(t('Tus códigos'))}</a></p>
+    <p class="crumbs"><a href="/cuenta/tarjetas">${esc(t('Tarjetas y bonos'))}</a></p>
     <h1>${esc(p.name)}</h1>
     <p class="muted">${p.business_slug ? `<a href="${PUB_EN ? '/en' : ''}/b/${esc(p.business_slug)}">${esc(p.business_name)}</a>` : esc(p.business_name || '')}</p>
     <div class="bono-caja">

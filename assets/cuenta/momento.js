@@ -139,7 +139,7 @@ RUTAS.momento = async ([token]) => {
       r.auto_stamps > 0 ? (r.auto_stamps === 1 ? 'Y 1 sello más en tus tarjetas de aquí.'
         : `Y ${r.auto_stamps} sellos más en tus tarjetas de aquí.`) : '',
     ].filter(Boolean);
-    const [href, texto] = r.kind === 'stamps' ? ['/cuenta/sellos', 'Tarjetas de sellos']
+    const [href, texto] = r.kind === 'stamps' ? ['/cuenta/tarjetas', 'Tarjetas y bonos']
       : r.kind === 'pass_use' && r.pass?.id ? [`/cuenta/bono/${r.pass.id}`, 'Bonos'] : ['/cuenta/codigos', 'Tus códigos'];
     pinta(`
       <div class="ticket canjeado momento" role="status">

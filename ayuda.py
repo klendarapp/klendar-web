@@ -19,6 +19,9 @@ respuesta solo `<a href>` y `<strong>`; los enlaces, relativos a la web
 
 - `soporte=1|2…`: sale en Soporte, en ese orden;
 - `soporte_q_es/en`: otra pregunta en Soporte (allí son títulos);
+- `soporte_a_es/en`: otra respuesta en Soporte (es un texto legal: cambiarla
+  lleva fecha y línea en su historial, `build_legal.py`; con esto, la Ayuda
+  puede ponerse al día sin tocar Soporte);
 - `ayuda=False`: solo en Soporte (no en el centro de ayuda; p. ej. si allí
   ya hay otra que dice lo mismo);
 - `app=False`: solo en la web, no en la app (precios, cómo se paga, permanencia);
@@ -132,10 +135,13 @@ PREGUNTAS = [
       'Yes. In Account → Settings → “Your plans in your calendar” (on the web, in “Your account” → Settings) choose Google Calendar, Apple / iPhone or copy the link for any other calendar. It shows the events you\'re going to, your reservations, codes with a time and the dates added by the series you follow, and it updates itself: if something is cancelled, it disappears. Google can take a few hours to show changes. Anyone with the link can see your plans: if it gets out, change it there.'),
     P('dejar-de-seguir-serie', 'ti',
       'Dejar de seguir una serie',
-      'En la ficha de cualquier fecha de la serie pulsa «Sigues la serie» → «Dejar de seguir», o en Cuenta → «Series que sigues». Para no recibir avisos de ninguna serie: Ajustes → Notificaciones → «Series que sigues».',
+      'En la ficha de cualquier fecha de la serie pulsa «Sigues la serie» → «Dejar de seguir», o en Cuenta → «Lo que sigues» → «Series». Para no recibir avisos de ninguna serie: Ajustes → Notificaciones → «Series que sigues».',
       'Unfollowing a series',
-      'On the page of any date in the series tap “You\'re following the series” → “Unfollow”, or go to Account → “Series you follow”. To stop notifications for all series: Settings → Notifications → “Series you follow”.',
-      soporte=8),
+      'On the page of any date in the series tap “You\'re following the series” → “Unfollow”, or go to Account → “What you follow” → “Series”. To stop notifications for all series: Settings → Notifications → “Series you follow”.',
+      soporte=8,
+      # En Soporte (texto legal), la respuesta de antes hasta su próxima versión.
+      soporte_a_es='En la ficha de cualquier fecha de la serie pulsa «Sigues la serie» → «Dejar de seguir», o en Cuenta → «Series que sigues». Para no recibir avisos de ninguna serie: Ajustes → Notificaciones → «Series que sigues».',
+      soporte_a_en='On the page of any date in the series tap “You\'re following the series” → “Unfollow”, or go to Account → “Series you follow”. To stop notifications for all series: Settings → Notifications → “Series you follow”.'),
     P('traduccion-no-correcta', 'ti',
       'La traducción no es correcta',
       'Pulsa «Ver original»: lo que vale es lo que escribió el negocio. Las traducciones las hace <a href="https://cloud.google.com/translate">Google Translate</a>, solo cuando tocas «Traducir» o si tienes encendido «Traducir siempre automáticamente» (Ajustes). Si la traducción cambia el sentido de una oferta, escríbenos a <a href="mailto:info@klendar.app">info@klendar.app</a>.',
@@ -251,9 +257,9 @@ PREGUNTAS = [
       "So you have it to hand at the door without looking for the app. It shows the code you'll use first, when it has 6 hours or less left or, for a reservation, from 2 hours before the event. On Android it's a pinned notification with the countdown that doesn't show the code: tap it and, once unlocked, there it is. On iPhone it's a Live Activity with the countdown (and its QR code on your Apple Watch); if you've added the Klendar widget to your lock screen, it shows the countdown too, never the code. It goes away by itself when it expires and, once it's validated, as soon as the app finds out (if the app is closed, maybe when you open it again). Turn it off in Account → Settings → Notifications → “Lock screen” (on each phone)."),
     P('sellos-y-bonos', 'ti',
       '¿Cómo funcionan los sellos y los bonos?',
-      'Los sellos, como las tarjetas de cartón: en un sitio con tarjeta, cada canje (o cada visita con el QR del local, si lo tiene) suma un sello y, al completarla, pulsas «Pedir el premio» y enseñas el código. Las tienes en Cuenta → «Tarjetas de sellos». Los bonos («10 cafés», «5 clases») los compras y los pagas en el local: el negocio te lo carga escaneando «Tu QR de cliente» (en Tus códigos) y te descuenta un uso cada vez que lo enseñas. Klendar solo lleva la cuenta: el bono lo vende y lo cumple el negocio. Los avisos, en Ajustes → Notificaciones («Sellos y premios» y «Tus bonos»).',
+      'Los sellos, como las tarjetas de cartón: en un sitio con tarjeta, cada canje (o cada visita con el QR del local, si lo tiene) suma un sello y, al completarla, pulsas «Pedir el premio» y enseñas el código. Las tienes en Cuenta → «Tarjetas y bonos». Los bonos («10 cafés», «5 clases») los compras y los pagas en el local: el negocio te lo carga escaneando «Tu QR de cliente» (en Tarjetas y bonos) y te descuenta un uso cada vez que lo enseñas. Klendar solo lleva la cuenta: el bono lo vende y lo cumple el negocio. Los avisos, en Ajustes → Notificaciones («Sellos y premios» y «Tus bonos»).',
       'How do stamps and passes work?',
-      "Stamps work like paper loyalty cards: at a place with a card, each redemption (or each visit with the venue's QR code, if it has one) adds a stamp and, when the card is full, you tap “Claim the reward” and show the code. You'll find them in Account → “Stamp cards”. Passes (“10 coffees”, “5 classes”) are bought and paid for at the venue: the business adds yours by scanning “Your customer QR code” (in Your codes) and takes off one use each time you show it. Klendar only keeps count: the business sells the pass and honours it. Alerts are in Settings → Notifications (“Stamps and rewards” and “Your passes”)."),
+      "Stamps work like paper loyalty cards: at a place with a card, each redemption (or each visit with the venue's QR code, if it has one) adds a stamp and, when the card is full, you tap “Claim the reward” and show the code. You'll find them in Account → “Stamp cards and passes”. Passes (“10 coffees”, “5 classes”) are bought and paid for at the venue: the business adds yours by scanning “Your customer QR code” (in Stamp cards and passes) and takes off one use each time you show it. Klendar only keeps count: the business sells the pass and honours it. Alerts are in Settings → Notifications (“Stamps and rewards” and “Your passes”)."),
     P('regalo-cumpleanos', 'ti',
       '¿Hay regalo de cumpleaños?',
       'Si un negocio que tienes en favoritos lo ofrece, sí: el día de tu cumpleaños, a partir de las 9:00, te llega un aviso y un código de regalo, que tienes en Tus códigos → «Regalos y cupones» y enseñas en el local. Uno al año por negocio, y vale los días que diga el negocio. Hace falta tener tu fecha de nacimiento en el perfil y el negocio en favoritos desde antes de ese día. Si apagas «Regalo de cumpleaños» en Ajustes → Notificaciones, no te llega. Si el regalo menciona alcohol, solo es para mayores de edad.',
@@ -389,9 +395,9 @@ PREGUNTAS = [
       'In My business → “Stamp cards” (also on the <a href="/panel">web dashboard</a>) you create up to 5 cards, each with its name, how many stamps it takes and its reward, and you choose what earns a stamp: all publications, only offers, only events or certain categories or publications. Each redemption you validate adds a stamp by itself and, if you turn it on, so does each visit with the QR code on your venue poster (one a day at most). When the card is full, the customer claims the reward and shows you a code, which you validate like any other. Your team can add or remove stamps by hand (for people who have already redeemed something here), and who did it is recorded; changing the card, resetting it to 0 or handing over the reward without a code is for the owner or a manager.'),
     P('bonos-negocio', 'negocios',
       '¿Qué es un bono?',
-      'Un paquete de varios usos que vendes en tu local, como «10 cafés» o «5 clases». Lo creas en Mi negocio → «Bonos» (también en el <a href="/panel">panel web</a>) con sus usos, su caducidad (o sin caducidad) y sus condiciones. Lo cobras tú en el local, como siempre: Klendar no cobra nada y solo lleva la cuenta de los usos. Para cargarlo o descontar un uso, escanea con «Validar códigos» el QR de cliente de la persona (lo tiene en Tus códigos). Cada venta y cada uso se pueden deshacer durante 10 minutos. Si pausas o quitas un bono, deja de venderse, pero los vendidos siguen valiendo y tienes que cumplirlos.',
+      'Un paquete de varios usos que vendes en tu local, como «10 cafés» o «5 clases». Lo creas en Mi negocio → «Bonos» (también en el <a href="/panel">panel web</a>) con sus usos, su caducidad (o sin caducidad) y sus condiciones. Lo cobras tú en el local, como siempre: Klendar no cobra nada y solo lleva la cuenta de los usos. Para cargarlo o descontar un uso, escanea con «Validar códigos» el QR de cliente de la persona (lo tiene en Tarjetas y bonos). Cada venta y cada uso se pueden deshacer durante 10 minutos. Si pausas o quitas un bono, deja de venderse, pero los vendidos siguen valiendo y tienes que cumplirlos.',
       'What is a pass?',
-      'A bundle of several uses that you sell at your venue, like “10 coffees” or “5 classes”. You create it in My business → “Passes” (also on the <a href="/panel">web dashboard</a>) with its uses, its expiry (or none) and its conditions. You charge for it at your venue, as always: Klendar charges nothing and only keeps count of the uses. To add one or take off a use, scan the person\'s customer QR code (they have it in Your codes) with “Validate codes”. Each sale and each use can be undone for 10 minutes. If you pause or remove a pass, it stops being sold, but the ones already sold are still valid and you have to honour them.'),
+      'A bundle of several uses that you sell at your venue, like “10 coffees” or “5 classes”. You create it in My business → “Passes” (also on the <a href="/panel">web dashboard</a>) with its uses, its expiry (or none) and its conditions. You charge for it at your venue, as always: Klendar charges nothing and only keeps count of the uses. To add one or take off a use, scan the person\'s customer QR code (they have it in Stamp cards and passes) with “Validate codes”. Each sale and each use can be undone for 10 minutes. If you pause or remove a pass, it stops being sold, but the ones already sold are still valid and you have to honour them.'),
     P('cupon-proxima-visita', 'negocios',
       '¿Qué es el cupón para la próxima visita?',
       'Un detalle para que vuelvan: lo activas en Mi negocio → «Cupón para la próxima visita» (también en el <a href="/panel">panel web</a>) y, cada vez que validas un canje, esa persona recibe un cupón para su próxima visita: un descuento (del 5 al 50 %) o un regalo. Vale desde el día siguiente durante los días que elijas y se valida en «Validar códigos», como los demás. Uno por visita (dos códigos el mismo día dan uno) y como mucho de 1 a 4 al mes por persona, lo que elijas. Tu equipo no los recibe y, si menciona alcohol, solo lo reciben mayores de edad.',
@@ -548,7 +554,7 @@ def categorias(para, lang, app=False):
 def soporte(lang):
     """Las de Soporte, en su orden: [(pregunta, respuesta)]."""
     xs = sorted((p for p in PREGUNTAS if p.get('soporte')), key=lambda p: p['soporte'])
-    return [(p.get(f'soporte_q_{lang}') or p[f'q_{lang}'], p[f'a_{lang}']) for p in xs]
+    return [(p.get(f'soporte_q_{lang}') or p[f'q_{lang}'], p.get(f'soporte_a_{lang}') or p[f'a_{lang}']) for p in xs]
 
 
 def soporte_html(lang, correo=CORREO):

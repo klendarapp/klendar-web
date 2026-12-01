@@ -393,7 +393,7 @@
         var linea = document.createElement('span');
         linea.className = 'sellos-mios';
         linea.innerHTML = '<b>' + esc(T.stamps(n, g)) + '</b> · ' + (listo
-          ? esc(T.ready) + ' <a href="' + esc(cuenta('sellos')) + '">' + esc(c.pending_code ? T.showCode : T.claim) + '</a>'
+          ? esc(T.ready) + ' <a href="' + esc(cuenta('tarjetas')) + '">' + esc(c.pending_code ? T.showCode : T.claim) + '</a>'
           : esc(T.missing(Math.max(0, g - n))));
         el.appendChild(document.createElement('br'));
         el.appendChild(linea);

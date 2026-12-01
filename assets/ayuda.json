@@ -1,5 +1,5 @@
 {
- "version": "3ec026c6b187",
+ "version": "2927f2e6577f",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -240,7 +240,7 @@
     "q": "Dejar de seguir una serie",
     "a": [
      {
-      "t": "En la ficha de cualquier fecha de la serie pulsa «Sigues la serie» → «Dejar de seguir», o en Cuenta → «Series que sigues». Para no recibir avisos de ninguna serie: Ajustes → Notificaciones → «Series que sigues»."
+      "t": "En la ficha de cualquier fecha de la serie pulsa «Sigues la serie» → «Dejar de seguir», o en Cuenta → «Lo que sigues» → «Series». Para no recibir avisos de ninguna serie: Ajustes → Notificaciones → «Series que sigues»."
      }
     ]
    },
@@ -260,7 +260,7 @@
     "q": "¿Cómo funcionan los sellos y los bonos?",
     "a": [
      {
-      "t": "Los sellos, como las tarjetas de cartón: en un sitio con tarjeta, cada canje (o cada visita con el QR del local, si lo tiene) suma un sello y, al completarla, pulsas «Pedir el premio» y enseñas el código. Las tienes en Cuenta → «Tarjetas de sellos». Los bonos («10 cafés», «5 clases») los compras y los pagas en el local: el negocio te lo carga escaneando «Tu QR de cliente» (en Tus códigos) y te descuenta un uso cada vez que lo enseñas. Klendar solo lleva la cuenta: el bono lo vende y lo cumple el negocio. Los avisos, en Ajustes → Notificaciones («Sellos y premios» y «Tus bonos»)."
+      "t": "Los sellos, como las tarjetas de cartón: en un sitio con tarjeta, cada canje (o cada visita con el QR del local, si lo tiene) suma un sello y, al completarla, pulsas «Pedir el premio» y enseñas el código. Las tienes en Cuenta → «Tarjetas y bonos». Los bonos («10 cafés», «5 clases») los compras y los pagas en el local: el negocio te lo carga escaneando «Tu QR de cliente» (en Tarjetas y bonos) y te descuenta un uso cada vez que lo enseñas. Klendar solo lleva la cuenta: el bono lo vende y lo cumple el negocio. Los avisos, en Ajustes → Notificaciones («Sellos y premios» y «Tus bonos»)."
      }
     ]
    },
@@ -677,7 +677,7 @@
     "q": "¿Qué es un bono?",
     "a": [
      {
-      "t": "Un paquete de varios usos que vendes en tu local, como «10 cafés» o «5 clases». Lo creas en Mi negocio → «Bonos» (también en el panel web) con sus usos, su caducidad (o sin caducidad) y sus condiciones. Lo cobras tú en el local, como siempre: Klendar no cobra nada y solo lleva la cuenta de los usos. Para cargarlo o descontar un uso, escanea con «Validar códigos» el QR de cliente de la persona (lo tiene en Tus códigos). Cada venta y cada uso se pueden deshacer durante 10 minutos. Si pausas o quitas un bono, deja de venderse, pero los vendidos siguen valiendo y tienes que cumplirlos."
+      "t": "Un paquete de varios usos que vendes en tu local, como «10 cafés» o «5 clases». Lo creas en Mi negocio → «Bonos» (también en el panel web) con sus usos, su caducidad (o sin caducidad) y sus condiciones. Lo cobras tú en el local, como siempre: Klendar no cobra nada y solo lleva la cuenta de los usos. Para cargarlo o descontar un uso, escanea con «Validar códigos» el QR de cliente de la persona (lo tiene en Tarjetas y bonos). Cada venta y cada uso se pueden deshacer durante 10 minutos. Si pausas o quitas un bono, deja de venderse, pero los vendidos siguen valiendo y tienes que cumplirlos."
      }
     ]
    },
@@ -1012,7 +1012,7 @@
     "q": "Unfollowing a series",
     "a": [
      {
-      "t": "On the page of any date in the series tap “You're following the series” → “Unfollow”, or go to Account → “Series you follow”. To stop notifications for all series: Settings → Notifications → “Series you follow”."
+      "t": "On the page of any date in the series tap “You're following the series” → “Unfollow”, or go to Account → “What you follow” → “Series”. To stop notifications for all series: Settings → Notifications → “Series you follow”."
      }
     ]
    },
@@ -1032,7 +1032,7 @@
     "q": "How do stamps and passes work?",
     "a": [
      {
-      "t": "Stamps work like paper loyalty cards: at a place with a card, each redemption (or each visit with the venue's QR code, if it has one) adds a stamp and, when the card is full, you tap “Claim the reward” and show the code. You'll find them in Account → “Stamp cards”. Passes (“10 coffees”, “5 classes”) are bought and paid for at the venue: the business adds yours by scanning “Your customer QR code” (in Your codes) and takes off one use each time you show it. Klendar only keeps count: the business sells the pass and honours it. Alerts are in Settings → Notifications (“Stamps and rewards” and “Your passes”)."
+      "t": "Stamps work like paper loyalty cards: at a place with a card, each redemption (or each visit with the venue's QR code, if it has one) adds a stamp and, when the card is full, you tap “Claim the reward” and show the code. You'll find them in Account → “Stamp cards and passes”. Passes (“10 coffees”, “5 classes”) are bought and paid for at the venue: the business adds yours by scanning “Your customer QR code” (in Stamp cards and passes) and takes off one use each time you show it. Klendar only keeps count: the business sells the pass and honours it. Alerts are in Settings → Notifications (“Stamps and rewards” and “Your passes”)."
      }
     ]
    },
@@ -1449,7 +1449,7 @@
     "q": "What is a pass?",
     "a": [
      {
-      "t": "A bundle of several uses that you sell at your venue, like “10 coffees” or “5 classes”. You create it in My business → “Passes” (also on the web dashboard) with its uses, its expiry (or none) and its conditions. You charge for it at your venue, as always: Klendar charges nothing and only keeps count of the uses. To add one or take off a use, scan the person's customer QR code (they have it in Your codes) with “Validate codes”. Each sale and each use can be undone for 10 minutes. If you pause or remove a pass, it stops being sold, but the ones already sold are still valid and you have to honour them."
+      "t": "A bundle of several uses that you sell at your venue, like “10 coffees” or “5 classes”. You create it in My business → “Passes” (also on the web dashboard) with its uses, its expiry (or none) and its conditions. You charge for it at your venue, as always: Klendar charges nothing and only keeps count of the uses. To add one or take off a use, scan the person's customer QR code (they have it in Stamp cards and passes) with “Validate codes”. Each sale and each use can be undone for 10 minutes. If you pause or remove a pass, it stops being sold, but the ones already sold are still valid and you have to honour them."
      }
     ]
    },

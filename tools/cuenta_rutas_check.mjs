@@ -98,10 +98,10 @@ const enlacesViejos = (p) => p.evaluate(() => [...document.querySelectorAll('a[h
 // ── Con sesión: cada ruta, en carga directa y al recargar ─────────────────
 const CON_SESION = [
   ['', /Hola|Hello|Ana/], ['planes', /planes|plans/i], ['favoritos', /Favoritos|Favourites/], ['codigos', /Tus códigos|Your codes/],
-  ['sellos', /sellos|stamp/i], ['notificaciones', /Notificaciones|Notifications/], ['alertas', /Avísame|Alert/i], ['series', /Series/i],
+  ['tarjetas', /Tarjetas y bonos|Stamp cards and passes/], ['notificaciones', /Notificaciones|Notifications/], ['alertas', /Avísame|Alert/i], ['sigues', /Lo que sigues|What you follow/],
   ['ajustes', /Ajustes|Settings/], ['ajustes/notificaciones', /Notificaciones|Notifications/], ['ajustes/calendario', /calendario|calendar/i], ['ajustes/lo-que-ves', /Lo que ves|What you see/i],
   ['ajustes/bloqueadas', /bloquead|blocked/i], ['perfil', /perfil|profile/i], ['amigos', /Amigos|Friends/], ['gustos', /gustos|interests/i],
-  ['equipos', /Equipos|Teams/], ['artistas', /Artistas|Artists/], ['pedidos', /pedido|asked|request/i], ['ahorro', /ahorrado|saved/i],
+  ['pedidos', /pedido|asked|request/i], ['ahorro', /ahorrado|saved/i],
   ['grupos', /peticiones|requests/i], ['invitaciones', /Invitaciones|Invitations/], ['sugerencias', /sugerencia|suggest/i], ['qr-cliente', /QR/],
   ['pedir-local', /local|venue|place/i], ['alerta/nueva', /Avísame|Alert/i],
 ];

@@ -178,13 +178,14 @@ for (const [motor, tipo] of [['chromium', pw.chromium], ['webkit', pw.webkit]].f
       await p.goto(`${BASE}/cuenta/equipos`, { waitUntil: 'networkidle' });
       await p.waitForSelector('.equipos-lista');
       const txt = await p.locator('main').innerText();
-      ok(/Equipos y deportistas que sigues/.test(txt), `${motor} ${t} cuenta: el título`);
+      // Desde el 30-11, en «Lo que sigues» (`/cuenta/sigues?apartado=equipos`).
+      ok(/Lo que sigues/.test(txt) && /Equipos y deportistas/.test(txt) && new URL(p.url()).searchParams.get('apartado') === 'equipos', `${motor} ${t} cuenta: «Lo que sigues», en su apartado`);
       ok(/Fernando Alonso/.test(txt) && /Piloto · Fórmula 1/.test(txt), `${motor} ${t} cuenta: el piloto con su etiqueta`);
       ok(/Real Madrid CF · Equipo · LaLiga/.test(txt), `${motor} ${t} cuenta: el equipo con la suya`);
       ok(/Competición/.test(txt), `${motor} ${t} cuenta: la competición`);
       ok(await sinScroll(p), `${motor} ${t} cuenta: sin desplazamiento lateral`);
       await p.screenshot({ path: `${OUT}/seguir-cuenta-${motor}-${t}.png`, fullPage: false });
-      await p.locator('[data-seguir-equipo]').first().click();
+      await p.locator('#ap-equipos [data-seguir-equipo]').first().click();
       await p.locator('dialog input[name=q]').fill('alo');
       await p.waitForSelector('dialog .eq-fila');
       const filas = await p.locator('dialog .eq-fila').allInnerTexts();

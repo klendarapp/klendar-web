@@ -189,12 +189,12 @@ async function codigos(nav, nombre, t, vp) {
   // Sin cámara en el navegador (WebKit de Playwright en Windows), el botón no sale.
   const conCamara = await p.evaluate(() => !!navigator.mediaDevices?.getUserMedia);
   ok(await p.locator('a[href="/cuenta/escanear"]', { hasText: 'Escanear un QR' }).count() === (conCamara ? 1 : 0), `${tag} códigos: «Escanear un QR» (${conCamara ? 'con' : 'sin'} cámara)`);
-  ok(await p.locator(`a.ocard[href="/cuenta/sellos?premio=${CARD}"]`).count() === 1, `${tag} códigos: el premio vivo abre su QR`);
-  await p.locator(`a.ocard[href="/cuenta/sellos?premio=${CARD}"]`).click();
+  ok(await p.locator(`a.ocard[href="/cuenta/tarjetas?premio=${CARD}"]`).count() === 1, `${tag} códigos: el premio vivo abre su QR`);
+  await p.locator(`a.ocard[href="/cuenta/tarjetas?premio=${CARD}"]`).click();
   await p.waitForSelector('.ticket .qr');
   ok(estado.llamadas.some(([f, b]) => f === 'claim_stamp_reward' && b.p_card === CARD), `${tag} sellos: «Ver el código» sin pulsar otra vez`);
   await p.screenshot({ path: `${OUT}/cuenta-premio-qr-${nombre}-${t}.png` });
-  await p.goto(`${BASE}/cuenta/sellos`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/cuenta/tarjetas`, { waitUntil: 'networkidle' });
   await p.waitForSelector('.huecos');
   ok(await p.locator('.huecos').getAttribute('aria-label') === '4 de 10 sellos', `${tag} sellos: «4 de 10 sellos» para el lector`);
   ok(/la tarjeta ha subido a 12/.test(await p.locator('main').innerText()), `${tag} sellos: «la tarjeta ha subido a 12»`);

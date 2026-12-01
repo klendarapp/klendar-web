@@ -1,4 +1,4 @@
-/* «Tu cuenta» → «Equipos y deportistas que sigues» (/cuenta/equipos), como la app
+/* «Tu cuenta» → «Lo que sigues» › «Equipos y deportistas» (/cuenta/sigues?apartado=equipos), como la app
  * (/partidos/equipos; migraciones 20261201100000_partidos y
  * 20261260100070_seguir_lo_que_sea de la app).
  *
@@ -6,13 +6,13 @@
  *   · Fórmula 1») con el próximo evento de cada uno (a su página pública,
  *   /partidos/<id>), «Dejar de seguir» y «Seguir», que abre el buscador
  *   único (`follow_search`).
- * - `/cuenta/equipos?seguir=<id>&nombre=<nombre>[&tipo=<kind>&deporte=<sport>]`:
+ * - `/cuenta/sigues?apartado=equipos&seguir=<id>&nombre=<nombre>[&tipo=<kind>&deporte=<sport>]`
+ *   (o `/cuenta/equipos?seguir=…`, la de antes, que lleva ahí):
  *   lo que manda «Seguir a Real Madrid» desde la web pública sin sesión. Al
  *   entrar, se sigue; si el
  *   enlace no viene de un botón de esta web (sin la marca de
  *   /assets/seguir.js), primero se pregunta (`confirmaEnlace`).
- * - La fila de la portada de la cuenta (`filaEquipos`), debajo de «Series que
- *   sigues».
+ * - El apartado de «Lo que sigues» (`apartadoEquipos`; la pantalla, en app.js).
  *
  * Va después de app.js y usa lo suyo (`RUTAS`, `llamar`, `pinta`, `esc`,
  * `ic`, `fila`, `toast`, `exigeSesion`, `confirmaEnlace`, `ocupado`…). Los
@@ -22,99 +22,90 @@
 
 const KEm = globalThis.KlendarEmisiones;
 const SE = () => KEm.t(LANG);
-/** sports_soccer (Material Icons, Apache 2.0): no está en la fuente recortada. */
-const BALON_SVG = 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 3.3 1.35-.95c1.82.56 3.37 1.76 4.38 3.34l-.39 1.34-1.35.46L13 6.7V5.3zm-3.35-.95L11 5.3v1.4L7.01 9.49l-1.35-.46-.39-1.34c1.01-1.57 2.56-2.77 4.38-3.34zM7.08 17.11l-1.14.1C4.73 15.81 4 13.99 4 12c0-.12.01-.23.02-.35l1-.73 1.38.48 1.46 4.34-.78 1.37zm7.42 2.48c-.79.26-1.63.41-2.5.41s-1.71-.15-2.5-.41l-.69-1.49.64-1.1h5.11l.64 1.11-.7 1.48zM14.27 15H9.73l-1.35-4.02L12 8.44l3.63 2.54L14.27 15zm3.79 2.21-1.14-.1-.79-1.37 1.46-4.34 1.39-.47 1 .73c.01.11.02.22.02.34 0 1.99-.73 3.81-1.94 5.21z';
-const icBalon = (s = 24) => `<svg class="ms-svg" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path fill="currentColor" d="${BALON_SVG}"/></svg>`;
 const UUID_EQ = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const partidoWeb = (id) => `${PUB_EN ? '/en/matches/' : '/partidos/'}${encodeURIComponent(id)}`;
-
-/** La fila de la portada de «Tu cuenta» (grupo Preferencias). */
-function filaEquipos() {
-  return `<a class="fila" href="/cuenta/equipos">${icBalon()}
-    <span class="fila-t"><b>${esc(SE().teamsYouFollow)}</b><small>${esc(EN ? "We'll let you know before their matches" : 'Te avisamos antes de sus partidos')}</small></span>
-    ${ic('chevron_right')}</a>`;
-}
 
 const errorEquipo = (e) => (e?.clave === 'too_many' ? SE().tooMany : e?.message || amable(''));
 const KINDS = ['team', 'athlete', 'competition'];
 
-/** «Equipos y deportistas que sigues». */
+/** `/cuenta/equipos` (enlaces de antes, también con `?seguir=…`): a «Lo que
+ * sigues», en su apartado y con lo que traiga. */
 RUTAS.equipos = async (_partes, params) => {
-  const S = SE();
+  const q = new URLSearchParams([['apartado', 'equipos'], ...[...params].filter(([k]) => !FIJOS.includes(k) && k !== 'apartado')]);
+  irA(`sigues?${q}`, { reemplaza: true });
+};
+
+/** Llega de «Seguir a Real Madrid» (la web pública, sin sesión:
+ * `?seguir=<id>&nombre=…[&tipo=…&deporte=…]`): se sigue y se quita de la
+ * dirección (recargar no lo vuelve a hacer). Sin la marca del botón de esta
+ * web, primero se pregunta. false: aún no (la pantalla de confirmar está pintada). */
+async function seguirEquipoDeEnlace(params) {
   const seguir = params.get('seguir') || '';
+  if (!UUID_EQ.test(seguir)) return true;
   const nombre = String(params.get('nombre') || '').trim().slice(0, 60);
-  const aqui = UUID_EQ.test(seguir) ? `equipos?seguir=${encodeURIComponent(seguir)}${nombre ? `&nombre=${encodeURIComponent(nombre)}` : ''}` : 'equipos';
-  if (!exigeSesion(aqui)) return;
+  const quien = nombre || (EN ? 'this team' : 'este equipo');
+  const tipo = KINDS.includes(params.get('tipo')) ? params.get('tipo') : 'team';
+  const dep = KEm.DEPORTES.includes(params.get('deporte')) ? params.get('deporte') : '';
+  const item = { name: quien, kind: tipo, sport: dep };
+  const sigue = await confirmaEnlace(`equipos?seguir=${seguir}`, {
+    titulo: KEm.seguirTxt(item, LANG),
+    texto: EN ? "We'll let you know before each match which bars nearby are showing it." : 'Te avisamos antes de cada partido con los bares que lo ponen cerca.',
+    boton: KEm.seguirTxt(item, LANG),
+    volver: '/cuenta/sigues?apartado=equipos',
+  });
+  if (!sigue) return false;
+  ponRuta('sigues?apartado=equipos');
+  try {
+    await llamar('follow_broadcast_team', { p_team: seguir });
+    guardaZonaAvisos();
+    toast(KEm.seguidoTxt(item, LANG));
+  } catch (e) { toast(errorEquipo(e), true); }
+  return true;
+}
 
-  // Llega de «Seguir a Real Madrid» (la web pública): se sigue y se quita de
-  // la dirección (recargar no lo vuelve a hacer).
-  if (UUID_EQ.test(seguir)) {
-    const quien = nombre || (EN ? 'this team' : 'este equipo');
-    const tipo = KINDS.includes(params.get('tipo')) ? params.get('tipo') : 'team';
-    const dep = KEm.DEPORTES.includes(params.get('deporte')) ? params.get('deporte') : '';
-    const item = { name: quien, kind: tipo, sport: dep };
-    const sigue = await confirmaEnlace(`equipos?seguir=${seguir}`, {
-      titulo: KEm.seguirTxt(item, LANG),
-      texto: EN ? "We'll let you know before each match which bars nearby are showing it." : 'Te avisamos antes de cada partido con los bares que lo ponen cerca.',
-      boton: KEm.seguirTxt(item, LANG),
-      volver: '/cuenta/equipos',
-    });
-    if (!sigue) return;
-    ponRuta(`equipos`);
-    try {
-      await llamar('follow_broadcast_team', { p_team: seguir });
-      guardaZonaAvisos();
-      toast(KEm.seguidoTxt(item, LANG));
-    } catch (e) { toast(errorEquipo(e), true); }
-  }
-
-  const lista = (await llamar('my_followed_teams', { p_lang: LANG })) || [];
-  const cabeza = `<p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
-    <h1>${esc(S.teamsYouFollow)}</h1>`;
+/** «Equipos y deportistas» en «Lo que sigues» (/cuenta/sigues): «Seguir» (el
+ * buscador) y la lista con el próximo partido de cada uno y «Dejar de
+ * seguir»; sin ninguno, cómo se sigue y «Seguir». `alCambiar`: repinta. */
+function apartadoEquipos(lista, alCambiar) {
+  const S = SE();
   // Neutro con borde (el coral, solo para el botón principal y las ofertas).
-  const botonSeguir = `<button type="button" class="pill" data-seguir-equipo>${esc(S.followTeam)}</button>`;
-  if (!lista.length) {
-    pinta(`${cabeza}
-      <section class="vacio">
-        <span class="vacio-ic">${icBalon(30)}</span>
-        <h2>${esc(S.noFollows)}</h2>
-        <p>${esc(S.noTeams)}</p>
-        <div class="vacio-botones">${botonSeguir.replace('class="pill"', 'class="pill accent"')}</div>
-      </section>`);
-  } else {
-    const tz = KZ ? KZ.MADRID : undefined;
-    const lang = LANG;
-    pinta(`${cabeza}
-      <p class="acciones">${botonSeguir}</p>
-      <div class="equipos-lista">${lista.map((x) => {
-        const n = x.next;
-        const sub = KEm.detalleSeguir(x, lang);
-        const proximo = n && UUID_EQ.test(n.id || '')
-          ? `<div class="lista">${fila({ href: partidoWeb(n.id), icono: 'explore', titulo: n.title,
-            detalle: [KEm.cuandoLargo(n, tz, lang), n.competition].filter(Boolean).join(' · ') })}</div>`
-          : `<p class="muted">${esc(EN ? 'No matches coming up' : 'Sin partidos a la vista')}</p>`;
-        return `<section class="bloque equipo">
-          <h2>${esc(KEm.tituloSeguir(x))}</h2>
-          ${sub ? `<p class="muted">${esc(sub)}</p>` : ''}
-          ${proximo}
-          <p><button type="button" class="pill" data-dejar="${esc(x.id)}">${esc(S.unfollow)}</button></p>
-        </section>`;
-      }).join('')}</div>`);
+  const botonSeguir = `<p class="acciones"><button type="button" class="pill" data-seguir-equipo>${esc(S.followTeam)}</button></p>`;
+  const engancha = () => {
     // Dejar de seguir se confirma, como en la app.
-    $$('[data-dejar]').forEach((b) => b.addEventListener('click', async () => {
-      const x = lista.find((y) => y.id === b.dataset.dejar) || { name: '' };
-      if (!(await confirma({ titulo: S.unfollow, texto: KEm.siguesTxt(x, lang), aceptar: S.unfollow, peligro: true }))) return;
+    $$('[data-dejar-equipo]').forEach((b) => b.addEventListener('click', async () => {
+      const x = lista.find((y) => y.id === b.dataset.dejarEquipo) || { name: '' };
+      if (!(await confirma({ titulo: S.unfollow, texto: KEm.siguesTxt(x, LANG), aceptar: S.unfollow, peligro: true }))) return;
       ocupado(b, async () => {
         try {
-          await llamar('unfollow_broadcast_team', { p_team: b.dataset.dejar });
-          toast(KEm.yaNoTxt(x, lang));
-          RUTAS.equipos([], new URLSearchParams());
+          await llamar('unfollow_broadcast_team', { p_team: b.dataset.dejarEquipo });
+          toast(KEm.yaNoTxt(x, LANG));
+          alCambiar();
         } catch (e) { toast(errorEquipo(e), true); }
       });
     }));
-  }
-  $$('[data-seguir-equipo]').forEach((b) => b.addEventListener('click', () => buscaEquipo(() => RUTAS.equipos([], new URLSearchParams()))));
-};
+    $$('[data-seguir-equipo]').forEach((b) => b.addEventListener('click', () => buscaEquipo(alCambiar)));
+  };
+  if (!lista.length) return { html: `<p class="muted apartado-vacio">${esc(S.noTeams)}</p>${botonSeguir}`, engancha };
+  const tz = KZ ? KZ.MADRID : undefined;
+  return {
+    html: `${botonSeguir}
+      <div class="equipos-lista">${lista.map((x) => {
+        const n = x.next;
+        const sub = KEm.detalleSeguir(x, LANG);
+        const proximo = n && UUID_EQ.test(n.id || '')
+          ? `<div class="lista">${fila({ href: partidoWeb(n.id), icono: 'explore', titulo: n.title,
+            detalle: [KEm.cuandoLargo(n, tz, LANG), n.competition].filter(Boolean).join(' · ') })}</div>`
+          : `<p class="muted">${esc(EN ? 'No matches coming up' : 'Sin partidos a la vista')}</p>`;
+        return `<section class="bloque equipo">
+          <h3>${esc(KEm.tituloSeguir(x))}</h3>
+          ${sub ? `<p class="muted">${esc(sub)}</p>` : ''}
+          ${proximo}
+          <p><button type="button" class="pill" data-dejar-equipo="${esc(x.id)}">${esc(S.unfollow)}</button></p>
+        </section>`;
+      }).join('')}</div>`,
+    engancha,
+  };
+}
 
 /** «Seguir»: el buscador único (equipos, deportistas y competiciones, por
  * nombre, siglas o alias) y seguir o dejar de seguir desde la lista. Al
