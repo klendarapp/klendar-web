@@ -1229,6 +1229,7 @@ KL_DIC('gl', {
   "Mientras tanto no se publica y solo lo ves tú. No tienes que hacer nada: te avisamos en cuanto esté.": "Mentres tanto non se publica e só o ves ti. Non tes que facer nada: avisámoste en canto estea.",
   "Mientras tu negocio esté bloqueado por el pago, no recibe encargos nuevos. Los que ya tienes siguen aquí.": "Mentres o teu negocio estea bloqueado polo pagamento, non recibe encargas novas. As que xa tes seguen aquí.",
   "Mira el DNI: +{age}": "Mira o DNI: +{age}",
+  "Lleva el DNI: +{age}": "Leva o DNI: +{age}",
   "Mira tu correo": "Mira o teu correo",
   "Mis favoritos": "Os meus favoritos",
   "Molluscs": "Moluscos",

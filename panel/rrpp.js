@@ -763,10 +763,22 @@ async function rrppFormularioCarga(origen, o) {
     origen && o?.promoter_scope === 'some' ? rpc('offer_promoter_ids', { p_offer: origen }) : Promise.resolve([]),
   ]);
   return {
-    promotores: (lista || []).filter((p) => p.status === 'active' || p.status === 'paused'),
+    promotores: rrppActivos(lista),
+    invitados: (lista || []).some((p) => p.status === 'invited'),
     elegidos: new Set(elegidos || []),
   };
 }
+/** Los que se pueden elegir (activos o en pausa; una invitación aún no). */
+const rrppActivos = (lista) => (lista || []).filter((p) => p.status === 'active' || p.status === 'paused');
+/** Las casillas de «Solo algunos». */
+const rrppCasillas = (ps, elegidos) => ps.map((p) => `<label class="opcion"><input type="checkbox" name="rrpp_elegido" value="${esc(p.id)}" ${elegidos.has(p.id) ? 'checked' : ''}><span>${esc(rrppNombre(p))}${p.status === 'paused' ? ` <small class="muted">· ${esc(bi('En pausa', 'Paused'))}</small>` : ''}</span></label>`).join('');
+/** Sin ningún RRPP todavía: una línea y «Invitar a un RRPP» (Iván, 30-11;
+ * como la app). Se abre en otra pestaña para no perder lo escrito; al
+ * volver a esta, si ya hay alguno, sale la elección. */
+const rrppSinHtml = (invitados) => `<p class="rrpp-sin-txt" style="margin:6px 0 0"><b>${esc(invitados
+  ? bi('Invitación pendiente: en cuanto la acepten, podrás elegir para qué RRPP.', "Invitation pending: once it's accepted, you can choose which promoters.")
+  : bi('Aún no tienes RRPP.', "You don't have any promoters yet."))}</b></p>
+    <p style="margin:8px 0 0"><a class="btn sm" href="/panel/rrpp" target="_blank" rel="noopener">${esc(bi('Invitar a un RRPP', 'Invite a promoter'))}</a></p>`;
 
 /** Las opciones de RRPP del formulario de publicación, en tres trozos (se
  * ven solo con «Solo con el enlace de un RRPP»): `quien` (para qué RRPP, en
@@ -784,12 +796,14 @@ function rrppFormularioHtml(o, datos) {
   const quien = `<div id="rrppOpc" class="rrpp-opc" ${oculto}>
     <p class="hint">${esc(bi('Solo la ve quien entra por el enlace o el QR de un RRPP.',
       "Only people who come in through a promoter's link or QR see it."))}</p>
+    <div id="rrppSin" ${ps.length ? 'hidden' : ''}>${ps.length ? '' : rrppSinHtml(datos?.invitados)}</div>
+    <div id="rrppElige" ${ps.length ? '' : 'hidden'}>
     <p class="rrpp-preg">${esc(bi('¿Para qué RRPP?', 'Which promoters?'))}</p>
-    <label class="opcion"><input type="radio" name="promoter_scope" value="all" ${scope === 'all' ? 'checked' : ''}><span>${esc(bi('Todos', 'All'))}</span></label>
-    <label class="opcion"><input type="radio" name="promoter_scope" value="some" ${scope === 'some' ? 'checked' : ''}><span>${esc(bi('Solo algunos', 'Only some'))}</span></label>
-    <div id="rrppAlgunos" class="rrpp-algunos" ${scope === 'some' ? '' : 'hidden'}>
-      ${ps.length ? ps.map((p) => `<label class="opcion"><input type="checkbox" name="rrpp_elegido" value="${esc(p.id)}" ${datos.elegidos.has(p.id) ? 'checked' : ''}><span>${esc(rrppNombre(p))}${p.status === 'paused' ? ` <small class="muted">· ${esc(bi('En pausa', 'Paused'))}</small>` : ''}</span></label>`).join('')
-        : `<p class="hint">${esc(bi('Aún no tienes RRPP: invítalos en «RRPP».', 'You have no promoters yet: invite them in “Promoters”.'))}</p>`}
+    <label class="opcion"><input type="radio" name="promoter_scope" value="all" ${scope === 'all' || !ps.length ? 'checked' : ''}><span>${esc(bi('Todos', 'All'))}</span></label>
+    <label class="opcion"><input type="radio" name="promoter_scope" value="some" ${scope === 'some' && ps.length ? 'checked' : ''}><span>${esc(bi('Solo algunos', 'Only some'))}</span></label>
+    <div id="rrppAlgunos" class="rrpp-algunos" ${scope === 'some' && ps.length ? '' : 'hidden'}>
+      ${rrppCasillas(ps, datos?.elegidos || new Set())}
+    </div>
     </div>
   </div>`;
   const codigo = `<div id="rrppCod" class="rrpp-opc bl-fila" ${oculto}>
@@ -833,6 +847,27 @@ function rrppFormularioEngancha(v) {
     $('[name=promoter_quota]', v).disabled = sin;
   };
   $$('[name=audience], [name=promoter_scope], [name=rrpp_sin_limite]', v).forEach((el) => el.addEventListener('change', sync));
+  // Sin RRPP: al volver de «Invitar a un RRPP» (otra pestaña), la lista otra
+  // vez; con alguno, la elección («Todos» de serie).
+  const alVolver = async () => {
+    // Fuera del formulario (otra pantalla), se quita.
+    if (!v.isConnected || !$('#rrppSin', v)) {
+      document.removeEventListener('visibilitychange', alVolver);
+      window.removeEventListener('focus', alVolver);
+      return;
+    }
+    if (document.visibilityState !== 'visible' || $('#rrppSin', v).hidden) return;
+    const lista = await rpc('business_promoters_list', { p_business: BIZ.id }).catch(() => null);
+    if (!lista || !v.isConnected) return;
+    const ps = rrppActivos(lista);
+    if (!ps.length) { $('#rrppSin', v).innerHTML = rrppSinHtml(lista.some((p) => p.status === 'invited')); return; }
+    $('#rrppAlgunos', v).innerHTML = rrppCasillas(ps, new Set());
+    $('#rrppSin', v).hidden = true;
+    $('#rrppElige', v).hidden = false;
+    sync();
+  };
+  document.addEventListener('visibilitychange', alVolver);
+  window.addEventListener('focus', alVolver);
   // «Cómo funcionará», en lenguaje normal: cuándo, hasta cuándo vale y a
   // cuántas personas puede apuntar cada RRPP.
   const resumen = () => {
@@ -869,8 +904,10 @@ function rrppFormularioEngancha(v) {
 /** Las columnas `promoter_*` de lo que hay escrito, o `{ error }`. `ids`:
  * los RRPP elegidos si es «Solo algunos». */
 function rrppFormularioLee(v) {
-  const scope = $('[name=promoter_scope]:checked', v)?.value === 'some' ? 'some' : 'all';
-  const ids = $$('[name=rrpp_elegido]:checked', v).map((el) => el.value);
+  // Sin ningún RRPP no se elige: «Todos» (valdrá para los que lleguen).
+  const sinRrpp = $('#rrppElige', v)?.hidden === true;
+  const scope = !sinRrpp && $('[name=promoter_scope]:checked', v)?.value === 'some' ? 'some' : 'all';
+  const ids = sinRrpp ? [] : $$('[name=rrpp_elegido]:checked', v).map((el) => el.value);
   if (scope === 'some' && !ids.length) return { error: bi('Marca al menos un RRPP o elige «Todos».', 'Tick at least one promoter or choose “All”.'), el: $('[name=promoter_scope][value=some]', v) };
   let quota = null;
   if (!$('[name=rrpp_sin_limite]', v).checked) {

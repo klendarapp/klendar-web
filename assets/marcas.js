@@ -69,7 +69,7 @@
       ageVenueNote: 'Lo comprueba el local, no Klendar. Lleva el DNI.', ageKlendarNote: 'Klendar lo comprueba con tu fecha de nacimiento.',
       ageHint18: 'Klendar lo comprueba con la fecha de nacimiento: sin 18 años no se consigue el código.',
       ageHintDoor: 'Klendar no lo comprueba: lo mira tu equipo en la puerta (el escáner se lo recuerda).',
-      ageVenueFloor: (age) => `Tu local es +${age}: vale para todas tus publicaciones.`, ageScan: (age) => `Mira el DNI: +${age}`,
+      ageVenueFloor: (age) => `Tu local es +${age}: vale para todas tus publicaciones.`, ageScan: (age) => `Mira el DNI: +${age}`, ageBring: (age) => `Lleva el DNI: +${age}`,
       notes: 'Otros requisitos', notesHint: 'Se reserva el derecho de admisión, trae el DNI…',
       emptySummary: 'Vestimenta, música y edad', atVenue: (summary) => `En tu local: ${summary}`,
       venueHint: 'Lo de siempre de tu local. Cada publicación lo lleva, salvo que lo cambies en ella o sea en otro sitio.',
@@ -122,7 +122,7 @@
       ageVenueNote: 'The venue checks it, not Klendar. Bring ID.', ageKlendarNote: 'Klendar checks it with your date of birth.',
       ageHint18: 'Klendar checks it with the date of birth: under-18s can’t get the code.',
       ageHintDoor: 'Klendar doesn’t check it: your team does at the door (the scanner reminds them).',
-      ageVenueFloor: (age) => `Your venue is ${age}+: it applies to all your publications.`, ageScan: (age) => `Check ID: ${age}+`,
+      ageVenueFloor: (age) => `Your venue is ${age}+: it applies to all your publications.`, ageScan: (age) => `Check ID: ${age}+`, ageBring: (age) => `Bring ID: ${age}+`,
       notes: 'Other requirements', notesHint: 'Right of admission reserved, bring ID…',
       emptySummary: 'Dress code, music and age', atVenue: (summary) => `At your venue: ${summary}`,
       venueHint: 'What usually applies at your venue. Each publication uses it unless you change it there or it’s somewhere else.',
@@ -250,7 +250,22 @@
   const musicas = (lista) => MUSICA.filter((m) => (lista || []).includes(m) || (lista || []).includes(`music_${m}`));
   const prohibidos = (lista) => PROHIBIDO.filter((m) => (lista || []).includes(m));
   /** La edad de una fila con su +18 y su `min_age` (como `min_age_of` en la base). */
-  const edadDe = (adultos, min) => (Number(min) >= 21 ? Number(min) : adultos ? 18 : Number(min) === 16 ? 16 : null);
+  const edadDe = (adultos, min) => (Number(min) >= 21 ? Number(min) : adultos || Number(min) === 18 ? 18 : Number(min) === 16 ? 16 : null);
+  /** La mayor de dos edades (la de la publicación y la del local), o null. */
+  const edadMayor = (a, b) => (a && b ? Math.max(a, b) : a || b || null);
+  /** La etiqueta de edad común («+18», «+21», «+25», «+16»; '' sin edad):
+   * la misma en tarjetas, fichas, listas del panel y códigos (en la app,
+   * `MinAge.label`). `min`: la `min_age` de la columna o la que ya vale
+   * (`offer_marks`, `business_para_ir`); sin la migración, solo el +18. */
+  const etiquetaEdad = (adultos, min, lang) => {
+    const e = edadDe(adultos, min);
+    return e ? t(lang).ageBadge(e) : '';
+  };
+  /** Lo que lee el lector de pantalla con la etiqueta («21 años o más»). */
+  const etiquetaEdadA11y = (adultos, min, lang) => {
+    const e = edadDe(adultos, min);
+    return e ? t(lang).ageA11y(e) : '';
+  };
   /** ¿Trae la respuesta lo de «Para ir»? (sin la migración, no). */
   const conParaIr = (m) => Boolean(m) && ('music' in m || 'dress' in m || 'min_age' in m);
 
@@ -298,7 +313,7 @@
     simbolo, significado, hace, nivel, carnes, documentos, edades, edadesTexto,
     ESCUCHA, SERVICIOS, normaliza, servicio, icono,
     precioDe, carneDe, esMarca, nombreFiltro,
-    VESTIMENTA, PROHIBIDO, MUSICA, EDADES, IC_PARA_IR, musicas, prohibidos, edadDe, conParaIr,
+    VESTIMENTA, PROHIBIDO, MUSICA, EDADES, IC_PARA_IR, musicas, prohibidos, edadDe, edadMayor, etiquetaEdad, etiquetaEdadA11y, conParaIr,
     paraIrLineas, paraIrHtml, paraIrResumen,
   };
   globalThis.KlendarMarcas = KlendarMarcas;

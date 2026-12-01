@@ -48,6 +48,14 @@ const PARA_IR = {
   ok(KM.paraIrResumen({ dress: 'elegant', music: ['rock', 'pop', 'jazz'], age: 21 }, 'es') === 'Elegante · Pop +2 · +21', 'resumen del bloque', KM.paraIrResumen({ dress: 'elegant', music: ['rock', 'pop', 'jazz'], age: 21 }, 'es'));
   ok(KM.paraIrResumen({ dress: 'smart', music: [], age: 25 }, 'en') === 'Smart casual · 25+', 'resumen en inglés');
   ok(KM.edadDe(true, null) === 18 && KM.edadDe(true, 21) === 21 && KM.edadDe(false, 16) === 16 && KM.edadDe(false, null) === null, 'la edad con el +18 (una sola cosa)');
+  // La etiqueta común (la misma que `MinAge.label` en la app): +18 solo con
+  // 18; con 21 o 25 la de verdad, con 16 «+16» (Iván, 30-11).
+  const et = (a, m, l = 'es') => KM.etiquetaEdad(a, m, l);
+  ok(et(true, null) === '+18' && et(true, 21) === '+21' && et(true, 25) === '+25' && et(false, 16) === '+16' && et(false, 18) === '+18' && et(false, null) === '',
+    'la etiqueta de edad común', JSON.stringify([et(true, null), et(true, 21), et(false, 16), et(false, null)]));
+  ok(et(true, 21, 'en') === '21+' && KM.etiquetaEdadA11y(true, 25, 'es') === '25 años o más', 'en inglés «21+» y lo que lee el lector');
+  ok(KM.edadMayor(18, 21) === 21 && KM.edadMayor(null, 16) === 16 && KM.edadMayor(null, null) === null, 'la mayor entre la publicación y el local');
+  ok(KM.t('es').ageBring(21) === 'Lleva el DNI: +21' && KM.t('en').ageBring(25) === 'Bring ID: 25+', '«Tu código»: «Lleva el DNI: +21»');
   ok(JSON.stringify(KM.musicas(['music_rock', 'house', 'nada', 'live'])) === JSON.stringify(['live', 'rock', 'house']), 'la música, en el orden de la app');
   ok(KM.esMarca('music_pop') && KM.nombreFiltro('music_latin', 'es') === 'Latina y salsa', 'la música es una marca del filtro');
 }
@@ -119,6 +127,7 @@ await conWeb({
     ok(h.includes(txt), `ficha: «${txt}»`);
   }
   ok(new RegExp(`data-tr="offer:${oferta.id}:entry_notes">Trae el DNI<`).test(h), 'los otros requisitos, con «Traducir»');
+  ok(/<span class="badge" data-edad[^>]*>\+21<\/span>/.test(h) && !/>\+18<\/span>/.test(h), 'la ficha dice «+21», no «+18»');
   ({ h } = await pagina(`/en/o/${oferta.id}`));
   ok(h.includes('Before you go') && h.includes('Minimum age: 21') && h.includes('Not allowed: flip-flops, caps'), 'la ficha en inglés');
   ({ r, h } = await pagina(`/b/${negocio.slug}`));

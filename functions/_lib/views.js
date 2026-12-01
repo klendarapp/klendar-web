@@ -79,7 +79,7 @@ const pre = (lang) => (lang === 'en' ? '/en' : '');
  * marcado caduca a las 2 h): /assets/sitio-ahora.js. */
 export const sitioAhoraScripts = (lang) => {
   const sp = supabasePublic();
-  return `<script src="/assets/marcas.js?v=8" defer></script>
+  return `<script src="/assets/marcas.js?v=9" defer></script>
 <script src="/assets/sitio-ahora.js?v=3" defer data-url="${esc(sp.url)}" data-key="${esc(sp.key)}" data-lang="${lang === 'en' ? 'en' : 'es'}"></script>`;
 };
 
@@ -508,8 +508,9 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
     o.is_boosted ? `<span class="badge">${S.boostedBadge}</span>` : '',
     antesDeCerrar ? `<span class="badge">${S.beforeClosing}</span>` : '',
     o.is_trending ? `<span class="badge">${S.hot}</span>` : '',
-    // +18, o la edad mínima de «Para ir» si es mayor («+21»; la pone abajo).
-    o.adults_only ? '<span class="badge" data-edad>+18</span>' : '',
+    // La edad (+18, o la de «Para ir»: «+21», «+16»): la pone abajo, con
+    // las marcas (`KM.etiquetaEdad`, la misma que la app y el panel).
+    '<!--edad-->',
     deRrpp ? `<span class="badge">${en ? 'Promoter offer' : 'Oferta de RRPP'}</span>` : '',
     selloEntidad(entidad, lang),
   ].filter(Boolean).join('');
@@ -534,10 +535,9 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   // Las marcas de la publicación (las mismas que la app).
   const M = KM.t(lang);
   const marcas = (await marcasP) || {};
-  const edadMin = Number(marcas.min_age);
-  const badgesEdad = o.adults_only && edadMin > 18
-    ? badges.replace('<span class="badge" data-edad>+18</span>', `<span class="badge" data-edad>${esc(M.ageBadge(edadMin))}</span>`)
-    : badges;
+  const edadTxt = KM.etiquetaEdad(o.adults_only, marcas.min_age, lang);
+  const badgesEdad = badges.replace('<!--edad-->', edadTxt
+    ? `<span class="badge" data-edad aria-label="${esc(KM.etiquetaEdadA11y(o.adults_only, marcas.min_age, lang))}">${esc(edadTxt)}</span>` : '');
   const sellosMarca = [
     marcas.charity ? `<span class="badge" title="${esc(M.charityHint)}">${esc(M.charity)}</span>` : '',
     marcas.solo ? `<span class="badge">${esc(M.solo)}</span>` : '',
@@ -863,7 +863,7 @@ function lockedOfferPage(o, lang, path, bHref, rpQ = '') {
   <div class="detail ficha${o.business_cover ? '' : ' sin-media'}">
     ${o.business_cover ? carrusel([o.business_cover], { titulo: n, forma: 'negocio', lang }) : ''}
     <div class="d-head">
-      <div class="badges"><span class="badge">${esc(S.kind)}</span>${o.adults_only ? '<span class="badge">+18</span>' : ''}</div>
+      <div class="badges"><span class="badge">${esc(S.kind)}</span>${KM.etiquetaEdad(o.adults_only, o.min_age, lang) ? `<span class="badge">${esc(KM.etiquetaEdad(o.adults_only, o.min_age, lang))}</span>` : ''}</div>
       <h1>${esc(S.title)}</h1>
       <p class="muted">${esc(n)}${where ? ` · ${esc(where)}` : ''}</p>
       <p>${esc(S.text)}</p>

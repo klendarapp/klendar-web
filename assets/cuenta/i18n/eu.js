@@ -1229,6 +1229,7 @@ KL_DIC('eu', {
   "Mientras tanto no se publica y solo lo ves tú. No tienes que hacer nada: te avisamos en cuanto esté.": "Bitartean ez da argitaratzen, eta zuk bakarrik ikusten duzu. Ez duzu ezer egin behar: prest dagoenean abisatuko dizugu.",
   "Mientras tu negocio esté bloqueado por el pago, no recibe encargos nuevos. Los que ya tienes siguen aquí.": "Zure negozioa ordainketagatik blokeatuta dagoen bitartean, ez du enkargu berririk jasotzen. Dagoeneko dituzunak hemen daude oraindik.",
   "Mira el DNI: +{age}": "Begiratu NANa: +{age}",
+  "Lleva el DNI: +{age}": "Eraman NANa: +{age}",
   "Mira tu correo": "Begiratu zure posta",
   "Mis favoritos": "Nire gogokoak",
   "Molluscs": "Moluskuak",

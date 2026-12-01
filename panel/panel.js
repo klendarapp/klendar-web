@@ -691,19 +691,50 @@ let pubsSinOrdenNuevo = false;
 async function pubsElegidas(estados, ultima = null, limite = POR_PARTE) {
   if (!pubsSinOrdenNuevo) {
     try {
-      return (await rpc('my_business_offers_page', {
+      return conEdadPub((await rpc('my_business_offers_page', {
         p_business: BIZ.id, p_status: 'todas', p_limit: limite, p_live_first: true,
         ...(estados.length ? { p_statuses: estados } : {}),
         ...cursorDe(ultima), ...(ultima ? { p_before_group: grupoPub(ultima) } : {}),
-      })) || [];
+      })) || []);
     } catch (e) {
       if (!/could not find the function/i.test(e.clave || '')) throw e;
       pubsSinOrdenNuevo = true;
     }
   }
   const uno = estados.length === 1 ? estados[0] : estados.includes('archivada') ? 'cualquiera' : 'todas';
-  return misPublicaciones(uno, limite, ultima);
+  return conEdadPub(await misPublicaciones(uno, limite, ultima));
 }
+/** La edad de cada publicación de la lista (§4zzz-parair): la lista solo
+ * trae el +18 y decía «+18» también con 21 o 25. La `min_age` de cada una y
+ * la del local se piden aparte (la mayor vale, como `para_ir_min_age` en la
+ * base) y quedan en `edad_min`. Sin la migración (prod hasta que la lance
+ * Iván) la consulta falla y queda el +18 de siempre. */
+let EDAD_LOCAL = null; // { id, edad } del negocio activo
+async function conEdadPub(filas) {
+  const K = globalThis.KlendarMarcas;
+  if (!K || !filas.length) return filas;
+  try {
+    const [{ data: pubs, error }, local] = await Promise.all([
+      sb.from('offers').select('id, min_age').in('id', filas.map((o) => o.id)),
+      EDAD_LOCAL && EDAD_LOCAL.id === BIZ.id ? EDAD_LOCAL
+        : sb.from('businesses').select('min_age, adults_only').eq('id', BIZ.id).maybeSingle()
+          .then(({ data, error: e }) => (e ? null : (EDAD_LOCAL = { id: BIZ.id, edad: K.edadDe(data?.adults_only, data?.min_age) }))),
+    ]);
+    if (error || !local) return filas;
+    const min = new Map((pubs || []).map((x) => [x.id, x.min_age]));
+    filas.forEach((o) => { o.edad_min = K.edadMayor(K.edadDe(o.adults_only, min.get(o.id)), local.edad); });
+  } catch { /* sin la columna o sin red: el +18 de siempre */ }
+  return filas;
+}
+/** La etiqueta de edad de una publicación de la lista («+21», «+16»…). */
+const etiquetaEdadPub = (o) => {
+  const K = globalThis.KlendarMarcas;
+  const e = o.edad_min ?? (o.adults_only ? 18 : null);
+  if (!e) return '';
+  const txt = K ? K.etiquetaEdad(false, e, I18N.lang) : '+18';
+  const a11y = K ? K.etiquetaEdadA11y(false, e, I18N.lang) : '';
+  return ` <span class="tag dim"${a11y ? ` aria-label="${esc(a11y)}"` : ''}>${esc(txt)}</span>`;
+};
 /** Una publicación del negocio (`my_business_offer`), o null. */
 const miPublicacion = async (id) => (id ? ((await rpc('my_business_offer', { p_id: id })) || [])[0] || null : null);
 
@@ -2899,7 +2930,7 @@ const tarjetasPublicaciones = (rows) => `<div class="pubs">${rows.map((o) => `
   <div class="pub-item pub-${estadoPub(o)}">
     <div class="tjv" translate="no">${tarjetaPanel(o, { href: hrefPub(o) })}</div>
     <div class="pub-meta">
-      <p class="pub-estado">${etiquetaEstado(o)}${etiquetaAudiencia(o)}${o.adults_only ? ' <span class="tag dim">+18</span>' : ''}</p>
+      <p class="pub-estado">${etiquetaEstado(o)}${etiquetaAudiencia(o)}${etiquetaEdadPub(o)}</p>
       ${cifrasRapidas(o)}
       ${accionesPub(o)}
     </div>

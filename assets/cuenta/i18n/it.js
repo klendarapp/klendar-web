@@ -1229,6 +1229,7 @@ KL_DIC('it', {
   "Mientras tanto no se publica y solo lo ves tú. No tienes que hacer nada: te avisamos en cuanto esté.": "Nel frattempo non viene pubblicato e lo vedi solo tu. Non devi fare nulla: ti avvisiamo appena è pronto.",
   "Mientras tu negocio esté bloqueado por el pago, no recibe encargos nuevos. Los que ya tienes siguen aquí.": "Finché la tua attività è bloccata per il pagamento, non riceve nuove ordinazioni. Quelle che hai già restano qui.",
   "Mira el DNI: +{age}": "Controlla il documento: +{age}",
+  "Lleva el DNI: +{age}": "Porta un documento: +{age}",
   "Mira tu correo": "Controlla la tua email",
   "Mis favoritos": "I miei preferiti",
   "Molluscs": "Molluschi",

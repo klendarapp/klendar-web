@@ -3222,13 +3222,23 @@ RUTAS.codigo = async ([id], params, crudo) => {
   const respuestasP = typeof aplicaRespuestas === 'function' ? aplicaRespuestas(id, tomaRespuestas(id)) : null;
   // Con carné: «Lleva el carné de estudiante: te lo pedirán en el local.»
   // (lo comprueba el local, como en la app). Aparte: un fallo no estorba.
+  // «Para ir»: con 16, 21 o 25, «Lleva el DNI: +21» (lo mira el local; el
+  // escáner le dice «Mira el DNI: +21»). Sin la migración, sin `min_age`.
   llamar('offer_marks', { p_offer: id }).then((m) => {
     const KMt = window.KlendarMarcas;
+    if (!KMt || !m) return;
     const caja = $('#notaCarne');
-    const docs = KMt && m ? KMt.documentos(m.card_requirements, LANG) : '';
-    if (!caja || !docs) return;
-    caja.textContent = KMt.t(LANG).cardBring(docs);
-    caja.hidden = false;
+    const docs = KMt.documentos(m.card_requirements, LANG);
+    if (caja && docs) {
+      caja.textContent = KMt.t(LANG).cardBring(docs);
+      caja.hidden = false;
+    }
+    const edad = Number(m.min_age);
+    const cajaEdad = $('#notaEdad');
+    if (cajaEdad && [16, 21, 25].includes(edad)) {
+      cajaEdad.textContent = KMt.t(LANG).ageBring(edad);
+      cajaEdad.hidden = false;
+    }
   }).catch(() => null);
   const url = `https://klendar.app/r/${tk.code}`;
   const caduca = new Date(tk.expires_at);
@@ -3249,6 +3259,7 @@ RUTAS.codigo = async ([id], params, crudo) => {
       ${benef ? `<p><span class="tag grande">${esc(benef)}</span></p>` : ''}
       ${tk.price_kept ? `<p class="muted">${esc(t('Mantienes el precio de cuando lo conseguiste.'))}</p>` : ''}
       <p class="nota-carne" id="notaCarne" hidden></p>
+      <p class="nota-carne" id="notaEdad" hidden></p>
       ${(tk.seats || 1) > 1 && !tk.discount && tk.price_cents != null
         ? `<p class="muted">${esc(EN
           ? `${money(tk.price_cents, tk.currency)} each · ${money(tk.price_cents * tk.seats, tk.currency)} in total`

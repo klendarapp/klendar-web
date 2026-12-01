@@ -105,6 +105,13 @@
   }
 
   /** «Usuario de Klendar» si el RRPP no tiene nombre (nunca su correo). */
+  /** La edad del local con la etiqueta común (`KlendarMarcas.etiquetaEdad`:
+   * «+18», «+21»…); sin marcas.js cargado, el +18 de siempre. */
+  function edadNegocio(b, lang) {
+    const K = globalThis.KlendarMarcas;
+    if (K && K.etiquetaEdad) return K.etiquetaEdad(b.adults_only, b.min_age, lang);
+    return b.adults_only ? (lang === 'en' ? '18+' : '+18') : '';
+  }
   const nombreDe = (p, lang) => (p && String(p.name || '').trim()) || S(lang).user;
 
   /** Lo que dice una publicación de RRPP: plazas que quedan y hasta cuándo
@@ -153,7 +160,7 @@
   <div class="neg-id rp-cab">
     ${foto ? `<img class="neg-logo" src="${esc(foto)}" alt="" width="88" height="88" referrerpolicy="no-referrer">` : `<span class="neg-logo" aria-hidden="true">${esc(nombre.trim().charAt(0).toUpperCase() || '·')}</span>`}
     <div><h1>${esc(s.list(nombre))}</h1>
-      <p class="muted"><a href="${esc(fichaNegocio(b, lang))}">${esc(negocio)}</a>${b.city ? ` · ${esc(b.city)}` : ''}${b.adults_only ? ' · +18' : ''}</p></div>
+      <p class="muted"><a href="${esc(fichaNegocio(b, lang))}">${esc(negocio)}</a>${b.city ? ` · ${esc(b.city)}` : ''}${edadNegocio(b, lang) ? ` · ${esc(edadNegocio(b, lang))}` : ''}</p></div>
   </div>
   ${aviso(nombre, negocio, lang)}
   <p class="exclusiva rp-nota" id="rp-nota" hidden></p>
