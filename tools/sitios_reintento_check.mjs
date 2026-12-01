@@ -12,7 +12,10 @@ const BASE = process.env.BASE || 'http://localhost:8874';
 await servidorSeguro(BASE);
 
 const MAPBOX = `window.mapboxgl = { Map: class {
-  constructor(o) { this.o = o; this.h = {}; setTimeout(() => (this.h.load || []).forEach((f) => f()), 0); }
+  // Lo que el mapa no necesita aquí (la cámara, encuadrar, los grupos…), sin hacer nada: un Proxy.
+  constructor(o) { this.o = o; this.h = {}; setTimeout(() => (this.h.load || []).forEach((f) => f()), 0);
+    return new Proxy(this, { get: (t, k) => (k in t ? t[k] : () => undefined) }); }
+  getCenter() { return { lng: -3.7, lat: 40.4 }; }
   on(e, f) { (this.h[e] = this.h[e] || []).push(f); } off() {} addControl() {} easeTo() {} fitBounds() {}
   getBounds() { return { getSouth: () => 36, getWest: () => -5, getNorth: () => 37, getEast: () => -4 }; }
   getZoom() { return 12; } getContainer() { return this.o.container; }
@@ -36,7 +39,8 @@ async function abre(fallan) {
   });
   const p = await ctx.newPage();
   p.setDefaultTimeout(30000);
-  await p.goto(`${BASE}/explorar?que=sitios&vista=mapa&lat=36.72&lng=-4.42`);
+  // Con la ciudad: «lat=…&lng=…» lleva desde el 26-11 a la celda con un 301 (§4zzz-ubicacion-web2).
+  await p.goto(`${BASE}/explorar?que=sitios&vista=mapa&ciudad=Madrid`);
   return { ctx, p, estado };
 }
 const AVISO = '.sitios-sin-puntos';
