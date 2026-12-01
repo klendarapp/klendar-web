@@ -847,7 +847,6 @@ a.pl-dia:hover { background: var(--soft); }
 .pl-cal .pl-dia.sel .pe { background: var(--surface); }
 .pl-leyenda { display: flex; justify-content: center; gap: 18px; font-size: 13px; color: var(--ink-2); margin: 10px 0 2px; }
 .pl-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
-.pl-hoy { text-align: center; margin: 8px 0 0; }
 .pl-lista .seccion-t { margin-top: 0; }
 
 /* ── Favoritos: ♥ para quitar (como la app) y «Deshacer» en el aviso ─────── */

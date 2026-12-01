@@ -1180,6 +1180,11 @@ const I18N = makeI18N({
     "Evento este día": "Event on this day",
     "Mes anterior": "Previous month",
     "Mes siguiente": "Next month",
+    // El selector de mes del calendario (2026-12-01), como la app.
+    "Cambiar de mes": "Change month",
+    "Año anterior": "Previous year",
+    "Año siguiente": "Next year",
+    "Volver a hoy": "Back to today",
     "Eventos": "Events",
     "Ofertas": "Offers",
     "Ese día no tuviste nada publicado.": "You had nothing published that day.",

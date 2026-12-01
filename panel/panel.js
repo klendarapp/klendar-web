@@ -5080,10 +5080,11 @@ PAGES.calendario = async (v, param) => {
   const semana = [...Array(7)].map((_, i) => KZ.fmt(`2026-10-${dosCifras(5 + i)}T12:00:00Z`, 'UTC', loc, { weekday: 'short' }).replace('.', ''));
   const cuantas = (n) => bi(n === 1 ? '1 publicación' : `${fmtNum(n)} publicaciones`, n === 1 ? '1 publication' : `${fmtNum(n)} publications`);
 
+  // «Hoy» va en la cabecera del mes (uno solo, como Explorar y «Tu cuenta»).
   v.innerHTML = `
-    <div class="page-head"><h1>Calendario</h1><span class="spacer"></span>
-      <button type="button" class="btn sm ghost" id="calHoy">Hoy</button></div>
+    <div class="page-head"><h1>Calendario</h1></div>
     <div class="calendario tjv" id="cal"></div>`;
+  const hoyMes = hoy.slice(0, 7);
 
   const pinta = async (enfocar) => {
     await cargaMes(mes);
@@ -5108,14 +5109,21 @@ PAGES.calendario = async (v, param) => {
     const crear = gestiona() ? `<div class="actions cal-crear">
         ${esEntidad() ? '' : `<a class="btn sm" href="/panel/publicaciones/nueva-flash?dia=${dia}">${ms('local_offer')}${esc(I18N.t('Oferta este día'))}</a>`}
         <a class="btn sm" href="/panel/publicaciones/nuevo-evento?dia=${dia}">${ms('event')}${esc(I18N.t('Evento este día'))}</a></div>` : '';
+    // La cabecera del mes, la misma en toda la web (/assets/mes-selector.js):
+    // ‹ el mes ▾ (Hoy) ›. El título abre «Cambiar de mes» (cualquier mes y
+    // año) y «Hoy» sale si no se ve hoy.
+    const cabecera = window.KL_MES.cabecera({
+      id: 'calTitulo', pre: 'cal', mes, hoyMes, loc, titulo,
+      ant: { boton: true }, sig: { boton: true },
+      hoy: dia !== hoy || mes !== hoyMes ? { boton: true } : null,
+      textos: { cambiar: I18N.t('Cambiar de mes'), anioAnt: I18N.t('Año anterior'), anioSig: I18N.t('Año siguiente'), cerrar: I18N.t('Cerrar'),
+        ant: I18N.t('Mes anterior'), sig: I18N.t('Mes siguiente'), hoy: I18N.t('Hoy'), volverHoy: I18N.t('Volver a hoy') },
+      iconos: { ant: svg('izq', 22), sig: svg('der', 22) },
+    });
     $('#cal', v).innerHTML = `
-      <section class="cal-mes" aria-labelledby="calTitulo">
-        <div class="cal-cab">
-          <button type="button" class="cal-nav" data-mes="-1" aria-label="${esc(I18N.t('Mes anterior'))}">${svg('izq', 22)}</button>
-          <h2 id="calTitulo" aria-live="polite">${esc(titulo)}</h2>
-          <button type="button" class="cal-nav" data-mes="1" aria-label="${esc(I18N.t('Mes siguiente'))}">${svg('der', 22)}</button>
-        </div>
-        <div class="cal-rejilla">
+      <section class="cal-mes" aria-labelledby="calTitulo" data-mes-zona>
+        ${cabecera}
+        <div class="cal-rejilla" data-mes-rejilla>
           ${semana.map((w) => `<span class="cal-sem" aria-hidden="true">${esc(w)}</span>`).join('')}
           ${celdas.join('')}
         </div>
@@ -5147,20 +5155,21 @@ PAGES.calendario = async (v, param) => {
       b.onclick = () => {
         b.disabled = true;
         mes = sumaMes(mes, Number(b.dataset.mes));
-        pinta(`mes${b.dataset.mes}`).catch((e) => { toast(friendly(e.message), true); b.disabled = false; });
+        pinta().catch((e) => { toast(friendly(e.message), true); b.disabled = false; });
       };
     });
-    // Tras elegir un día, el foco va a su lista (en el móvil está debajo);
-    // tras cambiar de mes, se queda en la flecha.
+    const vaHoy = $('[data-mes-hoy]', v);
+    if (vaHoy) vaHoy.onclick = () => { dia = hoy; mes = hoyMes; history.replaceState(null, '', `/panel/calendario/${dia}${location.search}`); pinta('dia').catch((e) => toast(friendly(e.message), true)); };
+    // El título (elegir un mes), deslizar y, tras cambiar de mes, el foco
+    // (en la flecha o en el título) y el anuncio: los pone la cabecera.
+    window.KL_MES.monta($('[data-mes-cab]', v), { ir: (m) => { mes = m; pinta().catch((e) => toast(friendly(e.message), true)); } });
+    // Tras elegir un día, el foco va a su lista (en el móvil está debajo).
     if (enfocar === 'dia') {
       const h = $('#diaTitulo', v);
       h.focus({ preventScroll: true });
       if (window.matchMedia('(max-width: 900px)').matches) h.scrollIntoView({ block: 'start', behavior: scrollSuave() });
-    } else if (enfocar?.startsWith('mes')) {
-      $(`[data-mes="${enfocar.slice(3)}"]`, v)?.focus();
     }
   };
-  $('#calHoy', v).onclick = () => { dia = hoy; mes = hoy.slice(0, 7); history.replaceState(null, '', `/panel/calendario/${dia}${location.search}`); pinta('dia').catch((e) => toast(friendly(e.message), true)); };
   await pinta();
 };
 

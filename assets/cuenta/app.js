@@ -2246,16 +2246,24 @@ function planesCalendario({ saved, reds, zona, params }) {
   }
   const delDia = porDia.get(dia)?.filas || [];
   const titulo = dia === hoy ? `${t('Hoy')} · ${largo(dia)}` : largo(dia).charAt(0).toUpperCase() + largo(dia).slice(1);
+  // La cabecera del mes, la misma en toda la web (/assets/mes-selector.js):
+  // ‹ el mes ▾ (Hoy) ›. El título abre «Cambiar de mes» (de hace 12 meses a
+  // dentro de 12, como las flechas); «Hoy», si no se ve hoy.
+  const cabecera = window.KL_MES.cabecera({
+    id: 'plTitulo', pre: 'pl', mes, min, max, hoyMes, loc: LOC,
+    titulo: mesTitulo.charAt(0).toUpperCase() + mesTitulo.slice(1),
+    ant: mes > min ? { href: enlace({ mes: mesMas(mes, -1) }) } : null,
+    sig: mes < max ? { href: enlace({ mes: mesMas(mes, 1) }) } : null,
+    hoy: dia !== hoy || mes !== hoyMes ? { href: enlace({ mes: hoyMes, dia: hoy }) } : null,
+    href: enlace({ mes: window.KL_MES.PLANTILLA }),
+    textos: { cambiar: t('Cambiar de mes'), anioAnt: t('Año anterior'), anioSig: t('Año siguiente'), cerrar: t('Cerrar'),
+      ant: t('Mes anterior'), sig: t('Mes siguiente'), hoy: t('Hoy'), volverHoy: t('Volver a hoy') },
+  });
   return `<div class="pl-cal">
-    <section class="pl-mes">
-      <div class="pl-cab">
-        ${mes > min ? `<a class="pl-nav" href="${esc(enlace({ mes: mesMas(mes, -1) }))}" aria-label="${esc(t('Mes anterior'))}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></a>` : '<span class="pl-nav"></span>'}
-        <h2>${esc(mesTitulo.charAt(0).toUpperCase() + mesTitulo.slice(1))}</h2>
-        ${mes < max ? `<a class="pl-nav" href="${esc(enlace({ mes: mesMas(mes, 1) }))}" aria-label="${esc(t('Mes siguiente'))}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg></a>` : '<span class="pl-nav"></span>'}
-      </div>
-      <div class="pl-rejilla">${semana.map((w) => `<span class="pl-sem" aria-hidden="true">${esc(w)}</span>`).join('')}${celdas.join('')}</div>
+    <section class="pl-mes" aria-labelledby="plTitulo" data-mes-zona>
+      ${cabecera}
+      <div class="pl-rejilla" data-mes-rejilla>${semana.map((w) => `<span class="pl-sem" aria-hidden="true">${esc(w)}</span>`).join('')}${celdas.join('')}</div>
       <p class="pl-leyenda"><span><i class="pe"></i>${esc(t('Eventos'))}</span><span><i class="pf"></i>${esc(t('Ofertas'))}</span></p>
-      ${dia !== hoy ? `<p class="pl-hoy"><a class="pill" href="${esc(enlace({ mes: hoyMes, dia: hoy }))}">${esc(t('Hoy'))}</a></p>` : ''}
     </section>
     <section class="pl-lista">
       <h2 class="seccion-t">${esc(titulo)}</h2>
@@ -2313,6 +2321,7 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
     <div class="pl-titulo"><h1>${esc(t('Tus planes'))}</h1>${vistasPlanes(enCalendario)}</div>`;
   if (enCalendario) {
     pinta(`${cabecera}${planesCalendario({ saved: [...saved, ...savedPast], reds, zona, params })}`);
+    window.KL_MES.monta(view.querySelector('[data-mes-cab]'));
     return;
   }
   // Vacío de verdad: sin un turno ni un pedido a la vista (como la app).

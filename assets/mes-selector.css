@@ -1,0 +1,100 @@
+/* La cabecera de un calendario de mes y el selector «Cambiar de mes»
+   (/assets/mes-selector.js): Explorar › Calendario, «Tu cuenta» › Planes ›
+   Calendario y el panel › Calendario, iguales (como `MonthCalendar` en la
+   app). Usa los colores y el movimiento de /assets/site.css. */
+
+/* [‹]  [Noviembre de 2026 ▾] (Hoy)  [›] */
+.mes-cab { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0; align-items: center; margin: 0 0 4px;
+  container-type: inline-size; }
+.mes-nav { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--ink);
+  border: 0; background: none; padding: 0; margin: 0; cursor: pointer; font: inherit; }
+a.mes-nav:hover, button.mes-nav:hover:not(:disabled) { background: var(--soft); }
+.mes-nav:disabled { opacity: .3; cursor: default; }
+.mes-centro { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 6px; min-width: 0; }
+.mes-cab .mes-centro h2.mes-h { margin: 0; font-size: 20px; line-height: 1.2; text-align: center; min-width: 0; }
+.mes-titulo { display: inline-flex; align-items: center; gap: 0; min-height: 44px; padding: 4px 2px 4px 10px; margin: 0;
+  border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer;
+  white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: transform var(--mov-rapido) var(--mov-entra); }
+.mes-titulo:hover { background: var(--soft); }
+.mes-titulo:active { transform: scale(var(--mov-escala)); transition-duration: var(--mov-pulsar); }
+.mes-despliega { flex: none; color: var(--ink-2); transition: transform var(--mov-base) var(--mov-mueve); }
+.mes-titulo[aria-expanded="true"] .mes-despliega { transform: rotate(180deg); }
+.mes-cab .mes-hoy { padding: 6px 14px; font-size: 14px; white-space: nowrap; }
+:is(.mes-nav, .mes-titulo, .mes-hoy, .mes-dlg-mes, .mes-dlg-x):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* En una cabecera estrecha (el móvil; la columna del calendario en una
+   tablet), un poco más pequeño para que título y «Hoy» quepan en la fila de
+   las flechas. Las flechas siguen siendo de 44 px (para el dedo), pero
+   ocupan 36: se meten 8 px en el margen de la tarjeta. Sin consultas de
+   contenedor (navegadores viejos), por el ancho de la pantalla. */
+@container (max-width: 380px) {
+  .mes-nav:first-child { margin-left: -8px; }
+  .mes-nav:last-child { margin-right: -8px; }
+  .mes-centro { gap: 4px; }
+  .mes-titulo { font-size: 17px; padding-left: 6px; padding-right: 0; }
+  .mes-despliega { width: 18px; height: 18px; }
+  .mes-centro .mes-hoy { padding: 4px 10px; font-size: 13px; }
+}
+@supports not (container-type: inline-size) {
+  @media (max-width: 430px) {
+    .mes-cab > .mes-nav:first-child { margin-left: -8px; }
+    .mes-cab > .mes-nav:last-child { margin-right: -8px; }
+    .mes-centro { gap: 4px; }
+    .mes-cab .mes-centro h2.mes-h { font-size: 17px; }
+    .mes-titulo { padding-left: 6px; padding-right: 0; }
+    .mes-despliega { width: 18px; height: 18px; }
+    .mes-cab .mes-hoy { padding: 4px 10px; font-size: 13px; }
+  }
+}
+
+/* La rejilla del mes: se desliza de lado con el dedo (el scroll vertical,
+   para la página) y el mes nuevo entra desde su lado. Lo que sobresale al
+   deslizar no ensancha la página. */
+[data-mes-zona] { overflow-x: clip; }
+[data-mes-rejilla] { touch-action: pan-y; }
+@keyframes mes-entra-sig { from { opacity: 0; transform: translateX(32px); } }
+@keyframes mes-entra-ant { from { opacity: 0; transform: translateX(-32px); } }
+.mes-entra-sig { animation: mes-entra-sig var(--mov-base) var(--mov-entra); }
+.mes-entra-ant { animation: mes-entra-ant var(--mov-base) var(--mov-entra); }
+
+/* Para los lectores de pantalla: el mes nuevo. */
+.mes-anuncio { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* El selector: en el centro (hasta 420 px) o, en un móvil, hoja desde abajo. */
+.mes-dlg { border: 1px solid var(--glass-border); border-radius: 28px; padding: 0; background: var(--elevated); color: var(--ink);
+  width: min(420px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); overflow: auto; box-shadow: var(--shadow); }
+.mes-dlg::backdrop { background: rgba(0, 0, 0, .45); }
+.mes-dlg[open] { animation: mov-crece var(--mov-base) var(--mov-entra); }
+.mes-dlg[open]::backdrop { animation: mov-funde var(--mov-base) var(--mov-entra); }
+.mes-dlg-caja { padding: 14px 16px 20px; }
+.mes-dlg-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mes-dlg-cab h2 { margin: 0 0 0 6px; font-size: 18px; line-height: 1.25; }
+.mes-dlg-x { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: none; color: var(--ink); padding: 0; cursor: pointer; }
+.mes-dlg-x:hover { background: var(--soft); }
+.mes-dlg-anio { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; margin: 6px 0 12px; }
+.mes-dlg-y { text-align: center; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mes-dlg-meses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mes-dlg-mes { display: grid; place-items: center; min-height: 48px; padding: 6px 4px; margin: 0; border: 0; border-radius: 15px;
+  background: var(--soft); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; line-height: 1.2;
+  text-align: center; text-decoration: none; overflow-wrap: anywhere; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--mov-rapido) var(--mov-entra); }
+a.mes-dlg-mes:hover, button.mes-dlg-mes:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 12%, transparent); text-decoration: none; }
+.mes-dlg-mes:active:not(:disabled) { transform: scale(var(--mov-escala)); transition-duration: var(--mov-pulsar); }
+/* El de hoy, con aro (como el día de hoy); el que se ve, en tinta. */
+.mes-dlg-mes.hoy { box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+.mes-dlg-mes[aria-current="true"], .mes-dlg-mes[aria-current="true"]:hover { background: var(--ink); color: var(--surface); box-shadow: none; }
+.mes-dlg-mes:disabled { background: none; color: var(--ink-2); opacity: .45; cursor: default; }
+@media (max-width: 599px) {
+  .mes-dlg { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 28px 28px 0 0; border-bottom: 0; max-height: 90dvh; }
+  .mes-dlg[open] { animation-name: mov-hoja-sube; }
+  .mes-dlg-caja { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Con «Reducir movimiento»: nada se desplaza (como mucho, un fundido). */
+@media (prefers-reduced-motion: reduce) {
+  .mes-entra-sig, .mes-entra-ant { animation-name: mov-funde; }
+  .mes-dlg[open], .mes-dlg[open]::backdrop { animation: none !important; }
+  .mes-titulo:active, .mes-dlg-mes:active:not(:disabled) { transform: none; }
+  .mes-despliega { transition: none; }
+}

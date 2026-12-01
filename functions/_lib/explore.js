@@ -33,6 +33,7 @@ import { rejilla, tarjeta } from './tarjeta.js';
 import { ajustaDistancias } from './distancia.js';
 import { ESCALA_KM, ESCALA_PRECIO, MARCAS_KM, barraFiltro, kmDeUrl, precioDeUrl } from './barra.js';
 import KM from '../../assets/marcas.js';
+import KMES from '../../assets/mes-selector.js';
 import KMO from '../../assets/momentos.js';
 import { notFound, sitioAhoraScripts } from './views.js';
 import { paginaDeMunicipio } from './municipios.js';
@@ -92,6 +93,8 @@ const T = (en) => en
       prevMonth: 'Previous month', nextMonth: 'Next month', legendEv: 'Events', legendFl: 'Offers',
       dayPlans: (n) => (n === 0 ? 'No plans' : `${n} ${n === 1 ? 'plan' : 'plans'}`), dayNone: 'Nothing this day',
       dayNoneBody: 'Try another day or change the filters.', todayPill: 'Today',
+      // El selector de mes (como `MonthCalendar` en la app).
+      changeMonth: 'Change month', prevYear: 'Previous year', nextYear: 'Next year', backToday: 'Back to today',
       outsideWhen: (w) => `This day is outside “${w}”`,
       outsideWhenBody: "That's what you've picked under “When?”, at the top (the same here and in Discover).",
       outsideWhenAll: 'Show every day',
@@ -243,6 +246,7 @@ const T = (en) => en
       prevMonth: 'Mes anterior', nextMonth: 'Mes siguiente', legendEv: 'Eventos', legendFl: 'Ofertas',
       dayPlans: (n) => (n === 0 ? 'Sin planes' : `${n} ${n === 1 ? 'plan' : 'planes'}`), dayNone: 'Nada este día',
       dayNoneBody: 'Prueba otro día o cambia los filtros.', todayPill: 'Hoy',
+      changeMonth: 'Cambiar de mes', prevYear: 'Año anterior', nextYear: 'Año siguiente', backToday: 'Volver a hoy',
       outsideWhen: (w) => `Este día queda fuera de «${w}»`,
       outsideWhenBody: 'Es lo que tienes en «¿Cuándo?», arriba (aquí y en Descubre es lo mismo).',
       outsideWhenAll: 'Ver todos los días',
@@ -816,6 +820,8 @@ async function todasConTotal(args, max = 240, H = null) {
 const dos = (n) => String(n).padStart(2, '0');
 /** El calendario llega a este mes y los 12 siguientes (13), como la app. */
 const MESES_CAL = 12;
+/** El `?v=` de la cabecera del mes y su selector (/assets/mes-selector.*). */
+const MES_V = '20261201mes';
 /** Los días (AAAA-MM-DD, hora de Madrid) que cuentan con «¿Cuándo?», o null
  * sin él: el calendario solo marca esos y abre en el primero (como la app,
  * `whenDays`). */
@@ -895,9 +901,20 @@ function calendarioHtml({ items, lang, S, link, mes, dia, hoy, delDiaParte = nul
   const nDia = diaFuera ? 0 : Number.isFinite(totalDia) ? totalDia : delDia.length;
   const proximo = delDia.length ? null : [...porDia.keys()].sort()
     .find((k) => k > dia && (!cuando || cuando.dias.includes(k)));
-  // «Hoy», si se mira otro día u otro mes (la píldora de la app).
-  const hoyBoton = dia !== hoy || mes !== hoyMes
-    ? `<a class="pill cal-hoy" href="${esc(link({ mes: hoyMes, dia: hoy }))}#dia">${esc(S.todayPill)}</a>` : '';
+  // La cabecera del mes, la misma en toda la web (/assets/mes-selector.js):
+  // ‹ el mes ▾ (Hoy) ›. El título abre «Cambiar de mes» (de este mes a 12
+  // más, como las flechas) y «Hoy» sale si se mira otro día u otro mes. Sin
+  // JavaScript, las flechas y «Hoy» siguen siendo enlaces.
+  const cabecera = KMES.cabecera({
+    id: 'calTitulo', pre: 'cal', mes, min: hoyMes, max: sumaMes(hoyMes, MESES_CAL), hoyMes, loc,
+    titulo: mesTitulo.charAt(0).toUpperCase() + mesTitulo.slice(1),
+    ant: anterior ? { href: link({ mes: anterior, dia: '' }) } : null,
+    sig: siguiente ? { href: link({ mes: siguiente, dia: '' }) } : null,
+    hoy: dia !== hoy || mes !== hoyMes ? { href: `${link({ mes: hoyMes, dia: hoy })}#dia` } : null,
+    href: link({ mes: KMES.PLANTILLA, dia: '' }),
+    textos: { cambiar: S.changeMonth, anioAnt: S.prevYear, anioSig: S.nextYear, cerrar: S.close, ant: S.prevMonth, sig: S.nextMonth, hoy: S.todayPill, volverHoy: S.backToday },
+    iconos: { ant: ic('izq', 22), sig: ic('der', 22) },
+  });
   // Sin nada ese día: por qué y qué hacer (como la app). Fuera de «¿Cuándo?»,
   // se dice y se ofrece verlo todo; si no, «Nada este día» con «Quitar
   // filtros» si hay alguno, y el siguiente día con planes.
@@ -914,14 +931,11 @@ function calendarioHtml({ items, lang, S, link, mes, dia, hoy, delDiaParte = nul
     : `<div class="vacio cal-vacio"><h3>${esc(S.dayNone)}</h3><p>${esc(S.dayNoneBody)}</p>
         ${proximo ? `<p><a href="${esc(link({ dia: proximo, mes: proximo.slice(0, 7) }))}#dia">${esc(S.nextWith(rel(proximo) || largo(proximo)))} →</a></p>` : ''}
         ${quitarFiltros ? `<div class="vacio-botones"><a class="pill" href="${esc(quitarFiltros)}#dia">${esc(S.clearF)}</a></div>` : ''}</div>`;
-  return `<div class="calendario">
-    <section class="cal-mes" aria-labelledby="calTitulo">
-      <div class="cal-cab">
-        ${anterior ? `<a class="cal-nav" href="${esc(link({ mes: anterior, dia: '' }))}" aria-label="${esc(S.prevMonth)}">${ic('izq', 22)}</a>` : `<span class="cal-nav" aria-hidden="true"></span>`}
-        <div class="cal-titulo"><h2 id="calTitulo">${esc(mesTitulo.charAt(0).toUpperCase() + mesTitulo.slice(1))}</h2>${hoyBoton}</div>
-        ${siguiente ? `<a class="cal-nav" href="${esc(link({ mes: siguiente, dia: '' }))}" aria-label="${esc(S.nextMonth)}">${ic('der', 22)}</a>` : `<span class="cal-nav" aria-hidden="true"></span>`}
-      </div>
-      <div class="cal-rejilla">
+  return `<link rel="stylesheet" href="/assets/mes-selector.css?v=${MES_V}">
+  <div class="calendario">
+    <section class="cal-mes" aria-labelledby="calTitulo" data-mes-zona>
+      ${cabecera}
+      <div class="cal-rejilla" data-mes-rejilla>
         ${semana.map((w) => `<span class="cal-sem" aria-hidden="true">${esc(w)}</span>`).join('')}
         ${celdas.join('')}
       </div>
@@ -939,7 +953,8 @@ function calendarioHtml({ items, lang, S, link, mes, dia, hoy, delDiaParte = nul
         ${quitarFiltros ? `<div class="vacio-botones"><a class="pill" href="${esc(quitarFiltros)}#dia">${esc(S.clearF)}</a></div>` : ''}</div>` : ''}`
         : vacioDia}
     </section>
-  </div>`;
+  </div>
+  <script src="/assets/mes-selector.js?v=${MES_V}" defer></script>`;
 }
 
 // ── Descubre y Explorar ────────────────────────────────────────────────────

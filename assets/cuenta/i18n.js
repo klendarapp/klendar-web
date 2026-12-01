@@ -179,6 +179,11 @@ const APP_EN = {
   "Hoy": "Today",
   "Mes anterior": "Previous month",
   "Mes siguiente": "Next month",
+  // El selector de mes del calendario (2026-12-01), como la app.
+  "Cambiar de mes": "Change month",
+  "Año anterior": "Previous year",
+  "Año siguiente": "Next year",
+  "Volver a hoy": "Back to today",
   "Nada guardado para este día.": "Nothing saved for this day.",
   "Descubre": "Discover",
   // «Pregúntale al local»: interruptores de los avisos y «Pronto podrás preguntar…»

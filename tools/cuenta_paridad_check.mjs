@@ -123,7 +123,8 @@ async function planes(nav, nombre, t, vp) {
   ok(await p.locator(`a.pl-dia[href*="dia=${mananaIso}"] .pe`).count() === 1, `${tag} planes calendario: punto del evento guardado`);
   await celda.click();
   await p.waitForFunction(() => /Concierto de jazz/.test(document.querySelector('.pl-lista')?.textContent || ''));
-  ok(await p.locator('.pl-hoy a').count() === 1, `${tag} planes calendario: «Hoy» al mirar otro día`);
+  // «Hoy», en la cabecera del mes (/assets/mes-selector.js), como Explorar y el panel.
+  ok(await p.locator('.pl-cab [data-mes-hoy]').count() === 1, `${tag} planes calendario: «Hoy» al mirar otro día`);
   await p.screenshot({ path: `${OUT}/cuenta-planes-calendario-${nombre}-${t}.png`, fullPage: true });
   ok(errores.length === 0, `${tag} planes sin errores ${errores.join(' | ')}`);
   await ctx.close();
