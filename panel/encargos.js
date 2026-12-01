@@ -180,6 +180,11 @@ PAGES['encargos-cosas'] = async (v) => {
   });
   const abre = (i) => encFormulario($('#encForm', v), d, i, () => PAGES['encargos-cosas'](v));
   $('#encNuevo', v)?.addEventListener('click', () => abre(null));
+  // Desde Publicar («Encargos», `?nuevo=1`): el formulario ya abierto.
+  if (new URLSearchParams(location.search).get('nuevo') === '1' && d.can_edit && d.enabled) {
+    abre(null);
+    $('#encForm', v)?.scrollIntoView?.({ block: 'start' });
+  }
   v.querySelectorAll('[data-editar]').forEach((b) => { b.onclick = () => abre(d.items.find((x) => x.id === b.dataset.editar)); });
 };
 

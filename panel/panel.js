@@ -1760,6 +1760,16 @@ async function route() {
     param = undefined;
     if (!['/panel', '/panel/hoy'].includes(location.pathname)) { cambiaDireccion('/panel/hoy'); RUTA_ANTES = aqui(); }
   }
+  // Bonos, sellos, encargos o sorteos desde Publicar (`?nuevo=1`): la
+  // herramienta se queda en «Atrás» y encima, el formulario de uno nuevo
+  // (como la app; herramientas.js, `herrNuevoEncima`).
+  const encima = typeof herrNuevoEncima === 'function' ? herrNuevoEncima(page, param) : null;
+  if (encima) {
+    cambiaDireccion(`/panel/${page}`);
+    RUTA_ANTES = aqui();
+    go(encima);
+    return;
+  }
   renderNav(page);
   // Si el foco se ha quedado sin sitio (el menú se repinta), pasa a la
   // pantalla nueva.

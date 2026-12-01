@@ -276,7 +276,7 @@ function negParado(v, c) {
   v.innerHTML = `<div class="page-head"><h1>${esc(nombreSeccion(SECCIONES[3])[1])}</h1></div>
     ${avisoParado(cobro())}
     <section class="neg-grupo" id="g-cifras" aria-labelledby="gt-cifras"><h2 id="gt-cifras">${esc(negTitulo('cifras', tiles, c))}</h2>
-      <ul class="neg-tiles">${tiles.map(negBaldosa).join('')}</ul></section>
+      <ul class="neg-tiles baldosas">${tiles.map(negBaldosa).join('')}</ul></section>
     ${c.owner ? negDelicado(negTitulo('delicado', [], c)) : ''}
     ${negFinal(c)}`;
   activaParado(v);
@@ -342,7 +342,7 @@ PAGES.negocio = async (v, grupo) => {
     ${primeros.html}
     ${grupos.map(([g, titulo, lista]) => (g === 'delicado' ? negDelicado(titulo)
     : `<section class="neg-grupo" id="g-${g}" aria-labelledby="gt-${g}"><h2 id="gt-${g}">${esc(titulo)}</h2>
-      <ul class="neg-tiles">${lista.map(negBaldosa).join('')}</ul></section>`)).join('')}
+      <ul class="neg-tiles baldosas">${lista.map(negBaldosa).join('')}</ul></section>`)).join('')}
     ${negFinal(c)}`;
   negActiva(v);
   sugActiva(v, primeros.lista, () => route());

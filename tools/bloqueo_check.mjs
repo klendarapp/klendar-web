@@ -292,7 +292,7 @@ async function panelBloqueado(nav, nombre, t, vp) {
   await p.goto(`${BASE}/panel/publicaciones`, { waitUntil: 'networkidle' });
   await p.waitForTimeout(300);
   await p.waitForSelector('.aviso-parado');
-  ok(/\/panel\/publicar$/.test(p.url()) && await p.locator('.crear-op, #list').count() === 0, `${nombre}/${t} bloqueado: Publicar, solo el aviso (${p.url()})`);
+  ok(/\/panel\/publicar$/.test(p.url()) && await p.locator('.crear .neg-tile, #list').count() === 0, `${nombre}/${t} bloqueado: Publicar, solo el aviso (${p.url()})`);
   await p.goto(`${BASE}/panel/ficha`, { waitUntil: 'networkidle' });
   await p.waitForTimeout(300);
   await p.waitForSelector('.aviso-parado');

@@ -206,20 +206,22 @@ async function panel(nav, nombre, t, vp) {
   ok(/Menú del día · hasta las/.test(txt), `${nombre}/${t} resumen: fila del Menú del día`);
   // «¿Qué quieres publicar?», arriba de Publicar (antes, la ventana de «Crear»).
   await p.goto(`${BASE}/panel/publicar`);
-  await p.waitForSelector('.crear .crear-op', { timeout: 15000 }).catch(() => null);
+  await p.waitForSelector('.crear .neg-tile.grande', { timeout: 15000 }).catch(() => null);
   if (await p.locator('.crear').count()) {
     ok(/Menú del día/.test(await p.locator('.crear').innerText()), `${nombre}/${t} crear: ofrece «Menú del día»`);
-    // «¿Qué quieres publicar?» (Iván, 18-11 y 20-11): arriba las cuatro de
-    // siempre, solo con su nombre; lo demás en «Más formas de publicar ▾».
+    // «¿Qué quieres publicar?» (Iván, 30-11): arriba las cuatro principales,
+    // baldosas grandes solo con su nombre (la explicación, en su
+    // formulario); lo demás en «Más formas de publicar ▾».
     let hoja = await p.locator('.crear').innerText();
-    ok(/\bOferta\b/.test(hoja) && !/Nueva oferta/.test(hoja) && /De unas horas a varios días, o cada semana/.test(hoja), `${nombre}/${t} crear: «Oferta» con su línea`);
+    ok(/\bOferta\b/.test(hoja) && !/Nueva oferta/.test(hoja) && !/De unas horas a varios días, o cada semana/.test(hoja), `${nombre}/${t} crear: «Oferta», solo el nombre`);
     ok(/Más formas de publicar/.test(hoja) && !/Para los tuyos/.test(hoja), `${nombre}/${t} crear: lo demás, plegado`);
     await p.click('.crear .crear-mas > summary');
     await p.waitForTimeout(400);
     hoja = await p.locator('.crear').innerText();
     ok(await p.locator('.crear .crear-mas[open]').count() === 1, `${nombre}/${t} crear: «Más formas de publicar» se abre`);
-    ok(/Para los tuyos/.test(hoja) && /Oferta de primera visita/.test(hoja) && /Avisar a mis clientes/.test(hoja), `${nombre}/${t} crear: «Para los tuyos»`);
-    ok(/Para vender o dar en el local/.test(hoja) && /\bBono\b/.test(hoja) && /Tarjeta de sellos/.test(hoja) && !/Crear un bono/.test(hoja), `${nombre}/${t} crear: «Para vender o dar en el local»`);
+    // Lo que también está en Negocio, con su misma baldosa (Iván, 30-11).
+    ok(/Para los tuyos/.test(hoja) && /Primera visita/.test(hoja) && /\bAvisar\b/.test(hoja) && /Para RRPP/.test(hoja), `${nombre}/${t} crear: «Para los tuyos»`);
+    ok(/Para vender o dar en el local/.test(hoja) && /\bBonos\b/.test(hoja) && /\bSellos\b/.test(hoja) && !/Crear un bono/.test(hoja), `${nombre}/${t} crear: «Para vender o dar en el local»`);
     await p.screenshot({ path: `${OUT}/panel-crear-${nombre}-${t}.png` });
   } else ok(false, `${nombre}/${t} crear: no sale «¿Qué quieres publicar?» en Publicar`);
 

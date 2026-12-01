@@ -203,9 +203,9 @@ for (const [nombre, w, h, lateral] of [['escritorio', 1440, 900, true], ['tablet
 // ── 4. Publicar ──────────────────────────────────────────────────────────────
 {
   const { ctx, p } = await abre({}, 'publicar');
-  await p.waitForSelector('.crear-op');
+  await p.waitForSelector('.crear .neg-tile.grande');
   ok(await p.$eval('#view h1', (e) => e.textContent.trim()) === 'Publicar', 'Publicar: su título');
-  ok((await p.$$eval('.crear > .crear-ops > .crear-op', (es) => es.length)) === 4, 'Publicar: las cuatro de siempre');
+  ok((await p.$$eval('.crear > .crear-arriba .neg-tile.grande', (es) => es.length)) === 4, 'Publicar: las cuatro principales, en baldosas grandes');
   ok(!!(await p.$('details.crear-mas')), 'Publicar: «Más formas de publicar ▾»');
   ok(await p.$eval('#pubsT', (e) => e.textContent.trim()) === 'Publicaciones', 'Publicar: «Publicaciones» debajo');
   ok(!(await p.$('.page-head a[href="/panel/publicaciones/nueva-flash"]')), 'Publicar: sin «Nueva oferta» arriba (un solo camino)');

@@ -9,8 +9,9 @@
  *   en el navegador para que Hoy, Publicar y Negocio no esperen.
  * - En Hoy: «Por contestar» y las filas de «Ahora» (aforo, menú del día,
  *   cola cerrada, antes de cerrar, partidos, teles, lo que se publica solo).
- * - En Publicar: «¿Qué quieres publicar?» (las cuatro de siempre y «Más
- *   formas de publicar ▾»).
+ * - En Publicar: «¿Qué quieres publicar?» (las cuatro principales en
+ *   baldosas grandes y «Más formas de publicar ▾» con tres grupos de
+ *   baldosas, la pieza de filas equilibradas `.baldosas`).
  * - Las baldosas de Negocio, por grupos, están en panel/negocio.js (antes,
  *   «Lo esencial» del resumen y «Más herramientas»; hoy en /panel/negocio).
  *
@@ -27,6 +28,8 @@ Object.assign(SVG, {
   codigo: 'M9.4 16.6 4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0 4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z',
   // Aforo en directo (how_to_reg).
   aforo: 'M9 17l3-2.94c-.39-.04-.68-.06-1-.06-2.67 0-8 1.34-8 4v2h9l-3-3zm2-5c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm4.47 8.5L12 17l1.4-1.41 2.07 2.08 5.13-5.17 1.4 1.41-6.53 6.59z',
+  // «Novedad» (post_add, como la app; antes campaign, el de «Avisar»).
+  post_add: 'M17 19.22H5V7h7V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7h-2v7.22zM19 2h-2v3h-3c.01.01 0 2 0 2h3v2.99c.01.01 2 0 2 0V7h3V5h-3V2zM7 9h8v2H7V9zm0 3v2h8v-2H7zm0 3v2h8v-2H7z',
   candado: 'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z',
 });
 
@@ -82,20 +85,27 @@ const herrPl = (n, [es1, esN], [en1, enN]) => (n === 1
 let herrMasAbierto = false;
 
 /** «¿Qué quieres publicar?», arriba en Publicar, como la pestaña Publicar
- * de la app (Iván, 18-11; ordenado el 20-11, revisión del negocio): arriba
- * las cuatro de siempre (oferta, evento, menú del día o, si no lo lleva,
- * antes de cerrar, y novedad) y el resto en «Más formas de publicar ▾»
- * (plegado, recordado y diciendo qué hay dentro): lo que quede del día
- * (antes de cerrar con menú del día, la oferta para el partido), «Para los
- * tuyos» (primera visita, exclusiva, oferta para RRPP, avisar a mis
- * clientes) y «Para vender o dar en el local» (bono, tarjeta de sellos,
- * algo para encargar, sorteo). Cada fila, solo con su nombre: la pregunta
- * ya dice que es publicar («Avisar a mis clientes» se queda: no se publica,
- * se manda). Todo sigue también en su sitio (Fidelizar, RRPP, Partidos, Más
- * herramientas). Solo sale lo que va con ese negocio, con las reglas de su
- * sitio: sin local fijo, sin menú del día, antes de cerrar ni partidos; una
- * entidad, sin los dos grupos de abajo; los encargos con
- * `app_config.preorders` y su tipo; los sorteos con `app_config.giveaways`. */
+ * de la app (Iván, 30-11, «Publicar y Negocio con una regla clara»: Publicar
+ * = crear algo nuevo; Negocio = gestionar lo que ya tienes; si algo sale en
+ * los dos, sale idéntico). Arriba, **las cuatro principales en baldosas
+ * grandes** (oferta, evento, menú del día o, si no lo lleva, antes de cerrar,
+ * y novedad; de dos en dos, o en una fila con sitio): icono y nombre, y para
+ * qué sirve cada una lo dice su formulario. Debajo, «Más formas de publicar
+ * ▾» (plegado, recordado y diciendo qué hay dentro) con **tres grupos de
+ * baldosas pequeñas**, la pieza común de filas equilibradas (`.baldosas`):
+ * «Para hoy» (antes de cerrar si no está arriba, la oferta para el partido),
+ * «Para los tuyos» (primera visita, exclusivas, para RRPP, avisar) y «Para
+ * vender o dar en el local» (bonos, sellos, encargos, sorteos). Un grupo sin
+ * nada no sale.
+ *
+ * Lo que también está en Negocio sale con **su misma baldosa**: el nombre,
+ * el icono y la pantalla de `negHerramientas` (panel/negocio.js); bonos,
+ * sellos, encargos y sorteos, con el formulario de uno nuevo encima
+ * (`?nuevo=1`: la pantalla de la herramienta queda debajo, en «Atrás»;
+ * `herrNuevoEncima`). Solo sale lo que va con ese negocio, con las reglas
+ * de su sitio: sin local fijo, sin menú del día, antes de cerrar ni partidos;
+ * una entidad, solo evento y novedad; los encargos con `app_config.preorders`
+ * y su tipo; los sorteos con `app_config.giveaways`. */
 async function herrCrearHtml() {
   const o = herrAhora();
   const ent = esEntidad();
@@ -105,50 +115,58 @@ async function herrCrearHtml() {
   const conEncargos = !ent && herrSi(o, 'preorders', 'enabled') && herrLleva(o, 'preorders', cosas > 0);
   const menu = herrMenuSugerido();
   const antes = herrAntesSugerido();
-  // Cada opción: [href, icono, nombre, para qué]; null si no va.
-  const op = ([href, icon, titulo, frase]) => `<a class="crear-op" href="${href}">${icono(icon)}
-    <span><b>${esc(titulo)}</b><small>${esc(frase)}</small></span>${ms('chevron_right')}</a>`;
-  const lista = (ops) => `<div class="crear-ops">${ops.map(op).join('')}</div>`;
-  const grupo = (titulo, ops) => (ops.length ? `<h3 class="crear-grupo">${esc(titulo)}</h3>${lista(ops)}` : '');
-  const opMenu = ['/panel/menu-del-dia', 'restaurant_menu', bi('Menú del día', 'Daily menu'), bi('Foto de la pizarra y precio: hasta el cierre, en un toque.', 'Photo of the board and price: until closing, in one tap.')];
-  const opAntes = ['/panel/antes-de-cerrar', 'bolsa', bi('Antes de cerrar', 'Before closing'), bi('Lo que te ha sobrado hoy, con lo de la última vez ya puesto. Se paga en el local.', "What's left over today, with last time's details filled in. Paid at the venue.")];
+  // Las de Negocio, tal cual: [clave, grupo, icono, corto, completo, destino].
+  const neg = typeof negHerramientas === 'function' ? negHerramientas({ ...negContexto(), sorteos: conSorteos }) : [];
+  const deNegocio = (clave, nuevo = false) => {
+    const t = neg.find((x) => x[0] === clave);
+    if (!t) return null;
+    const x = [...t];
+    if (nuevo) x[5] = `${x[5]}${x[5].includes('?') ? '&' : '?'}nuevo=1`;
+    return x;
+  };
+  // Una propia de Publicar: [clave, grupo, icono, corto, completo, destino].
+  const propia = (clave, ic, corto, completo, destino) => [clave, 'publicar', ic, corto, completo, destino];
+  const grande = ([clave, , ic, corto, , destino]) => `<li><a class="neg-tile grande" href="${esc(destino)}" data-crear="${clave}">${icono(ic)}<span>${esc(corto)}</span></a></li>`;
+  const pequena = (t) => negBaldosa(t).replace('class="neg-tile"', `class="neg-tile" data-crear="${t[0]}"`);
   // Una entidad publica eventos y novedades, gratis (la base tampoco le deja
   // crear una oferta; §4zzz-propent).
   const arriba = [
-    ent ? null : ['/panel/publicaciones/nueva-flash', 'local_offer', bi('Oferta', 'Offer'), bi('De unas horas a varios días, o cada semana.', 'From a few hours to several days, or every week.')],
-    ent
-      ? ['/panel/publicaciones/nuevo-evento', 'event', bi('Evento', 'Event'), bi('Con fecha y hora, gratis. Puede llevar un enlace para apuntarse.', 'Has a date and time, free. Can include a sign-up link.')]
-      : ['/panel/publicaciones/nuevo-evento', 'event', bi('Evento', 'Event'), bi('Con fecha y hora. Puede tener precio y enlace para entradas.', 'With a date and time. It can have a price and a ticket link.')],
-    menu ? opMenu : antes ? opAntes : null,
-    ent
-      ? ['/panel/novedades', 'campaign', bi('Novedad', 'News'), bi('Una novedad de la entidad: una foto, un aviso, un cambio de fechas.', 'News from the organisation: a photo, a notice, a change of dates.')]
-      : ['/panel/novedades', 'campaign', bi('Novedad', 'News'), bi('Una novedad del local: una foto, una carta nueva, un cambio de horario.', 'News from your place: a photo, a new menu, a change in opening hours.')],
+    ent ? null : propia('offer', 'local_offer', bi('Oferta', 'Offer'), null, '/panel/publicaciones/nueva-flash'),
+    propia('event', 'event', bi('Evento', 'Event'), null, '/panel/publicaciones/nuevo-evento'),
+    menu ? deNegocio('dailyMenu') : antes ? deNegocio('beforeClosing') : null,
+    propia('post', 'post_add', bi('Novedad', 'News'), null, '/panel/novedades'),
   ].filter(Boolean);
   const delDia = [
-    menu && antes ? opAntes : null,
-    local && gestiona() && herrSi(o, 'broadcasts', 'suggested') ? ['/panel/partidos', 'partido', bi('Oferta para el partido', 'Offer for the match'), bi('Para que te encuentre quien busca dónde ver el partido: marca lo que pones.', "So people looking for where to watch the match find you: mark what you're showing.")] : null,
+    menu && antes ? deNegocio('beforeClosing') : null,
+    // Se elige el partido en «Partidos que pones».
+    local && gestiona() && herrSi(o, 'broadcasts', 'suggested')
+      ? propia('broadcastOffer', 'live_tv', bi('Oferta para el partido', 'Offer for the match'), null, '/panel/partidos') : null,
   ].filter(Boolean);
   const tuyos = ent ? [] : [
-    ['/panel/publicaciones/nueva-flash?primera=1', 'waving_hand', bi('Oferta de primera visita', 'First-visit offer'), bi('Para atraer clientes nuevos: una oferta que solo puede usar quien no ha canjeado nunca nada en tu negocio.', 'To attract new customers: an offer that only people who have never redeemed anything at your business can use.')],
-    ['/panel/publicaciones/nueva-flash?exclusiva=1', 'candado', bi('Exclusiva', 'Exclusive'), bi('Para premiar a los tuyos: una oferta que solo ve entera quien te tiene en favoritos o ya es cliente.', 'To reward your people: an offer only those who have you in favourites, or are already customers, see in full.')],
-    ['/panel/publicaciones/nueva-flash?rrpp=1', 'rrpp', bi('Oferta para RRPP', 'Promoter offer'), bi('Solo con el enlace de un RRPP', "Only with a promoter's link")],
-    ['/panel/mensajes', 'campaign', bi('Avisar a mis clientes', 'Message my customers'), bi('Para contar algo a tus favoritos y clientes con una notificación. Uno por semana.', 'To tell your favourites and customers something with a notification. One a week.')],
-  ];
-  const vender = ent ? [] : [
-    ['/panel/bonos/nuevo', 'confirmation_number', bi('Bono', 'Pass'), bi('Para vender en tu local bonos de varios usos (5 cafés, 10 clases…). Cada uso se descuenta con el QR del cliente.', 'To sell multi-use passes at your venue (5 coffees, 10 classes…). Each use is taken off with the customer’s QR.')],
-    ['/panel/sellos/nueva', 'loyalty', bi('Tarjeta de sellos', 'Stamp card'), bi('Para premiar a quien repite: cada canje (o cada visita con el QR del local) suma un sello y al llegar a la meta hay premio.', 'To reward people who come back: each redemption (or visit with the venue QR) adds a stamp and reaching the goal earns a reward.')],
-    conEncargos ? ['/panel/encargos-cosas', 'encargo', bi('Algo para encargar', 'Something to pre-order'), bi('Tus clientes encargan desde tu ficha (una tarta, una bandeja, un ramo) y lo recogen y pagan aquí.', 'Your customers order from your page (a cake, a platter, a bouquet) and pick it up and pay here.')] : null,
-    conSorteos ? ['/panel/sorteos/nuevo', 'celebration', bi('Sorteo', 'Giveaway'), bi('Para darte a conocer: un sorteo gratis en el que participa quien te añade a favoritos.', 'To get known: a free giveaway people enter by adding you to their favourites.')] : null,
+    deNegocio('firstVisit'),
+    deNegocio('exclusives'),
+    // Una oferta que solo se ve con el enlace de un RRPP (no es «RRPP» de
+    // Negocio: por eso otro nombre).
+    propia('promoterOffer', 'badge', bi('Para RRPP', 'For promoters'), bi('Oferta para RRPP', 'Promoter offer'), '/panel/publicaciones/nueva-flash?rrpp=1'),
+    deNegocio('message'),
   ].filter(Boolean);
+  const vender = ent ? [] : [
+    deNegocio('passes', true),
+    deNegocio('stamps', true),
+    conEncargos ? deNegocio('preorders', true) : null,
+    conSorteos ? deNegocio('giveaways', true) : null,
+  ].filter(Boolean);
+  const grupo = (titulo, lista) => (lista.length ? `<h3 class="crear-grupo">${esc(titulo)}</h3>
+    <ul class="neg-tiles baldosas">${lista.map(pequena).join('')}</ul>` : '');
   // Plegado, qué hay dentro (los tres primeros nombres).
-  const dentro = [...delDia, ...tuyos, ...vender].map((x) => x[2]);
+  const dentro = [...delDia, ...tuyos, ...vender].map((x) => x[3]);
   const resumen = dentro.slice(0, 3).join(' · ') + (dentro.length > 3 ? '…' : '');
   return `<section class="crear" aria-labelledby="crearT"><h2 id="crearT">${esc(bi('¿Qué quieres publicar?', 'What do you want to publish?'))}</h2>
-    ${lista(arriba)}
+    <ul class="baldosas grandes crear-arriba">${arriba.map(grande).join('')}</ul>
     ${dentro.length ? `<details class="bloque crear-mas"${herrMasAbierto ? ' open' : ''}>
       <summary><span class="b-tit">${esc(bi('Más formas de publicar', 'More ways to publish'))}</span><span class="b-res" translate="no">${esc(resumen)}</span></summary>
       <div class="b-cuerpo">
-        ${delDia.length ? lista(delDia) : ''}
+        ${grupo(bi('Para hoy', 'For today'), delDia)}
         ${grupo(bi('Para los tuyos', 'For your people'), tuyos)}
         ${grupo(bi('Para vender o dar en el local', 'To sell or give at your venue'), vender)}
       </div></details>` : ''}</section>`;
@@ -157,6 +175,21 @@ async function herrCrearHtml() {
 function herrCrearActiva(caja) {
   const mas = $('.crear-mas', caja);
   if (mas) mas.addEventListener('toggle', () => { herrMasAbierto = mas.open; });
+}
+
+/** Bonos, sellos, encargos y sorteos desde Publicar (`?nuevo=1`): la
+ * pantalla de la herramienta se queda en «Atrás» y encima se abre el
+ * formulario de uno nuevo, como la app (Iván, 30-11). Devuelve adónde ir o
+ * null. «Lo que se encarga» abre su formulario en la misma pantalla. */
+const HERR_NUEVO = {
+  bonos: '/panel/bonos/nuevo',
+  sellos: '/panel/sellos/nueva',
+  sorteos: '/panel/sorteos/nuevo',
+  encargos: '/panel/encargos-cosas?nuevo=1',
+};
+function herrNuevoEncima(page, param) {
+  if (param || new URLSearchParams(location.search).get('nuevo') !== '1') return null;
+  return HERR_NUEVO[page] || null;
 }
 
 // ── En Hoy: «Por contestar» y «Ahora» ───────────────────────────────────────
