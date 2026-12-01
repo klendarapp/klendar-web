@@ -187,7 +187,10 @@ const nav = await chromium.launch();
   ok(await p.inputValue('[name=price]') === '12,00', 'llena el precio');
   ok(await p.inputValue('[name=start]') === JAZZ.start, 'llena la fecha y la hora');
   ok(await p.inputValue('[name=venue_name]') === 'Sala Clamores' && await p.inputValue('[name=venue_address]') === JAZZ.venue_address, 'llena el sitio');
-  ok(/Mira dónde es/.test(await p.locator('#form').innerText()), 'el sitio, marcado para ponerlo en el mapa');
+  // Desde el 1-12 «Más opciones» (el sitio) sigue plegado al rellenar: la marca está dentro y «Falta: …»,
+  // junto a «Publicar», dice «sitio» y lleva hasta el mapa (§4zzz-plegados).
+  ok(/Mira dónde es/.test(await p.locator('#form').textContent()) && /sitio/.test(await p.locator('#faltaBtn').innerText()),
+    'el sitio, marcado para ponerlo en el mapa (y «Falta: sitio»)');
   const aviso = await p.locator('.foto-hecho').innerText();
   ok(/Rellenado desde el enlace/.test(aviso) && /no se publica nada sin ti/.test(aviso), 'dice de dónde viene y que lo revise');
   ok(estado.insertadas.length === 0, 'NO publica solo');
