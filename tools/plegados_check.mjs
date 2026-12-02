@@ -218,6 +218,24 @@ for (const [w, h] of [[390, 844], [768, 1024], [1024, 768], [1366, 1024]]) {
   await ctx.close();
 }
 
+// ── 6. «Plantillas»: en la fila del título y su menú, anclado (Iván, 2-12) ─────
+for (const [w, h] of [[390, 844], [768, 1024], [1024, 768], [1366, 1024]]) {
+  const { ctx, p, errores } = await form({ width: w, height: h }, 'nueva-flash');
+  const t = await p.locator('#pubTitulo').boundingBox();
+  const b = await p.locator('.tpl-menu > summary').boundingBox();
+  ok(Math.abs((b.y + b.height / 2) - (t.y + t.height / 2)) < 24 && b.x > t.x, `${w}: «Plantillas» en la fila del título, a la derecha`);
+  await p.locator('.tpl-menu > summary').click();
+  await p.waitForTimeout(200);
+  const b2 = await p.locator('.tpl-menu > summary').boundingBox();
+  const m = await p.locator('.tpl-menu .mas-menu').boundingBox();
+  ok(Math.abs(b2.x - b.x) < 1 && Math.abs(b2.y - b.y) < 1, `${w}: al abrirlo, el botón no salta`);
+  ok(w <= 600 ? m.y + m.height >= h - 2 : m.y >= b.y + b.height - 1 && Math.abs((m.x + m.width) - (b.x + b.width)) < 2,
+    `${w}: el menú, ${w <= 600 ? 'en una hoja abajo' : 'debajo del botón y alineado a su borde'}`);
+  ok(m.x >= 0 && m.x + m.width <= w + 1, `${w}: el menú, dentro de la pantalla`);
+  ok(!errores.length, `${w}: sin errores`, errores.join(' | '));
+  await ctx.close();
+}
+
 await nav.close();
 await web.cierra();
 console.log(fallos ? `\n${fallos} fallo(s)` : '\ntodo bien');

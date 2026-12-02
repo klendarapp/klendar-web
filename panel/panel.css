@@ -1748,3 +1748,17 @@ dialog.modal { max-height: var(--cuadro-alto); }
 .pubs-negocio .pub-item .tj { border: 0; border-radius: 0; background: none; padding-bottom: 0; }
 .pubs-negocio .pub-item .tj-media { border-radius: 25px 25px 0 0; }
 .pubs-negocio .pub-meta { padding: 8px 14px 0; }
+/* «Plantillas» del formulario de publicar (Iván, 2-12; §4zzz-pubfacil): en la
+   fila de «← Volver · Nueva oferta», a la derecha; al abrirlo no salta de
+   línea y su menú sale debajo del botón, alineado a su borde derecho (hacia
+   donde hay sitio). En el móvil, el menú es una hoja abajo. */
+.page-head > .tpl-menu, .page-head > .tpl-menu[open] { flex: none; margin-left: auto; }
+.tpl-menu .mas-menu { top: calc(100% + 6px); margin-top: 0; }
+@media (max-width: 600px) {
+  .page-head.form-cab { flex-wrap: nowrap; justify-content: flex-start; align-items: center; }
+  .page-head.form-cab > h1 { flex: 1 1 auto; min-width: 0; }
+  .tpl-menu[open] .mas-menu { position: fixed; inset: auto 0 0 0; width: auto; max-width: none; min-width: 0;
+    border-radius: 20px 20px 0 0; padding: 12px 12px calc(16px + env(safe-area-inset-bottom)); z-index: 60;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .4); }
+  .tpl-menu[open] .mas-menu button { min-height: 48px; font-size: 1rem; }
+}

@@ -3553,7 +3553,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     return orden.map((k) => filas[k]).join('\n      ');
   };
   v.innerHTML = `
-    <div class="page-head"><a class="btn sm ghost" href="/panel/publicar">← Volver</a><h1 id="pubTitulo">${esc(titulo())}</h1><span class="spacer"></span>
+    <div class="page-head form-cab"><a class="btn sm ghost" href="/panel/publicar">← Volver</a><h1 id="pubTitulo">${esc(titulo())}</h1><span class="spacer"></span>
       <details class="mas tpl-menu"><summary class="btn sm ghost">Plantillas</summary>
         <div class="mas-menu" role="menu">
           <button type="button" role="menuitem" id="usarTpl">Usar una plantilla…</button>
