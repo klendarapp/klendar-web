@@ -8,6 +8,7 @@
 // (guardar, seguir, pedir el código, opinar, denunciar) lleva a «Tu cuenta»
 // (/cuenta), que hace lo mismo que la app desde el navegador.
 
+import { enDe, nombreEn, rx, trObj, tx } from './traduce.js';
 import { categoriasSinFoto } from './sinfoto.js';
 import { enlaceCuenta } from './cuenta.js';
 import { ARRANQUE, cabeceraEdad, compilaAlArrancar, edadDeclarada, esc, fmtWhen, html, isUuid, preguntaEdadEncendida, rpc, rpcAll, rows, supabasePublic, jsonEnScript } from './page.js';
@@ -73,7 +74,7 @@ const PATHS = {
 };
 const icono = (n, size = 18) => `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><path fill="currentColor" d="${PATHS[n]}"/></svg>`;
 
-const pre = (lang) => (lang === 'en' ? '/en' : '');
+const pre = (lang) => (rx(enDe(lang), '', '/en'));
 
 /** «¿Hay sitio ahora?» lo pinta el navegador (la página va en caché y lo
  * marcado caduca a las 2 h): /assets/sitio-ahora.js. */
@@ -88,7 +89,7 @@ export const sitioAhoraScripts = (lang) => {
  * Compartir. Un `<details>`: funciona sin JavaScript; con él, se cierra al
  * tocar fuera o con Escape (`MENU_JS`). `items`: HTML de cada opción. */
 export const masMenu = (items, lang, { soloPublico = false } = {}) => `<details class="mas-menu"${soloPublico ? ' data-solo-publico' : ''}>
-      <summary aria-label="${lang === 'en' ? 'More options' : 'Más opciones'}" title="${lang === 'en' ? 'More options' : 'Más opciones'}">${icono('mas', 22)}</summary>
+      <summary aria-label="${tx(enDe(lang), 'Más opciones', 'More options')}" title="${tx(enDe(lang), 'Más opciones', 'More options')}">${icono('mas', 22)}</summary>
       <div class="mas-lista">${items.filter(Boolean).join('')}</div>
     </details>`;
 // Fuera de la página (CSP de scripts, RUNBOOK §4zzz-csp): assets/mas-menu.js.
@@ -112,7 +113,7 @@ const comoLlegarHref = (lat, lng) => `https://www.google.com/maps/dir/?api=1&des
  * `<details>` por cada una, que abre su lista como el menú ⋮. `c`: phone,
  * email, website, social. */
 export function toquesContacto(c, lang, { lat = null, lng = null } = {}) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const web = seguro(c.website);
   const tel = String(c.phone || '').trim();
   const wa = tel ? tel.replace(/[^0-9+]/g, '').replace(/^\+/, '').replace(/^(\d{9})$/, '34$1') : '';
@@ -122,23 +123,23 @@ export function toquesContacto(c, lang, { lat = null, lng = null } = {}) {
       <div class="mas-lista">${items.join('')}</div></details>`;
   const fuera = 'rel="nofollow noopener" target="_blank"';
   const contacto = [
-    tel ? `<a href="tel:${esc(tel)}">${en ? 'Call' : 'Llamar'} · ${esc(tel)}</a>` : '',
+    tel ? `<a href="tel:${esc(tel)}">${tx(en, 'Llamar', 'Call')} · ${esc(tel)}</a>` : '',
     wa ? `<a href="https://wa.me/${esc(wa)}" ${fuera}>WhatsApp</a>` : '',
-    c.email ? `<a href="mailto:${esc(c.email)}">${en ? 'Email' : 'Correo'} · ${esc(c.email)}</a>` : '',
-    web ? `<a href="${esc(web)}" ${fuera}>${en ? 'Website' : 'Web'} · ${esc(web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : '',
+    c.email ? `<a href="mailto:${esc(c.email)}">${tx(en, 'Correo', 'Email')} · ${esc(c.email)}</a>` : '',
+    web ? `<a href="${esc(web)}" ${fuera}>${tx(en, 'Web', 'Website')} · ${esc(web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : '',
   ].filter(Boolean);
   const partes = [
     Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)) && lat != null
-      ? `<a class="pill" href="${esc(comoLlegarHref(lat, lng))}" ${fuera}>${icono('llegar', 16)} <span>${en ? 'Directions' : 'Cómo llegar'}</span></a>` : '',
-    contacto.length ? menu('contactar', en ? 'Contact' : 'Contactar', contacto) : '',
-    redes.length ? menu('redes', en ? 'Social media' : 'Redes sociales',
+      ? `<a class="pill" href="${esc(comoLlegarHref(lat, lng))}" ${fuera}>${icono('llegar', 16)} <span>${tx(en, 'Cómo llegar', 'Directions')}</span></a>` : '',
+    contacto.length ? menu('contactar', tx(en, 'Contactar', 'Contact'), contacto) : '',
+    redes.length ? menu('redes', tx(en, 'Redes sociales', 'Social media'),
       redes.map(([k, v]) => `<a href="${esc(redUrl(k, v))}" ${fuera}>${esc(redNombre[k] || k)}</a>`)) : '',
   ].filter(Boolean);
   return partes.length ? `<div class="acciones toques">${partes.join('')}</div>` : '';
 }
 
 /** «Compartir en historias» de [kind] (`o`, `b`…): su dirección. */
-const historiaHref = (lang, kind, ref, consulta = '') => `${lang === 'en' ? '/en/story' : '/historia'}/${kind}/${encodeURIComponent(ref)}${consulta}`;
+const historiaHref = (lang, kind, ref, consulta = '') => `${rx(enDe(lang), '/historia', '/en/story')}/${kind}/${encodeURIComponent(ref)}${consulta}`;
 const HISTORIA_PATH = 'M7 19h10V4H7v15zm-5-2h4V6H2v11zm16-11v11h4V6h-4z';
 
 /** Un solo «Compartir» (Iván, 20-11; antes, tres botones), como la hoja de
@@ -149,13 +150,13 @@ const HISTORIA_PATH = 'M7 19h10V4H7v15zm-5-2h4V6H2v11zm16-11v11h4V6h-4z';
  * fuera o con Escape. Dentro de un `<div class="acciones">`, nunca de un
  * `<p>`: el `<details>` cierra el párrafo y se queda fuera de la fila. */
 export function compartirMenu(lang, { url, titulo, invitar = '', historia = '' }) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const ic = (d) => `<svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
-  return `<details class="mas-menu toque compartir"><summary class="pill">${icono('compartir', 16)} <span>${en ? 'Share' : 'Compartir'}</span></summary>
+  return `<details class="mas-menu toque compartir"><summary class="pill">${icono('compartir', 16)} <span>${tx(en, 'Compartir', 'Share')}</span></summary>
       <div class="mas-lista">${[
-    invitar ? `<a href="${esc(invitar)}" rel="nofollow">${ic(PATHS.invitar)}<span>${en ? 'Invite a friend' : 'Invitar a un amigo'}</span></a>` : '',
-    `<button type="button" data-compartir="${esc(url)}" data-titulo="${esc(titulo || '')}" data-copiado="${en ? 'Link copied' : 'Enlace copiado'}">${ic(PATHS.compartir)}<span aria-live="polite">${en ? 'Share link' : 'Compartir enlace'}</span></button>`,
-    historia ? `<a href="${esc(historia)}" rel="nofollow">${ic(HISTORIA_PATH)}<span>${en ? 'Share to stories' : 'Compartir en historias'}</span></a>` : '',
+    invitar ? `<a href="${esc(invitar)}" rel="nofollow">${ic(PATHS.invitar)}<span>${tx(en, 'Invitar a un amigo', 'Invite a friend')}</span></a>` : '',
+    `<button type="button" data-compartir="${esc(url)}" data-titulo="${esc(titulo || '')}" data-copiado="${tx(en, 'Enlace copiado', 'Link copied')}">${ic(PATHS.compartir)}<span aria-live="polite">${tx(en, 'Compartir enlace', 'Share link')}</span></button>`,
+    historia ? `<a href="${esc(historia)}" rel="nofollow">${ic(HISTORIA_PATH)}<span>${tx(en, 'Compartir en historias', 'Share to stories')}</span></a>` : '',
   ].join('')}</div></details>`;
 }
 /** «Compartir enlace»: el menú de compartir del móvil o, sin él, copiar el
@@ -190,26 +191,24 @@ const seguro = (u) => (/^https?:\/\//i.test(String(u || '')) ? String(u) : '');
  * la cabecera y el pie de siempre y algo que hacer, no una página suelta.
  * Centrada, como toda pantalla vacía o de error (`.vacio`). */
 export const notFound = (lang, path, kind, extra = '') => {
-  const en = lang === 'en';
-  const S = en
-    ? {
-        o: ['This publication is no longer here', 'It may have ended or been removed by the business. There is probably something else on nearby.'],
-        b: ["This business isn't on Klendar", 'The link may be wrong or the business may no longer be here.', "This business isn't here"],
-        c: ["We couldn't find that city", 'Have a look at the list of cities with something on.'],
-        a: ['This link no longer works', 'They may have changed it. Ask them for the new one.'],
-        exp: "See what's on now", agenda: "What's on",
-      }
-    : {
+  const en = enDe(lang);
+  const S = trObj(en, {
         o: ['Esta publicación ya no está', 'Puede que haya terminado o que el negocio la haya quitado. Seguro que hay otra cosa cerca.'],
         b: ['Este negocio no está en Klendar', 'Puede que el enlace esté mal o que el negocio ya no esté.', 'Este negocio no está'],
         c: ['No encontramos esa ciudad', 'Mira la lista de ciudades con algo publicado.'],
         a: ['Este enlace ya no vale', 'Puede que lo haya cambiado. Pídele el nuevo.'],
         exp: 'Ver qué hay ahora', agenda: 'Agenda local',
-      };
+      }, {
+        o: ['This publication is no longer here', 'It may have ended or been removed by the business. There is probably something else on nearby.'],
+        b: ["This business isn't on Klendar", 'The link may be wrong or the business may no longer be here.', "This business isn't here"],
+        c: ["We couldn't find that city", 'Have a look at the list of cities with something on.'],
+        a: ['This link no longer works', 'They may have changed it. Ask them for the new one.'],
+        exp: "See what's on now", agenda: "What's on",
+      });
   // El tercero, para la pestaña si el título ya dice Klendar.
   const [titulo, texto, pestana] = S[kind] || S.o;
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a></p>
   <section class="vacio">
     <h1>${esc(titulo)}</h1>
     <p>${esc(texto)}</p>
@@ -231,18 +230,18 @@ async function cerradoPage(lang, ref, path) {
   let c = null;
   try { c = await rpc('business_closure_state', { p_ref: ref }); } catch { c = null; }
   if (!c || !c.name) return null;
-  const en = lang === 'en';
-  const titulo = en ? 'This business has closed' : 'Este negocio ha cerrado';
+  const en = enDe(lang);
+  const titulo = tx(en, 'Este negocio ha cerrado', 'This business has closed');
   const texto = en
     ? `We've been told that ${c.name} has closed, so it's no longer on Klendar.`
     : `Nos han confirmado que ${c.name} ha cerrado, así que ya no está en Klendar.`;
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a></p>
   <section class="vacio">
     <h1>${esc(titulo)}</h1>
     <p>${esc(texto)}</p>
-    <div class="vacio-botones"><a class="pill accent" href="${exploreBase(lang)}">${esc(en ? "See what's on now" : 'Ver qué hay ahora')}</a>
-      <a class="pill" href="${agendaBase(lang)}">${esc(en ? "What's on" : 'Agenda local')}</a></div>
+    <div class="vacio-botones"><a class="pill accent" href="${exploreBase(lang)}">${esc(tx(en, 'Ver qué hay ahora', "See what's on now"))}</a>
+      <a class="pill" href="${agendaBase(lang)}">${esc(tx(en, 'Agenda local', "What's on"))}</a></div>
   </section>`;
   return html(publicPage({
     lang, path, body, title: titulo, description: texto, head: '<meta name="robots" content="noindex">',
@@ -311,12 +310,10 @@ const fichaConCodigo = (id) => `<span hidden data-ficha-codigo="${esc(id)}"></sp
 
 /** «¿Tienes 18 años o más?» en lugar de una ficha +18 (sin indexar). */
 function puertaEdad(lang, path) {
-  const en = lang === 'en';
-  const S = en
-    ? { t: 'Are you 18 or over?', b: 'This plan is for over-18s only. We only ask once, and your answer stays in this browser.', si: 'I’m 18 or over', no: 'I’m under 18' }
-    : { t: '¿Tienes 18 años o más?', b: 'Este plan es solo para mayores de 18. Solo te lo preguntamos esta vez y la respuesta se queda en este navegador.', si: 'Tengo 18 años o más', no: 'Soy menor' };
+  const en = enDe(lang);
+  const S = trObj(en, { t: '¿Tienes 18 años o más?', b: 'Este plan es solo para mayores de 18. Solo te lo preguntamos esta vez y la respuesta se queda en este navegador.', si: 'Tengo 18 años o más', no: 'Soy menor' }, { t: 'Are you 18 or over?', b: 'This plan is for over-18s only. We only ask once, and your answer stays in this browser.', si: 'I’m 18 or over', no: 'I’m under 18' });
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a></p>
   <section class="vacio" data-edad data-edad-salir="${esc(exploreBase(lang))}">
     <h1>${esc(S.t)}</h1>
     <p>${esc(S.b)}</p>
@@ -334,7 +331,7 @@ function puertaEdad(lang, path) {
 async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   if (id === ARRANQUE) return null; // compilaAlArrancar (page.js)
   const path = `${pre(lang)}/o/${id}`;
-  const en = lang === 'en';
+  const en = enDe(lang);
   if (!isUuid(id)) return notFound(lang, path, 'o');
   // Abierta desde el enlace de un RRPP (`?rp=<código>`): la base dice de
   // quién es la lista (`promoter`). Una oferta de RRPP sin un enlace que la
@@ -427,35 +424,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   // Las horas, las del sitio: en Canarias, una menos que en la península.
   const tz = zonaDe(o);
 
-  const S = en
-    ? {
-        where: 'Where', firstCome: 'First come, first served',
-        terms: 'Conditions', about: 'About',
-        open: 'Open in the app', report: 'Report this publication', reportShort: 'Report', why: 'Why am I seeing this?',
-        whyText: 'Klendar doesn’t use your messages or data from other sites to decide what to show you. Today nobody pays to appear earlier. You choose the order in “Sort by”. If you’ve picked your interests in “Your account”, those categories weigh more in that order, without hiding anything else. When you reload Discover, what you’ve seen in the last 7 days moves to the end, after “You’ve seen everything new”; only your browser remembers it, and it shows as new again if its price drops or its date changes (turn it off in “Your account” → Settings → What you see).',
-        whyWeather: 'With “Based on the weather” (on by default, in Filters → “Sort by”), if it rains today where you’re looking, today’s indoor plans come first; if it’s nice out, terraces and outdoor plans. Weather data:',
-        boosted: 'The business paid to feature this publication.', edit: 'Edit in the dashboard',
-        code: 'Get the code', notYet: 'Not available yet', reserve: 'Reserve a place', wait: 'Join the waiting list', save: 'Save to Plans',
-        going: "I'm going",
-        byCode: 'Getting the code counts as going.', byReservation: 'Reserving a place counts as going.',
-        later: 'Not sure yet? Save it to Plans.',
-        note: 'From here or from the app, with the same account. The code is single-use and the business validates it on the spot.',
-        noteNoCode: 'From here or from the app, with the same account.',
-        noteEntity: 'From here or from the app, with the same account. The code is single-use and they validate it on the spot.',
-        soldOut: 'Sold out', over: 'Ended', hot: 'Trending',
-        prior: 'Lowest price in the last 30 days', canary: 'Canary Islands time',
-        boostedBadge: 'Featured', beforeClosing: 'Before closing', was: (p) => `was ${p}`,
-        organised: (n) => `Organised by ${n}`,
-        bags: (n) => (n === 1 ? '1 bag left' : `${n} bags left`),
-        takenBy: (n) => (n === 1 ? '1 person has taken it' : `${n} people have taken it`),
-        perUser: (n) => `Up to ${n} per person`,
-        waitHint: "No commitment: we'll only notify you if a place opens up.",
-        waitCount: (n) => (n === 1 ? '1 person waiting' : `${n} people waiting`),
-        notify: 'Tell me', notifyHint: 'We’ll notify you once, when reservations open.',
-        opensOn: (d, h) => `Reservations open on ${d} at ${h}`, opensToday: (h) => `Reservations open today at ${h}`,
-        opensTomorrow: (h) => `Reservations open tomorrow at ${h}`, opensIn: 'Opens in ',
-      }
-    : {
+  const S = trObj(en, {
         where: 'Dónde', firstCome: 'Por orden de llegada',
         terms: 'Condiciones', about: 'Descripción',
         open: 'Abrir en la app', report: 'Denunciar esta publicación', reportShort: 'Denunciar', why: '¿Por qué ves esto?',
@@ -481,7 +450,33 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
         notify: 'Avísame', notifyHint: 'Te avisamos una vez, cuando abran.',
         opensOn: (d, h) => `Las reservas abren el ${d} a las ${h}`, opensToday: (h) => `Las reservas abren hoy a las ${h}`,
         opensTomorrow: (h) => `Las reservas abren mañana a las ${h}`, opensIn: 'Abren en ',
-      };
+      }, {
+        where: 'Where', firstCome: 'First come, first served',
+        terms: 'Conditions', about: 'About',
+        open: 'Open in the app', report: 'Report this publication', reportShort: 'Report', why: 'Why am I seeing this?',
+        whyText: 'Klendar doesn’t use your messages or data from other sites to decide what to show you. Today nobody pays to appear earlier. You choose the order in “Sort by”. If you’ve picked your interests in “Your account”, those categories weigh more in that order, without hiding anything else. When you reload Discover, what you’ve seen in the last 7 days moves to the end, after “You’ve seen everything new”; only your browser remembers it, and it shows as new again if its price drops or its date changes (turn it off in “Your account” → Settings → What you see).',
+        whyWeather: 'With “Based on the weather” (on by default, in Filters → “Sort by”), if it rains today where you’re looking, today’s indoor plans come first; if it’s nice out, terraces and outdoor plans. Weather data:',
+        boosted: 'The business paid to feature this publication.', edit: 'Edit in the dashboard',
+        code: 'Get the code', notYet: 'Not available yet', reserve: 'Reserve a place', wait: 'Join the waiting list', save: 'Save to Plans',
+        going: "I'm going",
+        byCode: 'Getting the code counts as going.', byReservation: 'Reserving a place counts as going.',
+        later: 'Not sure yet? Save it to Plans.',
+        note: 'From here or from the app, with the same account. The code is single-use and the business validates it on the spot.',
+        noteNoCode: 'From here or from the app, with the same account.',
+        noteEntity: 'From here or from the app, with the same account. The code is single-use and they validate it on the spot.',
+        soldOut: 'Sold out', over: 'Ended', hot: 'Trending',
+        prior: 'Lowest price in the last 30 days', canary: 'Canary Islands time',
+        boostedBadge: 'Featured', beforeClosing: 'Before closing', was: (p) => `was ${p}`,
+        organised: (n) => `Organised by ${n}`,
+        bags: (n) => (n === 1 ? '1 bag left' : `${n} bags left`),
+        takenBy: (n) => (n === 1 ? '1 person has taken it' : `${n} people have taken it`),
+        perUser: (n) => `Up to ${n} per person`,
+        waitHint: "No commitment: we'll only notify you if a place opens up.",
+        waitCount: (n) => (n === 1 ? '1 person waiting' : `${n} people waiting`),
+        notify: 'Tell me', notifyHint: 'We’ll notify you once, when reservations open.',
+        opensOn: (d, h) => `Reservations open on ${d} at ${h}`, opensToday: (h) => `Reservations open today at ${h}`,
+        opensTomorrow: (h) => `Reservations open tomorrow at ${h}`, opensIn: 'Opens in ',
+      });
 
   // Sin hora, el día entero (de 00:00 a 23:59, como llega la agenda
   // pública): solo los días, como la app.
@@ -489,7 +484,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
     && /^0?0[:.]00$/.test(fmtTime(o.event_at, lang, tz)) && /^23[:.]59$/.test(fmtTime(o.event_end_at, lang, tz));
   // Si un rango cruza de año («28 dic – 3 ene»), cada fecha con su año: si
   // no, parecía que acababa antes de empezar (agenda pública, 2026-10-22).
-  const anoDe = (iso) => (iso ? KZ.fmt(iso, tz, en ? 'en-GB' : 'es-ES', { year: 'numeric' }) : '');
+  const anoDe = (iso) => (iso ? KZ.fmt(iso, tz, tx(en, 'es-ES', 'en-GB'), { year: 'numeric' }) : '');
   const finRango = flash ? o.redeem_end_at : o.event_end_at;
   const iniRango = flash ? o.redeem_start_at : o.event_at;
   const cruzaAno = !!(iniRango && finRango && anoDe(iniRango) !== anoDe(finRango));
@@ -511,7 +506,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
     // La edad (+18, o la de «Para ir»: «+21», «+16»): la pone abajo, con
     // las marcas (`KM.etiquetaEdad`, la misma que la app y el panel).
     '<!--edad-->',
-    deRrpp ? `<span class="badge">${en ? 'Promoter offer' : 'Oferta de RRPP'}</span>` : '',
+    deRrpp ? `<span class="badge">${tx(en, 'Oferta de RRPP', 'Promoter offer')}</span>` : '',
     selloEntidad(entidad, lang),
   ].filter(Boolean).join('');
   const fuente = await fuenteP;
@@ -523,7 +518,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   // mañana), en la hora del sitio, como la app.
   const abrenTxt = (() => {
     if (!porAbrir) return '';
-    const loc = en ? 'en-GB' : 'es-ES';
+    const loc = tx(en, 'es-ES', 'en-GB');
     const dia = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
     const at = new Date(apertura.opens_at);
     const hora = new Intl.DateTimeFormat(loc, { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(at);
@@ -566,15 +561,15 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
     ? `<img src="${esc(o.business_logo)}" alt="" width="44" height="44" loading="lazy" decoding="async">`
     : `<span class="fn-ph" aria-hidden="true">${esc((o.business_name || '·').charAt(0).toUpperCase())}</span>`;
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${esc(bHref)}">${esc(o.business_name)}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${esc(bHref)}">${esc(o.business_name)}</a></p>
   <div class="detail ficha${pieces.length || arte ? '' : ' sin-media'}" data-equipo-biz="${esc(o.business_id)}">
     ${arte || carrusel(pieces, { titulo: o.title, lang, id: o.id })}
     <div class="d-head">
       <div class="d-top"><div class="badges"><span class="badge">${esc(flash && o.style?.badge === 'daily_menu'
-        ? `${en ? 'Daily menu' : 'Menú del día'}${{ lunch: en ? ' · Lunch' : ' · Comida', dinner: en ? ' · Dinner' : ' · Cena', both: en ? ' · Lunch and dinner' : ' · Comida y cena' }[o.style?.meal] || ''}`
-        : flash ? (en ? 'Offer' : 'Oferta') : (en ? 'Event' : 'Evento'))}</span>${badgesEdad}${sellosMarca}</div>
+        ? `${tx(en, 'Menú del día', 'Daily menu')}${{ lunch: tx(en, ' · Comida', ' · Lunch'), dinner: tx(en, ' · Cena', ' · Dinner'), both: tx(en, ' · Comida y cena', ' · Lunch and dinner') }[o.style?.meal] || ''}`
+        : flash ? (tx(en, 'Oferta', 'Offer')) : (tx(en, 'Evento', 'Event')))}</span>${badgesEdad}${sellosMarca}</div>
       ${masMenu([
-    !flash && o.event_at && !over ? `<a href="${esc(icsHref(o, o.venue_address || where, `${BASE}${path}`))}" download="${esc((o.title || 'evento').replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 60))}.ics">${en ? 'Add to calendar' : 'Añadir al calendario'}</a>` : '',
+    !flash && o.event_at && !over ? `<a href="${esc(icsHref(o, o.venue_address || where, `${BASE}${path}`))}" download="${esc((o.title || 'evento').replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 60))}.ics">${tx(en, 'Añadir al calendario', 'Add to calendar')}</a>` : '',
     `<a href="#por-que">${S.why}</a>`,
     `<a class="mas-peligro" data-solo-publico href="${cuenta(lang, `denunciar/offer/${encodeURIComponent(o.id)}`)}" rel="nofollow">${S.reportShort}</a>`,
   ], lang)}</div>
@@ -589,13 +584,13 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
         ${prior ? `<s class="muted">${esc(S.was(prior))}</s>` : ''}
         <span class="dato-chip${flash ? ' oferta' : ''}"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="${flash ? 'M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM13 20.01 4 11V4h7v-.01l9 9-7 7.02zM6.5 5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z' : 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 16H5V10h14v10Zm0-12H5V6h14v2Z'}"/></svg><span>${esc(cuandoCorto(o, lang, tz))}${tz === KZ.CANARIAS ? ` <small class="muted">(${S.canary})</small>` : ''}</span></span>
         ${flash && !over && !soldOut && o.redeem_end_at ? `<span class="dato-chip cuenta" id="cuenta" hidden data-ini="${esc(o.redeem_start_at || '')}" data-fin="${esc(o.redeem_end_at)}"></span>` : ''}
-        ${o.seats_left != null && !soldOut && !over ? `<span class="dato-chip">${esc(antesDeCerrar ? S.bags(o.seats_left) : en ? (o.seats_left === 1 ? '1 place left' : `${o.seats_left} places left`) : (o.seats_left === 1 ? 'Queda 1 plaza' : `Quedan ${o.seats_left} plazas`))}</span>` : ''}
+        ${o.seats_left != null && !soldOut && !over ? `<span class="dato-chip">${esc(antesDeCerrar ? S.bags(o.seats_left) : (o.seats_left === 1 ? tx(en, 'Queda 1 plaza', '1 place left') : tx(en, 'Quedan {0} plazas', '{0} places left', [o.seats_left])))}</span>` : ''}
         ${o.seats_left != null && !soldOut && !over && o.holds_seats === false ? `<span class="dato-chip">${esc(S.firstCome)}</span>` : ''}
         ${Number(o.redemptions_count) >= 3 ? `<span class="dato-chip">${esc(S.takenBy(Number(o.redemptions_count)))}</span>` : ''}
         ${flash && Number(o.max_per_user) > 1 ? `<span class="dato-chip" id="por-persona" data-max="${Number(o.max_per_user)}">${esc(S.perUser(Number(o.max_per_user)))}</span>` : ''}
-        ${o.style?.first_visit === true ? `<span class="dato-chip">${esc(en ? 'First visit' : 'Primera visita')}</span>` : ''}
+        ${o.style?.first_visit === true ? `<span class="dato-chip">${esc(tx(en, 'Primera visita', 'First visit'))}</span>` : ''}
       </p>
-      ${o.style?.first_visit === true ? `<p class="rule">${esc(en ? `Only for people who have never redeemed anything at ${o.business_name || ''}.` : `Solo para quien no ha canjeado nunca nada en ${o.business_name || ''}.`)}</p>` : ''}
+      ${o.style?.first_visit === true ? `<p class="rule">${esc(tx(en, 'Solo para quien no ha canjeado nunca nada en {0}.', 'Only for people who have never redeemed anything at {0}.', [o.business_name || '']))}</p>` : ''}
       ${prior ? `<p class="rule">${S.prior}</p>` : ''}
       ${notaCarne}
       ${listaSitio((await rasgosP).filter((t) => SITIO_PLAN.includes(t)), lang, { cls: 'sitio-linea' })}
@@ -641,9 +636,9 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
                 // Como la app: «Entradas en DICE» si es una plataforma conocida;
                 // si no, «Conseguir entradas» con el dominio debajo.
                 const pl = plataformaEntradas(o.external_url);
-                const txt = pl?.plataforma ? (en ? `Tickets on ${pl.plataforma}` : `Entradas en ${pl.plataforma}`) : (en ? 'Get tickets' : 'Conseguir entradas');
+                const txt = pl?.plataforma ? (tx(en, 'Entradas en {0}', 'Tickets on {0}', [pl.plataforma])) : (tx(en, 'Conseguir entradas', 'Get tickets'));
                 const sub = !pl?.plataforma && pl?.dominio ? `<small style="display:block;font-weight:500;opacity:.8">${esc(pl.dominio)}</small>` : '';
-                return `<a class="pill accent big" href="${esc(entradas)}" rel="nofollow noopener" target="_blank" aria-label="${esc(txt)}${en ? ' (opens outside Klendar)' : ' (se abre fuera de Klendar)'}">${esc(txt)}${sub}</a>`;
+                return `<a class="pill accent big" href="${esc(entradas)}" rel="nofollow noopener" target="_blank" aria-label="${esc(txt)}${tx(en, ' (se abre fuera de Klendar)', ' (opens outside Klendar)')}">${esc(txt)}${sub}</a>`;
               })()
                 : voy('pill accent big');
         // «Voy»: la página va en caché y no sabe quién la mira; si ya vas, lo
@@ -656,8 +651,8 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
           ? "Named ticket: only for the person who books. It can't be passed on to anyone else."
           : 'Entrada nominativa: solo para quien reserva. No se puede pasar a otra persona.')}</p>` : '';
         const pausaHtml = enPausa ? `<p class="note"><b>${esc(flash || !o.reservations_enabled
-          ? (en ? "Paused: it's no longer shown on Klendar. Your code is still valid." : 'En pausa: ya no se ve en Klendar. Tu código sigue valiendo.')
-          : (en ? "Paused: it's no longer shown on Klendar. Your booking is still valid." : 'En pausa: ya no se ve en Klendar. Tu reserva sigue valiendo.'))}</b></p>` : '';
+          ? (tx(en, 'En pausa: ya no se ve en Klendar. Tu código sigue valiendo.', "Paused: it's no longer shown on Klendar. Your code is still valid."))
+          : (tx(en, 'En pausa: ya no se ve en Klendar. Tu reserva sigue valiendo.', "Paused: it's no longer shown on Klendar. Your booking is still valid.")))}</b></p>` : '';
         return `${pausaHtml}${rrppHtml}${cerradaHtml}${principal}${nominativaHtml}
           <p class="acciones amigos-acc" id="amigos-ficha" data-offer="${esc(o.id)}"${conCodigo ? ` data-codigo="${flash ? 'codigo' : 'reservar'}"` : ''}${entradas ? '' : ' hidden'}>${entradas ? voy('pill') : ''}</p>
           <p class="note" id="voy-auto" hidden></p>
@@ -739,7 +734,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
       };
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@graph': [principalLd, breadcrumbLd([['Klendar', en ? '/en' : '/'], [o.business_name, bHref], [o.title, path]])],
+    '@graph': [principalLd, breadcrumbLd([['Klendar', rx(en, '/', '/en')], [o.business_name, bHref], [o.title, path]])],
   };
   // Terminada, en pausa, +18 o importada: no es para los buscadores, aunque
   // la ficha se siga abriendo con el enlace (y no sale en el sitemap).
@@ -781,10 +776,10 @@ ${indexable ? ldScript(jsonLd) : ''}`,
 /** Días de una regla (0 = domingo), lunes primero: «jueves», «lunes, miércoles». */
 function diasSerie(dias, en) {
   const s = new Set(dias || []);
-  if (s.size === 7) return en ? 'every day' : 'todos los días';
-  if (s.size === 5 && [1, 2, 3, 4, 5].every((d) => s.has(d))) return en ? 'Monday to Friday' : 'de lunes a viernes';
-  if (s.size === 2 && s.has(0) && s.has(6)) return en ? 'weekends' : 'los fines de semana';
-  const fmt = new Intl.DateTimeFormat(en ? 'en-GB' : 'es-ES', { weekday: 'long', timeZone: 'UTC' });
+  if (s.size === 7) return tx(en, 'todos los días', 'every day');
+  if (s.size === 5 && [1, 2, 3, 4, 5].every((d) => s.has(d))) return tx(en, 'de lunes a viernes', 'Monday to Friday');
+  if (s.size === 2 && s.has(0) && s.has(6)) return tx(en, 'los fines de semana', 'weekends');
+  const fmt = new Intl.DateTimeFormat(tx(en, 'es-ES', 'en-GB'), { weekday: 'long', timeZone: 'UTC' });
   return [1, 2, 3, 4, 5, 6, 0].filter((d) => s.has(d)).map((d) => fmt.format(Date.UTC(2024, 0, 7 + d))).join(', ');
 }
 
@@ -796,19 +791,19 @@ function diasSerie(dias, en) {
  */
 function serieFicha(s, offerId, lang) {
   if (!s || !s.series_id || !s.name) return '';
-  const en = lang === 'en';
+  const en = enDe(lang);
   const n = Number(s.upcoming) || 0;
   const detalle = [
     s.weekdays?.length && s.start_time && s.rule_active !== false
-      ? (en ? `Repeats: ${diasSerie(s.weekdays, en)} at ${s.start_time}` : `Se repite: ${diasSerie(s.weekdays, en)} a las ${s.start_time}`)
+      ? (tx(en, 'Se repite: {0} a las {1}', 'Repeats: {0} at {1}', [diasSerie(s.weekdays, en), s.start_time]))
       : '',
     en ? (n === 0 ? 'No more dates posted yet' : n === 1 ? '1 more date posted' : `${n} more dates posted`)
       : (n === 0 ? 'Por ahora no hay más fechas publicadas' : n === 1 ? '1 fecha más publicada' : `${n} fechas más publicadas`),
   ].filter(Boolean).join(' · ');
   return `<div class="serie-ficha">
-        <p class="info-linea">${icono('serie')}<span><small class="muted">${en ? 'Part of a series' : 'Forma parte de una serie'}</small><br><b>${esc(s.name)}</b><br><small class="muted">${esc(detalle)}</small></span></p>
-        <p class="acciones"><a class="pill" href="${cuenta(lang, `serie/${encodeURIComponent(offerId)}`)}" rel="nofollow">${en ? 'Follow the series' : 'Seguir la serie'}</a></p>
-        <p class="note">${en ? "We'll let you know when the next date is posted." : 'Te avisamos cuando se publique la siguiente fecha.'}</p>
+        <p class="info-linea">${icono('serie')}<span><small class="muted">${tx(en, 'Forma parte de una serie', 'Part of a series')}</small><br><b>${esc(s.name)}</b><br><small class="muted">${esc(detalle)}</small></span></p>
+        <p class="acciones"><a class="pill" href="${cuenta(lang, `serie/${encodeURIComponent(offerId)}`)}" rel="nofollow">${tx(en, 'Seguir la serie', 'Follow the series')}</a></p>
+        <p class="note">${tx(en, 'Te avisamos cuando se publique la siguiente fecha.', "We'll let you know when the next date is posted.")}</p>
       </div>`;
 }
 
@@ -819,24 +814,12 @@ function serieFicha(s, offerId, lang) {
  * la oferta, sin JSON-LD y fuera de Google: no hay nada que indexar.
  */
 function lockedOfferPage(o, lang, path, bHref, rpQ = '') {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const fav = o.audience !== 'customers';
   const n = o.business_name || '';
   const tz = zonaDe(o);
   const flash = o.kind === 'flash_offer';
-  const S = en
-    ? {
-        page: `Exclusive publication · ${n}`,
-        kind: flash ? 'Offer' : 'Event', redeem: 'Redemption window', when: 'When',
-        title: fav ? `Exclusive for people who have ${n} in their favourites` : `Exclusive for ${n}'s customers`,
-        text: fav ? `Add ${n} to your favourites to see it and get it.`
-          : "It's for people with stamps on one of their cards. Get your first one by redeeming one of their offers or with the venue QR code.",
-        btn: fav ? 'Add to favourites' : 'See the business',
-        note: fav ? "If it's already in your favourites, open it in the app or log in."
-          : 'If you already have stamps, open it in the app or log in.',
-        open: 'Open in the app', code: 'Get the code', reserve: 'Reserve a place', canary: 'Canary Islands time',
-      }
-    : {
+  const S = trObj(en, {
         page: `Publicación exclusiva · ${n}`,
         kind: flash ? 'Oferta' : 'Evento', redeem: 'Se canjea', when: 'Cuándo',
         title: fav ? `Exclusiva para quien tiene ${n} en favoritos` : `Exclusiva para clientes de ${n}`,
@@ -846,7 +829,17 @@ function lockedOfferPage(o, lang, path, bHref, rpQ = '') {
         note: fav ? 'Si ya lo tienes en favoritos, ábrela en la app o entra con tu cuenta.'
           : 'Si ya tienes sellos, ábrela en la app o entra con tu cuenta.',
         open: 'Abrir en la app', code: 'Conseguir el código', reserve: 'Reservar plaza', canary: 'hora de Canarias',
-      };
+      }, {
+        page: `Exclusive publication · ${n}`,
+        kind: flash ? 'Offer' : 'Event', redeem: 'Redemption window', when: 'When',
+        title: fav ? `Exclusive for people who have ${n} in their favourites` : `Exclusive for ${n}'s customers`,
+        text: fav ? `Add ${n} to your favourites to see it and get it.`
+          : "It's for people with stamps on one of their cards. Get your first one by redeeming one of their offers or with the venue QR code.",
+        btn: fav ? 'Add to favourites' : 'See the business',
+        note: fav ? "If it's already in your favourites, open it in the app or log in."
+          : 'If you already have stamps, open it in the app or log in.',
+        open: 'Open in the app', code: 'Get the code', reserve: 'Reserve a place', canary: 'Canary Islands time',
+      });
   const when = flash
     ? `${fmtLong(o.redeem_start_at, lang, tz)} – ${fmtEnd(o.redeem_start_at, o.redeem_end_at, lang, tz)}`
     : fmtLong(o.event_at, lang, tz) + (o.event_end_at ? ` – ${fmtEnd(o.event_at, o.event_end_at, lang, tz)}` : '');
@@ -860,7 +853,7 @@ function lockedOfferPage(o, lang, path, bHref, rpQ = '') {
     ? `<a class="pill accent big" href="${cuenta(lang, `seguir/${encodeURIComponent(o.business_id)}`)}"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg> ${esc(S.btn)}</a>`
     : `<a class="pill accent big" href="${esc(bHref)}">${icono('negocio', 16)} ${esc(S.btn)}</a>`;
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${esc(bHref)}">${esc(n)}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${esc(bHref)}">${esc(n)}</a></p>
   <div class="detail ficha${o.business_cover ? '' : ' sin-media'}">
     ${o.business_cover ? carrusel([o.business_cover], { titulo: n, forma: 'negocio', lang }) : ''}
     <div class="d-head">
@@ -902,7 +895,7 @@ function queSellaFicha(c, S, en) {
   if (c.applies_to === 'future_event') return S.stampsEvents;
   if (c.applies_to === 'categories' || c.applies_to === 'offers') {
     const nombres = c.applies_to === 'categories'
-      ? (c.category_names || []).map((n) => (en ? n.en : n.es) || n.es || '').filter(Boolean)
+      ? (c.category_names || []).map((n) => nombreEn(en, n) || n.es || '').filter(Boolean)
       : (c.offer_titles || []);
     if (!nombres.length) return c.applies_to === 'categories' ? S.stampsSomeCats : S.stampsSomeOffers;
     const lista = nombres.slice(0, 3).join(', ');
@@ -967,7 +960,7 @@ export async function businessPage(param, lang, search = '') {
   if (param === ARRANQUE) return null; // compilaAlArrancar (page.js)
   // Sin foto: el icono de la categoría de cada publicación (§4zzz-sinfoto).
   await categoriasSinFoto();
-  const en = lang === 'en';
+  const en = enDe(lang);
   const raw = String(param || '');
   let id = raw;
   let slug = null;
@@ -1077,61 +1070,7 @@ export async function businessPage(param, lang, search = '') {
   const precio = KM.simbolo(Number(local.price_level));
   const precioHtml = precio ? `<span class="precio-local" aria-label="${esc(KM.t(lang).priceA11y + KM.significado(Number(local.price_level), lang))}">${precio}</span>` : '';
 
-  const S = en
-    ? {
-        now: 'Offers', soon: 'Events',
-        none: 'Nothing published right now. It changes often — take a look in the app.',
-        open: 'Add to favourites', note: "From here or from the app, with the same account. We'll let you know when this business posts something.",
-        verified: 'Verified by Klendar', since: 'On Klendar since', redeemed: (n) => (n === 1 ? '1 redemption so far' : `${n} redemptions so far`),
-        noRatings: 'No ratings yet',
-        about: 'About', menu: 'Menu', place: 'The place',
-        stamps: 'Stamp card', allergens: 'Allergens',
-        menuNote: 'Allergens are the ones the business declares. If you have an allergy, ask at the venue.',
-        stampsMany: 'Stamp cards',
-        stampsBody: (n, r) => `${n} stamps: “${r}”`,
-        stampsNote: 'Each redemption that counts earns a stamp (at most one a day per card), and the app keeps count.',
-        stampsAll: 'Every publication counts', stampsFlash: 'Only offers count', stampsEvents: 'Only events count',
-        stampsSomeCats: 'Only some categories count', stampsSomeOffers: 'Only some publications count',
-        stampsOnly: (l) => `Only these count: ${l}`, stampsMore: (l, n) => `${l} and ${n} more`,
-        stampsByVisit: 'Also per visit with the venue QR code',
-        stampsNoteVisit: 'Each redemption that counts earns a stamp, and so does scanning the venue QR code when the card says so: at most one a day per card. The app keeps count.',
-        hours: 'Opening hours', kitchen: 'Kitchen', closed: 'Closed', today: 'today',
-        days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-        news: 'News', reviews: 'Reviews', write: 'Write a review', noReviews: 'No reviews yet. Been here? Be the first.',
-        reviewsFailed: "We couldn't load the reviews.", retry: 'Try again',
-        user: 'Klendar user', report: 'Report', reportShort: 'Report', editBiz: 'Edit page', myBiz: 'Go to the dashboard', block: 'Block', reportBiz: 'Report this business', menuPhotos: 'Photos of the menu',
-        verifiedCustomer: 'Verified customer',
-        verifiedWhat: "They've redeemed something at this business with Klendar: an offer, an event, a stamp reward, a birthday gift or something the business gave them with “Give on the spot”. We check it against what the business itself validated or gave at the venue.",
-        howReviews: 'How reviews work',
-        verifiedReviews: (n) => `Verified customers (${n})`, noVerified: 'No reviews from verified customers yet.',
-        claim: 'Is this your business?', contact: 'Contact',
-        replyFrom: (n) => `Reply from ${n}`,
-        closedToday: 'Closed today', closedUntil: (d) => `Closed until ${d}`,
-        closedTemp: 'Temporarily closed', closedIndef: 'Closed until further notice', closedTempBody: "This business has closed for a while and isn't posting anything right now.",
-        closedTempUntil: (d) => `Temporarily closed until ${d}`,
-        unavailable: 'Not available right now', unavailableBody: "This business isn't posting anything right now.",
-        keptCodes: 'If you have one of its codes or passes, it is still valid.',
-        closingDay: (d) => `Closing on ${d}`, closing: (a, b) => `Closing from ${a} to ${b}`,
-        moreIn: (c) => `More plans in ${c}`, moreInOld: (c) => `More plans in ${c}:`, cityToday: 'things to do today', cityWeek: 'this week',
-        hiddenFav: (n) => (n === 1 ? "There's 1 exclusive publication for people who have it in their favourites."
-          : `There are ${n} exclusive publications for people who have it in their favourites.`),
-        hiddenCust: (n) => (n === 1 ? "There's 1 exclusive publication for their customers with stamps."
-          : `There are ${n} exclusive publications for their customers with stamps.`),
-        birthday: 'Birthday gift for people who have it in their favourites',
-        matches: 'Matches',
-        highlights: 'What to order here',
-        holidayOpens: (d, h) => `Open on the ${d} holiday (${h})`, holidayClosed: (d) => `Closed on the ${d} holiday`,
-        holidayUnknown: (d) => `${d} holiday: hours not confirmed`,
-        questions: 'Questions', ask: 'Ask a question', reportQuestion: 'Report the question', reportAnswer: 'Report the reply',
-        noQuestions: 'No questions yet. Got a question? Ask the venue.', noQuestionsYet: 'No questions yet.', helpful: 'Helpful to me too',
-        helpfulN: (n) => (n === 1 ? 'Helpful to 1 person' : `Helpful to ${n} people`), edited: 'edited',
-        noAsk: "This business isn't taking questions right now.",
-        askSoon: 'You’ll soon be able to ask this venue questions.',
-        menuAll: 'See the whole menu',
-        seeAll: (n) => `See all (${n})`, back: 'Back to the page', prev: '← Previous', next: 'Next →', page: 'Page',
-        allAgenda: (c) => `See everything on in ${c}`,
-      }
-    : {
+  const S = trObj(en, {
         now: 'Ofertas', soon: 'Eventos',
         none: 'Ahora mismo no hay nada publicado. Suele cambiar: échale un ojo en la app.',
         open: 'Añadir a favoritos', note: 'Desde aquí o desde la app, con la misma cuenta. Te avisamos cuando este negocio publique algo.',
@@ -1183,7 +1122,59 @@ export async function businessPage(param, lang, search = '') {
         menuAll: 'Ver toda la carta',
         seeAll: (n) => `Ver todas (${n})`, back: 'Volver a la ficha', prev: '← Anterior', next: 'Siguiente →', page: 'Página',
         allAgenda: (c) => `Ver toda la agenda de ${c}`,
-      };
+      }, {
+        now: 'Offers', soon: 'Events',
+        none: 'Nothing published right now. It changes often — take a look in the app.',
+        open: 'Add to favourites', note: "From here or from the app, with the same account. We'll let you know when this business posts something.",
+        verified: 'Verified by Klendar', since: 'On Klendar since', redeemed: (n) => (n === 1 ? '1 redemption so far' : `${n} redemptions so far`),
+        noRatings: 'No ratings yet',
+        about: 'About', menu: 'Menu', place: 'The place',
+        stamps: 'Stamp card', allergens: 'Allergens',
+        menuNote: 'Allergens are the ones the business declares. If you have an allergy, ask at the venue.',
+        stampsMany: 'Stamp cards',
+        stampsBody: (n, r) => `${n} stamps: “${r}”`,
+        stampsNote: 'Each redemption that counts earns a stamp (at most one a day per card), and the app keeps count.',
+        stampsAll: 'Every publication counts', stampsFlash: 'Only offers count', stampsEvents: 'Only events count',
+        stampsSomeCats: 'Only some categories count', stampsSomeOffers: 'Only some publications count',
+        stampsOnly: (l) => `Only these count: ${l}`, stampsMore: (l, n) => `${l} and ${n} more`,
+        stampsByVisit: 'Also per visit with the venue QR code',
+        stampsNoteVisit: 'Each redemption that counts earns a stamp, and so does scanning the venue QR code when the card says so: at most one a day per card. The app keeps count.',
+        hours: 'Opening hours', kitchen: 'Kitchen', closed: 'Closed', today: 'today',
+        days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        news: 'News', reviews: 'Reviews', write: 'Write a review', noReviews: 'No reviews yet. Been here? Be the first.',
+        reviewsFailed: "We couldn't load the reviews.", retry: 'Try again',
+        user: 'Klendar user', report: 'Report', reportShort: 'Report', editBiz: 'Edit page', myBiz: 'Go to the dashboard', block: 'Block', reportBiz: 'Report this business', menuPhotos: 'Photos of the menu',
+        verifiedCustomer: 'Verified customer',
+        verifiedWhat: "They've redeemed something at this business with Klendar: an offer, an event, a stamp reward, a birthday gift or something the business gave them with “Give on the spot”. We check it against what the business itself validated or gave at the venue.",
+        howReviews: 'How reviews work',
+        verifiedReviews: (n) => `Verified customers (${n})`, noVerified: 'No reviews from verified customers yet.',
+        claim: 'Is this your business?', contact: 'Contact',
+        replyFrom: (n) => `Reply from ${n}`,
+        closedToday: 'Closed today', closedUntil: (d) => `Closed until ${d}`,
+        closedTemp: 'Temporarily closed', closedIndef: 'Closed until further notice', closedTempBody: "This business has closed for a while and isn't posting anything right now.",
+        closedTempUntil: (d) => `Temporarily closed until ${d}`,
+        unavailable: 'Not available right now', unavailableBody: "This business isn't posting anything right now.",
+        keptCodes: 'If you have one of its codes or passes, it is still valid.',
+        closingDay: (d) => `Closing on ${d}`, closing: (a, b) => `Closing from ${a} to ${b}`,
+        moreIn: (c) => `More plans in ${c}`, moreInOld: (c) => `More plans in ${c}:`, cityToday: 'things to do today', cityWeek: 'this week',
+        hiddenFav: (n) => (n === 1 ? "There's 1 exclusive publication for people who have it in their favourites."
+          : `There are ${n} exclusive publications for people who have it in their favourites.`),
+        hiddenCust: (n) => (n === 1 ? "There's 1 exclusive publication for their customers with stamps."
+          : `There are ${n} exclusive publications for their customers with stamps.`),
+        birthday: 'Birthday gift for people who have it in their favourites',
+        matches: 'Matches',
+        highlights: 'What to order here',
+        holidayOpens: (d, h) => `Open on the ${d} holiday (${h})`, holidayClosed: (d) => `Closed on the ${d} holiday`,
+        holidayUnknown: (d) => `${d} holiday: hours not confirmed`,
+        questions: 'Questions', ask: 'Ask a question', reportQuestion: 'Report the question', reportAnswer: 'Report the reply',
+        noQuestions: 'No questions yet. Got a question? Ask the venue.', noQuestionsYet: 'No questions yet.', helpful: 'Helpful to me too',
+        helpfulN: (n) => (n === 1 ? 'Helpful to 1 person' : `Helpful to ${n} people`), edited: 'edited',
+        noAsk: "This business isn't taking questions right now.",
+        askSoon: 'You’ll soon be able to ask this venue questions.',
+        menuAll: 'See the whole menu',
+        seeAll: (n) => `See all (${n})`, back: 'Back to the page', prev: '← Previous', next: 'Next →', page: 'Page',
+        allAgenda: (c) => `See everything on in ${c}`,
+      });
 
   const flash = offers.filter((o) => o.kind === 'flash_offer');
   const events = offers.filter((o) => o.kind !== 'flash_offer');
@@ -1230,7 +1221,7 @@ export async function businessPage(param, lang, search = '') {
   // el próximo mes, el siguiente. Igual que en la app. Fechas de calendario,
   // sin hora: se comparan como texto AAAA-MM-DD con el hoy del negocio.
   const cierre = (() => {
-    const dia = (iso) => new Intl.DateTimeFormat(en ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+    const dia = (iso) => new Intl.DateTimeFormat(tx(en, 'es-ES', 'en-GB'), { day: 'numeric', month: 'long', timeZone: 'UTC' })
       .format(new Date(`${iso}T00:00:00Z`));
     // Bloqueado o en pausa por cierre: manda sobre todo lo demás.
     if (b.unavailable === 'paused') {
@@ -1279,7 +1270,7 @@ export async function businessPage(param, lang, search = '') {
   const festivo = (() => {
     const h = info.holiday;
     if (!h || !/^\d{4}-\d{2}-\d{2}$/.test(String(h.day)) || organizador || parado || sinFecha) return '';
-    const dia = new Intl.DateTimeFormat(en ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+    const dia = new Intl.DateTimeFormat(tx(en, 'es-ES', 'en-GB'), { day: 'numeric', month: 'long', timeZone: 'UTC' })
       .format(new Date(`${h.day}T00:00:00Z`));
     const tramos = (Array.isArray(h.hours) ? h.hours : []).filter((t) => Array.isArray(t)).map((t) => `${t[0]}–${t[1]}`).join(', ');
     const txt = h.state === 'unknown' ? S.holidayUnknown(dia)
@@ -1337,8 +1328,8 @@ export async function businessPage(param, lang, search = '') {
   const cuentaToques = !!(enlacesHtml || pdfsCarta.length || enlaceCarta);
   const galeria = (b.gallery || []).filter((u) => typeof u === 'string' && u);
   // role="img": sin él, el lector ignora la etiqueta y lee «estrella negra» una a una.
-  const estrellas = (n) => `<span class="stars" role="img" aria-label="${en ? `${n} out of 5 stars` : `${n} de 5 estrellas`}">${'★'.repeat(n)}<span>${'★'.repeat(5 - n)}</span></span>`;
-  const since = KZ.fmt(b.member_since, tz, en ? 'en-GB' : 'es-ES', { month: 'long', year: 'numeric' });
+  const estrellas = (n) => `<span class="stars" role="img" aria-label="${tx(en, '{0} de 5 estrellas', '{0} out of 5 stars', [n])}">${'★'.repeat(n)}<span>${'★'.repeat(5 - n)}</span></span>`;
+  const since = KZ.fmt(b.member_since, tz, tx(en, 'es-ES', 'en-GB'), { month: 'long', year: 'numeric' });
   const maps = b.lat && !organizador ? `https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}` : null;
   // La página de su municipio (/hoy/marbella/, /agenda/torrent-valencia/),
   // por el slug del municipio de su punto y con su nombre. Sin municipio
@@ -1363,7 +1354,7 @@ export async function businessPage(param, lang, search = '') {
             <span><b>${esc(r.display_name || S.user)}</b><small class="muted">${esc(fmtWhen(r.created_at, lang, tz))}</small></span>
             ${estrellas(Math.max(0, Math.min(5, r.rating | 0)))}</header>
           ${r.verified ? `<details class="verificado"><summary>${icono('voy', 15)}<span>${S.verifiedCustomer}</span></summary>
-            <p>${esc(S.verifiedWhat)} <a href="${en ? '/en/community-guidelines' : '/normas'}#resenas">${S.howReviews}</a></p></details>` : ''}
+            <p>${esc(S.verifiedWhat)} <a href="${rx(en, '/normas', '/en/community-guidelines')}#resenas">${S.howReviews}</a></p></details>` : ''}
           ${r.comment ? `<p>${esc(r.comment)}</p>` : ''}
           ${resenaMedios(r, lang)}
           ${r.reply ? `<div class="respuesta"><header>${icono('negocio', 16)}<b>${esc(S.replyFrom(b.name))}</b>${r.reply_at ? `<small class="muted">${esc(fmtWhen(r.reply_at, lang, tz))}</small>` : ''}</header>
@@ -1445,7 +1436,7 @@ export async function businessPage(param, lang, search = '') {
   // páginas, sin indexar (la ficha es la buena).
   if (ver === 'carta') {
     const cuerpo = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a>${city ? ` · <a href="${city}">${esc(lugar)}</a>` : ''} · <a href="${path}">${esc(b.name)}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a>${city ? ` · <a href="${city}">${esc(lugar)}</a>` : ''} · <a href="${path}">${esc(b.name)}</a></p>
   <div class="detail negocio sin-media lista-entera">
     <h1>${esc(S.menu)} · ${esc(b.name)}</h1>
     ${parado ? '' : `${platosHtml()}${archivosCartaHtml}`}
@@ -1467,7 +1458,7 @@ ${traducir(lang, `business:${b.id}`, carta.length ? `menu:${b.id}` : '')}${cuent
     const enlace = (n) => `${path}?ver=${ver}${filtro}${n > 1 ? `&p=${n}` : ''}`;
     const titulo = ver === 'novedades' ? S.news : ver === 'preguntas' ? S.questions : S.reviews;
     const cuerpo = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a>${city ? ` · <a href="${city}">${esc(lugar)}</a>` : ''} · <a href="${path}">${esc(b.name)}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a>${city ? ` · <a href="${city}">${esc(lugar)}</a>` : ''} · <a href="${path}">${esc(b.name)}</a></p>
   <div class="detail negocio sin-media lista-entera">
     <h1>${esc(titulo)} · ${esc(b.name)}</h1>
     ${ver === 'resenas' ? `<p><a class="pill" data-opinar="${esc(b.id)}" href="${cuenta(lang, `opinar/${encodeURIComponent(b.id)}`)}">${icono('resena', 16)} <span>${S.write}</span></a></p>` : ''}
@@ -1544,7 +1535,7 @@ ${traducir(lang, `business:${b.id}`, '')}${ver === 'preguntas' ? `\n${PREGUNTAS_
   const mismoNombre = (n) => !n || planoSello(n) === planoSello(b.name);
 
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a>${city ? ` · <a href="${city}">${esc(lugar)}</a>` : ''}</p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a>${city ? ` · <a href="${city}">${esc(lugar)}</a>` : ''}</p>
   <div class="detail negocio ordenada${b.cover || galeria.length ? '' : ' sin-media'}" data-equipo-biz="${esc(b.id)}">
     ${carrusel([b.cover, ...galeria].filter(Boolean), { titulo: b.name, forma: 'negocio', lang })}
     <div class="d-head">
@@ -1552,7 +1543,7 @@ ${traducir(lang, `business:${b.id}`, '')}${ver === 'preguntas' ? `\n${PREGUNTAS_
         ${b.logo && /^https:\/\//.test(b.logo)
     // El logo se abre a pantalla completa con la portada y las fotos del
     // local (el mismo visor; va detrás de ellas).
-    ? `<a class="neg-logo-a" href="${esc(b.logo)}" data-visor="ficha" data-visor-i="${[b.cover, ...galeria].filter(Boolean).length}" aria-label="${esc(en ? 'See the logo' : 'Ver el logo')}"><img class="neg-logo" src="${esc(b.logo)}" alt="" width="88" height="88"></a>`
+    ? `<a class="neg-logo-a" href="${esc(b.logo)}" data-visor="ficha" data-visor-i="${[b.cover, ...galeria].filter(Boolean).length}" aria-label="${esc(tx(en, 'Ver el logo', 'See the logo'))}"><img class="neg-logo" src="${esc(b.logo)}" alt="" width="88" height="88"></a>`
     : `<span class="neg-logo" aria-hidden="true">${esc((b.name || '·').charAt(0).toUpperCase())}</span>`}
         <div><h1>${esc(b.name)}</h1>
           <p class="muted"${b.lat && !organizador ? ` data-lat="${Number(b.lat).toFixed(5)}" data-lng="${Number(b.lng).toFixed(5)}"` : ''}>${mun ? `<a class="neg-muni" href="${cityToday}">${esc(b.city || mun.name)}</a>` : esc(b.city || '')}<span class="tj-dist" hidden></span></p></div>
@@ -1676,7 +1667,7 @@ ${traducir(lang, `business:${b.id}`, '')}${ver === 'preguntas' ? `\n${PREGUNTAS_
       hasMenu: esDeComer(tipo) ? enlaceCarta || (pdfsCarta[0] && pdfsCarta[0].url) || (carta.length ? `${BASE}${path}#carta` : undefined) : undefined,
     };
   })();
-  const migas = [['Klendar', en ? '/en' : '/']];
+  const migas = [['Klendar', rx(en, '/', '/en')]];
   if (city) migas.push([lugar, city]);
   migas.push([b.name, path]);
   const jsonLd = { '@context': 'https://schema.org', '@graph': [negocioLd, breadcrumbLd(migas)] };
@@ -1715,7 +1706,7 @@ export async function agendaPage(rawCity, lang) {
   if (rawCity === ARRANQUE) return null; // compilaAlArrancar (page.js)
   // Sin foto: el icono de la categoría de cada publicación (§4zzz-sinfoto).
   await categoriasSinFoto();
-  const en = lang === 'en';
+  const en = enDe(lang);
   // Mal codificada: «esa ciudad no está» (404), no un 500.
   const dec = decodeSeg(rawCity);
   if (dec == null) return notFound(lang, `${agendaBase(lang)}`, 'c');
@@ -1747,18 +1738,7 @@ export async function agendaPage(rawCity, lang) {
   const tzDe = (o) => zonas.get(o.business_id) || zonaDe(o);
   const tzCiudad = KZ.comun(offers.map(tzDe));
 
-  const S = en
-    ? {
-        h1: `Things to do in ${city} this week`,
-        title: `Things to do in ${city} this week: events and deals`,
-        desc: (n) => `${n} events and deals in ${city} over the next few days: offers with a countdown and local events. No account needed to browse.`,
-        lead: 'Offers and local events for the next few days. No account needed to browse; to get a code, log in here on the website or in the app.',
-        none: `Nothing published in ${city} yet. If you run a business here, you can be the first.`,
-        biz: 'List your business', all: 'Other cities', app: 'Create a free account', agenda: "What's on",
-        days: 'Days', places: 'Places in this city', explore: 'Explore everything',
-        note: "Updated as businesses publish. Times are each business's local time.",
-      }
-    : {
+  const S = trObj(en, {
         h1: `Qué hacer en ${city} esta semana`,
         title: `Qué hacer en ${city} esta semana: planes y ofertas`,
         desc: (n) => `${n} planes y ofertas en ${city} para los próximos días: ofertas con cuenta atrás y eventos de los negocios de la ciudad. Sin cuenta para mirar.`,
@@ -1767,7 +1747,16 @@ export async function agendaPage(rawCity, lang) {
         biz: 'Publicar mi negocio', all: 'Otras ciudades', app: 'Crear cuenta gratis', agenda: 'Agenda',
         days: 'Días', places: 'Negocios de esta ciudad', explore: 'Explorar todo',
         note: 'Se actualiza según van publicando los negocios. Horas locales de cada negocio.',
-      };
+      }, {
+        h1: `Things to do in ${city} this week`,
+        title: `Things to do in ${city} this week: events and deals`,
+        desc: (n) => `${n} events and deals in ${city} over the next few days: offers with a countdown and local events. No account needed to browse.`,
+        lead: 'Offers and local events for the next few days. No account needed to browse; to get a code, log in here on the website or in the app.',
+        none: `Nothing published in ${city} yet. If you run a business here, you can be the first.`,
+        biz: 'List your business', all: 'Other cities', app: 'Create a free account', agenda: "What's on",
+        days: 'Days', places: 'Places in this city', explore: 'Explore everything',
+        note: "Updated as businesses publish. Times are each business's local time.",
+      }, [city]);
 
   // Agrupado por día: una agenda se lee por días, no por relevancia. Lo que
   // empezó antes y sigue en marcha (una oferta de anoche que dura
@@ -1782,19 +1771,19 @@ export async function agendaPage(rawCity, lang) {
     days.get(key).push(o);
   }
   const orden = [...days.keys()].sort();
-  const rel = (iso) => (iso === hoy ? (en ? 'Today' : 'Hoy') : iso === manana ? (en ? 'Tomorrow' : 'Mañana') : '');
+  const rel = (iso) => (iso === hoy ? (tx(en, 'Hoy', 'Today')) : iso === manana ? (tx(en, 'Mañana', 'Tomorrow')) : '');
   // `iso` es un día sin hora («2026-10-03»): se escribe tal cual, en UTC.
   const dayTitle = (iso) => {
-    const d = KZ.fmt(`${iso}T12:00:00Z`, 'UTC', en ? 'en-GB' : 'es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    const d = KZ.fmt(`${iso}T12:00:00Z`, 'UTC', tx(en, 'es-ES', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' });
     return rel(iso) ? `${rel(iso)} · ${d}` : d;
   };
   // Para los botones de arriba: «vie 26», que caben varios en una línea.
-  const shortDay = (iso) => rel(iso) || KZ.fmt(`${iso}T12:00:00Z`, 'UTC', en ? 'en-GB' : 'es-ES', {
+  const shortDay = (iso) => rel(iso) || KZ.fmt(`${iso}T12:00:00Z`, 'UTC', tx(en, 'es-ES', 'en-GB'), {
     weekday: 'short', day: 'numeric',
   });
 
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${agendaBase(lang)}">${S.agenda}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${agendaBase(lang)}">${S.agenda}</a></p>
   <h1>${esc(S.h1)}</h1>
   <p class="muted" style="max-width:620px">${esc(S.lead)}</p>
   ${cityLinks(lang, raw, city, cats, 'semana')}
@@ -1811,7 +1800,7 @@ export async function agendaPage(rawCity, lang) {
   <p class="muted" style="font-size:13px">${esc(S.note)}</p>
   <p><a class="pill accent" href="${exploreBase(lang)}?${en ? 'city' : 'ciudad'}=${encodeURIComponent(city)}">${S.explore}</a>
      <a class="pill" href="${cuenta(lang, 'registro')}" data-sin-sesion>${S.app}</a>
-     <a class="pill" href="${en ? '/en/for-business' : '/para-negocios'}">${S.biz}</a></p>
+     <a class="pill" href="${rx(en, '/para-negocios', '/en/for-business')}">${S.biz}</a></p>
   <p><a href="${agendaBase(lang)}">${S.all} →</a></p>
   ${await enlaceProvincia(lugar, lang)}`;
 
@@ -1821,7 +1810,7 @@ export async function agendaPage(rawCity, lang) {
   const jsonLd = agendaConContenido(lugar, offers.length)
     ? listingLd({
         lang, path, name: S.h1, description, city, items: offers,
-        migas: [['Klendar', en ? '/en' : '/'], [S.agenda, `${agendaBase(lang)}`], [city, path]],
+        migas: [['Klendar', rx(en, '/', '/en')], [S.agenda, `${agendaBase(lang)}`], [city, path]],
       })
     : null;
 
@@ -1855,7 +1844,7 @@ export async function todayPage(rawCity, lang) {
   if (rawCity === ARRANQUE) return null; // compilaAlArrancar (page.js)
   // Sin foto: el icono de la categoría de cada publicación (§4zzz-sinfoto).
   await categoriasSinFoto();
-  const en = lang === 'en';
+  const en = enDe(lang);
   const dec = decodeSeg(rawCity);
   if (dec == null) return notFound(lang, `${todayBase(lang)}`, 'c');
   let raw = dec.replace(/[/]+$/, '');
@@ -1884,27 +1873,13 @@ export async function todayPage(rawCity, lang) {
 
   const city = mun.nombre || PRETTY(hoyItems[0]?.city || mananaItems[0]?.city || lugares[0]?.city || raw);
   const tzCiudad = KZ.comun([...hoyItems, ...mananaItems].map((o) => zonaDe(o)));
-  const fecha = KZ.fmt(`${KZ.hoy(tzCiudad)}T12:00:00Z`, 'UTC', en ? 'en-GB' : 'es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  const fecha = KZ.fmt(`${KZ.hoy(tzCiudad)}T12:00:00Z`, 'UTC', tx(en, 'es-ES', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' });
   const ya = Date.now();
   const empezado = (o) => new Date(o.starts_at || 0).getTime() <= ya;
   const ahora = hoyItems.filter(empezado);
   const luego = hoyItems.filter((o) => !empezado(o));
 
-  const S = en
-    ? {
-        h1: `Things to do in ${city} today`,
-        title: `Things to do in ${city} today: events and deals`,
-        desc: (n) => `${n} ${n === 1 ? 'plan' : 'plans'} for today in ${city}: offers with a countdown and local events, live right now or later today. No account needed to browse.`,
-        descNone: `Nothing more for today in ${city}. Here's what's coming up tomorrow and the places in the city.`,
-        lead: (f) => `Today is ${f}. What's on right now and later today at local businesses. Times are local.`,
-        now: 'On right now', later: 'Later today', tomorrow: 'Tomorrow',
-        none: 'Nothing more published for today. Have a look at tomorrow or the rest of the week.',
-        places: 'Places in this city', week: `The whole week in ${city}`, agenda: "What's on", today: 'Today',
-        explore: 'Explore with filters', biz: 'List your business',
-        empty: `Nothing published in ${city} yet. If you run a business here, you can be the first.`,
-        cuantos: (n, m) => `Right now there ${n === 1 ? 'is 1 plan' : `are ${n} plans`} published in ${city}${m ? ` and ${m === 1 ? '1 place' : `${m} places`} to discover` : ''} on Klendar.`,
-      }
-    : {
+  const S = trObj(en, {
         h1: `Qué hacer hoy en ${city}`,
         title: `Qué hacer hoy en ${city}: planes y ofertas de hoy`,
         desc: (n) => `${n} ${n === 1 ? 'plan' : 'planes'} para hoy en ${city}: ofertas con cuenta atrás y eventos de los negocios de la ciudad, ahora mismo o más tarde. Sin cuenta para mirar.`,
@@ -1916,7 +1891,19 @@ export async function todayPage(rawCity, lang) {
         explore: 'Explorar con filtros', biz: 'Publicar mi negocio',
         empty: `Todavía no hay nada publicado en ${city}. Si tienes un negocio aquí, puedes ser el primero.`,
         cuantos: (n, m) => `Ahora mismo hay ${n === 1 ? '1 plan publicado' : `${n} planes publicados`} en ${city}${m ? ` y ${m === 1 ? '1 sitio' : `${m} sitios`} por descubrir` : ''} en Klendar.`,
-      };
+      }, {
+        h1: `Things to do in ${city} today`,
+        title: `Things to do in ${city} today: events and deals`,
+        desc: (n) => `${n} ${n === 1 ? 'plan' : 'plans'} for today in ${city}: offers with a countdown and local events, live right now or later today. No account needed to browse.`,
+        descNone: `Nothing more for today in ${city}. Here's what's coming up tomorrow and the places in the city.`,
+        lead: (f) => `Today is ${f}. What's on right now and later today at local businesses. Times are local.`,
+        now: 'On right now', later: 'Later today', tomorrow: 'Tomorrow',
+        none: 'Nothing more published for today. Have a look at tomorrow or the rest of the week.',
+        places: 'Places in this city', week: `The whole week in ${city}`, agenda: "What's on", today: 'Today',
+        explore: 'Explore with filters', biz: 'List your business',
+        empty: `Nothing published in ${city} yet. If you run a business here, you can be the first.`,
+        cuantos: (n, m) => `Right now there ${n === 1 ? 'is 1 plan' : `are ${n} plans`} published in ${city}${m ? ` and ${m === 1 ? '1 place' : `${m} places`} to discover` : ''} on Klendar.`,
+      }, [city]);
 
   const bloque = (titulo, items) => (items.length
     ? `<section class="daygroup"><h2>${esc(titulo)}</h2>
@@ -1924,7 +1911,7 @@ export async function todayPage(rawCity, lang) {
     : '');
 
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${agendaBase(lang)}">${S.agenda}</a> · <a href="${agendaBase(lang)}/${citySeg(raw)}">${esc(city)}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${agendaBase(lang)}">${S.agenda}</a> · <a href="${agendaBase(lang)}/${citySeg(raw)}">${esc(city)}</a></p>
   <h1>${esc(S.h1)}</h1>
   <p class="muted" style="max-width:620px">${esc(S.lead(fecha))}${lugar.n ? ` ${esc(S.cuantos(lugar.n, lugar.businesses || 0))}` : ''}</p>
   ${cityLinks(lang, raw, city, cats, 'hoy')}
@@ -1934,14 +1921,14 @@ export async function todayPage(rawCity, lang) {
   ${bloque(S.tomorrow, mananaItems)}
   ${placesBlock(negocios, lang, S.places)}
   <p><a class="pill accent" href="${agendaBase(lang)}/${citySeg(raw)}">${esc(S.week)}</a>
-     <a class="pill" href="${exploreBase(lang)}?${en ? 'city' : 'ciudad'}=${encodeURIComponent(city)}&amp;${en ? 'when=today' : 'cuando=hoy'}">${esc(S.explore)}</a>
-     <a class="pill" href="${en ? '/en/for-business' : '/para-negocios'}">${esc(S.biz)}</a></p>
+     <a class="pill" href="${exploreBase(lang)}?${en ? 'city' : 'ciudad'}=${encodeURIComponent(city)}&amp;${tx(en, 'cuando=hoy', 'when=today')}">${esc(S.explore)}</a>
+     <a class="pill" href="${rx(en, '/para-negocios', '/en/for-business')}">${esc(S.biz)}</a></p>
   ${await enlaceProvincia(lugar, lang)}`;
 
   const description = hoyItems.length ? S.desc(hoyItems.length) : vacia ? S.empty : S.descNone;
   const jsonLd = listingLd({
     lang, path, name: S.h1, description, city, items: hoyItems,
-    migas: [['Klendar', en ? '/en' : '/'], [S.agenda, `${agendaBase(lang)}`], [city, `${agendaBase(lang)}/${citySeg(raw)}`], [S.today, path]],
+    migas: [['Klendar', rx(en, '/', '/en')], [S.agenda, `${agendaBase(lang)}`], [city, `${agendaBase(lang)}/${citySeg(raw)}`], [S.today, path]],
   });
 
   return html(publicPage({
@@ -1958,7 +1945,7 @@ export async function todayPage(rawCity, lang) {
 
 // ── Índice de ciudades ─────────────────────────────────────────────────────
 export async function citiesPage(lang) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const [cities, seo] = await Promise.all([
     rpcAll('public_cities', {}).then((l) => l.filter((c) => c.city)),
     // Las provincias con contenido (`_lib/seo.js`; la misma lista, en memoria).
@@ -1966,24 +1953,22 @@ export async function citiesPage(lang) {
   ]);
   const provs = provincias(seo.lugares).filter(provinciaConContenido);
 
-  const S = en
-    ? {
-        h1: "What's on near you",
-        lead: 'Offers and plans for the next few days, city by city. No account needed.',
-        none: 'No city has anything published yet.', biz: 'List your business',
-        today: 'Things to do today', todayIn: (c) => `Today in ${c}`,
-        provs: 'By province', provIn: (p) => `Province of ${p}`,
-      }
-    : {
+  const S = trObj(en, {
         h1: 'Agenda local',
         lead: 'Lo que hay en cada ciudad: ofertas y planes de los próximos días. No hace falta cuenta.',
         none: 'Todavía no hay ninguna ciudad con publicaciones.', biz: 'Publicar mi negocio',
         today: 'Qué hacer hoy', todayIn: (c) => `Hoy en ${c}`,
         provs: 'Por provincias', provIn: (p) => `Provincia de ${p}`,
-      };
+      }, {
+        h1: "What's on near you",
+        lead: 'Offers and plans for the next few days, city by city. No account needed.',
+        none: 'No city has anything published yet.', biz: 'List your business',
+        today: 'Things to do today', todayIn: (c) => `Today in ${c}`,
+        provs: 'By province', provIn: (p) => `Province of ${p}`,
+      });
 
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a></p>
   <h1>${S.h1}</h1>
   <p class="muted" style="max-width:620px">${S.lead}</p>
   ${cities.length
@@ -1992,8 +1977,8 @@ export async function citiesPage(lang) {
     <div class="cities">${cities.map((c) => `<a href="${todayBase(lang)}/${citySeg(c.slug || c.city)}">${esc(S.todayIn(c.city))}</a>`).join('')}</div>`
     : `<p class="empty">${S.none}</p>`}
   ${provs.length ? `<h2>${S.provs}</h2>
-    <div class="cities">${provs.map((p) => `<a href="${en ? '/en/province' : '/provincia'}/${slugProvincia(p.name)}">${esc(S.provIn(p.name))} <span class="muted">${p.n}</span></a>`).join('')}</div>` : ''}
-  <p><a class="pill" href="${en ? '/en/for-business' : '/para-negocios'}">${S.biz}</a></p>`;
+    <div class="cities">${provs.map((p) => `<a href="${rx(en, '/provincia', '/en/province')}/${slugProvincia(p.name)}">${esc(S.provIn(p.name))} <span class="muted">${p.n}</span></a>`).join('')}</div>` : ''}
+  <p><a class="pill" href="${rx(en, '/para-negocios', '/en/for-business')}">${S.biz}</a></p>`;
 
   return html(publicPage({
     lang, actual: 'explorar', path: `${agendaBase(lang)}`, body, title: S.h1, description: S.lead,
@@ -2009,22 +1994,20 @@ export async function citiesPage(lang) {
  * deja aceptar. Ni se indexa ni se guarda en caché.
  */
 export function friendLinkPage(code, lang) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const path = en ? `/en/friend/${code}` : `/amigo/${code}`;
   if (!/^[A-Za-z0-9_-]{16}$/.test(code || '')) return notFound(lang, path, 'a');
-  const S = en
-    ? {
-        title: "You've been invited to be friends on Klendar",
-        tab: "You've been invited to be friends",
-        text: 'Someone has sent you their friend link. Log in with your account to see who it is and accept.',
-        web: 'Continue on the web', app: 'Open in the app',
-      }
-    : {
+  const S = trObj(en, {
         title: 'Te han invitado a ser amigos en Klendar',
         tab: 'Te han invitado a ser amigos',
         text: 'Alguien te ha mandado su enlace de amigo. Entra con tu cuenta para ver quién es y aceptar.',
         web: 'Seguir en la web', app: 'Abrir en la app',
-      };
+      }, {
+        title: "You've been invited to be friends on Klendar",
+        tab: "You've been invited to be friends",
+        text: 'Someone has sent you their friend link. Log in with your account to see who it is and accept.',
+        web: 'Continue on the web', app: 'Open in the app',
+      });
   const body = `
   <div class="amigo-pub">
     <p class="amigo-pub-ic" aria-hidden="true">${icono('invitar', 34)}</p>

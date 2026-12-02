@@ -4,6 +4,7 @@
 // sin horario, después de los completos: migración 20261274500000). Aquí, lo
 // que pinta cada fila, el mapa y sus estilos; la página la arma `explore.js`.
 
+import { enDe, nombreEn, rx, trObj } from './traduce.js';
 import { esc, supabasePublic } from './page.js';
 import { bizPath } from './public.js';
 import KZ from '../../assets/zona.js';
@@ -15,24 +16,7 @@ import KSF from '../../assets/sin-foto.js';
 void KZ;
 
 /** Los textos de Sitios (los demás de Explorar están en `explore.js`). */
-export const TS = (en) => (en
-  ? {
-      plans: 'Plans', places: 'Places', what: 'What are you looking for?',
-      lead: 'Places near you, whether or not they have plans on. No account needed to browse.',
-      count: (n) => `${n} ${n === 1 ? 'place' : 'places'}`,
-      plansToday: (n) => (n === 1 ? '1 plan today' : `${n} plans today`),
-      plansTodayTpl: { uno: '1 plan today', varios: '{n} plans today' },
-      highlight: (x) => `What to order here: ${x}`,
-      dailyMenu: 'Daily menu',
-      emptyTitle: 'No places around here yet', emptyTitleFiltered: 'No places with those filters',
-      emptyBody: (d) => `Places ${d} show up here, with or without plans. Widen the distance or clear filters to see more.`,
-      emptyBodyNoZone: 'Places show up here, with or without plans. Choose where to look or clear filters to see more.',
-      end: (d) => `You’ve seen every place ${d}`,
-      onlyPlaces: 'Places only', removeOnlyPlaces: 'Remove “Places only”',
-      seePlace: 'See the place', mapNo: "The map can't load right now. The list shows the same places.",
-      onMap: 'Places on the map',
-    }
-  : {
+export const TS = (en) => (trObj(en, {
       plans: 'Planes', places: 'Sitios', what: '¿Qué buscas?',
       lead: 'Los sitios de tu zona, tengan o no planes. Para mirar no hace falta cuenta.',
       count: (n) => `${n} ${n === 1 ? 'sitio' : 'sitios'}`,
@@ -47,7 +31,22 @@ export const TS = (en) => (en
       onlyPlaces: 'Solo sitios', removeOnlyPlaces: 'Quitar «Solo sitios»',
       seePlace: 'Ver el sitio', mapNo: 'El mapa no se puede cargar ahora mismo. En la lista están los mismos sitios.',
       onMap: 'Sitios en el mapa',
-    });
+    }, {
+      plans: 'Plans', places: 'Places', what: 'What are you looking for?',
+      lead: 'Places near you, whether or not they have plans on. No account needed to browse.',
+      count: (n) => `${n} ${n === 1 ? 'place' : 'places'}`,
+      plansToday: (n) => (n === 1 ? '1 plan today' : `${n} plans today`),
+      plansTodayTpl: { uno: '1 plan today', varios: '{n} plans today' },
+      highlight: (x) => `What to order here: ${x}`,
+      dailyMenu: 'Daily menu',
+      emptyTitle: 'No places around here yet', emptyTitleFiltered: 'No places with those filters',
+      emptyBody: (d) => `Places ${d} show up here, with or without plans. Widen the distance or clear filters to see more.`,
+      emptyBodyNoZone: 'Places show up here, with or without plans. Choose where to look or clear filters to see more.',
+      end: (d) => `You’ve seen every place ${d}`,
+      onlyPlaces: 'Places only', removeOnlyPlaces: 'Remove “Places only”',
+      seePlace: 'See the place', mapNo: "The map can't load right now. The list shows the same places.",
+      onMap: 'Places on the map',
+    }));
 
 /** «350 m», «1,2 km» (como la app). */
 export function distancia(m, en) {
@@ -76,8 +75,8 @@ const ic = (n, s = 16) => `<svg class="ic" viewBox="0 0 24 24" width="${s}" heig
  * de ti» (desde el centro de una ciudad no dice nada).
  */
 export function filaSitio(p, lang, { conDistancia = true } = {}) {
-  const en = lang === 'en';
-  const cat = (en ? p.names?.en : p.names?.es) || p.names?.es || '';
+  const en = enDe(lang);
+  const cat = nombreEn(en, p.names) || p.names?.es || '';
   const dist = p.distance_txt || (conDistancia ? distancia(p.distance_m, en) : '');
   const meta = [cat, dist].filter(Boolean).join(' · ');
   const precioLocal = KM.simbolo(Number(p.price_level));
@@ -98,12 +97,12 @@ export function filaSitio(p, lang, { conDistancia = true } = {}) {
 
 /** El mapa de Sitios: lo pinta /assets/sitios.js con `map_places`. */
 export function mapaSitios({ lang, centro, zoom, filtros, desde = null, zona = '', vista = null }) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = TS(en);
   const sp = supabasePublic();
   const datos = {
     url: sp.url, key: sp.key, centro, zoom, filtros, desde, zona, vista,
-    no: S.mapNo, ver: S.seePlace, base: en ? '/en/b/' : '/b/', lang: en ? 'en' : 'es',
+    no: S.mapNo, ver: S.seePlace, base: rx(en, '/b/', '/en/b/'), lang: en ? 'en' : 'es',
   };
   return `<div id="mapa-sitios" class="mapa-explorar" role="region" aria-label="${esc(S.onMap)}" data-sitios="${esc(JSON.stringify(datos))}"></div>`;
 }

@@ -1,3 +1,4 @@
+import { enDe, rx } from './traduce.js';
 // «Tus planes en tu calendario»: el .ics de suscripción (`/cal/<token>.ics`).
 //
 // La base dice qué entra (`calendar_feed`, migración 20261120100001 de la
@@ -141,7 +142,7 @@ export function icsDePlanes(datos, { base = 'https://klendar.app', ahora = new D
   for (const i of items) {
     if (!i?.id || !i.starts_at || !i.ends_at) continue;
     const tz = i.time_zone || 'Europe/Madrid';
-    const url = `${base}${lang === 'en' ? '/en' : ''}/o/${i.id}`;
+    const url = `${base}${rx(enDe(lang), '', '/en')}/o/${i.id}`;
     const estado = i.how === 'reservation' ? T.reservation(i.seats || 1)
       : i.how === 'code' ? (i.code_used ? T.codeUsed : T.code)
         : i.how === 'going' ? T.going : T.saved;

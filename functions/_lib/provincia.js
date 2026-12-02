@@ -14,6 +14,7 @@
 // (`_lib/cache.js`, EN_CACHE). Sin la función `public_seo_places` (prod antes
 // de su migración), «Ofertas» mira lo que enseña y la provincia no existe (404).
 
+import { enDe, tx, rx, trObj } from './traduce.js';
 import { categoriasSinFoto } from './sinfoto.js';
 import { esc, html, rpc, rpcAll } from './page.js';
 import {
@@ -34,7 +35,7 @@ const portada = (items) => items.map((o) => firstPhoto(o.images)).find(Boolean);
 export async function ofertasPage(rawCity, lang) {
   // Sin foto: el icono de la categoría de cada publicación (§4zzz-sinfoto).
   await categoriasSinFoto();
-  const en = lang === 'en';
+  const en = enDe(lang);
   const dec = decodeSeg(rawCity);
   if (dec == null) return notFound(lang, ofertasBase(lang), 'c');
   let raw = dec.replace(/[/]+$/, '');
@@ -54,17 +55,7 @@ export async function ofertasPage(rawCity, lang) {
   if (!items.length && !mun.nombre && !lugar.n) return notFound(lang, path, 'c');
   const city = mun.nombre || PRETTY(items[0]?.city || raw);
 
-  const S = en
-    ? {
-        h1: `Deals in ${city}`,
-        title: `Deals in ${city} today: 2-for-1s, set menus and discounts`,
-        lead: `Offers with a countdown from bars, restaurants, shops and venues in ${city}: 2-for-1s, set menus and discounts that last a few hours. Each one is redeemed with a single-use code, here on the website or in the app.`,
-        desc: (n) => `${n} ${n === 1 ? 'deal' : 'deals'} live now in ${city}: offers with a countdown from local businesses. No account needed to browse.`,
-        none: `No deals live in ${city} right now. Businesses publish them every day, often for just a few hours.`,
-        agenda: "What's on", week: `The whole week in ${city}`, today: `Today in ${city}`, explore: 'Explore with filters',
-        deals: 'Deals',
-      }
-    : {
+  const S = trObj(en, {
         h1: `Ofertas en ${city}`,
         title: `Ofertas en ${city} hoy: 2x1, menús y descuentos`,
         lead: `Ofertas con cuenta atrás de los bares, restaurantes, tiendas y locales de ${city}: 2x1, menús y descuentos que duran unas horas. Cada una se canjea con un código de un solo uso, aquí en la web o en la app.`,
@@ -72,24 +63,32 @@ export async function ofertasPage(rawCity, lang) {
         none: `Ahora no hay ofertas en ${city}. Los negocios las publican cada día, a menudo solo para unas horas.`,
         agenda: 'Agenda', week: `Toda la semana en ${city}`, today: `Hoy en ${city}`, explore: 'Explorar con filtros',
         deals: 'Ofertas',
-      };
+      }, {
+        h1: `Deals in ${city}`,
+        title: `Deals in ${city} today: 2-for-1s, set menus and discounts`,
+        lead: `Offers with a countdown from bars, restaurants, shops and venues in ${city}: 2-for-1s, set menus and discounts that last a few hours. Each one is redeemed with a single-use code, here on the website or in the app.`,
+        desc: (n) => `${n} ${n === 1 ? 'deal' : 'deals'} live now in ${city}: offers with a countdown from local businesses. No account needed to browse.`,
+        none: `No deals live in ${city} right now. Businesses publish them every day, often for just a few hours.`,
+        agenda: "What's on", week: `The whole week in ${city}`, today: `Today in ${city}`, explore: 'Explore with filters',
+        deals: 'Deals',
+      }, [city]);
 
   const c = citySeg(raw);
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${agendaBase(lang)}">${S.agenda}</a> · <a href="${agendaBase(lang)}/${c}">${esc(city)}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${agendaBase(lang)}">${S.agenda}</a> · <a href="${agendaBase(lang)}/${c}">${esc(city)}</a></p>
   <h1>${esc(S.h1)}</h1>
   <p class="muted" style="max-width:640px">${esc(S.lead)}</p>
   ${cityLinks(lang, raw, city, cats, 'ofertas')}
   ${items.length ? rejilla(items, lang, { primera: true, h: 'h2' }) : `<p class="empty">${esc(S.none)}</p>`}
   <p style="margin-top:22px"><a class="pill accent" href="${todayBase(lang)}/${c}">${esc(S.today)}</a>
      <a class="pill" href="${agendaBase(lang)}/${c}">${esc(S.week)}</a>
-     <a class="pill" href="${exploreBase(lang)}?${en ? 'city' : 'ciudad'}=${encodeURIComponent(raw)}&amp;${en ? 'type=offers' : 'tipo=ofertas'}">${esc(S.explore)}</a></p>`;
+     <a class="pill" href="${exploreBase(lang)}?${en ? 'city' : 'ciudad'}=${encodeURIComponent(raw)}&amp;${tx(en, 'tipo=ofertas', 'type=offers')}">${esc(S.explore)}</a></p>`;
 
   const description = items.length ? S.desc(items.length) : S.none;
   const indexable = ofertasConContenido(lugar, items.length);
   const jsonLd = listingLd({
     lang, path, name: S.h1, description, city, items,
-    migas: [['Klendar', en ? '/en' : '/'], [S.agenda, agendaBase(lang)], [city, `${agendaBase(lang)}/${c}`], [S.deals, path]],
+    migas: [['Klendar', rx(en, '/', '/en')], [S.agenda, agendaBase(lang)], [city, `${agendaBase(lang)}/${c}`], [S.deals, path]],
   });
   return html(publicPage({
     lang, actual: 'explorar', path, body, title: S.title, description, image: portada(items),
@@ -108,7 +107,7 @@ const POR_MUNICIPIO = 8;
 export async function provinciaPage(rawSlug, lang) {
   // Sin foto: el icono de la categoría de cada publicación (§4zzz-sinfoto).
   await categoriasSinFoto();
-  const en = lang === 'en';
+  const en = enDe(lang);
   const dec = decodeSeg(rawSlug);
   const slug = (dec || '').replace(/[/]+$/, '').toLowerCase();
   const path = `${provinciaBase(lang)}/${encodeURIComponent(slug)}`;
@@ -124,19 +123,7 @@ export async function provinciaPage(rawSlug, lang) {
   const conHoy = hoy.filter((x) => x.items.length);
   const negocios = p.lugares.reduce((s, l) => s + (l.businesses || 0), 0);
 
-  const S = en
-    ? {
-        h1: `Things to do in the province of ${nombre}`,
-        title: `Things to do in the province of ${nombre}: events and deals by town`,
-        lead: (n, m) => `${n} ${n === 1 ? 'plan' : 'plans'} published in ${m} ${m === 1 ? 'town' : 'towns'} of the province of ${nombre}: offers with a countdown and events from local businesses. No account needed to browse.`,
-        today: (c) => `Today in ${c}`, seeAll: (c) => `Everything today in ${c}`,
-        towns: 'Towns with something on', plans: (n) => (n === 1 ? '1 plan' : `${n} plans`),
-        places: (n) => (n === 1 ? '1 place' : `${n} places`),
-        noneToday: 'Nothing more for today. Pick a town to see the rest of the week.',
-        agenda: "What's on", biz: 'List your business',
-        note: 'Updated as businesses publish. Each town has its own page for today, the week, deals and plans with kids.',
-      }
-    : {
+  const S = trObj(en, {
         h1: `Planes en la provincia de ${nombre}`,
         title: `Planes en la provincia de ${nombre}: qué hacer y ofertas por municipio`,
         lead: (n, m) => `${n} ${n === 1 ? 'plan publicado' : 'planes publicados'} en ${m} ${m === 1 ? 'municipio' : 'municipios'} de la provincia de ${nombre}: ofertas con cuenta atrás y eventos de los negocios. Sin cuenta para mirar.`,
@@ -146,11 +133,21 @@ export async function provinciaPage(rawSlug, lang) {
         noneToday: 'Para hoy ya no queda nada más. Elige un municipio para ver el resto de la semana.',
         agenda: 'Agenda', biz: 'Publicar mi negocio',
         note: 'Se actualiza según van publicando los negocios. Cada municipio tiene su página de hoy, de la semana, de ofertas y de planes con niños.',
-      };
+      }, {
+        h1: `Things to do in the province of ${nombre}`,
+        title: `Things to do in the province of ${nombre}: events and deals by town`,
+        lead: (n, m) => `${n} ${n === 1 ? 'plan' : 'plans'} published in ${m} ${m === 1 ? 'town' : 'towns'} of the province of ${nombre}: offers with a countdown and events from local businesses. No account needed to browse.`,
+        today: (c) => `Today in ${c}`, seeAll: (c) => `Everything today in ${c}`,
+        towns: 'Towns with something on', plans: (n) => (n === 1 ? '1 plan' : `${n} plans`),
+        places: (n) => (n === 1 ? '1 place' : `${n} places`),
+        noneToday: 'Nothing more for today. Pick a town to see the rest of the week.',
+        agenda: "What's on", biz: 'List your business',
+        note: 'Updated as businesses publish. Each town has its own page for today, the week, deals and plans with kids.',
+      }, [nombre]);
   const conPlanes = p.lugares.filter((l) => l.n > 0).sort((a, b) => b.n - a.n || ORDEN_ES(String(a.city), String(b.city)));
   const seg = (l) => citySeg(l.slug || l.city);
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${agendaBase(lang)}">${S.agenda}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${agendaBase(lang)}">${S.agenda}</a></p>
   <h1>${esc(S.h1)}</h1>
   <p class="muted" style="max-width:640px">${esc(S.lead(p.n, conPlanes.length))}</p>
   <section class="daygroup"><h2>${esc(S.towns)}</h2>
@@ -158,11 +155,11 @@ export async function provinciaPage(rawSlug, lang) {
   </section>
   ${conHoy.map(({ l, items }) => `<section class="daygroup"><h2>${esc(S.today(l.city))}</h2>
     ${rejilla(items, lang, { primera: l === conHoy[0].l, h: 'h3' })}
-    <p><a href="${todayBase(lang)}/${seg(l)}">${esc(S.seeAll(l.city))} →</a>${ofertasConContenido(l) ? ` · <a href="${ofertasBase(lang)}/${seg(l)}">${esc(en ? `Deals in ${l.city}` : `Ofertas en ${l.city}`)}</a>` : ''}${l.kids ? ` · <a href="${kidsBase(lang)}/${seg(l)}">${esc(en ? 'With kids' : 'Con niños')}</a>` : ''}</p>
+    <p><a href="${todayBase(lang)}/${seg(l)}">${esc(S.seeAll(l.city))} →</a>${ofertasConContenido(l) ? ` · <a href="${ofertasBase(lang)}/${seg(l)}">${esc(tx(en, 'Ofertas en {0}', 'Deals in {0}', [l.city]))}</a>` : ''}${l.kids ? ` · <a href="${kidsBase(lang)}/${seg(l)}">${esc(tx(en, 'Con niños', 'With kids'))}</a>` : ''}</p>
   </section>`).join('')}
   ${conHoy.length ? '' : `<p class="empty">${esc(S.noneToday)}</p>`}
   <p class="muted" style="font-size:13px">${esc(S.note)}${negocios ? ` ${esc(S.places(negocios))}.` : ''}</p>
-  <p><a class="pill" href="${en ? '/en/for-business' : '/para-negocios'}">${esc(S.biz)}</a></p>`;
+  <p><a class="pill" href="${rx(en, '/para-negocios', '/en/for-business')}">${esc(S.biz)}</a></p>`;
 
   const description = S.lead(p.n, conPlanes.length).slice(0, 200);
   const jsonLd = {
@@ -172,7 +169,7 @@ export async function provinciaPage(rawSlug, lang) {
         '@type': 'CollectionPage', '@id': `${BASE}${path}`, url: `${BASE}${path}`, name: S.h1, description,
         inLanguage: en ? 'en' : 'es',
         isPartOf: { '@type': 'WebSite', name: 'Klendar', url: `${BASE}/` },
-        about: { '@type': 'AdministrativeArea', name: nombre, containedInPlace: { '@type': 'Country', name: en ? 'Spain' : 'España' } },
+        about: { '@type': 'AdministrativeArea', name: nombre, containedInPlace: { '@type': 'Country', name: tx(en, 'España', 'Spain') } },
         mainEntity: {
           '@type': 'ItemList', numberOfItems: conPlanes.length,
           itemListElement: conPlanes.slice(0, 50).map((l, i) => ({
@@ -180,7 +177,7 @@ export async function provinciaPage(rawSlug, lang) {
           })),
         },
       },
-      breadcrumbLd([['Klendar', en ? '/en' : '/'], [S.agenda, agendaBase(lang)], [S.h1, path]]),
+      breadcrumbLd([['Klendar', rx(en, '/', '/en')], [S.agenda, agendaBase(lang)], [S.h1, path]]),
     ],
   };
   return html(publicPage({

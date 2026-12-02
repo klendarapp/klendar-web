@@ -1,3 +1,4 @@
+import { enDe, tx, rx } from './traduce.js';
 import { esc, html, rpc } from './page.js';
 import { guard, publicPage } from './public.js';
 
@@ -62,7 +63,7 @@ const pagina = (lang, title, description, body) => html(publicPage({
 export function preguntaAvisame(ctx, que) {
   const url = new URL(ctx.request.url);
   const lang = idiomaAvisame(url);
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = TEXTOS[que][lang];
   const token = String(ctx.params.token || '').slice(0, 64);
   const accion = `/avisame/${que}/${encodeURIComponent(token)}${url.searchParams.get('lang') ? `?lang=${encodeURIComponent(String(url.searchParams.get('lang')).slice(0, 2))}` : ''}`;
@@ -72,7 +73,7 @@ export function preguntaAvisame(ctx, que) {
     <p>${esc(S.body)}</p>
     <form class="vacio-botones" method="post" action="${esc(accion)}">
       <button class="pill accent" type="submit">${esc(S.go)}</button>
-      <a class="pill" href="${en ? '/en' : '/'}">${esc(S.no)}</a>
+      <a class="pill" href="${rx(en, '/', '/en')}">${esc(S.no)}</a>
     </form>
   </section>`;
   return pagina(lang, S.title, S.body, body);
@@ -83,7 +84,7 @@ export function haceAvisame(ctx, que) {
   const url = new URL(ctx.request.url);
   const lang = idiomaAvisame(url);
   return guard(lang, url.pathname, async () => {
-    const en = lang === 'en';
+    const en = enDe(lang);
     const token = String(ctx.params.token || '').slice(0, 64);
     const r = /^[A-Za-z0-9_-]{20,64}$/.test(token)
       ? await rpc(que === 'confirmar' ? 'confirm_city_waitlist' : 'leave_city_waitlist', { p_token: token })
@@ -96,7 +97,7 @@ export function haceAvisame(ctx, que) {
   <section class="vacio">
     <h1>${esc(titulo)}</h1>
     <p>${esc(texto)}</p>
-    <div class="vacio-botones"><a class="pill accent" href="/${en ? 'en/discover/' : 'descubre/'}">${esc(en ? 'Go to Discover' : 'Ir a Descubre')}</a></div>
+    <div class="vacio-botones"><a class="pill accent" href="/${tx(en, 'descubre/', 'en/discover/')}">${esc(tx(en, 'Ir a Descubre', 'Go to Discover'))}</a></div>
   </section>`;
     return pagina(lang, titulo, texto, body);
   });

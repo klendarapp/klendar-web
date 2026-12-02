@@ -4,6 +4,7 @@
 // la «Fuente» de un evento importado de datos abiertos, con su licencia.
 // Lo mismo que la app (`lib/features/entities/`).
 
+import { enDe, rx, tx } from './traduce.js';
 import { esc } from './page.js';
 
 const NOMBRES = {
@@ -27,7 +28,7 @@ const ICONO = 'M6.5 10h-2v7h2v-7zm6 0h-2v7h2v-7zm8.5 9H2v2h19v-2zm-2.5-9h-2v7h2v
 export function selloEntidad(kind, lang) {
   const n = nombreEntidad(kind, lang);
   if (!n) return '';
-  const a11y = lang === 'en' ? `Published by: ${n}` : `Lo publica: ${n}`;
+  const a11y = tx(enDe(lang), 'Lo publica: {0}', 'Published by: {0}', [n]);
   return `<span class="badge badge-entidad" title="${esc(a11y)}"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="${ICONO}"/></svg> ${esc(n)}</span>`;
 }
 
@@ -37,26 +38,26 @@ export function selloEntidad(kind, lang) {
  *  devuelve `offer_source`. */
 export function fuenteHtml(src, lang) {
   if (!src) return '';
-  const en = lang === 'en';
+  const en = enDe(lang);
   const atribucion = (en ? src.attribution_en : src.attribution_es) || src.attribution_es || '';
   const fecha = src.updated_at
-    ? new Date(src.updated_at).toLocaleDateString(en ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Madrid' })
+    ? new Date(src.updated_at).toLocaleDateString(tx(en, 'es-ES', 'en-GB'), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Madrid' })
     : '';
   const lineas = [
-    fecha ? (en ? `Data updated on ${fecha}.` : `Datos actualizados el ${fecha}.`) : '',
+    fecha ? (tx(en, 'Datos actualizados el {0}.', 'Data updated on {0}.', [fecha])) : '',
     src.edited
-      ? (en ? 'Reviewed by hand on Klendar.' : 'Revisados a mano en Klendar.')
-      : (en ? 'Adapted by Klendar (dates, category and shortened text).' : 'Adaptados por Klendar (fechas, categoría y texto recortado).'),
+      ? (tx(en, 'Revisados a mano en Klendar.', 'Reviewed by hand on Klendar.'))
+      : (tx(en, 'Adaptados por Klendar (fechas, categoría y texto recortado).', 'Adapted by Klendar (dates, category and shortened text).')),
     en ? "Klendar doesn't organise this event: check the time, price and conditions at the source."
       : 'Klendar no organiza este evento: confirma la hora, el precio y las condiciones en la fuente.',
   ].filter(Boolean).join(' ');
   const ver = /^https:\/\//.test(src.source_url || '')
-    ? `<p class="acciones"><a class="pill" href="${esc(src.source_url)}" rel="nofollow noopener" target="_blank">${esc(en ? `See it on ${src.site}` : `Ver en ${src.site}`)}</a></p>` : '';
-  return `<h2>${en ? 'Source' : 'Fuente'}</h2>
+    ? `<p class="acciones"><a class="pill" href="${esc(src.source_url)}" rel="nofollow noopener" target="_blank">${esc(tx(en, 'Ver en {0}', 'See it on {0}', [src.site]))}</a></p>` : '';
+  return `<h2>${tx(en, 'Fuente', 'Source')}</h2>
       <div class="fuente-evento">
       <p><b>${esc(atribucion)}</b></p>
       <p class="muted">${esc(lineas)}</p>
-      <p class="muted">${/^https:\/\//.test(src.license_url || '') ? `<a href="${esc(src.license_url)}" rel="license noopener" target="_blank">${esc(en ? `Licence: ${src.license}` : `Licencia: ${src.license}`)}</a>` : esc(en ? `Licence: ${src.license}` : `Licencia: ${src.license}`)} · <a href="${en ? '/en/sources' : '/fuentes'}">${en ? 'All sources and licences' : 'Todas las fuentes y licencias'}</a></p>
+      <p class="muted">${/^https:\/\//.test(src.license_url || '') ? `<a href="${esc(src.license_url)}" rel="license noopener" target="_blank">${esc(tx(en, 'Licencia: {0}', 'Licence: {0}', [src.license]))}</a>` : esc(tx(en, 'Licencia: {0}', 'Licence: {0}', [src.license]))} · <a href="${rx(en, '/fuentes', '/en/sources')}">${tx(en, 'Todas las fuentes y licencias', 'All sources and licences')}</a></p>
       ${ver}
       </div>`;
 }

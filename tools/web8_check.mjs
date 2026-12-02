@@ -7,6 +7,9 @@
 //                                        cuánto falta por traducir, sin fallar
 //   node tools/web8_check.mjs --todos --estricto   … y falla si falta algo
 //   SOLO=fr,de node tools/web8_check.mjs --todos   solo esos idiomas
+//   node tools/web8_check.mjs --todos --faltan faltan.json
+//       además, lo que falta en los diccionarios de las páginas al vuelo
+//       ({idioma: {español: inglés}}, para python tools/web8_dic.py)
 //
 // 1. Lo generado (sin servidor, menos de 1 s): con un idioma apagado no hay
 //    nada suyo (`fr.html`, `fr/…`, hreflang="fr" en el HTML ni en
@@ -55,7 +58,8 @@ const recorre = (d) => {
 };
 recorre(RAIZ);
 for (const l of NUEVOS) {
-  const encendido = INTERRUPTOR.includes(l);
+  // Con --todos, como si estuvieran encendidos (lo generado con KLENDAR_WEB8_PRUEBA=1).
+  const encendido = INTERRUPTOR.includes(l) || TODOS_MODO;
   if (!encendido) {
     if (existsSync(join(RAIZ, `${l}.html`)) || existsSync(join(RAIZ, l))) falla(`${l} está apagado pero hay páginas suyas (${l}.html o ${l}/): ¿se generó con KLENDAR_WEB8_PRUEBA=1? Vuelve a generar sin ella.`);
     const conSuHreflang = html.filter((p) => readFileSync(p, 'utf8').includes(`hreflang="${l}"`));
@@ -68,7 +72,7 @@ for (const l of NUEVOS) {
     for (const s of LEGALES_EN) if (existsSync(join(RAIZ, l, `${s}.html`))) falla(`${l}/${s}.html no debe existir: los textos legales no se traducen.`);
   }
 }
-if (!ENCENDIDOS.length) {
+if (!ENCENDIDOS.length && !TODOS_MODO) {
   const conIdiomas = html.filter((p) => readFileSync(p, 'utf8').includes('data-idiomas="'));
   if (conIdiomas.length) falla(`Con los idiomas nuevos apagados, ${conIdiomas.length} páginas llevan data-idiomas (p. ej. ${conIdiomas[0].slice(RAIZ.length + 1)}): vuelve a generar sin KLENDAR_WEB8_PRUEBA.`);
 }
@@ -76,12 +80,41 @@ if (!ENCENDIDOS.length) {
 // ── 2. Sin traducir ───────────────────────────────────────────────────────
 const IGUALES = JSON.parse(readFileSync(join(RAIZ, 'tools/web8_iguales.json'), 'utf8'));
 const informe = {};
+// Lo que es una traducción de verdad aunque se escriba igual que en español
+// o en inglés (en gallego, «Descubre»): los valores de los diccionarios del
+// idioma (la web pública, «Tu cuenta» y el panel).
+const TRADUCIDOS = new Map();
+// Y las traducciones con huecos («{0} tipos», «Quedan {n} bolsas»), con los datos dentro.
+const PLANT = new Map();
+function plantillasDe(l) {
+  if (!PLANT.has(l)) {
+    PLANT.set(l, [...traducidos(l)].filter((v) => /\{\w+\}/.test(v)).map((v) => {
+      let re = '';
+      v.split(/\{\w+\}/).forEach((x, i) => { re += (i ? '(.+?)' : '') + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+      return new RegExp(`^${re}$`);
+    }));
+  }
+  return PLANT.get(l);
+}
+function traducidos(l) {
+  if (!TRADUCIDOS.has(l)) {
+    const v = new Set();
+    for (const f of [`functions/_lib/i18n/${l}.js`, `assets/cuenta/i18n/${l}.js`, `panel/i18n/${l}.js`]) {
+      if (!existsSync(join(RAIZ, f))) continue;
+      for (const m of readFileSync(join(RAIZ, f), 'utf8').matchAll(/^\s*"(?:[^"\\]|\\.)*"\s*:\s*("(?:[^"\\]|\\.)*"),?\s*$/gm)) {
+        try { v.add(JSON.parse(m[1])); } catch { /* nada */ }
+      }
+    }
+    TRADUCIDOS.set(l, v);
+  }
+  return TRADUCIDOS.get(l);
+}
 if (A_MIRAR.length) {
   const { webConDatos, DATOS } = await import('./_web_con_datos.mjs');
   // Los nombres de las categorías, en los ocho (en la base lo están; en los
   // datos de mentira, solo en español e inglés).
   const datos = { ...DATOS, CATEGORIAS: DATOS.CATEGORIAS.map((c) => ({ ...c, names: { ...Object.fromEntries(NUEVOS.map((l) => [l, `${c.names.es} (${l})`])), ...c.names } })) };
-  const web = await webConDatos({ puerto: 8971, datos, entorno: TODOS_MODO ? { KLENDAR_WEB8_PRUEBA: '1' } : {} });
+  const web = await webConDatos({ puerto: 8971, datos, entorno: { KLENDAR_WEB8_FALTAN: '1', ...(TODOS_MODO ? { KLENDAR_WEB8_PRUEBA: '1' } : {}) } });
   const neg = DATOS.NEGOCIOS[0];
   const plan = DATOS.PLANES[0];
   // [española, inglesa]: la del idioma nuevo es la inglesa con su prefijo.
@@ -122,10 +155,18 @@ if (A_MIRAR.length) {
       const lista = informe[l] ||= [];
       if (r.status >= 400 && ten.status < 400) { lista.push(`${ruta}: ${r.status} (en inglés, ${ten.status})`); continue; }
       if (!new RegExp(`<html lang="${l}"`).test(r.html)) { lista.push(`${ruta}: <html lang> no es "${l}"`); }
-      const iguales = new Set([...(IGUALES['*'] || []), ...(IGUALES[l] || [])]);
-      const sin = [...textos(r.html)].filter((x) => ui.has(x) && !iguales.has(x));
+      const iguales = new Set([...(IGUALES['*'] || []), ...(IGUALES[l] || []), ...traducidos(l)]);
+      const plantillas = plantillasDe(l);
+      const sin = [...textos(r.html)].filter((x) => ui.has(x) && !iguales.has(x) && !plantillas.some((re) => re.test(x)));
       for (const x of sin) lista.push(`${ruta}: «${x.length > 90 ? `${x.slice(0, 90)}…` : x}»`);
     }
+  }
+  const iFaltan = process.argv.indexOf('--faltan');
+  if (iFaltan > 0) {
+    const { writeFileSync } = await import('node:fs');
+    const f = await (await fetch(`${web.BASE}/__web8_faltan`)).json();
+    writeFileSync(process.argv[iFaltan + 1], JSON.stringify(f, null, 1));
+    console.log(`faltan en los diccionarios: ${Object.entries(f).map(([l, d]) => `${l} ${Object.keys(d).length}`).join(', ') || 'nada'}`);
   }
   await web.cierra();
   for (const l of A_MIRAR) {

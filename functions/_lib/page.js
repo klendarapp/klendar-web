@@ -4,6 +4,7 @@
 // que 404.html pero con título, descripción e imagen del contenido, para que
 // WhatsApp, Telegram, X, etc. muestren una vista previa útil.
 
+import { enDe, rx, trObj, tx } from './traduce.js';
 import { siteHeader } from './chrome.js';
 import KZ from '../../assets/zona.js';
 import { idiomaDeCabecera } from './idioma.js';
@@ -204,15 +205,13 @@ export async function rows(table, query) {
 }
 
 /** «mié 24 sept, 18:00» en la hora del negocio (`tz`; sin ella, Madrid). */
-export const fmtWhen = (iso, lang, tz) => KZ.fmt(iso, tz, lang === 'en' ? 'en-GB' : 'es-ES', {
+export const fmtWhen = (iso, lang, tz) => KZ.fmt(iso, tz, tx(enDe(lang), 'es-ES', 'en-GB'), {
   weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
 });
 
 export function render({ lang, path, kind, title, description, image, ogTitle, ogDescription, jsonLd, notFound = false }) {
-  const en = lang === 'en';
-  const S = en
-    ? { open: 'Open in the app', gp: 'Google Play · coming soon', as: 'App Store · coming soon', home: 'Go to klendar.app', d: "If you have the app installed, it'll open automatically. If not, download it and open the link again.", nf: 'Page not found', inv: "This link isn't valid.", near: "See what's nearby", how: 'How it works', biz: 'Businesses', sup: 'Support' }
-    : { open: 'Abrir en la app', gp: 'Google Play · próximamente', as: 'App Store · próximamente', home: 'Ir a klendar.app', d: 'Si tienes la app instalada, se abrirá sola. Si no, descárgala y vuelve a abrir el enlace.', nf: 'Página no encontrada', inv: 'El enlace no es válido.', near: 'Ver qué hay cerca', how: 'Cómo funciona', biz: 'Negocios', sup: 'Soporte' };
+  const en = enDe(lang);
+  const S = trObj(en, { open: 'Abrir en la app', gp: 'Google Play · próximamente', as: 'App Store · próximamente', home: 'Ir a klendar.app', d: 'Si tienes la app instalada, se abrirá sola. Si no, descárgala y vuelve a abrir el enlace.', nf: 'Página no encontrada', inv: 'El enlace no es válido.', near: 'Ver qué hay cerca', how: 'Cómo funciona', biz: 'Negocios', sup: 'Soporte' }, { open: 'Open in the app', gp: 'Google Play · coming soon', as: 'App Store · coming soon', home: 'Go to klendar.app', d: "If you have the app installed, it'll open automatically. If not, download it and open the link again.", nf: 'Page not found', inv: "This link isn't valid.", near: "See what's nearby", how: 'How it works', biz: 'Businesses', sup: 'Support' });
   const t = notFound ? S.nf : title;
   const desc = notFound ? S.inv : (description || S.d);
   const og = image || `${BASE}/assets/og.png`;
@@ -228,7 +227,7 @@ export function render({ lang, path, kind, title, description, image, ogTitle, o
     `<meta property="og:description" content="${esc(ogDescription || desc)}">`,
     `<meta property="og:image" content="${esc(og)}">`,
     `<meta property="og:url" content="${BASE}${esc(path)}">`,
-    `<meta property="og:locale" content="${en ? 'en_GB' : 'es_ES'}">`,
+    `<meta property="og:locale" content="${tx(en, 'es_ES', 'en_GB')}">`,
     '<meta name="twitter:card" content="summary_large_image">',
     `<meta name="twitter:title" content="${esc(ogTitle || t)}">`,
     `<meta name="twitter:description" content="${esc(ogDescription || desc)}">`,
@@ -240,7 +239,7 @@ export function render({ lang, path, kind, title, description, image, ogTitle, o
   // Sin nada que abrir, una salida (no las tiendas, que aún no están); y los
   // botones uno debajo de otro, del mismo ancho (`.vacio-botones`).
   const botones = notFound
-    ? `<a class="pill accent" href="${en ? '/en/explore' : '/explorar'}">${S.near}</a>`
+    ? `<a class="pill accent" href="${rx(en, '/explorar', '/en/explore')}">${S.near}</a>`
     : `${open}
   <a class="pill" href="#" aria-disabled="true">${S.gp}</a>
   <a class="pill" href="#" aria-disabled="true">${S.as}</a>`;

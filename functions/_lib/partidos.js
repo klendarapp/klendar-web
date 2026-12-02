@@ -19,6 +19,7 @@
 // La web nunca enseña +18: la base no devuelve los bares +18 a quien mira sin
 // sesión (`broadcast_business_ok`).
 
+import { enDe, rx, trObj, tx } from './traduce.js';
 import { enlaceCuenta } from './cuenta.js';
 import { esc, html, rows, rpc, rpcAll, supabasePublic, isUuid } from './page.js';
 import KZ from '../../assets/zona.js';
@@ -28,7 +29,7 @@ import { bizPath, breadcrumbLd, ldScript, publicPage } from './public.js';
 import { aSuCelda, celdaDeUrl, celdaDeZona, claveCelda, radioConCelda } from './celda_zona.js';
 
 /** Dónde vive cada página en cada idioma. */
-export const partidosBase = (lang) => (lang === 'en' ? '/en/matches' : '/partidos');
+export const partidosBase = (lang) => (rx(enDe(lang), '/partidos', '/en/matches'));
 const cuentaBase = enlaceCuenta;
 /** «Seguir a <equipo>» sin sesión: a «Tu cuenta», que lo hace al entrar
  * (con el tipo y el deporte, para decir «Sigues a Alonso: te avisamos antes
@@ -183,10 +184,8 @@ const zonaHora = (o) => (o ? KZ.porCoordenadas(o.lat, o.lng) || KZ.MADRID : KZ.M
 /** El desplegable de la zona, como el de Explorar: «Cerca de mí», todas las
  * ciudades y cada una. «Cerca de mí» lo hace /assets/tarjetas.js. */
 export function zonaMenu(e, lang, ciudades, link) {
-  const en = lang === 'en';
-  const Z = en
-    ? { change: 'Change area', near: 'Near me', nearOn: 'Near you', all: 'Every city', nearNo: "We couldn't get your location. Allow it in your browser and try again." }
-    : { change: 'Cambiar zona', near: 'Cerca de mí', nearOn: 'Cerca de ti', all: 'Todas las ciudades', nearNo: 'No hemos podido saber dónde estás. Permítelo en el navegador y vuelve a probar.' };
+  const en = enDe(lang);
+  const Z = trObj(en, { change: 'Cambiar zona', near: 'Cerca de mí', nearOn: 'Cerca de ti', all: 'Todas las ciudades', nearNo: 'No hemos podido saber dónde estás. Permítelo en el navegador y vuelve a probar.' }, { change: 'Change area', near: 'Near me', nearOn: 'Near you', all: 'Every city', nearNo: "We couldn't get your location. Allow it in your browser and try again." });
   // «Cerca de ti · 5 km»: la distancia con la que se cuentan los bares.
   const valor = e.cerca ? `${Z.nearOn} · ${e.km || RADIO_KM} km` : e.city ? PRETTY(e.city) : Z.all;
   const op = (href, label, on) => `<a class="op${on ? ' on' : ''}" href="${esc(href)}"${on ? ' aria-current="true"' : ''}>${esc(label)}</a>`;
@@ -264,7 +263,7 @@ function porSecciones(lista, opts) {
 
 // ── La lista ───────────────────────────────────────────────────────────────
 export async function partidosPage(url, lang) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = KE.t(lang);
   const base = partidosBase(lang);
   const e = leeEstado(url.searchParams);
@@ -365,7 +364,7 @@ export async function partidosPage(url, lang) {
   } else {
     // Ningún bar cerca pone nada: centrada, con «Seguir» (y, con
     // una zona, mirar en todas las ciudades).
-    const todas = e.city || e.cerca ? `<a class="pill" href="${esc(link({ city: '', cerca: false, sports: [], comps: [] }))}">${esc(en ? 'See every city' : 'Ver todas las ciudades')}</a>` : '';
+    const todas = e.city || e.cerca ? `<a class="pill" href="${esc(link({ city: '', cerca: false, sports: [], comps: [] }))}">${esc(tx(en, 'Ver todas las ciudades', 'See every city'))}</a>` : '';
     cuerpo = `<section class="vacio">
       <span class="vacio-ic" aria-hidden="true">${ic('balon', 30)}</span>
       <h2>${esc(S.emptyTitle)}</h2>
@@ -378,7 +377,7 @@ export async function partidosPage(url, lang) {
   }
 
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${en ? '/en/explore' : '/explorar'}">${en ? 'Explore' : 'Explorar'}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${rx(en, '/explorar', '/en/explore')}">${tx(en, 'Explorar', 'Explore')}</a></p>
   <div class="exp-cab cab-pagina"><div><h1>${esc(S.title)}</h1>
     <p class="muted exp-lead">${esc(S.lead)}</p></div></div>
   ${buscador}
@@ -388,12 +387,12 @@ export async function partidosPage(url, lang) {
   // Una búsqueda, una zona o un deporte concretos no aportan nada al índice
   // de Google; la página limpia sí.
   const filtrada = Boolean(e.q || e.city || e.cerca || e.sports.length || e.comps.length);
-  const migas = [['Klendar', en ? '/en' : '/'], [S.title, `${base}`]];
+  const migas = [['Klendar', rx(en, '/', '/en')], [S.title, `${base}`]];
   return html(publicPage({
     lang,
     path: `${base}`,
     title: S.title,
-    description: `${S.lead}. ${en ? 'Find a bar nearby showing your match, with its offer.' : 'Encuentra un bar cerca que ponga tu partido, con su oferta.'}`,
+    description: `${S.lead}. ${tx(en, 'Encuentra un bar cerca que ponga tu partido, con su oferta.', 'Find a bar nearby showing your match, with its offer.')}`,
     body,
     actual: 'explorar',
     head: `${PARTIDOS_CSS}
@@ -406,15 +405,15 @@ ${seguirScript(lang)}`,
 
 // ── El detalle de un partido ──────────────────────────────────────────────
 function noEsta(lang) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = KE.t(lang);
   const base = partidosBase(lang);
-  const titulo = en ? 'This match is no longer here' : 'Este partido ya no está';
-  const texto = en ? 'It may have been removed or the link may be wrong.' : 'Puede que lo hayan quitado o que el enlace esté mal.';
+  const titulo = tx(en, 'Este partido ya no está', 'This match is no longer here');
+  const texto = tx(en, 'Puede que lo hayan quitado o que el enlace esté mal.', 'It may have been removed or the link may be wrong.');
   return html(publicPage({
     lang, path: `${base}`, title: titulo, description: texto, head: `<meta name="robots" content="noindex">\n${PARTIDOS_CSS}`,
     actual: 'explorar',
-    body: `<p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${base}">${esc(S.title)}</a></p>
+    body: `<p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${base}">${esc(S.title)}</a></p>
   <section class="vacio">
     <h1>${esc(titulo)}</h1>
     <p>${esc(texto)}</p>
@@ -424,7 +423,7 @@ function noEsta(lang) {
 }
 
 export async function partidoPage(rawId, url, lang) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = KE.t(lang);
   const base = partidosBase(lang);
   const id = String(rawId || '').toLowerCase();
@@ -454,8 +453,8 @@ export async function partidoPage(rawId, url, lang) {
 
   const que = [d.competition, KE.deporte(d.sport, lang)].filter(Boolean).join(' · ');
   // Lo que no está en juego ni por jugar (terminado, aplazado o cancelado).
-  const estado = d.live ? '' : d.status === 'postponed' ? (en ? 'Postponed' : 'Aplazado')
-    : d.status === 'cancelled' ? (en ? 'Cancelled' : 'Cancelado') : (en ? 'It has finished' : 'Ya ha terminado');
+  const estado = d.live ? '' : d.status === 'postponed' ? (tx(en, 'Aplazado', 'Postponed'))
+    : d.status === 'cancelled' ? (tx(en, 'Cancelado', 'Cancelled')) : (tx(en, 'Ya ha terminado', 'It has finished'));
   // «Seguir a Real Madrid», «Seguir LaLiga», «Seguir a Alonso»: neutros, uno
   // debajo de otro y del mismo ancho (sin `follow`, la base de antes: sus
   // equipos).
@@ -474,12 +473,12 @@ export async function partidoPage(rawId, url, lang) {
           <span class="bar-partido-t"><b>${esc(bz.name)}</b>${donde ? `<small class="muted">${esc(donde)}</small>` : ''}</span>
           <span class="partido-ir" aria-hidden="true">${ic('der', 20)}</span>
         </a>
-        ${o ? `<a class="bar-partido-oferta" href="${en ? '/en' : ''}/o/${esc(o.id)}">${ic('oferta', 16)}<span>${esc(S.offer(o.title))}</span></a>` : ''}
+        ${o ? `<a class="bar-partido-oferta" href="${rx(en, '', '/en')}/o/${esc(o.id)}">${ic('oferta', 16)}<span>${esc(S.offer(o.title))}</span></a>` : ''}
       </article>`;
   };
 
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${esc(conQs(`${base}`, zona))}">${esc(S.title)}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${esc(conQs(`${base}`, zona))}">${esc(S.title)}</a></p>
   <div class="partido-cab">
     ${que ? `<p class="eyebrow">${esc(que)}</p>` : ''}
     <h1>${esc(d.title)}</h1>
@@ -496,7 +495,7 @@ export async function partidoPage(rawId, url, lang) {
 
   const n = bares.length;
   const description = `${KE.cuandoLargo(d, tz, lang)}${d.competition ? ` · ${d.competition}` : ''}. ${n ? S.bars(n) : S.none}.`;
-  const migas = [['Klendar', en ? '/en' : '/'], [S.title, `${base}`], [d.title, path]];
+  const migas = [['Klendar', rx(en, '/', '/en')], [S.title, `${base}`], [d.title, path]];
   return html(publicPage({
     lang,
     path,
@@ -518,14 +517,14 @@ export async function partidosDelBar(businessId, lang, tz) {
   let lista = [];
   try { lista = await rpcAll('business_broadcasts_public', { p_business: businessId, p_lang: lang }); } catch { return ''; }
   if (!lista.length) return '';
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = KE.t(lang);
   const base = partidosBase(lang);
   return `<section class="pone-partidos" id="partidos" aria-labelledby="poneT">
       <h2 id="poneT">${esc(lista.length === 1 ? S.showingOne : S.showingMany)}</h2>
       <ul class="pone-lista">${lista.map((b) => `<li>
         <a href="${base}/${esc(b.id)}">${ic('balon', 18)}<span><b>${esc(b.title)}</b> · ${esc(KE.cuandoCorto(b, tz, lang))}</span></a>
-        ${b.offer && isUuid(b.offer.id) ? `<a class="bar-partido-oferta" href="${en ? '/en' : ''}/o/${esc(b.offer.id)}">${ic('oferta', 16)}<span>${esc(S.offer(b.offer.title))}</span></a>` : ''}
+        ${b.offer && isUuid(b.offer.id) ? `<a class="bar-partido-oferta" href="${rx(en, '', '/en')}/o/${esc(b.offer.id)}">${ic('oferta', 16)}<span>${esc(S.offer(b.offer.title))}</span></a>` : ''}
       </li>`).join('')}</ul>
       ${atribucion(lista, lang)}
     </section>`;

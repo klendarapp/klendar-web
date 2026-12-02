@@ -16,6 +16,7 @@
 //    su categoría (Restaurant, BarOrPub, BeautySalon…), la dirección, el
 //    horario y el rango de precio.
 
+import { enDe, tx, rx } from './traduce.js';
 import { esc, rpcAll } from './page.js';
 
 /** Los umbrales (Iván, 18-11). Se cambian aquí y valen para páginas y sitemaps. */
@@ -143,8 +144,8 @@ export async function enlaceProvincia(lugar, lang) {
   const { lugares } = await lugaresSeo();
   const p = provincias(lugares).find((x) => x.code === lugar.province);
   if (!provinciaConContenido(p)) return '';
-  const en = lang === 'en';
-  return `<p><a href="${en ? '/en/province' : '/provincia'}/${slugProvincia(p.name)}">${esc(en ? `More in the province of ${p.name}` : `Más en la provincia de ${p.name}`)} →</a></p>`;
+  const en = enDe(lang);
+  return `<p><a href="${rx(en, '/provincia', '/en/province')}/${slugProvincia(p.name)}">${esc(tx(en, 'Más en la provincia de {0}', 'More in the province of {0}', [p.name]))} →</a></p>`;
 }
 
 // ── Datos estructurados de una ficha ────────────────────────────────────────

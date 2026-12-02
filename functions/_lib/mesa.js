@@ -17,6 +17,7 @@
 //   cambio de contraseña se ve en menos de un minuto, también contando la
 //   caché del navegador.
 
+import { enDe, rx } from './traduce.js';
 import { categoriasSinFoto } from './sinfoto.js';
 import { alergenosDeCategoria, cartaDeCategoria, categoriaDe, hayAlergenos, textoCarta } from './carta.js';
 import { enlaceCuenta } from './cuenta.js';
@@ -79,12 +80,12 @@ const WIFI_IC = '<svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria
 export async function tableQrPage(token, lang) {
   // Sin foto: el icono de la categoría de cada publicación (§4zzz-sinfoto).
   await categoriasSinFoto();
-  const en = lang === 'en';
+  const en = enDe(lang);
   // `let`: el nombre de la carta, según su tipo, llega después.
   let S = T[en ? 'en' : 'es'];
-  const path = `${en ? '/en' : ''}/m/${token}`;
+  const path = `${rx(en, '', '/en')}/m/${token}`;
   const info = /^[A-Za-z0-9_-]{16}$/.test(token || '') ? await rpc('table_qr_info', { p_token: token }) : null;
-  const fichaDe = (slug) => `${en ? '/en' : ''}/b/${encodeURIComponent(slug)}`;
+  const fichaDe = (slug) => `${rx(en, '', '/en')}/b/${encodeURIComponent(slug)}`;
   const pagina = (title, body, status, cache) => {
     const res = html(publicPage({
       lang, path, title, description: S.noWifi, body, privada: true, contador: false,
@@ -98,7 +99,7 @@ export async function tableQrPage(token, lang) {
     return pagina(S.gone, `<section class="vacio"><h1>${esc(S.gone)}</h1><p>${esc(S.goneBody(info.business_name || ''))}</p>
       ${slug ? `<div class="vacio-botones"><a class="pill accent" href="${esc(fichaDe(slug))}">${esc(S.ficha)}</a></div>` : ''}</section>`, 410, 'no-store');
   }
-  const explorar = `${en ? '/en/explore' : '/explorar'}`;
+  const explorar = `${rx(en, '/explorar', '/en/explore')}`;
   const b = info?.ok ? info.business : null;
   if (!b?.id || !isUuid(b.id)) {
     return pagina(S.bad, `<section class="vacio"><h1>${esc(S.bad)}</h1><p>${esc(S.badBody)}</p>
@@ -155,7 +156,7 @@ export async function tableQrPage(token, lang) {
   <h2>${esc(S.today)}${w ? ` · ${esc(b.name)}` : ''}</h2>
   ${deHoy.length ? rejilla(deHoy, lang, { tz, sinNegocio: true }) : `<p class="empty">${esc(S.none)}</p>`}
   ${cartaHtml}
-  <p class="mesa-app"><a href="${en ? '/en' : '/'}">${esc(S.app)}</a></p>
+  <p class="mesa-app"><a href="${rx(en, '/', '/en')}">${esc(S.app)}</a></p>
   <script src="/assets/mesa.js?v=1" data-url="${esc(sp.url)}" data-key="${esc(sp.key)}" data-token="${esc(token)}"></script>`;
 
   return pagina(`${S.title} · ${b.name}`, body, 200, 'public, max-age=30, s-maxage=30');

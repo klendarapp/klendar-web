@@ -9,6 +9,7 @@
 // una sesión guardada, /assets/seguir.js lo hace sin salir de la página
 // (lo mismo que «Seguir a un equipo» de «Dónde ver el partido»).
 
+import { enDe, rx, tx } from './traduce.js';
 import { enlaceCuenta } from './cuenta.js';
 import { esc, html, rpc, rpcAll, isUuid } from './page.js';
 import KA from '../../assets/artistas.js';
@@ -16,8 +17,8 @@ import { BASE, bizPath, breadcrumbLd, ldScript, publicPage } from './public.js';
 import { seguirScript } from './partidos.js';
 
 /** Dónde vive la página de un artista (igual en los dos idiomas, con /en). */
-export const artistaPath = (lang, slug) => `${lang === 'en' ? '/en' : ''}/a/${encodeURIComponent(slug || '')}`;
-const ofertaPath = (lang, id) => `${lang === 'en' ? '/en' : ''}/o/${encodeURIComponent(id)}`;
+export const artistaPath = (lang, slug) => `${rx(enDe(lang), '', '/en')}/a/${encodeURIComponent(slug || '')}`;
+const ofertaPath = (lang, id) => `${rx(enDe(lang), '', '/en')}/o/${encodeURIComponent(id)}`;
 const cuentaBase = enlaceCuenta;
 /** «Seguir» sin sesión: a «Tu cuenta», que lo hace al entrar. */
 const seguirHref = (lang, a) => `${cuentaBase(lang, `sigues?apartado=artistas&seguir=${encodeURIComponent(a.id)}&nombre=${encodeURIComponent(a.name || '')}`)}`;
@@ -71,17 +72,17 @@ const eventoLd = (d, lang, artista) => {
 };
 
 function noEsta(lang, path) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = KA.t(lang);
-  const explorar = en ? '/en/explore' : '/explorar';
+  const explorar = rx(en, '/explorar', '/en/explore');
   return html(publicPage({
-    lang, path, title: en ? "This artist isn't here" : 'Este artista no está', description: S.goneText,
+    lang, path, title: tx(en, 'Este artista no está', "This artist isn't here"), description: S.goneText,
     head: `<meta name="robots" content="noindex">\n${ARTISTAS_CSS}`,
-    body: `<p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a></p>
+    body: `<p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a></p>
   <section class="vacio">
     <h1>${esc(S.gone)}</h1>
     <p>${esc(S.goneText)}</p>
-    <div class="vacio-botones"><a class="pill accent" href="${explorar}">${esc(en ? 'Explore' : 'Explorar')}</a></div>
+    <div class="vacio-botones"><a class="pill accent" href="${explorar}">${esc(tx(en, 'Explorar', 'Explore'))}</a></div>
   </section>`,
   }), 404, 'no-store');
 }
@@ -89,7 +90,7 @@ function noEsta(lang, path) {
 /** /a/<slug>: la página de un artista. Una dirección vieja (o de uno
  *  fusionado, o el id) lleva con un 301 a la buena; oculto o inexistente, 404. */
 export async function artistaPage(rawSlug, url, lang) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = KA.t(lang);
   let raw = '';
   try { raw = decodeURIComponent(String(rawSlug || '')); } catch { raw = ''; }
@@ -106,7 +107,7 @@ export async function artistaPage(rawSlug, url, lang) {
   const bio = String(a.bio || '').trim();
 
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · ${esc(S.artists)}</p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · ${esc(S.artists)}</p>
   <div class="art-cab">
     ${foto(a, 112)}
     <div class="art-cab-t">
@@ -124,7 +125,7 @@ export async function artistaPage(rawSlug, url, lang) {
     : `<div class="art-sin-fechas"><p><b>${esc(S.noDates)}</b></p><p class="muted">${esc(S.weTell)}</p></div>`}`;
 
   const description = (bio || S.pageDesc(a.name)).replace(/\s+/g, ' ').slice(0, 200);
-  const migas = [['Klendar', en ? '/en' : '/'], [a.name, path]];
+  const migas = [['Klendar', rx(en, '/', '/en')], [a.name, path]];
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [

@@ -6,6 +6,7 @@
 // que hay, cuándo y dónde se lee aquí. Eso es lo que Google indexa y lo que
 // se le puede enseñar a un ayuntamiento o a un bar que aún no se fía.
 
+import { enDe, nombreEn, rx, trObj, tx } from './traduce.js';
 import KZ from '../../assets/zona.js';
 // Dinero, fechas cortas y el beneficio: los mismos que pinta la tarjeta, en
 // un solo sitio (`assets/tarjeta.js`, que también usa el panel del negocio).
@@ -213,15 +214,15 @@ export const kidsBase = (lang) => enRuta(lang, '/con-ninos', '/en/kids');
  * que se está viendo: 'hoy', 'semana', 'ninos', 'ofertas' o el slug de la categoría.
  */
 export function cityLinks(lang, rawCity, city, cats, actual) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const c = citySeg(rawCity);
-  const nombre = (k) => (en ? k?.names?.en : k?.names?.es) || k?.slug || '';
+  const nombre = (k) => nombreEn(en, k?.names) || k?.slug || '';
   const chip = (href, label, on) => `<a class="chip${on ? ' on' : ''}" href="${esc(href)}"${on ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
   return `<nav class="filters" aria-label="${esc(city)}"><div class="frow">
-    ${chip(`${todayBase(lang)}/${c}`, en ? `Today in ${city}` : `Hoy en ${city}`, actual === 'hoy')}
-    ${chip(`${agendaBase(lang)}/${c}`, en ? 'This week' : 'Esta semana', actual === 'semana')}
-    ${chip(`${kidsBase(lang)}/${c}`, en ? 'With kids' : 'Con niños', actual === 'ninos')}
-    ${chip(`${ofertasBase(lang)}/${c}`, en ? 'Deals' : 'Ofertas', actual === 'ofertas')}
+    ${chip(`${todayBase(lang)}/${c}`, tx(en, 'Hoy en {0}', 'Today in {0}', [city]), actual === 'hoy')}
+    ${chip(`${agendaBase(lang)}/${c}`, tx(en, 'Esta semana', 'This week'), actual === 'semana')}
+    ${chip(`${kidsBase(lang)}/${c}`, tx(en, 'Con niños', 'With kids'), actual === 'ninos')}
+    ${chip(`${ofertasBase(lang)}/${c}`, tx(en, 'Ofertas', 'Deals'), actual === 'ofertas')}
     ${(cats || []).filter((k) => k?.slug).map((k) => chip(`${agendaBase(lang)}/${c}/${encodeURIComponent(k.slug)}`, nombre(k), actual === k.slug)).join('')}
   </div></nav>`;
 }
@@ -325,10 +326,8 @@ export const hreflangs = (path, lang, es) => [
 export function publicPage({ lang: pedido, path, title, description, head = '', body, image, contador = true, actual = '', bodyClass = '', privada = false, consulta = '', consultas = null }) {
   // Solo los idiomas con páginas públicas (`IDIOMAS_PUBLICOS`); lo demás, en español.
   const lang = normal(pedido);
-  const en = lang === 'en';
-  const S = en
-    ? { how: 'How it works', biz: 'Businesses', sup: 'Support', agenda: "What's on", exp: 'Explore' }
-    : { how: 'Cómo funciona', biz: 'Negocios', sup: 'Soporte', agenda: 'Agenda local', exp: 'Explorar' };
+  const en = enDe(lang);
+  const S = trObj(en, { how: 'Cómo funciona', biz: 'Negocios', sup: 'Soporte', agenda: 'Agenda local', exp: 'Explorar' }, { how: 'How it works', biz: 'Businesses', sup: 'Support', agenda: "What's on", exp: 'Explore' });
   // La foto de la vista previa (WhatsApp, Telegram, X, correo…): solo una
   // foto https (un vídeo no sale); si no hay, la tarjeta de Klendar
   // (1200 × 630, 46 KB), con su tamaño para que la pinten sin descargarla.
@@ -431,7 +430,7 @@ function desdeHistorias() {
  * (`_lib/historia.js`). `consulta`: `?rp=<código>` si la ficha se ha abierto
  * con el enlace de un RRPP (el QR de la imagen lo lleva: una oferta de RRPP
  * sin él no se abre). */
-export const historiaBoton = (lang, kind, ref, consulta = '') => `<a class="pill" href="${lang === 'en' ? '/en/story' : '/historia'}/${kind}/${encodeURIComponent(ref)}${esc(consulta)}" rel="nofollow"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 19h10V4H7v15zm-5-2h4V6H2v11zm16-11v11h4V6h-4z"/></svg> <span>${lang === 'en' ? 'Share to stories' : 'Compartir en historias'}</span></a>`;
+export const historiaBoton = (lang, kind, ref, consulta = '') => `<a class="pill" href="${rx(enDe(lang), '/historia', '/en/story')}/${kind}/${encodeURIComponent(ref)}${esc(consulta)}" rel="nofollow"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 19h10V4H7v15zm-5-2h4V6H2v11zm16-11v11h4V6h-4z"/></svg> <span>${tx(enDe(lang), 'Compartir en historias', 'Share to stories')}</span></a>`;
 
 /** Botón grande para abrir la publicación en la app. */
 export function openInApp(path, label = 'Abrir en la app', cls = 'pill accent big') {
@@ -450,22 +449,20 @@ export function openInApp(path, label = 'Abrir en la app', cls = 'pill accent bi
  * quedarse con una página vacía, y con `noindex` por si acaso.
  */
 export function serviceDown(lang, path) {
-  const en = lang === 'en';
-  const S = en
-    ? {
-        title: "We couldn't load this",
-        body: "It's not your fault: something on our side isn't responding right now. "
-          + 'Try again in a minute.',
-        again: 'Try again',
-        home: 'Go to Klendar',
-      }
-    : {
+  const en = enDe(lang);
+  const S = trObj(en, {
         title: 'No hemos podido cargar esto',
         body: 'No es culpa tuya: algo de lo nuestro no está respondiendo ahora mismo. '
           + 'Prueba otra vez en un minuto.',
         again: 'Probar otra vez',
         home: 'Ir a Klendar',
-      };
+      }, {
+        title: "We couldn't load this",
+        body: "It's not your fault: something on our side isn't responding right now. "
+          + 'Try again in a minute.',
+        again: 'Try again',
+        home: 'Go to Klendar',
+      });
   return publicPage({
     lang,
     path,
@@ -476,7 +473,7 @@ export function serviceDown(lang, path) {
   <h1>${esc(S.title)}</h1>
   <p class="muted" style="max-width:560px">${esc(S.body)}</p>
   <p><a class="pill accent" href="${esc(path)}">${esc(S.again)}</a>
-     <a class="pill" href="${en ? '/en' : '/'}">${esc(S.home)}</a></p>`,
+     <a class="pill" href="${rx(en, '/', '/en')}">${esc(S.home)}</a></p>`,
   });
 }
 

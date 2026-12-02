@@ -18,6 +18,7 @@
 // Lo público que se pide con `p_city` entiende el slug (`business_in_place`
 // en la base): cuenta el municipio del negocio por su punto.
 
+import { enDe, tx, rx } from './traduce.js';
 import { esc, html, rpcAll } from './page.js';
 import { publicPage } from './public.js';
 
@@ -38,11 +39,11 @@ export const aLaBuena = (url) => new Response(null, {
 
 /** «¿Cuál de ellos?»: un homónimo sin provincia. Sin indexar. */
 export function eligeMunicipio(lang, path, opciones, hacia) {
-  const en = lang === 'en';
-  const titulo = en ? 'Which one?' : '¿Cuál de ellos?';
-  const texto = en ? 'There are several towns with this name.' : 'Hay varios municipios con este nombre.';
+  const en = enDe(lang);
+  const titulo = tx(en, '¿Cuál de ellos?', 'Which one?');
+  const texto = tx(en, 'Hay varios municipios con este nombre.', 'There are several towns with this name.');
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a></p>
   <section class="vacio">
     <h1>${esc(titulo)}</h1>
     <p>${esc(texto)}</p>

@@ -14,6 +14,7 @@
 // «Tu cuenta» si la hay (para apuntar a la persona en esta sesión del
 // local). Fuera del horario de la lista, dice cuándo abre (`link_closed`).
 
+import { enDe, tx, rx } from './traduce.js';
 import { esc, html, rpc, rpcAll, supabasePublic } from './page.js';
 import { datosDeNegocios, publicPage } from './public.js';
 import './tarjeta.js';
@@ -29,9 +30,9 @@ function privada(cuerpo, status = 200) {
 const HEAD = '<meta name="robots" content="noindex, nofollow">\n<meta name="referrer" content="no-referrer">';
 
 export async function promoterLinkPage(rawCode, lang) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const code = KR.codigoValido(rawCode);
-  const path = `${en ? '/en' : ''}/rp/${code || encodeURIComponent(String(rawCode || '').slice(0, 32))}`;
+  const path = `${rx(en, '', '/en')}/rp/${code || encodeURIComponent(String(rawCode || '').slice(0, 32))}`;
   const S = KR.T[en ? 'en' : 'es'];
   const sp = supabasePublic();
   // El script del navegador: la sesión (apuntarse) y, si el servidor no ha
@@ -52,7 +53,7 @@ export async function promoterLinkPage(rawCode, lang) {
   if (d?.ok === false && d.error === 'rate_limited') {
     return pagina({
       body: `<div id="rp-lista" data-code="${esc(code)}" data-estado="pendiente"><p class="esq" role="status">${esc(S.loading)}</p></div>${script(true)}`,
-      title: en ? 'Promoter list' : 'Lista de RRPP', description: S.loading,
+      title: tx(en, 'Lista de RRPP', 'Promoter list'), description: S.loading,
     });
   }
   if (!d || d.ok !== true) {
@@ -75,7 +76,7 @@ export async function promoterLinkPage(rawCode, lang) {
   const tz = datos.zonas.get(b.id);
   const nombre = KR.nombreDe(d.promoter, lang);
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a></p>
   <div id="rp-lista" data-code="${esc(code)}" data-estado="ok">${KR.cuerpo(d, normales, lang, tz)}</div>
   ${script(false)}`;
   const avatar = d.promoter && /^https:\/\//.test(d.promoter.avatar || '') ? d.promoter.avatar : null;

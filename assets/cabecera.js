@@ -313,24 +313,27 @@
     f.lang = nav;
     Object.assign(f.style, {
       position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))',
-      zIndex: '60', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', justifyContent: 'center',
-      maxWidth: 'min(560px, calc(100vw - 24px))', boxSizing: 'border-box', padding: '10px 10px 10px 16px',
+      zIndex: '60', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'nowrap',
+      width: 'max-content', maxWidth: 'min(560px, calc(100vw - 24px))', boxSizing: 'border-box', padding: '10px 10px 10px 16px',
       background: 'var(--bg, #fff)', color: 'var(--ink, #0a0a0a)', border: '1px solid var(--line, #e6e6e6)',
       borderRadius: '16px', boxShadow: '0 6px 24px rgba(0,0,0,.12)', fontSize: '15px', lineHeight: '1.35',
     });
     const t = document.createElement('span');
     t.textContent = texto;
+    t.style.flex = '1 1 auto';
     const a = document.createElement('a');
     a.href = v;
     a.className = 'pill';
     a.textContent = boton;
+    a.style.whiteSpace = 'nowrap';
+    a.style.flex = 'none';
     a.addEventListener('click', () => { ponIdioma(nav); });
     const x = document.createElement('button');
     x.type = 'button';
     x.textContent = '×';
     x.setAttribute('aria-label', cerrar);
     x.title = cerrar;
-    Object.assign(x.style, { minWidth: '44px', minHeight: '44px', border: '0', background: 'transparent', color: 'inherit', fontSize: '22px', cursor: 'pointer' });
+    Object.assign(x.style, { flex: 'none', minWidth: '44px', minHeight: '44px', border: '0', background: 'transparent', color: 'inherit', fontSize: '22px', cursor: 'pointer' });
     x.addEventListener('click', () => {
       try { localStorage.setItem('klendar_lang_sug', '1'); } catch { /* sin almacenamiento */ }
       f.remove();

@@ -17,6 +17,7 @@
 // negocio (`log_ref_visit`, con el id del negocio: ver `desdeHistorias` en
 // public.js).
 
+import { enDe, rx, tx } from './traduce.js';
 import { enlaceCuenta } from './cuenta.js';
 import { esc, html, isUuid, rows, rpc, rpcAll, supabasePublic, jsonEnScript } from './page.js';
 import KS from '../../assets/textos-sorteos.js';
@@ -28,8 +29,8 @@ import { MENU_JS, masMenu } from './views.js';
 import { GRUPOS_CSS } from './grupos.js';
 
 /** Dónde vive cada página en cada idioma. */
-export const sorteosBase = (lang) => (lang === 'en' ? '/en/giveaways' : '/sorteos');
-export const sorteoPath = (lang, id) => `${lang === 'en' ? '/en/giveaway' : '/sorteo'}/${id}`;
+export const sorteosBase = (lang) => (rx(enDe(lang), '/sorteos', '/en/giveaways'));
+export const sorteoPath = (lang, id) => `${rx(enDe(lang), '/sorteo', '/en/giveaway')}/${id}`;
 export const basesPath = (lang, id) => `${sorteoPath(lang, id)}/${lang === 'en' ? 'rules' : 'bases'}`;
 const cuentaBase = enlaceCuenta;
 
@@ -69,7 +70,7 @@ export async function sorteosEncendidos() {
 
 /** «Los sorteos no están disponibles», con salida a Descubre. */
 function apagados(lang, path, id = null) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = KS.t(lang);
   // La página de un sorteo: si quien mira ha ganado, /assets/sorteo.js
   // pinta su caja (aceptar o renunciar) con su sesión; la base solo se lo da
@@ -87,13 +88,13 @@ function apagados(lang, path, id = null) {
 ${GRUPOS_CSS}${id ? `
 ${sorteoScript(lang)}` : ''}`,
     actual: 'explorar',
-    body: `<p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a></p>
+    body: `<p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a></p>
   ${ganador}
   <section class="vacio" id="sorteos-apagados">
     <span class="vacio-ic" aria-hidden="true">${icSorteo(30)}</span>
     <h1>${esc(S.offTitle)}</h1>
     <p>${esc(S.offText)}</p>
-    <div class="vacio-botones"><a class="pill accent" href="${en ? '/en/discover' : '/descubre'}">${esc(S.offGo)}</a></div>
+    <div class="vacio-botones"><a class="pill accent" href="${rx(en, '/descubre', '/en/discover')}">${esc(S.offGo)}</a></div>
   </section>`,
   }), 200, 'public, max-age=60');
 }
@@ -145,7 +146,7 @@ export function tarjetaSorteo(g, lang) {
 
 // ── La lista ───────────────────────────────────────────────────────────────
 export async function sorteosPage(url, lang) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = KS.t(lang);
   const base = sorteosBase(lang);
   if (!(await sorteosEncendidos())) return apagados(lang, `${base}`);
@@ -192,25 +193,25 @@ export async function sorteosPage(url, lang) {
   } else if (lista.length) {
     cuerpo = `<div class="sorteos-lista" id="sorteos-lista">${lista.map((g) => tarjetaSorteo(g, lang)).join('')}</div>`;
   } else {
-    const ampliar = origen && e.km < 25 ? `<a class="pill accent" href="${esc(link({ km: 25 }))}">${esc(en ? 'Widen to 25 km' : 'Ampliar a 25 km')}</a>` : '';
+    const ampliar = origen && e.km < 25 ? `<a class="pill accent" href="${esc(link({ km: 25 }))}">${esc(tx(en, 'Ampliar a 25 km', 'Widen to 25 km'))}</a>` : '';
     const todas = e.city || e.cerca ? `<a class="pill${ampliar ? '' : ' accent'}" href="${esc(link({ city: '', cerca: false, km: 10 }))}">${esc(S.seeAll)}</a>` : '';
     cuerpo = `<section class="vacio">
       <span class="vacio-ic" aria-hidden="true">${icSorteo(30)}</span>
       <h2>${esc(S.empty)}</h2>
       <p>${esc(S.emptyText)}</p>
-      ${ampliar || todas ? `<div class="vacio-botones">${ampliar}${todas}</div>` : `<div class="vacio-botones"><a class="pill accent" href="${en ? '/en/explore' : '/explorar'}">${en ? 'Explore' : 'Explorar'}</a></div>`}
+      ${ampliar || todas ? `<div class="vacio-botones">${ampliar}${todas}</div>` : `<div class="vacio-botones"><a class="pill accent" href="${rx(en, '/explorar', '/en/explore')}">${tx(en, 'Explorar', 'Explore')}</a></div>`}
     </section>`;
   }
 
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${en ? '/en/explore' : '/explorar'}">${en ? 'Explore' : 'Explorar'}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${rx(en, '/explorar', '/en/explore')}">${tx(en, 'Explorar', 'Explore')}</a></p>
   <div class="exp-cab cab-pagina"><div><h1>${esc(S.title)}</h1>
     <p class="muted exp-lead">${esc(S.lead)}</p></div></div>
   ${seg}
   ${barra}
   ${cuerpo}`;
   const filtrada = Boolean(e.city || e.cerca || e.mine || e.km !== 10);
-  const migas = [['Klendar', en ? '/en' : '/'], [S.title, `${base}`]];
+  const migas = [['Klendar', rx(en, '/', '/en')], [S.title, `${base}`]];
   return html(publicPage({
     lang,
     path: `${base}`,
@@ -228,12 +229,12 @@ ${sorteoScript(lang)}`,
 
 // ── La página de un sorteo ─────────────────────────────────────────────────
 function noEsta(lang, path) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = KS.t(lang);
   return html(publicPage({
     lang, path, title: S.notHere, description: S.notHereText, head: `<meta name="robots" content="noindex">\n${GRUPOS_CSS}`,
     actual: 'explorar',
-    body: `<p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${sorteosBase(lang)}">${esc(S.title)}</a></p>
+    body: `<p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${sorteosBase(lang)}">${esc(S.title)}</a></p>
   <section class="vacio">
     <span class="vacio-ic" aria-hidden="true">${icSorteo(30)}</span>
     <h1>${esc(S.notHere)}</h1>
@@ -258,7 +259,7 @@ export function accionPublica(g, lang) {
 }
 
 export async function sorteoPage(rawId, url, lang) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = KS.t(lang);
   const id = String(rawId || '').toLowerCase();
   if (!(await sorteosEncendidos())) {
@@ -304,7 +305,7 @@ export async function sorteoPage(rawId, url, lang) {
     </section>`;
 
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${sorteosBase(lang)}">${esc(S.title)}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${sorteosBase(lang)}">${esc(S.title)}</a></p>
   <div class="detail ficha sorteo${https(b.cover_image_url) ? '' : ' sin-media'}" data-equipo-biz="${esc(b.id || '')}" data-ref-negocio="${esc(b.id || '')}">
     ${https(b.cover_image_url) ? carrusel([b.cover_image_url], { titulo: b.name, forma: 'negocio', lang }) : ''}
     <div class="d-head">
@@ -334,7 +335,7 @@ export async function sorteoPage(rawId, url, lang) {
 
   const description = [S.endsOn(KS.cuando(g.ends_at, lang, tz, true)), S.winners(Number(g.winners) || 1, Number(g.backups) || 0), S.free]
     .join(' · ');
-  const migas = [['Klendar', en ? '/en' : '/'], [S.title, `${sorteosBase(lang)}`], [g.prize, path]];
+  const migas = [['Klendar', rx(en, '/', '/en')], [S.title, `${sorteosBase(lang)}`], [g.prize, path]];
   return html(publicPage({
     lang,
     path,
@@ -351,7 +352,7 @@ ${sorteoScript(lang)}`,
 
 // ── Las bases legales ─────────────────────────────────────────────────────
 export async function basesPage(rawId, lang) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = KS.t(lang);
   const id = String(rawId || '').toLowerCase();
   if (!(await sorteosEncendidos())) return apagados(lang, basesPath(lang, isUuid(id) ? id : rawId));
@@ -361,7 +362,7 @@ export async function basesPage(rawId, lang) {
   if (!d || !d.id || !Array.isArray(d.sections)) return noEsta(lang, path);
   const fechaAct = d.updated_at ? KS.dia(d.updated_at, lang) : '';
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${esc(sorteoPath(lang, id))}">${esc(d.prize || S.word)}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${esc(sorteoPath(lang, id))}">${esc(d.prize || S.word)}</a></p>
   <article class="doc sorteo-bases-doc">
     <h1>${esc(d.title || S.rulesTitle)}</h1>
     ${fechaAct ? `<p class="muted">${esc(S.updated(fechaAct))}</p>` : ''}

@@ -8,7 +8,7 @@
 import io
 import os
 
-from build_site import PRECIOS, REDES_HTML, T, doc_page, footer, head
+from build_site import NO_EXISTE_NUEVOS, NUEVOS, PRECIOS, REDES_HTML, T, doc_page, footer, head
 
 # Precios reales de `subscription_plans` (Supabase). Si cambian allí, aquí.
 PLANES = [
@@ -905,6 +905,10 @@ if __name__ == '__main__':
                [('/en/explore', "See what's nearby"), ('/en', 'Go to the home page')], 'en',
                'Looking for something in particular? Get in touch through <a href="/en/support">support</a>.'),
     }
+    # Los idiomas nuevos encendidos (§4zzz-web8): /fr/404.html…
+    for l in NUEVOS:
+        titulo, texto, ver, portada_, pie = NO_EXISTE_NUEVOS[l]
+        NO_EXISTE[l] = ('/' + l, titulo, texto, [(f'/{l}/explore', ver), ('/' + l, portada_)], l, pie.replace('{soporte}', f'/{l}/support'))
     for lang, (path, titulo, texto, botones, carpeta, pie) in NO_EXISTE.items():
         pills = ''.join(f'<a class="pill{" accent" if i == 0 else " ghost"}" href="{h}">{l}</a>' for i, (h, l) in enumerate(botones))
         pagina = head(T[lang], path, f'{titulo} · Klendar', texto, extra='<meta name="robots" content="noindex">') + f'''

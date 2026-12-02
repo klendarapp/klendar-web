@@ -19,6 +19,7 @@
 // Lo mismo que la app (`lib/features/guides/`): mismos textos, mismos
 // filtros, el mismo orden (lo que empieza antes, primero).
 
+import { enDe, rx, trObj, tx } from './traduce.js';
 import { categoriasSinFoto } from './sinfoto.js';
 import { esc, html, rpc, rpcAll } from './page.js';
 import { zonaDeConexion } from './conexion.js';
@@ -28,26 +29,12 @@ import { BASE, breadcrumbLd, discoverBase, ldScript, publicPage } from './public
 import { rejilla } from './tarjeta.js';
 import { notFound } from './views.js';
 
-export const guiaBase = (lang) => (lang === 'en' ? '/en/guide' : '/guia');
+export const guiaBase = (lang) => (rx(enDe(lang), '/guia', '/en/guide'));
 export const guiaPath = (lang, slug, muni = '') => `${guiaBase(lang)}/${encodeURIComponent(slug)}${muni ? `/${encodeURIComponent(muni)}` : ''}`;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const RADIO_ZONA_M = 25000;
 
-const T = (en) => (en
-  ? {
-      badge: 'Guide', open: 'See the guide', ended: 'This guide has ended',
-      endedBody: "See what's on near you today in Discover.", goDiscover: 'Go to Discover',
-      soon: (d) => `Starts on ${d}`, empty: 'Nothing here yet',
-      emptyBody: 'Businesses are filling it up: come back in a few days or remove a filter.',
-      when: 'When?', type: 'Type', any: 'Any time', today: 'Today', tomorrow: 'Tomorrow',
-      weekend: 'This weekend', next10: 'Next 10 days', offers: 'Offers', events: 'Events',
-      plans: (n) => (n === 1 ? '1 plan' : `${n} plans`),
-      desc: (place, dates) => `Klendar seasonal guide${place ? ` in ${place}` : ''}${dates ? `: ${dates}` : ''}.`,
-      titleIn: (t, p) => `${t} in ${p}`, pick: 'Pick your place', more: 'More places', go: 'See',
-      noZone: 'Pick your place to see what is on there.',
-      nothingHereBody: 'Look at other places or come back in a few days.',
-    }
-  : {
+const T = (en) => (trObj(en, {
       badge: 'Guía', open: 'Ver la guía', ended: 'Esta guía ha terminado',
       endedBody: 'Mira lo que hay hoy cerca de ti en Descubre.', goDiscover: 'Ir a Descubre',
       soon: (d) => `Empieza el ${d}`, empty: 'Aún no hay nada aquí',
@@ -59,7 +46,19 @@ const T = (en) => (en
       titleIn: (t, p) => `${t} en ${p}`, pick: 'Elige tu sitio', more: 'Más sitios', go: 'Ver',
       noZone: 'Elige tu sitio para ver lo que hay allí.',
       nothingHereBody: 'Mira otros sitios o vuelve en unos días.',
-    });
+    }, {
+      badge: 'Guide', open: 'See the guide', ended: 'This guide has ended',
+      endedBody: "See what's on near you today in Discover.", goDiscover: 'Go to Discover',
+      soon: (d) => `Starts on ${d}`, empty: 'Nothing here yet',
+      emptyBody: 'Businesses are filling it up: come back in a few days or remove a filter.',
+      when: 'When?', type: 'Type', any: 'Any time', today: 'Today', tomorrow: 'Tomorrow',
+      weekend: 'This weekend', next10: 'Next 10 days', offers: 'Offers', events: 'Events',
+      plans: (n) => (n === 1 ? '1 plan' : `${n} plans`),
+      desc: (place, dates) => `Klendar seasonal guide${place ? ` in ${place}` : ''}${dates ? `: ${dates}` : ''}.`,
+      titleIn: (t, p) => `${t} in ${p}`, pick: 'Pick your place', more: 'More places', go: 'See',
+      noZone: 'Pick your place to see what is on there.',
+      nothingHereBody: 'Look at other places or come back in a few days.',
+    }));
 // ¿Cuándo? y el tipo, en la dirección de cada idioma → lo que pide la base.
 const CUANDO = {
   es: { hoy: 'today', manana: 'tomorrow', finde: 'weekend', '10dias': 'next10' },
@@ -81,12 +80,12 @@ export function tituloGuia(g, lang, sitio = g?.place_name) {
 /** «1 dic – 6 ene» (los días de la guía, sin hora: tal cual). */
 export function fechasGuia(g, lang) {
   if (!g?.starts_on || !g?.ends_on) return '';
-  const f = (d) => new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  const f = (d) => new Intl.DateTimeFormat(tx(enDe(lang), 'es-ES', 'en-GB'), { day: 'numeric', month: 'short', timeZone: 'UTC' })
     .format(new Date(`${String(d).slice(0, 10)}T12:00:00Z`)).replace('.', '');
   return `${f(g.starts_on)} – ${f(g.ends_on)}`;
 }
 
-const diaLargo = (d, lang) => new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+const diaLargo = (d, lang) => new Intl.DateTimeFormat(tx(enDe(lang), 'es-ES', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
   .format(new Date(`${String(d).slice(0, 10)}T12:00:00Z`));
 
 const GUIA_CSS = `<style>
@@ -117,7 +116,7 @@ export { GUIA_CSS };
  *  `?celda=…&km=`). '' si no hay. */
 export function bannerGuia(g, lang, donde = '') {
   if (!g?.slug || !SLUG.test(g.slug)) return '';
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = T(en);
   const foto = /^https:\/\//.test(g.cover_url || '') ? g.cover_url : '';
   const meta = [g.title_place === false ? g.place_name : '', fechasGuia(g, lang), g.count > 0 ? S.plans(g.count) : ''].filter(Boolean).join(' · ');
@@ -133,7 +132,7 @@ const dec = (x) => { try { return decodeURIComponent(String(x || '')).replace(/\
 export async function guiaPage(rawSlug, rawMuni, url, lang, request = null) {
   // Sin foto: el icono de la categoría de cada publicación (§4zzz-sinfoto).
   await categoriasSinFoto();
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = T(en);
   const slug = dec(rawSlug);
   const muniSlug = rawMuni == null ? '' : dec(rawMuni);
@@ -179,9 +178,9 @@ export async function guiaPage(rawSlug, rawMuni, url, lang, request = null) {
   const meta = [g.title_place === false ? sitio : '', fechas].filter(Boolean).join(' · ');
   const foto = /^https:\/\//.test(g.cover_url || '') ? g.cover_url : undefined;
   const description = (texto || S.desc(sitio || g.scope_name, fechas)).replace(/\s+/g, ' ').slice(0, 200);
-  const migas = [['Klendar', en ? '/en' : '/'], [general, guiaPath(lang, slug)], ...(elegido ? [[titulo, path]] : [])];
+  const migas = [['Klendar', rx(en, '/', '/en')], [general, guiaPath(lang, slug)], ...(elegido ? [[titulo, path]] : [])];
   const cabecera = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${discoverBase(lang)}">${en ? 'Discover' : 'Descubre'}</a>${elegido ? ` · <a href="${esc(guiaPath(lang, slug))}">${esc(general)}</a>` : ''}</p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${discoverBase(lang)}">${tx(en, 'Descubre', 'Discover')}</a>${elegido ? ` · <a href="${esc(guiaPath(lang, slug))}">${esc(general)}</a>` : ''}</p>
   <div class="guia-cab">
     ${foto ? `<img class="guia-portada" src="${esc(foto)}" alt="" fetchpriority="high" decoding="async">` : ''}
     <span class="guia-eti">${esc(S.badge)}</span>
@@ -277,7 +276,7 @@ export async function guiaPage(rawSlug, rawMuni, url, lang, request = null) {
         inLanguage: en ? 'en' : 'es',
         mainEntity: items.length ? {
           '@type': 'ItemList', numberOfItems: items.length,
-          itemListElement: items.slice(0, 30).map((o, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE}${en ? '/en' : ''}/o/${o.id}`, name: o.title })),
+          itemListElement: items.slice(0, 30).map((o, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE}${rx(en, '', '/en')}/o/${o.id}`, name: o.title })),
         } : undefined,
       },
       breadcrumbLd(migas),

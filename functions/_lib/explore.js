@@ -15,6 +15,7 @@
 //   JavaScript y con él) y se ve también en el mapa; la lista de Planes
 //   (`?vista=lista`) es solo de la web, para quien llega desde Google.
 
+import { enDe, nombreEn, rx, trObj, tx } from './traduce.js';
 import { categoriasSinFoto } from './sinfoto.js';
 import { enlaceCuenta } from './cuenta.js';
 import { ARRANQUE, cabeceraEdad, compilaAlArrancar, edadDeclarada, esc, html, musicaDisponible, preguntaEdadEncendida, rows, rpc, rpcAll, supabasePublic, vistosEncendido, jsonEnScript } from './page.js';
@@ -57,8 +58,151 @@ const PRETTY = (s) => String(s || '').replace(/(^|[\s-])(\p{Ll})/gu, (m, a, b) =
 const CITY = (c) => encodeURIComponent(String(c || '').toLowerCase());
 const POR_PAGINA = 24;
 
-const T = (en) => en
-  ? {
+const T = (en) => trObj(en, {
+      exp: 'Explorar', disc: 'Descubre', agenda: 'Agenda local', search: 'Buscar', ph: 'Un bar, un mercadillo, «brunch»…',
+      all: 'Todo', allCities: 'Todas las ciudades', allCitiesShort: 'Todas', offers: 'Ofertas', events: 'Eventos',
+      city: 'Ciudad', cat: 'Categoría', clear: 'Quitar filtros',
+      results: (n) => `${n} ${n === 1 ? 'resultado' : 'resultados'}`,
+      prev: '← Anterior', next: 'Siguiente →', page: 'Página',
+      lead: 'Busca planes y sitios, y míralos en el calendario, en el mapa o en lista. Para mirar no hace falta cuenta.',
+      discLead: 'Ofertas y planes de los negocios de tu alrededor. Para mirar no hace falta cuenta.',
+      biz: 'Publicar mi negocio', app: 'Crear cuenta gratis',
+      catTitle: (c, city) => `${c} en ${city}`,
+      catHead: (c, city) => `${c} en ${city}: ofertas y planes`,
+      catLead: (c, city) => `Ofertas y planes de ${c.toLowerCase()} en ${city}, según van publicando los negocios.`,
+      catDesc: (c, city, n) => `${n} ${n === 1 ? 'oferta o plan' : 'ofertas y planes'} de ${c.toLowerCase()} en ${city}: ofertas con cuenta atrás, eventos y los negocios que los publican. Sin cuenta para mirar.`,
+      catPlaces: (c, city) => `${c} de ${city} en Klendar`,
+      todayIn: 'Qué hacer hoy en', weekIn: 'Esta semana en', byCat: 'Por categoría',
+      catNone: (c, city) => `Ahora mismo no hay nada de ${c.toLowerCase()} en ${city}.`,
+      colNone: 'Aquí no queda nada', colNoneBody: 'Esta selección se ha quedado sin planes por ahora. Mira qué más hay o vuelve más tarde.',
+      inCity: 'en', everywhere: 'En todas partes',
+      live: (n) => `${n} ahora mismo`,
+      picks: 'Selecciones', more: 'Más formas de explorar',
+      price: 'Precio', any: 'Cualquiera', free: 'Gratis', upTo: (n) => `Hasta ${n} €`,
+      when: '¿Cuándo?', anytime: 'Cuando sea', now: 'Próximas 2 horas', today: 'Hoy', tomorrow: 'Mañana', next10: 'Próximos 10 días', nowShort: '2 horas', next10Short: '10 días',
+      discount: 'Solo con descuento', openNow: 'Abierto ahora', soonest: 'Más pronto', newest: 'Novedades',
+      nearOn: 'Cerca de ti', approx: 'Ubicación aproximada', nearNo: 'No hemos podido saber dónde estás. Permítelo en el navegador y vuelve a probar.',
+      where: 'Dónde', useLoc: 'Usar mi ubicación', useLocHint: 'Lo más cercano a donde estás ahora', nearPrompt: 'Mira lo que hay cerca de ti', nearOn: 'Activar', nearNeedsWhere: 'Para ver lo más cerca primero, dinos dónde estás.',
+      ageQ: '¿Tienes 18 años o más?', ageYes: 'Tengo 18 años o más', ageNo: 'Soy menor', ageHidden: (n) => (n === 1 ? 'Hay 1 resultado solo para mayores de 18.' : `Hay ${n} resultados solo para mayores de 18.`),
+      view: 'Ver en', listView: 'Lista', mapView: 'Mapa', calView: 'Calendario', distance: 'Distancia',
+      seeMap: 'Ver en el mapa', seeCal: 'Ver el calendario', seeList: 'Ver en lista',
+      filters: 'Filtros', filtersN: (n) => (n === 1 ? 'Filtros, 1 puesto' : `Filtros, ${n} puestos`), showResults: 'Ver resultados', close: 'Cerrar',
+      mapNo: 'El mapa no se puede cargar ahora mismo. En la lista está lo mismo.', onMap: (n) => `${n} en el mapa`,
+      prevMonth: 'Mes anterior', nextMonth: 'Mes siguiente', legendEv: 'Eventos', legendFl: 'Ofertas',
+      dayPlans: (n) => (n === 0 ? 'Sin planes' : `${n} ${n === 1 ? 'plan' : 'planes'}`), dayNone: 'Nada este día',
+      dayNoneBody: 'Prueba otro día o cambia los filtros.', todayPill: 'Hoy',
+      changeMonth: 'Cambiar de mes', prevYear: 'Año anterior', nextYear: 'Año siguiente', backToday: 'Volver a hoy',
+      outsideWhen: (w) => `Este día queda fuera de «${w}»`,
+      outsideWhenBody: 'Es lo que tienes en «¿Cuándo?», arriba (aquí y en Descubre es lo mismo).',
+      outsideWhenAll: 'Ver todos los días',
+      nextWith: (d) => `Siguiente día con planes: ${d}`, todayRel: 'Hoy', tomorrowRel: 'Mañana',
+      dayLabel: (d, n) => `${d}: ${n ? `${n} ${n === 1 ? 'plan' : 'planes'}` : 'nada'}`,
+      // Final de la lista (como el final de Descubre en la app).
+      endTitle: (d) => `Has visto todo lo que hay ${d}`, endTitleAll: 'Ya lo has visto todo por ahora',
+      within: (km) => `a ${km} km`, inPlace: (c) => `en ${c}`,
+      endBody: 'Amplía la búsqueda para ver más o mira lo que viene en la agenda.',
+      endBodyFiltered: 'Esto es con los filtros que tienes puestos. Quítalos o amplía la búsqueda para ver más.',
+      endBodyAll: 'No hay nada más por ahora. Los negocios publican cada día: vuelve luego o deja que te avisemos.',
+      endBodyAllFiltered: 'No hay nada más con los filtros que tienes puestos. Quítalos o deja que te avisemos cuando haya algo nuevo.',
+      endBodyNear: 'Amplía la distancia para ver más o mira lo que viene en la agenda.',
+      endBodyFilteredNear: 'Esto es con los filtros que tienes puestos. Quítalos o amplía la distancia para ver más.',
+      endBodyAllNear: (d) => `No hay nada más ${d}. Los negocios publican cada día: vuelve luego o deja que te avisemos.`,
+      endBodyAllFilteredNear: (d) => `No hay nada más ${d} con los filtros que tienes puestos. Quítalos o deja que te avisemos cuando haya algo nuevo.`,
+      widen: (km) => `Ampliar a ${km} km`, allCitiesBtn: 'Ver todas las ciudades',
+      // Sin distancia que ampliar (una ciudad, o nada en 25 km): el de la app (`feedEndBodyCity`).
+      bodyCity: 'Los negocios publican cada día: vuelve luego, deja que te avisemos o mira en todas las ciudades.',
+      clearF: 'Quitar filtros', changeF: 'Cambiar filtros', seeAgenda: 'Ver la agenda',
+      backTop: 'Volver al principio', notifyMe: 'Avísame cuando haya algo nuevo',
+      recommend: '¿Echas en falta algún sitio? Pide que esté en Klendar', recommendShort: '¿Falta un sitio? Pide que esté en Klendar', askFor: (q) => `¿No encuentras «${q}»? Pide que esté en Klendar`,
+      // «Avísame si…» por palabras (tanda D): como la app.
+      alertWord: (q) => `Avísame si hay algo de «${q}»`, alertWordOn: (q) => `Te avisaremos de «${q}»`,
+      alertWordHint: 'Te escribimos cuando algo cerca encaje',
+      alertWordOnHint: 'Tus palabras, en Tu cuenta → Ajustes → Notificaciones',
+      notHere: 'Klendar aún no ha llegado aquí', notHereIn: (z) => `Klendar aún no ha llegado a ${z}`,
+      notHereBody: 'Vamos abriendo ciudad a ciudad. Si quieres, te avisamos una sola vez cuando lleguemos.',
+      notHereComing: (c) => `Estamos preparando ${c}: aún no hay sitios. Si quieres, te avisamos una sola vez cuando lleguen.`,
+      notifyArrive: 'Avísame cuando llegue', pickCity: 'Elegir una ciudad', askVenue: 'Pedir un local',
+      maybe: 'Quizá te interese',
+      // Una búsqueda sin nada en Planes: los textos de la app (searchEmpty…)
+      // y, como salida, buscar lo mismo en Sitios.
+      searchEmptyTitle: 'Sin resultados', searchEmptyBody: (q) => `No hay nada con «${q}». Prueba con otra palabra.`,
+      searchInPlaces: 'Buscar en Sitios',
+      // Lista vacía (como Descubre vacío en la app): las mismas salidas.
+      emptyTitle: 'Aún no hay nada por aquí', emptyTitleFiltered: 'No hay nada con esos filtros',
+      emptyBody: (d) => `No hay nada activo ${d} ahora mismo. Amplía la búsqueda, mira la agenda o deja que te avisemos cuando haya algo nuevo.`,
+      emptyBodyFiltered: (d) => `No hay nada ${d} con los filtros que tienes puestos. Quítalos o amplía la búsqueda para ver más.`,
+      emptyBodyAll: 'No hay nada activo ahora mismo. Los negocios publican cada día: vuelve luego o deja que te avisemos.',
+      emptyBodyAllFiltered: 'No hay nada con los filtros que tienes puestos. Quítalos o deja que te avisemos cuando haya algo nuevo.',
+      emptyBodyNear: (d) => `No hay nada activo ${d} ahora mismo. Amplía la distancia, mira la agenda o deja que te avisemos cuando haya algo nuevo.`,
+      emptyBodyFilteredNear: (d) => `No hay nada ${d} con los filtros que tienes puestos. Quítalos o amplía la distancia para ver más.`,
+      emptyBodyAllNear: (d) => `No hay nada activo ${d} ahora mismo. Los negocios publican cada día: vuelve luego o deja que te avisemos.`,
+      emptyBodyAllFilteredNear: (d) => `No hay nada ${d} con los filtros que tienes puestos. Quítalos o deja que te avisemos cuando haya algo nuevo.`,
+      zoneChange: 'Cambiar zona', hereNow: 'Estoy aquí', hereNowHint: 'Lo que pillas andando y empieza en las dos próximas horas',
+      sortBy: 'Ordenar por', sortNearest: 'Más cerca', sortSoonest: 'Empieza antes', sortNewest: 'Lo más nuevo',
+      type: 'Tipo', categories: 'Categorías', reset: 'Restablecer', distHint: 'Vale con «Cerca de ti».',
+      bizSection: 'Sitios', offersSection: 'Ofertas y eventos', allPlaces: 'Ver todos los sitios',
+      feedKeys: 'Desliza, usa la rueda o ↑ ↓ para pasar.', feedPos: (i, n) => `${i} de ${n}`,
+      prevItem: 'Anterior', nextItem: 'Siguiente', seeMore: 'Ver más',
+      // «Lo ya visto, al final» (/assets/vistos.js).
+      seenTitle: 'Ya has visto todo lo nuevo', seenBody: 'Esto ya lo viste', seenChange: 'Cambiar esto',
+      beforeClosing: 'Antes de cerrar', beforeClosingHint: 'Lo que sobra del día en panaderías, cafeterías y restaurantes, con descuento. Se paga en el local.',
+      dailyMenu: 'Menú del día', dailyMenuHint: 'El menú de hoy de los sitios de comida, con su precio.',
+      eatNow: 'Se puede comer ahora', eatNowHint: 'Sitios de comida con la cocina abierta, según su horario de cocina o, si no tienen, el del local',
+      moment: 'Momento del día', momentHint: '«Para ahora» elige según la hora del sitio: desayunar por la mañana, vermut a mediodía, copas por la noche…',
+      placeAttrs: 'Cómo es', diets: 'Alérgenos y dietas', dietsHint: 'Lo declara cada negocio: si tienes alergia, confírmalo en el local.',
+      place: 'El sitio', withKids: 'Con niños', kidsIn: 'Planes con niños en', placeN: (n) => `El sitio (${n})`,
+      seeAll: (n) => `Ver todas (${n})`, seeLess: 'Ver menos',
+      byWeather: 'Según el tiempo',
+      byWeatherHint: 'Con lluvia, primero lo que es bajo techo; con buen tiempo, terrazas y aire libre. No quita nada.',
+      weatherData: 'Datos del tiempo:',
+      rainLine: 'Hoy llueve: primero, planes bajo techo', sunLine: 'Hace buen tiempo: primero, terrazas y aire libre',
+      weatherOff: 'Quitar',
+      sortRain: 'Bajo techo primero', sortSun: 'Al aire libre primero',
+      // Modo viaje y el buscador (/assets/gustos.js).
+      travelLabel: 'Lejos de {home}', travelTitle: 'Estás en {city} · Lo mejor de hoy', travelClose: 'Quitar el aviso',
+      // «Más planes en Marbella», solo para esa visita (como la app).
+      visitNear: 'Volver a cerca de mí', visitAll: 'Volver a todas las ciudades', visitTo: 'Volver a {city}', visitLabel: 'Viendo {city} solo esta vez',
+      searchRecent: 'Lo que buscaste', searchClear: 'Borrar', searchLocal: 'Se guarda solo en este navegador.',
+      searchClearAsk: '¿Borrar lo que buscaste?', searchCleared: 'Búsquedas borradas', searchUndo: 'Deshacer', searchCancel: 'Cancelar',
+      searchPopular: 'Lo más buscado en {city}', searchPopularHint: 'Lo que más ha buscado la gente esta semana. Sin saber quién.',
+      searchRemove: 'Quitar «{q}»',
+      // La hoja por orden de uso (2026-10-06).
+      what: 'Qué', whatHint: 'Ofertas: de unas horas a varios días, o cada semana. Eventos: con día y hora.',
+      openNowHint: 'El local, según su horario de hoy',
+      basics: 'Lo básico', forWhom: 'Para quién', forWhomHint: 'Con niños, ir solo, descuentos para estudiantes…',
+      placeHint: 'Abierto ahora, para ahora, precio del local, terraza…', moreB: 'Más', moreBHint: 'Solidario, agenda pública, solo con descuento',
+      withKidsHint: 'Solo planes aptos para ir con niños', friends: 'Van mis amigos',
+      whereTitle: '¿Dónde?', orCity: 'O elige una ciudad', removeF: (n) => `Quitar «${n}»`,
+      showN: (n) => (n === 1 ? 'Ver 1 resultado' : `Ver ${n} resultados`), showMany: (n) => `Ver más de ${n} resultados`,
+      // Las tres preguntas (opción A, 2026-10-26): ¿Dónde? ¿Cuándo? ¿Qué? y lo demás en Filtros.
+      whenQ: 'Cuándo', whatQ: 'Qué', whatTitle: '¿Qué?', tonight: 'Esta noche', weekend: 'Este finde',
+      shortcuts: 'Atajos', walkNow: 'Ahora, a un paseo', walkNowHint: '1 km, las próximas 2 horas y lo más cerca primero.',
+      planIs: 'El plan es…', placeNow: 'El sitio, ahora', clearQ: 'Quitar',
+      forEating: 'Para comer y lo del día', pricePlan: 'Precio del plan', pricePlanHint: 'Gratis, hasta un precio o sin límite',
+      // Las barras (12-11-2026): «A menos de 63 km», «Hasta 80 €» (como la app).
+      kmWithin: (n) => `A menos de ${n} km`, kmField: 'O escribe los km', kmError: 'Escribe un número entero de 1 a 100.',
+      priceMax: 'Precio máximo', priceOnlyFree: 'Solo gratis', priceAnyPrice: 'Cualquier precio', priceNoLimit: 'Sin límite',
+      priceField: 'O escribe el precio', priceError: 'Escribe un número entero de 0 a 100, o déjalo vacío para «Sin límite».',
+      placeLike: 'Cómo es el sitio', placeLikeHint: 'Terraza, bajo techo, perros, accesible, wifi, precio del local…',
+      dietsBHint: 'Vegetariano, vegano, sin gluten, celíacos, sin lactosa, halal',
+      nearMe: 'Cerca de mí', aCity: 'Una ciudad', howFar: '¿Hasta dónde?', wholeCity: 'Todo el municipio y alrededor, sin distancia.', muniSearch: 'Busca tu municipio', muniOffline: 'No hay conexión. Revisa tu internet y vuelve a probar.', muniPopular: 'Populares', muniNotFound: 'No encontramos ese municipio. Prueba con otro nombre.',
+      mapNoKm: 'En el mapa ves lo que hay en la pantalla.',
+      sortRec: 'Recomendado', sortDefault: 'de serie',
+      recLine: 'Lo más nuevo cerca y, si dejas encendidas sus casillas, según el tiempo y tus gustos.',
+      weatherLine: 'Si llueve, primero lo de bajo techo; con buen tiempo, terrazas y aire libre.',
+      recSteps: ['Lo de hoy, según el tiempo', 'Lo de tus gustos, un poco antes', 'Lo más nuevo y cerca'],
+      sortNearestHint: 'Lo más cercano primero', sortSoonestHint: 'Lo que empieza o acaba primero', sortNewestHint: 'Lo último que han publicado',
+      useTastes: 'Tener en cuenta tus gustos', changeTastes: 'Cambiar', onlyRec: 'Las dos casillas valen con «Recomendado».',
+      byTime: 'Por hora', rated: 'Mejor valorados',
+      placesNearHint: 'Por cercanía y, a la misma distancia, primero los que tienen planes hoy y luego los que tienen foto y horario.',
+      placesRatedHint: 'Por su valoración; a la par, los que tienen planes hoy y luego los que tienen foto y horario.',
+      eatSoon: 'Para comer ya', tonightNear: 'Esta noche cerca',
+      shortcutsHint: 'Cada atajo pone sus filtros; se ven arriba, en la fila, y se quitan como cualquier otro.',
+      browseTypes: 'Por tipo de sitio', groupTypes: (n) => (n === 1 ? '1 tipo' : `${n} tipos`),
+      moreWays: 'Más formas de buscar', seeAllRecent: 'Ver todo', seeMorePopular: 'Ver más',
+      moreN: (n) => `${n} más`, moreInGroup: (n, g) => `Ver ${n} más de ${g}`,
+      picksSub: 'Lo que tiene sentido esta semana, elegido a mano.', picksNone: 'Esta semana aún no hay selecciones. Mira en Descubre o en Explorar.',
+    }, {
       exp: 'Explore', disc: 'Discover', agenda: "What's on", search: 'Search', ph: 'A bar, a market, “brunch”…',
       all: 'All', allCities: 'Every city', allCitiesShort: 'All', offers: 'Offers', events: 'Events',
       city: 'City', cat: 'Category', clear: 'Clear filters',
@@ -212,158 +356,14 @@ const T = (en) => en
       moreWays: 'More ways to search', seeAllRecent: 'See all', seeMorePopular: 'See more',
       moreN: (n) => `${n} more`, moreInGroup: (n, g) => `Show ${n} more in ${g}`,
       picksSub: 'Hand-picked for this week.', picksNone: 'No picks this week yet. Have a look in Discover or Explore.',
-    }
-  : {
-      exp: 'Explorar', disc: 'Descubre', agenda: 'Agenda local', search: 'Buscar', ph: 'Un bar, un mercadillo, «brunch»…',
-      all: 'Todo', allCities: 'Todas las ciudades', allCitiesShort: 'Todas', offers: 'Ofertas', events: 'Eventos',
-      city: 'Ciudad', cat: 'Categoría', clear: 'Quitar filtros',
-      results: (n) => `${n} ${n === 1 ? 'resultado' : 'resultados'}`,
-      prev: '← Anterior', next: 'Siguiente →', page: 'Página',
-      lead: 'Busca planes y sitios, y míralos en el calendario, en el mapa o en lista. Para mirar no hace falta cuenta.',
-      discLead: 'Ofertas y planes de los negocios de tu alrededor. Para mirar no hace falta cuenta.',
-      biz: 'Publicar mi negocio', app: 'Crear cuenta gratis',
-      catTitle: (c, city) => `${c} en ${city}`,
-      catHead: (c, city) => `${c} en ${city}: ofertas y planes`,
-      catLead: (c, city) => `Ofertas y planes de ${c.toLowerCase()} en ${city}, según van publicando los negocios.`,
-      catDesc: (c, city, n) => `${n} ${n === 1 ? 'oferta o plan' : 'ofertas y planes'} de ${c.toLowerCase()} en ${city}: ofertas con cuenta atrás, eventos y los negocios que los publican. Sin cuenta para mirar.`,
-      catPlaces: (c, city) => `${c} de ${city} en Klendar`,
-      todayIn: 'Qué hacer hoy en', weekIn: 'Esta semana en', byCat: 'Por categoría',
-      catNone: (c, city) => `Ahora mismo no hay nada de ${c.toLowerCase()} en ${city}.`,
-      colNone: 'Aquí no queda nada', colNoneBody: 'Esta selección se ha quedado sin planes por ahora. Mira qué más hay o vuelve más tarde.',
-      inCity: 'en', everywhere: 'En todas partes',
-      live: (n) => `${n} ahora mismo`,
-      picks: 'Selecciones', more: 'Más formas de explorar',
-      price: 'Precio', any: 'Cualquiera', free: 'Gratis', upTo: (n) => `Hasta ${n} €`,
-      when: '¿Cuándo?', anytime: 'Cuando sea', now: 'Próximas 2 horas', today: 'Hoy', tomorrow: 'Mañana', next10: 'Próximos 10 días', nowShort: '2 horas', next10Short: '10 días',
-      discount: 'Solo con descuento', openNow: 'Abierto ahora', soonest: 'Más pronto', newest: 'Novedades',
-      nearOn: 'Cerca de ti', approx: 'Ubicación aproximada', nearNo: 'No hemos podido saber dónde estás. Permítelo en el navegador y vuelve a probar.',
-      where: 'Dónde', useLoc: 'Usar mi ubicación', useLocHint: 'Lo más cercano a donde estás ahora', nearPrompt: 'Mira lo que hay cerca de ti', nearOn: 'Activar', nearNeedsWhere: 'Para ver lo más cerca primero, dinos dónde estás.',
-      ageQ: '¿Tienes 18 años o más?', ageYes: 'Tengo 18 años o más', ageNo: 'Soy menor', ageHidden: (n) => (n === 1 ? 'Hay 1 resultado solo para mayores de 18.' : `Hay ${n} resultados solo para mayores de 18.`),
-      view: 'Ver en', listView: 'Lista', mapView: 'Mapa', calView: 'Calendario', distance: 'Distancia',
-      seeMap: 'Ver en el mapa', seeCal: 'Ver el calendario', seeList: 'Ver en lista',
-      filters: 'Filtros', filtersN: (n) => (n === 1 ? 'Filtros, 1 puesto' : `Filtros, ${n} puestos`), showResults: 'Ver resultados', close: 'Cerrar',
-      mapNo: 'El mapa no se puede cargar ahora mismo. En la lista está lo mismo.', onMap: (n) => `${n} en el mapa`,
-      prevMonth: 'Mes anterior', nextMonth: 'Mes siguiente', legendEv: 'Eventos', legendFl: 'Ofertas',
-      dayPlans: (n) => (n === 0 ? 'Sin planes' : `${n} ${n === 1 ? 'plan' : 'planes'}`), dayNone: 'Nada este día',
-      dayNoneBody: 'Prueba otro día o cambia los filtros.', todayPill: 'Hoy',
-      changeMonth: 'Cambiar de mes', prevYear: 'Año anterior', nextYear: 'Año siguiente', backToday: 'Volver a hoy',
-      outsideWhen: (w) => `Este día queda fuera de «${w}»`,
-      outsideWhenBody: 'Es lo que tienes en «¿Cuándo?», arriba (aquí y en Descubre es lo mismo).',
-      outsideWhenAll: 'Ver todos los días',
-      nextWith: (d) => `Siguiente día con planes: ${d}`, todayRel: 'Hoy', tomorrowRel: 'Mañana',
-      dayLabel: (d, n) => `${d}: ${n ? `${n} ${n === 1 ? 'plan' : 'planes'}` : 'nada'}`,
-      // Final de la lista (como el final de Descubre en la app).
-      endTitle: (d) => `Has visto todo lo que hay ${d}`, endTitleAll: 'Ya lo has visto todo por ahora',
-      within: (km) => `a ${km} km`, inPlace: (c) => `en ${c}`,
-      endBody: 'Amplía la búsqueda para ver más o mira lo que viene en la agenda.',
-      endBodyFiltered: 'Esto es con los filtros que tienes puestos. Quítalos o amplía la búsqueda para ver más.',
-      endBodyAll: 'No hay nada más por ahora. Los negocios publican cada día: vuelve luego o deja que te avisemos.',
-      endBodyAllFiltered: 'No hay nada más con los filtros que tienes puestos. Quítalos o deja que te avisemos cuando haya algo nuevo.',
-      endBodyNear: 'Amplía la distancia para ver más o mira lo que viene en la agenda.',
-      endBodyFilteredNear: 'Esto es con los filtros que tienes puestos. Quítalos o amplía la distancia para ver más.',
-      endBodyAllNear: (d) => `No hay nada más ${d}. Los negocios publican cada día: vuelve luego o deja que te avisemos.`,
-      endBodyAllFilteredNear: (d) => `No hay nada más ${d} con los filtros que tienes puestos. Quítalos o deja que te avisemos cuando haya algo nuevo.`,
-      widen: (km) => `Ampliar a ${km} km`, allCitiesBtn: 'Ver todas las ciudades',
-      // Sin distancia que ampliar (una ciudad, o nada en 25 km): el de la app (`feedEndBodyCity`).
-      bodyCity: 'Los negocios publican cada día: vuelve luego, deja que te avisemos o mira en todas las ciudades.',
-      clearF: 'Quitar filtros', changeF: 'Cambiar filtros', seeAgenda: 'Ver la agenda',
-      backTop: 'Volver al principio', notifyMe: 'Avísame cuando haya algo nuevo',
-      recommend: '¿Echas en falta algún sitio? Pide que esté en Klendar', recommendShort: '¿Falta un sitio? Pide que esté en Klendar', askFor: (q) => `¿No encuentras «${q}»? Pide que esté en Klendar`,
-      // «Avísame si…» por palabras (tanda D): como la app.
-      alertWord: (q) => `Avísame si hay algo de «${q}»`, alertWordOn: (q) => `Te avisaremos de «${q}»`,
-      alertWordHint: 'Te escribimos cuando algo cerca encaje',
-      alertWordOnHint: 'Tus palabras, en Tu cuenta → Ajustes → Notificaciones',
-      notHere: 'Klendar aún no ha llegado aquí', notHereIn: (z) => `Klendar aún no ha llegado a ${z}`,
-      notHereBody: 'Vamos abriendo ciudad a ciudad. Si quieres, te avisamos una sola vez cuando lleguemos.',
-      notHereComing: (c) => `Estamos preparando ${c}: aún no hay sitios. Si quieres, te avisamos una sola vez cuando lleguen.`,
-      notifyArrive: 'Avísame cuando llegue', pickCity: 'Elegir una ciudad', askVenue: 'Pedir un local',
-      maybe: 'Quizá te interese',
-      // Una búsqueda sin nada en Planes: los textos de la app (searchEmpty…)
-      // y, como salida, buscar lo mismo en Sitios.
-      searchEmptyTitle: 'Sin resultados', searchEmptyBody: (q) => `No hay nada con «${q}». Prueba con otra palabra.`,
-      searchInPlaces: 'Buscar en Sitios',
-      // Lista vacía (como Descubre vacío en la app): las mismas salidas.
-      emptyTitle: 'Aún no hay nada por aquí', emptyTitleFiltered: 'No hay nada con esos filtros',
-      emptyBody: (d) => `No hay nada activo ${d} ahora mismo. Amplía la búsqueda, mira la agenda o deja que te avisemos cuando haya algo nuevo.`,
-      emptyBodyFiltered: (d) => `No hay nada ${d} con los filtros que tienes puestos. Quítalos o amplía la búsqueda para ver más.`,
-      emptyBodyAll: 'No hay nada activo ahora mismo. Los negocios publican cada día: vuelve luego o deja que te avisemos.',
-      emptyBodyAllFiltered: 'No hay nada con los filtros que tienes puestos. Quítalos o deja que te avisemos cuando haya algo nuevo.',
-      emptyBodyNear: (d) => `No hay nada activo ${d} ahora mismo. Amplía la distancia, mira la agenda o deja que te avisemos cuando haya algo nuevo.`,
-      emptyBodyFilteredNear: (d) => `No hay nada ${d} con los filtros que tienes puestos. Quítalos o amplía la distancia para ver más.`,
-      emptyBodyAllNear: (d) => `No hay nada activo ${d} ahora mismo. Los negocios publican cada día: vuelve luego o deja que te avisemos.`,
-      emptyBodyAllFilteredNear: (d) => `No hay nada ${d} con los filtros que tienes puestos. Quítalos o deja que te avisemos cuando haya algo nuevo.`,
-      zoneChange: 'Cambiar zona', hereNow: 'Estoy aquí', hereNowHint: 'Lo que pillas andando y empieza en las dos próximas horas',
-      sortBy: 'Ordenar por', sortNearest: 'Más cerca', sortSoonest: 'Empieza antes', sortNewest: 'Lo más nuevo',
-      type: 'Tipo', categories: 'Categorías', reset: 'Restablecer', distHint: 'Vale con «Cerca de ti».',
-      bizSection: 'Sitios', offersSection: 'Ofertas y eventos', allPlaces: 'Ver todos los sitios',
-      feedKeys: 'Desliza, usa la rueda o ↑ ↓ para pasar.', feedPos: (i, n) => `${i} de ${n}`,
-      prevItem: 'Anterior', nextItem: 'Siguiente', seeMore: 'Ver más',
-      // «Lo ya visto, al final» (/assets/vistos.js).
-      seenTitle: 'Ya has visto todo lo nuevo', seenBody: 'Esto ya lo viste', seenChange: 'Cambiar esto',
-      beforeClosing: 'Antes de cerrar', beforeClosingHint: 'Lo que sobra del día en panaderías, cafeterías y restaurantes, con descuento. Se paga en el local.',
-      dailyMenu: 'Menú del día', dailyMenuHint: 'El menú de hoy de los sitios de comida, con su precio.',
-      eatNow: 'Se puede comer ahora', eatNowHint: 'Sitios de comida con la cocina abierta, según su horario de cocina o, si no tienen, el del local',
-      moment: 'Momento del día', momentHint: '«Para ahora» elige según la hora del sitio: desayunar por la mañana, vermut a mediodía, copas por la noche…',
-      placeAttrs: 'Cómo es', diets: 'Alérgenos y dietas', dietsHint: 'Lo declara cada negocio: si tienes alergia, confírmalo en el local.',
-      place: 'El sitio', withKids: 'Con niños', kidsIn: 'Planes con niños en', placeN: (n) => `El sitio (${n})`,
-      seeAll: (n) => `Ver todas (${n})`, seeLess: 'Ver menos',
-      byWeather: 'Según el tiempo',
-      byWeatherHint: 'Con lluvia, primero lo que es bajo techo; con buen tiempo, terrazas y aire libre. No quita nada.',
-      weatherData: 'Datos del tiempo:',
-      rainLine: 'Hoy llueve: primero, planes bajo techo', sunLine: 'Hace buen tiempo: primero, terrazas y aire libre',
-      weatherOff: 'Quitar',
-      sortRain: 'Bajo techo primero', sortSun: 'Al aire libre primero',
-      // Modo viaje y el buscador (/assets/gustos.js).
-      travelLabel: 'Lejos de {home}', travelTitle: 'Estás en {city} · Lo mejor de hoy', travelClose: 'Quitar el aviso',
-      // «Más planes en Marbella», solo para esa visita (como la app).
-      visitNear: 'Volver a cerca de mí', visitAll: 'Volver a todas las ciudades', visitTo: 'Volver a {city}', visitLabel: 'Viendo {city} solo esta vez',
-      searchRecent: 'Lo que buscaste', searchClear: 'Borrar', searchLocal: 'Se guarda solo en este navegador.',
-      searchClearAsk: '¿Borrar lo que buscaste?', searchCleared: 'Búsquedas borradas', searchUndo: 'Deshacer', searchCancel: 'Cancelar',
-      searchPopular: 'Lo más buscado en {city}', searchPopularHint: 'Lo que más ha buscado la gente esta semana. Sin saber quién.',
-      searchRemove: 'Quitar «{q}»',
-      // La hoja por orden de uso (2026-10-06).
-      what: 'Qué', whatHint: 'Ofertas: de unas horas a varios días, o cada semana. Eventos: con día y hora.',
-      openNowHint: 'El local, según su horario de hoy',
-      basics: 'Lo básico', forWhom: 'Para quién', forWhomHint: 'Con niños, ir solo, descuentos para estudiantes…',
-      placeHint: 'Abierto ahora, para ahora, precio del local, terraza…', moreB: 'Más', moreBHint: 'Solidario, agenda pública, solo con descuento',
-      withKidsHint: 'Solo planes aptos para ir con niños', friends: 'Van mis amigos',
-      whereTitle: '¿Dónde?', orCity: 'O elige una ciudad', removeF: (n) => `Quitar «${n}»`,
-      showN: (n) => (n === 1 ? 'Ver 1 resultado' : `Ver ${n} resultados`), showMany: (n) => `Ver más de ${n} resultados`,
-      // Las tres preguntas (opción A, 2026-10-26): ¿Dónde? ¿Cuándo? ¿Qué? y lo demás en Filtros.
-      whenQ: 'Cuándo', whatQ: 'Qué', whatTitle: '¿Qué?', tonight: 'Esta noche', weekend: 'Este finde',
-      shortcuts: 'Atajos', walkNow: 'Ahora, a un paseo', walkNowHint: '1 km, las próximas 2 horas y lo más cerca primero.',
-      planIs: 'El plan es…', placeNow: 'El sitio, ahora', clearQ: 'Quitar',
-      forEating: 'Para comer y lo del día', pricePlan: 'Precio del plan', pricePlanHint: 'Gratis, hasta un precio o sin límite',
-      // Las barras (12-11-2026): «A menos de 63 km», «Hasta 80 €» (como la app).
-      kmWithin: (n) => `A menos de ${n} km`, kmField: 'O escribe los km', kmError: 'Escribe un número entero de 1 a 100.',
-      priceMax: 'Precio máximo', priceOnlyFree: 'Solo gratis', priceAnyPrice: 'Cualquier precio', priceNoLimit: 'Sin límite',
-      priceField: 'O escribe el precio', priceError: 'Escribe un número entero de 0 a 100, o déjalo vacío para «Sin límite».',
-      placeLike: 'Cómo es el sitio', placeLikeHint: 'Terraza, bajo techo, perros, accesible, wifi, precio del local…',
-      dietsBHint: 'Vegetariano, vegano, sin gluten, celíacos, sin lactosa, halal',
-      nearMe: 'Cerca de mí', aCity: 'Una ciudad', howFar: '¿Hasta dónde?', wholeCity: 'Todo el municipio y alrededor, sin distancia.', muniSearch: 'Busca tu municipio', muniOffline: 'No hay conexión. Revisa tu internet y vuelve a probar.', muniPopular: 'Populares', muniNotFound: 'No encontramos ese municipio. Prueba con otro nombre.',
-      mapNoKm: 'En el mapa ves lo que hay en la pantalla.',
-      sortRec: 'Recomendado', sortDefault: 'de serie',
-      recLine: 'Lo más nuevo cerca y, si dejas encendidas sus casillas, según el tiempo y tus gustos.',
-      weatherLine: 'Si llueve, primero lo de bajo techo; con buen tiempo, terrazas y aire libre.',
-      recSteps: ['Lo de hoy, según el tiempo', 'Lo de tus gustos, un poco antes', 'Lo más nuevo y cerca'],
-      sortNearestHint: 'Lo más cercano primero', sortSoonestHint: 'Lo que empieza o acaba primero', sortNewestHint: 'Lo último que han publicado',
-      useTastes: 'Tener en cuenta tus gustos', changeTastes: 'Cambiar', onlyRec: 'Las dos casillas valen con «Recomendado».',
-      byTime: 'Por hora', rated: 'Mejor valorados',
-      placesNearHint: 'Por cercanía y, a la misma distancia, primero los que tienen planes hoy y luego los que tienen foto y horario.',
-      placesRatedHint: 'Por su valoración; a la par, los que tienen planes hoy y luego los que tienen foto y horario.',
-      eatSoon: 'Para comer ya', tonightNear: 'Esta noche cerca',
-      shortcutsHint: 'Cada atajo pone sus filtros; se ven arriba, en la fila, y se quitan como cualquier otro.',
-      browseTypes: 'Por tipo de sitio', groupTypes: (n) => (n === 1 ? '1 tipo' : `${n} tipos`),
-      moreWays: 'Más formas de buscar', seeAllRecent: 'Ver todo', seeMorePopular: 'Ver más',
-      moreN: (n) => `${n} más`, moreInGroup: (n, g) => `Ver ${n} más de ${g}`,
-      picksSub: 'Lo que tiene sentido esta semana, elegido a mano.', picksNone: 'Esta semana aún no hay selecciones. Mira en Descubre o en Explorar.',
-    };
+    });
 
 /** «El local, según…» → «el local, según…» (detrás de «Abierto ahora:»). */
 const minus = (t) => String(t || '').charAt(0).toLowerCase() + String(t || '').slice(1);
-const catName = (c, en) => (en ? c?.names?.en : c?.names?.es) || c?.slug || '';
-const colTitle = (c, en) => (en ? c?.title?.en : c?.title?.es) || c?.slug || '';
-const colSub = (c, en) => (en ? c?.subtitle?.en : c?.subtitle?.es) || '';
+// En un idioma nuevo (`en` = 'fr'…), el suyo si la base lo tiene; si no, el inglés.
+const catName = (c, en) => (en ? c?.names?.[en === true ? 'en' : en] || c?.names?.en : c?.names?.es) || c?.slug || '';
+const colTitle = (c, en) => (en ? c?.title?.[en === true ? 'en' : en] || c?.title?.en : c?.title?.es) || c?.slug || '';
+const colSub = (c, en) => (en ? c?.subtitle?.[en === true ? 'en' : en] || c?.subtitle?.en : c?.subtitle?.es) || '';
 
 // Iconos de Material en SVG (las páginas públicas no cargan la fuente).
 const IC = {
@@ -425,8 +425,8 @@ async function conPrecios(lista) {
 
 /** Tarjeta de negocio, para «Tipo: Negocios». */
 const bizCard = (b, lang, S) => {
-  const en = lang === 'en';
-  const nombre = (en ? b.names?.en : b.names?.es) || '';
+  const en = enDe(lang);
+  const nombre = nombreEn(en, b.names) || '';
   const precio = KM.simbolo(Number(b.price_level));
   return `<a class="ncard" href="${esc(bizPath(lang, b.slug || b.id))}">
     ${b.logo_url ? `<img src="${esc(b.logo_url)}" alt="" width="64" height="64" loading="lazy" decoding="async">` : `<span class="ph" aria-hidden="true">${esc((b.name || '·').charAt(0).toUpperCase())}</span>`}
@@ -456,25 +456,23 @@ const zonaGrupos = (e, lang) => {
  * se ve del mapa, otra vez al moverlo): círculos neutros, en tinta. La fila
  * no se enseña hasta que hay alguna zona con ambiente cerca. */
 function ambienteHtml(e, lang, link) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const sp = supabasePublic();
-  const T = en
-    ? {
-        chk: 'Buzzing tonight', empty: 'Not enough going on around here yet to show it.', why: 'Why?',
-        whyText: (n, h) => `We only show areas where at least ${n} different people have been in the last ${h} (redemptions and visits), so nobody can tell who is where. No names or businesses, and never how many people.`,
-        wide: 'Zoom in to see where it’s buzzing.',
-        legend: (h) => `A bit of buzz · Busy · Buzzing · last ${h}`,
-        levels: ['A bit of buzz', 'Busy', 'Buzzing'],
-        hours: (n) => (n === 1 ? '1 h' : `${n} h`), mins: (n) => `${n} min`,
-      }
-    : {
+  const T = trObj(en, {
         chk: 'Esta noche se mueve', empty: 'Aún no hay bastante movimiento por aquí para enseñarlo.', why: '¿Por qué?',
         whyText: (n, h) => `Solo enseñamos zonas donde ha habido al menos ${n} personas distintas en las últimas ${h} (canjes y visitas), para que nadie pueda saber quién está dónde. Sin nombres ni negocios, y nunca cuántas personas hay.`,
         wide: 'Acerca el mapa para ver dónde se mueve.',
         legend: (h) => `Algo · Bastante · Mucho ambiente · últimas ${h}`,
         levels: ['Algo de ambiente', 'Bastante ambiente', 'Mucho ambiente'],
         hours: (n) => (n === 1 ? '1 h' : `${n} h`), mins: (n) => `${n} min`,
-      };
+      }, {
+        chk: 'Buzzing tonight', empty: 'Not enough going on around here yet to show it.', why: 'Why?',
+        whyText: (n, h) => `We only show areas where at least ${n} different people have been in the last ${h} (redemptions and visits), so nobody can tell who is where. No names or businesses, and never how many people.`,
+        wide: 'Zoom in to see where it’s buzzing.',
+        legend: (h) => `A bit of buzz · Busy · Buzzing · last ${h}`,
+        levels: ['A bit of buzz', 'Busy', 'Buzzing'],
+        hours: (n) => (n === 1 ? '1 h' : `${n} h`), mins: (n) => `${n} min`,
+      });
   const textos = {
     empty: T.empty, why: T.why, wide: T.wide, levels: T.levels,
     whyText: T.whyText('{n}', '{h}'), legend: T.legend('{h}'),
@@ -504,7 +502,7 @@ const MAPA_T = {
  * la hora del sitio); una oferta ya empezada, hasta cuándo dura. */
 function cuandoEnMapa(o, lang) {
   const tz = KZ.de(o);
-  const loc = lang === 'en' ? 'en-GB' : 'es-ES';
+  const loc = tx(enDe(lang), 'es-ES', 'en-GB');
   const empezada = o.kind === 'flash_offer' && o.starts_at && Date.parse(o.starts_at) <= Date.now() && o.redeem_end_at;
   if (empezada) return MAPA_T[lang === 'en' ? 'en' : 'es'].hasta(KZ.fmt(o.redeem_end_at, tz, loc, { hour: '2-digit', minute: '2-digit' }));
   // «sáb 21 nov · 16:30», como la app.
@@ -518,10 +516,10 @@ function cuandoEnMapa(o, lang) {
  * una burbuja con el total que se acerca hasta separarlos. Si Mapbox no carga
  * (sin token, sin red), se dice: debajo está la lista con lo mismo. */
 const mapaHtml = (items, lang, S, zona = '', vista = null) => {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const puntos = items.filter((o) => Number.isFinite(o.lat) && Number.isFinite(o.lng)).map((o) => ({
     id: o.id, t: o.title, b: o.business_name, lat: o.lat, lng: o.lng, k: o.kind === 'flash_offer' ? 'f' : 'e',
-    u: `${en ? '/en' : ''}/o/${o.id}`,
+    u: `${rx(en, '', '/en')}/o/${o.id}`,
     // Para la lista de un sitio: cuándo (y el orden), el logo y su nombre
     // (el del sitio si es en otro sitio).
     at: o.starts_at || '', w: cuandoEnMapa(o, lang), lg: o.business_logo || undefined,
@@ -535,9 +533,9 @@ const mapaHtml = (items, lang, S, zona = '', vista = null) => {
     sn: o.venue_address ? (o.venue_name || String(o.venue_address).split(',')[0]) : o.business_name,
     // El local (no un sitio de la publicación): su precio, «¿Hay sitio
     // ahora?» y «Ver el sitio».
-    ...(o.venue_address ? {} : { n: o.business_id, bu: `${en ? '/en' : ''}/b/${o.business_id}` }),
+    ...(o.venue_address ? {} : { n: o.business_id, bu: `${rx(en, '', '/en')}/b/${o.business_id}` }),
   }));
-  const { hasta, ...textos } = MAPA_T[en ? 'en' : 'es'];
+  const { hasta, ...textos } = trObj(en, MAPA_T.es, MAPA_T.en);
   return `<div id="mapa" class="mapa-explorar" role="region" aria-label="${esc(S.mapView)}" data-no="${esc(S.mapNo)}" data-zona="${esc(zona)}"${vista ? ` data-vista="${esc(JSON.stringify(vista))}"` : ''} data-textos="${esc(JSON.stringify(textos))}"></div>
   <p class="ambiente-leyenda" id="ambiente-leyenda" hidden></p>
   ${sitioAhoraScripts(lang).replace(/ defer/g, '')}
@@ -577,7 +575,7 @@ const pedirHref = (lang, nombre = '') => `${enlaceCuenta(lang, `pedir-local${nom
  * cuenta» (`/cuenta/avisame`), que lo hace al entrar. No se enseña «Quizá te
  * interese» (sería de otra ciudad) ni el aviso del modo viaje. */
 const sinKlendarHtml = ({ S, lang, lat, lng, cobertura, link }) => {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const zona = cobertura?.status === 'coming' && cobertura.city_name ? String(cobertura.city_name) : '';
   const sp = supabasePublic();
   const pos = { lat: posUrl(lat), lng: posUrl(lng) };
@@ -599,22 +597,7 @@ const sinKlendarHtml = ({ S, lang, lat, lng, cobertura, link }) => {
 };
 
 /** Lo que dice /assets/avisame.js (el formulario y lo que pasa después). */
-const avisameTextos = (en) => (en
-  ? {
-      email: 'Your email', send: 'Tell me', login: 'Log in with my account',
-      note: "Only to tell you once. You'll get an email to confirm it and you can unsubscribe whenever you like.",
-      privacy: 'Privacy', privacyUrl: '/en/privacy',
-      badEmail: "Check the email: it doesn't look valid.", tooMany: 'Too many attempts. Try again in a while.',
-      captcha: "We couldn't check that you're not a robot. Try again.",
-      oops: 'Something went wrong. If it happens again, email info@klendar.app.',
-      checkTitle: 'Check your email to confirm it',
-      checkBody: "We've sent a link to {correo}. Until you confirm it we won't add you (and if you don't within 7 days, we'll delete it).",
-      okTitle: "We'll tell you when Klendar reaches {zona}",
-      okBody: 'Just once. You can remove it in Your account → What you have asked for.',
-      alreadyBody: 'You were already on the list. You can remove it in Your account → What you have asked for.',
-      seeMine: 'See what you have asked for', liveTitle: 'Klendar is already here', liveBody: 'Reload the page to see it.', reload: 'Reload',
-    }
-  : {
+const avisameTextos = (en) => (trObj(en, {
       email: 'Tu correo', send: 'Avísame', login: 'Entrar con mi cuenta',
       note: 'Solo para avisarte una vez. Te llegará un correo para confirmarlo y podrás borrarte cuando quieras.',
       privacy: 'Privacidad', privacyUrl: '/privacidad',
@@ -627,7 +610,20 @@ const avisameTextos = (en) => (en
       okBody: 'Una sola vez. Lo puedes quitar en Tu cuenta → Lo que has pedido.',
       alreadyBody: 'Ya estabas en la lista. Lo puedes quitar en Tu cuenta → Lo que has pedido.',
       seeMine: 'Ver lo que has pedido', liveTitle: 'Klendar ya está aquí', liveBody: 'Vuelve a cargar la página para verlo.', reload: 'Volver a cargar',
-    });
+    }, {
+      email: 'Your email', send: 'Tell me', login: 'Log in with my account',
+      note: "Only to tell you once. You'll get an email to confirm it and you can unsubscribe whenever you like.",
+      privacy: 'Privacy', privacyUrl: '/en/privacy',
+      badEmail: "Check the email: it doesn't look valid.", tooMany: 'Too many attempts. Try again in a while.',
+      captcha: "We couldn't check that you're not a robot. Try again.",
+      oops: 'Something went wrong. If it happens again, email info@klendar.app.',
+      checkTitle: 'Check your email to confirm it',
+      checkBody: "We've sent a link to {correo}. Until you confirm it we won't add you (and if you don't within 7 days, we'll delete it).",
+      okTitle: "We'll tell you when Klendar reaches {zona}",
+      okBody: 'Just once. You can remove it in Your account → What you have asked for.',
+      alreadyBody: 'You were already on the list. You can remove it in Your account → What you have asked for.',
+      seeMine: 'See what you have asked for', liveTitle: 'Klendar is already here', liveBody: 'Reload the page to see it.', reload: 'Reload',
+    }));
 
 /** Estilos del formulario de «Avísame» (solo en esa pantalla). */
 const AVISAME_CSS = `<style>
@@ -756,7 +752,7 @@ const sinFiltrosSitio = (link) => link({ cat: '', cats: [], abierto: false, trai
 /** Explorar › Sitios: la lista (o el mapa y debajo la primera parte), o la
  * pantalla vacía centrada con sus salidas. */
 function sitiosHtml({ items, lang, S, TSi, e, link, mapa, pedirQ, centro, vista = null }) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const conFiltros = Boolean(e.q || e.cat || e.abierto || sitioSinNinos(e).length || e.preciosLocal?.length || e.menuDia || e.musica?.length || e.comerAhora || e.momento);
   const quitaSolo = e.q ? `<p class="chip-solo"><a class="chip on chip-quitar" href="${esc(link({ que: '' }))}" aria-label="${esc(TSi.removeOnlyPlaces)}"><span>${esc(TSi.onlyPlaces)}</span>${ic('x', 16)}</a></p>` : '';
   const zoom = e.cerca ? (e.km <= 1 ? 15 : e.km <= 3 ? 14 : 13) : 13;
@@ -853,8 +849,8 @@ const sumaMes = (ym, n) => {
  * el escritorio), lo de ese día. Como la agenda de Explorar en la app. Los
  * días son enlaces: va sin JavaScript y cada día se puede compartir. */
 function calendarioHtml({ items, lang, S, link, mes, dia, hoy, delDiaParte = null, totalDia = null, cuando = null, quitarFiltros = '', orden = '', mesVacio = '', enCelda = false }) {
-  const en = lang === 'en';
-  const loc = en ? 'en-GB' : 'es-ES';
+  const en = enDe(lang);
+  const loc = tx(en, 'es-ES', 'en-GB');
   // Cada publicación, en el día de su negocio; lo que empezó antes y sigue en
   // marcha (una oferta de anoche), hoy.
   const porDia = new Map();
@@ -1007,7 +1003,7 @@ const CLAVES = {
 const EDAD_URL = { '0-3': '0_3', '4-8': '4_8', '9-12': '9_12', '13-17': '13_17' };
 const edadAUrl = (id) => id.replace('_', '-');
 const CARNE_URL = { estudiantes: 'student', jovenes: 'youth', mayores: 'senior', students: 'student', young: 'youth', seniors: 'senior' };
-const carneAUrl = (c, en) => (en ? { student: 'students', youth: 'young', senior: 'seniors' } : { student: 'estudiantes', youth: 'jovenes', senior: 'mayores' })[c] || '';
+const carneAUrl = (c, en) => (trObj(en, { student: 'estudiantes', youth: 'jovenes', senior: 'mayores' }, { student: 'students', youth: 'young', senior: 'seniors' }))[c] || '';
 /** Lo que se le pide a la base por las marcas (los mismos `traits` que la
  * app): edades solo con «Con niños». */
 /** «Precio del local»: €, €€ y €€€, uno o varios (con «o»; Iván, 11-11;
@@ -1201,7 +1197,7 @@ const vistaEnUrl = (e) => {
 /** La dirección de un estado. `soloCompartido`: solo lo que viaja entre
  * Descubre y Explorar (sin búsqueda, vista, mes, día ni página). */
 function query(e, lang, { soloCompartido = false } = {}) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const K = CLAVES[en ? 'en' : 'es'];
   const p = new URLSearchParams();
   // En Sitios solo filtra lo que vale para un sitio: la zona y la distancia,
@@ -1389,7 +1385,7 @@ export function dependeDeLaConexion(searchParams) {
 
 export async function explorePage(url, lang, modo = 'explorar', request = null) {
   if (url === ARRANQUE) return null; // compilaAlArrancar (page.js)
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = T(en);
   // Contenido +18 (Iván, 2026-10-27): lo contestado en este navegador a
   // «¿Tienes 18 años o más?» (con sesión, lo pone la cuenta: amigos.js). La
@@ -2140,7 +2136,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
         ${KM.CARDS.map((c) => `<label class="op-r"><input type="checkbox" name="${K.card}" value="${esc(carneAUrl(c, en))}" data-cuenta-uno${(e.carnes || []).includes(c) ? ' checked' : ''}><span>${esc(M.cardFor[c])}</span></label>`).join('')}
       </div></fieldset>`);
   // Una casilla de «Cómo es el sitio» o de «Alérgenos y dietas» (con su icono).
-  const opSitio = (x) => `<label class="op-r op-sitio"><input type="checkbox" name="${K.place}" value="${esc(sitioAUrl(x.id, en))}"${traits.includes(x.id) ? ' checked' : ''}><span>${icSitio(x.id, 18)}${esc(en ? x.en : x.es)}</span></label>`;
+  const opSitio = (x) => `<label class="op-r op-sitio"><input type="checkbox" name="${K.place}" value="${esc(sitioAUrl(x.id, en))}"${traits.includes(x.id) ? ' checked' : ''}><span>${icSitio(x.id, 18)}${esc(tx(en, x.es, x.en))}</span></label>`;
   // Cómo es el sitio: el precio del local y lo que es (los atributos menos
   // «Apto para niños», que es «Con niños»; tienen que cumplirse todos).
   const comoBloque = bloque('sitio', S.placeLike, S.placeLikeHint, nComo, `
@@ -2472,7 +2468,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
     <div class="mf-fila"${mfCliente ? ' data-mf' : ''}><h3>${esc(S.kidsIn)}</h3><p>${ciudadesMas.map((c, i) => `<a${mfAttr(c, i)} href="${kidsBase(lang)}/${CITY(c.slug || c.city)}">${esc(c.slug ? c.city : PRETTY(c.city))}</a>`).join('')}</p></div>` : ''}
     ${ciudadSeo && (cats || []).length ? `<div class="mf-fila"><h3>${esc(S.byCat)} · ${esc(PRETTY(ciudadSeo))}</h3><p>${(cats || []).map((c) => `<a href="${agendaBase(lang)}/${CITY(ciudadSeo)}/${encodeURIComponent(c.slug)}">${esc(catName(c, en))}</a>`).join('')}</p></div>` : ''}
     ${cols.length ? `<div class="mf-fila"><h3>${esc(S.picks)}</h3><p>${cols.map((c) => `<a href="${collectionBase(lang)}/${encodeURIComponent(c.slug)}${city && !cerca ? `/${CITY(city)}` : ''}">${esc(colTitle(c, en))}</a>`).join('')}</p></div>` : ''}
-    <p class="mf-cta"><a class="pill" href="${enlaceCuenta(en ? 'en' : 'es', 'registro')}" data-sin-sesion>${esc(S.app)}</a> <a class="pill" href="${en ? '/en/for-business' : '/para-negocios'}">${esc(S.biz)}</a></p>
+    <p class="mf-cta"><a class="pill" href="${enlaceCuenta(en ? 'en' : 'es', 'registro')}" data-sin-sesion>${esc(S.app)}</a> <a class="pill" href="${rx(en, '/para-negocios', '/en/for-business')}">${esc(S.biz)}</a></p>
   </section>${mfScript}`;
 
   // Cuántas hay y «Quitar filtros»: la página limpia del todo (también la zona).
@@ -2489,7 +2485,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   // Lo que se le dice a Google: la página y su lista (como la agenda).
   const jsonLd = !filtrado && items.length && !negocios ? ldScript(listingLd({
     lang, path: `${base}`, name: descubre ? S.disc : S.exp, description: descubre ? S.discLead : S.lead, city: '', items: calendario && diaParte?.items?.length ? diaParte.items : items,
-    migas: [['Klendar', en ? '/en' : '/'], [descubre ? S.disc : S.exp, `${base}`]],
+    migas: [['Klendar', rx(en, '/', '/en')], [descubre ? S.disc : S.exp, `${base}`]],
   })) : '';
   // «Lo ya visto, al final»: cuenta lo que ves en todas las páginas y, en la
   // primera, pone lo visto al final (en las demás, el orden de la base).
@@ -2759,7 +2755,7 @@ function feedHtml({ S, en, lang, items, page, paginas, link, barra, final, vacio
  * enlace a su ficha), para que la página responda aunque hoy no haya nada.
  */
 export async function categoryPage(rawCity, rawCat, lang) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = T(en);
   const decCity = decodeSeg(rawCity);
   const decCat = decodeSeg(rawCat);
@@ -2795,7 +2791,7 @@ export async function categoryPage(rawCity, rawCat, lang) {
   const h1 = S.catTitle(nombre, city);
 
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${agendaBase(lang)}">${S.agenda}</a> · <a href="${agendaBase(lang)}/${CITY(rawc)}">${esc(city)}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${agendaBase(lang)}">${S.agenda}</a> · <a href="${agendaBase(lang)}/${CITY(rawc)}">${esc(city)}</a></p>
   <h1>${esc(h1)}</h1>
   <p class="muted" style="max-width:640px">${esc(S.catLead(nombre, city))}</p>
   ${cityLinks(lang, rawc, city, cats, slug)}
@@ -2811,7 +2807,7 @@ export async function categoryPage(rawCity, rawCat, lang) {
   const indexable = Boolean(cat) && items.length > 0 && categoriaConContenido(lugar, slug, items.length);
   const jsonLd = listingLd({
     lang, path, name: h1, description, city, items,
-    migas: [['Klendar', en ? '/en' : '/'], [S.agenda, `${agendaBase(lang)}`], [city, `${agendaBase(lang)}/${CITY(rawc)}`], [nombre, path]],
+    migas: [['Klendar', rx(en, '/', '/en')], [S.agenda, `${agendaBase(lang)}`], [city, `${agendaBase(lang)}/${CITY(rawc)}`], [nombre, path]],
   });
 
   return html(publicPage({
@@ -2825,7 +2821,7 @@ export async function categoryPage(rawCity, rawCat, lang) {
 
 // ── Una colección ──────────────────────────────────────────────────────────
 export async function collectionPage(rawSlug, rawCity, lang, search = '') {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = T(en);
   const decSlug = decodeSeg(rawSlug);
   const decCity = decodeSeg(rawCity);
@@ -2863,7 +2859,7 @@ export async function collectionPage(rawSlug, rawCity, lang, search = '') {
   const h1 = city ? `${titulo} ${S.inCity} ${city}` : titulo;
 
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${exploreBase(lang)}">${esc(S.exp)}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${exploreBase(lang)}">${esc(S.exp)}</a></p>
   <h1>${esc(h1)}</h1>
   ${col && colSub(col, en) ? `<p class="muted" style="max-width:640px">${esc(colSub(col, en))}</p>` : ''}
   ${col && items.length ? `<p class="acciones">${historiaBoton(lang, 'c', slug)}</p>` : ''}
@@ -2903,7 +2899,7 @@ export async function collectionPage(rawSlug, rawCity, lang, search = '') {
  * pantalla vacía centrada con sus salidas (la agenda, hoy, Explorar).
  */
 export async function kidsPage(rawCity, lang) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = T(en);
   const dec = decodeSeg(rawCity);
   if (dec == null) return aListado(`${agendaBase(lang)}`);
@@ -2940,22 +2936,9 @@ export async function kidsPage(rawCity, lang) {
   if (!items.length && !lugares.length && !conocida && !mun.nombre) return notFound(lang, path, 'c');
   const city = mun.nombre || PRETTY(items[0]?.city || lugares[0]?.city || conocida?.city || raw);
   const agendaCiudad = `${agendaBase(lang)}/${CITY(raw)}`;
-  const explorar = `${exploreBase(lang)}?${en ? 'city' : 'ciudad'}=${encodeURIComponent(mun.m ? raw : city)}&${en ? 'place=kids' : 'sitio=ninos'}`;
+  const explorar = `${exploreBase(lang)}?${en ? 'city' : 'ciudad'}=${encodeURIComponent(mun.m ? raw : city)}&${tx(en, 'sitio=ninos', 'place=kids')}`;
 
-  const K = en
-    ? {
-        h1: `Plans with kids in ${city}`,
-        title: `Plans with kids in ${city}: family-friendly places and plans`,
-        lead: `Family-friendly places and plans in ${city}: offers and events from businesses that say they're child-friendly. No account needed to browse.`,
-        desc: (n) => `${n} ${n === 1 ? 'plan' : 'plans'} with kids in ${city}: family-friendly offers and events from local businesses. No account needed to browse.`,
-        descNone: `Family-friendly places in ${city} and what's on for kids, updated as businesses publish.`,
-        places: `Child-friendly places in ${city}`,
-        emptyTitle: `No plans with kids in ${city} yet`,
-        emptyBody: "There aren't any published right now. Have a look at what's on in the city today or this week: businesses publish every day.",
-        today: 'Things to do today', inExplore: 'See it in Explore',
-        note: "Each business says whether it's child-friendly. If in doubt, ask at the venue.",
-      }
-    : {
+  const K = trObj(en, {
         h1: `Planes con niños en ${city}`,
         title: `Planes con niños en ${city}: sitios y planes para ir en familia`,
         lead: `Sitios y planes aptos para ir en familia en ${city}: ofertas y eventos de negocios que dicen que son aptos para niños. Para mirar no hace falta cuenta.`,
@@ -2966,12 +2949,23 @@ export async function kidsPage(rawCity, lang) {
         emptyBody: 'Ahora mismo no hay ninguno publicado. Mira lo que hay hoy en la ciudad o esta semana: los negocios publican cada día.',
         today: 'Qué hacer hoy', inExplore: 'Verlo en Explorar',
         note: 'Que un sitio es apto para niños lo dice cada negocio. Si tienes dudas, pregunta en el local.',
-      };
+      }, {
+        h1: `Plans with kids in ${city}`,
+        title: `Plans with kids in ${city}: family-friendly places and plans`,
+        lead: `Family-friendly places and plans in ${city}: offers and events from businesses that say they're child-friendly. No account needed to browse.`,
+        desc: (n) => `${n} ${n === 1 ? 'plan' : 'plans'} with kids in ${city}: family-friendly offers and events from local businesses. No account needed to browse.`,
+        descNone: `Family-friendly places in ${city} and what's on for kids, updated as businesses publish.`,
+        places: `Child-friendly places in ${city}`,
+        emptyTitle: `No plans with kids in ${city} yet`,
+        emptyBody: "There aren't any published right now. Have a look at what's on in the city today or this week: businesses publish every day.",
+        today: 'Things to do today', inExplore: 'See it in Explore',
+        note: "Each business says whether it's child-friendly. If in doubt, ask at the venue.",
+      });
 
   const sitios = lugares.length ? `<section class="daygroup"><h2>${esc(K.places)}</h2>
     <div class="cities">${lugares.map((b) => `<a href="${esc(bizPath(lang, b.slug || b.id))}">${esc(b.name)}</a>`).join('')}</div></section>` : '';
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${agendaBase(lang)}">${esc(S.agenda)}</a> · <a href="${esc(agendaCiudad)}">${esc(city)}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${agendaBase(lang)}">${esc(S.agenda)}</a> · <a href="${esc(agendaCiudad)}">${esc(city)}</a></p>
   <h1>${esc(K.h1)}</h1>
   <p class="muted" style="max-width:640px">${esc(K.lead)}</p>
   ${cityLinks(lang, raw, city, cats, 'ninos')}
@@ -3000,7 +2994,7 @@ export async function kidsPage(rawCity, lang) {
   const indexable = (items.length || lugares.length) && municipioConContenido(lugar);
   const jsonLd = listingLd({
     lang, path, name: K.h1, description, city, items,
-    migas: [['Klendar', en ? '/en' : '/'], [S.agenda, `${agendaBase(lang)}`], [city, agendaCiudad], [S.withKids, path]],
+    migas: [['Klendar', rx(en, '/', '/en')], [S.agenda, `${agendaBase(lang)}`], [city, agendaCiudad], [S.withKids, path]],
   });
 
   return html(publicPage({

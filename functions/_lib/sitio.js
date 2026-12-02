@@ -13,6 +13,7 @@
 // filtros de Descubre y Explorar (explore.js). El panel y el admin tienen su
 // lista propia (pintan los iconos con la fuente).
 
+import { enDe, tx } from './traduce.js';
 import { esc } from './page.js';
 
 export const SITIO = [
@@ -97,7 +98,7 @@ export const ordenaSitio = (ids) => {
 
 /** La lista con icono y nombre (`<ul class="sitio">`), o '' si no hay nada. */
 export function listaSitio(ids, lang, { cls = '' } = {}) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const buenos = ordenaSitio(ids);
   if (!buenos.length) return '';
   return `<ul class="sitio${cls ? ` ${cls}` : ''}">${buenos.map((id) => `<li>${icSitio(id, 18)}<span>${esc(nombreSitio(id, en))}</span></li>`).join('')}</ul>`;
@@ -106,12 +107,12 @@ export function listaSitio(ids, lang, { cls = '' } = {}) {
 /** «El sitio» de la ficha del negocio: lo del local y, aparte, «Alérgenos y
  * dietas» con su nota (lo declara el negocio). '' si no hay nada. */
 export function sitioFicha(ids, lang) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const buenos = ordenaSitio(ids);
   const local = listaSitio(buenos.filter((id) => !esDieta(id)), lang);
   const dietas = listaSitio(buenos.filter(esDieta), lang);
   if (!local && !dietas) return '';
-  return `${local}${dietas ? `<h3 class="sitio-dietas-t">${en ? 'Allergens and diets' : 'Alérgenos y dietas'}</h3>${dietas}
+  return `${local}${dietas ? `<h3 class="sitio-dietas-t">${tx(en, 'Alérgenos y dietas', 'Allergens and diets')}</h3>${dietas}
     <p class="note sitio-dietas-nota">${en ? 'Allergens and diets: declared by the business. If you have an allergy or coeliac disease, check with the venue.'
     : 'Alérgenos y dietas: lo declara el negocio. Si tienes alergia o celiaquía, confírmalo en el local.'}</p>` : ''}`;
 }

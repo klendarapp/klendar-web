@@ -84,6 +84,14 @@ createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || `localhost:${PORT}`}`);
   const path = url.pathname;
   // Para las pruebas (servidorSeguro de _supabase_simulado): ¿corta Supabase y dónde lo apunta?
+  // tools/web8_check.mjs: lo que ha faltado en los diccionarios de los
+  // idiomas nuevos (con KLENDAR_WEB8_FALTAN=1; functions/_lib/traduce.js).
+  if (path === '/__web8_faltan') {
+    const { faltan } = await load('functions/_lib/traduce.js');
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(faltan()));
+    return;
+  }
   if (path === '/__supabase_bloqueado') {
     res.writeHead(200, { 'content-type': 'application/json' });
     // `pid`: la prueba que lo ha lanzado sabe que contesta él y no otro en ese puerto.

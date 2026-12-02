@@ -226,6 +226,42 @@ SUPPORT_EN = ('Support', 'Klendar help: how to redeem a deal, list your business
 ''')
 
 
+def relocaliza(html_, lang):
+    """Los enlaces de un texto de la Ayuda (escrito con los de la versión
+    española en ca, gl y eu, y los de la inglesa en fr, de e it) a las páginas
+    de `lang`; los textos legales se quedan en la española o la inglesa."""
+    def cambia(m):
+        h = m.group(2)
+        ruta, _, resto = h.partition('#')
+        base, q, consulta = ruta.partition('?')
+        if not base.startswith('/') or base.startswith(('/cuenta', '/panel', '/assets', '/legal')):
+            if base.startswith('/cuenta') and 'lang=' in consulta:
+                h = _re_idioma.sub(r'lang=(es|en)\b', 'lang=' + lang, h)
+            return m.group(1) + h + m.group(3)
+        es_path, en_path = alternates(base)
+        if es_legal(base) or (base not in ALT and base not in ALT_EN and not base.startswith('/en')):
+            return m.group(0)
+        nueva = ruta_en(lang, es_path, en_path) + (q + consulta if q else '') + ('#' + resto if resto else '')
+        return m.group(1) + nueva + m.group(3)
+    return _re_idioma.sub(r'(href=")([^"]+)(")', cambia, html_)
+
+
+def soporte_nuevo(lang):
+    """(título, descripción, cuerpo) de Soporte en un idioma nuevo."""
+    s = SOPORTE_NUEVOS[lang]
+    lado = 'en' if lang in ('fr', 'de', 'it') else 'es'
+    docs = ' · '.join(f'<a href="{ALT["/" + d] if lado == "en" else "/" + d}">{n}</a>' for d, n in s['docs'])
+    correo = '<a href="mailto:info@klendar.app">info@klendar.app</a>'
+    return (s['titulo'], s['desc'], f'''
+<h2>{s['contacto']}</h2>
+<p>{s['escribenos'].replace('{mail}', correo)}</p>
+<h2>{s['preguntas']}</h2>
+''' + relocaliza(soporte_html(lang), lang) + f'''
+<h2>{s['legales']}</h2>
+<p>{docs}. {s['nota_legal']}</p>
+''')
+
+
 # Cloudflare «Email Address Obfuscation» cambia cada correo por
 # «[email protected]» y un enlace a /cdn-cgi/l/email-protection que sin
 # JavaScript no se lee (y el aviso legal tiene que dar un correo que se lea
@@ -345,6 +381,20 @@ PUBLICOS = _chrome('idiomasPublicos')
 NUEVOS = [l for l in PUBLICOS if l not in ('es', 'en')]
 OG_LOCALE = {'es': 'es_ES', 'en': 'en_GB', 'ca': 'ca_ES', 'gl': 'gl_ES', 'eu': 'eu_ES', 'fr': 'fr_FR', 'de': 'de_DE', 'it': 'it_IT'}
 
+# Los idiomas nuevos (§4zzz-web8): sus textos en portada_idiomas.py; las
+# direcciones, las de /en/ con su prefijo. Se arman siempre (web8_check mira
+# que estén todos), pero solo se generan sus páginas si están encendidos.
+from portada_idiomas import T_NUEVOS, SOPORTE_NUEVOS, NO_EXISTE_NUEVOS  # noqa: E402
+_URLS = ('cta_explore_url', 'cta_register_url', 'agenda_url', 'how_url', 'biz_page_url', 'pricing_url', 'faq_url', 'support_url')
+for _l, _t in T_NUEVOS.items():
+    _d = {k: de_ingles(T['en'][k], _l) for k in _URLS}
+    _d.update(_t, lang=_l, dir=_l + '/', hero_lead=_t['desc'], a_how=T['en']['a_how'], a_biz=T['en']['a_biz'], a_faq=T['en']['a_faq'],
+              biz_terms_url=T['en']['biz_terms_url'] if _l in ('fr', 'de', 'it') else T['es']['biz_terms_url'])
+    if PRECIOS:
+        _d['band_text'] = _t['band_text_precios']
+        _d['faqs'] = [_t['faq0_precios']] + list(_t['faqs'][1:])
+    T[_l] = _d
+
 HEADER_TPL = {lang: _chrome('siteHeader', lang, '{{ES}}', '{{EN}}') for lang in PUBLICOS}
 # Los textos legales solo existen en español e inglés: su selector lleva los
 # idiomas nuevos a una de esas dos (solo hace falta con el interruptor encendido).
@@ -368,8 +418,8 @@ SAME_AS = (',"sameAs":[' + ','.join('"%s"' % r['url'] for r in REDES) + ']') if 
 
 
 def footer(t, only_footer=True):
-    prod = ''.join(f'<a href="{h}">{l}</a>' for h, l in t['foot_links_product'])
-    legal = ''.join(f'<a href="{h}">{l}</a>' for h, l in t['foot_links_legal'])
+    prod = ''.join(f'<a href="{h}">{l}</a>' for h, l in t.get('foot_links_product', []))
+    legal = ''.join(f'<a href="{h}">{l}</a>' for h, l in t.get('foot_links_legal', []))
     return f'''
 {FOOTER_HTML[t['lang']]}
 {'' if only_footer else LIVE_SCRIPTS}
@@ -394,13 +444,13 @@ def landing(t):
     steps = ''.join(f'<div class="step"><h3>{h}</h3><p>{p}</p></div>' for h, p in t['steps'])
     feats = ''.join(f'<div class="card"><div class="ic">{i}</div><h3>{h}</h3><p>{p}</p></div>' for i, h, p in t['feats'])
     screens = ''.join(f'<figure><div class="phone"><img src="/assets/screens/{f}.webp?v=20261124" alt="{h}" loading="lazy" width="540" height="1212"></div><figcaption>{h}<small>{s}</small></figcaption></figure>' for f, h, s in t['screens'])
-    points = ''.join(f'<li>{p}</li>' for p in t['biz_points'])
-    stats = ''.join(f'<div><b>{b}</b><span>{s}</span></div>' for b, s in t['biz_stats'])
+    points = ''.join(f'<li>{p}</li>' for p in t.get('biz_points', []))
+    stats = ''.join(f'<div><b>{b}</b><span>{s}</span></div>' for b, s in t.get('biz_stats', []))
     faqs = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in t['faqs'])
     faq_ld = '<script type="application/ld+json">' + '{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[' + ','.join(
         '{"@type":"Question","name":%s,"acceptedAnswer":{"@type":"Answer","text":%s}}' % (jsq(q), jsq(a)) for q, a in t['faqs']) + ']}</script>'
     fa, fb = t['float_a'], t['float_b']
-    mail = 'mailto:info@klendar.app?subject=' + ('Quiero%20dar%20de%20alta%20mi%20negocio%20en%20Klendar' if t['lang'] == 'es' else 'I%20want%20to%20list%20my%20business%20on%20Klendar')
+    mail = 'mailto:info@klendar.app?subject=' + (t.get('mail_subject') or ('Quiero%20dar%20de%20alta%20mi%20negocio%20en%20Klendar' if t['lang'] == 'es' else 'I%20want%20to%20list%20my%20business%20on%20Klendar'))
     home_steps = ''.join(f'<div><span class="paso-num">{i}</span><h3>{h}</h3><p>{p}</p></div>' for i, (h, p) in enumerate(t['home_steps'], 1))
     body = f'''
 <main id="contenido">
@@ -670,6 +720,13 @@ if __name__ == '__main__':
     io.open('en/support.html', 'w', encoding='utf-8', newline='\n').write(doc_page(T['en'], '/en/support', *SUPPORT_EN))
     io.open('como-funciona.html', 'w', encoding='utf-8', newline='\n').write(como_funciona(T['es']))
     io.open('en/how-it-works.html', 'w', encoding='utf-8', newline='\n').write(como_funciona(T['en']))
+    # Los idiomas nuevos encendidos (§4zzz-web8): portada, «Cómo funciona» y Soporte.
+    for l in NUEVOS:
+        os.makedirs(l, exist_ok=True)
+        io.open(f'{l}.html', 'w', encoding='utf-8', newline='\n').write(landing(T[l]))
+        io.open(f'{l}/how-it-works.html', 'w', encoding='utf-8', newline='\n').write(como_funciona(T[l]))
+        io.open(f'{l}/support.html', 'w', encoding='utf-8', newline='\n').write(doc_page(T[l], f'/{l}/support', *soporte_nuevo(l)))
+        print(f'ok: {l}.html, {l}/how-it-works.html, {l}/support.html')
     io.open('robots.txt', 'w', encoding='utf-8', newline=chr(10)).write(robots())
     io.open('sitemap.xml', 'w', encoding='utf-8', newline=chr(10)).write(sitemap())
     print('ok: index.html, en.html, en/support.html, robots.txt, sitemap.xml')

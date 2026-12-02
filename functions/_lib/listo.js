@@ -7,6 +7,7 @@
 // una sesión de «Tu cuenta» guardada, la etiqueta del <head> lleva al pedido
 // en vivo (`/cuenta/listo/<código>`).
 
+import { enDe, rx } from './traduce.js';
 import { esc, html, rpc, supabasePublic } from './page.js';
 import { publicPage } from './public.js';
 import KL from '../../assets/listo.js';
@@ -30,9 +31,9 @@ const HEAD = `<meta name="robots" content="noindex, nofollow">
 </style>`;
 
 export async function ordersPublicPage(rawCode, lang) {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const code = KL.codigoValido(rawCode);
-  const path = `${en ? '/en/ready' : '/listo'}/${code || encodeURIComponent(String(rawCode || '').slice(0, 32))}`;
+  const path = `${rx(en, '/listo', '/en/ready')}/${code || encodeURIComponent(String(rawCode || '').slice(0, 32))}`;
   const info = code ? await rpc('orders_info', { p_code: code }) : null;
   // Con el local (también el cartel viejo o un pedido de otra persona): 200.
   const vale = (info?.ok === true || !!KL.aviso(info)) && !!info.business;

@@ -26,6 +26,7 @@
 // que no se abre. Con el código en la dirección, la página es privada
 // (sin buscadores, sin caché compartida y sin contador).
 
+import { enDe, rx, tx } from './traduce.js';
 import { esc, html, isUuid, rows, rpc, rpcAll, jsonEnScript } from './page.js';
 import {
   arteDe, AGENDA_COLOR, BASE, benefit, bizPath, collectionBase, esGenerica, firstPhoto, isSlug, isVideo, publicPage, slugDe, zonaDe,
@@ -88,14 +89,14 @@ const venueOf = (name, address) => {
   return String(address || '').split(',')[0].trim() || null;
 };
 
-export const storyPath = (lang, kind, ref) => `${lang === 'en' ? '/en/story' : '/historia'}/${kind}/${encodeURIComponent(ref)}`;
+export const storyPath = (lang, kind, ref) => `${rx(enDe(lang), '/historia', '/en/story')}/${kind}/${encodeURIComponent(ref)}`;
 
 /** La página «Compartir en historias» de [kind] (`o`, `b` o `c`). Con
  * `para = 'whatsapp'`, la misma imagen para el estado de WhatsApp: su QR y su
  * enlace llevan `?ref=whatsapp` (las visitas se cuentan con las de historias,
  * con su origen) y las instrucciones son las de WhatsApp. */
 export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = T[en ? 'en' : 'es'];
   const wa = para === 'whatsapp';
   const raw = String(ref || '');
@@ -137,7 +138,7 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
       tz: zonaDe(o),
       path: `/o/${o.id}`,
     };
-    volver = `${en ? '/en' : ''}/o/${o.id}${rpQ}`;
+    volver = `${rx(en, '', '/en')}/o/${o.id}${rpQ}`;
   } else if (kind === 'b') {
     let id = raw;
     let slug = null;
@@ -168,7 +169,7 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
       fallback: firstPhoto(fotos),
       subtitle: [categoria, b.city].filter(Boolean).join(' · '),
       rating: b.rating && b.ratings
-        ? `${Number(b.rating).toLocaleString(en ? 'en-GB' : 'es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${b.ratings})`
+        ? `${Number(b.rating).toLocaleString(tx(en, 'es-ES', 'en-GB'), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${b.ratings})`
         : null,
       path: `/b/${slug || b.id}`,
     };
@@ -236,7 +237,7 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
   const archivo = `klendar-${datos.kind}-${String(datos.id).replace(/[^A-Za-z0-9-]/g, '').slice(0, 40)}.png`;
 
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${esc(volver)}">${esc(datos.title)}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${esc(volver)}">${esc(datos.title)}</a></p>
   <h1>${esc(wa ? S.titleWa : S.title)}</h1>
   <nav class="historia-para" aria-label="${esc(S.tabs)}">
     <a href="${esc(self + (rpQ || ''))}"${wa ? '' : ' aria-current="page"'}>${esc(S.tabStories)}</a>

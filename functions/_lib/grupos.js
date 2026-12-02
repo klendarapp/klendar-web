@@ -11,6 +11,7 @@
 // Elegir hasta 3 y «Pedir presupuesto» lo hace /assets/grupos.js: lleva a
 // «Tu cuenta» (`#/grupos/pedir?b=<id>,<id>`), que pide entrar.
 
+import { enDe, rx, tx } from './traduce.js';
 import { enlaceCuenta } from './cuenta.js';
 import { ARRANQUE, compilaAlArrancar, esc, html, rows, rpcAll } from './page.js';
 import KG from '../../assets/textos-grupos.js';
@@ -20,7 +21,7 @@ import { ajustaDistancias } from './distancia.js';
 import { aSuCelda, celdaDeUrl, celdaDeZona, claveCelda, radioConCelda } from './celda_zona.js';
 
 /** Dónde vive la lista en cada idioma. */
-export const gruposBase = (lang) => (lang === 'en' ? '/en/groups' : '/grupos');
+export const gruposBase = (lang) => (rx(enDe(lang), '/grupos', '/en/groups'));
 const cuentaBase = enlaceCuenta;
 /** «Pedir presupuesto» a esos negocios: el formulario de «Tu cuenta». */
 export const pedirHref = (lang, ids) => `${cuentaBase(lang, `grupos/pedir?b=${ids.map(encodeURIComponent).join(',')}`)}`;
@@ -79,7 +80,7 @@ const juntaSinRepetir = (listas) => {
 /** La lista. */
 export async function gruposPage(url, lang) {
   if (url === ARRANQUE) return null; // compilaAlArrancar (page.js)
-  const en = lang === 'en';
+  const en = enDe(lang);
   const S = KG.t(lang);
   const base = gruposBase(lang);
   const e = leeEstado(url.searchParams);
@@ -176,7 +177,7 @@ export async function gruposPage(url, lang) {
     const ampliar = origen && e.km < 25 ? `<a class="pill accent" href="${esc(link({ km: 25 }))}">${esc(S.widen)}</a>` : '';
     const quitar = conFiltros ? `<a class="pill${ampliar ? '' : ' accent'}" href="${esc(link({ kinds: [], people: null }))}">${esc(S.clear)}</a>` : '';
     const todas = !ampliar && !quitar && (e.city || e.cerca)
-      ? `<a class="pill accent" href="${esc(link({ city: '', cerca: false, km: 10 }))}">${esc(en ? 'See every city' : 'Ver todas las ciudades')}</a>` : '';
+      ? `<a class="pill accent" href="${esc(link({ city: '', cerca: false, km: 10 }))}">${esc(tx(en, 'Ver todas las ciudades', 'See every city'))}</a>` : '';
     cuerpo = `<section class="vacio">
       <span class="vacio-ic" aria-hidden="true">${icGrupos(30)}</span>
       <h2>${esc(S.emptyTitle)}</h2>
@@ -186,7 +187,7 @@ export async function gruposPage(url, lang) {
   }
 
   const body = `
-  <p class="crumbs"><a href="${en ? '/en' : '/'}">Klendar</a> · <a href="${en ? '/en/explore' : '/explorar'}">${en ? 'Explore' : 'Explorar'}</a></p>
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${rx(en, '/explorar', '/en/explore')}">${tx(en, 'Explorar', 'Explore')}</a></p>
   <div class="exp-cab cab-pagina"><div><h1>${esc(S.title)}</h1>
     <p class="muted exp-lead">${esc(S.lead)}</p>
     <p class="exp-atajo"><a href="${esc(`${cuentaBase(lang, 'grupos')}`)}">${esc(S.yourRequests)}</a></p></div></div>
@@ -195,7 +196,7 @@ export async function gruposPage(url, lang) {
   <script src="/assets/grupos.js?v=20261111sinbarra" defer></script>`;
 
   const filtrada = Boolean(e.city || e.cerca || e.kinds.length || e.people || e.km !== 10);
-  const migas = [['Klendar', en ? '/en' : '/'], [S.title, `${base}`]];
+  const migas = [['Klendar', rx(en, '/', '/en')], [S.title, `${base}`]];
   return html(publicPage({
     lang,
     path: `${base}`,
