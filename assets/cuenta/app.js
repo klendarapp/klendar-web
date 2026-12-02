@@ -380,6 +380,8 @@ async function sesion() {
   YO = data.session?.user || null;
   return YO;
 }
+/** «Cerrar sesión» pulsado aquí (lo de después lo pinta él). */
+let SALIENDO = false;
 /** Borra la cookie `klendar_18` (la respuesta a «¿Tienes 18 años o más?»). */
 function borraCookieEdad() {
   try {
@@ -387,7 +389,15 @@ function borraCookieEdad() {
   } catch { /* sin cookies */ }
 }
 sb.auth.onAuthStateChange((ev, s) => {
+  const antes = YO?.id || null;
   YO = s?.user || null;
+  // Entra otra cuenta sin haber salido (otro acceso en esta pestaña): nada
+  // de la anterior se queda, ni en el navegador ni en lo pintado (Iván, 2-12).
+  if (ev === 'SIGNED_IN' && antes && YO && antes !== YO.id) {
+    window.KL_YO?.olvida?.();
+    location.reload();
+    return;
+  }
   // «Sigue usándola»: la base lo apunta como mucho una vez por hora (así no
   // le llega «vuelve, tu barrio se mueve» a quien entra a diario).
   if (s && (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN')) sb.rpc('mark_seen').then(() => {}, () => {});
@@ -414,20 +424,25 @@ sb.auth.onAuthStateChange((ev, s) => {
   if (ev === 'PASSWORD_RECOVERY') { RECUPERANDO = true; irA('nueva-clave'); }
   // Los códigos que el panel guardó sin conexión eran de esta sesión.
   if (ev === 'SIGNED_OUT') {
+    // Todo lo de la persona en este navegador (assets/cabecera-yo.js,
+    // `olvida`): los códigos y colas sin conexión, el negocio del panel, tus
+    // gustos, las búsquedas, lo que ibas a hacer… (Iván, 2-12).
     try {
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const k = localStorage.key(i);
-        // Y los códigos guardados para cuando no hay cobertura (por persona).
         if (k && (k.startsWith('klendar.cola.') || k.startsWith('klendar.codigos.'))) localStorage.removeItem(k);
       }
       localStorage.removeItem('klendar.biz');
-      // Tus gustos en la web son de la cuenta: fuera al salir.
       localStorage.removeItem('klendar.gustos');
     } catch { /* sin permisos */ }
+    window.KL_YO?.olvida?.();
     // La cookie de la edad la pone la cuenta mientras hay sesión: al salir,
     // fuera, para que en este navegador no siga valiendo la de la cuenta
     // (política de cookies, RF22).
     borraCookieEdad();
+    // Sin pulsar «Cerrar sesión» (caducó, o se salió en otra pestaña): lo
+    // pintado era de la persona; se vuelve al principio, sin cuenta.
+    if (!SALIENDO) vuelve('');
   }
 });
 
@@ -1177,7 +1192,12 @@ RUTAS[''] = async () => {
     KRetenido.pinta(sb, $('#aviso-retenido'), { t, esc });
   }
   $('#salir').onclick = async () => {
-    await sb.auth.signOut({ scope: 'local' }); // solo este navegador, como la app
+    SALIENDO = true;
+    try {
+      await sb.auth.signOut({ scope: 'local' }); // solo este navegador, como la app
+    } finally {
+      SALIENDO = false;
+    }
     toast(t('Has cerrado sesión'));
     vuelve('');
   };

@@ -223,6 +223,8 @@
           sb.auth.onAuthStateChange(function (ev) {
             if (ev === 'SIGNED_OUT') {
               document.cookie = 'klendar_18=; Max-Age=0; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+              // Y lo demás de la persona en este navegador (Iván, 2-12).
+              if (window.KL_YO && window.KL_YO.olvida) window.KL_YO.olvida();
             }
           });
           return sb.auth.getSession().then(function (r) {

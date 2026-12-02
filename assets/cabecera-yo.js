@@ -31,22 +31,35 @@
     try { return new URL(url).hostname.split('.')[0].toLowerCase(); } catch (e) { return ''; }
   }
 
-  /** Lo que es de una cuenta o de un proyecto, guardado en este navegador:
-   * los gustos y «Tu ciudad», el negocio del panel, los códigos y colas sin
-   * conexión, las ciudades y el interruptor de los sorteos de esa base. Lo
-   * mismo que se borra al salir (assets/cuenta/app.js, panel/panel.js) y lo que solo
-   * vale para ese Supabase. */
-  function olvida() {
+  /** Lo que es de la persona, guardado en este navegador (Iván, 2-12: al
+   * salir, entrar o cambiar de cuenta no queda nada de la anterior): los
+   * gustos y «Tu ciudad», el negocio del panel y lo último de sus
+   * herramientas, los códigos y colas sin conexión, las búsquedas recientes,
+   * adónde volver al entrar, lo que se iba a hacer (seguir, avisar, reservar
+   * con sus respuestas y su contacto), los locales elegidos para un grupo y
+   * la cookie de la edad que puso la cuenta. Lo del navegador (idioma, tema,
+   * zona y filtros, lo ya visto de Novedades y consejos) se queda. Lo usan
+   * al salir «Tu cuenta», el panel y las páginas públicas.
+   * [deProyecto]: además, lo que solo vale para ese Supabase (las ciudades y
+   * los sorteos), al cambiar de proyecto. */
+  var PREFIJOS = ['klendar.cola.', 'klendar.codigos.', 'klendar.herr.'];
+  var LOCALES = ['klendar.biz', 'klendar.gustos', 'klendar.busquedas', 'klendar.vuelta'];
+  var DE_SESION = ['klendar.intencion', 'klendar.contacto', 'klendar.preguntas', 'klendar.grupos.elegidos'];
+  function olvida(deProyecto) {
     try {
       for (var i = localStorage.length - 1; i >= 0; i--) {
         var k = localStorage.key(i);
-        if (k && (k.indexOf('klendar.cola.') === 0 || k.indexOf('klendar.codigos.') === 0)) localStorage.removeItem(k);
+        if (k && PREFIJOS.some(function (p) { return k.indexOf(p) === 0; })) localStorage.removeItem(k);
       }
-      ['klendar.biz', 'klendar.gustos'].forEach(function (k) { localStorage.removeItem(k); });
+      LOCALES.forEach(function (k) { localStorage.removeItem(k); });
     } catch (e) { /* sin almacenamiento */ }
     try {
-      ['klendar.sorteosWeb', 'klendar.ciudades', 'klendar.grupos.elegidos'].forEach(function (k) { sessionStorage.removeItem(k); });
+      DE_SESION.concat(deProyecto ? ['klendar.sorteosWeb', 'klendar.ciudades'] : [])
+        .forEach(function (k) { sessionStorage.removeItem(k); });
     } catch (e) { /* sin almacenamiento */ }
+    try {
+      document.cookie = 'klendar_18=; Max-Age=0; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    } catch (e) { /* sin cookies */ }
   }
 
   /** El proyecto de verdad (config.js o la etiqueta de errores.js): borra las
@@ -61,7 +74,7 @@
       }
       var antes = localStorage.getItem(MARCA);
       if (antes !== ref) {
-        if (otro || antes) olvida();
+        if (otro || antes) olvida(true);
         localStorage.setItem(MARCA, ref);
       }
     } catch (e) { /* sin almacenamiento */ }
@@ -178,9 +191,33 @@
     try { localStorage.setItem('klendar.vuelta', JSON.stringify({ r: v, t: Date.now() })); } catch (e) { /* sin almacenamiento */ }
   }, true);
 
-  window.KL_YO = { sesion: sesion, clave: clave, proyecto: proyecto, refDe: refDe, pinta: pinta, justa: justa, vueltaDe: vueltaDe };
+  window.KL_YO = { sesion: sesion, clave: clave, proyecto: proyecto, refDe: refDe, pinta: pinta, justa: justa, vueltaDe: vueltaDe, olvida: olvida };
   pinta();
   justa();
+
+  // Otra pestaña entra, sale o cambia de cuenta (o la sesión caduca allí): lo
+  // que esta enseña era de la otra persona. Se olvida lo suyo y se vuelve a
+  // pintar la página entera con la cuenta de ahora (o sin ninguna). Renovar
+  // el token (la misma cuenta) no cuenta. Iván, 2-12.
+  function idDe(valor) {
+    try {
+      var s = JSON.parse(valor || 'null');
+      var u = s && (s.user || (s.currentSession && s.currentSession.user));
+      return (u && u.id) || '';
+    } catch (e) { return ''; }
+  }
+  var yoAlCargar = (sesion() || {}).id || '';
+  window.addEventListener('storage', function (ev) {
+    var k = clave();
+    if (!k || ev.key !== k || idDe(ev.oldValue) === idDe(ev.newValue)) return;
+    if (idDe(ev.oldValue)) olvida();
+    location.reload();
+  });
+  // «Atrás» trae la página guardada de antes de salir o de cambiar de cuenta:
+  // se vuelve a pedir.
+  window.addEventListener('pageshow', function (ev) {
+    if (ev.persisted && ((sesion() || {}).id || '') !== yoAlCargar) location.reload();
+  });
   // Y cada vez que cambia lo de la derecha (la campana o tu inicial que llegan
   // después) o el logo (al llegar su fuente): con la letra grande del
   // navegador, la cabecera se salía de la pantalla hasta recargar

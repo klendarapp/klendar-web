@@ -1206,6 +1206,9 @@ function olvidaColas() {
     // Qué negocio llevabas: tampoco se queda para quien entre después.
     localStorage.removeItem('klendar.biz');
   } catch { /* sin permisos */ }
+  // Y todo lo demás de la persona (assets/cabecera-yo.js: lo último de las
+  // herramientas, los códigos sin conexión, los gustos…). Iván, 2-12.
+  window.KL_YO?.olvida?.();
 }
 
 /** Dentro del panel, solo el menú del negocio, como el modo negocio de la
@@ -1432,7 +1435,14 @@ $('#logout').onclick = async (e) => {
   await sb.auth.signOut({ scope: 'local' }); // solo este navegador
   location.href = '/';
 };
-sb.auth.onAuthStateChange((ev) => {
+sb.auth.onAuthStateChange((ev, s) => {
+  // Entra otra cuenta (en otra pestaña o aquí) con el panel abierto: el panel
+  // era de la anterior (sus negocios); se olvida y se vuelve a abrir.
+  if (ev === 'SIGNED_IN' && ME && s?.user && s.user.id !== ME.id) {
+    olvidaColas();
+    location.reload();
+    return;
+  }
   // También si se sale desde otra pestaña o desde «Tu cuenta». La cookie de
   // la edad (`klendar_18`) la pone la cuenta: al salir, fuera (RF22).
   if (ev === 'SIGNED_OUT') {

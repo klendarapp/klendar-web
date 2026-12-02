@@ -14,7 +14,12 @@
 //  2b. Con sesión de otro usuario en este proyecto, sin foto, y la vieja de
 //     otro proyecto (con foto): la inicial del de ahora, nunca la otra foto.
 //  3. «Cerrar sesión» en «Tu cuenta»: la cabecera vuelve a «Entrar» y la
-//     sesión, los gustos y el negocio se borran.
+//     sesión y todo lo de la persona se borran (gustos, negocio, códigos,
+//     lo último de las herramientas, búsquedas, adónde volver, lo que iba a
+//     hacer, la cookie de la edad); lo del navegador (idioma, filtros, lo ya
+//     visto) se queda. Iván, 2-12.
+//  4. Otra pestaña abierta en «Tu cuenta» cuando se sale en una: se vuelve a
+//     pintar sin cuenta (antes seguía enseñando lo de la persona).
 //
 //   SUPABASE_BLOQUEADO=1 PORT=8877 node tools/serve_dev.mjs &
 //   PW=<ruta a playwright> BASE=http://localhost:8877 node tools/sesion_proyecto_check.mjs
@@ -39,7 +44,13 @@ const DE_LA_CUENTA = {
   'klendar.gustos': JSON.stringify({ c: ['musica'], home: { slug: 'zaragoza', name: 'Zaragoza', lat: 41.65, lng: -0.88 } }),
   'klendar.biz': '11111111-1111-4111-8111-111111111111',
   [`klendar.codigos.${U}`]: '{}',
+  'klendar.herr.11111111-1111-4111-8111-111111111111': '{"ok":true}',
+  'klendar.busquedas': '["sushi"]',
+  // Caducada (si no, «Tu cuenta» iría allí al abrir).
+  'klendar.vuelta': JSON.stringify({ r: 'cuenta:codigos', t: 1 }),
 };
+// Lo del navegador: se queda al salir.
+const DEL_NAVEGADOR = { 'klendar.filtros': '{"radio":3000}', 'klendar.vistos': '[]' };
 
 // Cómo está la cabecera justo después de cabecera-yo.js (antes del primer
 // pintado) y el desplazamiento de maquetación de toda la carga.
@@ -178,8 +189,13 @@ for (const ruta of ['/accesibilidad', '/cuenta', '/descubre']) {
 
 // 3. «Cerrar sesión».
 {
-  const { ctx, page, errores } = await contexto({ [`sb-${REF}-auth-token`]: SESION, 'klendar.sb': REF, ...DE_LA_CUENTA });
+  const { ctx, page, errores } = await contexto({ [`sb-${REF}-auth-token`]: SESION, 'klendar.sb': REF, ...DE_LA_CUENTA, ...DEL_NAVEGADOR });
   await page.goto(`${BASE}/cuenta`, { waitUntil: 'load' });
+  await page.evaluate(() => {
+    sessionStorage.setItem('klendar.intencion', '{"q":"seguir"}');
+    sessionStorage.setItem('klendar.preguntas', '{"r":["alergia"]}');
+    document.cookie = 'klendar_18=1; Path=/';
+  });
   const salir = page.locator('#salir');
   await salir.waitFor({ state: 'visible', timeout: 20000 }).catch(() => {});
   ok(await salir.isVisible(), '«Tu cuenta» con la sesión de este proyecto: «Cerrar sesión» a la vista');
@@ -189,12 +205,36 @@ for (const ruta of ['/accesibilidad', '/cuenta', '/descubre']) {
   await page.waitForTimeout(1500);
   const e = await estado(page);
   ok(!e.yo && !e.foto && !e.campana, 'al salir: la cabecera vuelve a «Entrar», sin foto ni campana');
-  ok(!e.claves.includes(`sb-${REF}-auth-token`) && !e.claves.includes('klendar.gustos') && !e.claves.includes('klendar.biz') && !e.claves.some((k) => k.startsWith('klendar.codigos.')), `al salir: la sesión y lo de la cuenta, borrados (${e.claves.join(', ')})`);
+  ok(!e.claves.includes(`sb-${REF}-auth-token`) && !Object.keys(DE_LA_CUENTA).some((k) => e.claves.includes(k)), `al salir: la sesión y lo de la cuenta, borrados (${e.claves.join(', ')})`);
+  ok(Object.keys(DEL_NAVEGADOR).every((k) => e.claves.includes(k)) && e.claves.includes('klendar_lang'), `al salir: lo del navegador se queda (${e.claves.join(', ')})`);
+  const ses = await page.evaluate(() => ({ s: Object.keys(sessionStorage), c: document.cookie }));
+  ok(!ses.s.includes('klendar.intencion') && !ses.s.includes('klendar.preguntas') && !/klendar_18=/.test(ses.c), `al salir: lo que iba a hacer y la cookie de la edad, fuera (${ses.s.join(', ')} · ${ses.c})`);
   await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(1500);
   const r = await estado(page);
   ok(!r.yo && !r.m.primero?.yo, 'al salir y recargar: «Entrar» desde el primer pintado');
   ok(errores.length === 0, `salir: sin errores${errores.length ? `: ${errores.slice(0, 2).join(' | ')}` : ''}`);
+  await ctx.close();
+}
+
+// 4. Dos pestañas en «Tu cuenta»: se sale en una y la otra deja de enseñar lo
+// de la persona (se vuelve a pintar sin cuenta).
+{
+  const { ctx, page, errores } = await contexto({ [`sb-${REF}-auth-token`]: SESION, 'klendar.sb': REF, ...DE_LA_CUENTA });
+  await page.goto(`${BASE}/cuenta`, { waitUntil: 'load' });
+  const otra = await ctx.newPage();
+  otra.on('pageerror', (x) => errores.push(String(x)));
+  await otra.goto(`${BASE}/cuenta`, { waitUntil: 'load' });
+  await otra.locator('#salir').waitFor({ state: 'visible', timeout: 20000 }).catch(() => {});
+  ok(await otra.locator('#salir').isVisible(), 'dos pestañas: la segunda, con la cuenta');
+  await page.locator('#salir').waitFor({ state: 'visible', timeout: 20000 }).catch(() => {});
+  await page.locator('#salir').click();
+  await otra.waitForTimeout(2500);
+  const e = await estado(otra);
+  ok(!e.yo && !e.foto, 'dos pestañas: la otra vuelve a «Entrar» en la cabecera');
+  ok(!(await otra.locator('#salir').isVisible().catch(() => false)), 'dos pestañas: la otra ya no enseña «Tu cuenta» de la persona');
+  ok(await otra.locator('#contenido, main').getByText(/Entrar o crear cuenta/).first().isVisible().catch(() => false), 'dos pestañas: la otra pide entrar');
+  ok(errores.length === 0, `dos pestañas: sin errores${errores.length ? `: ${errores.slice(0, 2).join(' | ')}` : ''}`);
   await ctx.close();
 }
 
