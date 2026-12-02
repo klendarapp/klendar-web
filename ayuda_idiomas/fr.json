@@ -240,13 +240,13 @@
   },
   "publicar": {
    "q": "Comment publier une offre ou un événement ?",
-   "a": "Depuis l’appli, dans l’onglet « Publier », ou depuis le <a href=\"/panel\">tableau de bord sur ordinateur</a> : en haut, Offre (avec compte à rebours et jauge), Événement (avec date), Menu du jour ou Actualité ; le reste, dans « Autres façons de publier ». Dans le formulaire, l’essentiel est en haut (titre, photos, quand, et prix ou réduction) et le reste dans des blocs repliés, chacun avec une ligne qui résume son contenu. À côté de « Publier », « Il manque : … » indique ce qu’il te reste et, si tu le touches, t’y emmène. Quand tu en crées une vierge, tu as des « Idées » de ton secteur pour démarrer, et tu peux enregistrer les tiennes comme modèles.",
-   "v": "ec91e88db8"
+   "a": "Depuis l’appli, dans l’onglet « Publier », ou depuis le <a href=\"/panel\">tableau de bord sur ordinateur</a> : en haut, Offre (avec compte à rebours et jauge), Événement (avec date), Menu du jour ou Actualité ; le reste, dans « Autres façons de publier ». Dans le formulaire, en haut : les photos et la vidéo, le titre, quand, le prix (pour un événement, l’entrée) et « Ça se répète ? » ; le reste, dans des lignes repliées, chacune avec une ligne qui résume son contenu. À côté de « Publier », « Il manque : … » indique ce qu’il te reste et, si tu le touches, t’y emmène. Quand tu en crées une vierge, tu as des « Idées » de ton secteur pour démarrer, et tu peux enregistrer les tiennes comme modèles.",
+   "v": "d0256ed5f7"
   },
   "repetir-cada-semana": {
-   "q": "Je peux répéter une offre ou un événement chaque semaine ?",
-   "a": "Oui : « Répéter chaque semaine » (dans « Séries et répétitions »). Les offres sortent toutes seules à leur heure et les événements, chaque date, une semaine avant. Chaque répétition est une série que les gens peuvent suivre ; si tu la retires, elle se termine et on prévient ceux qui la suivent.",
-   "v": "7eac56123c"
+   "q": "Puis-je répéter une offre ou un événement chaque semaine ?",
+   "a": "Oui : en la créant, dans « Ça se répète ? », choisis « Chaque semaine » (les jours et, si tu veux, jusqu’à quand) ou « Autres dates » (des dates isolées, toutes publiées en même temps). Les offres sortent toutes seules à leur heure et les événements, chaque date, une semaine avant. Les gens peuvent le suivre et on les prévient de chaque date. Tu le vois, le mets en pause, le termines ou l’annules dans Commerce, dans « Ce qui se répète ».",
+   "v": "c6db3861cb"
   },
   "validar-codigos": {
    "q": "Comment valider un code ?",

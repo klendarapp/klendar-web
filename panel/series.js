@@ -1,5 +1,5 @@
-/* Series del negocio («Micro abierto de los jueves»), como «Series» en «Mi
- * negocio» de la app (migración 20261107100000_series de la app).
+/* «Lo que se repite» del negocio (antes «Series y repeticiones»), como en la
+ * app (migraciones 20261107100000_series y 20261295600000_se_repite_hasta).
  *
  * Va después de panel.js y usa lo suyo (`PAGES`, `rpc`, `BIZ`, `modal`,
  * `confirmDlg`, `table`, `toast`, `bi`, `esc`, `gestiona`…). Cuántas personas
@@ -42,100 +42,104 @@ async function rpcSerie(fn, args) {
   return r;
 }
 
+/** «3 dic» (un día sin hora). */
+const fmtDia = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(LOC(), { day: 'numeric', month: 'short' });
+/** «L, M, J», «Todos los días», «De lunes a viernes» (como la app). */
+const diasRegla = (dias) => {
+  const s = new Set(dias || []);
+  if (s.size === 7) return bi('Todos los días', 'Every day');
+  if (s.size === 5 && [1, 2, 3, 4, 5].every((d) => s.has(d))) return bi('De lunes a viernes', 'Monday to Friday');
+  const CORTOS = I18N.lang === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+    : ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'].map((d) => I18N.t(d));
+  return [1, 2, 3, 4, 5, 6, 0].filter((d) => s.has(d)).map((d) => CORTOS[d]).join(', ');
+};
+/** «08:00–11:00» (oferta) o «21:00» (evento). */
+const horaRegla = (r) => {
+  if (r.kind === 'future_event') return r.start_time;
+  const [h, m] = String(r.start_time || '00:00').split(':').map(Number);
+  const fin = (h * 60 + m + Number(r.duration_min || 0)) % 1440;
+  return `${r.start_time}–${String(Math.floor(fin / 60)).padStart(2, '0')}:${String(fin % 60).padStart(2, '0')}`;
+};
+
+/* «Lo que se repite» (§4zzz-pubfacil de la app, parte 2; antes «Series y
+ * repeticiones»): en una lista, lo que sale solo cada semana (cada regla, con
+ * su serie) y las fechas sueltas de lo mismo (las series sin regla). Cada fila:
+ * el título, los días y la hora o cuántas fechas, y cuántas personas la siguen
+ * (nunca quiénes). Propietario y encargado: Editar · Pausar (solo lo de cada
+ * semana) · Terminar · Cancelar · Cambiar el nombre. Se crea siempre desde el
+ * formulario («¿Se repite?»). */
 PAGES.series = async (v) => {
   const puede = gestiona();
-  // Sin «.catch»: un fallo no es «Aún no tienes series»; la pantalla dice
+  // Sin «.catch»: un fallo no es «Aún no se repite nada»; la pantalla dice
   // «Algo ha fallado» con «Reintentar».
   const [lista, reglas] = await Promise.all([
     rpc('my_business_series', { p_business: BIZ.id }).then((r) => r || []),
     puede ? rpc('my_offer_rules', { p_business: BIZ.id }).then((r) => r || []) : Promise.resolve([]),
   ]);
-  const DIAS = I18N.lang === 'en'
-    ? ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays']
-    : ['domingos', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados'].map((d) => I18N.t(d));
-  // Lo que se publica solo cada semana (antes en Publicaciones): ya es una
-  // serie, así que va aquí, como en la app.
-  const repiten = puede ? `<div class="card"><h2>${esc(bi('Se repiten solas', 'Repeating offers'))}</h2>
-      <p class="muted" style="margin:0 0 10px">${esc((reglas || []).length
-        ? bi('Cada una se publica sola a su hora. Si la de la semana pasada sigue activa, esa semana se salta: no se apilan.', "Each one goes live on its own at its time. If last week's is still active, that week is skipped: they don't pile up.")
-        : bi('En «Más» de una publicación, «Repetir cada semana»: elige días y hora y se publicará sola.', 'In a publication\'s “More”, “Repeat every week”: choose days and time and it will go live on its own.'))}</p>
-      ${(reglas || []).length ? table({
-        cols: [
-          { h: bi('Publicación', 'Publication'), r: (x) => `<b class="title">${esc(x.title || '—')}</b><span class="sub">${esc(bi(`${fmtNum(x.published)} ${x.published === 1 ? 'publicada' : 'publicadas'}`, `${fmtNum(x.published)} published`))}${x.series_id ? ` · ${esc(seguidoresTxt(x.followers || 0))}` : ''}</span>` },
-          { h: bi('Cuándo', 'When'), r: (x) => esc(bi(`${x.weekdays.map((d) => DIAS[d]).join(', ')} a las ${x.start_time}`, `${x.weekdays.map((d) => DIAS[d]).join(', ')} at ${x.start_time}`)) },
-          { h: bi('Dura', 'Lasts'), r: (x) => `${Math.round(x.duration_min / 60 * 10) / 10} h` },
-          { h: bi('Estado', 'Status'), r: (x) => tag(x.is_active ? 'active' : 'draft') },
-          { h: '', r: (x) => `<div class="actions">
-              <button class="btn sm ghost" data-rule="${x.is_active ? 'pause' : 'resume'}" data-id="${esc(x.id)}">${esc(x.is_active ? bi('Pausar', 'Pause') : bi('Reanudar', 'Resume'))}</button>
-              <button class="btn sm ghost" data-rule="delete" data-id="${esc(x.id)}">${esc(bi('Quitar', 'Remove'))}</button></div>` },
-        ],
-        rows: reglas,
-      }) : ''}</div>` : '';
+  const reglaDe = (s) => reglas.find((r) => r.series_id === s.id || (s.rule_id && r.id === s.rule_id)) || null;
+  const filas = [
+    ...lista.filter((s) => s.status === 'active'),
+    ...lista.filter((s) => s.status !== 'active'),
+  ].map((s) => ({ s, r: reglaDe(s) }));
+  reglas.filter((r) => !r.series_id || !lista.some((s) => s.id === r.series_id)).forEach((r) => filas.push({ s: null, r }));
+  const fila = ({ s, r }, i) => {
+    const activa = !s || s.status === 'active';
+    const datos = [
+      ...(r ? [`${diasRegla(r.weekdays)} · ${horaRegla(r)}`] : []),
+      ...(r?.ends_on ? [bi(`hasta el ${fmtDia(r.ends_on)}`, `until ${fmtDia(r.ends_on)}`)] : []),
+      ...(!r && s ? [fechasTxt(s)] : []),
+      seguidoresTxt((s || r).followers || 0),
+      ...(r && !r.is_active && activa ? [bi('En pausa', 'Paused')] : []),
+    ].filter(Boolean).join(' · ');
+    const editar = r?.offer_id || (s?.offer_ids || []).slice(-1)[0];
+    const acciones = puede && activa ? `<details class="mas"><summary class="btn sm ghost">${esc(bi('Más', 'More'))}</summary><div class="mas-menu" role="menu">
+        ${editar ? `<a role="menuitem" href="/panel/publicaciones/${esc(editar)}">${esc(bi('Editar', 'Edit'))}</a>` : ''}
+        ${r ? `<button type="button" role="menuitem" data-lqr="${r.is_active ? 'pause' : 'resume'}" data-i="${i}">${esc(r.is_active ? bi('Pausar', 'Pause') : bi('Activar', 'Activate'))}</button>` : ''}
+        <button type="button" role="menuitem" data-lqr="end" data-i="${i}">${esc(bi('Terminar (no habrá más fechas)', 'End (no more dates)'))}</button>
+        ${s ? `<button type="button" role="menuitem" data-lqr="cancel" data-i="${i}">${esc(bi('Cancelar (también las próximas)', 'Cancel (the upcoming ones too)'))}</button>
+        <button type="button" role="menuitem" data-lqr="rename" data-i="${i}">${esc(bi('Cambiar el nombre', 'Rename'))}</button>` : ''}
+      </div></details>` : '';
+    return `<li class="lqr-fila"><span><b class="title">${esc((s || r).name || (s || r).title || '—')}</b><span class="sub">${esc(datos)}</span></span>${acciones}</li>`;
+  };
   v.innerHTML = `
-    <div class="page-head"><h1>${esc(bi('Series y repeticiones', 'Series and repeats'))}</h1></div>
-    ${helpBox(bi('¿Cómo funciona?', 'How does it work?'), `<p>${esc(bi('Una serie agrupa las fechas de lo mismo («Micro abierto de los jueves»). Quien la sigue recibe un aviso con cada fecha nueva. Lo que se repite solo ya es una serie.',
-      'A series groups the dates of the same thing (“Thursday open mic”). Its followers get a notification with each new date. Anything that repeats automatically is already a series.'))}</p>`)}
-    ${repiten}
-    <div class="card"><h2>${esc(bi('Series', 'Series'))}</h2>${table({
-      cols: [
-        { h: bi('Serie', 'Series'), r: (s) => `<b class="title">${esc(s.name)}</b><span class="sub">${esc(fechasTxt(s))}</span>` },
-        { h: bi('Personas', 'People'), r: (s) => `<b>${esc(seguidoresTxt(s.followers || 0))}</b>` },
-        { h: '', r: (s) => (puede && s.status === 'active' ? `<div class="actions">
-            <button class="btn sm ghost" data-serie="rename" data-id="${esc(s.id)}">${esc(bi('Cambiar el nombre', 'Rename'))}</button>
-            <button class="btn sm ghost" data-serie="end" data-id="${esc(s.id)}">${esc(bi('Terminar la serie', 'End the series'))}</button>
-            <button class="btn sm ghost bad" data-serie="cancel" data-id="${esc(s.id)}">${esc(bi('Cancelar la serie', 'Cancel the series'))}</button>
-          </div>` : '') },
-      ],
-      rows: lista,
-      empty: bi('Aún no tienes series. Una serie junta las fechas de lo mismo, por ejemplo «Micro abierto de los jueves», y quien la sigue recibe un aviso con cada fecha nueva. Para crear una, en «Más» de una publicación, toca «Serie…».',
-        "You don't have any series yet. A series groups the dates of the same thing, for example “Thursday open mic”, and anyone following it gets a notice for each new date. To create one, tap “Series…” in a publication's “More”."),
-    })}
-    ${!lista.length && gestiona() ? `<p class="actions" style="margin:10px 0 0"><a class="btn sm" href="/panel/publicar">${esc(bi('Ver publicaciones', 'See publications'))}</a></p>` : ''}</div>`;
-  $$('[data-rule]', v).forEach((b) => {
+    <div class="page-head"><h1>${esc(bi('Lo que se repite', 'What repeats'))}</h1></div>
+    ${helpBox(bi('¿Cómo funciona?', 'How does it work?'), `<p>${esc(bi('Lo que creas con «¿Se repite?» (cada semana u otras fechas). Quien lo sigue recibe un aviso con cada fecha nueva. Para cambiarlo, «Editar»; para parar, «Pausar» (solo lo de cada semana), «Terminar» (no habrá más fechas) o «Cancelar» (también las próximas).',
+      'What you create with “Does it repeat?” (every week or other dates). Followers get a notification for each new date. To change it, “Edit”; to stop, “Pause” (weekly only), “End” (no more dates) or “Cancel” (the upcoming ones too).'))}</p>`)}
+    <div class="card">${filas.length ? `<ul class="lqr-lista">${filas.map(fila).join('')}</ul>`
+    : `<p><b>${esc(bi('Aún no se repite nada', 'Nothing repeats yet'))}</b></p><p class="muted">${esc(bi('Al crear una oferta o un evento, elige «¿Se repite?»: cada semana u otras fechas. La gente podrá seguirlo y le avisamos de cada fecha.',
+      'When you create an offer or an event, choose “Does it repeat?”: every week or other dates. People can follow it and we let them know about each date.'))}</p>
+      ${puede ? `<p class="actions" style="margin:10px 0 0"><a class="btn sm" href="/panel/publicar">${esc(bi('Ver publicaciones', 'See publications'))}</a></p>` : ''}`}</div>`;
+  $$('[data-lqr]', v).forEach((b) => {
     b.onclick = async () => {
+      const { s, r } = filas[+b.dataset.i];
+      const accion = b.dataset.lqr;
       try {
-        if (b.dataset.rule === 'delete') {
-          const regla = (reglas || []).find((x) => x.id === b.dataset.id) || {};
-          const n = regla.followers || 0;
-          if (!await confirmDlg(bi('Quitar la repetición', 'Remove the repeat'), `${esc(I18N.t('Dejará de publicarse sola. Lo que ya se publicó se queda como está.'))}${n ? ` ${esc(bi(
-            n === 1 ? 'La persona que sigue la serie recibirá un aviso de que ha terminado.' : `Las ${n} personas que siguen la serie recibirán un aviso de que ha terminado.`,
-            n === 1 ? 'The person following the series will be notified that it has ended.' : `The ${n} people following the series will be notified that it has ended.`))}` : ''}`, { danger: true, submit: bi('Quitar', 'Remove') })) return;
-          await rpc('delete_offer_rule', { p_id: b.dataset.id });
-          toast(bi('Quitada', 'Removed'));
-        } else {
-          await rpc('set_offer_rule_active', { p_id: b.dataset.id, p_active: b.dataset.rule === 'resume' });
+        if (accion === 'pause' || accion === 'resume') {
+          await rpc('set_offer_rule_active', { p_id: r.id, p_active: accion === 'resume' });
           toast(bi('Guardado', 'Saved'));
-        }
-        PAGES.series(v);
-      } catch (e) { toast(friendly(e.message), true); }
-    };
-  });
-  $$('[data-serie]', v).forEach((b) => {
-    b.onclick = async () => {
-      const s = lista.find((x) => x.id === b.dataset.id);
-      if (!s) return;
-      try {
-        if (b.dataset.serie === 'rename') {
-          const r = await modal({
+        } else if (accion === 'rename') {
+          const x = await modal({
             title: bi('Cambiar el nombre', 'Rename'),
-            fields: [{ name: 'name', label: bi('Nombre de la serie', 'Series name'), value: s.name, required: true, maxlength: 90 }],
+            fields: [{ name: 'name', label: bi('Nombre', 'Name'), value: s.name, required: true, maxlength: 90 }],
           });
-          if (!r || r.name === s.name) return;
-          await rpcSerie('rename_offer_series', { p_series: s.id, p_name: r.name });
+          if (!x || x.name === s.name) return;
+          await rpcSerie('rename_offer_series', { p_series: s.id, p_name: x.name });
           toast(bi('Guardado', 'Saved'));
         } else {
-          const cancelar = b.dataset.serie === 'cancel';
-          const n = s.followers || 0;
+          const cancelar = accion === 'cancel';
+          const nombre = (s || r).name || (s || r).title || '';
+          const n = (s || r).followers || 0;
           const texto = cancelar
             ? bi(`También se cancelan las próximas fechas, con aviso a quien tenga reserva${n ? `, y ${n === 1 ? 'la persona que la sigue recibirá' : `las ${n} personas que la siguen recibirán`} un aviso` : ''}.`,
               `The upcoming dates are cancelled too, and anyone with a booking is notified${n ? `; ${n === 1 ? 'the person following it' : `the ${n} people following it`} will be notified too` : ''}.`)
             : bi(`No habrá más fechas; las que ya están publicadas siguen en pie.${n ? ` ${n === 1 ? 'La persona que la sigue recibirá' : `Las ${n} personas que la siguen recibirán`} un aviso.` : ''}`,
               `There won't be any more dates; the ones already posted still go ahead.${n ? ` ${n === 1 ? 'The person following it' : `The ${n} people following it`} will be notified.` : ''}`);
-          const regla = s.rule_id ? ` ${bi('También se quita «Repetir cada semana».', '“Repeat every week” is removed too.')}` : '';
-          if (!await confirmDlg(cancelar ? bi(`¿Cancelar «${s.name}»?`, `Cancel “${s.name}”?`) : bi(`¿Terminar «${s.name}»?`, `End “${s.name}”?`),
-            esc(texto + regla), { danger: true, submit: cancelar ? bi('Cancelar la serie', 'Cancel the series') : bi('Terminar la serie', 'End the series') })) return;
-          await rpcSerie('end_offer_series', { p_series: s.id, p_cancel: cancelar });
-          toast(cancelar ? bi('Serie cancelada', 'Series cancelled') : bi('Serie terminada', 'Series ended'));
+          const regla = r && s ? ` ${bi('También deja de salir sola cada semana.', 'It also stops going out by itself every week.')}` : '';
+          if (!await confirmDlg(cancelar ? bi(`¿Cancelar «${nombre}»?`, `Cancel “${nombre}”?`) : bi(`¿Terminar «${nombre}»?`, `End “${nombre}”?`),
+            esc(texto + regla), { danger: true, submit: cancelar ? bi('Cancelar', 'Cancel') : bi('Terminar', 'End') })) return;
+          if (s) await rpcSerie('end_offer_series', { p_series: s.id, p_cancel: cancelar });
+          else await rpc('delete_offer_rule', { p_id: r.id });
+          toast(cancelar ? bi('Cancelada', 'Cancelled') : bi('Terminada', 'Ended'));
         }
         PAGES.series(v);
       } catch (e) { toast(errorSerieTxt(e), true); }

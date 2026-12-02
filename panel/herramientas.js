@@ -304,8 +304,8 @@ function herrFilas(o, demanda, { cajaFilas, cajaPendiente }) {
       : bi(`Antes de cerrar · aviso a las ${bc.reminder_at}`, `Before closing · reminder at ${bc.reminder_at}`)) : '',
     !org && herrNum(o, 'broadcasts', 'upcoming') > 0 ? fila('/panel/partidos', 'partido', bi(`Partidos que pones · ${herrNum(o, 'broadcasts', 'upcoming')} esta semana`, `Matches you're showing · ${herrNum(o, 'broadcasts', 'upcoming')} this week`)) : '',
     gestiona() && herrNum(o, 'tv', 'screens') > 0 ? fila('/panel/tele', 'tele', bi('Poner en la tele · ', 'Show on TV · ') + herrPl(herrNum(o, 'tv', 'screens'), ['1 tele', 'teles'], ['1 TV', 'TVs'])) : '',
-    !ent && herrNum(o, 'series', 'rules_active') > 0 ? fila('/panel/series', 'repite', bi('Series y repeticiones · ', 'Series and repeats · ')
-      + herrPl(herrNum(o, 'series', 'rules_active'), ['1 se publica sola', 'se publican solas'], ['1 publishes itself', 'publish themselves'])) : '',
+    !ent && herrNum(o, 'series', 'rules_active') > 0 ? fila('/panel/series', 'repite', bi('Lo que se repite · ', 'What repeats · ')
+      + herrPl(herrNum(o, 'series', 'rules_active'), ['1 sale sola', 'salen solas'], ['1 goes out by itself', 'go out by themselves'])) : '',
     herrDemanda(demanda) > 0 ? fila('/panel', 'campaign', herrDemandaTxt(herrDemanda(demanda)), 'data-demanda') : '',
   ].filter(Boolean);
   cajaFilas.innerHTML = filas.length ? `<div class="filas-inicio">${filas.join('')}</div>` : '';

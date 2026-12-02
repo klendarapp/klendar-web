@@ -240,13 +240,13 @@
   },
   "publicar": {
    "q": "Wie veröffentliche ich ein Angebot oder ein Event?",
-   "a": "In der App im Tab „Veröffentlichen“ oder im <a href=\"/panel\">Dashboard am Computer</a>: oben Angebot (mit Countdown und Plätzen), Event (mit Datum), Tagesmenü oder Neuigkeit; der Rest unter „Weitere Möglichkeiten zu veröffentlichen“. Im Formular steht oben das Übliche (Titel, Fotos, wann und Preis oder Rabatt), alles andere in eingeklappten Abschnitten, jeweils mit einer Zeile, was drinsteht. Neben „Veröffentlichen“ zeigt „Fehlt: …“, was noch fehlt, und tippst du darauf, bringt es dich dorthin. Erstellst du einen leeren Beitrag, hast du „Ideen“ aus deiner Branche für den Anfang, und du kannst deine eigenen als Vorlagen speichern.",
-   "v": "ec91e88db8"
+   "a": "In der App im Tab „Veröffentlichen“ oder im <a href=\"/panel\">Dashboard am Computer</a>: oben Angebot (mit Countdown und Plätzen), Event (mit Datum), Tagesmenü oder Neuigkeit; der Rest unter „Weitere Möglichkeiten zu veröffentlichen“. Im Formular stehen oben Fotos und Video, Titel, wann, der Preis (bei einem Event der Eintritt) und „Wiederholt es sich?“; alles andere in eingeklappten Zeilen, jeweils mit einer Zeile, was drinsteht. Neben „Veröffentlichen“ zeigt „Fehlt: …“, was noch fehlt, und tippst du darauf, bringt es dich dorthin. Erstellst du einen leeren Beitrag, hast du „Ideen“ aus deiner Branche für den Anfang, und du kannst deine eigenen als Vorlagen speichern.",
+   "v": "d0256ed5f7"
   },
   "repetir-cada-semana": {
    "q": "Kann ich ein Angebot oder ein Event jede Woche wiederholen?",
-   "a": "Ja: „Jede Woche wiederholen“ (unter „Reihen und Wiederholungen“). Angebote erscheinen von selbst zu ihrer Uhrzeit und Events, jeder Termin, eine Woche vorher. Jede Wiederholung ist eine Reihe, der die Leute folgen können; entfernst du sie, endet sie, und alle, die ihr folgen, bekommen Bescheid.",
-   "v": "7eac56123c"
+   "a": "Ja: Beim Anlegen wählst du unter „Wiederholt es sich?“ „Jede Woche“ (die Tage und, wenn du willst, bis wann) oder „Weitere Termine“ (einzelne Termine, die alle gleichzeitig veröffentlicht werden). Angebote erscheinen von selbst zu ihrer Uhrzeit und Events, jeder Termin, eine Woche vorher. Die Leute können folgen und wir sagen bei jedem Termin Bescheid. Du siehst, pausierst, beendest oder sagst es ab unter Geschäft, in „Was sich wiederholt“.",
+   "v": "c6db3861cb"
   },
   "validar-codigos": {
    "q": "Wie prüfe ich einen Code?",

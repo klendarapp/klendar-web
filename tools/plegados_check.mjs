@@ -176,6 +176,48 @@ for (const [w, h] of [[390, 844], [1366, 1024]]) {
   await ctx.close();
 }
 
+// ── 5. «¿Se repite?» y «Veröffentlichen ▾» sin partir (§4zzz-pubfacil, parte 2) ──
+for (const [w, h] of [[390, 844], [768, 1024], [1024, 768], [1366, 1024]]) {
+  const { ctx, p, errores } = await form({ width: w, height: h }, 'nuevo-evento');
+  ok(await p.locator('#repiteSet').isVisible() && await p.locator('[name=repite][value=no]').isChecked(), `${w}: «¿Se repite?», «No» de entrada`);
+  await p.locator('#repiteSet label:has([value=semana])').click();
+  const dias = await p.$$eval('[name=rep_dias]:checked', (cs) => cs.map((c) => c.value));
+  ok(dias.length === 1 && await p.locator('[name=rep_hasta]').isVisible(), `${w}: cada semana, con el día del evento y «Hasta»`, dias.join());
+  ok((await p.locator('#repSemanaAyuda').textContent()).includes('una semana antes'), `${w}: dice cuándo sale cada fecha`);
+  await p.locator('#repiteSet label:has([value=fechas])').click();
+  ok(await p.locator('#repAnadir').isVisible() && (await p.locator('#repLista li').count()) === 1, `${w}: otras fechas, con la de esta y «+ Añadir fecha»`);
+  await p.locator('[name=rep_nueva]').fill('2030-01-10T21:00');
+  await p.locator('#repAnadir').click();
+  ok((await p.locator('#repLista li').count()) === 2, `${w}: añadida otra fecha`);
+  ok(await sinLado(p), `${w}: sin desplazamiento de lado`);
+  await p.locator('#repiteSet').screenshot({ path: `${OUT}/repite_${w}.png` });
+  ok(!errores.length, `${w}: sin errores`, errores.join(' | '));
+  await ctx.close();
+}
+{
+  const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', timezoneId: 'Europe/Madrid' });
+  await web.conDatos(ctx);
+  await conSesion(ctx, rpcs('owner'));
+  await realtimeMudo(ctx);
+  await ctx.addInitScript(() => { try { localStorage.setItem('klendar_lang', 'de'); } catch { /* */ } });
+  const p = await ctx.newPage();
+  const cdp = await ctx.newCDPSession(p);
+  await cdp.send('Page.setFontSizes', { fontSizes: { standard: 24 } });
+  await p.goto(`${web.BASE}/panel/publicaciones/nueva-flash`, { waitUntil: 'networkidle' });
+  await p.waitForSelector('#form', { timeout: 20000 });
+  await p.waitForTimeout(400);
+  const apilada = await p.locator('.barra-botones').evaluate((el) => el.classList.contains('apilados'));
+  const partida = await p.locator('#btnPublicar').evaluate((b) => {
+    const r = document.createRange(); r.selectNodeContents(b);
+    const rs = [...r.getClientRects()].filter((x) => x.width > 1);
+    return Math.max(...rs.map((x) => x.bottom)) - Math.min(...rs.map((x) => x.top)) < 1.6 * parseFloat(getComputedStyle(b).fontSize) ? 1 : 2;
+  });
+  ok(apilada, '390 de ×1,5: «Entwurf speichern» y «Veröffentlichen ▾», uno encima del otro');
+  ok(partida === 1, '390 de ×1,5: «Veröffentlichen ▾» en una línea', String(partida));
+  await p.locator('#barraPub').screenshot({ path: `${OUT}/barra_de_390.png` });
+  await ctx.close();
+}
+
 await nav.close();
 await web.cierra();
 console.log(fallos ? `\n${fallos} fallo(s)` : '\ntodo bien');

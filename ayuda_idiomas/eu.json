@@ -240,13 +240,13 @@
   },
   "publicar": {
    "q": "Nola argitaratzen dut eskaintza edo ekitaldi bat?",
-   "a": "Aplikaziotik, «Argitaratu» atalean, edo <a href=\"/panel\">ordenagailuko paneletik</a>: goian, Eskaintza (atzera-kontaketarekin eta edukierarekin), Ekitaldia (datarekin), Eguneko menua edo Berria; gainerakoa, «Argitaratzeko beste modu batzuk» atalean. Formularioan, goian betikoa doa (izenburua, argazkiak, noiz eta prezioa edo deskontua), eta gainerakoa bloke tolestuetan, bakoitza daramanaren lerro batekin. «Argitaratu» botoiaren ondoan, «Falta da: …» mezuak geratzen zaizuna esaten du eta, sakatzen baduzu, hara eramaten zaitu. Bat hutsetik sortzean, zure sektoreko «Ideiak» dituzu hasteko, eta zureak txantiloi gisa gorde ditzakezu.",
-   "v": "ec91e88db8"
+   "a": "Aplikaziotik, «Argitaratu» atalean, edo <a href=\"/panel\">ordenagailuko paneletik</a>: goian, Eskaintza (atzera-kontaketarekin eta edukierarekin), Ekitaldia (datarekin), Eguneko menua edo Berria; gainerakoa, «Argitaratzeko beste modu batzuk» atalean. Formularioan, goian doaz argazkiak eta bideoa, izenburua, noiz, prezioa (ekitaldi batean, sarrera) eta «Errepikatzen da?»; gainerakoa, errenkada tolestuetan, bakoitza daramanaren lerro batekin. «Argitaratu» botoiaren ondoan, «Falta da: …» mezuak geratzen zaizuna esaten du eta, sakatzen baduzu, hara eramaten zaitu. Bat hutsetik sortzean, zure sektoreko «Ideiak» dituzu hasteko, eta zureak txantiloi gisa gorde ditzakezu.",
+   "v": "d0256ed5f7"
   },
   "repetir-cada-semana": {
    "q": "Eskaintza edo ekitaldi bat astero errepika dezaket?",
-   "a": "Bai: «Errepikatu astero» («Serieak eta errepikapenak» atalean). Eskaintzak berez argitaratzen dira beren orduan, eta ekitaldiak, data bakoitza, astebete lehenago. Errepikapen bakoitza jendeak jarraitu dezakeen serie bat da; kentzen baduzu, amaitu egiten da eta jarraitzen dionari abisatzen zaio.",
-   "v": "7eac56123c"
+   "a": "Bai: sortzean, «Errepikatzen da?» atalean, aukeratu «Astero» (egunak eta, nahi baduzu, noiz arte) edo «Beste data batzuk» (data solteak, denak batera argitaratzen direnak). Eskaintzak bere orduan ateratzen dira bakarrik eta ekitaldiak, data bakoitza, astebete lehenago. Jendeak jarrai dezake eta data bakoitzaren berri ematen diogu. Negozioa atalean, «Errepikatzen dena» atalean ikusi, pausatu, amaitu edo ezezta dezakezu.",
+   "v": "c6db3861cb"
   },
   "validar-codigos": {
    "q": "Nola balidatzen dut kode bat?",

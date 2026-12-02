@@ -1,5 +1,5 @@
 {
- "version": "5d9c6a84514b",
+ "version": "feb224a1c33b",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -594,7 +594,7 @@
     "q": "¿Cómo publico una oferta o un evento?",
     "a": [
      {
-      "t": "Desde la app, en la pestaña «Publicar», o desde el panel del ordenador: arriba, Oferta (con cuenta atrás y aforo), Evento (con fecha), Menú del día o Novedad; lo demás, en «Más formas de publicar». En el formulario, arriba va lo de siempre (título, fotos, cuándo y precio o descuento) y lo demás en bloques plegados, cada uno con una línea de lo que lleva. Junto a «Publicar», «Falta: …» dice lo que te queda y, si lo tocas, te lleva hasta ello. Al crear una en blanco tienes «Ideas» de tu gremio para empezar, y puedes guardar las tuyas como plantillas."
+      "t": "Desde la app, en la pestaña «Publicar», o desde el panel del ordenador: arriba, Oferta (con cuenta atrás y aforo), Evento (con fecha), Menú del día o Novedad; lo demás, en «Más formas de publicar». En el formulario, arriba van las fotos y el vídeo, el título, cuándo, el precio (en un evento, la entrada) y «¿Se repite?»; lo demás, en filas plegadas, cada una con una línea de lo que lleva. Junto a «Publicar», «Falta: …» dice lo que te queda y, si lo tocas, te lleva hasta ello. Al crear una en blanco tienes «Ideas» de tu gremio para empezar, y puedes guardar las tuyas como plantillas."
      }
     ]
    },
@@ -604,7 +604,7 @@
     "q": "¿Puedo repetir una oferta o un evento cada semana?",
     "a": [
      {
-      "t": "Sí: «Repetir cada semana» (en «Series y repeticiones»). Las ofertas salen solas a su hora y los eventos, cada fecha, una semana antes. Cada repetición es una serie que la gente puede seguir; si la quitas, se termina y se avisa a quien la sigue."
+      "t": "Sí: al crearla, en «¿Se repite?», elige «Cada semana» (los días y, si quieres, hasta cuándo) u «Otras fechas» (fechas sueltas, que se publican todas a la vez). Las ofertas salen solas a su hora y los eventos, cada fecha, una semana antes. La gente puede seguirlo y le avisamos de cada fecha. Lo ves, lo pausas, lo terminas o lo cancelas en Negocio, en «Lo que se repite»."
      }
     ]
    },
@@ -1366,7 +1366,7 @@
     "q": "How do I publish a deal or an event?",
     "a": [
      {
-      "t": "From the app, in the “Publish” tab, or from the dashboard on a computer: at the top, Offer (with a countdown and a capacity), Event (with a date), Daily menu or News; the rest, in “More ways to publish”. In the form, the usual things go at the top (title, photos, when and price or discount) and everything else in folded sections, each with a line saying what it has. Next to “Publish”, “Missing: …” tells you what is left and, if you tap it, takes you there. When you create one from scratch you get “Ideas” from your trade to start with, and you can save your own as templates."
+      "t": "From the app, in the “Publish” tab, or from the dashboard on a computer: at the top, Offer (with a countdown and a capacity), Event (with a date), Daily menu or News; the rest, in “More ways to publish”. In the form, the photos and video, the title, when, the price (for an event, the admission) and “Does it repeat?” go at the top; everything else, in folded rows, each with a line saying what it has. Next to “Publish”, “Missing: …” tells you what is left and, if you tap it, takes you there. When you create one from scratch you get “Ideas” from your trade to start with, and you can save your own as templates."
      }
     ]
    },
@@ -1376,7 +1376,7 @@
     "q": "Can I repeat a deal or an event every week?",
     "a": [
      {
-      "t": "Yes: “Repeat every week” (in “Series and repeats”). Offers go out on their own at their time and events, each date, a week before. Each repeat is a series people can follow; if you remove it, it ends and its followers are told."
+      "t": "Yes: when you create it, in “Does it repeat?”, choose “Every week” (the days and, if you like, until when) or “Other dates” (separate dates, all published at once). Offers go out on their own at their time and events, each date, a week before. People can follow it and we let them know about each date. You can see it, pause it, end it or cancel it in Business, in “What repeats”."
      }
     ]
    },
@@ -2138,7 +2138,7 @@
     "q": "Com publico una oferta o un esdeveniment?",
     "a": [
      {
-      "t": "Des de l'app, a la pestanya «Publica», o des del tauler de l'ordinador: a dalt, Oferta (amb compte enrere i aforament), Esdeveniment (amb data), Menú del dia o Novetat; la resta, a «Més maneres de publicar». Al formulari, a dalt hi ha el de sempre (títol, fotos, quan i preu o descompte) i la resta en blocs plegats, cadascun amb una línia del que porta. Al costat de «Publica», «Falta: …» diu el que et queda i, si el toques, t'hi porta. Quan en crees una en blanc tens «Idees» del teu gremi per començar, i pots desar les teves com a plantilles."
+      "t": "Des de l'app, a la pestanya «Publica», o des del tauler de l'ordinador: a dalt, Oferta (amb compte enrere i aforament), Esdeveniment (amb data), Menú del dia o Novetat; la resta, a «Més maneres de publicar». Al formulari, a dalt van les fotos i el vídeo, el títol, quan, el preu (en un esdeveniment, l’entrada) i «Es repeteix?»; la resta, en files plegades, cadascuna amb una línia del que porta. Al costat de «Publica», «Falta: …» diu el que et queda i, si el toques, t'hi porta. Quan en crees una en blanc tens «Idees» del teu gremi per començar, i pots desar les teves com a plantilles."
      }
     ]
    },
@@ -2148,7 +2148,7 @@
     "q": "Puc repetir una oferta o un esdeveniment cada setmana?",
     "a": [
      {
-      "t": "Sí: «Repeteix cada setmana» (a «Sèries i repeticions»). Les ofertes surten soles a la seva hora i els esdeveniments, cada data, una setmana abans. Cada repetició és una sèrie que la gent pot seguir; si la treus, s'acaba i s'avisa qui la segueix."
+      "t": "Sí: en crear-la, a «Es repeteix?», tria «Cada setmana» (els dies i, si vols, fins quan) o «Altres dates» (dates soltes, que es publiquen totes alhora). Les ofertes surten soles a la seva hora i els esdeveniments, cada data, una setmana abans. La gent ho pot seguir i l’avisem de cada data. Ho veus, ho poses en pausa, ho acabes o ho cancel·les a Negoci, a «El que es repeteix»."
      }
     ]
    },
@@ -2910,7 +2910,7 @@
     "q": "Como publico unha oferta ou un evento?",
     "a": [
      {
-      "t": "Desde a app, na pestana «Publicar», ou desde o panel do ordenador: arriba, Oferta (con conta atrás e aforo), Evento (con data), Menú do día ou Novidade; o demais, en «Máis formas de publicar». No formulario, arriba vai o de sempre (título, fotos, cando e prezo ou desconto) e o demais en bloques pregados, cada un cunha liña do que leva. Xunto a «Publicar», «Falta: …» di o que che queda e, se o tocas, lévate ata iso. Ao crear unha en branco tes «Ideas» do teu gremio para comezar, e podes gardar as túas como modelos."
+      "t": "Desde a app, na pestana «Publicar», ou desde o panel do ordenador: arriba, Oferta (con conta atrás e aforo), Evento (con data), Menú do día ou Novidade; o demais, en «Máis formas de publicar». No formulario, arriba van as fotos e o vídeo, o título, cando, o prezo (nun evento, a entrada) e «Repítese?»; o demais, en filas pregadas, cada unha cunha liña do que leva. Xunto a «Publicar», «Falta: …» di o que che queda e, se o tocas, lévate ata iso. Ao crear unha en branco tes «Ideas» do teu gremio para comezar, e podes gardar as túas como modelos."
      }
     ]
    },
@@ -2920,7 +2920,7 @@
     "q": "Podo repetir unha oferta ou un evento cada semana?",
     "a": [
      {
-      "t": "Si: «Repetir cada semana» (en «Series e repeticións»). As ofertas saen automaticamente á súa hora e os eventos, cada data, unha semana antes. Cada repetición é unha serie que a xente pode seguir; se a quitas, remata e avísase a quen a segue."
+      "t": "Si: ao creala, en «Repítese?», escolle «Cada semana» (os días e, se queres, ata cando) ou «Outras datas» (datas soltas, que se publican todas á vez). As ofertas saen soas á súa hora e os eventos, cada data, unha semana antes. A xente pode seguilo e avisámola de cada data. Vélo, páusalo, remátalo ou cancélalo en Negocio, en «O que se repite»."
      }
     ]
    },
@@ -3682,7 +3682,7 @@
     "q": "Nola argitaratzen dut eskaintza edo ekitaldi bat?",
     "a": [
      {
-      "t": "Aplikaziotik, «Argitaratu» atalean, edo ordenagailuko paneletik: goian, Eskaintza (atzera-kontaketarekin eta edukierarekin), Ekitaldia (datarekin), Eguneko menua edo Berria; gainerakoa, «Argitaratzeko beste modu batzuk» atalean. Formularioan, goian betikoa doa (izenburua, argazkiak, noiz eta prezioa edo deskontua), eta gainerakoa bloke tolestuetan, bakoitza daramanaren lerro batekin. «Argitaratu» botoiaren ondoan, «Falta da: …» mezuak geratzen zaizuna esaten du eta, sakatzen baduzu, hara eramaten zaitu. Bat hutsetik sortzean, zure sektoreko «Ideiak» dituzu hasteko, eta zureak txantiloi gisa gorde ditzakezu."
+      "t": "Aplikaziotik, «Argitaratu» atalean, edo ordenagailuko paneletik: goian, Eskaintza (atzera-kontaketarekin eta edukierarekin), Ekitaldia (datarekin), Eguneko menua edo Berria; gainerakoa, «Argitaratzeko beste modu batzuk» atalean. Formularioan, goian doaz argazkiak eta bideoa, izenburua, noiz, prezioa (ekitaldi batean, sarrera) eta «Errepikatzen da?»; gainerakoa, errenkada tolestuetan, bakoitza daramanaren lerro batekin. «Argitaratu» botoiaren ondoan, «Falta da: …» mezuak geratzen zaizuna esaten du eta, sakatzen baduzu, hara eramaten zaitu. Bat hutsetik sortzean, zure sektoreko «Ideiak» dituzu hasteko, eta zureak txantiloi gisa gorde ditzakezu."
      }
     ]
    },
@@ -3692,7 +3692,7 @@
     "q": "Eskaintza edo ekitaldi bat astero errepika dezaket?",
     "a": [
      {
-      "t": "Bai: «Errepikatu astero» («Serieak eta errepikapenak» atalean). Eskaintzak berez argitaratzen dira beren orduan, eta ekitaldiak, data bakoitza, astebete lehenago. Errepikapen bakoitza jendeak jarraitu dezakeen serie bat da; kentzen baduzu, amaitu egiten da eta jarraitzen dionari abisatzen zaio."
+      "t": "Bai: sortzean, «Errepikatzen da?» atalean, aukeratu «Astero» (egunak eta, nahi baduzu, noiz arte) edo «Beste data batzuk» (data solteak, denak batera argitaratzen direnak). Eskaintzak bere orduan ateratzen dira bakarrik eta ekitaldiak, data bakoitza, astebete lehenago. Jendeak jarrai dezake eta data bakoitzaren berri ematen diogu. Negozioa atalean, «Errepikatzen dena» atalean ikusi, pausatu, amaitu edo ezezta dezakezu."
      }
     ]
    },
@@ -4454,17 +4454,17 @@
     "q": "Comment publier une offre ou un événement ?",
     "a": [
      {
-      "t": "Depuis l’appli, dans l’onglet « Publier », ou depuis le tableau de bord sur ordinateur : en haut, Offre (avec compte à rebours et jauge), Événement (avec date), Menu du jour ou Actualité ; le reste, dans « Autres façons de publier ». Dans le formulaire, l’essentiel est en haut (titre, photos, quand, et prix ou réduction) et le reste dans des blocs repliés, chacun avec une ligne qui résume son contenu. À côté de « Publier », « Il manque : … » indique ce qu’il te reste et, si tu le touches, t’y emmène. Quand tu en crées une vierge, tu as des « Idées » de ton secteur pour démarrer, et tu peux enregistrer les tiennes comme modèles."
+      "t": "Depuis l’appli, dans l’onglet « Publier », ou depuis le tableau de bord sur ordinateur : en haut, Offre (avec compte à rebours et jauge), Événement (avec date), Menu du jour ou Actualité ; le reste, dans « Autres façons de publier ». Dans le formulaire, en haut : les photos et la vidéo, le titre, quand, le prix (pour un événement, l’entrée) et « Ça se répète ? » ; le reste, dans des lignes repliées, chacune avec une ligne qui résume son contenu. À côté de « Publier », « Il manque : … » indique ce qu’il te reste et, si tu le touches, t’y emmène. Quand tu en crées une vierge, tu as des « Idées » de ton secteur pour démarrer, et tu peux enregistrer les tiennes comme modèles."
      }
     ]
    },
    {
     "id": "repetir-cada-semana",
     "c": "publicaciones",
-    "q": "Je peux répéter une offre ou un événement chaque semaine ?",
+    "q": "Puis-je répéter une offre ou un événement chaque semaine ?",
     "a": [
      {
-      "t": "Oui : « Répéter chaque semaine » (dans « Séries et répétitions »). Les offres sortent toutes seules à leur heure et les événements, chaque date, une semaine avant. Chaque répétition est une série que les gens peuvent suivre ; si tu la retires, elle se termine et on prévient ceux qui la suivent."
+      "t": "Oui : en la créant, dans « Ça se répète ? », choisis « Chaque semaine » (les jours et, si tu veux, jusqu’à quand) ou « Autres dates » (des dates isolées, toutes publiées en même temps). Les offres sortent toutes seules à leur heure et les événements, chaque date, une semaine avant. Les gens peuvent le suivre et on les prévient de chaque date. Tu le vois, le mets en pause, le termines ou l’annules dans Commerce, dans « Ce qui se répète »."
      }
     ]
    },
@@ -5226,7 +5226,7 @@
     "q": "Wie veröffentliche ich ein Angebot oder ein Event?",
     "a": [
      {
-      "t": "In der App im Tab „Veröffentlichen“ oder im Dashboard am Computer: oben Angebot (mit Countdown und Plätzen), Event (mit Datum), Tagesmenü oder Neuigkeit; der Rest unter „Weitere Möglichkeiten zu veröffentlichen“. Im Formular steht oben das Übliche (Titel, Fotos, wann und Preis oder Rabatt), alles andere in eingeklappten Abschnitten, jeweils mit einer Zeile, was drinsteht. Neben „Veröffentlichen“ zeigt „Fehlt: …“, was noch fehlt, und tippst du darauf, bringt es dich dorthin. Erstellst du einen leeren Beitrag, hast du „Ideen“ aus deiner Branche für den Anfang, und du kannst deine eigenen als Vorlagen speichern."
+      "t": "In der App im Tab „Veröffentlichen“ oder im Dashboard am Computer: oben Angebot (mit Countdown und Plätzen), Event (mit Datum), Tagesmenü oder Neuigkeit; der Rest unter „Weitere Möglichkeiten zu veröffentlichen“. Im Formular stehen oben Fotos und Video, Titel, wann, der Preis (bei einem Event der Eintritt) und „Wiederholt es sich?“; alles andere in eingeklappten Zeilen, jeweils mit einer Zeile, was drinsteht. Neben „Veröffentlichen“ zeigt „Fehlt: …“, was noch fehlt, und tippst du darauf, bringt es dich dorthin. Erstellst du einen leeren Beitrag, hast du „Ideen“ aus deiner Branche für den Anfang, und du kannst deine eigenen als Vorlagen speichern."
      }
     ]
    },
@@ -5236,7 +5236,7 @@
     "q": "Kann ich ein Angebot oder ein Event jede Woche wiederholen?",
     "a": [
      {
-      "t": "Ja: „Jede Woche wiederholen“ (unter „Reihen und Wiederholungen“). Angebote erscheinen von selbst zu ihrer Uhrzeit und Events, jeder Termin, eine Woche vorher. Jede Wiederholung ist eine Reihe, der die Leute folgen können; entfernst du sie, endet sie, und alle, die ihr folgen, bekommen Bescheid."
+      "t": "Ja: Beim Anlegen wählst du unter „Wiederholt es sich?“ „Jede Woche“ (die Tage und, wenn du willst, bis wann) oder „Weitere Termine“ (einzelne Termine, die alle gleichzeitig veröffentlicht werden). Angebote erscheinen von selbst zu ihrer Uhrzeit und Events, jeder Termin, eine Woche vorher. Die Leute können folgen und wir sagen bei jedem Termin Bescheid. Du siehst, pausierst, beendest oder sagst es ab unter Geschäft, in „Was sich wiederholt“."
      }
     ]
    },
@@ -5998,7 +5998,7 @@
     "q": "Come pubblico un’offerta o un evento?",
     "a": [
      {
-      "t": "Dall’app, nella sezione «Pubblica», o dal pannello sul computer: in alto, Offerta (con conto alla rovescia e capienza), Evento (con data), Menù del giorno o Novità; il resto, in «Altri modi di pubblicare». Nel modulo, in alto c’è l’essenziale (titolo, foto, quando e prezzo o sconto) e il resto in blocchi chiusi, ognuno con una riga che dice cosa contiene. Accanto a «Pubblica», «Manca: …» ti dice cosa ti resta da fare e, se lo tocchi, ti ci porta. Quando ne crei una da zero hai le «Idee» del tuo settore per iniziare, e puoi salvare le tue come modelli."
+      "t": "Dall’app, nella sezione «Pubblica», o dal pannello sul computer: in alto, Offerta (con conto alla rovescia e capienza), Evento (con data), Menù del giorno o Novità; il resto, in «Altri modi di pubblicare». Nel modulo, in alto ci sono foto e video, titolo, quando, il prezzo (in un evento, l’ingresso) e «Si ripete?»; il resto, in righe chiuse, ognuna con una riga che dice cosa contiene. Accanto a «Pubblica», «Manca: …» ti dice cosa ti resta da fare e, se lo tocchi, ti ci porta. Quando ne crei una da zero hai le «Idee» del tuo settore per iniziare, e puoi salvare le tue come modelli."
      }
     ]
    },
@@ -6008,7 +6008,7 @@
     "q": "Posso ripetere un’offerta o un evento ogni settimana?",
     "a": [
      {
-      "t": "Sì: «Ripeti ogni settimana» (in «Serie e ripetizioni»). Le offerte escono da sole alla loro ora e gli eventi, per ogni data, una settimana prima. Ogni ripetizione è una serie che le persone possono seguire; se la togli, finisce e avvisiamo chi la segue."
+      "t": "Sì: quando la crei, in «Si ripete?», scegli «Ogni settimana» (i giorni e, se vuoi, fino a quando) o «Altre date» (date singole, pubblicate tutte insieme). Le offerte escono da sole alla loro ora e gli eventi, ogni data, una settimana prima. Le persone possono seguirlo e le avvisiamo di ogni data. Lo vedi, lo metti in pausa, lo termini o lo annulli in Attività, in «Ciò che si ripete»."
      }
     ]
    },

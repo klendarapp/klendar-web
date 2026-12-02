@@ -1718,3 +1718,16 @@ dialog.modal { max-height: var(--cuadro-alto); }
 .dz .dz-caja input.dz-barra[type=range] { width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .dz .dz-caja input.dz-barra[type=range]:focus { box-shadow: none; border: 0; }
 .dz.dz-sin-on .dz-pie { display: none; }
+/* «Lo que se repite» (§4zzz-pubfacil): una fila por lo que se repite, con su
+   «Más» a la derecha. */
+.lqr-lista { list-style: none; margin: 0; padding: 0; }
+.lqr-fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--glass-border); }
+.lqr-fila:first-child { border-top: 0; padding-top: 0; }
+.lqr-fila > span { display: grid; gap: 2px; min-width: 0; flex: 1 1 0; }
+.lqr-fila .sub { color: var(--ink-2); font-size: .875rem; margin: 0; max-width: none; }
+.barra-botones.apilados { grid-template-columns: minmax(0, 1fr); }
+/* «¿Se repite?» › «Otras fechas»: la lista y «+ Añadir fecha». */
+.rep-fechas { list-style: none; margin: 0 0 10px; padding: 0; }
+.rep-fechas li { display: flex; gap: 10px; align-items: center; justify-content: space-between; min-height: 44px; border-bottom: 1px solid var(--glass-border); }
+.rep-anadir { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.rep-anadir .f { flex: 1 1 220px; margin: 0; }

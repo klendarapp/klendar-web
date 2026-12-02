@@ -240,13 +240,13 @@
   },
   "publicar": {
    "q": "Como publico unha oferta ou un evento?",
-   "a": "Desde a app, na pestana «Publicar», ou desde o <a href=\"/panel\">panel do ordenador</a>: arriba, Oferta (con conta atrás e aforo), Evento (con data), Menú do día ou Novidade; o demais, en «Máis formas de publicar». No formulario, arriba vai o de sempre (título, fotos, cando e prezo ou desconto) e o demais en bloques pregados, cada un cunha liña do que leva. Xunto a «Publicar», «Falta: …» di o que che queda e, se o tocas, lévate ata iso. Ao crear unha en branco tes «Ideas» do teu gremio para comezar, e podes gardar as túas como modelos.",
-   "v": "ec91e88db8"
+   "a": "Desde a app, na pestana «Publicar», ou desde o <a href=\"/panel\">panel do ordenador</a>: arriba, Oferta (con conta atrás e aforo), Evento (con data), Menú do día ou Novidade; o demais, en «Máis formas de publicar». No formulario, arriba van as fotos e o vídeo, o título, cando, o prezo (nun evento, a entrada) e «Repítese?»; o demais, en filas pregadas, cada unha cunha liña do que leva. Xunto a «Publicar», «Falta: …» di o que che queda e, se o tocas, lévate ata iso. Ao crear unha en branco tes «Ideas» do teu gremio para comezar, e podes gardar as túas como modelos.",
+   "v": "d0256ed5f7"
   },
   "repetir-cada-semana": {
    "q": "Podo repetir unha oferta ou un evento cada semana?",
-   "a": "Si: «Repetir cada semana» (en «Series e repeticións»). As ofertas saen automaticamente á súa hora e os eventos, cada data, unha semana antes. Cada repetición é unha serie que a xente pode seguir; se a quitas, remata e avísase a quen a segue.",
-   "v": "7eac56123c"
+   "a": "Si: ao creala, en «Repítese?», escolle «Cada semana» (os días e, se queres, ata cando) ou «Outras datas» (datas soltas, que se publican todas á vez). As ofertas saen soas á súa hora e os eventos, cada data, unha semana antes. A xente pode seguilo e avisámola de cada data. Vélo, páusalo, remátalo ou cancélalo en Negocio, en «O que se repite».",
+   "v": "c6db3861cb"
   },
   "validar-codigos": {
    "q": "Como valido un código?",

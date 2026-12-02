@@ -2614,13 +2614,13 @@ PAGES.publicar = async (v) => {
   let vista = 'tarjetas';
   try { vista = localStorage.getItem('klendar.panel.vista') === 'lista' ? 'lista' : 'tarjetas'; } catch { /* sin permisos */ }
 
-  // Lo que se repite solo vive en «Series y repeticiones» (panel/series.js):
-  // aquí, solo cuántas hay y el enlace.
+  // Lo que se repite vive en «Lo que se repite» (panel/series.js; se crea en
+  // el formulario, «¿Se repite?»): aquí, solo cuántas hay y el enlace.
   const renderRules = async () => {
     const reglas = (await rpc('my_offer_rules', { p_business: BIZ.id })) || [];
     if (!$('#rules')) return;
-    $('#rules').innerHTML = reglas.length ? `<p class="muted small">${esc(bi(`${reglas.length === 1 ? '1 publicación se repite sola' : `${reglas.length} publicaciones se repiten solas`}: las ves en «Series y repeticiones».`,
-      `${reglas.length === 1 ? '1 publication repeats' : `${reglas.length} publications repeat`} automatically: see them in “Series and repeats”.`))} <a class="link" href="/panel/series">${esc(bi('Abrir', 'Open'))}</a></p>` : '';
+    $('#rules').innerHTML = reglas.length ? `<p class="muted small">${esc(bi(`${reglas.length === 1 ? '1 publicación se repite sola' : `${reglas.length} publicaciones se repiten solas`}: las ves en «Lo que se repite».`,
+      `${reglas.length === 1 ? '1 publication repeats' : `${reglas.length} publications repeat`} automatically: see them in “What repeats”.`))} <a class="link" href="/panel/series">${esc(bi('Abrir', 'Open'))}</a></p>` : '';
   };
 
   async function repetirDialogo(offerId) {
@@ -3010,8 +3010,6 @@ function accionesPub(o) {
       <a href="${crear}">Crear a partir de esta</a>
       ${repetir ? `<a href="${crear}&repeat=1">${o.kind === 'flash_offer' ? 'Repetir mañana' : 'Repetir'}</a>` : ''}
       ${o.kind === 'flash_offer' && o.status === 'active' && new Date(o.redeem_end_at) > new Date() ? `<button type="button" data-act="extend" data-id="${esc(o.id)}">Ampliar 1 h</button>` : ''}
-      <button type="button" data-act="repeat" data-id="${esc(o.id)}">Repetir cada semana…</button>
-      ${o.status !== 'cancelled' ? `<button type="button" data-act="serie" data-id="${esc(o.id)}">${esc(bi('Serie…', 'Series…'))}</button>` : ''}
       ${OTROS_LOCALES.length && o.status !== 'cancelled' ? `<button type="button" data-act="locales" data-id="${esc(o.id)}">Publicar en otros locales…</button>` : ''}
       ${difundir}
       <button type="button" class="bad" data-act="delete" data-id="${esc(o.id)}">Borrar</button>
@@ -3619,6 +3617,21 @@ async function offerForm(v, id, kindDefault, desde = null) {
         </div>
         </div>
       </fieldset>
+      <fieldset class="f plano" id="repiteSet"><legend>¿Se repite?</legend>
+        ${elige('repite', [['no', I18N.t('No')], ['semana', I18N.t('Cada semana')], ['fechas', I18N.t('Otras fechas')]], 'no', I18N.t('¿Se repite?'))}
+        <div id="repSemana" class="bl-fila" hidden>
+          ${eligeVarios('rep_dias', [[1, 'lun'], [2, 'mar'], [3, 'mié'], [4, 'jue'], [5, 'vie'], [6, 'sáb'], [0, 'dom']].map(([d, n]) => [String(d), I18N.t(n)]), [], I18N.t('Días'))}
+          <label class="f" style="margin-top:10px"><span>Hasta <small>(opcional)</small></span><input type="date" name="rep_hasta"></label>
+          <p class="hint" id="repSemanaAyuda"></p>
+        </div>
+        <div id="repFechas" class="bl-fila" hidden>
+          <p class="hint" id="repEnSerie" hidden></p>
+          <ul class="rep-fechas" id="repLista"></ul>
+          <div class="rep-anadir"><label class="f"><span>Otra fecha</span><input type="datetime-local" name="rep_nueva"></label>
+            <button type="button" class="btn sm" id="repAnadir">+ Añadir fecha</button></div>
+          <p class="hint">Se publican todas a la vez. Lo demás (fotos, precio…) es igual en todas; cada una se puede editar luego. La gente puede seguirlas y le avisamos de cada fecha.</p>
+        </div>
+      </fieldset>
       ${ayuda([
         ...(entidadPub ? [
           [I18N.t('Evento'), I18N.t('Con fecha y hora, gratis. Puede llevar un enlace para apuntarse.')],
@@ -3888,6 +3901,126 @@ async function offerForm(v, id, kindDefault, desde = null) {
     syncKind();
   });
   $$('[name=entrada]', v).forEach((r) => r.addEventListener('change', () => { entradaElegida = val('entrada'); syncKind(); pintaPrevia(); resumenes(); }));
+
+  // ── «¿Se repite?» (§4zzz-pubfacil de la app, parte 2) ───────────────────
+  // No · Cada semana (la regla de siempre, con «Hasta» opcional) · Otras
+  // fechas (una serie con todas, publicadas a la vez). En los dos casos la
+  // gente puede seguirlo. Al editar, lo que ya tenía (su regla o su serie).
+  let otrasFechas = [];
+  let reglaActual0 = null;
+  let serieActual0 = null;
+  const DIAS_LARGOS = I18N.lang === 'en' ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    : ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'].map((d) => I18N.t(d));
+  const diaDe = (local) => (local ? new Date(`${local.slice(0, 10)}T12:00:00`).getDay() : null);
+  const diasMarcados = () => $$('[name=rep_dias]:checked', v).map((c) => Number(c.value)).sort();
+  const fmtLocal = (local) => KZ.fmt(fromLocalInput(local), TZ, LOC(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const syncRepite = () => {
+    const rep = val('repite') || 'no';
+    $('#repSemana', v).hidden = rep !== 'semana';
+    $('#repFechas', v).hidden = rep !== 'fechas';
+    const ini = campo('start').value;
+    if (rep === 'semana' && !diasMarcados().length && ini) {
+      const d = diaDe(ini);
+      $$('[name=rep_dias]', v).forEach((c) => { c.checked = Number(c.value) === d; });
+    }
+    const dias = diasMarcados();
+    const hora = ini ? ini.slice(11, 16) : '';
+    const nombres = [1, 2, 3, 4, 5, 6, 0].filter((d) => dias.includes(d)).map((d) => DIAS_LARGOS[d]);
+    const lista = nombres.length < 2 ? nombres.join('') : `${nombres.slice(0, -1).join(', ')} ${bi('y', 'and')} ${nombres.slice(-1)}`;
+    $('#repSemanaAyuda', v).textContent = !dias.length ? I18N.t('Elige al menos un día.')
+      : isFlash() ? I18N.t('La primera sale con esta. Después, sola cada {dias} a las {hora}. La gente puede seguirla y le avisamos de cada una.').replace('{dias}', lista).replace('{hora}', hora)
+        : I18N.t('Cada {dias} a las {hora}. Cada fecha sale sola una semana antes. La gente puede seguirlo y le avisamos de cada fecha.').replace('{dias}', lista).replace('{hora}', hora);
+    $('#repEnSerie', v).hidden = !serieActual0;
+    if (serieActual0) $('#repEnSerie', v).textContent = I18N.t('Ya va con otras fechas («{nombre}»). Las que añadas se suman a ellas.').replace('{nombre}', serieActual0.name);
+    const filas = [
+      ...(serieActual0 || !ini ? [] : [`<li><span>${esc(fmtLocal(ini))}</span><small class="muted">${esc(I18N.t('esta'))}</small></li>`]),
+      ...otrasFechas.map((f, i) => `<li><span>${esc(fmtLocal(f))}</span><button type="button" class="linkbtn" data-quita-fecha="${i}">${esc(I18N.t('Quitar'))}</button></li>`),
+    ];
+    $('#repLista', v).innerHTML = filas.join('');
+    $$('[data-quita-fecha]', v).forEach((b) => { b.onclick = () => { otrasFechas.splice(+b.dataset.quitaFecha, 1); syncRepite(); }; });
+  };
+  $('#repAnadir', v).onclick = () => {
+    const f = campo('rep_nueva').value;
+    if (!f) { campo('rep_nueva').focus(); return; }
+    if (f !== campo('start').value && !otrasFechas.includes(f)) otrasFechas.push(f);
+    otrasFechas.sort();
+    pon('rep_nueva', '');
+    syncRepite();
+  };
+  $$('[name=repite], [name=rep_dias]', v).forEach((x) => x.addEventListener('change', syncRepite));
+  campo('start').addEventListener('change', syncRepite);
+  syncRepite();
+  if (id) {
+    Promise.all([
+      rpc('my_business_series', { p_business: BIZ.id }).catch(() => []),
+      rpc('my_offer_rules', { p_business: BIZ.id }).catch(() => []),
+    ]).then(([series, reglasN]) => {
+      const serie = (series || []).find((x) => x.status === 'active' && (x.offer_ids || []).includes(id));
+      if (!serie || !v.isConnected) return;
+      const regla = (reglasN || []).find((x) => x.series_id === serie.id) || null;
+      if (regla) {
+        reglaActual0 = regla;
+        pon('repite', 'semana');
+        $$('[name=rep_dias]', v).forEach((c) => { c.checked = (regla.weekdays || []).includes(Number(c.value)); });
+        pon('rep_hasta', regla.ends_on || '');
+      } else {
+        serieActual0 = serie;
+        pon('repite', 'fechas');
+      }
+      syncRepite();
+    });
+  }
+  // Lo que decía la foto (se repite cada semana), en «¿Se repite?».
+  const repiteDeFoto = () => {
+    const rf = window.KFotoRellena?.regla();
+    if (!rf || val('repite') !== 'no') return;
+    pon('repite', 'semana');
+    $$('[name=rep_dias]', v).forEach((c) => { c.checked = (rf.weekdays || []).includes(Number(c.value)); });
+    syncRepite();
+  };
+  /** Después de guardar: la regla o las otras fechas (la publicación ya está
+   * hecha; si falla, se dice). */
+  const guardaRepite = async (offerId, data, publicaYa) => {
+    const rep = val('repite') || 'no';
+    const ini = campo('start').value;
+    try {
+      if (rep === 'semana') {
+        const dias = diasMarcados();
+        if (!dias.length) return;
+        const finL = campo('end').value;
+        const min = finL && ini ? Math.min(1440, Math.max(15, Math.round((new Date(fromLocalInput(finL)) - new Date(fromLocalInput(ini))) / 6e4))) : 120;
+        await rpc('save_offer_rule', {
+          p_business: BIZ.id, p_offer: offerId, p_weekdays: dias, p_start_time: ini.slice(11, 16), p_duration_min: min,
+          ...(publicaYa ? {} : { p_wait_draft: true }),
+          ...(reglaActual0 ? { p_id: reglaActual0.id } : {}),
+          ...(campo('rep_hasta').value ? { p_until: campo('rep_hasta').value } : {}),
+        });
+      } else if (rep === 'no' && reglaActual0) {
+        await rpc('delete_offer_rule', { p_id: reglaActual0.id });
+      } else if (rep === 'fechas' && otrasFechas.length) {
+        const sid = serieActual0?.id
+          || (await rpcSerie('set_offer_series', { p_offer: offerId, p_series: null, p_name: String(data.title || '').trim() }))?.series_id;
+        const ms = (a, b) => new Date(fromLocalInput(b)) - new Date(fromLocalInput(a));
+        const largo = campo('end').value && ini ? ms(ini, campo('end').value) : null;
+        for (const f of [...otrasFechas]) {
+          const desde = fromLocalInput(f);
+          const hasta = largo != null ? new Date(new Date(desde).getTime() + largo).toISOString() : null;
+          const copia = { ...data, series_id: sid };
+          if (data.kind === 'future_event') Object.assign(copia, { event_at: desde, event_end_at: hasta });
+          else Object.assign(copia, { redeem_start_at: desde, redeem_end_at: hasta || new Date(new Date(desde).getTime() + 3 * 36e5).toISOString() });
+          const { data: fila, error } = await sb.from('offers').insert(copia).select('id').single();
+          if (error) throw error;
+          if (images.length) await sb.from('offer_images').insert(images.map((url, i) => ({ offer_id: fila.id, url, position: i })));
+          await artistas.guarda(fila.id, data.kind === 'future_event', false);
+          otrasFechas = otrasFechas.filter((x) => x !== f);
+        }
+      }
+    } catch {
+      toast(rep === 'fechas'
+        ? I18N.t('Publicada, pero no se han podido crear todas las otras fechas. Ábrela y añádelas otra vez en «¿Se repite?».')
+        : I18N.t('Publicada, pero la repetición no se ha podido crear. Ábrela y elígela otra vez en «¿Se repite?».'), true);
+    }
+  };
   campo('max_redemptions').addEventListener('input', syncKind);
   campo('max_redemptions').addEventListener('change', syncKind);
   $$('[name=holds_seats], [name=audience], [name=named_tickets]', v).forEach((r) => r.addEventListener('change', syncKind));
@@ -4642,7 +4775,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       tipo: () => kind,
       ponTipo: (k) => { if (k !== kind) $('#cambiaTipo', v).click(); },
       categoria: (cid) => pintaCatOferta(cid ? [cid] : []),
-      refresca: () => { syncKind(); syncDiscount(); pintaPrevia(); resumenes(); pintaFinAuto(); },
+      refresca: () => { syncKind(); syncDiscount(); pintaPrevia(); resumenes(); pintaFinAuto(); repiteDeFoto(); },
       hayHueco: () => images.length < TOPE.publicacion,
       usarImagen: async (file) => {
         const path = `${BIZ.id}/${crypto.randomUUID()}.jpg`;
@@ -4890,6 +5023,13 @@ async function offerForm(v, id, kindDefault, desde = null) {
         fallo($('#buscarLugar', v), I18N.t('Marca el sitio en el mapa.')); return;
       }
     }
+    // «¿Se repite?»: cada semana pide algún día; otras fechas, alguna más.
+    if (val('repite') === 'semana' && !diasMarcados().length) {
+      fallo($('[name=rep_dias]', v), I18N.t('Elige al menos un día.')); return;
+    }
+    if (val('repite') === 'fechas' && !otrasFechas.length && !serieActual0) {
+      fallo(campo('rep_nueva'), I18N.t('Añade al menos otra fecha.')); return;
+    }
     if (kind === 'future_event' && String(campo('listen_url').value || '').trim()
       && !KMp.servicio(KMp.normaliza(campo('listen_url').value))) {
       fallo(campo('listen_url'), MK.listenInvalid); return;
@@ -5046,12 +5186,10 @@ async function offerForm(v, id, kindDefault, desde = null) {
       // «Quién actúa», con la publicación ya guardada. Si falla, ella queda
       // guardada y se dice qué nombre no se ha podido poner.
       await artistas.guarda(offerId, kind === 'future_event', teniaArtistas);
-      // La foto decía que se repite: la repetición, unida a la publicación. Si falla, la publicación está hecha.
-      const reglaFoto = !id && data.status === 'active' && !alas ? window.KFotoRellena?.regla() : null;
-      if (reglaFoto) {
-        await rpc('save_offer_rule', { p_business: BIZ.id, p_offer: offerId, p_weekdays: reglaFoto.weekdays, p_start_time: reglaFoto.start_time, p_duration_min: reglaFoto.minutes })
-          .catch(() => toast(I18N.t('Publicada, pero la repetición no se ha podido crear. Hazlo desde «Repetir cada semana».'), true));
-      }
+      // «¿Se repite?» (también lo que decía la foto): la regla (en un borrador o
+      // programada, en pausa hasta que se publique) o las otras fechas. Si
+      // falla, la publicación está hecha.
+      await guardaRepite(offerId, data, data.status === 'active' && !alas);
       // La del partido: unida a él (y el partido, marcado «Lo ponemos»).
       if (partido?.id) {
         const unida = await rpc('set_business_broadcast_offer', { p_business: BIZ.id, p_broadcast: partido.id, p_offer: offerId }).catch((e3) => ({ ok: false, error: e3.message }));
@@ -5136,7 +5274,31 @@ async function offerForm(v, id, kindDefault, desde = null) {
       botonPub.setAttribute('aria-expanded', 'false');
       $('#pubProgramar', v).textContent = programada ? I18N.t('Cambiar la hora…') : I18N.t('Programar…');
     }
+    requestAnimationFrame(() => apilaBarra());
   };
+  // Si la palabra más larga de un botón no cabe entera en su mitad
+  // («Veröffentlichen ▾» en alemán con la letra grande en un móvil), los dos
+  // van uno encima del otro, a lo ancho: nunca una palabra partida (la misma
+  // regla que la app, §4zzz-pubfacil).
+  const apilaBarra = () => {
+    const caja = $('.barra-botones', v);
+    if (!caja) return;
+    caja.classList.remove('apilados');
+    const cabe = [$('#btnBorrador', v), botonPub].every((b) => {
+      const txt = (b.textContent || '').trim();
+      const larga = txt.split(/\s+/).filter((w) => w !== '▾').reduce((a, w) => (w.length > a.length ? w : a), '');
+      const m = document.createElement('span');
+      m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;hyphens:none';
+      m.textContent = txt.includes('▾') ? `${larga} ▾` : larga;
+      b.appendChild(m);
+      const ancho = m.getBoundingClientRect().width;
+      m.remove();
+      const cs = getComputedStyle(b);
+      return ancho <= b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 0.5;
+    });
+    caja.classList.toggle('apilados', !cabe);
+  };
+  if (window.ResizeObserver) new ResizeObserver(() => apilaBarra()).observe($('#barraPub', v));
   $('#btnBorrador', v).onclick = (e) => ocupa(() => (programada && !enVivo
     ? guarda({ publicar: true, alas: programada })
     : guarda({ publicar: false })), e.currentTarget);

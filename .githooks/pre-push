@@ -77,6 +77,8 @@ if [ -n "$PW" ]; then
   PW="$PW" node tools/baldosas_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/baldosas_check.mjs (node tools/baldosas_check.mjs para ver qué); no se sube."; exit 1; }
   # El formulario de publicar más corto (§4zzz-plegados): bloques plegados siempre, «Quién la ve» arriba en RRPP, exclusiva y primera visita, «Falta: …» y su toque, en cuatro tamaños (unos 60 s).
   PW="$PW" node tools/plegados_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/plegados_check.mjs (node tools/plegados_check.mjs para ver qué); no se sube."; exit 1; }
+  # «Lo que se repite» (§4zzz-pubfacil, parte 2): lo de cada semana y las fechas sueltas, con su «Más», en cuatro tamaños (unos 15 s).
+  PW="$PW" node tools/se_repite_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/se_repite_check.mjs (node tools/se_repite_check.mjs para ver qué); no se sube."; exit 1; }
   # Negocio con buscador y «Otras herramientas» (§4zzz-buscador): sinónimos, sin tildes, sin resultados, el empleado y la entidad, en cuatro tamaños (unos 30 s).
   PW="$PW" node tools/buscador_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/buscador_check.mjs (node tools/buscador_check.mjs para ver qué); no se sube."; exit 1; }
   # «Que vuelvan» con la misma forma (Bonos, Sellos, Sorteos, Cupón, Cumpleaños, Agradecer; §4zzz-quevuelvan de la app).

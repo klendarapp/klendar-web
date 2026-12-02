@@ -240,13 +240,13 @@
   },
   "publicar": {
    "q": "Come pubblico un’offerta o un evento?",
-   "a": "Dall’app, nella sezione «Pubblica», o dal <a href=\"/panel\">pannello sul computer</a>: in alto, Offerta (con conto alla rovescia e capienza), Evento (con data), Menù del giorno o Novità; il resto, in «Altri modi di pubblicare». Nel modulo, in alto c’è l’essenziale (titolo, foto, quando e prezzo o sconto) e il resto in blocchi chiusi, ognuno con una riga che dice cosa contiene. Accanto a «Pubblica», «Manca: …» ti dice cosa ti resta da fare e, se lo tocchi, ti ci porta. Quando ne crei una da zero hai le «Idee» del tuo settore per iniziare, e puoi salvare le tue come modelli.",
-   "v": "ec91e88db8"
+   "a": "Dall’app, nella sezione «Pubblica», o dal <a href=\"/panel\">pannello sul computer</a>: in alto, Offerta (con conto alla rovescia e capienza), Evento (con data), Menù del giorno o Novità; il resto, in «Altri modi di pubblicare». Nel modulo, in alto ci sono foto e video, titolo, quando, il prezzo (in un evento, l’ingresso) e «Si ripete?»; il resto, in righe chiuse, ognuna con una riga che dice cosa contiene. Accanto a «Pubblica», «Manca: …» ti dice cosa ti resta da fare e, se lo tocchi, ti ci porta. Quando ne crei una da zero hai le «Idee» del tuo settore per iniziare, e puoi salvare le tue come modelli.",
+   "v": "d0256ed5f7"
   },
   "repetir-cada-semana": {
    "q": "Posso ripetere un’offerta o un evento ogni settimana?",
-   "a": "Sì: «Ripeti ogni settimana» (in «Serie e ripetizioni»). Le offerte escono da sole alla loro ora e gli eventi, per ogni data, una settimana prima. Ogni ripetizione è una serie che le persone possono seguire; se la togli, finisce e avvisiamo chi la segue.",
-   "v": "7eac56123c"
+   "a": "Sì: quando la crei, in «Si ripete?», scegli «Ogni settimana» (i giorni e, se vuoi, fino a quando) o «Altre date» (date singole, pubblicate tutte insieme). Le offerte escono da sole alla loro ora e gli eventi, ogni data, una settimana prima. Le persone possono seguirlo e le avvisiamo di ogni data. Lo vedi, lo metti in pausa, lo termini o lo annulli in Attività, in «Ciò che si ripete».",
+   "v": "c6db3861cb"
   },
   "validar-codigos": {
    "q": "Come convalido un codice?",

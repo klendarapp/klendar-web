@@ -240,13 +240,13 @@
   },
   "publicar": {
    "q": "Com publico una oferta o un esdeveniment?",
-   "a": "Des de l'app, a la pestanya «Publica», o des del <a href=\"/panel\">tauler de l'ordinador</a>: a dalt, Oferta (amb compte enrere i aforament), Esdeveniment (amb data), Menú del dia o Novetat; la resta, a «Més maneres de publicar». Al formulari, a dalt hi ha el de sempre (títol, fotos, quan i preu o descompte) i la resta en blocs plegats, cadascun amb una línia del que porta. Al costat de «Publica», «Falta: …» diu el que et queda i, si el toques, t'hi porta. Quan en crees una en blanc tens «Idees» del teu gremi per començar, i pots desar les teves com a plantilles.",
-   "v": "ec91e88db8"
+   "a": "Des de l'app, a la pestanya «Publica», o des del <a href=\"/panel\">tauler de l'ordinador</a>: a dalt, Oferta (amb compte enrere i aforament), Esdeveniment (amb data), Menú del dia o Novetat; la resta, a «Més maneres de publicar». Al formulari, a dalt van les fotos i el vídeo, el títol, quan, el preu (en un esdeveniment, l’entrada) i «Es repeteix?»; la resta, en files plegades, cadascuna amb una línia del que porta. Al costat de «Publica», «Falta: …» diu el que et queda i, si el toques, t'hi porta. Quan en crees una en blanc tens «Idees» del teu gremi per començar, i pots desar les teves com a plantilles.",
+   "v": "d0256ed5f7"
   },
   "repetir-cada-semana": {
    "q": "Puc repetir una oferta o un esdeveniment cada setmana?",
-   "a": "Sí: «Repeteix cada setmana» (a «Sèries i repeticions»). Les ofertes surten soles a la seva hora i els esdeveniments, cada data, una setmana abans. Cada repetició és una sèrie que la gent pot seguir; si la treus, s'acaba i s'avisa qui la segueix.",
-   "v": "7eac56123c"
+   "a": "Sí: en crear-la, a «Es repeteix?», tria «Cada setmana» (els dies i, si vols, fins quan) o «Altres dates» (dates soltes, que es publiquen totes alhora). Les ofertes surten soles a la seva hora i els esdeveniments, cada data, una setmana abans. La gent ho pot seguir i l’avisem de cada data. Ho veus, ho poses en pausa, ho acabes o ho cancel·les a Negoci, a «El que es repeteix».",
+   "v": "c6db3861cb"
   },
   "validar-codigos": {
    "q": "Com valido un codi?",
