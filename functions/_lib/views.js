@@ -79,7 +79,7 @@ const pre = (lang) => (lang === 'en' ? '/en' : '');
  * marcado caduca a las 2 h): /assets/sitio-ahora.js. */
 export const sitioAhoraScripts = (lang) => {
   const sp = supabasePublic();
-  return `<script src="/assets/marcas.js?v=9" defer></script>
+  return `<script src="/assets/marcas.js?v=10" defer></script>
 <script src="/assets/sitio-ahora.js?v=3" defer data-url="${esc(sp.url)}" data-key="${esc(sp.key)}" data-lang="${lang === 'en' ? 'en' : 'es'}"></script>`;
 };
 

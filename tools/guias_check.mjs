@@ -173,7 +173,8 @@ const ultima = (fn) => pedidas.filter((p) => p.u.endsWith(`/rpc/${fn}`)).pop()?.
 {
   const panel = lee('panel/panel.js');
   const g = lee('panel/guias.js');
-  ok('4. el bloque, fuera de «Más opciones»', panel.includes("${guiasHtml()}\n      ${bloque('bMas'"));
+  // «Publicar fácil» (2-12, §4zzz-pubfacil): dentro de «Más opciones», como la app.
+  ok('4. el bloque, en «Más opciones»', /<div id="descEvento"><\/div>\s*\$\{guiasHtml\(\)\}/.test(panel));
   ok('4. solo con «Para todos»', g.includes("que().audiencia === 'all' ? guias.filter"));
   ok('4. desmarcada salvo que ya esté', g.includes('(elegido[g.id] ?? g.on)'));
   ok('4. se guarda con la publicación', panel.includes('await guias.guarda(offerId)') && g.includes("rpc('set_offer_guide'"));

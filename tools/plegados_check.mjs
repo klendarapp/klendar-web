@@ -1,5 +1,6 @@
 // El formulario de publicar más corto (Iván, 30-11, «Publicar y Negocio con una
-// regla clara», parte B; RUNBOOK de la app §4zzz-plegados). Con la base
+// regla clara», parte B; RUNBOOK de la app §4zzz-plegados) y «Publicar fácil»,
+// parte 1 (Iván, 2-12; §4zzz-pubfacil: fotos arriba, «Entrada», filas). Con la base
 // simulada (no se escribe nada de verdad) y Chromium, como la app:
 //
 //  1. Los bloques («Aspecto del anuncio», «Plazas y código», «Más opciones» y
@@ -72,20 +73,26 @@ for (const [w, h] of ANCHOS) {
   for (const [tipo, { ruta, arriba, editada }] of Object.entries(TIPOS)) {
     const { ctx, p, errores } = await form({ width: w, height: h }, ruta);
     const ids = await p.$$eval('details.bloque', (ds) => ds.map((d) => d.id));
-    ok(['bAspecto', 'bPlazas', 'bMas'].every((x) => ids.includes(x)), `${w}×${h} ${tipo}: los bloques están`, ids.join());
-    ok(!(await abiertos(p)).length, `${w}×${h} ${tipo}: todos plegados`, (await abiertos(p)).join());
-    // «Quién la ve»: arriba (fuera de los bloques) solo en su tipo.
-    const quien = await p.locator('#quienSet').evaluate((el) => ({ fuera: !el.closest('details.bloque'), visible: el.checkVisibility() }));
+    const evento = tipo === 'evento' || tipo.includes('RRPP') && editada;
+    ok(['bDesc', 'bDonde', 'bQuien', 'bPlazas', 'bActua', 'bAspecto', 'bMas'].every((x) => ids.includes(x)), `${w}×${h} ${tipo}: las filas están`, ids.join());
+    const abiertas = await abiertos(p);
+    ok(JSON.stringify(abiertas) === JSON.stringify(arriba ? ['bQuien'] : []), `${w}×${h} ${tipo}: plegadas (la del tipo, abierta)`, abiertas.join());
+    if (arriba) ok(ids[0] === 'bQuien', `${w}×${h} ${tipo}: «Quién la ve», la primera fila`, ids.join());
+    const quien = await p.locator('#quienSet').evaluate((el) => el.checkVisibility());
     if (arriba) {
-      ok(quien.fuera && quien.visible, `${w}×${h} ${tipo}: «Quién la ve» arriba, a la vista`);
+      ok(quien, `${w}×${h} ${tipo}: «Quién la ve» a la vista`);
       if (arriba === 'primera') ok(await p.locator('[name=first_visit]').isChecked() && await p.locator('#primeraRow').isVisible(), `${w}×${h} ${tipo}: «Solo para quien viene por primera vez» marcado y a la vista`);
       else ok(await p.locator(`[name=audience][value=${arriba}]`).isChecked(), `${w}×${h} ${tipo}: «${arriba}» marcado`);
     } else {
-      ok(!quien.fuera && !quien.visible, `${w}×${h} ${tipo}: «Quién la ve» plegado en «Más opciones»`);
+      ok(!quien, `${w}×${h} ${tipo}: «Quién la ve» plegado en su fila`);
     }
-    ok(!(await p.locator('#entradasRow').isVisible()) && !(await p.locator('#quienActua').isVisible()), `${w}×${h} ${tipo}: «Enlace de entradas» y «Quién actúa» dentro de sus bloques`);
-    ok(await p.locator('[name=title]').isVisible() && await p.locator('#photos').isVisible() && await p.locator('[name=start]').isVisible()
-      && await p.locator('#descuento').isVisible() && await p.locator('[name=price]').isVisible(), `${w}×${h} ${tipo}: arriba título, fotos, cuándo, descuento y precio`);
+    ok(!(await p.locator('#entradasRow').isVisible()) && !(await p.locator('#quienActua').isVisible()), `${w}×${h} ${tipo}: «Enlace de entradas» y «Quién actúa» no se ven de entrada`);
+    const arribaVe = await p.locator('#photos').isVisible() && await p.locator('[name=title]').isVisible() && await p.locator('[name=start]').isVisible();
+    const fotosAntes = await p.evaluate(() => document.querySelector('#photos').getBoundingClientRect().top < document.querySelector('[name=title]').getBoundingClientRect().top);
+    ok(arribaVe && fotosAntes, `${w}×${h} ${tipo}: arriba fotos, título y cuándo (las fotos primero)`);
+    if (evento) ok(await p.locator('#entradaSet').isVisible() && !(await p.locator('#descuento').isVisible()), `${w}×${h} ${tipo}: «Entrada» (el descuento, en «Más opciones»)`);
+    else ok(await p.locator('#descuento').isVisible() && await p.locator('[name=price]').isVisible() && !(await p.locator('#entradaSet').isVisible()), `${w}×${h} ${tipo}: descuento y precio`);
+    ok(await p.locator('#irPrevia2').isVisible() === (w < 1180), `${w}×${h} ${tipo}: «Ver cómo la verá la gente» solo sin la vista previa al lado`);
     const f = await falta(p);
     ok(editada ? f === '' : f === 'Falta: título', `${w}×${h} ${tipo}: la línea de lo que falta`, JSON.stringify(f));
     ok(await sinLado(p), `${w}×${h} ${tipo}: sin desplazamiento de lado`);
@@ -117,15 +124,15 @@ for (const [w, h] of [[390, 844], [768, 1024], [1366, 1024]]) {
   await p.locator('[name=discount_value]').fill('20');
   await p.locator('[name=prior_price]').fill('4');
   ok(await falta(p) === '' && !(await p.locator('.falta-linea').isVisible()), `${w}: con todo, la línea se va (sin ocupar sitio)`);
-  // Lo de un bloque plegado: el sitio, en «Más opciones».
-  await p.locator('#bMas > summary').click();
+  // Lo de una fila plegada: el sitio, en «Dónde».
+  await p.locator('#bDonde > summary').click();
   await p.locator('[name=venue_on]').check();
-  await p.locator('#bMas > summary').click();
-  ok(!(await abiertos(p)).length, `${w}: «Más opciones» otra vez plegado`);
+  await p.locator('#bDonde > summary').click();
+  ok(!(await abiertos(p)).length, `${w}: «Dónde» otra vez plegado`);
   ok(await falta(p) === 'Falta: sitio', `${w}: falta el sitio`, await falta(p));
   await p.locator('#faltaBtn').click();
   await p.waitForTimeout(600);
-  ok(JSON.stringify(await abiertos(p)) === '["bMas"]', `${w}: tocarla abre «Más opciones» y solo ese`, (await abiertos(p)).join());
+  ok(JSON.stringify(await abiertos(p)) === '["bDonde"]', `${w}: tocarla abre «Dónde» y solo esa`, (await abiertos(p)).join());
   ok(await p.evaluate(() => document.activeElement?.name) === 'venue_address', `${w}: con el foco en la dirección del sitio`);
   ok(await sinLado(p), `${w}: sin desplazamiento de lado`);
   await p.screenshot({ path: `${OUT}/falta_${w}.png` });
@@ -137,14 +144,34 @@ for (const [w, h] of [[390, 844], [768, 1024], [1366, 1024]]) {
 for (const [w, h] of [[390, 844], [1366, 1024]]) {
   const { ctx, p, errores } = await form({ width: w, height: h }, 'nueva-flash');
   await p.locator('[name=title]').fill('Café y tostada');
-  await p.locator('#bMas > summary').click();
+  await p.locator('#bDonde > summary').click();
   await p.locator('[name=venue_on]').check();
-  await p.locator('#bMas > summary').click();
+  await p.locator('#bDonde > summary').click();
   await p.locator('#btnPublicar').click();
   await p.locator('#pubAhora').click();
   await p.waitForTimeout(500);
-  ok(JSON.stringify(await abiertos(p)) === '["bMas"]', `${w}: al publicar sin el sitio, se abre «Más opciones» y solo ese`, (await abiertos(p)).join());
+  ok(JSON.stringify(await abiertos(p)) === '["bDonde"]', `${w}: al publicar sin el sitio, se abre «Dónde» y solo esa`, (await abiertos(p)).join());
   ok((await p.locator('#formErr').textContent()).trim().length > 0, `${w}: con su error`);
+  ok(!errores.length, `${w}: sin errores`, errores.join(' | '));
+  await ctx.close();
+}
+
+// ── 4. «Entrada» de un evento y «Publicar ▾» (§4zzz-pubfacil) ──────────────────
+for (const [w, h] of [[390, 844], [1366, 1024]]) {
+  const { ctx, p, errores } = await form({ width: w, height: h }, 'nuevo-evento');
+  ok(await p.locator('[name=entrada][value=free]').isChecked(), `${w}: «Entrada», gratis de entrada`);
+  ok(!(await p.locator('[name=price]').isVisible()) && !(await p.locator('[name=external_url]').isVisible()), `${w}: gratis, sin precio ni enlace`);
+  await p.locator('#entradaSet label:has([value=price])').click();
+  ok(await p.locator('[name=price]').isVisible() && (await p.locator('#precioTxt').textContent()).includes('Precio de la entrada'), `${w}: con precio, «Precio de la entrada»`);
+  await p.locator('#entradaSet label:has([value=link])').click();
+  ok(await p.locator('[name=external_url]').isVisible() && await p.locator('[name=price]').isVisible(), `${w}: con enlace, el enlace y el precio (opcional)`);
+  await p.locator('[name=title]').fill('Micro abierto');
+  await p.locator('#btnPublicar').click();
+  ok(await p.locator('#pubPlantilla').isVisible(), `${w}: «Publicar ▾» con «Guardar como plantilla…»`);
+  await p.locator('#pubAhora').click();
+  await p.waitForTimeout(400);
+  ok(await p.evaluate(() => document.activeElement?.name) === 'external_url', `${w}: sin enlace no publica y lleva al enlace`);
+  await p.screenshot({ path: `${OUT}/entrada_${w}.png`, fullPage: true });
   ok(!errores.length, `${w}: sin errores`, errores.join(' | '));
   await ctx.close();
 }

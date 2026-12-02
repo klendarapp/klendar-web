@@ -250,7 +250,15 @@
   const musicas = (lista) => MUSICA.filter((m) => (lista || []).includes(m) || (lista || []).includes(`music_${m}`));
   const prohibidos = (lista) => PROHIBIDO.filter((m) => (lista || []).includes(m));
   /** La edad de una fila con su +18 y su `min_age` (como `min_age_of` en la base). */
-  const edadDe = (adultos, min) => (Number(min) >= 21 ? Number(min) : adultos || Number(min) === 18 ? 18 : Number(min) === 16 ? 16 : null);
+  // De 14 a 99 (16, 18, 21, 25 u «Otra»; migración 20261295500000 de la app):
+  // la suya si pasa de 18; si no, 18 con el +18; si no, la suya o nada.
+  const edadValida = (e) => Number.isInteger(e) && e >= 14 && e <= 99;
+  const edadDe = (adultos, min) => {
+    const m = Number(min);
+    if (edadValida(m) && m > 18) return m;
+    if (adultos || m === 18) return 18;
+    return edadValida(m) ? m : null;
+  };
   /** La mayor de dos edades (la de la publicación y la del local), o null. */
   const edadMayor = (a, b) => (a && b ? Math.max(a, b) : a || b || null);
   /** La etiqueta de edad común («+18», «+21», «+25», «+16»; '' sin edad):
@@ -282,7 +290,7 @@
     const mu = musicas(m.music);
     if (mu.length) out.push({ id: 'music', texto: x.musicLine(mu.map((k) => x.musicOpt[k]).join(', ')) });
     const e = Number(m.min_age);
-    if (EDADES.includes(e)) out.push({ id: 'age', texto: x.ageLine(e), nota: e === 18 ? x.ageKlendarNote : x.ageVenueNote });
+    if (edadValida(e)) out.push({ id: 'age', texto: x.ageLine(e), nota: e === 18 ? x.ageKlendarNote : x.ageVenueNote });
     const n = String(m.entry_notes || '').trim();
     if (n) out.push({ id: 'notes', texto: n, propio: true });
     return out;
@@ -304,7 +312,7 @@
     return [
       p.dress === 'themed' && p.theme ? String(p.theme) : VESTIMENTA.includes(p.dress) ? x.dressOpt[p.dress] : '',
       mu.length ? `${x.musicOpt[mu[0]]}${mu.length > 1 ? ` +${mu.length - 1}` : ''}` : '',
-      EDADES.includes(Number(p.age)) ? x.ageBadge(Number(p.age)) : '',
+      edadValida(Number(p.age)) ? x.ageBadge(Number(p.age)) : '',
     ].filter(Boolean).join(' · ');
   }
 
@@ -313,7 +321,7 @@
     simbolo, significado, hace, nivel, carnes, documentos, edades, edadesTexto,
     ESCUCHA, SERVICIOS, normaliza, servicio, icono,
     precioDe, carneDe, esMarca, nombreFiltro,
-    VESTIMENTA, PROHIBIDO, MUSICA, EDADES, IC_PARA_IR, musicas, prohibidos, edadDe, edadMayor, etiquetaEdad, etiquetaEdadA11y, conParaIr,
+    VESTIMENTA, PROHIBIDO, MUSICA, EDADES, IC_PARA_IR, musicas, prohibidos, edadDe, edadValida, edadMayor, etiquetaEdad, etiquetaEdadA11y, conParaIr,
     paraIrLineas, paraIrHtml, paraIrResumen,
   };
   globalThis.KlendarMarcas = KlendarMarcas;

@@ -3444,7 +3444,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
   const elige = (name, opciones, actual, etiqueta) => `<div class="elige" role="radiogroup" aria-label="${esc(etiqueta)}">${opciones.map(([val, txt]) =>
     `<label><input type="radio" name="${name}" value="${esc(val)}" ${String(actual ?? '') === String(val) ? 'checked' : ''}><span>${esc(txt)}</span></label>`).join('')}</div>`;
   const ayuda = (temas) => helpBox(I18N.t('¿Cómo funciona?'), temas.map(([h, t]) => `<p><b>${esc(h)}</b><br>${esc(t)}</p>`).join(''));
-  const bloque = (bid, tit, cuerpo) => `<details class="bloque" id="${bid}"><summary><span class="b-tit">${esc(tit)}</span><span class="b-res" id="${bid}Res"></span></summary><div class="b-cuerpo">${cuerpo}</div></details>`;
+  const bloque = (bid, tit, cuerpo, abierto = false) => `<details class="bloque" id="${bid}"${abierto ? ' open' : ''}><summary><span class="b-tit">${esc(tit)}</span><span class="b-res" id="${bid}Res"></span></summary><div class="b-cuerpo">${cuerpo}</div></details>`;
   const kidsVal = o.for_kids === true ? 'si' : o.for_kids === false ? 'no' : '';
   // Marcas (tanda A): varias a la vez, en píldoras como `elige`.
   const KMp = window.KlendarMarcas;
@@ -3484,8 +3484,9 @@ async function offerForm(v, id, kindDefault, desde = null) {
         </div>
         <div class="bl-fila solo-negocio" id="piEdadRow">
           <p class="etq">${esc(MK.minAge)}</p>
-          <div class="elige" role="radiogroup" aria-label="${esc(MK.minAge)}">${[['', MK.ageAny, ''], ...KMp.EDADES.map((n) => [String(n), MK.ageBadge(n), MK.ageA11y(n)])].map(([val, txt, a11y]) =>
-    `<label><input type="radio" name="min_age" value="${val}" ${String(edad0 ?? '') === val ? 'checked' : ''}${a11y ? ` aria-label="${esc(a11y)}"` : ''}><span>${esc(txt)}</span></label>`).join('')}</div>
+          <div class="elige" role="radiogroup" aria-label="${esc(MK.minAge)}">${[['', MK.ageAny, ''], ...KMp.EDADES.map((n) => [String(n), MK.ageBadge(n), MK.ageA11y(n)]), ['otra', I18N.t('Otra…'), '']].map(([val, txt, a11y]) =>
+    `<label><input type="radio" name="min_age" value="${val}" ${(val === 'otra' ? edad0 != null && !KMp.EDADES.includes(edad0) : String(edad0 ?? '') === val) ? 'checked' : ''}${a11y ? ` aria-label="${esc(a11y)}"` : ''}><span>${esc(txt)}</span></label>`).join('')}</div>
+          <label class="f" id="edadOtraRow" style="margin-top:10px" ${edad0 != null && !KMp.EDADES.includes(edad0) ? '' : 'hidden'}><span>${esc(I18N.t('Otra edad (de 14 a 99)'))}</span><input name="min_age_otra" type="number" inputmode="numeric" min="14" max="99" step="1" value="${edad0 != null && !KMp.EDADES.includes(edad0) ? edad0 : 30}"></label>
           <p class="hint" id="piEdadAyuda"></p>
           <p class="hint">${esc(I18N.t('Si menciona alcohol, se marca +18 solo y sale al momento.'))}</p>
           ${edadLocal ? `<p class="hint"><b>${esc(MK.ageVenueFloor(edadLocal))}</b></p>` : ''}
@@ -3501,7 +3502,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
   // «Cuándo»), siempre «en otro sitio» y sin el interruptor.
   const conSitio = organizador || !!o.venue_address;
   const dondeHtml = `
-        <fieldset class="f full lugar plano" id="lugarSet"><legend>Dónde</legend>
+        <fieldset class="f full lugar plano" id="lugarSet"><legend${organizador ? '' : ' class="sr"'}>Dónde</legend>
           <label class="opcion"${organizador ? ' hidden' : ''}><input type="checkbox" name="venue_on" ${conSitio ? 'checked' : ''}><span>Es en otro sitio</span></label>
           <p class="hint" id="lugarAyuda"></p>
           <div id="lugarCampos" class="form-grid" ${conSitio ? '' : 'hidden'}>
@@ -3514,22 +3515,56 @@ async function offerForm(v, id, kindDefault, desde = null) {
             </div>
           </div>
         </fieldset>`;
-  // «Quién la ve» (y los RRPP) y «Solo para quien viene por primera vez»: en
-  // «Más opciones» o, en una de RRPP, una exclusiva o una de primera visita
-  // (nueva o al editarla), arriba y sin plegar: es lo que define ese tipo
-  // (Iván, 30-11, como la app). Se decide al abrir y no se mueve.
+  // «Quién la ve» (y los RRPP) y «Solo para quien viene por primera vez»: su
+  // fila; en una de RRPP, una exclusiva o una de primera visita (nueva o al
+  // editarla), la primera y abierta: es lo que define ese tipo (Iván, 30-11 y
+  // 2-12, como la app; §4zzz-pubfacil). Se decide al abrir y no se mueve.
   const primera0 = o.style?.first_visit === true || (!id && /[?&]primera=1\b/.test(location.search));
   const quienArriba = !entidadPub && ((o.audience || 'all') !== 'all' || primera0);
   const quienHtml = `
-        <fieldset class="f full filtro-sellos solo-negocio${quienArriba ? ' plano' : ''}" id="quienSet"><legend>Quién la ve</legend>
+        <fieldset class="f full filtro-sellos solo-negocio plano" id="quienSet"><legend class="sr">Quién la ve</legend>
           ${AUDIENCIAS.map(([k, t]) => `<label class="opcion"><input type="radio" name="audience" value="${k}" ${(o.audience || 'all') === k ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}
           <p class="hint" id="audAyuda" ${['all', 'promoters'].includes(o.audience || 'all') ? 'hidden' : ''}>Los demás ven que es exclusiva, sin el beneficio.</p>
           ${rrppHtml.quien}
         </fieldset>
         <label class="opcion bl-fila solo-negocio" id="primeraRow"${(o.audience || 'all') === 'promoters' ? ' hidden' : ''}><input type="checkbox" name="first_visit" ${primera0 ? 'checked' : ''}><span><b>${esc(bi('Solo para quien viene por primera vez', 'First-time visitors only'))}</b><br><small class="muted">${esc(bi('Solo la podrá sacar quien no haya canjeado nunca nada en tu negocio. Tu equipo no cuenta.', "Only people who have never redeemed anything at your business can get it. Your team doesn't count."))}</small></span></label>`;
+  // ── «Publicar fácil» (Iván, 2-12; RUNBOOK de la app §4zzz-pubfacil) ──────
+  // «Entrada» de un evento: gratis, con precio o con enlace de entradas. Sin
+  // elegir a mano, lo que dicen el precio y el enlace (al cargar, al aplicar
+  // una plantilla o al rellenar desde una foto, un enlace o un texto).
+  let entradaElegida = null;
+  const enForm = (n, x) => (v.querySelector('#form') ? v.querySelector(`[name=${n}]`)?.value : x);
+  const entradaDe = () => entradaElegida
+    || (String(enForm('external_url', o.external_url) ?? '').trim() ? 'link'
+      : !entidadPub && String(enForm('price', o.price_cents) ?? '').trim() ? 'price' : 'free');
+  // «Como tu local (apto)» / «(bajo techo)»: lo que dice «Cómo es tu local».
+  const amen = await sb.from('businesses').select('amenities').eq('id', BIZ.id).maybeSingle()
+    .then((r) => r.data?.amenities || [], () => []);
+  const comoTuLocal = (que) => {
+    const valor = que === 'ninos'
+      ? (amen.includes('kids') ? I18N.t('apto') : I18N.t('sin decir'))
+      : amen.includes('indoor') && (amen.includes('outdoor') || amen.includes('terrace')) ? I18N.t('bajo techo y al aire libre')
+        : amen.includes('indoor') ? I18N.t('bajo techo')
+          : amen.includes('outdoor') || amen.includes('terrace') ? I18N.t('al aire libre') : I18N.t('sin decir');
+    return I18N.t('Como tu local ({v})').replace('{v}', valor);
+  };
+  // La fila que define lo que se crea (una de RRPP, una exclusiva, una de
+  // primera visita o la oferta del partido): la primera y abierta.
+  const filaArriba = quienArriba ? 'bQuien' : partido?.id ? 'bDesc' : null;
+  const filasArriba = () => {
+    const filas = {
+      bDesc: bloque('bDesc', I18N.t('Descripción'), `
+        <label class="f"><span>Descripción <small>(opcional)</small></span><textarea name="description" rows="3" maxlength="600" placeholder="${esc(I18N.t('Qué incluye, cómo es…'))}">${esc(o.description || '')}</textarea></label>`, filaArriba === 'bDesc'),
+      bDonde: organizador ? '' : bloque('bDonde', I18N.t('Dónde'), dondeHtml),
+      bQuien: entidadPub ? '' : bloque('bQuien', I18N.t('Quién la ve'), quienHtml, filaArriba === 'bQuien'),
+    };
+    const orden = ['bDesc', 'bDonde', 'bQuien'];
+    if (filaArriba) orden.sort((a2, b2) => (b2 === filaArriba) - (a2 === filaArriba));
+    return orden.map((k) => filas[k]).join('\n      ');
+  };
   v.innerHTML = `
     <div class="page-head"><a class="btn sm ghost" href="/panel/publicar">← Volver</a><h1 id="pubTitulo">${esc(titulo())}</h1><span class="spacer"></span>
-      <details class="mas tpl-menu"><summary class="btn sm ghost">Tus plantillas</summary>
+      <details class="mas tpl-menu"><summary class="btn sm ghost">Plantillas</summary>
         <div class="mas-menu" role="menu">
           <button type="button" role="menuitem" id="usarTpl">Usar una plantilla…</button>
           <button type="button" role="menuitem" id="saveTpl">Guardar como plantilla…</button>
@@ -3547,12 +3582,11 @@ async function offerForm(v, id, kindDefault, desde = null) {
       ${ideas.length ? `<div class="ideas" id="ideas"><p class="etq">Ideas</p>
         <div class="ideas-fila">${ideas.map((t, i) => `<button type="button" class="btn sm" data-idea="${i}">${esc(textoIdea(t, 'es'))}</button>`).join('')}</div>
         <p class="hint">Toca una y cámbiala a tu gusto.</p></div>` : ''}
-      <label class="f"><span>Título</span><input name="title" value="${esc(o.title || '')}" required maxlength="90" placeholder="${kind === 'future_event' ? 'Concierto de jazz' : 'Café + tostada 2,50 €'}"></label>
-      <label class="f"><span>Descripción <small>(opcional)</small></span><textarea name="description" rows="3" maxlength="600" placeholder="${esc(I18N.t('Qué incluye, cómo es…'))}">${esc(o.description || '')}</textarea></label>
-      <div id="aiSugiere"></div>
       <div class="bl-fila"><p class="etq">Fotos y vídeo</p>
         <div class="photos" id="photos"></div>
-        <p class="hint">La primera es la portada; muévelas con las flechas. Sin fotos, se usa la del local.</p></div>
+        <p class="hint">La primera (foto o vídeo) es la portada; muévelas con las flechas. Sin fotos, se usa la del local.</p></div>
+      <label class="f"><span>Título</span><input name="title" value="${esc(o.title || '')}" required maxlength="90" placeholder="${kind === 'future_event' ? 'Concierto de jazz' : 'Café + tostada 2,50 €'}"></label>
+      <div id="aiSugiere"></div>
       <fieldset class="f plano" id="cuando"><legend id="cuandoTit"></legend>
         <div class="dos">
           <label class="f"><span id="iniTxt"></span><input type="datetime-local" name="start" value="${toLocalInput(o.kind === 'future_event' ? o.event_at : o.redeem_start_at)}" required></label>
@@ -3562,7 +3596,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
         <p class="hint">${TZ === KZ.CANARIAS ? 'Las fechas y horas son las de Canarias, donde está tu local.' : 'Las fechas y horas son las de la península (hora de Madrid), donde está tu local.'}</p>
       </fieldset>
       ${organizador ? dondeHtml : ''}
-      <fieldset class="f plano solo-negocio" id="descuento"><legend>Descuento</legend>
+      <div id="sitioDescuento"><fieldset class="f plano solo-negocio" id="descuento"><legend>Descuento</legend>
         ${elige('discount_type', [['', I18N.t('Sin descuento')], ['percent', '%'], ['fixed', I18N.t('Precio fijo')], ['2x1', '2x1'], ['free', I18N.t('Gratis')], ['other', I18N.t('Otro')]], disc.type || '', I18N.t('Descuento'))}
         <div class="dos" id="descFila">
           <label class="f" id="valorRow"><span id="valorTxt">${esc(I18N.t('Descuento'))}</span><input name="discount_value" value="${esc(cifraDescuento(disc))}"></label>
@@ -3574,9 +3608,17 @@ async function offerForm(v, id, kindDefault, desde = null) {
           ${elige('alcohol', [['no', I18N.t('No lleva alcohol')], ['yes', I18N.t('Sí, lleva alcohol')]], disc.alcohol === true ? 'yes' : disc.alcohol === false ? 'no' : '', I18N.t('¿Incluye bebidas alcohólicas?'))}
           <p class="hint" id="alcAyuda">Solo la verán mayores de 18. Comprueba que tu comunidad lo permite.</p>
         </div>
+      </fieldset></div>
+      <label class="f solo-negocio" id="precioRow"><span id="precioTxt">Precio <small>(opcional)</small></span><input name="price" inputmode="decimal" value="${o.price_cents == null ? '' : (o.price_cents / 100).toFixed(2).replace('.', ',')}" placeholder="12,00"></label>
+      <fieldset class="f plano" id="entradaSet"><legend>Entrada</legend>
+        ${elige('entrada', [['free', I18N.t('Gratis')], ...(entidadPub ? [] : [['price', I18N.t('Con precio')]]), ['link', I18N.t('Enlace de entradas')]], entradaDe(), I18N.t('Entrada'))}
+        <div id="entradaCampos">
+        <div class="bl-fila" id="entradasCaja">
+          <label class="f" id="entradasRow"><span>Enlace de entradas <small>(opcional)</small></span><input name="external_url" value="${esc(o.external_url || '')}" placeholder="https://"></label>
+          <p class="hint" id="entradasAyuda" hidden></p>
+        </div>
+        </div>
       </fieldset>
-      <label class="f solo-negocio"><span>Precio <small>(opcional)</small></span><input name="price" inputmode="decimal" value="${o.price_cents == null ? '' : (o.price_cents / 100).toFixed(2).replace('.', ',')}" placeholder="12,00"></label>
-      ${quienArriba ? quienHtml : ''}
       ${ayuda([
         ...(entidadPub ? [
           [I18N.t('Evento'), I18N.t('Con fecha y hora, gratis. Puede llevar un enlace para apuntarse.')],
@@ -3589,35 +3631,8 @@ async function offerForm(v, id, kindDefault, desde = null) {
         [I18N.t('Programar publicación'), I18N.t('Un borrador no lo ve nadie hasta que lo publiques. «Programar» lo deja en borrador y lo publica solo a la hora que elijas (hasta 60 días).')],
       ])}
 
-      ${bloque('bAspecto', I18N.t('Aspecto del anuncio'), `
-        <p class="hint" style="margin:0 0 10px">Así se verá en Descubre y en la ficha.
-          <button type="button" class="linkbtn solo-movil" id="irPrevia">Ver la vista previa</button></p>
-        <div class="estilo">
-          <div class="estilo-opc">
-            <p class="etq">Diseño</p>
-            <div class="pills" id="plantillasEstilo" role="group" aria-label="${esc(I18N.t('Diseño'))}"></div>
-            <p class="hint" id="plantillaAyuda" style="margin:8px 0 0"></p>
-            <p class="etq" style="margin-top:14px">Color</p>
-            <div class="colores" id="colores" role="group" aria-label="${esc(I18N.t('Color'))}"></div>
-            <div class="marca" id="marcaPanel" hidden>
-              <p class="hint" style="margin:0 0 6px"><b>Color de tu marca</b></p>
-              <div class="marca-fila">
-                <input type="color" id="marcaColor" aria-label="${esc(I18N.t('Color de tu marca'))}">
-                <input id="marcaHex" maxlength="7" placeholder="#1E79D1" aria-label="${esc(I18N.t('Código del color'))}" spellcheck="false">
-                ${BIZ.logo ? `<button class="btn sm" type="button" id="marcaLogo">${esc(I18N.t('Sacar del logo'))}</button>` : ''}
-              </div>
-              <div class="colores" id="marcaSugeridos" style="margin-top:8px"></div>
-              <p class="hint" id="marcaNota" style="margin:6px 0 0"></p>
-              <p class="hint" style="margin:6px 0 0">${esc(bi('Lo guardamos en tu negocio para las próximas publicaciones.', 'We’ll save it to your business for your next publications.'))}</p>
-            </div>
-          </div>
-        </div>`)}
-
-      ${bloque('bPlazas', I18N.t('Plazas y código'), `
-        <div class="bl-fila" id="entradasCaja">
-          <label class="f" id="entradasRow"><span>Enlace de entradas <small>(opcional)</small></span><input name="external_url" value="${esc(o.external_url || '')}" placeholder="https://"></label>
-          <p class="hint" id="entradasAyuda" hidden></p>
-        </div>
+      ${filasArriba()}
+      ${bloque('bPlazas', I18N.t('Códigos'), `
         ${Deslizador.html({
     name: 'max_redemptions', etiqueta: I18N.t('Aforo / unidades'), valor: o.max_redemptions ?? null,
     min: 1, max: 100000, crecientes: true, hasta: 1000,
@@ -3670,21 +3685,46 @@ async function offerForm(v, id, kindDefault, desde = null) {
           [I18N.t('Canjes por persona'), I18N.t('Cada canje genera un código QR de un solo uso. Sube el número si quieres que la misma persona pueda repetir (por ejemplo, un café al día).')],
         ])}`)}
 
-      ${guiasHtml()}
-      ${bloque('bMas', I18N.t('Más opciones'), `
+      ${bloque('bActua', I18N.t('Actúa'), `
         ${quienActuaHtml()}
+        <label class="f bl-fila" id="escuchaRow"><span>${esc(MK.listenField)}</span><input name="listen_url" type="url" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://open.spotify.com/…" value="${esc(o.listen_url || '')}">
+          <small class="hint" id="escuchaAyuda">${esc(MK.listenHint)}</small></label>
+        ${ayuda([[MK.listenTitle, MK.listenHint]])}`)}
+      ${paraIrHtml}
+      ${bloque('bAspecto', I18N.t('Aspecto del anuncio'), `
+        <p class="hint" style="margin:0 0 10px">Así se verá en Descubre y en la ficha.
+          <button type="button" class="linkbtn pv-estrecho" id="irPrevia">Ver la vista previa</button></p>
+        <div class="estilo">
+          <div class="estilo-opc">
+            <p class="etq">Diseño</p>
+            <div class="pills" id="plantillasEstilo" role="group" aria-label="${esc(I18N.t('Diseño'))}"></div>
+            <p class="hint" id="plantillaAyuda" style="margin:8px 0 0"></p>
+            <p class="etq" style="margin-top:14px">Color</p>
+            <div class="colores" id="colores" role="group" aria-label="${esc(I18N.t('Color'))}"></div>
+            <div class="marca" id="marcaPanel" hidden>
+              <p class="hint" style="margin:0 0 6px"><b>Color de tu marca</b></p>
+              <div class="marca-fila">
+                <input type="color" id="marcaColor" aria-label="${esc(I18N.t('Color de tu marca'))}">
+                <input id="marcaHex" maxlength="7" placeholder="#1E79D1" aria-label="${esc(I18N.t('Código del color'))}" spellcheck="false">
+                ${BIZ.logo ? `<button class="btn sm" type="button" id="marcaLogo">${esc(I18N.t('Sacar del logo'))}</button>` : ''}
+              </div>
+              <div class="colores" id="marcaSugeridos" style="margin-top:8px"></div>
+              <p class="hint" id="marcaNota" style="margin:6px 0 0"></p>
+              <p class="hint" style="margin:6px 0 0">${esc(bi('Lo guardamos en tu negocio para las próximas publicaciones.', 'We’ll save it to your business for your next publications.'))}</p>
+            </div>
+          </div>
+        </div>`)}
+
+      ${bloque('bMas', I18N.t('Más opciones'), `
         <label class="opcion bl-fila" id="cierreRow"><input type="checkbox" name="before_closing" ${o.style?.badge === 'before_closing' ? 'checked' : ''}><span><b>Antes de cerrar</b><br><small class="muted">Lo que te sobra del día, con descuento y para recoger hasta el cierre. Sale con su sello y en el filtro «Antes de cerrar».</small></span></label>
-        ${quienArriba ? '' : quienHtml}
         <div class="bl-fila">
-          <p class="etq">${esc(MK.cardTitle)}</p>
+          <p class="etq">Etiquetas</p>
           ${eligeVarios('card_requirements', KMp.CARDS.map((c) => [c, MK.card[c]]), o.card_requirements, MK.cardTitle)}
           <p class="hint">${esc(MK.cardHint)}</p>
         </div>
-        ${organizador ? '' : dondeHtml}
-        <div class="bl-fila"><p class="etq">Categoría</p><div data-cat-oferta></div></div>
         <div id="ninosRow" class="bl-fila">
           <p class="etq">¿Para niños?</p>
-          ${elige('for_kids', [['', I18N.t('Como el local')], ['si', I18N.t('Apto para niños')], ['no', I18N.t('No apto para niños')]], kidsVal, I18N.t('¿Para niños?'))}
+          ${elige('for_kids', [['', comoTuLocal('ninos')], ['si', I18N.t('Apto para niños')], ['no', I18N.t('No apto para niños')]], kidsVal, I18N.t('¿Para niños?'))}
           <div id="edadRow" ${kidsVal === 'si' ? '' : 'hidden'}>
             <p class="etq" style="margin-top:12px">${esc(MK.kidAgesTitle)}</p>
             ${eligeVarios('kid_ages', KMp.KID_AGES.map(([id, r]) => [id, MK.kidAge(r)]), o.kid_ages, MK.kidAgesTitle)}
@@ -3693,29 +3733,27 @@ async function offerForm(v, id, kindDefault, desde = null) {
         </div>
         <div class="bl-fila">
           <p class="etq">¿Bajo techo o al aire libre?</p>
-          ${elige('setting', [['', I18N.t('Como el local')], ['indoor', I18N.t('Bajo techo')], ['outdoor', I18N.t('Al aire libre')], ['both', I18N.t('Las dos cosas')]], ['indoor', 'outdoor', 'both'].includes(o.setting) ? o.setting : '', I18N.t('¿Bajo techo o al aire libre?'))}
+          ${elige('setting', [['', comoTuLocal('techo')], ['indoor', I18N.t('Bajo techo')], ['outdoor', I18N.t('Al aire libre')], ['both', I18N.t('Las dos cosas')]], ['indoor', 'outdoor', 'both'].includes(o.setting) ? o.setting : '', I18N.t('¿Bajo techo o al aire libre?'))}
           <p class="hint">Solo si es distinto de tu local.</p>
         </div>
         <label class="opcion bl-fila"><input type="checkbox" name="solo_friendly" ${o.solo_friendly ? 'checked' : ''}><span><b>${esc(MK.solo)}</b><br><small class="muted">${esc(MK.soloHint)}</small></span></label>
         <label class="opcion bl-fila" id="solidarioRow"><input type="checkbox" name="charity" ${o.charity ? 'checked' : ''}><span><b>${esc(MK.charity)}</b><br><small class="muted">${esc(MK.charityHint)}</small></span></label>
         ${paraIrOk ? '' : `<label class="opcion bl-fila solo-negocio"><input type="checkbox" name="adults_only" ${o.adults_only ? 'checked' : ''}><span><b>Solo para mayores de 18</b><br><small class="muted">Si menciona alcohol, se marca +18 solo y sale al momento.</small></span></label>`}
-        <label class="f bl-fila" id="escuchaRow"><span>${esc(MK.listenField)}</span><input name="listen_url" type="url" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://open.spotify.com/…" value="${esc(o.listen_url || '')}">
-          <small class="hint" id="escuchaAyuda">${esc(MK.listenHint)}</small></label>
+        <div class="bl-fila"><p class="etq">Categoría</p><div data-cat-oferta></div></div>
+        <div id="descEvento"></div>
+        ${guiasHtml()}
         <label class="f bl-fila"><span>Condiciones <small>(letra pequeña)</small></span><textarea name="terms" rows="2" maxlength="300" placeholder="${esc(I18N.t('Ej. Solo en el local. No acumulable.'))}">${esc(o.terms || '')}</textarea></label>
         ${serieCopia ? `<label class="opcion bl-fila"><input type="checkbox" name="keep_series" checked><span>${esc(bi(`Forma parte de la serie «${serieCopia.name}»`, `Part of the “${serieCopia.name}” series`))}<br><small class="muted">${esc(bi('Quien la sigue recibirá un aviso cuando se publique.', 'Its followers will be notified when it goes live.'))}</small></span></label>` : ''}
         ${ayuda([
-          [I18N.t('Quién la ve'), I18N.t('Solo la ven ellos. Si a otra persona le llega el enlace, la ficha dice que es exclusiva y cómo conseguirla, sin enseñar el beneficio.')],
-          [bi('Solo con el enlace de un RRPP', "Only through a promoter's link"), bi('No sale en Descubre, Explorar ni en tu ficha: solo la ve quien entra por el enlace o el QR de uno de tus RRPP.', "It doesn't appear in Discover, Explore or on your page: only people who come in through one of your promoters' links or QR codes can see it.")],
           [I18N.t('¿Para niños?'), I18N.t('Solo si este plan es distinto de tu local (p. ej. un taller infantil o un concierto en el patio).')],
           [MK.cardTitle, MK.cardHint],
           [MK.solo, MK.soloHint],
           [MK.charity, MK.charityHint],
-          [MK.listenTitle, MK.listenHint],
           ...(paraIrOk ? [] : [[I18N.t('Solo para mayores de 18'), I18N.t('Si el texto menciona bebidas alcohólicas se marca +18 automáticamente: se publica al momento y solo lo ven mayores de edad. La publicidad de tabaco, vapeo o apuestas no está permitida.')]]),
         ])}`)}
-      ${paraIrHtml}
 
       ${rrppHtml.resumen}
+      <p class="pv-estrecho prev-ir"><button type="button" class="btn sm" id="irPrevia2">${ms('visibility')}Ver cómo la verá la gente</button></p>
 
       <div class="barra-pub" id="barraPub">
         <p class="programada" id="programadaTxt" hidden><span id="programadaCuando"></span> <button type="button" class="linkbtn" id="quitaProg">Quitar</button></p>
@@ -3728,6 +3766,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
             <div class="menu-pub" id="menuPub" role="menu" hidden>
               <button type="button" role="menuitem" id="pubAhora">Publicar ahora</button>
               <button type="button" role="menuitem" id="pubProgramar"></button>
+              <button type="button" role="menuitem" id="pubPlantilla">Guardar como plantilla…</button>
             </div>
           </div>
         </div>
@@ -3802,9 +3841,21 @@ async function offerForm(v, id, kindDefault, desde = null) {
     const conCodigo = flash || conReserva;
     const deRrpp = (val('audience') || 'all') === 'promoters';
     const conAforo = !!String(campo('max_redemptions').value || '').trim();
-    $('#entradasCaja', v).hidden = flash;
+    // La oferta: descuento y precio arriba. El evento: «Entrada» (y su
+    // descuento, si lo hay, en «Más opciones»).
+    const ent = entradaDe();
+    pon('entrada', ent);
+    $(flash ? '#sitioDescuento' : '#descEvento', v).append($('#descuento', v));
+    if (flash) $('#sitioDescuento', v).after($('#precioRow', v));
+    else $('#entradaCampos', v).append($('#precioRow', v));
+    $('#entradaSet', v).hidden = flash;
+    $('#entradasCaja', v).hidden = flash || ent !== 'link';
+    $('#precioRow', v).hidden = !flash && ent === 'free';
+    $('#precioTxt', v).innerHTML = !flash && ent === 'price' ? esc(I18N.t('Precio de la entrada'))
+      : `${esc(I18N.t('Precio'))} <small>${esc(I18N.t('(opcional)'))}</small>`;
+    $('#bPlazas .b-tit', v).textContent = flash ? I18N.t('Códigos') : I18N.t('Reservas');
+    $('#bActua', v).hidden = flash;
     $('#solidarioRow', v).hidden = flash;
-    $('#escuchaRow', v).hidden = flash;
     if (flash) $('#entradasAyuda', v).hidden = true; else pintaEntradas();
     $('#reservaRow', v).hidden = flash;
     $('#seatsRow', v).hidden = !conReserva;
@@ -3821,8 +3872,6 @@ async function offerForm(v, id, kindDefault, desde = null) {
     // «Antes de cerrar»: solo en una oferta para todo el mundo (y de un
     // local: «hasta el cierre» no va con un organizador sin local fijo).
     $('#cierreRow', v).hidden = !flash || deRrpp || organizador;
-    // «Quién actúa»: solo en eventos.
-    $('#quienActua', v).hidden = flash;
     $('#plazasRow', v).hidden = !conAforo || !conCodigo;
     $('#esperaNota', v).hidden = !conAforo || !conCodigo;
     $('#cuandoTit', v).textContent = flash ? I18N.t('Cuándo se puede canjear') : I18N.t('Cuándo');
@@ -3838,6 +3887,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     if (campo('reservations_enabled').checked && val('code_ttl_minutes') === '5') pon('code_ttl_minutes', '');
     syncKind();
   });
+  $$('[name=entrada]', v).forEach((r) => r.addEventListener('change', () => { entradaElegida = val('entrada'); syncKind(); pintaPrevia(); resumenes(); }));
   campo('max_redemptions').addEventListener('input', syncKind);
   campo('max_redemptions').addEventListener('change', syncKind);
   $$('[name=holds_seats], [name=audience], [name=named_tickets]', v).forEach((r) => r.addEventListener('change', syncKind));
@@ -3867,7 +3917,10 @@ async function offerForm(v, id, kindDefault, desde = null) {
   // La edad mínima (con «Para ir»; si no, el +18 de antes): 16, 18, 21 o 25.
   // 18 o más es +18 (`adults_only`, lo comprueba la base); 16, 21 y 25 los
   // mira el local en la puerta. Una entidad no tiene edad.
-  const edadSel = () => (entidadPub ? null : paraIrOk ? (Number(val('min_age')) || null) : (campo('adults_only')?.checked ? 18 : null));
+  const edadOtra = () => Math.min(99, Math.max(14, Math.round(Number(campo('min_age_otra')?.value) || 30)));
+  const edadSel = () => (entidadPub ? null : paraIrOk
+    ? (val('min_age') === 'otra' ? edadOtra() : Number(val('min_age')) || null)
+    : (campo('adults_only')?.checked ? 18 : null));
   const adultos = () => (edadSel() || 0) >= 18;
   // Con edad mínima (también +16) no es para niños: la pregunta no se hace.
   const syncNinos = () => {
@@ -3890,7 +3943,10 @@ async function offerForm(v, id, kindDefault, desde = null) {
     $('#piTemaRow', v).hidden = val('pi_dress') !== 'themed';
     const e = edadSel();
     const ay = $('#piEdadAyuda', v);
-    ay.textContent = e === 18 ? MK.ageHint18 : e ? MK.ageHintDoor : '';
+    ay.textContent = e === 18 ? MK.ageHint18
+      : e > 18 ? I18N.t('Klendar comprueba que sea mayor de edad; los {n} años los mira tu equipo en la puerta (el escáner se lo recuerda).').replace('{n}', e)
+        : e ? MK.ageHintDoor : '';
+    $('#edadOtraRow', v).hidden = val('min_age') !== 'otra';
     ay.hidden = !e;
   };
   if (paraIrOk) {
@@ -3917,7 +3973,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       dress_theme: dress === 'themed' ? String(campo('dress_theme').value || '').trim() || null : null,
       dress_banned: comoLocal ? null : nul(lista('dress_banned')),
       music_styles: comoLocal ? null : nul(lista('music_styles')),
-      min_age: [16, 21, 25].includes(e) ? e : null,
+      min_age: e && e !== 18 ? e : null,
       entry_notes: String(campo('entry_notes').value || '').trim() || null,
     };
   };
@@ -4076,7 +4132,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       txt.textContent = I18N.t('Marca el sitio en el mapa.');
     }
     // El mapa solo con el bloque abierto: cerrado no tiene tamaño.
-    if (on && !lugar.mapa && (organizador || $('#bMas', v).open)) {
+    if (on && !lugar.mapa && (organizador || $('#bDonde', v)?.open)) {
       lugar.mapa = await mapaPunto($('#mapaLugar', v), lugar.punto, async (p) => {
         lugar.punto = p;
         const el = campo('venue_address');
@@ -4100,7 +4156,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     pintaLugar();
   };
   campo('venue_on').onchange = () => { pintaLugar(); pintaEstilo(); };
-  $('#bMas', v).addEventListener('toggle', () => { if ($('#bMas', v).open) pintaLugar(); });
+  $('#bDonde', v)?.addEventListener('toggle', () => { if ($('#bDonde', v).open) pintaLugar(); });
   $('#buscarLugar', v).onclick = async () => {
     const q = String(campo('venue_address').value || '').trim() || String(campo('venue_name').value || '').trim();
     if (!q) { toast('Escribe primero la dirección del sitio.', true); return; }
@@ -4185,7 +4241,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     const dt = val('discount_type');
     const dv = String(f.get('discount_value') || '').trim();
     const num = (x) => { const n = parseFloat(String(x || '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
-    const precio = num(f.get('price'));
+    const precio = evento && entradaDe() === 'free' ? null : num(f.get('price'));
     const antes = num(f.get('prior_price'));
     const ini = fromLocalInput(f.get('start'));
     const fin = fromLocalInput(f.get('end'));
@@ -4214,7 +4270,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       style: estiloJson(),
       venue_name: lugar.activo() ? String(f.get('venue_name') || '').trim() || null : null,
       venue_address: lugar.activo() ? String(f.get('venue_address') || '').trim() || null : null,
-      external_url: evento ? String(f.get('external_url') || '').trim() || null : null,
+      external_url: evento && entradaDe() === 'link' ? String(f.get('external_url') || '').trim() || null : null,
       seats_left: aforo ? Math.max(0, aforo - ocupadas) : null,
       status: 'active',
     };
@@ -4250,6 +4306,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       pintaPrevia();
     };
   });
+  $('#irPrevia2', v).onclick = () => $('#irPrevia', v).click();
   $('#irPrevia', v).onclick = () => {
     const h = $('#prevTitulo', v);
     h.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -4360,13 +4417,20 @@ async function offerForm(v, id, kindDefault, desde = null) {
     // «Quién actúa» (eventos): el primero y cuántos más, como la app.
     let arts = [];
     try { arts = flash ? [] : artistas.lista(); } catch { /* aún no está */ }
-    $('#bMasRes', v).innerHTML = t([
-      ...(isFlash() && estilo.before_closing ? [bi('Antes de cerrar', 'Before closing')] : []),
+    const mayus = (x) => (x ? x.charAt(0).toUpperCase() + x.slice(1) : x);
+    const desc = String(campo('description').value || '').trim().replace(/\s+/g, ' ');
+    $('#bDescRes', v).innerHTML = t(desc ? (desc.length <= 48 ? desc : `${desc.slice(0, 47)}…`) : I18N.t('Añadir'));
+    if ($('#bDondeRes', v)) $('#bDondeRes', v).innerHTML = t(mayus(!lugar.activo() ? bi('en tu local', 'at your place') : sitio || String(campo('venue_address').value || '').trim() || bi('en otro sitio', 'somewhere else')));
+    if ($('#bQuienRes', v)) {
+      $('#bQuienRes', v).innerHTML = t([{ all: bi('Para todo el mundo', 'For everyone'), favorites: bi('Solo favoritos', 'Favourites only'), customers: bi('Solo clientes', 'Customers only'), promoters: bi('Solo RRPP', 'Promoters only') }[aud],
+        ...(campo('first_visit')?.checked && aud !== 'promoters' ? [bi('Primera visita', 'First visit')] : [])].join(' · '));
+    }
+    $('#bActuaRes', v).innerHTML = t([
       ...(arts.length ? [arts.length > 1 ? `${arts[0].name} +${arts.length - 1}` : arts[0].name] : []),
-      // «Quién la ve» arriba (`quienArriba`) no es de este bloque.
-      ...(!quienArriba && estilo.first_visit && aud !== 'promoters' ? [bi('Primera visita', 'First visit')] : []),
-      ...(quienArriba ? [] : [{ all: bi('Para todo el mundo', 'For everyone'), favorites: bi('Solo favoritos', 'Favourites only'), customers: bi('Solo clientes', 'Customers only'), promoters: bi('Solo RRPP', 'Promoters only') }[aud]]),
-      ...(organizador ? [] : [!lugar.activo() ? bi('en tu local', 'at your place') : sitio || bi('en otro sitio', 'somewhere else')]),
+      ...(!flash && String(campo('listen_url').value || '').trim() ? [bi('para escuchar antes', 'listen first')] : []),
+    ].join(' · ') || I18N.t('Añadir artistas'));
+    const mas = [
+      ...(isFlash() && estilo.before_closing ? [bi('Antes de cerrar', 'Before closing')] : []),
       // Con «Para ir», la edad va en su bloque.
       ...(!paraIrOk && edadR ? ['+18'] : []),
       ...(edadR == null && ninos === 'si' ? [bi('apto para niños', 'child-friendly')] : []),
@@ -4375,10 +4439,11 @@ async function offerForm(v, id, kindDefault, desde = null) {
       ...($$('[name=card_requirements]:checked', v).length ? [bi('con carné', 'with ID')] : []),
       ...(campo('solo_friendly').checked ? [bi('ideal para ir solo', 'good for going solo')] : []),
       ...(!flash && campo('charity').checked ? [bi('solidario', 'charity')] : []),
-      ...(!flash && String(campo('listen_url').value || '').trim() ? [bi('para escuchar antes', 'listen first')] : []),
+      ...(!flash && val('discount_type') ? [I18N.t('Descuento')] : []),
       ...(String(campo('terms').value || '').trim() ? [bi('con condiciones', 'with terms')] : []),
       ...(serieCopia && campo('keep_series')?.checked ? [bi(`en la serie «${serieCopia.name}»`, `in the “${serieCopia.name}” series`)] : []),
-    ].join(' · '));
+    ];
+    $('#bMasRes', v).innerHTML = t(mas.length ? mayus(mas.join(' · ')) : I18N.t('Niños, etiquetas…'));
 
     // «Para ir»: «Como el local · +21», «Elegante · Pop +1 · +21» o, sin nada,
     // «Vestimenta, música y edad».
@@ -4423,9 +4488,9 @@ async function offerForm(v, id, kindDefault, desde = null) {
       if (['percent', 'fixed'].includes(t) && !(antes > 0)) out.push([I18N.t('precio anterior'), campo('prior_price')]);
       if (t === '2x1' && !val('alcohol')) out.push([I18N.t('si lleva alcohol'), $('[name=alcohol]', v)]);
     }
-    if (quienArriba) rrppFalta();
+    if (filaArriba === 'bQuien') rrppFalta();
     // Lo de «Más opciones», en su orden.
-    if (!quienArriba) rrppFalta();
+    if (filaArriba !== 'bQuien') rrppFalta();
     if (!organizador) sitio();
     return out;
   }
@@ -4479,6 +4544,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
   // fechas y estado. Mismo formato en los dos lados.
   const aplicarGuardada = (t) => {
     const d = t.data || {};
+    entradaElegida = null;
     kind = d.kind === 'future_event' ? 'future_event' : 'flash_offer';
     pon('kind', kind);
     pon('title', d.title); pon('description', d.description); pon('terms', d.terms);
@@ -4487,7 +4553,11 @@ async function offerForm(v, id, kindDefault, desde = null) {
     pon('holds_seats', d.holds_seats === false ? 'no' : 'si');
     pon('code_ttl_minutes', d.code_ttl_minutes ?? '');
     if (paraIrOk) {
-      pon('min_age', String(KMp.edadDe(d.adults_only, d.min_age) ?? ''));
+      {
+        const e = KMp.edadDe(d.adults_only, d.min_age);
+        pon('min_age', e != null && !KMp.EDADES.includes(e) ? 'otra' : String(e ?? ''));
+        if (e != null && !KMp.EDADES.includes(e)) pon('min_age_otra', e);
+      }
       // Lo de «Para ir» de la plantilla; sin nada suyo, como el local.
       const suyo = d.dress_code != null || d.dress_banned != null || d.music_styles != null;
       if (campo('pi_como_local')) campo('pi_como_local').checked = !suyo;
@@ -4781,7 +4851,10 @@ async function offerForm(v, id, kindDefault, desde = null) {
         fallo(campo('discount_value'), bi('Pon un porcentaje del 1 al 100.', 'Enter a percentage from 1 to 100.')); return;
       }
       if (dType === 'fixed' && !(num('discount_value') > 0)) { fallo(campo('discount_value'), importe); return; }
-      if (!vacio('price') && !(num('price') > 0)) { fallo(campo('price'), importe); return; }
+      const entF = flash ? null : entradaDe();
+      if (entF === 'price' && vacio('price')) { fallo(campo('price'), I18N.t('Pon el precio de la entrada.')); return; }
+      if (entF === 'link' && vacio('external_url')) { fallo(campo('external_url'), I18N.t('Pon el enlace de las entradas.')); return; }
+      if (entF !== 'free' && !vacio('price') && !(num('price') > 0)) { fallo(campo('price'), importe); return; }
       if (['percent', 'fixed'].includes(dType) && !vacio('prior_price') && !(num('prior_price') > 0)) {
         fallo(campo('prior_price'), importe); return;
       }
@@ -4831,7 +4904,8 @@ async function offerForm(v, id, kindDefault, desde = null) {
     if (publicar && !alas && acaba && new Date(acaba) <= new Date()) {
       fallo(campo(finF ? 'end' : 'start'), bi('Ya ha terminado: cambia las fechas para publicarla.', 'It has already ended: change the dates to publish it.')); return;
     }
-    const price = (f.get('price') || '').toString().replace(',', '.');
+    const ent = flash ? null : entradaDe();
+    const price = ent === 'free' ? '' : (f.get('price') || '').toString().replace(',', '.');
     const dValue = (f.get('discount_value') || '').toString().replace(',', '.');
     // Bajar el precio con códigos sin usar no es gratis: quien los tenga
     // pagará el nuevo. El negocio lo decide sabiéndolo.
@@ -4859,7 +4933,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       description: f.get('description') || null,
       terms: f.get('terms') || null,
       category_id: f.get('category_id') || null,
-      external_url: flash ? null : (f.get('external_url') || null),
+      external_url: flash || ent !== 'link' ? null : (f.get('external_url') || null),
       price_cents: newCents,
       currency: 'EUR',
       discount: dType ? {
@@ -5071,6 +5145,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     abreMenuPub(menu.hidden);
   };
   $('#pubAhora', v).onclick = () => { abreMenuPub(false); ocupa(() => guarda({ publicar: true })); };
+  $('#pubPlantilla', v).onclick = () => { abreMenuPub(false); $('#saveTpl', v).click(); };
   $('#pubProgramar', v).onclick = async () => {
     abreMenuPub(false);
     const r = await modal({

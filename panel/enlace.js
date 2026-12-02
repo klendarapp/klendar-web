@@ -159,7 +159,7 @@ window.KEnlaceRellena = (() => {
     const pinta = (leyendo = '') => {
       caja.innerHTML = `<div class="foto-caja">
         <button type="button" class="foto-cta${leyendo ? ' mov-ocupado' : ''}" id="enlaceCta" ${leyendo ? 'disabled aria-busy="true"' : ''}><span class="ms" aria-hidden="true">edit</span>
-          <span><b>${esc(leyendo || t('Rellenar desde…'))}</b><small>${esc(t('Una foto de tu cartel, el enlace de tu web o un texto. Lo escribimos por ti; tú lo revisas y publicas.'))}</small></span></button></div>`;
+          <span><b>${esc(leyendo || t('Rellenar con una foto, un enlace o un texto'))}</b><small>${esc(t('Una foto de tu cartel, el enlace de tu web o un texto. Lo escribimos por ti; tú lo revisas y publicas.'))}</small></span></button></div>`;
       const b = $('#enlaceCta', caja);
       if (!leyendo) b.onclick = elige;
     };
@@ -171,7 +171,7 @@ window.KEnlaceRellena = (() => {
         ['texto', t('Un texto') + ' — ' + t('Pega el mensaje de WhatsApp o cualquier texto')],
       ];
       const r = await modal({
-        title: t('Rellenar desde…'),
+        title: t('Rellenar con una foto, un enlace o un texto'),
         fields: [{ name: 'de', label: t('¿Desde dónde?'), type: 'select', value: opciones[0][0], options: opciones }],
         submit: t('Continuar'),
       });
