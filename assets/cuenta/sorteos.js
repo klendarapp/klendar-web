@@ -23,7 +23,7 @@
 const KSo = globalThis.KlendarSorteos;
 const sorteoLang = () => LANG;
 const SORTEO_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const sorteoPagina = (id) => `${PUB_EN ? '/en/giveaway/' : '/sorteo/'}${encodeURIComponent(id)}`;
+const sorteoPagina = (id) => `${I18N.web('/sorteo', '/en/giveaway')}/${encodeURIComponent(id)}`;
 
 /** ¿Salen los sorteos en la web? Se pregunta una vez por carga de página; sin
  * respuesta, apagados. */
@@ -40,18 +40,18 @@ function sorteosEnCuenta() {
 function sorteosApagadosCuenta() {
   const S = KSo.t(sorteoLang());
   pinta(pantallaVacia({ icono: 'local_activity', titulo: S.offTitle, h: 'h1', texto: S.offText,
-    botones: `<a class="pill accent" href="${PUB_EN ? '/en/discover' : '/descubre'}">${esc(S.offGo)}</a>` }));
+    botones: `<a class="pill accent" href="${I18N.web('/descubre', '/en/discover')}">${esc(S.offGo)}</a>` }));
 }
 
 RUTAS.sorteos = async () => {
   if (!(await sorteosEnCuenta())) { sorteosApagadosCuenta(); return; }
-  location.replace(PUB_EN ? '/en/giveaways?mine=1' : '/sorteos?mios=1');
+  location.replace(I18N.web('/sorteos?mios=1', '/en/giveaways?mine=1'));
 };
 
 RUTAS.sorteo = async ([id]) => {
   if (!(await sorteosEnCuenta())) { sorteosApagadosCuenta(); return; }
   const S = KSo.t(sorteoLang());
-  const lista = PUB_EN ? '/en/giveaways' : '/sorteos';
+  const lista = I18N.web('/sorteos', '/en/giveaways');
   if (!SORTEO_UUID.test(id || '')) {
     pinta(pantallaVacia({ icono: 'link', titulo: S.notHere, h: 'h1', texto: S.notHereText,
       botones: `<a class="pill accent" href="${lista}">${esc(S.title)}</a>` }));

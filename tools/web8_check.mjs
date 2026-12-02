@@ -80,6 +80,12 @@ if (!ENCENDIDOS.length && !TODOS_MODO) {
 // ── 2. Sin traducir ───────────────────────────────────────────────────────
 const IGUALES = JSON.parse(readFileSync(join(RAIZ, 'tools/web8_iguales.json'), 'utf8'));
 const informe = {};
+// La española de cada página estática (lo que se escribe igual en las dos —nombres,
+// licencias, dominios— no es texto de la interfaz).
+const ES_DE = {
+  about: '/sobre', accessibility: '/accesibilidad', faq: '/preguntas', 'for-business': '/para-negocios', 'for-organisations': '/para-entidades',
+  'how-it-works': '/como-funciona', press: '/prensa', pricing: '/precios', sources: '/fuentes', status: '/estado', support: '/soporte', 'whats-new': '/novedades',
+};
 // Lo que es una traducción de verdad aunque se escriba igual que en español
 // o en inglés (en gallego, «Descubre»): los valores de los diccionarios del
 // idioma (la web pública, «Tu cuenta» y el panel).
@@ -123,8 +129,9 @@ if (A_MIRAR.length) {
     ['/agenda', '/en/whats-on'], ['/agenda/madrid', '/en/whats-on/madrid'], ['/hoy/madrid', '/en/today/madrid'],
     ['/coleccion/con-ninos', '/en/collection/con-ninos'], ['/ofertas/madrid', '/en/deals/madrid'], ['/provincia/madrid', '/en/province/madrid'],
     [`/o/${plan.id}`, `/en/o/${plan.id}`], [`/b/${neg.slug}`, `/en/b/${neg.slug}`],
-    ['/partidos', '/en/matches'], ['/grupos', '/en/groups'], ['/guia/navidad', '/en/guide/navidad'],
-    ...estaticasEn.filter((s) => !LEGALES_EN.includes(s) && s !== '404').map((s) => [null, `/en/${s}`]),
+    ['/partidos', '/en/matches'], ['/grupos', '/en/groups'], ['/guia/navidad', '/en/guide/navidad'], ['/sorteos', '/en/giveaways'],
+    ['/coleccion/con-ninos/madrid', '/en/collection/con-ninos/madrid'], ['/agenda/madrid/bares', '/en/whats-on/madrid/bares'], [`/historia/o/${plan.id}`, `/en/story/o/${plan.id}`],
+    ...estaticasEn.filter((s) => !LEGALES_EN.includes(s) && s !== '404').map((s) => [ES_DE[s] || null, `/en/${s}`]),
     ['/no-existe-esto', '/en/no-existe-esto'],
   ];
   const pide = async (ruta) => {

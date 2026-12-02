@@ -650,7 +650,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
         // con el enlace: ni invitar a un amigo, ni guardarla en Planes (luego
         // no se abriría); compartirla, solo con el enlace del RRPP.
         const cerradaHtml = listaCerrada
-          ? `<p class="note"><b>${esc(KR.abre(prom.opens_at, lang, tz))}</b> ${esc(KR.T[en ? 'en' : 'es'].closedBody)}</p>` : '';
+          ? `<p class="note"><b>${esc(KR.abre(prom.opens_at, lang, tz))}</b> ${esc(trObj(en, KR.T.es, KR.T.en).closedBody)}</p>` : '';
         const nominativaHtml = nominativa ? `<p class="note">${esc(en
           ? "Named ticket: only for the person who books. It can't be passed on to anyone else."
           : 'Entrada nominativa: solo para quien reserva. No se puede pasar a otra persona.')}</p>` : '';

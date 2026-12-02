@@ -23,7 +23,7 @@
 const KEm = globalThis.KlendarEmisiones;
 const SE = () => KEm.t(LANG);
 const UUID_EQ = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const partidoWeb = (id) => `${PUB_EN ? '/en/matches/' : '/partidos/'}${encodeURIComponent(id)}`;
+const partidoWeb = (id) => `${I18N.web('/partidos', '/en/matches')}/${encodeURIComponent(id)}`;
 
 const errorEquipo = (e) => (e?.clave === 'too_many' ? SE().tooMany : e?.message || amable(''));
 const KINDS = ['team', 'athlete', 'competition'];

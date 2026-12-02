@@ -9,7 +9,7 @@
 // ni contador de visitas. Con una sesión de «Tu cuenta» guardada, la etiqueta
 // del <head> lleva directamente al turno en vivo (`/cuenta/cola/<código>`).
 
-import { enDe, rx } from './traduce.js';
+import { enDe, rx, scriptsIdioma, trObj } from './traduce.js';
 import { esc, html, rpc, supabasePublic, jsonEnScript } from './page.js';
 import { publicPage } from './public.js';
 import KC from '../../assets/cola.js';
@@ -43,7 +43,7 @@ export async function queuePublicPage(rawCode, lang) {
   const info = code ? await rpc('queue_info', { p_code: code }) : null;
   const vale = info?.ok === true && !!info.business;
   const sp = supabasePublic();
-  const S = KC.T[en ? 'en' : 'es'];
+  const S = trObj(en, KC.T.es, KC.T.en);
   const descripcion = !vale ? S.badBody
     : info.unavailable ? S.unavailableBody(info.business.name || '')
       : !info.queue ? (info.ended_today ? S.endedBody(info.business.name || '') : S.noneBody(info.business.name || ''))
@@ -93,17 +93,17 @@ const TP = {
 
 export async function queueScreenPage(rawCode, lang) {
   const en = enDe(lang);
-  const S = TP[en ? 'en' : 'es'];
+  const S = trObj(en, TP.es, TP.en);
   const code = KC.codigoValido(rawCode);
   const info = code ? await rpc('queue_screen', { p_code: code }) : null;
   const vale = info?.ok === true && !!info.business;
   const sp = supabasePublic();
   const joinUrl = `https://klendar.app${rx(en, '/cola', '/en/queue')}/${code}`;
   return html(`<!doctype html>
-<html lang="${en ? 'en' : 'es'}">
+<html lang="${en || 'es'}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">${scriptsIdioma(en)}
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>${esc(S.title)} · ${esc(info?.business?.name || 'Klendar')}</title>

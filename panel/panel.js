@@ -1515,7 +1515,16 @@ sb.auth.onAuthStateChange((ev, s) => {
 (() => {
   const en = I18N.lang === 'en';
   const nuevo = !en && I18N.lang !== 'es';
-  if (nuevo && I18N.pub === 'en') {
+  // Con su idioma encendido en la web pública (§4zzz-web8) hay barra propia
+  // (`data-only="fr"`): esa, y fuera la española.
+  const propia = nuevo && $$(`[data-only="${I18N.lang}"]`).length > 0;
+  // Las de los demás idiomas nuevos, fuera (llevan los mismos id que la buena).
+  for (const el of $$('[data-only]')) if (/^(ca|gl|eu|fr|de|it)$/.test(el.dataset.only) && el.dataset.only !== I18N.lang) el.remove();
+  if (propia) {
+    for (const el of $$('[data-only="es"]')) el.remove();
+    for (const el of $$(`[data-only="${I18N.lang}"]`)) el.hidden = false;
+  }
+  if (nuevo && I18N.pub === 'en' && !propia) {
     const es = $$('[data-only="es"]');
     const ing = $$('[data-only="en"]');
     es.forEach((bloque, i) => {
@@ -3005,7 +3014,7 @@ function cifrasRapidas(o) {
 }
 /** «Imprimir cartel» de una publicación (§4zzz-cartel): la página de la web,
  * en el idioma del panel (los ocho; la ficha del QR, en español o inglés). */
-const cartelPubUrl = (id) => `${I18N.pub === 'en' ? '/en/poster/' : '/cartel/'}${encodeURIComponent(id)}${['es', 'en'].includes(I18N.lang) ? '' : `?lang=${encodeURIComponent(I18N.lang)}`}`;
+const cartelPubUrl = (id) => `${I18N.web('/cartel', '/en/poster')}/${encodeURIComponent(id)}${['es', 'en'].includes(I18N.lang) ? '' : `?lang=${encodeURIComponent(I18N.lang)}`}`;
 /** Por qué una publicación no tiene cartel ('' si lo tiene): una exclusiva
  * (solo la ven favoritos o clientes) o una +18 (la ficha pide entrar). */
 const cartelNoMotivo = (o) => (!o ? ''
@@ -3031,7 +3040,7 @@ function accionesPub(o) {
   // «Imprimir cartel» (§4zzz-cartel): una exclusiva o una +18 no tienen
   // (su QR no la enseñaría a quien pasa): el botón sigue y dice por qué.
   const difundir = seComparte(o) && o.audience !== 'promoters'
-    ? `<a href="${I18N.pub === 'en' ? '/en/story/o/' : '/historia/o/'}${esc(o.id)}" target="_blank" rel="noopener">Compartir en historias</a>
+    ? `<a href="${I18N.web('/historia/o', '/en/story/o')}/${esc(o.id)}" target="_blank" rel="noopener">Compartir en historias</a>
       ${cartelNoMotivo(o) ? `<button type="button" data-act="cartel-no" data-id="${esc(o.id)}">Imprimir cartel</button>`
     : `<a href="${esc(cartelPubUrl(o.id))}" target="_blank" rel="noopener">Imprimir cartel<span class="sr-only"> (${esc(bi('se abre en otra pestaña', 'opens in a new tab'))})</span></a>`}` : '';
   // El personal ve cifras, asistentes y lo que se comparte.
@@ -7707,7 +7716,7 @@ PAGES.cartel = async (v, offerId) => {
 PAGES['cartel-local'] = async (v) => {
   const d = await rpc('business_visit_qr', { p_business: BIZ.id });
   if (d?.ok === false) throw new Error(friendly(d.error));
-  const base = I18N.pub === 'en' ? '/en/poster/venue/' : '/cartel/local/';
+  const base = I18N.web('/cartel/local/', '/en/poster/venue/');
   const url = `https://klendar.app/v/${d.token}`;
   if (typeof esEntidad === 'function' && esEntidad()) { cartelAgenda(v, d, base, url); return; }
   const tarjetas = d.visit_cards || [];

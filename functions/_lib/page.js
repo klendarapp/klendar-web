@@ -4,7 +4,7 @@
 // que 404.html pero con título, descripción e imagen del contenido, para que
 // WhatsApp, Telegram, X, etc. muestren una vista previa útil.
 
-import { enDe, rx, trObj, tx } from './traduce.js';
+import { enDe, rx, scriptsIdioma, trObj, tx } from './traduce.js';
 import { siteHeader } from './chrome.js';
 import KZ from '../../assets/zona.js';
 import { idiomaDeCabecera } from './idioma.js';
@@ -244,11 +244,11 @@ export function render({ lang, path, kind, title, description, image, ogTitle, o
   <a class="pill" href="#" aria-disabled="true">${S.gp}</a>
   <a class="pill" href="#" aria-disabled="true">${S.as}</a>`;
   return `<!doctype html>
-<html lang="${en ? 'en' : 'es'}">
+<html lang="${en || 'es'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-${erroresScript()}
+${erroresScript()}${scriptsIdioma(en)}
 ${head}
 <meta name="theme-color" content="#0A0A0A">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png"><link rel="manifest" href="/site.webmanifest">

@@ -302,6 +302,16 @@ function makeI18N(EN, opts = {}) {
     get locale() { return KL_LOCALE(lang); },
     /** La versión de las páginas públicas que le toca: 'es' o 'en'. */
     get pub() { return esOEn(lang); },
+    /** Un enlace a la web pública en el idioma elegido: la española, la inglesa
+     * o, con el idioma encendido en la web pública (§4zzz-web8; la cabecera lo
+     * dice en `data-idiomas`), la inglesa con su prefijo (`/fr/discover`). Los
+     * textos legales, la española o la inglesa (no se traducen). */
+    web(es, en) {
+      const publicos = (document.querySelector('header.top[data-idiomas]')?.dataset.idiomas || '').split(/\s+/);
+      if (lang === 'es' || lang === 'en' || !publicos.includes(lang)) return esOEn(lang) === 'en' ? en : es;
+      if (/^\/en\/(privacy|terms|business-terms|cookies|community-guidelines|legal-notice|delete-account)(?=[/?#]|$)/.test(en)) return esOEn(lang) === 'en' ? en : es;
+      return String(en).replace(/^\/en(?=[/?#]|$)/, `/${lang}`);
+    },
     translate, t, setLang, pickers,
   };
 }

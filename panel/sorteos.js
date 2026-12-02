@@ -50,8 +50,8 @@ async function sorteoRpc(fn, args) {
   if (r && r.ok === false) throw Object.assign(new Error(sorteoError(r.error)), { clave: r.error });
   return r;
 }
-const sorteoPub = (id) => `${I18N.pub === 'en' ? '/en/giveaway/' : '/sorteo/'}${id}`;
-const sorteoHistoria = (id) => `${I18N.pub === 'en' ? '/en/story/s/' : '/historia/s/'}${id}`;
+const sorteoPub = (id) => `${I18N.web('/sorteo', '/en/giveaway')}/${id}`;
+const sorteoHistoria = (id) => `${I18N.web('/historia/s', '/en/story/s')}/${id}`;
 const sorteoAbierto = (g) => g.status === 'active' && new Date(g.ends_at) > new Date();
 /** «Abierto · termina el 14 de octubre, 21:00» / «Terminado» / «Cancelado». */
 const sorteoEstado = (g) => (g.status === 'cancelled' ? bi('Cancelado', 'Cancelled')

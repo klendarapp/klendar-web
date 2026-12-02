@@ -19,17 +19,11 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     var ingresos = cobras * g;
     var margen = ingresos * m / 100;
     var paraPagarlo = cobras * m / 100 > 0 ? Math.ceil(plan / (cobras * m / 100)) : 0;
-    $('c-out').innerHTML = en
-      ? '<b>' + eur(ingresos) + ' a month</b> through the till from that offer, '
-        + eur(margen) + ' in margin.' + (plan ? ' The plan costs ' + eur(plan) + ' + VAT: '
-        + '<b>' + paraPagarlo + (paraPagarlo === 1 ? ' redemption' : ' redemptions') + '</b> a month pays for it.' : '')
-        + '<br><span class="mu">Each person pays you ' + eur(cobras) + ' instead of ' + eur(t) + '. '
-        + 'If they were coming anyway, the discount costs you ' + eur(t * d / 100 * g) + '.</span>'
-      : '<b>' + eur(ingresos) + ' al mes</b> de caja con esa oferta, '
-        + eur(margen) + ' de margen.' + (plan ? ' El plan cuesta ' + eur(plan) + ' + IVA: lo pagas con '
-        + '<b>' + paraPagarlo + (paraPagarlo === 1 ? ' canje' : ' canjes') + '</b> al mes.' : '')
-        + '<br><span class="mu">Cada persona te paga ' + eur(cobras) + ' en vez de ' + eur(t) + '. '
-        + 'Si esa gente iba a venir igual, el descuento te cuesta ' + eur(t * d / 100 * g) + '.</span>';
+    $('c-out').innerHTML = KLW.t(en, '<b>{0} al mes</b> de caja con esa oferta, {1} de margen.', '<b>{0} a month</b> through the till from that offer, {1} in margin.', [eur(ingresos), eur(margen)])
+      + (plan ? KLW.t(en, ' El plan cuesta {0} + IVA: lo pagas con <b>{1}</b> al mes.', ' The plan costs {0} + VAT: <b>{1}</b> a month pays for it.',
+        [eur(plan), paraPagarlo + (paraPagarlo === 1 ? KLW.t(en, ' canje', ' redemption') : KLW.t(en, ' canjes', ' redemptions'))]) : '')
+      + '<br><span class="mu">' + KLW.t(en, 'Cada persona te paga {0} en vez de {1}. Si esa gente iba a venir igual, el descuento te cuesta {2}.',
+        'Each person pays you {0} instead of {1}. If they were coming anyway, the discount costs you {2}.', [eur(cobras), eur(t), eur(t * d / 100 * g)]) + '</span>';
   }
   ['c-ticket', 'c-desc', 'c-gente', 'c-margen'].forEach(function (id) {
     $(id).addEventListener('input', calc);

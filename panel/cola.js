@@ -67,7 +67,7 @@ const colaQueda = (iso) => {
 };
 /** «8,5» (los minutos de la espera media, con un decimal). */
 const colaMinutos = (m) => Number(m).toLocaleString(LOC(), { maximumFractionDigits: 1 });
-const colaCartelUrl = (code) => `${I18N.pub === 'en' ? '/en/poster/queue/' : '/cartel/cola/'}${encodeURIComponent(code || '')}`;
+const colaCartelUrl = (code) => `${I18N.web('/cartel/cola', '/en/poster/queue')}/${encodeURIComponent(code || '')}`;
 
 PAGES.cola = async (v) => {
   let d = await colaRpc('business_queue', { p_business: BIZ.id });
@@ -119,7 +119,7 @@ PAGES.cola = async (v) => {
       </div>` : ''}
       <h2 class="cola-h2">${esc(I18N.t('Pantalla para la puerta'))}</h2>
       <p class="muted">${esc(I18N.t('Ábrela en una tele o una tablet: enseña los números que tocan, sin nombres.'))}</p>
-      <div class="cola-acciones"><a class="btn" href="${esc(`${I18N.pub === 'en' ? '/en/queue/' : '/cola/'}${encodeURIComponent(d.code || '')}?pantalla=1`)}" target="_blank" rel="noopener">${esc(I18N.t('Pantalla para la puerta'))}</a></div>
+      <div class="cola-acciones"><a class="btn" href="${esc(`${I18N.web('/cola', '/en/queue')}/${encodeURIComponent(d.code || '')}?pantalla=1`)}" target="_blank" rel="noopener">${esc(I18N.t('Pantalla para la puerta'))}</a></div>
       </div>`;
 
   const pinta = () => {

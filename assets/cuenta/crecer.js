@@ -374,7 +374,7 @@ RUTAS.avisame = async (_partes, params, crudo) => {
   }
   if (r?.status === 'live') {
     hecho({ titulo: t('Klendar ya está aquí'), texto: t('Ya hay sitios en Klendar cerca. Míralos en Descubre.'),
-      volver: PUB_EN ? '/en/discover' : '/descubre', volverTxt: t('Ir a Descubre'), lista: '/cuenta/pedidos', listaTxt: t('Lo que has pedido') });
+      volver: I18N.web('/descubre', '/en/discover'), volverTxt: t('Ir a Descubre'), lista: '/cuenta/pedidos', listaTxt: t('Lo que has pedido') });
     return;
   }
   const z = r?.zone || zona;

@@ -17,7 +17,7 @@
 //   cambio de contraseña se ve en menos de un minuto, también contando la
 //   caché del navegador.
 
-import { enDe, rx } from './traduce.js';
+import { enDe, rx, trObj } from './traduce.js';
 import { categoriasSinFoto } from './sinfoto.js';
 import { alergenosDeCategoria, cartaDeCategoria, categoriaDe, hayAlergenos, textoCarta } from './carta.js';
 import { enlaceCuenta } from './cuenta.js';
@@ -82,7 +82,7 @@ export async function tableQrPage(token, lang) {
   await categoriasSinFoto();
   const en = enDe(lang);
   // `let`: el nombre de la carta, según su tipo, llega después.
-  let S = T[en ? 'en' : 'es'];
+  let S = trObj(en, T.es, T.en);
   const path = `${rx(en, '', '/en')}/m/${token}`;
   const info = /^[A-Za-z0-9_-]{16}$/.test(token || '') ? await rpc('table_qr_info', { p_token: token }) : null;
   const fichaDe = (slug) => `${rx(en, '', '/en')}/b/${encodeURIComponent(slug)}`;

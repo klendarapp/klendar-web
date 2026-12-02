@@ -11,7 +11,7 @@
 // Elegir hasta 3 y «Pedir presupuesto» lo hace /assets/grupos.js: lleva a
 // «Tu cuenta» (`#/grupos/pedir?b=<id>,<id>`), que pide entrar.
 
-import { enDe, rx, tx } from './traduce.js';
+import { enDe, nombreEn, rx, tx } from './traduce.js';
 import { enlaceCuenta } from './cuenta.js';
 import { ARRANQUE, compilaAlArrancar, esc, html, rows, rpcAll } from './page.js';
 import KG from '../../assets/textos-grupos.js';
@@ -114,7 +114,7 @@ export async function gruposPage(url, lang) {
   // Con una ciudad, desde su punto: «En Málaga» o «A 30 km de Málaga», no «12 km» como si fuera desde aquí (I1).
   // Con la celda, la distancia desde su centro no es la tuya: la pone el navegador con tu punto (`data-lat`).
   ajustaDistancias(lista, { cerca: e.cerca, aprox: e.cerca, centro: ciudadK ? {} : null, nombre: ciudadK?.name || '', lang });
-  const nombreCat = new Map((cats || []).map((c) => [c.id, (c.names && (c.names[en ? 'en' : 'es'] || c.names.es)) || c.slug || '']));
+  const nombreCat = new Map((cats || []).map((c) => [c.id, (c.names && (nombreEn(en, c.names) || c.names.es)) || c.slug || '']));
 
   const link = (cambios) => {
     const b = { ...e, ...cambios };

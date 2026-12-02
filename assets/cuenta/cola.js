@@ -172,7 +172,7 @@ const colaCartelMalo = () => pinta(pantallaVacia({
   titulo: t('Este cartel ya no funciona'),
   texto: t('Puede que el local lo haya cambiado. Pide el nuevo en la puerta.'),
   // Como la página pública y la app: a ver qué hay cerca.
-  botones: `<a class="pill accent" href="${PUB_EN ? '/en/discover' : '/descubre'}">${esc(t('Ver qué hay cerca'))}</a>`,
+  botones: `<a class="pill accent" href="${I18N.web('/descubre', '/en/discover')}">${esc(t('Ver qué hay cerca'))}</a>`,
 }));
 
 RUTAS.cola = async ([code]) => {
@@ -229,7 +229,7 @@ RUTAS.cola = async ([code]) => {
         titulo: t('La cola no está disponible'),
         texto: EN ? `${b.name} doesn't have the virtual queue right now. Ask at the door.`
           : `Ahora mismo ${b.name} no tiene la cola virtual. Pregunta en la puerta.`,
-        botones: `<a class="pill accent" href="${PUB_EN ? '/en/discover' : '/descubre'}">${esc(t('Ver qué hay cerca'))}</a>`,
+        botones: `<a class="pill accent" href="${I18N.web('/descubre', '/en/discover')}">${esc(t('Ver qué hay cerca'))}</a>`,
       }));
       return;
     }

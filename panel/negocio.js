@@ -189,7 +189,7 @@ function negHerramientas(c) {
 }
 
 /** La pegatina de escaparate de este negocio (en el idioma del panel). */
-const pegatinaUrl = () => new URL(`${I18N.pub === 'en' ? '/en/poster/sticker/' : '/cartel/pegatina/'}${encodeURIComponent(BIZ.id)}${['es', 'en'].includes(I18N.lang) ? '' : `?lang=${encodeURIComponent(I18N.lang)}`}`, location.href).href;
+const pegatinaUrl = () => new URL(`${I18N.web('/cartel/pegatina', '/en/poster/sticker')}/${encodeURIComponent(BIZ.id)}${['es', 'en'].includes(I18N.lang) ? '' : `?lang=${encodeURIComponent(I18N.lang)}`}`, location.href).href;
 
 /** El título de un grupo (los de la app). */
 function negTitulo(g, lista, c) {

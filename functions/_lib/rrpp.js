@@ -14,7 +14,7 @@
 // «Tu cuenta» si la hay (para apuntar a la persona en esta sesión del
 // local). Fuera del horario de la lista, dice cuándo abre (`link_closed`).
 
-import { enDe, tx, rx } from './traduce.js';
+import { enDe, rx, trObj, tx } from './traduce.js';
 import { esc, html, rpc, rpcAll, supabasePublic } from './page.js';
 import { datosDeNegocios, publicPage } from './public.js';
 import './tarjeta.js';
@@ -33,7 +33,7 @@ export async function promoterLinkPage(rawCode, lang) {
   const en = enDe(lang);
   const code = KR.codigoValido(rawCode);
   const path = `${rx(en, '', '/en')}/rp/${code || encodeURIComponent(String(rawCode || '').slice(0, 32))}`;
-  const S = KR.T[en ? 'en' : 'es'];
+  const S = trObj(en, KR.T.es, KR.T.en);
   const sp = supabasePublic();
   // El script del navegador: la sesión (apuntarse) y, si el servidor no ha
   // podido, abrir el enlace desde aquí.

@@ -109,9 +109,9 @@ function destinoWeb(ruta) {
   // del sorteo, que con tu sesión enseña lo tuyo.
   if ((m = r.match(/^\/groups\/requests\/([0-9a-f-]{36})/i))) return `/cuenta/grupos/${m[1]}`;
   if (r.startsWith('/groups/requests')) return '/cuenta/grupos';
-  if (r.startsWith('/groups')) return PUB_EN ? '/en/groups' : '/grupos';
-  if ((m = r.match(/^\/giveaways\/([0-9a-f-]{36})/i))) return `${PUB_EN ? '/en/giveaway/' : '/sorteo/'}${m[1]}`;
-  if (r.startsWith('/giveaways')) return PUB_EN ? '/en/giveaways' : '/sorteos';
+  if (r.startsWith('/groups')) return I18N.web('/grupos', '/en/groups');
+  if ((m = r.match(/^\/giveaways\/([0-9a-f-]{36})/i))) return `${I18N.web('/sorteo', '/en/giveaway')}/${m[1]}`;
+  if (r.startsWith('/giveaways')) return I18N.web('/sorteos', '/en/giveaways');
   // Cola virtual: «¡Te toca!», «Se ha pasado tu turno»… → el turno.
   if ((m = r.match(/^\/cola\/([A-Za-z0-9_-]{16})/))) return `/cuenta/cola/${m[1]}`;
   // Te aviso cuando esté listo: «Tu pedido está listo en…» → el pedido.
@@ -140,14 +140,14 @@ function destinoWeb(ruta) {
   // «Real Madrid – Barça, hoy a las 21:00»: la página pública del partido,
   // con los bares que lo ponen. Los equipos que sigues, a «Lo que sigues».
   if (r.startsWith('/partidos/equipos')) return '/cuenta/sigues?apartado=equipos';
-  if ((m = r.match(/^\/partidos\/([0-9a-f-]{36})/i))) return `${PUB_EN ? '/en/matches/' : '/partidos/'}${m[1]}`;
-  if (r.startsWith('/partidos')) return PUB_EN ? '/en/matches' : '/partidos';
+  if ((m = r.match(/^\/partidos\/([0-9a-f-]{36})/i))) return `${I18N.web('/partidos', '/en/matches')}/${m[1]}`;
+  if (r.startsWith('/partidos')) return I18N.web('/partidos', '/en/matches');
   // «DJ Nano actúa cerca» va a la publicación (`/offer/<id>`, arriba). La
   // página de un artista y los artistas que sigues, por si llegan.
   if ((m = r.match(/^\/artists?\/([a-z0-9-]+)$/i)) && m[1] !== 'following') return `${pre}/a/${m[1].toLowerCase()}`;
   // «Klendar ya está en Teruel» (crecer): a Descubre. «[Local] ya está en
   // Klendar» va a su ficha (`/business/<id>`, arriba).
-  if (r === '/') return PUB_EN ? '/en/discover' : '/descubre';
+  if (r === '/') return I18N.web('/descubre', '/en/discover');
   if (r.startsWith('/artists')) return '/cuenta/sigues?apartado=artistas';
   return '';
 }
@@ -260,7 +260,7 @@ RUTAS.notificaciones = async () => {
       texto: t('Añade negocios a favoritos y crea un «Avísame si…» para no perderte nada.'),
       // Lo que dice el texto, a un toque (como la app): favoritos (Descubre)
       // y «Avísame si…» (crear un aviso).
-      botones: `<a class="pill accent" href="${PUB_EN ? '/en/discover' : '/descubre'}">${esc(t('Descubrir negocios'))}</a>
+      botones: `<a class="pill accent" href="${I18N.web('/descubre', '/en/discover')}">${esc(t('Descubrir negocios'))}</a>
         <a class="pill" href="/cuenta/alerta/nueva">${esc(t('Nuevo aviso'))}</a>
         <a class="pill ghost" href="/cuenta/ajustes/notificaciones">${esc(t('Qué notificaciones recibo'))}</a>`,
     })}`);
@@ -1277,7 +1277,7 @@ RUTAS['tus-datos'] = async () => {
         ${punto('smartphone', t('Solo en este navegador, sin mandárnoslo: tus últimas búsquedas y lo que ya has visto en Descubre.'))}
         ${punto('visibility_off', t('Quitar algo de tus listas solo lo esconde para ti: sigue guardado como dice la Política de privacidad.'))}
       </ul>
-      ${fila({ href: PUB_EN ? '/en/privacy' : '/privacidad', icono: 'privacy_tip', titulo: t('Todo el detalle, en la Política de privacidad'), fuera: true })}
+      ${fila({ href: I18N.web('/privacidad', '/en/privacy'), icono: 'privacy_tip', titulo: t('Todo el detalle, en la Política de privacidad'), fuera: true })}
     </div>
     ${YO ? `<div class="lista" style="margin-top:12px">
       <button type="button" class="fila fila-btn" id="td-descargar">${ic('download')}
@@ -2397,7 +2397,7 @@ RUTAS.reclamar = async ([id]) => {
       <p class="err" id="err" role="alert"></p>
       <button class="pill accent" id="enviar">${esc(t('Enviar la reclamación'))}</button>
       <p class="muted">${esc(t('Solo lo ve el equipo de Klendar. La prueba se borra 6 meses después de resolver la reclamación.'))}
-        <a href="${PUB_EN ? '/en/privacy' : '/privacidad'}">${esc(t('Política de privacidad'))}</a></p>${notaLegal()}
+        <a href="${I18N.web('/privacidad', '/en/privacy')}">${esc(t('Política de privacidad'))}</a></p>${notaLegal()}
     </form>`);
 
   const f = $('#f');
@@ -2627,7 +2627,7 @@ RUTAS.denunciar = async ([tipo, id], params) => {
       <p class="muted pie-form" id="csam" hidden>${esc(t('En una denuncia por abuso sexual infantil, tu nombre y tu correo son opcionales. Si nos dejas el correo, te contaremos qué hemos hecho.'))}</p>
       <label class="check"><input type="checkbox" name="fe"> ${esc(t('Declaro de buena fe que la información y las afirmaciones de esta denuncia son exactas y completas.'))}</label>
       <p class="muted pie-form">${esc(t('Usamos tu nombre y tu correo solo para tramitar la denuncia y contestarte; no se los damos a quien publicó el contenido.'))}
-        <a href="${PUB_EN ? '/en/privacy' : '/privacidad'}" target="_blank">${esc(t('Política de privacidad'))}</a></p>${notaLegal()}
+        <a href="${I18N.web('/privacidad', '/en/privacy')}" target="_blank">${esc(t('Política de privacidad'))}</a></p>${notaLegal()}
       <p class="err" id="err" role="alert"></p>
       ${HUECO_CAPTCHA}
       <button class="pill accent" id="enviar">${esc(t('Enviar denuncia'))}</button>

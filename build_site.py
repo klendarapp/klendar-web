@@ -239,8 +239,11 @@ def relocaliza(html_, lang):
                 h = _re_idioma.sub(r'lang=(es|en)\b', 'lang=' + lang, h)
             return m.group(1) + h + m.group(3)
         es_path, en_path = alternates(base)
-        if es_legal(base) or (base not in ALT and base not in ALT_EN and not base.startswith('/en')):
+        if base not in ALT and base not in ALT_EN and not base.startswith('/en'):
             return m.group(0)
+        if es_legal(base):
+            legal = es_path if lang in ('ca', 'gl', 'eu') else en_path
+            return m.group(1) + legal + (q + consulta if q else '') + ('#' + resto if resto else '') + m.group(3)
         nueva = ruta_en(lang, es_path, en_path) + (q + consulta if q else '') + ('#' + resto if resto else '')
         return m.group(1) + nueva + m.group(3)
     return _re_idioma.sub(r'(href=")([^"]+)(")', cambia, html_)
@@ -270,6 +273,19 @@ def soporte_nuevo(lang):
 # preguntas, portada…) envuelven todo el <body>; el pie de la web lo lleva
 # también alrededor de su correo (functions/_lib/chrome.js).
 EMAIL_OFF, EMAIL_ON = '<!--email_off-->', '<!--/email_off-->'
+
+
+def idiomas_nuevos_en(html_, tipo, hacer):
+    """«Tu cuenta» y el panel: detrás de `<!--/<tipo>-EN-->`, un bloque por
+    idioma nuevo encendido (`<!--CABECERA-FR--><div data-only="fr" hidden>…`);
+    los que ya no están encendidos, fuera. Apagados, el fichero queda igual."""
+    import re as _r
+    html_ = _r.sub(r'<!--%s-(CA|GL|EU|FR|DE|IT)-->.*?<!--/%s-\1-->' % (tipo, tipo), '', html_, flags=_r.S)
+    fin = '<!--/%s-EN-->' % tipo
+    if NUEVOS and fin in html_:
+        bloques = ''.join('<!--%s-%s--><div data-only="%s" hidden>%s</div><!--/%s-%s-->' % (tipo, l.upper(), l, hacer(l), tipo, l.upper()) for l in NUEVOS)
+        html_ = html_.replace(fin, fin + bloques, 1)
+    return html_
 
 
 def scripts_idioma(lang):
@@ -737,6 +753,21 @@ if __name__ == '__main__':
         io.open(f'{l}/how-it-works.html', 'w', encoding='utf-8', newline='\n').write(como_funciona(T[l]))
         io.open(f'{l}/support.html', 'w', encoding='utf-8', newline='\n').write(doc_page(T[l], f'/{l}/support', *soporte_nuevo(l)))
         print(f'ok: {l}.html, {l}/how-it-works.html, {l}/support.html')
+    # `_redirects`: la barra final de las páginas estáticas de los idiomas
+    # nuevos (`/fr/pricing/` → `/fr/pricing`), en su bloque; apagados, sin bloque.
+    import re as _re_r
+    _red = io.open('_redirects', encoding='utf-8').read()
+    NL = chr(10)
+    _red = _re_r.sub(NL + r'# web8 \(lo pone build_site\.py\).*?# /web8' + NL, NL, _red, flags=_re_r.S)
+    if NUEVOS:
+        _lineas = []
+        for l in NUEVOS:
+            _lineas.append(f'/{l}/ /{l} 301')
+            for _f in sorted(os.listdir(l)) if os.path.isdir(l) else []:
+                if _f.endswith('.html') and _f != '404.html':
+                    _lineas.append(f'/{l}/{_f[:-5]}/ /{l}/{_f[:-5]} 301')
+        _red = _red.rstrip(NL) + NL + '# web8 (lo pone build_site.py)' + NL + NL.join(_lineas) + NL + '# /web8' + NL
+    io.open('_redirects', 'w', encoding='utf-8', newline=chr(10)).write(_red)
     io.open('robots.txt', 'w', encoding='utf-8', newline=chr(10)).write(robots())
     io.open('sitemap.xml', 'w', encoding='utf-8', newline=chr(10)).write(sitemap())
     print('ok: index.html, en.html, en/support.html, robots.txt, sitemap.xml')
@@ -760,6 +791,8 @@ if __name__ == '__main__':
             app = _re.sub(r'<!--%s-->.*?<!--/%s-->' % (marca, marca),
                           lambda _m, h=html_, m=marca: '<!--%s-->%s<!--/%s-->' % (m, h, m),
                           app, flags=_re.S)
+        app = idiomas_nuevos_en(app, 'CABECERA', lambda l: cabecera(l, '/cuenta?lang=es', '/cuenta?lang=en').replace('href="#contenido"', 'href="#view"'))
+        app = idiomas_nuevos_en(app, 'PIE', lambda l: FOOTER_HTML[l])
         io.open(ruta, 'w', encoding='utf-8', newline=chr(10)).write(app)
         print('ok: cuenta.html (cabecera y pie)')
 
@@ -773,5 +806,6 @@ if __name__ == '__main__':
             panel = _re.sub(r'<!--%s-->.*?<!--/%s-->' % (marca, marca),
                             lambda _m, h=html_, m=marca: '<!--%s-->%s<!--/%s-->' % (m, h, m),
                             panel, flags=_re.S)
+        panel = idiomas_nuevos_en(panel, 'CABECERA', lambda l: cabecera(l, '/panel?lang=es', '/panel?lang=en').replace('href="#contenido"', 'href="#view"'))
         io.open(ruta, 'w', encoding='utf-8', newline=chr(10)).write(panel)
         print('ok: panel.html (cabecera)')

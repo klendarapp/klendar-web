@@ -78,7 +78,7 @@ const listoCartelMalo = () => pinta(pantallaVacia({
   titulo: t('Este código ya no vale'),
   texto: t('Los pedidos se borran cada día a las 6:00. Si acabas de pedir, pregunta en el mostrador.'),
   // Como la página pública y la app: a ver qué hay cerca.
-  botones: `<a class="pill accent" href="${PUB_EN ? '/en/discover' : '/descubre'}">${esc(t('Ver qué hay cerca'))}</a>`,
+  botones: `<a class="pill accent" href="${I18N.web('/descubre', '/en/discover')}">${esc(t('Ver qué hay cerca'))}</a>`,
 }));
 
 /** «Mientras esperas»: favoritos y lo de hoy del local (como mucho tres:

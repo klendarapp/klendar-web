@@ -24,7 +24,7 @@
 const KAr = globalThis.KlendarArtistas;
 const SA = () => KAr.t(LANG);
 const UUID_AR = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const artistaWeb = (slug) => `${PUB_EN ? '/en' : ''}/a/${encodeURIComponent(slug)}`;
+const artistaWeb = (slug) => `${I18N.web('', '/en')}/a/${encodeURIComponent(slug)}`;
 /** La foto (o la inicial) de un artista, pequeña. */
 const avatarArtista = (a) => (KAr.seguro(a.photo_url)
   ? `<img class="art-av" src="${esc(a.photo_url)}" alt="" width="44" height="44" loading="lazy" decoding="async">`

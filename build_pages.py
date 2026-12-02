@@ -8,7 +8,8 @@
 import io
 import os
 
-from build_site import NO_EXISTE_NUEVOS, NUEVOS, PRECIOS, REDES_HTML, T, doc_page, footer, head
+from build_site import NO_EXISTE_NUEVOS, NUEVOS, PRECIOS, REDES_HTML, T, _chrome, doc_page, footer, head, relocaliza
+import paginas_idiomas as PI
 
 # Precios reales de `subscription_plans` (Supabase). Si cambian allí, aquí.
 PLANES = [
@@ -64,7 +65,7 @@ PAGINAS['para-negocios'] = (
   <div class="calc-fila"><label for="c-margen">Margen sobre el ticket</label><span class="calc-campo"><input type="number" id="c-margen" value="60" min="5" max="100" step="5" inputmode="decimal"><span class="calc-ud">%</span></span></div>
   <output id="c-out" for="c-ticket c-desc c-gente c-margen" aria-live="polite"></output>
 </div>
-<script src="/assets/calculadora.js?v=1" defer></script>
+<script src="/assets/calculadora.js?v=2" defer></script>
 
 <h2>Lo que no hacemos</h2>
 <p>No vendemos tus datos ni los de tus clientes, no cobramos por canje y no ponemos tu oferta por delante de otra porque pagues más: <a href="/preguntas">en la app el orden de serie es «Recomendado»</a> (el tiempo de hoy, lo más nuevo y los gustos de cada persona) y cada uno puede cambiarlo en los filtros («Más cerca», «Empieza antes» o «Lo más nuevo»); la cuota no cuenta. Hoy no se vende destacar publicaciones; si algún día se puede, <strong>se dirá</strong> en cada una.</p>
@@ -111,7 +112,7 @@ PAGINAS['para-negocios'] = (
   <div class="calc-fila"><label for="c-margen">Margin on the ticket</label><span class="calc-campo"><input type="number" id="c-margen" value="60" min="5" max="100" step="5" inputmode="decimal"><span class="calc-ud">%</span></span></div>
   <output id="c-out" for="c-ticket c-desc c-gente c-margen" aria-live="polite"></output>
 </div>
-<script src="/assets/calculadora.js?v=1" defer></script>
+<script src="/assets/calculadora.js?v=2" defer></script>
 
 <h2>What we don't do</h2>
 <p>We don't sell your data or your customers' data, we don't charge per redemption, and we don't put your offer ahead of another because you pay more: <a href="/en/faq">in the app the default order is “Recommended”</a> (today's weather, what's newest and each person's interests) and anyone can change it in the filters (“Nearest”, “Starts soonest” or “Newest”); your plan doesn't count. Featuring publications isn't sold today; if it ever is, each one <strong>will say so</strong>.</p>
@@ -496,6 +497,18 @@ def novedades_html(lang):
     import json as _json
     datos = _json.load(io.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'novedades.json'), encoding='utf-8'))
     comprueba_novedades(datos)
+    if lang in PI.NOVEDADES_T:
+        n = PI.NOVEDADES_T[lang]
+        partes = ['<p class="lead" data-novedades>' + n['lead'] + '</p>']
+        for v in datos['versiones']:
+            titulo = n['version'] + _h.escape(v['version']) + n.get('version_sufijo', '')
+            if v.get('proxima'):
+                titulo += ' · ' + n['proxima']
+            puntos = ''.join(f'<li>{_h.escape(p)}</li>' for p in v[lang])
+            partes.append(f'<h2 id="v{_h.escape(v["version"])}">{titulo}</h2>\n<ul>{puntos}</ul>')
+        partes.append('<p class="note">' + n['nota'] + '</p>')
+        partes.append(f'<script src="/assets/novedades.js?v={NOVEDADES_JS_V}" defer></script>')
+        return '\n'.join(partes) + '\n'
     en = lang == 'en'
     partes = ['<p class="lead" data-novedades>' + ("What's new in each version of the Klendar app. Update it from Google Play or the App Store to get it."
                                                     if en else 'Lo nuevo de cada versión de la app de Klendar. Actualízala desde Google Play o la App Store para tenerlo.') + '</p>']
@@ -881,6 +894,40 @@ if __name__ == '__main__':
                 doc_page(T[lang], path, title, desc, body,
                          pestana=PESTANAS.get(es_slug, (None, None))[lang == 'en'], extra=noindex))
         print('ok', es_slug, '·', en_slug)
+
+    # Los idiomas nuevos encendidos (§4zzz-web8): las mismas páginas en
+    # /<idioma>/<slug inglés>, con los textos de paginas_idiomas.py (las
+    # Preguntas, de la Ayuda en 8 idiomas; las Novedades, de novedades.json).
+    if NUEVOS and PRECIOS:
+        raise SystemExit('Con los precios encendidos faltan las páginas con precio en los idiomas nuevos (paginas_idiomas.py).')
+    for l in NUEVOS:
+        i = PI.L.index(l)
+        AYUDA_T[l] = dict(PI.AYUDA_T_NUEVOS[l], sugerencias=f'/cuenta/sugerencias?lang={l}')
+        redes_l = _chrome('redesHtml', l, {'estilo': 'display:inline-flex;align-items:center;gap:6px;min-height:44px'})
+        os.makedirs(l, exist_ok=True)
+        for es_slug, (en_slug, _t, _te, _d, _de, b_es, _be) in PAGINAS.items():
+            tab = None
+            if es_slug == 'preguntas':
+                title, desc, body = PI.PREGUNTAS_T['t'][i], PI.PREGUNTAS_T['d'][i], ayuda_html(l)
+            elif es_slug == 'novedades':
+                title, desc, body = PI.NOVEDADES_T[l]['t'], PI.NOVEDADES_T[l]['d'], novedades_html(l)
+            else:
+                tr = PI.PAGINAS_TRAD[es_slug]
+                title, desc = tr['t'][i], tr['d'][i]
+                tab = tr['tab'][i] if 'tab' in tr else None
+                body = b_es
+                if tr.get('redes'):
+                    body = body.replace(REDES_HTML['es'], redes_l)
+                # Lo más largo primero (un trozo corto no puede romper uno largo).
+                for es_txt, trad in sorted(tr['f'], key=lambda x: -len(x[0])):
+                    assert es_txt in body, f'paginas_idiomas.py: «{es_txt[:60]}…» ya no está en {es_slug}; ponlo al día'
+                    body = body.replace(es_txt, trad[i])
+            body = relocaliza(body, l)
+            path = f'/{l}/{en_slug}'
+            noindex = '<meta name="robots" content="noindex">' if es_slug == 'precios' and not PRECIOS else ''
+            io.open(f'{l}/{en_slug}.html', 'w', encoding='utf-8', newline='\n').write(
+                doc_page(T[l], path, title, desc, body, pestana=tab, extra=noindex))
+        print('ok', l, len(PAGINAS), 'páginas')
 
     # El centro de ayuda para la app (la descarga y la guarda; lleva una
     # copia dentro: `python tool/sync_help.py` en el repo de la app).

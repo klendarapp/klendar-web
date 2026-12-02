@@ -52,7 +52,8 @@ const PAGINAS = [
   ['/explorar?vista=calendario', '/en/explore?view=calendar'], ['/agenda/madrid', '/en/whats-on/madrid'], ['/hoy/madrid', '/en/today/madrid'],
   [`/o/${plan.id}`, `/en/o/${plan.id}`], [`/b/${neg.slug}`, `/en/b/${neg.slug}`], ['/partidos', '/en/matches'], ['/grupos', '/en/groups'],
   ['/guia/navidad', '/en/guide/navidad'], ['/como-funciona', '/en/how-it-works'], ['/para-negocios', '/en/for-business'], ['/precios', '/en/pricing'],
-  ['/preguntas', '/en/faq'], ['/soporte', '/en/support'],
+  ['/preguntas', '/en/faq'], ['/soporte', '/en/support'], ['/sorteos', '/en/giveaways'], [`/historia/o/${plan.id}`, `/en/story/o/${plan.id}`],
+  ['/coleccion/con-ninos/madrid', '/en/collection/con-ninos/madrid'], ['/novedades', '/en/whats-new'], ['/sobre', '/en/about'], ['/prensa', '/en/press'],
 ];
 const nav = await chromium.launch();
 const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES' });
@@ -92,7 +93,7 @@ for (const [es, en] of PAGINAS) {
     const { v, plant } = traducidos(l);
     const iguales = new Set([...(IGUALES['*'] || []), ...(IGUALES[l] || []), ...v]);
     const lista = informe[l] ||= [];
-    if (t.status >= 400) { lista.push(`${ruta}: ${t.status}`); continue; }
+    if (t.status >= 400) { if (tEn.status < 400) lista.push(`${ruta}: ${t.status} (en inglés, ${tEn.status})`); continue; }
     const reIg = [...iguales].filter((x) => String(x).startsWith('re:')).map((x) => new RegExp(x.slice(3)));
     for (const x of t.textos) if (ui.has(x) && !iguales.has(x) && !plant.some((re) => re.test(x)) && !reIg.some((re) => re.test(x))) lista.push(`${ruta}: «${x.slice(0, 90)}»`);
     Object.assign(faltan[l] ||= {}, t.faltan);

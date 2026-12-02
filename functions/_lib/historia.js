@@ -26,7 +26,7 @@
 // que no se abre. Con el código en la dirección, la página es privada
 // (sin buscadores, sin caché compartida y sin contador).
 
-import { enDe, rx, tx } from './traduce.js';
+import { enDe, nombreEn, rx, trObj, tx } from './traduce.js';
 import { esc, html, isUuid, rows, rpc, rpcAll, jsonEnScript } from './page.js';
 import {
   arteDe, AGENDA_COLOR, BASE, benefit, bizPath, collectionBase, esGenerica, firstPhoto, isSlug, isVideo, publicPage, slugDe, zonaDe,
@@ -97,7 +97,7 @@ export const storyPath = (lang, kind, ref) => `${rx(enDe(lang), '/historia', '/e
  * con su origen) y las instrucciones son las de WhatsApp. */
 export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
   const en = enDe(lang);
-  const S = T[en ? 'en' : 'es'];
+  const S = trObj(en, T.es, T.en);
   const wa = para === 'whatsapp';
   const raw = String(ref || '');
   const self = storyPath(lang, kind, raw);
@@ -157,7 +157,7 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
     if (b.category_id && isUuid(b.category_id)) {
       try {
         const c = (await rows('categories', `select=names&id=eq.${b.category_id}`))?.[0];
-        categoria = (c?.names && (c.names[en ? 'en' : 'es'] || c.names.es)) || '';
+        categoria = (c?.names && (nombreEn(en, c.names) || c.names.es)) || '';
       } catch { /* sin gremio: solo la ciudad */ }
     }
     const fotos = (b.gallery || []).filter(https);
@@ -184,7 +184,7 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
     ]);
     const col = (cols || []).find((c) => c.slug === slug);
     if (!col) return notFound(lang, self, 'o');
-    const pick = (m) => (m && (m[en ? 'en' : 'es'] || m.es)) || '';
+    const pick = (m) => (m && (nombreEn(en, m) || m.es)) || '';
     const items = res?.items || [];
     const portada = items.map((i) => firstPhoto((i.images || []).filter(https))).find(Boolean) || null;
     const total = Number(res?.total ?? items.length) || 0;

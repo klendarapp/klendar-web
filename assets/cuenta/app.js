@@ -128,7 +128,13 @@ const MARCA_HECHO = '<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden
 (() => {
   const queda = LANG;
   const otra = EN ? 'es' : 'en';
-  if (NUEVO && PUB_EN) {
+  // Con su idioma encendido en la web pública (§4zzz-web8) hay barra y pie
+  // propios (`data-only="fr"`): esos, y fuera los españoles.
+  const propia = NUEVO && $$(`[data-only="${LANG}"]`).length > 0;
+  // Las de los demás idiomas nuevos, fuera (llevan los mismos id que la buena).
+  for (const el of $$('[data-only]')) if (/^(ca|gl|eu|fr|de|it)$/.test(el.dataset.only) && el.dataset.only !== LANG) el.remove();
+  if (propia) for (const el of $$('[data-only="es"]')) el.remove();
+  if (NUEVO && PUB_EN && !propia) {
     // Las dos cabeceras (y los dos pies) son iguales enlace por enlace.
     const es = $$('[data-only="es"]');
     const en = $$('[data-only="en"]');
@@ -211,7 +217,7 @@ function beneficio(d, precio, moneda) {
   if (precio === 0) return t('Gratis');
   return precio != null ? money(precio, moneda) : '';
 }
-const pre = PUB_EN ? '/en' : '';
+const pre = I18N.web('', '/en');
 // Los precios del plan y la prueba de 30 días: con el interruptor de la web
 // (`PRECIOS` en functions/_lib/chrome.js), que deja `data-precios` en la
 // cabecera de esta página al generarla (build_site.py).
@@ -915,7 +921,7 @@ const seccionAyuda = (conSugerencias) => `
     <h2 class="seccion-t">${esc(t('Ayuda'))}</h2>
     <div class="lista">
       ${filaSvg({ href: '/cuenta/ayuda', icono: 'ayuda', titulo: t('Preguntas frecuentes'), detalle: t('Para ti y para negocios, con buscador') })}
-      ${fila({ href: PUB_EN ? '/en/whats-new' : '/novedades', icono: 'new_releases', titulo: t('Novedades'), detalle: t('Lo nuevo de cada versión de la app') })}
+      ${fila({ href: I18N.web('/novedades', '/en/whats-new'), icono: 'new_releases', titulo: t('Novedades'), detalle: t('Lo nuevo de cada versión de la app') })}
       ${conSugerencias ? fila({ href: '/cuenta/sugerencias', icono: 'lightbulb', titulo: t('Sugerencias y mejoras'), detalle: t('Cuéntanos qué cambiarías o qué falla') }) : ''}
       ${fila({ href: 'mailto:info@klendar.app', icono: 'mail', titulo: t('Contacto y soporte'), detalle: 'info@klendar.app' })}
       <!-- Los textos legales, en una sola fila (como la app: términos, privacidad, normas, aviso legal y fuentes). -->
@@ -931,11 +937,11 @@ function abreLegal() {
   d.innerHTML = `<button type="button" class="cerrar-hoja" aria-label="${esc(t('Cerrar'))}">×</button>
     <h2 id="legal-t">${esc(t('Legal'))}</h2>
     <div class="lista">
-      ${fila({ href: PUB_EN ? '/en/terms' : '/terminos', icono: 'description', titulo: t('Términos de uso'), fuera: true })}
-      ${fila({ href: PUB_EN ? '/en/privacy' : '/privacidad', icono: 'privacy_tip', titulo: t('Política de privacidad'), fuera: true })}
-      ${fila({ href: PUB_EN ? '/en/community-guidelines' : '/normas', icono: 'rule', titulo: t('Normas de la comunidad'), fuera: true })}
-      ${fila({ href: PUB_EN ? '/en/legal-notice' : '/aviso-legal', icono: 'info', titulo: t('Aviso legal'), fuera: true })}
-      ${fila({ href: PUB_EN ? '/en/sources' : '/fuentes', icono: 'copyright', titulo: t('Fuentes y licencias'), fuera: true })}
+      ${fila({ href: I18N.web('/terminos', '/en/terms'), icono: 'description', titulo: t('Términos de uso'), fuera: true })}
+      ${fila({ href: I18N.web('/privacidad', '/en/privacy'), icono: 'privacy_tip', titulo: t('Política de privacidad'), fuera: true })}
+      ${fila({ href: I18N.web('/normas', '/en/community-guidelines'), icono: 'rule', titulo: t('Normas de la comunidad'), fuera: true })}
+      ${fila({ href: I18N.web('/aviso-legal', '/en/legal-notice'), icono: 'info', titulo: t('Aviso legal'), fuera: true })}
+      ${fila({ href: I18N.web('/fuentes', '/en/sources'), icono: 'copyright', titulo: t('Fuentes y licencias'), fuera: true })}
     </div>${notaLegal()}`;
   document.body.appendChild(d);
   d.querySelector('.cerrar-hoja').onclick = () => d.close();
@@ -1363,8 +1369,8 @@ function activaNacimiento(el) {
 // (como la app; sin marcar). Se guardan en la cuenta (`analytics_consent`) y
 // la app las aplica al entrar; en la web no se recoge nada.
 const casillaTerminos = ({ estadisticas = false } = {}) => `<label class="check"><input type="checkbox" name="terms" required>
-  <span>${esc(t('He leído y acepto los'))} <a href="${PUB_EN ? '/en/terms' : '/terminos'}" target="_blank">${esc(t('Términos de uso'))}</a>
-    ${esc(t('y la'))} <a href="${PUB_EN ? '/en/privacy' : '/privacidad'}" target="_blank">${esc(t('Política de privacidad'))}</a></span></label>
+  <span>${esc(t('He leído y acepto los'))} <a href="${I18N.web('/terminos', '/en/terms')}" target="_blank">${esc(t('Términos de uso'))}</a>
+    ${esc(t('y la'))} <a href="${I18N.web('/privacidad', '/en/privacy')}" target="_blank">${esc(t('Política de privacidad'))}</a></span></label>
   <label class="check"><input type="checkbox" name="marketing">
   <span>${esc(t('Quiero recibir novedades de Klendar por correo (opcional).'))}</span></label>${estadisticas ? `
   <label class="check"><input type="checkbox" name="estadisticas">
@@ -1662,8 +1668,8 @@ function reenvio(boton, enviar) {
 const DATOS_ALTA = () => ({ terms_accepted: true, terms_version: TERMINOS_VERSION, user_type: 'user', locale: LANG });
 const conSiguiente = (ruta, siguiente) => `/cuenta/${ruta}${siguiente ? `?siguiente=${encodeURIComponent(siguiente)}` : ''}`;
 const legalCodigo = () => `<p class="muted pie-form">${esc(t('Si es tu primera vez, se creará tu cuenta al entrar. Al continuar aceptas los términos y la política de privacidad.'))}
-  <a href="${PUB_EN ? '/en/terms' : '/terminos'}" target="_blank">${esc(t('Términos de uso'))}</a> ·
-  <a href="${PUB_EN ? '/en/privacy' : '/privacidad'}" target="_blank">${esc(t('Política de privacidad'))}</a></p>${notaLegal()}`;
+  <a href="${I18N.web('/terminos', '/en/terms')}" target="_blank">${esc(t('Términos de uso'))}</a> ·
+  <a href="${I18N.web('/privacidad', '/en/privacy')}" target="_blank">${esc(t('Política de privacidad'))}</a></p>${notaLegal()}`;
 
 // ── Entrar ────────────────────────────────────────────────────────────────
 RUTAS.entrar = async (_p, params) => {
@@ -2355,7 +2361,7 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
         icono: 'bookmark',
         titulo: t('Aún no tienes planes'),
         texto: t('Aquí tendrás lo que guardas, tus reservas y tus códigos, por fechas. Cuando algo te guste, dale a «Guardar».'),
-        botones: `<a class="pill accent" href="${PUB_EN ? '/en/discover' : '/descubre'}">${esc(t('Descubre'))}</a>`,
+        botones: `<a class="pill accent" href="${I18N.web('/descubre', '/en/discover')}">${esc(t('Descubre'))}</a>`,
       })}`);
     return;
   }
@@ -2494,7 +2500,7 @@ RUTAS.favoritos = async () => {
         icono: 'favorite',
         titulo: t('Aún no tienes favoritos'),
         texto: t('En la ficha de un negocio, dale a «Añadir a favoritos» y te avisaremos cuando publique.'),
-        botones: `<a class="pill accent" href="${PUB_EN ? '/en/discover' : '/descubre'}">${esc(t('Descubrir negocios'))}</a>`,
+        botones: `<a class="pill accent" href="${I18N.web('/descubre', '/en/discover')}">${esc(t('Descubrir negocios'))}</a>`,
       })}`);
     return;
   }
@@ -2854,7 +2860,7 @@ RUTAS.codigos = async (_partes, params) => {
         texto: t('Cuando consigas el código de una oferta o reserves plaza en un evento, lo tendrás aquí para enseñarlo en el local.'),
         // Para empezar, las ofertas (como la app, «Ayuda guiada»). El QR de
         // cliente está en «Tarjetas y bonos».
-        botones: `<a class="pill accent" href="${PUB_EN ? '/en/discover' : '/descubre'}">${esc(t('Ver ofertas'))}</a>`,
+        botones: `<a class="pill accent" href="${I18N.web('/descubre', '/en/discover')}">${esc(t('Ver ofertas'))}</a>`,
       })}`);
   $('#codigo-pedido')?.scrollIntoView({ block: 'center' });
   // Cuando caduca el primero de «Para usar», se vuelve a pintar: si no,
@@ -3467,7 +3473,7 @@ RUTAS.reservar = async ([id], params) => {
   if (!exigeSesion(`reservar/${id}${conRp}`)) return;
   const fila = await llamar('offer_detail', { p_id: id, p_rp: rp || null });
   const o = Array.isArray(fila) ? fila[0] : fila;
-  if (!o) { pinta(pantallaVacia({ icono: 'explore', titulo: t('Esa publicación ya no existe.'), h: 'h1', botones: `<a class="pill accent" href="${PUB_EN ? '/en/explore' : '/explorar'}">${esc(t('Buscar planes'))}</a>` })); return; }
+  if (!o) { pinta(pantallaVacia({ icono: 'explore', titulo: t('Esa publicación ya no existe.'), h: 'h1', botones: `<a class="pill accent" href="${I18N.web('/explorar', '/en/explore')}">${esc(t('Buscar planes'))}</a>` })); return; }
   if (o.locked) { pintaExclusiva(o.audience, o.business_id, o.business_name); return; }
   // Con el enlace de un RRPP, tampoco más de las que quedan en su lista
   // (como la app: si no, «3 personas» acababa en «no quedan plazas»).

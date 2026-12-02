@@ -163,6 +163,6 @@ function momentoFila(g) {
         <span class="ocard-meta"><span class="tag off">${esc(t('Canjeado'))}</span></span>
       </span>`;
   return g.business_slug
-    ? `<a class="ocard" href="${PUB_EN ? '/en' : ''}/b/${esc(g.business_slug)}">${dentro}</a>`
+    ? `<a class="ocard" href="${I18N.web('', '/en')}/b/${esc(g.business_slug)}">${dentro}</a>`
     : `<div class="ocard">${dentro}</div>`;
 }
