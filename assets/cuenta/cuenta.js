@@ -1222,7 +1222,12 @@ async function descargaMisDatos() {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   // El día de Madrid (en UTC, entre las 0 y las 2 aún sería ayer).
-  a.download = `klendar-${EN ? 'my-data' : 'mis-datos'}-${new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date())}.json`;
+  // El nombre, en los 8 idiomas (como el de la app: `exportText`, §4zzz-ayuda8).
+  const nombre = {
+    es: 'mis-datos', en: 'my-data', ca: 'les-meves-dades', gl: 'os-meus-datos',
+    eu: 'nire-datuak', fr: 'mes-donnees', de: 'meine-daten', it: 'i-miei-dati',
+  }[LANG] || 'mis-datos';
+  a.download = `klendar-${nombre}-${new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date())}.json`;
   document.body.append(a);
   a.click();
   a.remove();
