@@ -1,19 +1,26 @@
 // Piezas comunes de los sitemaps dinámicos (agenda, artistas y negocios).
 import { BASE } from './public.js';
+import { IDIOMAS_PUBLICOS, NUEVOS_PUBLICOS } from './idioma.js';
 
 const NL = String.fromCharCode(10);
 const CABECERA = { 'content-type': 'application/xml; charset=utf-8' };
 
 const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** La misma página en español y en inglés: dos <url>, enlazadas con hreflang. */
+// La dirección inglesa en un idioma nuevo (`https://klendar.app/en/x` →
+// `…/fr/x`; los idiomas nuevos usan las de /en/ con su prefijo, §4zzz-web8).
+const enIdiomaNuevo = (en, l) => String(en).replace(/^(https:\/\/[^/]+)\/en(?=[/?#]|$)/, `$1/${l}`);
+
+/** La misma página en cada idioma con páginas públicas (español e inglés; con
+ * el interruptor de idiomas encendido, los ocho): un <url> por idioma,
+ * enlazados con hreflang. */
 export function urlPar(es, en, { lastmod, freq = 'daily', prio = '0.5' } = {}) {
+  const locs = [es, en, ...NUEVOS_PUBLICOS.map((l) => enIdiomaNuevo(en, l))];
   const alt = [
-    `    <xhtml:link rel="alternate" hreflang="es" href="${xml(es)}"/>`,
-    `    <xhtml:link rel="alternate" hreflang="en" href="${xml(en)}"/>`,
+    ...IDIOMAS_PUBLICOS.map((l, i) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${xml(locs[i])}"/>`),
     `    <xhtml:link rel="alternate" hreflang="x-default" href="${xml(es)}"/>`,
   ].join(NL);
-  return [es, en].map((loc) => [
+  return locs.map((loc) => [
     '  <url>',
     `    <loc>${xml(loc)}</loc>`,
     lastmod ? `    <lastmod>${lastmod}</lastmod>` : '',
@@ -35,11 +42,12 @@ export const RESPALDO = {
 };
 
 /** Lo que cabe en un sitemap: 50 000 <url> (sitemaps.org; con más, Google y
- * Bing lo rechazan entero). Cada elemento de `urls` es un par de urlPar (la
- * española y la inglesa), así que caben 25 000. Hoy ninguno se acerca (el
- * mayor, planes y negocios, se queda en 20 000 pares); si alguno llega,
- * partirlo con un índice de sitemaps en vez de subir esto. */
-export const TOPE_PARES = 25000;
+ * Bing lo rechazan entero). Cada elemento de `urls` es un grupo de urlPar (la
+ * española y la inglesa: 25 000; con los ocho idiomas encendidos, 6250). Hoy
+ * ninguno se acerca (el mayor, planes y negocios, se queda en 20 000 pares
+ * como mucho); si alguno llega, partirlo con un índice de sitemaps en vez de
+ * subir esto (RUNBOOK §4zzz-web8). */
+export const TOPE_PARES = Math.floor(50000 / IDIOMAS_PUBLICOS.length);
 
 /** El sitemap entero; sin nada, el respaldo ([es, en]) para que no esté vacío. */
 export const urlset = (urls, cache, respaldo = RESPALDO.agenda) => new Response([

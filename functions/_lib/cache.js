@@ -43,20 +43,26 @@
 import { dependeDeLaConexion } from './explore.js';
 import { celdaDeConexion, zonaDeConexion } from './conexion.js';
 import { celdaDeUrl } from './celda_zona.js';
+import { NUEVOS_PUBLICOS } from './idioma.js';
+
+// El prefijo de los idiomas que no son el español (`/en/`; con el interruptor
+// de idiomas encendido, también `/fr/`, `/de/`…; _lib/idioma.js).
+const IDI = `((?:${['en', ...NUEVOS_PUBLICOS].join('|')})\/)?`;
+const re = (cuerpo) => new RegExp(`^\/${IDI}${cuerpo}`);
 
 // v4 (23-11, §4zzz-csp): lo guardado antes llevaba <script> en línea, que la
 // CSP nueva ya no deja correr; con la clave nueva no se sirve.
 export const VERSION = 'v4';
 
 // Las páginas públicas que pasan por aquí.
-export const EN_CACHE = /^\/(en\/)?(o|b|a|agenda|whats-on|hoy|today|con-ninos|kids|ofertas|deals|provincia|province|coleccion|collection|explorar|explore|descubre|discover|guia|guide|partidos|matches|grupos|groups|sorteos|giveaways|sorteo|giveaway|cartel|poster|historia|story|widget|m)(\/|$)|^\/sitemap-[a-z]+\.xml$/;
+export const EN_CACHE = new RegExp(`${re('(o|b|a|agenda|whats-on|hoy|today|con-ninos|kids|ofertas|deals|provincia|province|coleccion|collection|explorar|explore|descubre|discover|guia|guide|partidos|matches|grupos|groups|sorteos|giveaways|sorteo|giveaway|cartel|poster|historia|story|widget|m)(\/|$)').source}|^\\/sitemap-[a-z]+\\.xml$`);
 
 // Cuánto más se puede servir algo caducado mientras se pinta lo nuevo (s).
 const RESERVA = [
-  [/^\/(en\/)?o\//, 600],
-  [/^\/(en\/)?(sorteo|giveaway|sorteos|giveaways)(\/|$)/, 600],
-  [/^\/(en\/)?(explorar|explore|descubre|discover)(\/|$)/, 120],
-  [/^\/(en\/)?(partidos|matches)(\/|$)/, 1800],
+  [re('o\/'), 600],
+  [re('(sorteo|giveaway|sorteos|giveaways)(\/|$)'), 600],
+  [re('(explorar|explore|descubre|discover)(\/|$)'), 120],
+  [re('(partidos|matches)(\/|$)'), 1800],
   [/^\/sitemap-/, 86400],
 ];
 const RESERVA_DE_SERIE = 3600;
@@ -68,7 +74,9 @@ const MAX_REDIRECCION = 3600;
 // pinta de nuevo, pero no más de una vez cada 30 s por dirección.
 const RECARGA_MIN = 30;
 
-const EXPLORA_O_DESCUBRE = /^\/(en\/)?(explorar|explore|descubre|discover)$/;
+const GUIA_SIN_SITIO = re('(guia|guide)\/[^/]+$');
+const OFERTA = re('o\/');
+const EXPLORA_O_DESCUBRE = re('(explorar|explore|descubre|discover)$');
 /** La respuesta a «¿Tienes 18 años o más?» de la cookie («0», «1») o null. */
 const edadDe = (request) => ((/(?:^|;\s*)klendar_18=([01])(?![0-9])/.exec(request.headers.get('cookie') || '') || [])[1] || null);
 
@@ -105,7 +113,7 @@ export function peticionGuardable(request, url = null) {
  * la clave: `extraDeClave`.) */
 export function conZonaPropia(url, request) {
   const p = url.pathname;
-  const guiaSinSitio = /^\/(en\/)?(guia|guide)\/[^/]+$/.test(p) && !conPuntoEnUrl(url.searchParams);
+  const guiaSinSitio = GUIA_SIN_SITIO.test(p) && !conPuntoEnUrl(url.searchParams);
   if (!guiaSinSitio) return false;
   return zonaDeConexion(request) !== null;
 }
@@ -148,7 +156,7 @@ export function tiempos(pathname, res) {
   if (!(frescos > 0)) return null;
   if (res.status === 404) return { frescos: Math.min(frescos, MAX_404), reserva: 0 };
   if (res.status !== 200) return { frescos: Math.min(frescos, MAX_REDIRECCION), reserva: 0 };
-  if (/^\/(en\/)?o\//.test(pathname)) frescos = Math.min(frescos, MAX_OFERTA);
+  if (OFERTA.test(pathname)) frescos = Math.min(frescos, MAX_OFERTA);
   const reserva = (RESERVA.find(([re]) => re.test(pathname)) || [null, RESERVA_DE_SERIE])[1];
   // Lo que se pide que dure muy poco (el QR de una mesa, 30 s) tampoco se
   // sirve viejo mucho más.

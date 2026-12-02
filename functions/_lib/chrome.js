@@ -1,4 +1,5 @@
 // La barra de arriba y el pie, en un solo sitio.
+import { IDIOMAS_PUBLICOS, NUEVOS_PUBLICOS, deIngles, esOEn, normal, portada } from './idioma.js';
 //
 // La web tiene dos mitades: las páginas estáticas las genera `build_site.py`
 // y las dinámicas (fichas, explorar, agenda, colecciones) se pintan aquí al
@@ -58,6 +59,12 @@ export function precios() {
   return PRECIOS;
 }
 
+/** Para `build_site.py`, `build_pages.py` y `build_legal.py` (`node -e`): en
+ * qué idiomas hay páginas públicas (el interruptor de _lib/idioma.js). */
+export function idiomasPublicos() {
+  return IDIOMAS_PUBLICOS;
+}
+
 // Lo demás va en el menú «Más» (y en el pie): lo de informarse y lo de los
 // negocios, que en la app no es una pestaña.
 export const NAV = [
@@ -83,19 +90,20 @@ export const FOOT_PRODUCT = [
   { es: 'Soporte', en: 'Support', hrefEs: '/soporte', hrefEn: '/en/support' },
   { es: 'Sobre Klendar', en: 'About', hrefEs: '/sobre', hrefEn: '/en/about' },
   { es: 'Prensa', en: 'Press', hrefEs: '/prensa', hrefEn: '/en/press' },
-  { es: 'English', en: 'Español', hrefEs: '/en', hrefEn: '/' },
+  // El otro idioma, solo en español e inglés (en los demás, el selector de arriba).
+  { es: 'English', en: 'Español', hrefEs: '/en', hrefEn: '/', soloEsEn: true },
 ];
 
 export const FOOT_LEGAL = [
-  { es: 'Aviso legal', en: 'Legal notice', hrefEs: '/aviso-legal', hrefEn: '/en/legal-notice' },
-  { es: 'Privacidad', en: 'Privacy policy', hrefEs: '/privacidad', hrefEn: '/en/privacy' },
-  { es: 'Términos de uso', en: 'Terms of use', hrefEs: '/terminos', hrefEn: '/en/terms' },
-  { es: 'Condiciones para negocios', en: 'Business terms', hrefEs: '/negocios', hrefEn: '/en/business-terms' },
-  { es: 'Cookies', en: 'Cookies', hrefEs: '/cookies', hrefEn: '/en/cookies' },
-  { es: 'Normas de la comunidad', en: 'Community guidelines', hrefEs: '/normas', hrefEn: '/en/community-guidelines' },
+  { legal: true, es: 'Aviso legal', en: 'Legal notice', hrefEs: '/aviso-legal', hrefEn: '/en/legal-notice' },
+  { legal: true, es: 'Privacidad', en: 'Privacy policy', hrefEs: '/privacidad', hrefEn: '/en/privacy' },
+  { legal: true, es: 'Términos de uso', en: 'Terms of use', hrefEs: '/terminos', hrefEn: '/en/terms' },
+  { legal: true, es: 'Condiciones para negocios', en: 'Business terms', hrefEs: '/negocios', hrefEn: '/en/business-terms' },
+  { legal: true, es: 'Cookies', en: 'Cookies', hrefEs: '/cookies', hrefEn: '/en/cookies' },
+  { legal: true, es: 'Normas de la comunidad', en: 'Community guidelines', hrefEs: '/normas', hrefEn: '/en/community-guidelines' },
   // DSA art. 16: cualquiera, con cuenta o sin ella (formulario en «Tu cuenta»).
   { es: 'Denunciar contenido ilegal', en: 'Report illegal content', hrefEs: '/cuenta/denunciar', hrefEn: '/cuenta/denunciar?lang=en' },
-  { es: 'Eliminar cuenta', en: 'Delete account', hrefEs: '/eliminar-cuenta', hrefEn: '/en/delete-account' },
+  { legal: true, es: 'Eliminar cuenta', en: 'Delete account', hrefEs: '/eliminar-cuenta', hrefEn: '/en/delete-account' },
   { es: 'Accesibilidad', en: 'Accessibility', hrefEs: '/accesibilidad', hrefEn: '/en/accessibility' },
   { es: 'Estado del servicio', en: 'Service status', hrefEs: '/estado', hrefEn: '/en/status' },
   { es: 'Fuentes y licencias', en: 'Sources and licences', hrefEs: '/fuentes', hrefEn: '/en/sources' },
@@ -134,9 +142,9 @@ export const redes = () => REDES;
  * nada incrustado de la red. `cls`/`estilo` para el pie o el kit de prensa.
  */
 export function redesHtml(lang, { estilo = '' } = {}) {
-  const en = lang === 'en';
+  const T = textos(normal(lang));
   return REDES.map((r) => {
-    const nombre = `${en ? 'Klendar on' : 'Klendar en'} ${r.nombre}${r.usuario ? ` (${r.usuario})` : ''}`;
+    const nombre = `${T.redEn} ${r.nombre}${r.usuario ? ` (${r.usuario})` : ''}`;
     return `<a class="red" href="${r.url}" rel="me noopener" aria-label="${nombre}" title="${nombre}"${estilo ? ` style="${estilo}"` : ''}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="flex:none"><path fill="currentColor" d="${REDES_ICONO[r.red] || REDES_ICONO.enlace}"/></svg><span>${r.nombre}</span></a>`;
   }).join('');
 }
@@ -156,6 +164,7 @@ const TEXTOS = {
     derechos: '© {anio} Klendar. Todos los derechos reservados.',
     hecho: 'Hecho en España',
     redes: 'Klendar en redes sociales',
+    redEn: 'Klendar en',
     buscar: 'Buscar',
     selecciones: 'Selecciones',
     notificaciones: 'Notificaciones',
@@ -177,6 +186,7 @@ const TEXTOS = {
     derechos: '© {anio} Klendar. All rights reserved.',
     hecho: 'Made in Spain',
     redes: 'Klendar on social media',
+    redEn: 'Klendar on',
     buscar: 'Search',
     selecciones: 'Picks',
     notificaciones: 'Notifications',
@@ -186,7 +196,19 @@ const TEXTOS = {
   },
 };
 
-const item = (n, en) => ({ label: en ? n.en : n.es, href: en ? n.hrefEn : n.hrefEs, cls: n.cls });
+// El enlace de cada idioma: el español y el inglés, los suyos; los idiomas
+// nuevos, el inglés con su prefijo (`/en/faq` → `/fr/faq`, `/cuenta?lang=en`
+// → `/cuenta?lang=fr`), salvo los textos legales, que no se traducen: la
+// versión española o la inglesa (`esOEn`). Sin su texto en ese idioma, el de
+// la versión que le toca (con el interruptor encendido no pasa: lo vigila
+// tools/web8_check.py).
+const hrefDe = (n, lang) => {
+  if (lang === 'es') return n.hrefEs;
+  if (lang === 'en') return n.hrefEn;
+  return n.legal ? (esOEn(lang) === 'en' ? n.hrefEn : n.hrefEs) : deIngles(n.hrefEn, lang);
+};
+const item = (n, lang) => ({ label: n[lang] ?? n[esOEn(lang)], href: hrefDe(n, lang), cls: n.cls, legal: n.legal });
+const enIdioma = (lista, lang) => lista.filter((n) => !(n.soloEsEn && lang !== 'es' && lang !== 'en')).map((n) => item(n, lang));
 
 // Los ocho idiomas de Klendar, cada uno con su nombre en su idioma (los de
 // assets/i18n.js). Las páginas públicas solo están en español e inglés:
@@ -196,7 +218,9 @@ export const IDIOMAS = [
   ['es', 'Español'], ['en', 'English'], ['ca', 'Català'], ['gl', 'Galego'],
   ['eu', 'Euskara'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'],
 ];
-const ladoPublico = (l) => (/^(en|fr|de|it)$/.test(l) ? 'en' : 'es');
+
+/** Los textos de la barra y el pie en `lang` (sin los suyos, los de la versión que le toca). */
+const textos = (lang) => TEXTOS[lang] || TEXTOS[esOEn(lang)];
 
 // Iconos de Material (con contorno) de la cabecera: auto_awesome, search,
 // notifications_none y language.
@@ -221,10 +245,12 @@ const icono = (n, s = 24) => `<svg class="ic" viewBox="0 0 24 24" width="${s}" h
 // ☰. En el móvil, las pestañas abajo y el idioma dentro de ☰. Lo que hace
 // cada botón según la página lo pone cabecera.js (la lupa abre «Buscar» en
 // Descubre y lleva al buscador desde las demás).
-export function siteHeader(lang, esPath = '/', enPath = '/en', actual = '') {
-  const en = lang === 'en';
-  const T = TEXTOS[en ? 'en' : 'es'];
-  const enlaces = NAV.map((n) => item(n, en))
+// `existe`: los idiomas en que hay esta página (los textos legales, solo en
+// español e inglés); el selector lleva a los demás a la versión que les toca.
+export function siteHeader(pedido, esPath = '/', enPath = '/en', actual = '', existe = IDIOMAS_PUBLICOS) {
+  const lang = normal(pedido);
+  const T = textos(lang);
+  const enlaces = enIdioma(NAV, lang)
     .map((n) => `\n    <a href="${n.href}"${n.cls ? ` class="${n.cls}"` : ''}>${n.label}</a>`)
     .join('');
   // Las pestañas: arriba en el escritorio (`.pestanas`) y abajo en el móvil
@@ -232,24 +258,35 @@ export function siteHeader(lang, esPath = '/', enPath = '/en', actual = '') {
   // en las estáticas y en «Tu cuenta», cabecera.js según la dirección.
   const pestanas = (cls) => TABS.map((n) => {
     const on = n.id === actual;
-    return `<a class="${cls}" data-tab="${n.id}" href="${en ? n.hrefEn : n.hrefEs}"${on ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${n.dOn ? `<path class="ic-off" fill="currentColor" d="${n.d}"/><path class="ic-on" fill="currentColor" d="${n.dOn}"/>` : `<path fill="currentColor" d="${n.d}"/>`}</svg><span>${en ? n.en : n.es}</span></a>`;
+    const it = item(n, lang);
+    return `<a class="${cls}" data-tab="${n.id}" href="${it.href}"${on ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${n.dOn ? `<path class="ic-off" fill="currentColor" d="${n.d}"/><path class="ic-on" fill="currentColor" d="${n.dOn}"/>` : `<path fill="currentColor" d="${n.d}"/>`}</svg><span>${it.label}</span></a>`;
   }).join('');
-  const cuenta = en ? '/cuenta?lang=en' : '/cuenta';
-  const enCuenta = (ruta) => (en ? `/cuenta/${ruta}?lang=en` : `/cuenta/${ruta}`);
+  const cuenta = lang === 'es' ? '/cuenta' : `/cuenta?lang=${lang}`;
+  const enCuenta = (ruta) => (lang === 'es' ? `/cuenta/${ruta}` : `/cuenta/${ruta}?lang=${lang}`);
   // El idioma: el mismo selector en todas las páginas (antes, «ES | EN» en
   // las públicas y un desplegable con los ocho en «Tu cuenta» y el panel).
   // Cada idioma con su nombre en su idioma; los que no tienen páginas
   // públicas propias van a la versión que les toca (y cabecera.js lo
   // recuerda y, con sesión, lo guarda en tu cuenta, como la app).
-  const opciones = IDIOMAS.map(([l, nombre]) => `<a href="${ladoPublico(l) === 'en' ? enPath : esPath}" lang="${l}" hreflang="${ladoPublico(l)}" data-lang="${l}" translate="no"${l === (en ? 'en' : 'es') ? ' aria-current="true"' : ''}>${nombre}</a>`).join('');
-  const nombreAhora = en ? 'English' : 'Español';
+  // Con el interruptor de idiomas encendido (_lib/idioma.js), cada idioma
+  // con páginas lleva a la suya (en las estáticas, `{{FR}}`… que pone Python).
+  const destino = (l) => (existe.includes(l) ? l : esOEn(l));
+  const hrefIdioma = (l) => {
+    if (l === 'es') return esPath;
+    if (l === 'en') return enPath;
+    return enPath === '{{EN}}' ? `{{${l.toUpperCase()}}}` : deIngles(enPath, l);
+  };
+  const opciones = IDIOMAS.map(([l, nombre]) => `<a href="${hrefIdioma(destino(l))}" lang="${l}" hreflang="${destino(l)}" data-lang="${l}" translate="no"${l === lang ? ' aria-current="true"' : ''}>${nombre}</a>`).join('');
+  const nombreAhora = IDIOMAS.find(([l]) => l === lang)[1];
+  // La nota «solo en español e inglés», mientras los idiomas nuevos no tengan páginas.
+  const nota = NUEVOS_PUBLICOS.length ? '' : `<p class="idioma-nota">${T.notaIdioma}</p>`;
   const selector = `<details class="idioma" data-idioma>
-      <summary class="idioma-b" aria-label="${T.idioma}: ${nombreAhora}" title="${T.idioma}">${icono('idioma', 20)}<span class="idioma-cod" data-idioma-cod>${en ? 'EN' : 'ES'}</span></summary>
-      <div class="idioma-menu" role="group" aria-label="${T.idioma}">${opciones}<p class="idioma-nota">${T.notaIdioma}</p></div>
+      <summary class="idioma-b" aria-label="${T.idioma}: ${nombreAhora}" title="${T.idioma}">${icono('idioma', 20)}<span class="idioma-cod" data-idioma-cod>${lang.toUpperCase()}</span></summary>
+      <div class="idioma-menu" role="group" aria-label="${T.idioma}">${opciones}${nota}</div>
     </details>`;
-  const selectorMovil = `<div class="idioma-lista" data-idioma role="group" aria-label="${T.idioma}"><p class="idioma-t">${T.idioma}</p><div>${opciones}</div><p class="idioma-nota">${T.notaIdioma}</p></div>`;
-  const descubre = en ? TABS[0].hrefEn : TABS[0].hrefEs;
-  const explorar = en ? TABS[1].hrefEn : TABS[1].hrefEs;
+  const selectorMovil = `<div class="idioma-lista" data-idioma role="group" aria-label="${T.idioma}"><p class="idioma-t">${T.idioma}</p><div>${opciones}</div>${nota}</div>`;
+  const descubre = item(TABS[0], lang).href;
+  const explorar = item(TABS[1], lang).href;
   // «Entrar» siempre a la vista, también en el móvil (fuera del menú). Si ya
   // hay sesión, cabecera.js lo cambia por tu inicial o tu foto. Es el único
   // acceso: quien lleva un negocio va a su panel desde «Tu cuenta» o desde
@@ -262,12 +299,12 @@ export function siteHeader(lang, esPath = '/', enPath = '/en', actual = '') {
   // den con ella.
   // «Para negocios» a la vista en el escritorio (es la otra mitad de la web);
   // lo demás, en «Más».
-  const negocios = item(NAV[2], en);
+  const negocios = item(NAV[2], lang);
   // `data-precios`: con el interruptor encendido (PRECIOS), para lo que se
   // pinta en el navegador («Tu cuenta», `assets/cuenta/app.js`).
   return `<a class="saltar" href="#contenido">${T.saltar}</a>
-<header class="top"${PRECIOS ? ' data-precios' : ''}${APP_PUBLICA ? ' data-app-publica' : ''}><div class="wrap">
-  <a class="brand" href="${en ? '/en' : '/'}"><svg class="simbolo" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><path class="simbolo-anillo" pathLength="1" d="M32 6.8A25.2 25.2 0 1 1 8.03 24.21" fill="none" stroke="#FF4D6D" stroke-width="8.4" stroke-linecap="round"/><g class="simbolo-aguja"><path d="M32 32V19.4" stroke="currentColor" stroke-width="5.6" stroke-linecap="round"/></g><circle cx="32" cy="32" r="5.6" fill="currentColor"/></svg> Klendar</a>
+<header class="top"${PRECIOS ? ' data-precios' : ''}${APP_PUBLICA ? ' data-app-publica' : ''}${NUEVOS_PUBLICOS.length ? ` data-idiomas="${IDIOMAS_PUBLICOS.join(' ')}"` : ''}><div class="wrap">
+  <a class="brand" href="${portada(lang)}"><svg class="simbolo" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><path class="simbolo-anillo" pathLength="1" d="M32 6.8A25.2 25.2 0 1 1 8.03 24.21" fill="none" stroke="#FF4D6D" stroke-width="8.4" stroke-linecap="round"/><g class="simbolo-aguja"><path d="M32 32V19.4" stroke="currentColor" stroke-width="5.6" stroke-linecap="round"/></g><circle cx="32" cy="32" r="5.6" fill="currentColor"/></svg> Klendar</a>
   <nav class="pestanas" aria-label="${T.secciones}">${pestanas('pestana')}</nav>
   <input type="checkbox" id="menu" aria-label="${T.mas}">
   <nav class="main" aria-label="${T.mas}">${enlaces}
@@ -276,7 +313,7 @@ export function siteHeader(lang, esPath = '/', enPath = '/en', actual = '') {
   <div class="top-acciones">
     <span class="top-iconos">
       <a class="top-icono" href="${descubre}#selecciones" data-abre-hoja="selecciones" aria-label="${T.selecciones}" title="${T.selecciones}">${icono('selecciones')}</a>
-      <a class="top-icono" href="${explorar}?${en ? 'search' : 'buscar'}=1" data-abre-hoja="buscar" aria-label="${T.buscar}" title="${T.buscar}">${icono('buscar')}</a>
+      <a class="top-icono" href="${explorar}?${lang === 'es' ? 'buscar' : 'search'}=1" data-abre-hoja="buscar" aria-label="${T.buscar}" title="${T.buscar}">${icono('buscar')}</a>
       <a class="top-icono top-campana" href="${enCuenta('notificaciones')}" data-campana data-n="${T.notificacionesN}" aria-label="${T.notificaciones}" title="${T.notificaciones}" hidden>${icono('campana')}<span class="top-n" aria-hidden="true" hidden></span></a>
     </span>
     <a class="top-negocios" href="${negocios.href}">${negocios.label}</a>
@@ -287,7 +324,7 @@ export function siteHeader(lang, esPath = '/', enPath = '/en', actual = '') {
 </div></header>
 <script src="/assets/cabecera-yo.js?v=20261125solapes"></script>
 <nav class="tabbar" aria-label="${T.secciones}">${pestanas('tab')}</nav>
-<script src="/assets/cabecera.js?v=20261129sinred" defer></script><script src="/assets/sin-red.js?v=20261129sinred" defer></script>`;
+<script src="/assets/cabecera.js?v=20261202web8" defer></script><script src="/assets/sin-red.js?v=20261129sinred" defer></script>`;
 }
 
 /**
@@ -308,18 +345,21 @@ export function anioActual(ahora = new Date()) {
 }
 
 /** El pie, con las mismas columnas en todas las páginas. */
-export function siteFooter(lang) {
-  const en = lang === 'en';
-  const T = TEXTOS[en ? 'en' : 'es'];
-  const col = (lista) => lista.map((n) => item(n, en))
+export function siteFooter(pedido) {
+  const lang = normal(pedido);
+  const T = textos(lang);
+  const col = (lista) => enIdioma(lista, lang)
     .map((n) => `<a href="${n.href}">${n.label}</a>`).join('');
+  // En los idiomas nuevos, los textos legales llevan a la versión española o
+  // inglesa: una línea lo dice (no es un texto legal; §4zzz-web8).
+  const notaLegal = lang !== 'es' && lang !== 'en' && T.notaLegal ? `<p class="pie-nota">${T.notaLegal}</p>` : '';
   return `<footer><div class="wrap">
   <div class="cols">
-    <div><a class="brand" href="${en ? '/en' : '/'}"><svg class="simbolo" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><path class="simbolo-anillo" pathLength="1" d="M32 6.8A25.2 25.2 0 1 1 8.03 24.21" fill="none" stroke="#FF4D6D" stroke-width="8.4" stroke-linecap="round"/><g class="simbolo-aguja"><path d="M32 32V19.4" stroke="currentColor" stroke-width="5.6" stroke-linecap="round"/></g><circle cx="32" cy="32" r="5.6" fill="currentColor"/></svg> Klendar</a>
+    <div><a class="brand" href="${portada(lang)}"><svg class="simbolo" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><path class="simbolo-anillo" pathLength="1" d="M32 6.8A25.2 25.2 0 1 1 8.03 24.21" fill="none" stroke="#FF4D6D" stroke-width="8.4" stroke-linecap="round"/><g class="simbolo-aguja"><path d="M32 32V19.4" stroke="currentColor" stroke-width="5.6" stroke-linecap="round"/></g><circle cx="32" cy="32" r="5.6" fill="currentColor"/></svg> Klendar</a>
       <p style="margin:12px 0 0;max-width:340px">${T.lema}</p>
       ${REDES.length ? `<nav class="pie-redes" aria-label="${T.redes}" style="display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px">${redesHtml(lang, { estilo: 'display:inline-flex;align-items:center;gap:6px;color:var(--ink);min-height:44px' })}</nav>` : ''}</div>
     <div><h2 class="pie-h">${T.producto}</h2>${col(FOOT_PRODUCT)}</div>
-    <div><h2 class="pie-h">${T.legal}</h2>${col(FOOT_LEGAL)}</div>
+    <div><h2 class="pie-h">${T.legal}</h2>${notaLegal}${col(FOOT_LEGAL)}</div>
   </div>
   <div class="bottom">
     <span>${T.derechos.replace('{anio}', anioActual())}</span>

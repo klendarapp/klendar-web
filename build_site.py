@@ -36,10 +36,38 @@ ALT_EN = {en: es for es, en in ALT.items()}
 
 
 def alternates(path):
-    """(ruta ES, ruta EN) de cualquier página del sitio."""
+    """(ruta ES, ruta EN) de cualquier página del sitio (también de /fr/…)."""
+    if NUEVO_PREFIJO.match(path): path = '/en' + path[3:]
     if path in ALT: return path, ALT[path]
     if path in ALT_EN: return ALT_EN[path], path
     return '/', '/en'
+
+
+# Los textos legales: no se traducen (§4zzz-web8). En los idiomas nuevos se
+# enlaza la versión española o la inglesa, y su hreflang solo lleva es y en.
+LEGALES = {'/aviso-legal', '/privacidad', '/terminos', '/negocios', '/cookies', '/normas', '/eliminar-cuenta'}
+
+
+def es_legal(path):
+    return alternates(path)[0] in LEGALES
+
+
+import re as _re_idioma  # noqa: E402
+NUEVO_PREFIJO = _re_idioma.compile(r'^/(ca|gl|eu|fr|de|it)(?=/|$)')
+
+
+def de_ingles(en_path, lang):
+    """La misma dirección en un idioma nuevo a partir de la inglesa (como
+    `deIngles` de functions/_lib/idioma.js): `/en/faq` → `/fr/faq`, `/en` →
+    `/fr`, `/cuenta?lang=en` → `/cuenta?lang=fr`."""
+    if lang == 'en': return en_path
+    if _re_idioma.match(r'^/en(?=[/?#]|$)', en_path): return '/' + lang + en_path[3:]
+    return _re_idioma.sub(r'([?&]lang=)en(?=[&#]|$)', r'\g<1>' + lang, en_path)
+
+
+def ruta_en(lang, es_path, en_path):
+    """La página en `lang` a partir de su dirección española y la inglesa."""
+    return es_path if lang == 'es' else de_ingles(en_path, lang)
 
 T = {
   'es': dict(
@@ -212,7 +240,10 @@ def head(t, path, page_title=None, page_desc=None, extra=''):
     title = page_title or t['title']; desc = page_desc or t['desc']
     canonical = BASE + path
     es_path, en_path = alternates(path)
-    alt_es, alt_en = BASE + es_path, BASE + en_path
+    alt_es = BASE + es_path
+    # Una por idioma con la página (los textos legales, solo es y en) y x-default.
+    idiomas = ['es', 'en'] if es_legal(path) else PUBLICOS
+    hreflang = chr(10).join(f'<link rel="alternate" hreflang="{l}" href="{BASE}{ruta_en(l, es_path, en_path)}">' for l in idiomas)
     return f'''<!doctype html>
 <html lang="{t['lang']}">
 <head>
@@ -222,15 +253,14 @@ def head(t, path, page_title=None, page_desc=None, extra=''):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{canonical}">
-<link rel="alternate" hreflang="es" href="{alt_es}">
-<link rel="alternate" hreflang="en" href="{alt_en}">
+{hreflang}
 <link rel="alternate" hreflang="x-default" href="{alt_es}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="{BASE}/assets/og.png">
 <meta property="og:url" content="{canonical}">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="{'es_ES' if t['lang']=='es' else 'en_GB'}">
+<meta property="og:locale" content="{OG_LOCALE[t['lang']]}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A0A0A">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png"><link rel="manifest" href="/site.webmanifest">
@@ -243,7 +273,7 @@ def head(t, path, page_title=None, page_desc=None, extra=''):
 </head>
 <body>
 {EMAIL_OFF}
-{HEADER_TPL[t['lang']].replace('{{ES}}', es_path).replace('{{EN}}', en_path)}
+{cabecera(t['lang'], es_path, en_path, es_legal(path))}
 '''
 
 
@@ -308,8 +338,27 @@ if not PRECIOS:
         T[_l].update(SIN_PRECIOS[_l])
         T[_l]['faqs'] = [SIN_PRECIOS_FAQ[_l] if q == SIN_PRECIOS_FAQ[_l][0] else (q, a) for q, a in T[_l]['faqs']]
 
-HEADER_TPL = {lang: _chrome('siteHeader', lang, '{{ES}}', '{{EN}}') for lang in ('es', 'en')}
-FOOTER_HTML = {lang: _chrome('siteFooter', lang) for lang in ('es', 'en')}
+# EL INTERRUPTOR DE IDIOMAS (functions/_lib/idioma.js, `IDIOMAS_PUBLICOS`;
+# RUNBOOK §4zzz-web8): en qué idiomas hay páginas públicas. Apagado, ['es',
+# 'en'] y todo como antes.
+PUBLICOS = _chrome('idiomasPublicos')
+NUEVOS = [l for l in PUBLICOS if l not in ('es', 'en')]
+OG_LOCALE = {'es': 'es_ES', 'en': 'en_GB', 'ca': 'ca_ES', 'gl': 'gl_ES', 'eu': 'eu_ES', 'fr': 'fr_FR', 'de': 'de_DE', 'it': 'it_IT'}
+
+HEADER_TPL = {lang: _chrome('siteHeader', lang, '{{ES}}', '{{EN}}') for lang in PUBLICOS}
+# Los textos legales solo existen en español e inglés: su selector lleva los
+# idiomas nuevos a una de esas dos (solo hace falta con el interruptor encendido).
+HEADER_TPL_LEGAL = {lang: _chrome('siteHeader', lang, '{{ES}}', '{{EN}}', '', ['es', 'en']) for lang in ('es', 'en')} if NUEVOS else HEADER_TPL
+FOOTER_HTML = {lang: _chrome('siteFooter', lang) for lang in PUBLICOS}
+
+
+def cabecera(lang, es_path, en_path, legal=False):
+    """La barra de arriba de una página: `{{ES}}`, `{{EN}}` y, con los idiomas
+    nuevos encendidos, `{{FR}}`… con la misma página en cada idioma."""
+    h = (HEADER_TPL_LEGAL if legal else HEADER_TPL)[lang].replace('{{ES}}', es_path).replace('{{EN}}', en_path)
+    for l in NUEVOS:
+        h = h.replace('{{%s}}' % l.upper(), de_ingles(en_path, l))
+    return h
 # Las redes de Klendar (las mismas del pie): `sameAs` de la organización y el
 # kit de prensa.
 REDES = _chrome('redes')
@@ -337,10 +386,10 @@ LANG_REDIRECT = '<script src="/assets/portada-idioma.js?v=2"></script>'
 
 
 def landing(t):
-    path = '/en' if t['dir'] else '/'
+    path = '/' if t['lang'] == 'es' else '/' + t['lang']
     jsonld = f'''<script type="application/ld+json">{{"@context":"https://schema.org","@graph":[
 {{"@type":"Organization","name":"Klendar","url":"{BASE}/","logo":"{BASE}/assets/icon-512.png","email":"info@klendar.app"{SAME_AS}}},
-{{"@type":"WebSite","name":"Klendar","url":"{BASE}/","inLanguage":["es","en"]}},
+{{"@type":"WebSite","name":"Klendar","url":"{BASE}/","inLanguage":[{','.join('"%s"' % l for l in PUBLICOS)}]}},
 {{"@type":"MobileApplication","name":"Klendar","operatingSystem":"Android, iOS","applicationCategory":"LifestyleApplication","offers":{{"@type":"Offer","price":"0","priceCurrency":"EUR"}},"description":"{t['desc']}"}}]}}</script>'''
     steps = ''.join(f'<div class="step"><h3>{h}</h3><p>{p}</p></div>' for h, p in t['steps'])
     feats = ''.join(f'<div class="card"><div class="ic">{i}</div><h3>{h}</h3><p>{p}</p></div>' for i, h, p in t['feats'])
@@ -521,7 +570,7 @@ def robots():
     genera con ella y tools/robots_check.py, en el pre-push, falla si no
     cuadran). Para cambiar robots.txt, cambiar esto y ejecutar build_site.py."""
     nl = chr(10)
-    return nl.join([
+    lineas = [
         'User-agent: *',
         'Allow: /',
         'Disallow: /r/',
@@ -567,25 +616,41 @@ def robots():
         '',
         *[f'Sitemap: {BASE}/{s}' for s in SITEMAPS],
         '',
-    ])
+    ]
+    # Con los idiomas nuevos encendidos, cada regla de /en/ también para /fr/…
+    # (las mismas direcciones con su prefijo), justo detrás.
+    salida = []
+    for linea in lineas:
+        salida.append(linea)
+        if linea.startswith('Disallow: /en/'):
+            salida += ['Disallow: /%s/%s' % (l, linea[len('Disallow: /en/'):]) for l in NUEVOS]
+    return nl.join(salida)
 
 
 def sitemap():
     today = datetime.date.today().isoformat()
     nl = chr(10)
     urls = []
-    for path in SITEMAP_ES + SITEMAP_EN:
+    # Cada idioma con páginas públicas, uno detrás de otro (es, en y, con el
+    # interruptor encendido, los nuevos con las direcciones de /en/ y su
+    # prefijo); los textos legales, solo en español e inglés.
+    por_idioma = [(p, 'es') for p in SITEMAP_ES] + [(p, 'en') for p in SITEMAP_EN]
+    for l in NUEVOS:
+        por_idioma += [(de_ingles(p, l), l) for p in SITEMAP_EN if not es_legal(p)]
+    for path, lang in por_idioma:
         es_path = path if path in ALT_PAIRS else next((k for k, v in ALT_PAIRS.items() if v == path), None)
         en_path = ALT_PAIRS.get(path) or (path if path.startswith('/en') else None)
+        if lang in NUEVOS:
+            es_path, en_path = alternates(path)
         alts = ''
         if es_path and en_path:
+            idiomas = ['es', 'en'] if es_legal(es_path) else PUBLICOS
             alts = nl.join([
                 '',
-                f'    <xhtml:link rel="alternate" hreflang="es" href="{BASE}{es_path}"/>',
-                f'    <xhtml:link rel="alternate" hreflang="en" href="{BASE}{en_path}"/>',
+                *[f'    <xhtml:link rel="alternate" hreflang="{l}" href="{BASE}{ruta_en(l, es_path, en_path)}"/>' for l in idiomas],
                 f'    <xhtml:link rel="alternate" hreflang="x-default" href="{BASE}{es_path}"/>',
             ])
-        prio = '1.0' if path in ('/', '/en') else ('0.8' if 'negocios' in path or 'business-terms' in path else '0.5')
+        prio = '1.0' if path in ('/', '/en') or (lang in NUEVOS and path == '/' + lang) else ('0.8' if 'negocios' in path or 'business-terms' in path else '0.5')
         urls.append(nl.join([
             '  <url>',
             f'    <loc>{BASE}{path}</loc>',
@@ -619,8 +684,8 @@ if __name__ == '__main__':
         trozos = {
             # En «Tu cuenta» el contenido es <main id="view">: «Saltar al
             # contenido» va ahí (en las demás páginas, a #contenido).
-            'CABECERA-ES': '<div data-only="es">' + HEADER_TPL['es'].replace('{{ES}}', '/cuenta?lang=es').replace('{{EN}}', '/cuenta?lang=en').replace('href="#contenido"', 'href="#view"') + '</div>',
-            'CABECERA-EN': '<div data-only="en" hidden>' + HEADER_TPL['en'].replace('{{ES}}', '/cuenta?lang=es').replace('{{EN}}', '/cuenta?lang=en').replace('href="#contenido"', 'href="#view"') + '</div>',
+            'CABECERA-ES': '<div data-only="es">' + cabecera('es', '/cuenta?lang=es', '/cuenta?lang=en').replace('href="#contenido"', 'href="#view"') + '</div>',
+            'CABECERA-EN': '<div data-only="en" hidden>' + cabecera('en', '/cuenta?lang=es', '/cuenta?lang=en').replace('href="#contenido"', 'href="#view"') + '</div>',
             'PIE-ES': '<div data-only="es">' + FOOTER_HTML['es'] + '</div>',
             'PIE-EN': '<div data-only="en" hidden>' + FOOTER_HTML['en'] + '</div>',
         }
@@ -637,7 +702,7 @@ if __name__ == '__main__':
     if os.path.exists(ruta):
         panel = io.open(ruta, encoding='utf-8').read()
         for marca, l, oculta in (('CABECERA-ES', 'es', ''), ('CABECERA-EN', 'en', ' hidden')):
-            html_ = '<div data-only="%s"%s>' % (l, oculta) + HEADER_TPL[l].replace('{{ES}}', '/panel?lang=es').replace('{{EN}}', '/panel?lang=en').replace('href="#contenido"', 'href="#view"') + '</div>'
+            html_ = '<div data-only="%s"%s>' % (l, oculta) + cabecera(l, '/panel?lang=es', '/panel?lang=en').replace('href="#contenido"', 'href="#view"') + '</div>'
             panel = _re.sub(r'<!--%s-->.*?<!--/%s-->' % (marca, marca),
                             lambda _m, h=html_, m=marca: '<!--%s-->%s<!--/%s-->' % (m, h, m),
                             panel, flags=_re.S)

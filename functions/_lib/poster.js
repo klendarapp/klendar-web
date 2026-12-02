@@ -11,6 +11,7 @@
 // ofrecen); con `?rp=<código>` válido, el QR lleva ese `?rp=` y la página es
 // privada (sin buscadores ni caché compartida).
 
+import { enRuta } from './idioma.js';
 import { textoCarta, tipoCartaDe } from './carta.js';
 import { erroresScript, esc, html, isUuid, rpc } from './page.js';
 import { zonaDe } from './public.js';
@@ -159,7 +160,7 @@ export async function posterPage(id, ruta, rpRaw = '', q = new URLSearchParams()
   // Si ya no existe (o es de RRPP y no hay enlace), la misma página que su
   // ficha: con cabecera y algo que hacer.
   if (!o || (o.audience === 'promoters' && !prom)) return notFound(web, aqui, 'o');
-  const ficha = `https://klendar.app${web === 'en' ? '/en' : ''}/o/${o.id}`;
+  const ficha = `https://klendar.app${enRuta(web, '', '/en')}/o/${o.id}`;
   if (o.audience === 'favorites' || o.audience === 'customers') return avisoCartel(lang, S.noTitle, S.noExclusive, ficha);
   if (!o.title) return notFound(web, aqui, 'o');
 

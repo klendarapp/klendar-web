@@ -126,7 +126,10 @@ createServer(async (req, res) => {
     // El prefijo /en/ elige la versión inglesa de la misma página.
     const en = path.startsWith('/en/') ? 'en/' : '';
     const rest = en ? path.slice(3) : path;
-    if ((m = rest.match(/^\/o\/([^/]+)\/?$/))) { mod = await load(`functions/${en}o/[id].js`); params = { id: m[1] }; }
+    // Los idiomas nuevos (/ca/…, /fr/…; §4zzz-web8): su entrada, como en
+    // Cloudflare (functions/<idioma>/[[ruta]].js; apagados, sigue a lo estático).
+    if ((m = path.match(/^\/(ca|gl|eu|fr|de|it)(\/.*)?$/))) { mod = await load(`functions/${m[1]}/[[ruta]].js`); params = { ruta: (m[2] || '').split('/').filter(Boolean) }; }
+    else if ((m = rest.match(/^\/o\/([^/]+)\/?$/))) { mod = await load(`functions/${en}o/[id].js`); params = { id: m[1] }; }
     // El cartel del local: /cartel/local/<código> y /en/poster/venue/<código>.
     else if ((m = rest.match(/^\/(cartel\/local|poster\/venue)\/([^/]+)\/?$/))) { mod = await load(`functions/${en}${en ? 'poster/venue' : 'cartel/local'}/[token].js`); params = { token: m[2] }; }
     // Los carteles de mesa: /cartel/mesa/<código> y /en/poster/table/<código>.
@@ -256,8 +259,12 @@ createServer(async (req, res) => {
     // para /en/…). Una carpeta sin página (/assets/fonts) también es un 404.
     if (e.code === 'ENOENT' || e.code === 'EISDIR') {
       try {
-        const nf = await readFile(join(ROOT, /^\/en(\/|$)/.test(path) ? 'en/404.html' : '404.html'));
-        res.writeHead(404, { ...cabecerasDe(/^\/en(\/|$)/.test(path) ? '/en/404.html' : '/404.html'), 'content-type': TYPES['.html'] });
+        // La de su idioma si la hay (/fr/404.html con los idiomas nuevos encendidos).
+        const pre = /^\/(en|ca|gl|eu|fr|de|it)(\/|$)/.exec(path)?.[1];
+        let nf; let cual = '/404.html';
+        try { nf = pre ? await readFile(join(ROOT, `${pre}/404.html`)) : null; if (nf) cual = `/${pre}/404.html`; } catch { nf = null; }
+        nf = nf || await readFile(join(ROOT, '404.html'));
+        res.writeHead(404, { ...cabecerasDe(cual), 'content-type': TYPES['.html'] });
         res.end(nf);
         return;
       } catch { /* sin 404.html: el texto de abajo */ }

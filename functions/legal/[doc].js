@@ -20,21 +20,27 @@ const DOCS = {
   support: ['/soporte', '/en/support'],
 };
 
-import { esOEn, idiomaDeCabecera } from '../_lib/idioma.js';
+import { deIngles, esOEn, idiomaDeCabecera, ladoPublico } from '../_lib/idioma.js';
+
+// Las que tienen versión en los idiomas nuevos cuando están encendidos
+// (_lib/idioma.js): Soporte. Los textos legales no se traducen: español o
+// inglés (`esOEn`).
+const TRADUCIDAS = new Set(['support']);
 
 export function onRequestGet({ request, params }) {
-  const doc = DOCS[String(params.doc || '').toLowerCase()];
+  const clave = String(params.doc || '').toLowerCase();
+  const doc = DOCS[clave];
   if (!doc) return Response.redirect('https://klendar.app/', 302);
   // ?lang= fuerza el idioma (útil para enlazar desde la app): en, fr, de, it
-  // → inglés; es, ca, gl, eu → español.
+  // → inglés; es, ca, gl, eu → español (o el suyo, si la página lo tiene).
   const forced = new URL(request.url).searchParams.get('lang');
-  const en = (forced
-    ? esOEn(forced.toLowerCase().split(/[-_]/)[0])
-    : idiomaDeCabecera(request.headers.get('accept-language'))) === 'en';
+  const lang = forced ? ladoPublico(forced) : idiomaDeCabecera(request.headers.get('accept-language'));
+  const l = TRADUCIDAS.has(clave) ? lang : esOEn(lang);
+  const destino = l === 'es' ? doc[0] : deIngles(doc[1], l);
   return new Response(null, {
     status: 302,
     headers: {
-      location: 'https://klendar.app' + (en ? doc[1] : doc[0]),
+      location: 'https://klendar.app' + destino,
       'cache-control': 'no-store',
       'x-robots-tag': 'noindex',
       vary: 'accept-language',

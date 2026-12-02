@@ -13,6 +13,7 @@ import KT from '../../assets/tarjeta.js';
 import { BackendDown, CONTADOR, datosDePrueba, erroresScript, esc, fmtWhen, html, isUuid, rows, supabasePublic, jsonEnScript } from './page.js';
 
 import { siteFooter, siteHeader } from './chrome.js';
+import { IDIOMAS_PUBLICOS, LOCALE, OG_LOCALE, deIngles, enRuta, idiomaDeRuta, normal } from './idioma.js';
 
 export const BASE = 'https://klendar.app';
 
@@ -21,7 +22,7 @@ export const { money } = KT;
 
 // Cada fecha va en la hora del negocio (Canarias, una menos que la
 // península). `tz` es su zona; sin ella, Madrid. Ver `assets/zona.js`.
-const loc = (lang) => (lang === 'en' ? 'en-GB' : 'es-ES');
+const loc = (lang) => LOCALE[normal(lang)];
 
 /** La zona de una fila (negocio o publicación): la que traiga o la de sus
  *  coordenadas. */
@@ -102,7 +103,7 @@ export const isSlug = (s) => typeof s === 'string' && s.length <= 100 && /^[a-z0
 
 /** La ficha de un negocio: /b/cafe-central-madrid (o /b/<id> si aún no se
  *  sabe su dirección; la web la manda a la buena con un 301). */
-export const bizPath = (lang, slugOrId) => `${lang === 'en' ? '/en' : ''}/b/${encodeURIComponent(slugOrId || '')}`;
+export const bizPath = (lang, slugOrId) => `${enRuta(lang, '', '/en')}/b/${encodeURIComponent(slugOrId || '')}`;
 
 /** Datos estructurados listos para el <head>. */
 export const ldScript = (obj) => `<script type="application/ld+json">${jsonEnScript(obj)}</script>`;
@@ -122,14 +123,14 @@ export const listingLd = ({ lang, path, name, description, city, items, migas })
   '@graph': [
     {
       '@type': 'CollectionPage', '@id': `${BASE}${path}`, url: `${BASE}${path}`, name, description,
-      inLanguage: lang === 'en' ? 'en' : 'es',
+      inLanguage: normal(lang),
       isPartOf: { '@type': 'WebSite', name: 'Klendar', url: `${BASE}/` },
       about: city ? { '@type': 'City', name: city } : undefined,
       mainEntity: items.length
         ? {
             '@type': 'ItemList', numberOfItems: items.length,
             itemListElement: items.slice(0, 30).map((o, i) => ({
-              '@type': 'ListItem', position: i + 1, url: `${BASE}${lang === 'en' ? '/en' : ''}/o/${o.id}`, name: o.title,
+              '@type': 'ListItem', position: i + 1, url: `${BASE}${enRuta(lang, '', '/en')}/o/${o.id}`, name: o.title,
             })),
           }
         : undefined,
@@ -197,13 +198,13 @@ export const { miniatura, miniaturas } = KT;
 
 /** Dónde vive la cartelera en cada idioma. En inglés «agenda» es el orden
  * del día de una reunión, no lo que hay esta semana en la ciudad. */
-export const agendaBase = (lang) => (lang === 'en' ? '/en/whats-on' : '/agenda');
+export const agendaBase = (lang) => enRuta(lang, '/agenda', '/en/whats-on');
 
 /** «Qué hacer hoy en <ciudad>»: /hoy/madrid/ y /en/today/madrid/. */
-export const todayBase = (lang) => (lang === 'en' ? '/en/today' : '/hoy');
+export const todayBase = (lang) => enRuta(lang, '/hoy', '/en/today');
 
 /** «Planes con niños en <ciudad>»: /con-ninos/madrid/ y /en/kids/madrid/. */
-export const kidsBase = (lang) => (lang === 'en' ? '/en/kids' : '/con-ninos');
+export const kidsBase = (lang) => enRuta(lang, '/con-ninos', '/en/kids');
 
 /**
  * Los enlaces entre las páginas de entrada de una ciudad: hoy, la semana y
@@ -226,16 +227,16 @@ export function cityLinks(lang, rawCity, city, cats, actual) {
 }
 
 /** «Ofertas en <municipio>»: /ofertas/malaga y /en/deals/malaga. */
-export const ofertasBase = (lang) => (lang === 'en' ? '/en/deals' : '/ofertas');
+export const ofertasBase = (lang) => enRuta(lang, '/ofertas', '/en/deals');
 
 /** «Planes en la provincia de <provincia>»: /provincia/malaga y /en/province/malaga. */
-export const provinciaBase = (lang) => (lang === 'en' ? '/en/province' : '/provincia');
+export const provinciaBase = (lang) => enRuta(lang, '/provincia', '/en/province');
 
 /** Donde vive cada seccion en cada idioma. */
-export const exploreBase = (lang) => (lang === 'en' ? '/en/explore' : '/explorar');
+export const exploreBase = (lang) => enRuta(lang, '/explorar', '/en/explore');
 /** Descubre: el feed de la pestaña 1 de la app. */
-export const discoverBase = (lang) => (lang === 'en' ? '/en/discover' : '/descubre');
-export const collectionBase = (lang) => (lang === 'en' ? '/en/collection' : '/coleccion');
+export const discoverBase = (lang) => enRuta(lang, '/descubre', '/en/discover');
+export const collectionBase = (lang) => enRuta(lang, '/coleccion', '/en/collection');
 
 /** La misma página en el otro idioma: /o/x ⇄ /en/o/x, /agenda/x ⇄ /en/whats-on/x,
  * /hoy/x ⇄ /en/today/x, /con-ninos/x ⇄ /en/kids/x, /partidos/x ⇄ /en/matches/x,
@@ -284,6 +285,25 @@ export const altPath = (path, lang) =>
         .replace(/^\/cola\//, '/queue/')
         .replace(/^\/listo\//, '/ready/')}`;
 
+/** La misma página en español, venga del idioma que venga (`/fr/discover` →
+ * `/descubre`; los idiomas nuevos usan las direcciones de /en/ con su prefijo). */
+export function rutaEnEspanol(path) {
+  const l = idiomaDeRuta(path);
+  if (l === 'es') return path;
+  return altPath(l === 'en' ? path : `/en${path.slice(3)}`, 'en');
+}
+
+/** La página española `esPath` en `lang` (`/descubre` → `/en/discover`, `/fr/discover`). */
+export const rutaEnIdioma = (esPath, lang) => (lang === 'es' ? esPath : deIngles(altPath(esPath, 'es'), lang));
+
+/** Las <link rel="alternate" hreflang> de una página: una por idioma con
+ * páginas públicas (`IDIOMAS_PUBLICOS`) y `x-default`, la española. `path`,
+ * la de esta página en `lang`. */
+export const hreflangs = (path, lang, es) => [
+  ...IDIOMAS_PUBLICOS.map((l) => `<link rel="alternate" hreflang="${l}" href="${BASE}${esc(l === lang ? path : rutaEnIdioma(es, l))}">`),
+  `<link rel="alternate" hreflang="x-default" href="${BASE}${esc(es)}">`,
+].join('\n');
+
 /**
  * Página pública completa: cabecera del sitio, contenido y pie sencillo.
  *
@@ -302,7 +322,9 @@ export const altPath = (path, lang) =>
 // og:url. `consulta` (`?rp=…`) se queda al cambiar de idioma; `consultas`
 // ({es, en}), cuando cada idioma lo escribe a su manera (los filtros de
 // Descubre y Explorar: `?cuando=finde` ↔ `?when=weekend`).
-export function publicPage({ lang, path, title, description, head = '', body, image, contador = true, actual = '', bodyClass = '', privada = false, consulta = '', consultas = null }) {
+export function publicPage({ lang: pedido, path, title, description, head = '', body, image, contador = true, actual = '', bodyClass = '', privada = false, consulta = '', consultas = null }) {
+  // Solo los idiomas con páginas públicas (`IDIOMAS_PUBLICOS`); lo demás, en español.
+  const lang = normal(pedido);
   const en = lang === 'en';
   const S = en
     ? { how: 'How it works', biz: 'Businesses', sup: 'Support', agenda: "What's on", exp: 'Explore' }
@@ -321,8 +343,8 @@ export function publicPage({ lang, path, title, description, head = '', body, im
   const cabeza = datosDePrueba() && !privada
     ? `<meta name="robots" content="noindex, follow">\n${head.replace(/<meta name="robots"[^>]*>\s*/g, '')}`
     : head;
-  const es = en ? altPath(path, 'en') : path;
-  const enPath = en ? path : altPath(path, 'es');
+  const es = lang === 'es' ? path : rutaEnEspanol(path);
+  const enPath = en ? path : altPath(es, 'es');
   // La foto grande de la página (la de la vista previa) suele ser lo que más
   // tarda en pintarse: se abre ya la conexión con su servidor.
   let origen = '';
@@ -343,7 +365,7 @@ export function publicPage({ lang, path, title, description, head = '', body, im
   // El visor a pantalla completa pinta su galería con `assets/tarjeta.js`.
   const conVisor = /data-visor="/.test(body);
   return `<!doctype html>
-<html lang="${en ? 'en' : 'es'}">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -351,9 +373,7 @@ ${erroresScript()}
 <title>${esc(title)} · Klendar</title>
 <meta name="description" content="${esc(description)}">
 ${privada ? '' : `<link rel="canonical" href="${BASE}${esc(path)}">
-<link rel="alternate" hreflang="es" href="${BASE}${esc(es)}">
-<link rel="alternate" hreflang="en" href="${BASE}${esc(enPath)}">
-<link rel="alternate" hreflang="x-default" href="${BASE}${esc(es)}">
+${hreflangs(path, lang, es)}
 `}<meta property="og:site_name" content="Klendar">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
@@ -361,7 +381,7 @@ ${privada ? '' : `<link rel="canonical" href="${BASE}${esc(path)}">
 <meta property="og:image" content="${esc(og)}">
 ${ogTam}<meta property="og:image:alt" content="${esc(title)}">
 ${privada ? '' : `<meta property="og:url" content="${BASE}${esc(path)}">
-`}<meta property="og:locale" content="${en ? 'en_GB' : 'es_ES'}">
+`}<meta property="og:locale" content="${OG_LOCALE[lang]}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
@@ -386,7 +406,7 @@ ${conTarjetas || conAmigos ? `<script src="/assets/celda.js?v=1" defer></script>
 ` : ''}${conVisor ? `<script src="/assets/tarjeta.js?v=20261125pildoras" defer></script>
 ` : ''}${conTarjetas ? `<script src="/assets/tarjetas.js?v=20261126revweb" defer></script>
 ` : ''}${/class="detail[" ]/.test(body) ? `<script src="/assets/barra.js?v=5" defer></script>
-` : ''}${/^\/(en\/)?(o|b|coleccion|collection)\//.test(path) || /^\/(sorteo|en\/giveaway)\/[^/]+$/.test(path) ? desdeHistorias() : ''}${contador ? CONTADOR : ''}
+` : ''}${/^\/(o|b|coleccion|sorteo)\//.test(rutaEnEspanol(path)) && !/^\/sorteo\/[^/]+\/./.test(rutaEnEspanol(path)) ? desdeHistorias() : ''}${contador ? CONTADOR : ''}
 </body></html>`;
 }
 
@@ -416,7 +436,7 @@ export const historiaBoton = (lang, kind, ref, consulta = '') => `<a class="pill
 /** Botón grande para abrir la publicación en la app. */
 export function openInApp(path, label = 'Abrir en la app', cls = 'pill accent big') {
   // La app entiende /o/<id>, no /en/o/<id>.
-  const deep = path.replace(/^\/en/, '');
+  const deep = idiomaDeRuta(path) === 'es' ? path : path.replace(/^\/[a-z]{2}(?=\/|$)/, '');
   // Sin la app, de vuelta a esta misma página (antes, a la portada: se perdía
   // el enlace), que entonces dice «Muy pronto…» (assets/cabecera-yo.js).
   const intent = `intent://klendar.app${deep}#Intent;scheme=https;package=app.klendar;S.browser_fallback_url=${encodeURIComponent(`${BASE}${path}#sin-app`)};end`;

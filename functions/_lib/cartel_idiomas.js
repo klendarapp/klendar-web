@@ -8,7 +8,7 @@
 // Lo que escribe el negocio (el título, el nombre) va tal cual.
 
 import KZ from '../../assets/zona.js';
-import { esOEn } from './idioma.js';
+import { ladoPublico } from './idioma.js';
 
 export const IDIOMAS = ['es', 'en', 'ca', 'gl', 'eu', 'fr', 'de', 'it'];
 
@@ -23,11 +23,11 @@ const LOCALE = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES', gl: 'gl-ES', eu: 'eu-ES'
  * la dirección (`/cartel/…` español, `/en/poster/…` inglés). */
 export function idiomaCartel(pedido, deRuta) {
   const l = String(pedido || '').toLowerCase().split(/[-_]/)[0];
-  return IDIOMAS.includes(l) ? l : deRuta === 'en' ? 'en' : 'es';
+  return IDIOMAS.includes(l) ? l : IDIOMAS.includes(deRuta) ? deRuta : 'es';
 }
 
 /** La versión de la web a la que lleva el QR (y la dirección del cartel). */
-export const webDe = (lang) => esOEn(lang);
+export const webDe = (lang) => ladoPublico(lang);
 
 const mayus = (s) => (s ? s.charAt(0).toLocaleUpperCase() + s.slice(1) : s);
 

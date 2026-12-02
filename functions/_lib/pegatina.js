@@ -19,6 +19,7 @@
 // visita y una pegatina por fuera del cristal se escanea sin entrar. Se abre
 // con el id del negocio (lo que ya se ve en su ficha): no descubre nada.
 
+import { enRuta, portada } from './idioma.js';
 import { esc, html, isUuid, rpc } from './page.js';
 import { slugDe } from './public.js';
 import { notFound } from './views.js';
@@ -43,13 +44,13 @@ export async function stickerPage(id, ruta, q = new URLSearchParams()) {
   const base = ruta === 'en' ? '/en/poster/sticker' : '/cartel/pegatina';
   const generica = !id;
   let nombre = '';
-  let url = `https://klendar.app${web === 'en' ? '/en' : '/'}`;
+  let url = `https://klendar.app${portada(web)}`;
   if (!generica) {
     const b = isUuid(id) ? await rpc('business_profile', { p_id: id }) : null;
     if (!b?.name) return notFound(web, `${base}/${id}`, 'b');
     nombre = b.name;
     const slug = await slugDe(id).catch(() => null);
-    url = `https://klendar.app${web === 'en' ? '/en' : ''}/b/${encodeURIComponent(slug || id)}`;
+    url = `https://klendar.app${enRuta(web, '', '/en')}/b/${encodeURIComponent(slug || id)}`;
   }
   const aqui = `${base}${generica ? '' : `/${encodeURIComponent(id)}`}`;
   const enlace = (cambio) => {

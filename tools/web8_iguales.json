@@ -1,0 +1,10 @@
+{
+  "_": "Textos de la interfaz que en un idioma nuevo se escriben igual que en español o en inglés (tools/web8_check.mjs no los cuenta como sin traducir). '*' vale para todos.",
+  "*": ["Klendar", "Instagram", "TikTok", "LinkedIn", "info@klendar.app", "Google Play", "App Store", "QR", "Español", "English", "Català", "Galego", "Euskara", "Français", "Deutsch", "Italiano"],
+  "ca": [],
+  "gl": [],
+  "eu": [],
+  "fr": [],
+  "de": [],
+  "it": []
+}

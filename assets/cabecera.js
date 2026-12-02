@@ -205,7 +205,11 @@
   // manda el de tu cuenta. Cada página, entera en un idioma: si lo elegido
   // es del otro lado, se pasa a su versión (si la tiene).
   const IDIOMAS = ['es', 'en', 'ca', 'gl', 'eu', 'fr', 'de', 'it'];
-  const lado = (l) => (/^(en|fr|de|it)$/.test(l) ? 'en' : 'es');
+  // Los idiomas con páginas públicas: los de la cabecera (`data-idiomas`, solo
+  // con el interruptor de idiomas encendido, §4zzz-web8); si no, español e
+  // inglés. Cada idioma va a la suya o, si no la tiene, a la que le toca.
+  const PUBLICOS = (document.querySelector('header.top[data-idiomas]')?.dataset.idiomas || 'es en').split(/\s+/);
+  const lado = (l) => (PUBLICOS.includes(l) ? l : /^(en|fr|de|it)$/.test(l) ? 'en' : 'es');
   const deHerramienta = /^\/(cuenta|panel)(\/|$)/.test(location.pathname);
   const leeIdioma = () => { try { const l = localStorage.getItem('klendar_lang'); return IDIOMAS.includes(l) ? l : null; } catch { return null; } };
   const ponIdioma = (l) => { try { localStorage.setItem('klendar_lang', l); } catch { /* sin almacenamiento */ } };
@@ -251,7 +255,9 @@
   pintaIdioma();
   // La versión de esta página en el otro idioma, si existe (`hreflang`).
   function otraVersion(l) {
-    const alt = document.querySelector(`link[rel="alternate"][hreflang="${lado(l)}"]`);
+    // Sin la suya (los textos legales, solo en español e inglés), la que le toca.
+    const alt = document.querySelector(`link[rel="alternate"][hreflang="${lado(l)}"]`)
+      || document.querySelector(`link[rel="alternate"][hreflang="${/^(en|fr|de|it)$/.test(l) ? 'en' : 'es'}"]`);
     if (!alt) return null;
     let u;
     try { u = new URL(alt.getAttribute('href'), location.href); } catch { return null; }
@@ -273,6 +279,66 @@
     }
   }
   vaAlSuyo();
+  // Con los idiomas nuevos encendidos (§4zzz-web8): nunca se salta solo por el
+  // idioma del navegador (los buscadores leen en inglés; Iván, 25-11). Si no
+  // has elegido ninguno y el del navegador tiene esta página en su idioma,
+  // una franja discreta abajo lo ofrece; se cierra con × y no vuelve.
+  const SUGIERE = {
+    es: ['¿Prefieres leerla en español?', 'Ver en español', 'Cerrar'],
+    en: ['Would you rather read it in English?', 'Read in English', 'Close'],
+    ca: ['Prefereixes llegir-la en català?', 'Veure-la en català', 'Tanca'],
+    gl: ['Prefires lela en galego?', 'Vela en galego', 'Pechar'],
+    eu: ['Euskaraz irakurri nahi duzu?', 'Ikusi euskaraz', 'Itxi'],
+    fr: ['Vous préférez la lire en français ?', 'Lire en français', 'Fermer'],
+    de: ['Lieber auf Deutsch lesen?', 'Auf Deutsch lesen', 'Schließen'],
+    it: ['Preferisci leggerla in italiano?', 'Leggi in italiano', 'Chiudi'],
+  };
+  function sugiereIdioma() {
+    if (deHerramienta || PUBLICOS.length <= 2 || leeIdioma()) return;
+    try { if (localStorage.getItem('klendar_lang_sug')) return; } catch { return; }
+    let nav = null;
+    for (const x of [...(navigator.languages || []), navigator.language]) {
+      const c = String(x || '').toLowerCase().split(/[-_]/)[0];
+      if (IDIOMAS.includes(c)) { nav = c; break; }
+    }
+    const l = (document.documentElement.lang || 'es').slice(0, 2);
+    if (!nav || !PUBLICOS.includes(nav) || nav === l) return;
+    const v = otraVersion(nav);
+    if (!v || !document.querySelector(`link[rel="alternate"][hreflang="${nav}"]`)) return;
+    const [texto, boton, cerrar] = SUGIERE[nav];
+    const f = document.createElement('div');
+    f.className = 'idioma-sugerencia';
+    f.setAttribute('role', 'region');
+    f.setAttribute('aria-label', texto);
+    f.lang = nav;
+    Object.assign(f.style, {
+      position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))',
+      zIndex: '60', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', justifyContent: 'center',
+      maxWidth: 'min(560px, calc(100vw - 24px))', boxSizing: 'border-box', padding: '10px 10px 10px 16px',
+      background: 'var(--bg, #fff)', color: 'var(--ink, #0a0a0a)', border: '1px solid var(--line, #e6e6e6)',
+      borderRadius: '16px', boxShadow: '0 6px 24px rgba(0,0,0,.12)', fontSize: '15px', lineHeight: '1.35',
+    });
+    const t = document.createElement('span');
+    t.textContent = texto;
+    const a = document.createElement('a');
+    a.href = v;
+    a.className = 'pill';
+    a.textContent = boton;
+    a.addEventListener('click', () => { ponIdioma(nav); });
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.textContent = '×';
+    x.setAttribute('aria-label', cerrar);
+    x.title = cerrar;
+    Object.assign(x.style, { minWidth: '44px', minHeight: '44px', border: '0', background: 'transparent', color: 'inherit', fontSize: '22px', cursor: 'pointer' });
+    x.addEventListener('click', () => {
+      try { localStorage.setItem('klendar_lang_sug', '1'); } catch { /* sin almacenamiento */ }
+      f.remove();
+    });
+    f.append(t, a, x);
+    document.body.append(f);
+  }
+  sugiereIdioma();
   // Guarda el idioma en tu cuenta (si hay sesión): el perfil y los datos de
   // la sesión, como «Ajustes › Idioma». Como mucho 2,5 s: si no llega, se
   // queda en este navegador y la próxima vez lo intenta «Ajustes».
