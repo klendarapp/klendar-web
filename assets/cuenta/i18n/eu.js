@@ -1392,7 +1392,7 @@ KL_DIC('eu', {
   "Notificaciones guardadas": "Jakinarazpenak gorde dira",
   "Notificaciones, {n} sin leer": "Jakinarazpenak, {n} irakurri gabe",
   "Notificación borrada": "Jakinarazpena ezabatuta",
-  "Novedades": "Berriak",
+  "Novedades": "Berritasunak",
   "Nueva contraseña": "Pasahitz berria",
   "Nuevo aviso": "Abisu berria",
   "Nuts": "Fruitu lehorrak",

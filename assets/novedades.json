@@ -1,5 +1,5 @@
 {
- "_como": "Novedades de Klendar, de la más nueva a la más vieja. Para añadir una versión: un bloque arriba con 3 o 4 puntos cortos en es y en (sin precios ni fechas de cobro). «proxima»: true mientras esa versión no esté en las tiendas (la web la enseña como «Próximamente» y la app solo a quien ya la tiene). Después: python build_pages.py y subir. La app la lee de klendar.app/assets/novedades.json; no hace falta compilarla.",
+ "_como": "Novedades de Klendar, de la más nueva a la más vieja. Para añadir una versión: un bloque arriba con 3 o 4 puntos cortos en los 8 idiomas (es, en, ca, gl, eu, fr, de, it), los mismos puntos en todos, traducidos a mano con los nombres de los .arb de cada idioma (sin precios ni fechas de cobro). «proxima»: true mientras esa versión no esté en las tiendas (la web la enseña como «Próximamente» y la app solo a quien ya la tiene). Después: python build_pages.py (falla si a una versión le falta un idioma) y subir. La app la lee de klendar.app/assets/novedades.json en el idioma de quien la usa (español si falta); no hace falta compilarla. RUNBOOK §2-bis de la app.",
  "versiones": [
   {
    "version": "0.1.15",
@@ -15,6 +15,42 @@
     "Calendars go to any month: tap the month, jump back with “Today” or swipe.",
     "Tidier Account and Settings, with “Stamp cards and passes” and “What you follow”; profile photos open full size and pull to refresh feels smoother.",
     "Businesses: clearer Publish and Business tabs with a search box, settings with a slider or “No limit”, and “Ready alert” with the order your team creates."
+   ],
+   "ca": [
+    "«Per anar-hi» a cada pla: vestimenta, música, edat mínima i altres requisits; i filtra per estil de música.",
+    "Els calendaris van a qualsevol mes: toca el mes, torna amb «Avui» o llisca.",
+    "Compte i Configuració més endreçats, amb «Targetes i bons» i «El que segueixes»; les fotos de perfil s’obren en gran i estirar per recarregar va més fi.",
+    "Negocis: Publica i Negoci més clars i amb cercador, ajustos amb control lliscant o «Sense límit», i «T’aviso quan estigui a punt» amb la comanda que crea el teu equip."
+   ],
+   "gl": [
+    "«Para ir» en cada plan: vestimenta, música, idade mínima e outros requisitos; e filtra por estilo de música.",
+    "Os calendarios van a calquera mes: toca o mes, volve con «Hoxe» ou desliza.",
+    "Conta e Axustes máis ordenados, con «Tarxetas e bonos» e «O que segues»; as fotos de perfil ábrense en grande e tirar para recargar vai máis fino.",
+    "Negocios: Publicar e Negocio máis claros e con buscador, axustes con control deslizante ou «Sen tope», e «Avísote cando estea listo» co pedido que crea o teu equipo."
+   ],
+   "eu": [
+    "«Joan aurretik» plan bakoitzean: janzkera, musika, gutxieneko adina eta beste baldintza batzuk; eta iragazi musika-estiloaren arabera.",
+    "Egutegietan edozein hilabetetara joan zaitezke: ukitu hilabetea, itzuli «Gaur» botoiarekin edo irristatu.",
+    "Kontua eta Ezarpenak ordenatuago, «Txartelak eta bonuak» eta «Jarraitzen duzuna» atalekin; profileko argazkiak handian irekitzen dira, eta birkargatzeko tiratzea leunagoa da.",
+    "Negozioak: Argitaratu eta Negozioa argiago eta bilatzailearekin, ezarpenak graduatzailearekin edo «Mugarik gabe», eta «Prest dagoenean abisatuko dizut», zure taldeak sortzen duen eskaerarekin."
+   ],
+   "fr": [
+    "« Avant d’y aller » sur chaque plan : tenue, musique, âge minimum et autres conditions ; et filtre par style de musique.",
+    "Les calendriers vont à n’importe quel mois : touche le mois, reviens avec « Aujourd’hui » ou fais glisser.",
+    "Compte et Réglages mieux rangés, avec « Cartes et carnets » et « Ce que tu suis » ; les photos de profil s’ouvrent en grand et tirer pour actualiser est plus fluide.",
+    "Commerces : Publier et Commerce plus clairs et avec une recherche, des réglages avec un curseur ou « Sans limite », et « Je te préviens quand c’est prêt » avec la commande créée par ton équipe."
+   ],
+   "de": [
+    "„Bevor du hingehst“ bei jedem Plan: Dresscode, Musik, Mindestalter und weitere Voraussetzungen; und filtere nach Musikstil.",
+    "Die Kalender springen zu jedem Monat: Tippe auf den Monat, geh mit „Heute“ zurück oder wische.",
+    "Konto und Einstellungen aufgeräumter, mit „Stempel- und Mehrfachkarten“ und „Was du verfolgst“; Profilfotos öffnen sich groß, und Ziehen zum Aktualisieren läuft flüssiger.",
+    "Geschäfte: Veröffentlichen und Geschäft übersichtlicher und mit Suche, Einstellungen mit Schieberegler oder „Kein Limit“ und „Ich sag Bescheid, wenn’s fertig ist“ mit der Bestellung, die dein Team anlegt."
+   ],
+   "it": [
+    "«Prima di andare» in ogni piano: abbigliamento, musica, età minima e altri requisiti; e filtra per stile musicale.",
+    "I calendari vanno a qualsiasi mese: tocca il mese, torna con «Oggi» o scorri.",
+    "Account e Impostazioni più ordinati, con «Tessere e carnet» e «Quello che segui»; le foto del profilo si aprono in grande e trascinare per aggiornare è più fluido.",
+    "Attività: Pubblica e Attività più chiare e con ricerca, impostazioni con cursore o «Senza limite», e «Ti avviso quando è pronto» con l’ordine creato dal tuo team."
    ]
   },
   {
@@ -31,6 +67,42 @@
     "Collections load faster.",
     "Businesses: if you save as a draft or schedule a post that repeats, the repeats start when it goes live.",
     "The app uses less battery when you don't have an active code."
+   ],
+   "ca": [
+    "Missatges més clars en aconseguir i fer servir els teus codis, iguals a l’app i a la web.",
+    "Les col·leccions carreguen més de pressa.",
+    "Negocis: si deses en esborrany o programes una publicació que es repeteix, la repetició comença quan es publica.",
+    "L’app gasta menys bateria quan no tens cap codi actiu."
+   ],
+   "gl": [
+    "Mensaxes máis claras ao conseguir e usar os teus códigos, iguais na app e na web.",
+    "As coleccións cargan máis rápido.",
+    "Negocios: se gardas en borrador ou programas unha publicación que se repite, a repetición comeza cando se publica.",
+    "A app gasta menos batería cando non tes un código activo."
+   ],
+   "eu": [
+    "Mezu argiagoak zure kodeak lortzean eta erabiltzean, berdinak aplikazioan eta webean.",
+    "Bildumak azkarrago kargatzen dira.",
+    "Negozioak: errepikatzen den argitalpen bat zirriborro gisa gordetzen edo programatzen baduzu, errepikapena argitaratzen denean hasten da.",
+    "Aplikazioak bateria gutxiago erabiltzen du kode aktiborik ez duzunean."
+   ],
+   "fr": [
+    "Des messages plus clairs pour obtenir et utiliser tes codes, les mêmes dans l’app et sur le web.",
+    "Les collections se chargent plus vite.",
+    "Commerces : si tu enregistres en brouillon ou programmes une publication qui se répète, la répétition commence quand elle est publiée.",
+    "L’app consomme moins de batterie quand tu n’as pas de code actif."
+   ],
+   "de": [
+    "Klarere Meldungen beim Holen und Einlösen deiner Codes, gleich in der App und im Web.",
+    "Sammlungen laden schneller.",
+    "Geschäfte: Wenn du einen Beitrag, der sich wiederholt, als Entwurf speicherst oder planst, beginnt die Wiederholung, sobald er veröffentlicht wird.",
+    "Die App verbraucht weniger Akku, wenn du keinen aktiven Code hast."
+   ],
+   "it": [
+    "Messaggi più chiari quando ottieni e usi i tuoi codici, uguali nell’app e sul web.",
+    "Le raccolte si caricano più velocemente.",
+    "Attività: se salvi in bozza o programmi una pubblicazione che si ripete, la ripetizione inizia quando viene pubblicata.",
+    "L’app consuma meno batteria quando non hai un codice attivo."
    ]
   },
   {
@@ -46,6 +118,42 @@
     "Don't want it anymore? Cancel an offer code without using up your go; expired ones stay in “Past”.",
     "“Already redeemed” also in search and in collections.",
     "Tapping your code's notification always opens the QR full size."
+   ],
+   "ca": [
+    "«El teu codi caduca d’aquí a…» a dalt i a tot l’ample, també a Explora i Plans.",
+    "Ja no el vols? Anul·la el codi d’una oferta sense gastar el teu ús; els caducats queden a «Passats».",
+    "«Ja l’has bescanviada» també a la cerca i a les col·leccions.",
+    "En tocar l’avís del teu codi, el QR s’obre en gran, sempre."
+   ],
+   "gl": [
+    "«O teu código caduca en…» arriba e en todo o ancho, tamén en Explorar e Plans.",
+    "Xa non o queres? Anula o código dunha oferta sen gastar o teu uso; os caducados quedan en «Pasados».",
+    "«Xa a canxeaches» tamén na busca e nas coleccións.",
+    "Ao tocar o aviso do teu código, o QR ábrese en grande, sempre."
+   ],
+   "eu": [
+    "«Zure kodea … barru iraungiko da» goian eta zabalera osoan, baita Arakatu eta Planak ataletan ere.",
+    "Ez duzu nahi jada? Baliogabetu eskaintza baten kodea zure erabilera gastatu gabe; iraungitakoak «Iraganak» atalean geratzen dira.",
+    "«Trukatu duzu jada» bilaketan eta bildumetan ere bai.",
+    "Zure kodearen abisua ukitzean, QRa handian irekitzen da, beti."
+   ],
+   "fr": [
+    "« Ton code expire dans… » en haut et sur toute la largeur, aussi dans Explorer et Plans.",
+    "Tu n’en veux plus ? Annule le code d’une offre sans perdre ton utilisation ; les codes expirés restent dans « Passés ».",
+    "« Déjà utilisée » aussi dans la recherche et dans les collections.",
+    "Quand tu touches la notification de ton code, le QR s’ouvre en grand, à chaque fois."
+   ],
+   "de": [
+    "„Dein Code läuft in … ab“ oben und über die ganze Breite, auch in Erkunden und Pläne.",
+    "Willst du ihn nicht mehr? Storniere den Code eines Angebots, ohne deine Nutzung zu verbrauchen; abgelaufene bleiben unter „Vergangen“.",
+    "„Schon eingelöst“ auch in der Suche und in den Sammlungen.",
+    "Wenn du auf die Mitteilung deines Codes tippst, öffnet sich der QR-Code immer groß."
+   ],
+   "it": [
+    "«Il tuo codice scade tra…» in alto e a tutta larghezza, anche in Esplora e Piani.",
+    "Non lo vuoi più? Annulla il codice di un’offerta senza consumare il tuo utilizzo; quelli scaduti restano in «Passati».",
+    "«Già riscattata» anche nella ricerca e nelle raccolte.",
+    "Toccando la notifica del tuo codice, il QR si apre in grande, sempre."
    ]
   },
   {
@@ -59,6 +167,36 @@
     "Offers you've already redeemed now say so, and “See your code” or “See your ticket” takes you straight to it; tapping your code's notification opens the QR full size.",
     "Your code disappears from your iPhone lock screen as soon as it's validated.",
     "Tidier screens, also with large text."
+   ],
+   "ca": [
+    "Les ofertes que ja has bescanviat ho diuen, i «Mostra el teu codi» o «Mostra la teva entrada» t’hi porta directament; en tocar l’avís del teu codi, el QR s’obre en gran.",
+    "El teu codi es treu sol de la pantalla de bloqueig de l’iPhone tan bon punt el validen.",
+    "Pantalles més endreçades, també amb la lletra gran."
+   ],
+   "gl": [
+    "As ofertas que xa canxeaches dino, e «Ver o teu código» ou «Ver a túa entrada» lévate directo a el; ao tocar o aviso do teu código, o QR ábrese en grande.",
+    "O teu código quítase só da pantalla de bloqueo do iPhone en canto o validan.",
+    "Pantallas máis ordenadas, tamén coa letra grande."
+   ],
+   "eu": [
+    "Trukatu dituzun eskaintzek hala diote, eta «Ikusi zure kodea» edo «Ikusi zure sarrera» sakatuta zuzenean hara zoaz; zure kodearen abisua ukitzean, QRa handian irekitzen da.",
+    "Zure kodea iPhonearen blokeo-pantailatik bakarrik kentzen da balidatu bezain laster.",
+    "Pantaila ordenatuagoak, letra handiarekin ere bai."
+   ],
+   "fr": [
+    "Les offres que tu as déjà utilisées l’indiquent, et « Voir ton code » ou « Voir ton billet » t’y mène directement ; quand tu touches la notification de ton code, le QR s’ouvre en grand.",
+    "Ton code disparaît tout seul de l’écran de verrouillage de l’iPhone dès qu’il est validé.",
+    "Des écrans mieux rangés, aussi avec les grands caractères."
+   ],
+   "de": [
+    "Angebote, die du schon eingelöst hast, zeigen das an, und „Deinen Code zeigen“ oder „Dein Ticket zeigen“ bringt dich direkt dorthin; wenn du auf die Mitteilung deines Codes tippst, öffnet sich der QR-Code groß.",
+    "Dein Code verschwindet von selbst vom Sperrbildschirm des iPhones, sobald er geprüft wird.",
+    "Aufgeräumtere Bildschirme, auch mit großer Schrift."
+   ],
+   "it": [
+    "Le offerte che hai già riscattato lo dicono, e «Vedi il tuo codice» o «Vedi il tuo biglietto» ti porta direttamente lì; toccando la notifica del tuo codice, il QR si apre in grande.",
+    "Il tuo codice sparisce da solo dalla schermata di blocco dell’iPhone appena viene convalidato.",
+    "Schermate più ordinate, anche con il testo grande."
    ]
   },
   {
@@ -74,6 +212,42 @@
     "Choose how far to look (from 1 to 100 km) and the maximum price, and pick several options at once.",
     "What businesses post, translated into your language; and, to post faster, “Fill in from…” a photo, a link or some text.",
     "Klendar made for tablets, your code on your watch and, when there's a new version, we tell you at the bottom without interrupting you; and tidier screens, with buttons and text that no longer get cut off (also with large text); deals, with their price-tag icon."
+   ],
+   "ca": [
+    "Per a negocis: una barra pròpia amb Avui, Valida, Publica i Negoci, i a més encàrrecs, preguntes en reservar i avís quan obren les reserves.",
+    "Tria fins on buscar (d’1 a 100 km) i el preu màxim, i marca diverses opcions alhora.",
+    "El que publiquen els negocis, traduït al teu idioma; i, per publicar abans, «Omple-ho des de…» una foto, un enllaç o un text.",
+    "Klendar a mida a la tauleta, el teu codi al rellotge i, quan hi hagi una versió nova, t’ho diem a baix sense interrompre’t; i pantalles més endreçades, amb botons i textos que ja no es tallen (també amb la lletra gran); les ofertes, amb la seva icona d’etiqueta."
+   ],
+   "gl": [
+    "Para negocios: unha barra propia con Hoxe, Validar, Publicar e Negocio, e ademais encargas, preguntas ao reservar e aviso cando abren as reservas.",
+    "Escolle ata onde buscar (de 1 a 100 km) e o prezo máximo, e marca varias opcións á vez.",
+    "O que publican os negocios, traducido ao teu idioma; e, para publicar antes, «Encher desde…» unha foto, unha ligazón ou un texto.",
+    "Klendar á medida na tableta, o teu código no reloxo e, cando haxa unha versión nova, dicímoscho abaixo sen cortarte; e pantallas máis ordenadas, con botóns e textos que xa non se cortan (tamén coa letra grande); as ofertas, coa súa icona de etiqueta."
+   ],
+   "eu": [
+    "Negozioentzat: barra propioa, Gaur, Balidatu, Argitaratu eta Negozioa fitxekin, eta gainera enkarguak, erreserbatzeko galderak eta abisua erreserbak irekitzen direnean.",
+    "Aukeratu noraino bilatu (1 eta 100 km artean) eta gehieneko prezioa, eta markatu hainbat aukera batera.",
+    "Negozioek argitaratzen dutena, zure hizkuntzara itzulita; eta, lehenago argitaratzeko, «Bete hemendik…» argazki bat, esteka bat edo testu bat.",
+    "Klendar tabletara egokituta, zure kodea erlojuan eta, bertsio berri bat dagoenean, behean esaten dizugu, eten gabe; eta pantaila ordenatuagoak, jada mozten ez diren botoi eta testuekin (letra handiarekin ere bai); eskaintzak, etiketa-ikonoarekin."
+   ],
+   "fr": [
+    "Pour les commerces : une barre à eux avec Aujourd’hui, Valider, Publier et Commerce, et aussi les commandes à l’avance, les questions à la réservation et une alerte quand les réservations ouvrent.",
+    "Choisis jusqu’où chercher (de 1 à 100 km) et le prix maximum, et coche plusieurs options à la fois.",
+    "Ce que publient les commerces, traduit dans ta langue ; et, pour publier plus vite, « Remplir à partir de… » une photo, un lien ou un texte.",
+    "Klendar adapté à la tablette, ton code sur ta montre et, quand il y a une nouvelle version, on te le dit en bas sans t’interrompre ; et des écrans mieux rangés, avec des boutons et des textes qui ne sont plus coupés (aussi avec les grands caractères) ; les offres, avec leur icône d’étiquette."
+   ],
+   "de": [
+    "Für Geschäfte: eine eigene Leiste mit Heute, Prüfen, Veröffentlichen und Geschäft, dazu Vorbestellungen, Fragen bei der Reservierung und eine Benachrichtigung, wenn die Reservierungen öffnen.",
+    "Wähle, wie weit gesucht wird (von 1 bis 100 km), und den Höchstpreis, und hak mehrere Optionen auf einmal an.",
+    "Was Geschäfte veröffentlichen, übersetzt in deine Sprache; und, um schneller zu veröffentlichen, „Ausfüllen aus…“ einem Foto, einem Link oder einem Text.",
+    "Klendar passend fürs Tablet, dein Code auf der Uhr und, wenn es eine neue Version gibt, sagen wir es dir unten, ohne dich zu unterbrechen; und aufgeräumtere Bildschirme mit Buttons und Texten, die nicht mehr abgeschnitten werden (auch mit großer Schrift); Angebote mit ihrem Preisschild-Symbol."
+   ],
+   "it": [
+    "Per le attività: una barra tutta loro con Oggi, Convalida, Pubblica e Attività, e in più ordinazioni, domande alla prenotazione e un avviso quando aprono le prenotazioni.",
+    "Scegli fin dove cercare (da 1 a 100 km) e il prezzo massimo, e seleziona più opzioni insieme.",
+    "Quello che pubblicano le attività, tradotto nella tua lingua; e, per pubblicare prima, «Compila da…» una foto, un link o un testo.",
+    "Klendar su misura sul tablet, il tuo codice sull’orologio e, quando c’è una nuova versione, te lo diciamo in basso senza interromperti; e schermate più ordinate, con pulsanti e testi che non vengono più tagliati (anche con il testo grande); le offerte, con la loro icona a forma di etichetta."
    ]
   },
   {
@@ -89,6 +263,42 @@
     "A new welcome, with a picture on every page.",
     "Clearer filters (“Bars +2”) and options that no longer shift when you tap them.",
     "More venues in Explore › Places."
+   ],
+   "ca": [
+    "Mantén premuda la icona de Klendar per anar directament a Cerca, el mapa, els teus plans o els teus codis.",
+    "Benvinguda nova, amb un dibuix a cada pàgina.",
+    "Filtres més clars («Bars +2») i opcions que ja no es mouen quan les toques.",
+    "Més locals a Explora › Llocs."
+   ],
+   "gl": [
+    "Mantén premida a icona de Klendar para ir directo a Buscar, o mapa, os teus plans ou os teus códigos.",
+    "Benvida nova, cun debuxo en cada páxina.",
+    "Filtros máis claros («Bares +2») e opcións que xa non se moven ao tocalas.",
+    "Máis locais en Explorar › Sitios."
+   ],
+   "eu": [
+    "Eutsi sakatuta Klendarren ikonoari zuzenean Bilatu, mapa, zure planak edo zure kodeak irekitzeko.",
+    "Ongietorri berria, marrazki batekin orrialde bakoitzean.",
+    "Iragazki argiagoak («Tabernak +2») eta jada ukitzean mugitzen ez diren aukerak.",
+    "Lokal gehiago Arakatu › Lekuak atalean."
+   ],
+   "fr": [
+    "Appuie longuement sur l’icône de Klendar pour aller directement à Rechercher, la carte, tes plans ou tes codes.",
+    "Un nouvel accueil, avec un dessin sur chaque page.",
+    "Des filtres plus clairs (« Bars +2 ») et des options qui ne bougent plus quand tu les touches.",
+    "Plus d’établissements dans Explorer › Lieux."
+   ],
+   "de": [
+    "Halte das Klendar-Symbol gedrückt, um direkt zu Suchen, zur Karte, zu deinen Plänen oder deinen Codes zu gelangen.",
+    "Neue Begrüßung, mit einer Zeichnung auf jeder Seite.",
+    "Klarere Filter („Bars +2“) und Optionen, die beim Antippen nicht mehr verrutschen.",
+    "Mehr Lokale in Erkunden › Orte."
+   ],
+   "it": [
+    "Tieni premuta l’icona di Klendar per andare direttamente a Cerca, alla mappa, ai tuoi piani o ai tuoi codici.",
+    "Nuovo benvenuto, con un disegno in ogni pagina.",
+    "Filtri più chiari («Bar +2») e opzioni che non si spostano più quando le tocchi.",
+    "Più locali in Esplora › Posti."
    ]
   },
   {
@@ -104,6 +314,42 @@
     "If a link in one of our emails has expired, we tell you.",
     "Your location is only asked for once.",
     "The welcome screens no longer close if your phone's animations are turned off."
+   ],
+   "ca": [
+    "A Suggeriments i millores pots afegir fins a 3 captures.",
+    "Si l’enllaç d’un correu ha caducat, t’ho diem.",
+    "La ubicació es demana només una vegada.",
+    "La benvinguda ja no es tanca si tens les animacions del mòbil desactivades."
+   ],
+   "gl": [
+    "En Suxestións e melloras podes engadir ata 3 capturas.",
+    "Se a ligazón dun correo caducou, dicímoscho.",
+    "A localización pídese unha soa vez.",
+    "A benvida xa non se pecha se tes desactivadas as animacións do móbil."
+   ],
+   "eu": [
+    "Iradokizunak eta hobekuntzak atalean 3 pantaila-argazki gehi ditzakezu gehienez.",
+    "Mezu elektroniko bateko esteka iraungi bada, esaten dizugu.",
+    "Kokapena behin bakarrik eskatzen da.",
+    "Ongietorria jada ez da ixten mugikorreko animazioak kenduta badituzu."
+   ],
+   "fr": [
+    "Dans Idées et suggestions, tu peux ajouter jusqu’à 3 captures d’écran.",
+    "Si le lien d’un de nos e-mails a expiré, on te le dit.",
+    "La localisation n’est demandée qu’une seule fois.",
+    "L’accueil ne se ferme plus si les animations de ton téléphone sont désactivées."
+   ],
+   "de": [
+    "In Ideen und Feedback kannst du bis zu 3 Screenshots hinzufügen.",
+    "Wenn der Link in einer unserer E-Mails abgelaufen ist, sagen wir es dir.",
+    "Nach deinem Standort wird nur einmal gefragt.",
+    "Die Begrüßung schließt sich nicht mehr, wenn die Animationen auf deinem Handy ausgeschaltet sind."
+   ],
+   "it": [
+    "In Idee e suggerimenti puoi aggiungere fino a 3 screenshot.",
+    "Se il link di una nostra email è scaduto, te lo diciamo.",
+    "La posizione viene chiesta una sola volta.",
+    "Il benvenuto non si chiude più se hai disattivato le animazioni del telefono."
    ]
   }
  ]

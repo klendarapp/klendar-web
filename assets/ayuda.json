@@ -1,5 +1,5 @@
 {
- "version": "22d546822c0a",
+ "version": "5d9c6a84514b",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -4057,7 +4057,7 @@
     "q": "Que voit l’établissement quand je réserve, que je m’inscris sur la liste d’attente ou que je prends un numéro ?",
     "a": [
      {
-      "t": "Ton nom affiché et ta photo (sur la liste d’attente, seulement le nom) et, pour te prévenir en cas de changement, ton e-mail et le téléphone que tu choisis de lui donner (c’est facultatif). Jamais pour de la publicité. L’équipe de l’établissement y a accès, et plus du tout 7 jours après l’événement (pour la file, à la fin de la journée). Le téléphone enregistré dans ton profil se modifie ou se supprime dans « Vos données ». Plus d’infos dans la "
+      "t": "Ton nom affiché et ta photo (sur la liste d’attente, seulement le nom) et, pour te prévenir en cas de changement, ton e-mail et le téléphone que tu choisis de lui donner (c’est facultatif). Jamais pour de la publicité. L’équipe de l’établissement y a accès, et plus du tout 7 jours après l’événement (pour la file, à la fin de la journée). Le téléphone enregistré dans ton profil se modifie ou se supprime dans « Tes données ». Plus d’infos dans la "
      },
      {
       "t": "politique de confidentialité",

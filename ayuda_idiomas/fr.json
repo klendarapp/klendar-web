@@ -22,7 +22,7 @@
  "preguntas": {
   "cuanto-cuesta": {
    "q": "Combien coûte Klendar ?",
-   "a": "Si tu cherches des plans, rien. Pour les établissements, il y a un seul forfait, après 30 jours d’essai gratuit ; tous les détails sur la page <a href=\"/en/pricing\">tarifs</a>.",
+   "a": "Si tu cherches des plans, rien. Pour les établissements, il y a une seule formule, après 30 jours d’essai gratuit ; tous les détails sur la page <a href=\"/en/pricing\">tarifs</a>.",
    "a_sin_precios": "Si tu cherches des plans, rien. Si tu as un établissement, on t’explique tout en personne et sans obligation : écris-nous à <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
    "a_app": "Si tu cherches des plans, rien : Klendar est gratuit. Ce que tu utilises ou réserves, si c’est payant, se paie sur place.",
    "v": "a82cbe45e3"
@@ -59,7 +59,7 @@
   },
   "que-ve-el-negocio-reserva": {
    "q": "Que voit l’établissement quand je réserve, que je m’inscris sur la liste d’attente ou que je prends un numéro ?",
-   "a": "Ton nom affiché et ta photo (sur la liste d’attente, seulement le nom) et, pour te prévenir en cas de changement, ton e-mail et le téléphone que tu choisis de lui donner (c’est facultatif). Jamais pour de la publicité. L’équipe de l’établissement y a accès, et plus du tout 7 jours après l’événement (pour la file, à la fin de la journée). Le téléphone enregistré dans ton profil se modifie ou se supprime dans « Vos données ». Plus d’infos dans la <a href=\"/en/privacy\">politique de confidentialité</a>.",
+   "a": "Ton nom affiché et ta photo (sur la liste d’attente, seulement le nom) et, pour te prévenir en cas de changement, ton e-mail et le téléphone que tu choisis de lui donner (c’est facultatif). Jamais pour de la publicité. L’équipe de l’établissement y a accès, et plus du tout 7 jours après l’événement (pour la file, à la fin de la journée). Le téléphone enregistré dans ton profil se modifie ou se supprime dans « Tes données ». Plus d’infos dans la <a href=\"/en/privacy\">politique de confidentialité</a>.",
    "v": "d88016693d"
   },
   "cola-virtual": {
@@ -219,7 +219,7 @@
   },
   "precio-negocio": {
    "q": "Combien ça me coûte ?",
-   "a": "Tu <strong>l’essaies gratuitement</strong> : 30 jours avec tout inclus dès l’inscription, sans carte bancaire. Ensuite, un seul forfait tout compris : 19,90 € HT par mois et par établissement (24,08 € TTC), sans limites, sans engagement et sans commission par utilisation. <a href=\"/en/pricing\">Voir les tarifs</a>.",
+   "a": "Tu <strong>l’essaies gratuitement</strong> : 30 jours avec tout inclus dès l’inscription, sans carte bancaire. Ensuite, une seule formule tout compris : 19,90 € HT par mois et par établissement (24,08 € TTC), sans limites, sans engagement et sans commission par utilisation. <a href=\"/en/pricing\">Voir les tarifs</a>.",
    "a_sin_precios": "On t’explique tout en personne et sans obligation : écris-nous à <a href=\"mailto:info@klendar.app\">info@klendar.app</a> et on regarde ton cas. Sans engagement et <strong>sans commission par utilisation</strong>.",
    "v": "1bb11a4aaf"
   },
@@ -230,12 +230,12 @@
   },
   "si-no-pago": {
    "q": "Que se passe-t-il si je ne paie pas ?",
-   "a": "On te prévient 7 jours et 1 jour avant la fin de ton essai ou de ta période payée. Si le jour arrive sans paiement, ton établissement est <strong>bloqué</strong> : tes publications ne s’affichent plus, ta fiche indique « Indisponible pour le moment » et tu ne peux ni publier ni modifier. <strong>Rien n’est supprimé</strong> : dès que tu paies dans « Ton forfait » (klendar.app/panel), tout revient tout seul. En attendant, tu peux valider à l’entrée les codes et les carnets que les gens ont déjà, télécharger tes données ou retirer ton commerce. Si un prélèvement échoue (ou si la banque rejette un paiement), tu as 7 jours pour régulariser.",
+   "a": "On te prévient 7 jours et 1 jour avant la fin de ton essai ou de ta période payée. Si le jour arrive sans paiement, ton établissement est <strong>bloqué</strong> : tes publications ne s’affichent plus, ta fiche indique « Indisponible pour le moment » et tu ne peux ni publier ni modifier. <strong>Rien n’est supprimé</strong> : dès que tu paies dans « Ta formule » (klendar.app/panel), tout revient tout seul. En attendant, tu peux valider à l’entrée les codes et les carnets que les gens ont déjà, télécharger tes données ou retirer ton commerce. Si un prélèvement échoue (ou si la banque rejette un paiement), tu as 7 jours pour régulariser.",
    "v": "d317ab541f"
   },
   "pausar-plan": {
-   "q": "Je peux mettre mon forfait en pause si je ferme pour une saison ?",
-   "a": "Oui. Dans « Ton forfait » (appli ou tableau de bord), « Mettre l’abonnement en pause » : tu choisis le jour de retour ou « Sans date » (jusqu’à 6 mois). Rien n’est facturé et les jours déjà payés sont conservés : ils sont utilisés en premier à ton retour. Pendant ce temps, ton établissement est à l’arrêt (comme bloqué) : tes publications ne s’affichent plus, ta fiche indique « Fermé temporairement jusqu’au X » et tu peux seulement valider ce que les gens ont déjà, télécharger tes données, retirer ton commerce ou « Rouvrir ». Il revient tout seul le jour choisi (on te prévient 7 jours avant) et on prévient les personnes qui t’ont en favoris. Impossible de mettre en pause avec un paiement en attente ou en cours.",
+   "q": "Je peux mettre ma formule en pause si je ferme pour une saison ?",
+   "a": "Oui. Dans « Ta formule » (appli ou tableau de bord), « Mettre la formule en pause » : tu choisis le jour de retour ou « Sans date » (jusqu’à 6 mois). Rien n’est facturé et les jours déjà payés sont conservés : ils sont utilisés en premier à ton retour. Pendant ce temps, ton établissement est à l’arrêt (comme bloqué) : tes publications ne s’affichent plus, ta fiche indique « Fermé temporairement jusqu’au X » et tu peux seulement valider ce que les gens ont déjà, télécharger tes données, retirer ton commerce ou « Rouvrir ». Il revient tout seul le jour choisi (on te prévient 7 jours avant) et on prévient les personnes qui t’ont en favoris. Impossible de mettre en pause avec un paiement en attente ou en cours.",
    "v": "2a123d03cb"
   },
   "publicar": {

@@ -471,17 +471,35 @@ PAGINAS['prensa'] = (
 # Lo nuevo de cada versión de la app, en 3 o 4 puntos. Una sola fuente,
 # `assets/novedades.json`: la app la descarga de ahí (con copia dentro para
 # la primera vez sin conexión, `tool/sync_novedades.py` en el repo de la app),
-# así que añadir una versión no pide compilar la app. Cómo se publica una
-# versión: docs/RUNBOOK.md de la app, «Publicar una versión».
+# así que añadir una versión no pide compilar la app. Cada versión, en los 8
+# idiomas (falla aquí si le falta uno). La página se genera en español e
+# inglés y `assets/novedades.js` la pinta en el idioma elegido (ca, gl, eu en
+# /novedades; fr, de, it en /en/whats-new), sin rutas por idioma. Cómo se
+# publica una versión: docs/RUNBOOK.md de la app, §2-bis.
+NOVEDADES_IDIOMAS = ('es', 'en', 'ca', 'gl', 'eu', 'fr', 'de', 'it')
+NOVEDADES_JS_V = '20261202ocho'  # ?v= de assets/novedades.js
+
+
+def comprueba_novedades(datos):
+    """3 o 4 puntos por versión, los mismos en los 8 idiomas y ninguno vacío."""
+    for v in datos['versiones']:
+        n = len(v['es'])
+        assert 3 <= n <= 4, f"novedades {v['version']}: 3 o 4 puntos"
+        for lang in NOVEDADES_IDIOMAS:
+            puntos = v.get(lang)
+            assert isinstance(puntos, list) and len(puntos) == n and all(isinstance(p, str) and p.strip() for p in puntos), \
+                f"novedades {v['version']}: faltan los puntos en «{lang}» (van en los 8 idiomas, los mismos que en es)"
+
+
 def novedades_html(lang):
     import html as _h
     import json as _json
     datos = _json.load(io.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'novedades.json'), encoding='utf-8'))
+    comprueba_novedades(datos)
     en = lang == 'en'
-    partes = ['<p class="lead">' + ("What's new in each version of the Klendar app. Update it from Google Play or the App Store to get it."
-                                     if en else 'Lo nuevo de cada versión de la app de Klendar. Actualízala desde Google Play o la App Store para tenerlo.') + '</p>']
+    partes = ['<p class="lead" data-novedades>' + ("What's new in each version of the Klendar app. Update it from Google Play or the App Store to get it."
+                                                    if en else 'Lo nuevo de cada versión de la app de Klendar. Actualízala desde Google Play o la App Store para tenerlo.') + '</p>']
     for v in datos['versiones']:
-        assert 3 <= len(v['es']) <= 4 and len(v['en']) == len(v['es']), f"novedades {v['version']}: 3 o 4 puntos, los mismos en es y en"
         titulo = ('Version ' if en else 'Versión ') + _h.escape(v['version'])
         if v.get('proxima'):
             titulo += ' · ' + ('coming soon' if en else 'próximamente')
@@ -489,6 +507,7 @@ def novedades_html(lang):
         partes.append(f'<h2 id="v{_h.escape(v["version"])}">{titulo}</h2>\n<ul>{puntos}</ul>')
     partes.append('<p class="note">' + ('Something not working? Tell us at <a href="mailto:info@klendar.app">info@klendar.app</a>.'
                                         if en else '¿Algo no va bien? Cuéntanoslo en <a href="mailto:info@klendar.app">info@klendar.app</a>.') + '</p>')
+    partes.append(f'<script src="/assets/novedades.js?v={NOVEDADES_JS_V}" defer></script>')
     return '\n'.join(partes) + '\n'
 
 

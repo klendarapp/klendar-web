@@ -1647,7 +1647,7 @@ KL_DIC('it', {
   "Quitar a {x}": "Rimuovi {x}",
   "Quitar algo de tus listas solo lo esconde para ti: sigue guardado como dice la Política de privacidad.": "Togliere qualcosa dai tuoi elenchi lo nasconde solo a te: resta conservato come dice l’Informativa sulla privacy.",
   "Quitar captura": "Rimuovi lo screenshot",
-  "Quitar de favoritos": "Togli dai preferiti",
+  "Quitar de favoritos": "Rimuovi dai preferiti",
   "Quitar de la lista": "Togli dalla lista",
   "Quitar de tus amigos": "Rimuovi dagli amici",
   "Quitar el punto": "Togli il punto",

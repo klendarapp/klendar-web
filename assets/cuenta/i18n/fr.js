@@ -2097,7 +2097,7 @@ KL_DIC('fr', {
   "Tus bonos": "Tes carnets",
   "Tus clientes encargan desde tu ficha (una tarta, una bandeja, un ramo) y lo recogen y pagan aquí.": "Tes clients commandent depuis ta fiche (un gâteau, un plateau, un bouquet) et viennent le chercher et le payer ici.",
   "Tus códigos": "Tes codes",
-  "Tus datos": "Vos données",
+  "Tus datos": "Tes données",
   "Tus encargos": "Tes commandes",
   "Tus enlaces de {name} dejarán de funcionar y el negocio se enterará.": "Tes liens de {name} ne marcheront plus et l’établissement sera prévenu.",
   "Tus enlaces dejarán de funcionar. Se lo diremos al negocio.": "Tes liens ne fonctionneront plus. On préviendra le commerce.",
