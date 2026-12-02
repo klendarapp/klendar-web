@@ -158,7 +158,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   function misEquipos(lista) {
     var base = caja.getAttribute('data-base') || '/partidos';
     var zona = caja.getAttribute('data-zona') || '';
-    var cuenta = KLW.t(en, '/cuenta/sigues?apartado=equipos', '/cuenta/sigues?apartado=equipos&lang=en');
+    var cuenta = KLW.r(en, '/cuenta/sigues?apartado=equipos', '/cuenta/sigues?apartado=equipos&lang=en');
     caja.innerHTML = '<p class="mis-equipos-t">' + esc(T.teams) + '</p><div class="mis-equipos-chips">'
       + lista.map(function (x) {
         var q = new URLSearchParams(zona);

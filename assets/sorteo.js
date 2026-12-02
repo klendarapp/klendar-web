@@ -231,7 +231,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       mas = '<button type="button" class="enlace-discreto" data-sorteo="leave">' + esc(S.leave) + '</button>';
     } else if (!me.adult) {
       est = esc(S.noAge);
-      mas = '<a class="pill" href="' + (KLW.t(en, '/cuenta/ajustes', '/cuenta/ajustes?lang=en')) + '">' + esc(S.addBirth) + '</a>';
+      mas = '<a class="pill" href="' + (KLW.r(en, '/cuenta/ajustes', '/cuenta/ajustes?lang=en')) + '">' + esc(S.addBirth) + '</a>';
     } else {
       btn = { texto: g.requires_favorite && !me.favorite ? S.enterFav : S.enter, hace: 'enter' };
       mas = '<p class="note">' + esc(S.free) + '</p>';

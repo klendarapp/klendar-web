@@ -97,7 +97,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     } catch { return new Map(); }
   };
 
-  const enlaceAgenda = (ciudad) => `${base}${KLW.t(en, '/agenda/', '/whats-on/')}${encodeURIComponent(ciudad.toLowerCase())}`;
+  const enlaceAgenda = (ciudad) => `${base}${en ? '/whats-on/' : '/agenda/'}${encodeURIComponent(ciudad.toLowerCase())}`;
 
   // `vigente`: si entretanto se ha elegido otra ciudad, esta ya no pinta
   // (si no, la respuesta que llegaba tarde dejaba la lista de otra ciudad).
@@ -162,7 +162,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     // (/hoy/madrid/), que enlaza a su vez con la semana y las categorías.
     const enlaces = document.getElementById('liveCiudades');
     if (enlaces) {
-      enlaces.innerHTML = ciudades.filter((c) => c.city).slice(0, 5).map((c) => `<a href="${base}${KLW.t(en, '/hoy/', '/today/')}${encodeURIComponent(String(c.slug || c.city).toLowerCase())}">${esc(c.city)}</a>`).join('');
+      enlaces.innerHTML = ciudades.filter((c) => c.city).slice(0, 5).map((c) => `<a href="${base}${en ? '/today/' : '/hoy/'}${encodeURIComponent(String(c.slug || c.city).toLowerCase())}">${esc(c.city)}</a>`).join('');
     }
 
     if (!await pintar(inicial)) return;
