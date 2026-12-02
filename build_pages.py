@@ -338,9 +338,9 @@ PAGINAS['precios'] = (
 # (`assets/ayuda.js`, `assets/ayuda.css`). Cada pregunta sigue en `#<id>`.
 import ayuda  # noqa: E402
 
-AYUDA_V = 'cat1'  # ?v= de assets/ayuda.js y ayuda.css (uno que nunca se haya pedido; §4zzz-faq)
+AYUDA_V = 'ayuda8'  # ?v= de assets/ayuda.js y ayuda.css (uno que nunca se haya pedido; §4zzz-faq)
 ASISTENTE_V = 5  # ?v= de assets/asistente.css (apagado no sale nada; RUNBOOK §4zi de la app)
-ASISTENTE_JS_V = '20261126cargas'  # ?v= de assets/asistente.js (§4zzz-cargas: una sola aguja)
+ASISTENTE_JS_V = '20261202ayuda8'  # ?v= de assets/asistente.js (§4zzz-cargas: una sola aguja)
 
 AYUDA_T = {
     'es': dict(lead='Lo que más nos preguntan, para quien busca planes y para los negocios.',
@@ -869,6 +869,10 @@ if __name__ == '__main__':
     io.open(os.path.join('assets', 'ayuda.json'), 'w', encoding='utf-8', newline='\n').write(
         json.dumps(ayuda.json_para_la_app(), ensure_ascii=False, indent=1) + '\n')
     print('ok assets/ayuda.json')
+    # La de «Tu cuenta» y el panel, en los 8 idiomas (assets/ayuda-vista.js).
+    io.open(os.path.join('assets', 'ayuda-web.json'), 'w', encoding='utf-8', newline='\n').write(
+        json.dumps(ayuda.json_para_la_web(), ensure_ascii=False, separators=(',', ':')) + '\n')
+    print('ok assets/ayuda-web.json')
 
     # «Esta página no existe». Cloudflare sirve la 404.html más cercana a la
     # ruta pedida: /en/404.html para lo que empieza por /en, y la de la raíz

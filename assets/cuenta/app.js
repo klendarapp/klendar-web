@@ -614,7 +614,7 @@ const RUTAS = {};
 const ESQUELETO_DE = {
   tarjetas: ['', 'codigos', 'favoritos', 'planes', 'tarjetas', 'sellos', 'sorteos', 'series', 'pedidos', 'listo', 'cola', 'rrpp', 'guardar',
     'seguir', 'sugerencias'],
-  lista: ['alertas', 'amigos', 'invitaciones', 'sigues', 'equipos', 'artistas', 'grupos', 'invitar'],
+  lista: ['ayuda', 'alertas', 'amigos', 'invitaciones', 'sigues', 'equipos', 'artistas', 'grupos', 'invitar'],
   filas: ['avisos', 'notificaciones'],
   formulario: ['ajustes', 'alerta', 'avisame', 'avisame-palabra', 'bloquear', 'denunciar', 'entrar', 'codigo-correo', 'idioma',
     'movil', 'nueva-clave', 'opinar', 'pedir-local', 'perfil', 'preguntar', 'reclamar', 'recuperar', 'registro', 'tus-datos',
@@ -898,7 +898,7 @@ const fila = ({ href, icono, titulo, detalle, fuera = false, id = '' }) => `
 const seccionAyuda = (conSugerencias) => `
     <h2 class="seccion-t">${esc(t('Ayuda'))}</h2>
     <div class="lista">
-      ${filaSvg({ href: PUB_EN ? '/en/faq' : '/preguntas', icono: 'ayuda', titulo: t('Preguntas frecuentes'), detalle: t('Para ti y para negocios, con buscador') })}
+      ${filaSvg({ href: '/cuenta/ayuda', icono: 'ayuda', titulo: t('Preguntas frecuentes'), detalle: t('Para ti y para negocios, con buscador') })}
       ${fila({ href: PUB_EN ? '/en/whats-new' : '/novedades', icono: 'new_releases', titulo: t('Novedades'), detalle: t('Lo nuevo de cada versión de la app') })}
       ${conSugerencias ? fila({ href: '/cuenta/sugerencias', icono: 'lightbulb', titulo: t('Sugerencias y mejoras'), detalle: t('Cuéntanos qué cambiarías o qué falla') }) : ''}
       ${fila({ href: 'mailto:info@klendar.app', icono: 'mail', titulo: t('Contacto y soporte'), detalle: 'info@klendar.app' })}

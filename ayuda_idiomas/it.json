@@ -1,0 +1,373 @@
+{
+ "_pestanas": {
+  "ti": "Per te",
+  "negocios": "Per le attività"
+ },
+ "_categorias": {
+  "empezar": "Per iniziare",
+  "ofertas": "Offerte e codici",
+  "reservas": "Prenotazioni e code",
+  "planes": "I tuoi piani",
+  "sellos": "Timbri e regali",
+  "avisos": "Avvisi e posizione",
+  "cuenta": "Il tuo account e privacy",
+  "problemas": "Se qualcosa non va",
+  "alta": "Registrazione e condizioni",
+  "publicaciones": "Pubblicare",
+  "validar": "Convalidare e clienti",
+  "fidelizar": "Fidelizza",
+  "aforo": "Capienza e code",
+  "resultados": "Numeri e scheda"
+ },
+ "preguntas": {
+  "cuanto-cuesta": {
+   "q": "Quanto costa usare Klendar?",
+   "a": "Per chi cerca piani, niente. Per le attività c’è un solo piano, dopo 30 giorni di prova gratuita; i dettagli sono nella pagina dei <a href=\"/en/pricing\">prezzi</a>.",
+   "a_sin_precios": "Per chi cerca piani, niente. Se hai un’attività, te lo spieghiamo di persona e senza impegno: scrivici a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "a_app": "Per chi cerca piani, niente: Klendar è gratis. Quello che riscatti o prenoti, se costa qualcosa, si paga nel locale.",
+   "v": "a82cbe45e3"
+  },
+  "cuenta-para-mirar": {
+   "q": "Serve un account per guardare?",
+   "a": "No. Puoi vedere offerte ed eventi senza creare un account, nell’app e sul web. L’account serve per riscattare, salvare piani o ricevere avvisi.",
+   "v": "8ec638aac5"
+  },
+  "canjear": {
+   "q": "Come si riscatta un’offerta?",
+   "a": "Tocchi «Ottieni il codice» e compare un codice QR monouso. Lo mostri all’attività, che lo scansiona o digita il codice. Attenzione: alcuni codici scadono dopo pochi minuti, quindi chiedilo quando sei già nel locale.",
+   "v": "1ba2058ef7"
+  },
+  "no-me-deja-canjear": {
+   "q": "Non riesco a riscattare un’offerta",
+   "a": "Controlla che l’offerta sia ancora attiva (ha una fascia oraria e una capienza), di aver effettuato l’accesso al tuo account e di non aver esaurito i riscatti a persona che l’attività consente.",
+   "v": "e695a97fb3"
+  },
+  "codigo-no-funciona": {
+   "q": "Il mio codice non funziona",
+   "a": "Di solito è uno di questi tre casi: è già stato usato, è scaduto (quelli al banco durano pochi minuti) o è di un’altra attività. In «I tuoi codici» (nell’app o sul web) vedi lo stato di ognuno. Se qualcosa non torna, scrivici con il codice a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "v": "2430da147b"
+  },
+  "codigo-caducado": {
+   "q": "Il codice QR è scaduto",
+   "a": "I codici scadono dopo un po’ (di solito pochi minuti; lo sceglie ogni attività). Tocca «Genera un altro codice» nella stessa schermata.",
+   "v": "788141ea7a"
+  },
+  "reservar-plaza": {
+   "q": "Posso prenotare un posto a un evento?",
+   "a": "Se l’attività lo attiva, sì: prenoti il posto dall’app o dal web e mostri il tuo codice all’ingresso. Se lo prenoti o lo salvi per tempo, te lo ricordiamo 24 ore prima, con l’ora e il luogo. La prenotazione non è un pagamento; quello che costa, se costa qualcosa, si paga nel locale.",
+   "v": "7ce8a50e8b"
+  },
+  "que-ve-el-negocio-reserva": {
+   "q": "Cosa vede l’attività quando prenoto, mi iscrivo alla lista d’attesa o prendo il numero?",
+   "a": "Il tuo nome visualizzato e la tua foto (nella lista d’attesa, solo il nome) e, per avvisarti se c’è qualche cambiamento, la tua email e il telefono che decidi di dargli (è facoltativo). Mai per pubblicità. Lo vede il team dell’attività e smette di vederlo 7 giorni dopo l’evento (nella coda, a fine giornata). Il telefono salvato nel tuo profilo lo cambi o lo cancelli in «I tuoi dati». Di più nell’<a href=\"/en/privacy\">informativa sulla privacy</a>.",
+   "v": "d88016693d"
+  },
+  "cola-virtual": {
+   "q": "Come funziona la coda virtuale?",
+   "a": "Se un locale ha la coda virtuale, all’ingresso c’è un cartello con un QR. Lo scansioni, dici quanti siete e prendi il numero (con il tuo account, nell’app o sul web). Vedi quante persone hai davanti e un’attesa approssimativa, e quando tocca a te ti avvisiamo sul telefono: hai qualche minuto per presentarti (se il locale non mette un limite di tempo, ti aspettano finché non arrivi). Se te ne vai, «Esci dalla coda». La lista si cancella a fine giornata.",
+   "v": "551dd1ffe2"
+  },
+  "te-aviso-listo": {
+   "q": "Come funziona «Ti avviso quando è pronto»?",
+   "a": "In alcuni bar e locali di cibo da asporto, quando ordini ti mostrano al banco un codice QR solo per il tuo ordine, con il suo numero. Lo scansioni e tocchi «Avvisami quando è pronto» (con il tuo account, nell’app o sul web), e ti avvisiamo sul telefono quando il locale segna il tuo ordine come pronto, anche se sei nelle ore di silenzio, perché l’hai appena ordinato. Ogni codice vale per una sola persona: se qualcuno l’ha scansionato prima di te, dillo al banco. Se non lo aspetti più, «Non lo aspetto più». Un ordine pronto che non ritiri si chiude da solo dopo 2 ore, e tutto si cancella alle 6:00.",
+   "v": "de6487319a"
+  },
+  "voy": {
+   "q": "A cosa serve «Ci vado»?",
+   "a": "Per segnarti a un piano senza codice, come un concerto gratuito o con i biglietti su un altro sito: lo salva in Piani e, se condividi i tuoi piani, lo vedono i tuoi amici. Dove c’è un codice o una prenotazione non c’è «Ci vado»: ottenere il codice o prenotare il posto conta già.",
+   "v": "79d20a0105"
+  },
+  "planes-en-el-calendario": {
+   "q": "Posso vedere I tuoi piani nel calendario del telefono?",
+   "a": "Sì. In Account → Impostazioni → «I tuoi piani nel tuo calendario» (sul web, in «Il tuo account» → Impostazioni) scegli Google Calendar, Apple / iPhone o copia il link per qualsiasi altro calendario. Compaiono gli eventi a cui vai, le tue prenotazioni, i codici con orario e le date aggiunte dalle serie che segui, e si aggiornano da soli: se qualcosa viene annullato, sparisce. Google può impiegare qualche ora a mostrare le modifiche. Chi ha il link vede i tuoi piani: se ti sfugge, cambialo da lì.",
+   "v": "5aa54ef6dd"
+  },
+  "dejar-de-seguir-serie": {
+   "q": "Smettere di seguire una serie",
+   "a": "Nella scheda di qualsiasi data della serie tocca «Segui già la serie» → «Smetti di seguire», oppure vai in Account → «Quello che segui» → «Serie». Per non ricevere avvisi da nessuna serie: Impostazioni → Notifiche → «Serie che segui».",
+   "v": "bea099d6ac"
+  },
+  "traduccion-no-correcta": {
+   "q": "La traduzione non è corretta",
+   "a": "Tocca «Vedi originale»: vale ciò che ha scritto l’attività. Le traduzioni le fa Claude, l’IA di Anthropic, oppure, se non è disponibile, <a href=\"https://cloud.google.com/translate\">Google Translate</a>, solo quando tocchi «Traduci» o se hai attivato «Traduci sempre automaticamente» (Impostazioni). Se la traduzione cambia il senso di un’offerta, scrivici a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "v": "69fc188fa9"
+  },
+  "ia": {
+   "q": "Klendar usa l’intelligenza artificiale?",
+   "a": "Sì, per alcune cose, e sempre con Claude, l’IA di Anthropic: per controllare ciò che pubblichi, se ci dai il permesso; per tradurre i testi delle attività quando lo chiedi, e nell’assistente di aiuto. Non pubblica mai nulla al posto tuo e non riceve né il tuo nome né il tuo account. I permessi si tolgono in Impostazioni → Privacy e dati. Cosa viene inviato e cosa viene conservato è spiegato nell’<a href=\"/en/privacy#ia\">Informativa sulla privacy</a>.",
+   "v": "dc1800c116"
+  },
+  "asistente": {
+   "q": "Cos’è l’assistente di aiuto?",
+   "a": "Un’IA che risponde ai tuoi dubbi su Klendar con ciò che abbiamo pubblicato in queste domande e nelle <a href=\"/en/community-guidelines\">Regole</a>. Può sbagliare e ciò che dice non ci vincola: se non ti è utile, scrivici a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>. Non inserire dati personali. Non conserviamo la conversazione.",
+   "v": "95d750b195"
+  },
+  "compartir-historias-whatsapp": {
+   "q": "Come condivido un piano nelle mie storie o nel mio stato di WhatsApp?",
+   "a": "Nella scheda, tocca Condividi e scegli «Condividi nelle storie» o «Stato di WhatsApp»: è un’immagine verticale con la grafica del piano e un QR che porta alla sua scheda. Sul web, nella scheda, tocca «Condividi nelle storie» e lì «Stato di WhatsApp» la scarica, così la carichi da WhatsApp.",
+   "v": "c3657ce7b8"
+  },
+  "por-que-veo-esto": {
+   "q": "Perché vedo alcune cose e non altre?",
+   "a": "Oggi nessuno paga per comparire prima. Ciò che vedi segue l’ordine che scegli in Filtri (☰), in cima: «Ordina per». Di serie è «Consigliato»: le novità vicine e, se lasci attive le relative caselle, con la pioggia prima le cose di oggi al coperto e con il bel tempo le terrazze e l’aria aperta, e ciò che rientra nei tuoi gusti (Impostazioni → Cosa vedi) un po’ prima, senza nascondere nulla. Puoi anche scegliere «Più vicino», «Inizia prima» o «Il più nuovo». Quando ricarichi Scopri, ciò che hai già visto negli ultimi 7 giorni va in fondo, dopo «Hai visto tutte le novità»; lo ricorda solo il tuo telefono (o il tuo browser) e torna come nuovo se il prezzo scende o cambia data (si disattiva in Impostazioni → Cosa vedi). Nell’agenda, la lista del giorno è ordinata per orario o per vicinanza, e in Posti per vicinanza o per migliore valutazione. Cosa si vede lo decidono le domande in alto (Dove?, Quando?, Cosa?) e Filtri. Se vicino non c’è nulla, l’app ti suggerisce cose in base alle tue ultime ricerche e alle categorie che guardi di più, che vengono salvate sul tuo telefono. Non usiamo dati di altri siti. In ogni scheda c’è un «Perché vedi questo?» che lo spiega.",
+   "v": "b0c78a86fb"
+  },
+  "antes-de-cerrar": {
+   "q": "Cos’è «Prima della chiusura»?",
+   "a": "Ciò che avanza della giornata in panetterie, bar e ristoranti, scontato (per esempio, un sacchetto sorpresa). Ottieni il codice su Klendar, vai prima dell’ora indicata e paghi nel locale. Per vedere solo questo, in «Cosa?» (in alto, nella riga dei filtri), «Prima della chiusura», oppure la scorciatoia «Prima della chiusura» della ricerca.",
+   "v": "fd88416c90"
+  },
+  "carne": {
+   "q": "Mi chiede la tessera studenti, la Carta Giovani o di avere più di 65 anni",
+   "a": "Alcune offerte sono solo per chi la mostra: lo vedrai nella scheda e quando ottieni il codice. Mostrala nel locale al momento del riscatto; la controlla l’attività, non Klendar. Per vedere solo quelle, in Filtri (☰) → Per chi → «Sconti per».",
+   "v": "055ad924f5"
+  },
+  "notificaciones": {
+   "q": "Non ricevo notifiche",
+   "a": "Controlla Account → Impostazioni → Notifiche e i permessi di notifica del sistema. «Vicino a te» avvisa solo di offerte entro il raggio scelto e al massimo 3 volte al giorno.",
+   "v": "ed73a472ad"
+  },
+  "avisame-hay-sitio": {
+   "q": "Cos’è «Avvisami quando c’è posto»?",
+   "a": "Se un locale segna «Quasi pieno» o «Pieno», nella sua scheda (e nel suo riquadro sulla mappa) puoi chiedere «Avvisami quando c’è posto», con il tuo account. Ti avvisiamo una volta, appena c’è posto, anche nelle tue ore di silenzio, perché l’hai chiesto tu. Scade dopo 3 ore o alla chiusura del locale, e puoi aspettare l’avviso da 5 posti alla volta. Si disattiva in Impostazioni → Notifiche → «Quando c’è posto».",
+   "v": "d1f41cb6d8"
+  },
+  "que-tal": {
+   "q": "Perché mi arriva «Com’è andata?»?",
+   "a": "Il giorno dopo aver usato qualcosa in un locale ti chiediamo se vuoi recensirlo; se hai già una recensione vecchia, se vuoi aggiornarla. È facoltativo («Non ora») e non insistiamo. Si disattiva in Impostazioni → Notifiche.",
+   "v": "81a363535d"
+  },
+  "no-puedo-entrar": {
+   "q": "Non riesco ad accedere al mio account",
+   "a": "In «Accedi», tocca «Hai dimenticato la password?» e ti mandiamo un link per crearne una nuova, oppure scegli «Accedi con un codice via email» ed entra senza password. Se hai creato l’account con Google o con Apple, accedi con lo stesso pulsante. Se non riesci più ad aprire quell’email, scrivici a <a href=\"mailto:info@klendar.app\">info@klendar.app</a> da un altro indirizzo e dicci con quale email hai creato l’account.",
+   "v": "52c9bdc1ff"
+  },
+  "rrpp-que-ve": {
+   "q": "Un PR mi ha passato il suo link: cosa vede di me?",
+   "a": "Il tuo nome e la tua foto, quando ti sei iscritto, quale offerta hai ottenuto e se sei entrato e a che ora. Mai la tua email, il tuo telefono né la tua data di nascita. Se non vuoi essere nella sua lista, apri la scheda del locale senza il suo link.",
+   "v": "e7f794a817"
+  },
+  "mis-datos": {
+   "q": "Cosa succede ai miei dati?",
+   "a": "Lo spieghiamo per intero nell’<a href=\"/en/privacy\">informativa sulla privacy</a>. In breve: si usano per far funzionare l’app, non si vendono, e puoi scaricarli o eliminare il tuo account dall’app o da «Il tuo account» sul web.",
+   "v": "58c595fd0f"
+  },
+  "ubicacion": {
+   "q": "Cosa fate con la mia posizione?",
+   "a": "Serve per ordinare per vicinanza e, se lo attivi, per avvisarti di offerte vicine (con l’ultima posizione nota, che si cancella dopo 7 giorni; non conserviamo uno storico). Non viene mai condivisa con altri utenti, e le attività vedono solo numeri aggregati sulla distanza, senza sapere di chi sono.",
+   "v": "2db46ac248"
+  },
+  "cambiar-correo": {
+   "q": "Come cambio la mia email?",
+   "a": "Da Account → Impostazioni → Cambia email, nell’app o in «Il tuo account» sul web. Prima ti chiediamo di confermare che sei tu. Poi arrivano un codice e un pulsante alla nuova email e altrettanti a quella attuale, e il cambio avviene quando li confermi entrambi; nel frattempo vedrai «Manca la conferma del cambio a…». Se non riesci più ad aprire la tua email attuale, scrivici a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "v": "00a43c8602"
+  },
+  "borrar-cuenta": {
+   "q": "Come elimino il mio account?",
+   "a": "Da Account → Impostazioni → Elimina il mio account, nell’app o in «Il tuo account» sul web. Si cancella tutto ciò che è tuo. Puoi anche chiederlo via email: <a href=\"/en/delete-account\">ecco come fare</a>.",
+   "v": "8f6754297c"
+  },
+  "algo-que-no-deberia": {
+   "q": "Ho visto qualcosa che non dovrebbe esserci",
+   "a": "In ogni scheda, nell’app e sul web, c’è un pulsante per segnalare, e non serve avere un account: puoi anche usare <a href=\"/cuenta/denunciar?lang=en\">il modulo di segnalazione</a>. Lo esaminiamo e, se va rimosso, viene rimosso con una motivazione e l’attività può fare ricorso.",
+   "v": "fe2b74fa52"
+  },
+  "contenido-ilegal": {
+   "q": "Segnalare contenuti illegali",
+   "a": "Se vedi qualcosa di illegale o che viola le <a href=\"/en/community-guidelines\">Regole della community</a>, tocca «Segnala» su quell’attività, pubblicazione, recensione o novità, oppure usa il <a href=\"/cuenta/denunciar?lang=en\">modulo di segnalazione</a> (anche in fondo a ogni pagina: «Segnala contenuti illegali»). Non serve avere un account. Ti confermiamo di aver ricevuto la segnalazione e ti diciamo cosa abbiamo deciso e perché. Se qualcuno è in pericolo in questo momento, chiama il 112.",
+   "v": "f01d8e7f0e"
+  },
+  "oferta-no-respetada": {
+   "q": "Un’attività non ha rispettato la sua offerta",
+   "a": "Segnalala dalla sua scheda (icona della bandierina) con il motivo «L’offerta non è come annunciata». La esaminiamo e, se si ripete, l’attività viene sospesa.",
+   "v": "74e9db68b1"
+  },
+  "ciudades": {
+   "q": "In quali città c’è?",
+   "a": "Stiamo iniziando. Se nella tua non c’è ancora nulla, nell’<a href=\"/en/whats-on\">agenda</a> la vedrai vuota: scrivici e la facciamo partire.",
+   "v": "d9b5038a3c"
+  },
+  "ya-no-lo-quiero": {
+   "q": "Non voglio più il codice, come lo annullo?",
+   "a": "Nella schermata del codice (da I tuoi codici, nell’app o sul web), sotto il codice, tocca «Non lo voglio più». Smette di valere e non consuma il tuo utilizzo: puoi richiederlo finché l’offerta è attiva e ti restano utilizzi. Passa in «Passati» come «Annullato». Se è una prenotazione, il pulsante è «Non ci vado più: annulla la prenotazione», e i tuoi posti tornano liberi per qualcun altro.",
+   "v": "07882eb4f4"
+  },
+  "ya-la-canjeaste": {
+   "q": "Cosa significa «Già riscattata»?",
+   "a": "Che hai già usato tutti i riscatti a persona che l’attività consente per quell’offerta: ti hanno convalidato i codici e non puoi ottenerne un altro. Per questo appare in grigio al posto del pulsante e non compare più in Scopri. In un evento dice «Già entrato». I codici usati sono in I tuoi codici → «Passati». Se pensi che sia un errore (per esempio, ti hanno convalidato il codice per sbaglio), dillo subito all’attività: può annullare la convalida entro i 10 minuti successivi e il tuo codice torna valido.",
+   "v": "7596fa6843"
+  },
+  "codigo-pantalla-bloqueo": {
+   "q": "Perché il codice mi compare sulla schermata di blocco?",
+   "a": "Per averlo a portata di mano all’ingresso senza cercare l’app. Compare il codice che userai per primo, quando gli restano 6 ore o meno oppure, se è una prenotazione, da 2 ore prima dell’evento. Su Android è una notifica fissa con il conto alla rovescia che non mostra il codice: toccala e, dopo aver sbloccato, ce l’hai. Su iPhone è un’Attività Live con il conto alla rovescia (e il suo QR su Apple Watch); se hai aggiunto il widget di Klendar alla schermata di blocco, anche lì compare il conto alla rovescia, mai il codice. Sparisce da sola alla scadenza e appena te lo convalidano o lo annulli, anche con l’app chiusa (su iPhone, il widget può impiegare fino a circa 15 minuti). Si disattiva in Account → Impostazioni → Notifiche → «Schermata di blocco» (su ogni telefono).",
+   "v": "cd1967950a"
+  },
+  "sellos-y-bonos": {
+   "q": "Come funzionano i timbri e i carnet?",
+   "a": "I timbri funzionano come le tessere di cartone: in un posto con tessera, ogni riscatto (o ogni visita con il QR del locale, se ce l’ha) aggiunge un timbro e, quando la completi, tocchi «Richiedi il premio» e mostri il codice. Le trovi in Account → «Tessere e carnet». I carnet («10 caffè», «5 lezioni») li compri e li paghi nel locale: l’attività te lo carica scansionando «Il tuo QR cliente» (in Tessere e carnet) e ti scala un utilizzo ogni volta che lo mostri. Klendar tiene solo il conto: il carnet lo vende e lo onora l’attività. Gli avvisi si gestiscono in Impostazioni → Notifiche («Timbri e premi» e «I tuoi carnet»).",
+   "v": "168be42c4b"
+  },
+  "regalo-cumpleanos": {
+   "q": "C’è un regalo di compleanno?",
+   "a": "Se un’attività che hai tra i preferiti lo offre, sì: il giorno del tuo compleanno, dalle 9:00, ti arrivano un avviso e un codice regalo, che trovi in I tuoi codici → «Regali e coupon» e mostri nel locale. Uno all’anno per attività, e vale per i giorni indicati dall’attività. Devi avere la tua data di nascita nel profilo e l’attività tra i preferiti già prima di quel giorno. Se disattivi «Regalo di compleanno» in Impostazioni → Notifiche, non ti arriva. Se il regalo menziona alcolici, è solo per maggiorenni.",
+   "v": "8e063ee089"
+  },
+  "alta-negocio": {
+   "q": "Ho un’attività, come mi registro?",
+   "a": "Dall’app (Account → Vuoi registrare la tua attività?) o dal <a href=\"/panel\">pannello web</a>; serve la posizione esatta del locale. Lo esaminiamo e ti verifichiamo, di solito in 24-48 ore. Poi puoi pubblicare dal telefono o dal computer.",
+   "v": "784ade29ce"
+  },
+  "precio-negocio": {
+   "q": "Quanto mi costa?",
+   "a": "Lo <strong>provi gratis</strong>: 30 giorni con tutto incluso dalla registrazione, senza carta. Poi, un solo piano con tutto incluso: 19,90 € + IVA al mese per locale (24,08 € IVA inclusa), senza limiti, senza vincoli e senza commissioni sui riscatti. <a href=\"/en/pricing\">Vedi i prezzi</a>.",
+   "a_sin_precios": "Te lo spieghiamo di persona e senza impegno: scrivici a <a href=\"mailto:info@klendar.app\">info@klendar.app</a> e lo vediamo insieme in base al tuo caso. Senza vincoli e <strong>senza commissioni sui riscatti</strong>.",
+   "v": "1bb11a4aaf"
+  },
+  "comision": {
+   "q": "Klendar prende una commissione su ciò che vendo?",
+   "a": "No. Ciò che incassi nel tuo locale è tutto tuo; Klendar non tocca i soldi.",
+   "v": "a32262f6c6"
+  },
+  "si-no-pago": {
+   "q": "Cosa succede se non pago?",
+   "a": "Ti avvisiamo 7 giorni e 1 giorno prima che finisca la prova o il periodo pagato. Se arriva il giorno senza pagamento, la tua attività viene <strong>bloccata</strong>: le tue pubblicazioni non si vedono, la tua scheda dice «Non disponibile al momento» e non puoi pubblicare né modificare. <strong>Non si cancella nulla</strong>: appena paghi in «Il tuo piano» (klendar.app/panel), tutto torna da solo. Nel frattempo puoi convalidare all’ingresso i codici e i carnet che le persone hanno già, scaricare i tuoi dati o ritirare l’attività. Se un addebito non va a buon fine (o la banca respinge un addebito), hai 7 giorni per metterti in regola.",
+   "v": "d317ab541f"
+  },
+  "pausar-plan": {
+   "q": "Posso mettere in pausa il piano se chiudo per una stagione?",
+   "a": "Sì. In «Il tuo piano» (app o pannello), «Metti in pausa il piano»: scegli il giorno di riapertura o «Senza data» (fino a 6 mesi). Non paghi nulla e i giorni che avevi già pagato restano da parte: al ritorno si usano per primi. Finché dura, la tua attività è ferma (come se fosse bloccata): le tue pubblicazioni non si vedono, la tua scheda dice «Chiuso temporaneamente fino al giorno X» e puoi solo convalidare ciò che le persone hanno già, scaricare i tuoi dati, ritirare l’attività o «Riapri». Riapre da sola il giorno scelto (ti avvisiamo 7 giorni prima) e avvisiamo chi ti ha tra i preferiti. Non si può mettere in pausa con un pagamento in sospeso o in corso.",
+   "v": "2a123d03cb"
+  },
+  "publicar": {
+   "q": "Come pubblico un’offerta o un evento?",
+   "a": "Dall’app, nella sezione «Pubblica», o dal <a href=\"/panel\">pannello sul computer</a>: in alto, Offerta (con conto alla rovescia e capienza), Evento (con data), Menù del giorno o Novità; il resto, in «Altri modi di pubblicare». Nel modulo, in alto c’è l’essenziale (titolo, foto, quando e prezzo o sconto) e il resto in blocchi chiusi, ognuno con una riga che dice cosa contiene. Accanto a «Pubblica», «Manca: …» ti dice cosa ti resta da fare e, se lo tocchi, ti ci porta. Quando ne crei una da zero hai le «Idee» del tuo settore per iniziare, e puoi salvare le tue come modelli.",
+   "v": "ec91e88db8"
+  },
+  "repetir-cada-semana": {
+   "q": "Posso ripetere un’offerta o un evento ogni settimana?",
+   "a": "Sì: «Ripeti ogni settimana» (in «Serie e ripetizioni»). Le offerte escono da sole alla loro ora e gli eventi, per ogni data, una settimana prima. Ogni ripetizione è una serie che le persone possono seguire; se la togli, finisce e avvisiamo chi la segue.",
+   "v": "7eac56123c"
+  },
+  "validar-codigos": {
+   "q": "Come convalido un codice?",
+   "a": "In «Convalida codici», con la fotocamera del telefono o digitando il codice (anche nel pannello web, con la webcam del computer). La capienza scende da sola.",
+   "v": "4c35bf7829"
+  },
+  "equipo": {
+   "q": "Il mio team può convalidare i codici?",
+   "a": "Sì. In «Team» inviti chi sta al banco: come dipendente convalida i codici senza accesso al resto; come responsabile può anche pubblicare e gestire. Ogni persona accetta l’invito dal proprio account.",
+   "v": "8189cb3eea"
+  },
+  "cifras": {
+   "q": "Come so cosa ha funzionato?",
+   "a": "In «La mia attività» › «Numeri» hai tutto in una schermata: in alto, quanto ti ha portato Klendar, le visite e i clienti nuovi e quelli che tornano; sotto, ogni pubblicazione (confrontata con quelle della tua zona), da dove arrivano i tuoi clienti e i riscatti convalidati, esportabili per il tuo commercialista. Se qualcuno condivide la tua pubblicazione nelle sue storie o nel suo stato di WhatsApp, vedrai quante visite arrivano da lì.",
+   "v": "4eb5e55364"
+  },
+  "cuanto-te-ha-traido": {
+   "q": "Cos’è «Quanto ti ha portato Klendar»?",
+   "a": "Quello che ha speso nel tuo locale chi è arrivato tramite Klendar, in cima a «Numeri». Quando convalidi un codice puoi annotare l’importo dello scontrino (facoltativo); puoi farlo anche in «Ultimi convalidati» per 24 ore. Se non lo annoti, contiamo il prezzo dell’offerta moltiplicato per i posti: per questo dice «almeno».",
+   "v": "3446dae679"
+  },
+  "hay-sitio": {
+   "q": "Come funziona «C’è posto ora?»?",
+   "a": "Attivalo nella tua scheda, in «Com’è il tuo locale». Poi chiunque del tuo team segna da La mia attività, con un tocco, com’è il locale: C’è posto, Quasi pieno o Pieno. Compare nella tua scheda e sulla mappa mentre sei aperto e sparisce da solo dopo 2 ore. Con la capienza in diretta, si imposta da solo.",
+   "v": "332526e5fb"
+  },
+  "aforo-en-directo": {
+   "q": "Come funziona la capienza in diretta?",
+   "a": "In La mia attività → «Capienza in diretta» (anche nel <a href=\"/panel\">pannello web</a>, in «Altri strumenti»): imposta la tua capienza massima e, all’ingresso, chiunque del tuo team conta con +1 e −1, anche da più telefoni contemporaneamente. «C’è posto ora?» si imposta da solo: C’è posto sotto il 70 %, Quasi pieno fino al 95 % e Pieno oltre (le percentuali le cambi tu). Se imposti qualcosa a mano, prevale per 30 minuti. Alla chiusura, «Azzera»; quando inizia un nuovo giorno torna a 0 da solo. In «Numeri» vedi a che ora si è riempito ogni sera. Solo numeri, mai chi entra. La capienza la imposti tu e deve essere reale: Klendar non controlla la capienza legale del tuo locale.",
+   "v": "06e66fabe1"
+  },
+  "cola-virtual-negocio": {
+   "q": "Come metto una coda virtuale all’ingresso?",
+   "a": "In La mia attività → «Coda virtuale» (anche nel <a href=\"/panel\">pannello web</a>): stampa il «Cartello per l’ingresso» e apri la coda ogni giorno con il limite di persone e i minuti che ognuno ha per presentarsi, con il cursore o toccando il numero per scriverlo. Puoi anche lasciarla «Senza limite di persone» o «Senza limite di tempo» (in quel caso, chi chiami viene aspettato finché non lo togli tu). Chi arriva scansiona il cartello e prende il numero; tu tocchi solo «Chiama il prossimo» e lo avvisiamo sul telefono. Chi non ha l’app lo aggiungi tu. La lista si cancella da sola a fine giornata (alle 6:00) o quando tocchi «Chiudi per oggi».",
+   "v": "212b8bf383"
+  },
+  "avisar-a-quien-reserva": {
+   "q": "Posso avvisare chi ha prenotato?",
+   "a": "Sì. In Partecipanti, nella lista d’attesa e nella coda, ogni persona ha un pulsante per scriverle (la sua email) e un altro per chiamarla, se ha lasciato il telefono. Lo vede tutto il tuo team. Usali solo per avvisare di quella prenotazione, lista o turno (un cambio d’orario, una cancellazione, che tocca a lei), mai per pubblicità, e non copiarli fuori da Klendar: non si vedono più 7 giorni dopo l’evento (nella coda, a fine giornata). Lo trovi nelle <a href=\"/en/business-terms\">condizioni per le attività</a>.",
+   "v": "59c8637004"
+  },
+  "te-aviso-listo-negocio": {
+   "q": "Come avviso chi ordina al banco che il suo ordine è pronto?",
+   "a": "Con «Ti avviso quando è pronto», in Attività (anche nel <a href=\"/panel\">pannello web</a>). Lo attiva il titolare o un responsabile. Quando prendi un ordine, chiunque del tuo team tocca «Nuovo ordine» (può aggiungere una breve nota, come un nome): compaiono il numero successivo del giorno e un codice QR solo per quell’ordine, che il cliente scansiona con la fotocamera o con l’app. Quando è pronto, tocchi «Pronto» e lo avvisiamo sul telefono. Se non lo scansiona, l’ordine resta nella lista e lo segni lo stesso, senza avviso: diglielo al banco. Vedi il numero, la tua nota e la prima parola del suo nome, nient’altro. La lista si cancella da sola alle 6:00 o quando tocchi «Chiudi per oggi».",
+   "v": "fd85a42e37"
+  },
+  "antes-de-cerrar-negocio": {
+   "q": "Come pubblico ciò che mi avanza della giornata?",
+   "a": "Con «Prima della chiusura», in Pubblica (panetterie, bar, ristoranti e simili; se non è in alto, in «Altri modi di pubblicare» › «Per oggi»): si pubblica in due tocchi con i dati dell’ultima volta, fino all’ora di chiusura, e si paga nel tuo locale. Puoi chiederci di ricordartelo ogni giorno.",
+   "v": "74d42cbd7b"
+  },
+  "horario-sin-confirmar": {
+   "q": "Cos’è «Orario non confermato»?",
+   "a": "Compare nella tua scheda quando, in 14 giorni, 3 persone diverse trovano il tuo locale chiuso mentre il tuo orario dice aperto. Sparisce appena salvi l’orario, aggiungi giorni di chiusura o tocchi «Va bene così». Non saprai mai chi l’ha segnalato.",
+   "v": "09e5b4ed40"
+  },
+  "orden": {
+   "q": "Posso comparire per primo se pago di più?",
+   "a": "Non vendiamo i tuoi dati né quelli dei tuoi clienti, non prendiamo commissioni sui riscatti e non mettiamo la tua offerta davanti a un’altra perché paghi di più: nell’app l’ordine lo sceglie la persona (vicino a te, inizia prima o novità). Oggi non si vendono pubblicazioni in evidenza; se un giorno sarà possibile, <strong>verrà indicato</strong> su ognuna.",
+   "v": "5a6b5735aa"
+  },
+  "permanencia": {
+   "q": "C’è un vincolo di durata?",
+   "a": "No. Disdici quando vuoi: resti attivo fino alla fine del periodo pagato e non si rinnova.",
+   "v": "57ab5bd9cc"
+  },
+  "kit": {
+   "q": "C’è qualcosa da mettere nel locale?",
+   "a": "Sì: una <a href=\"/assets/kit/klendar-guia-negocios.pdf\">guida di 1 pagina (PDF)</a> e un <a href=\"/assets/kit/klendar-cartel.pdf\">cartello con QR (PDF)</a>. La parte legale è nelle <a href=\"/en/business-terms\">condizioni per le attività</a>.",
+   "a_app": "Sì: un <a href=\"/assets/kit/klendar-cartel.pdf\">cartello con QR (PDF)</a>. La parte legale è nelle <a href=\"/en/business-terms\">condizioni per le attività</a>.",
+   "v": "951eab71ff"
+  },
+  "deshacer-validacion": {
+   "q": "Ho sbagliato a convalidare, si può annullare?",
+   "a": "Sì, entro 10 minuti: sotto il codice appena convalidato o in «Ultimi convalidati», tocca «Annulla la convalida» (anche nel <a href=\"/panel\">pannello web</a>). Il codice torna valido (se l’offerta è già finita, resta scaduto), non conta più nei tuoi numeri e vengono tolti il timbro o il coupon che aveva generato. Si può fare una sola volta per codice, e non se quel timbro fa già parte di un premio richiesto o se il coupon è già stato usato. Può farlo chiunque del team che convalida, e resta registrato chi l’ha fatto. Nei carnet, anche ogni vendita e ogni utilizzo si annullano entro 10 minuti, e i timbri in eccesso si tolgono dalla tessera del cliente.",
+   "v": "ed08735fe5"
+  },
+  "sellos-negocio": {
+   "q": "Come funzionano i timbri?",
+   "a": "In La mia attività → «Tessere timbri» (anche nel <a href=\"/panel\">pannello web</a>) crei fino a 5 tessere, ognuna con il suo nome, quanti timbri servono e il suo premio, e scegli cosa dà diritto a un timbro: tutte le pubblicazioni, solo le offerte, solo gli eventi o certe categorie o pubblicazioni. Ogni riscatto che convalidi aggiunge un timbro da solo e, se lo attivi, anche ogni visita con il QR del cartello del locale (al massimo uno al giorno). Quando la completa, il cliente richiede il premio e ti mostra un codice, che convalidi come qualsiasi altro. Il tuo team può aggiungere o togliere timbri a mano (a chi ha già riscattato qualcosa da te), e resta registrato chi l’ha fatto; modificare la tessera, azzerarla o consegnare il premio senza codice spetta al titolare o a un responsabile.",
+   "v": "2c4402c339"
+  },
+  "bonos-negocio": {
+   "q": "Cos’è un carnet?",
+   "a": "Un pacchetto di più utilizzi che vendi nel tuo locale, come «10 caffè» o «5 lezioni». Lo crei in La mia attività → «Carnet» (anche nel <a href=\"/panel\">pannello web</a>) con i suoi utilizzi, la sua scadenza (o senza scadenza) e le sue condizioni. Lo incassi tu nel locale, come sempre: Klendar non incassa nulla e tiene solo il conto degli utilizzi. Per caricarlo o scalare un utilizzo, scansiona con «Convalida codici» il QR cliente della persona (lo trova in Tessere e carnet). Ogni vendita e ogni utilizzo si possono annullare entro 10 minuti. Se metti in pausa o togli un carnet, non si vende più, ma quelli venduti restano validi e devi onorarli.",
+   "v": "8e525a2638"
+  },
+  "cupon-proxima-visita": {
+   "q": "Cos’è il coupon per la prossima visita?",
+   "a": "Un pensiero per farli tornare: lo attivi in La mia attività → «Coupon per la prossima visita» (anche nel <a href=\"/panel\">pannello web</a>) e, ogni volta che convalidi un riscatto, quella persona riceve un coupon per la sua prossima visita: uno sconto (dal 5 al 50 %) o un regalo. Vale dal giorno dopo per i giorni che scegli e si convalida in «Convalida codici», come gli altri. Uno per visita (due codici nello stesso giorno ne danno uno) e al massimo da 1 a 4 al mese per persona, come preferisci. Il tuo team non li riceve e, se menziona alcolici, lo ricevono solo i maggiorenni.",
+   "v": "19bdeabf30"
+  },
+  "primera-visita": {
+   "q": "Posso fare un’offerta solo per i nuovi clienti?",
+   "a": "Sì, un’offerta prima visita: in Pubblica › «Altri modi di pubblicare» › «Prima visita» (anche nel <a href=\"/panel\">pannello web</a>). Può riscattarla solo chi non ha mai riscattato nulla nella tua attività, e sulla pubblicazione c’è scritto «Prima visita». È la cosa più simile a un benvenuto: Klendar non dà nessun coupon automatico a chi viene per la prima volta.",
+   "v": "f731fe4ca8"
+  },
+  "cumpleanos-negocio": {
+   "q": "Posso fare un regalo di compleanno?",
+   "a": "Sì, in La mia attività → «Regalo di compleanno» (anche nel <a href=\"/panel\">pannello web</a>): attiva «Fai un regalo di compleanno» e scrivi cosa regali e per quanti giorni vale. Il giorno del compleanno, dalle 9:00 nell’ora della tua attività, a chi ti ha tra i preferiti arrivano un avviso e un codice regalo, che convalidi come qualsiasi altro. Uno all’anno per persona, e il tuo team non lo riceve. Non può essere tabacco né scommesse e, se menziona alcolici, lo ricevono solo i maggiorenni. Lì vedi quante persone può raggiungere nell’anno e quanti ne sono stati riscattati. Lo modifica il titolare o un responsabile.",
+   "v": "a5d806b390"
+  },
+  "varios-locales": {
+   "q": "Posso gestire più locali con un solo account?",
+   "a": "Sì. Con lo stesso account registri un’altra attività dal nome del tuo locale ▾ → «Nuova attività» (anche nel <a href=\"/panel\">pannello web</a>), e la esaminiamo come la prima. Con lo stesso ▾ passi dall’una all’altra. Ogni locale ha la sua scheda, il suo team, le sue pubblicazioni, i suoi codici e i suoi numeri; per convalidare non serve scegliere il locale. Se sei titolare o responsabile di più locali, ciò che pubblichi in uno puoi copiarlo negli altri con «Pubblica in altri locali…», nel menu della pubblicazione.",
+   "v": "457b00b1bd"
+  },
+  "dar-de-baja-negocio": {
+   "q": "Come ritiro la mia attività?",
+   "a": "Solo il titolare, in La mia attività → «Ritira l’attività» (anche nel <a href=\"/panel\">pannello web</a>). Lì hai, dalla scelta più leggera alla più drastica: «Chiudi fino a nuovo avviso» (nessuno vede la tua scheda né le tue pubblicazioni e la riapri quando vuoi), «Trasferisci l’attività» a qualcuno del tuo team, che ha 14 giorni per accettarla, oppure «Elimina l’attività», per sempre: annulliamo le prenotazioni e i codici non usati e avvisiamo ogni persona, chi ha timbri o regali e il tuo team. Prima, salva i tuoi dati con «Scarica i dati dell’attività». I carnet venduti e non ancora esauriti devi onorarli. Per eliminare il tuo account, prima devi ritirare o trasferire le tue attività.",
+   "v": "c174383f7d"
+  },
+  "rellenar-desde": {
+   "q": "Posso compilare una pubblicazione da una foto, un link o un testo?",
+   "a": "Sì. Quando crei una pubblicazione, tocca «Compila da…» e scegli una foto del tuo cartellone, il link della pagina del tuo evento o un testo che hai (un messaggio WhatsApp, per esempio); in «Menù», fotografa il tuo menù. Il modulo si compila e, se ci sono più eventi, compare una lista per controllarli uno a uno. Lo legge un’IA (Claude, di Anthropic, USA e altri paesi): controlla tutto, perché può sbagliare, e guarda bene ciò che è evidenziato e gli allergeni. Se un link non si riesce a leggere (spesso Instagram o Facebook), usa uno screenshot. Non si pubblica nulla senza di te e ciò che invii non viene conservato, a meno che tu non usi la foto o l’immagine della pagina come immagine. Se preferisci di no, scrivi a mano: i permessi si tolgono in Impostazioni.",
+   "v": "ec54888061"
+  },
+  "ayudas-ia": {
+   "q": "Quali aiuti di IA ci sono per la mia attività?",
+   "a": "<strong>Categoria ed etichette proposte.</strong> Quando crei una pubblicazione, un’IA (Claude, di Anthropic, USA e altri paesi) legge il titolo e la descrizione e ti imposta già la categoria e le etichette. Puoi cambiarle, e ciò che hai già modificato non viene toccato. <strong>Idee per questa settimana.</strong> Se le attivi, ogni settimana ti proponiamo da 1 a 3 idee in base alle tue partite, al meteo, ai festivi e a ciò che ha funzionato per te. Ne tocchi una e si apre il modulo già compilato: controllala e metti il prezzo. Non vengono inviati né il nome della tua attività né dati dei tuoi clienti. Le disattivi dallo stesso riquadro. <strong>Proponi una risposta.</strong> In «Recensioni», una bozza educata e breve nella lingua della recensione, che modifichi prima di inviarla. Viene inviato solo il testo della recensione, senza il nome di chi l’ha scritta. Ad alcune bisogna rispondere a mano. Il permesso di ciascuna si toglie in Impostazioni.",
+   "v": "cab4499292"
+  }
+ }
+}

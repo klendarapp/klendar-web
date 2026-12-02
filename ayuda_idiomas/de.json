@@ -1,0 +1,373 @@
+{
+ "_pestanas": {
+  "ti": "Für dich",
+  "negocios": "Für Geschäfte"
+ },
+ "_categorias": {
+  "empezar": "Erste Schritte",
+  "ofertas": "Angebote und Codes",
+  "reservas": "Reservierungen und Warteschlangen",
+  "planes": "Deine Pläne",
+  "sellos": "Stempel und Geschenke",
+  "avisos": "Mitteilungen und Standort",
+  "cuenta": "Dein Konto und Datenschutz",
+  "problemas": "Wenn etwas nicht klappt",
+  "alta": "Anmeldung und Bedingungen",
+  "publicaciones": "Veröffentlichen",
+  "validar": "Prüfen und Kundschaft",
+  "fidelizar": "Kundenbindung",
+  "aforo": "Belegung und Warteschlangen",
+  "resultados": "Zahlen und deine Seite"
+ },
+ "preguntas": {
+  "cuanto-cuesta": {
+   "q": "Was kostet Klendar?",
+   "a": "Für alle, die Pläne suchen: nichts. Für Geschäfte gibt es einen einzigen Tarif, nach 30 Tagen kostenloser Testphase; die Details findest du unter <a href=\"/en/pricing\">Preise</a>.",
+   "a_sin_precios": "Für alle, die Pläne suchen: nichts. Wenn du ein Geschäft hast, erklären wir es dir persönlich und unverbindlich: Schreib uns an <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "a_app": "Für alle, die Pläne suchen: nichts, Klendar ist kostenlos. Was du einlöst oder reservierst, zahlst du im Lokal, falls es etwas kostet.",
+   "v": "a82cbe45e3"
+  },
+  "cuenta-para-mirar": {
+   "q": "Brauche ich ein Konto, um mich umzusehen?",
+   "a": "Nein. Angebote und Events siehst du auch ohne Konto, in der App und im Web. Ein Konto brauchst du, um einzulösen, Pläne zu merken oder Mitteilungen zu bekommen.",
+   "v": "8ec638aac5"
+  },
+  "canjear": {
+   "q": "Wie löse ich ein Angebot ein?",
+   "a": "Tipp auf „Code holen“, und du bekommst einen QR-Code, der nur einmal gilt. Zeig ihn dem Geschäft, das ihn scannt oder den Code eintippt. Achtung: Manche Codes laufen nach wenigen Minuten ab, also hol ihn dir erst, wenn du schon im Lokal bist.",
+   "v": "1ba2058ef7"
+  },
+  "no-me-deja-canjear": {
+   "q": "Ich kann ein Angebot nicht einlösen",
+   "a": "Prüf, ob das Angebot noch aktiv ist (es hat ein Zeitfenster und begrenzte Plätze), ob du in deinem Konto angemeldet bist und ob du die Einlösungen pro Person, die das Geschäft erlaubt, nicht schon aufgebraucht hast.",
+   "v": "e695a97fb3"
+  },
+  "codigo-no-funciona": {
+   "q": "Mein Code funktioniert nicht",
+   "a": "Meist ist es eins von drei Dingen: Er wurde schon benutzt, er ist abgelaufen (Codes an der Bar gelten nur Minuten) oder er gehört zu einem anderen Geschäft. Unter „Deine Codes“ (in der App oder im Web) siehst du den Status jedes Codes. Wenn etwas nicht passt, schick uns den Code an <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "v": "2430da147b"
+  },
+  "codigo-caducado": {
+   "q": "Der QR-Code ist abgelaufen",
+   "a": "Codes laufen nach einer Weile ab (meist nach wenigen Minuten; das legt jedes Geschäft fest). Tipp auf demselben Bildschirm auf „Neuen Code erstellen“.",
+   "v": "788141ea7a"
+  },
+  "reservar-plaza": {
+   "q": "Kann ich einen Platz bei einem Event reservieren?",
+   "a": "Ja, wenn das Geschäft es einschaltet: Du reservierst deinen Platz in der App oder im Web und zeigst deinen Code am Eingang. Wenn du rechtzeitig reservierst oder es dir merkst, erinnern wir dich 24 Stunden vorher, mit Uhrzeit und Ort. Eine Reservierung ist keine Zahlung; was es kostet, falls überhaupt, zahlst du im Lokal.",
+   "v": "7ce8a50e8b"
+  },
+  "que-ve-el-negocio-reserva": {
+   "q": "Was sieht das Geschäft, wenn ich reserviere, mich auf die Warteliste setze oder eine Nummer ziehe?",
+   "a": "Deinen angezeigten Namen und dein Foto (auf der Warteliste nur den Namen) und, damit es dir Änderungen mitteilen kann, deine E-Mail und die Telefonnummer, die du angeben willst (freiwillig). Nie für Werbung. Das Team des Geschäfts sieht sie, 7 Tage nach dem Event nicht mehr (in der Warteschlange: ab Ende des Tages). Die Telefonnummer in deinem Profil änderst oder löschst du unter „Deine Daten“. Mehr in der <a href=\"/en/privacy\">Datenschutzerklärung</a>.",
+   "v": "d88016693d"
+  },
+  "cola-virtual": {
+   "q": "Wie funktioniert die virtuelle Warteschlange?",
+   "a": "Hat ein Lokal eine virtuelle Warteschlange, hängt an der Tür ein Plakat mit QR-Code. Scann ihn, gib an, wie viele ihr seid, und zieh eine Nummer (mit deinem Konto, in der App oder im Web). Du siehst, wie viele vor dir sind, und eine ungefähre Wartezeit, und wenn du dran bist, sagen wir dir auf dem Handy Bescheid: Du hast ein paar Minuten, um zu kommen (setzt das Lokal kein Zeitlimit, wartet man auf dich, bis du da bist). Wenn du gehst: „Warteschlange verlassen“. Die Liste wird am Ende des Tages gelöscht.",
+   "v": "551dd1ffe2"
+  },
+  "te-aviso-listo": {
+   "q": "Wie funktioniert „Ich sag Bescheid, wenn’s fertig ist“?",
+   "a": "In manchen Cafés und Take-aways zeigt man dir beim Bestellen an der Theke einen QR-Code nur für deine Bestellung, mit ihrer Nummer. Scann ihn und tipp auf „Sag mir Bescheid, wenn’s fertig ist“ (mit deinem Konto, in der App oder im Web). Wir sagen dir auf dem Handy Bescheid, sobald das Lokal deine Bestellung als fertig markiert, auch in deinen Ruhezeiten, denn du hast sie ja gerade bestellt. Jeder Code gilt nur für eine Person: Hat ihn schon jemand vor dir gescannt, sag es an der Theke. Wartest du nicht mehr: „Ich warte nicht mehr“. Eine fertige Bestellung, die du nicht abholst, schließt sich nach 2 Stunden von selbst, und um 6:00 wird alles gelöscht.",
+   "v": "de6487319a"
+  },
+  "voy": {
+   "q": "Wofür ist „Bin dabei“?",
+   "a": "Um dich für einen Plan ohne Code anzumelden, etwa ein Gratiskonzert oder eins mit Tickets auf einer anderen Website: Er landet in Pläne, und wenn du deine Pläne teilst, sehen ihn deine Freunde. Wo es einen Code oder eine Reservierung gibt, gibt es kein „Bin dabei“: Code holen oder Platz reservieren zählt schon.",
+   "v": "79d20a0105"
+  },
+  "planes-en-el-calendario": {
+   "q": "Kann ich meine Pläne im Kalender meines Handys sehen?",
+   "a": "Ja. Unter Konto → Einstellungen → „Deine Pläne in deinem Kalender“ (im Web unter „Dein Konto“ → Einstellungen) wählst du Google Calendar, Apple / iPhone oder kopierst den Link für jeden anderen Kalender. Dort stehen die Events, zu denen du gehst, deine Reservierungen, Codes mit Uhrzeit und die Termine der Reihen, denen du folgst, und alles aktualisiert sich von selbst: Wird etwas abgesagt, verschwindet es. Bei Google kann es ein paar Stunden dauern, bis Änderungen auftauchen. Wer den Link hat, sieht deine Pläne: Gerät er in falsche Hände, änderst du ihn dort.",
+   "v": "5aa54ef6dd"
+  },
+  "dejar-de-seguir-serie": {
+   "q": "Einer Reihe nicht mehr folgen",
+   "a": "Tipp auf der Seite eines beliebigen Termins der Reihe auf „Du folgst der Reihe“ → „Nicht mehr folgen“, oder geh zu Konto → „Was du verfolgst“ → „Reihen“. Für gar keine Mitteilungen zu Reihen: Einstellungen → Mitteilungen → „Reihen, denen du folgst“.",
+   "v": "bea099d6ac"
+  },
+  "traduccion-no-correcta": {
+   "q": "Die Übersetzung stimmt nicht",
+   "a": "Tipp auf „Original anzeigen“: Es gilt, was das Geschäft geschrieben hat. Übersetzt wird von Claude, der KI von Anthropic, oder, wenn sie nicht verfügbar ist, von <a href=\"https://cloud.google.com/translate\">Google Translate</a>, und nur wenn du auf „Übersetzen“ tippst oder „Immer automatisch übersetzen“ eingeschaltet hast (Einstellungen). Verändert die Übersetzung den Sinn eines Angebots, schreib uns an <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "v": "69fc188fa9"
+  },
+  "ia": {
+   "q": "Nutzt Klendar künstliche Intelligenz?",
+   "a": "Ja, für manches, und immer mit Claude, der KI von Anthropic: um zu prüfen, was du veröffentlichst, wenn du uns die Erlaubnis gibst; um Texte von Geschäften zu übersetzen, wenn du darum bittest; und im Hilfe-Assistenten. Sie veröffentlicht nie etwas für dich, und dein Name und dein Konto werden nicht an sie gesendet. Die Erlaubnis entziehst du unter Einstellungen → Datenschutz und Daten. Was gesendet und was gespeichert wird, steht in der <a href=\"/en/privacy#ia\">Datenschutzerklärung</a>.",
+   "v": "dc1800c116"
+  },
+  "asistente": {
+   "q": "Was ist der Hilfe-Assistent?",
+   "a": "Eine KI, die deine Fragen zu Klendar beantwortet, mit dem, was wir in diesen Fragen und in den <a href=\"/en/community-guidelines\">Community-Regeln</a> veröffentlicht haben. Sie kann sich irren, und was sie sagt, ist für uns nicht verbindlich: Hilft es dir nicht, schreib uns an <a href=\"mailto:info@klendar.app\">info@klendar.app</a>. Gib keine persönlichen Daten ein. Wir speichern das Gespräch nicht.",
+   "v": "95d750b195"
+  },
+  "compartir-historias-whatsapp": {
+   "q": "Wie teile ich einen Plan in meiner Story oder meinem WhatsApp-Status?",
+   "a": "Tipp auf der Seite auf Teilen und wähl „In der Story teilen“ oder „WhatsApp-Status“: Das ist ein Bild im Hochformat mit dem Design des Plans und einem QR-Code, der zu seiner Seite führt. Im Web tippst du auf der Seite auf „In der Story teilen“, und dort lädt „WhatsApp-Status“ das Bild herunter, damit du es in WhatsApp hochladen kannst.",
+   "v": "c3657ce7b8"
+  },
+  "por-que-veo-esto": {
+   "q": "Warum sehe ich manches und anderes nicht?",
+   "a": "Heute zahlt niemand dafür, weiter oben zu erscheinen. Was du siehst, kommt in der Reihenfolge, die du ganz oben in Filter (☰) wählst: „Sortieren nach“. Standard ist „Empfohlen“: das Neueste in deiner Nähe und, wenn du die Kästchen dafür eingeschaltet lässt, bei Regen zuerst das, was heute drinnen stattfindet, bei schönem Wetter Terrassen und Draußen, und was zu deinen Interessen passt (Einstellungen → Was du siehst), etwas weiter oben, ohne etwas zu verstecken. Du kannst auch „Am nächsten“, „Beginnt zuerst“ oder „Das Neueste“ wählen. Lädst du Entdecken neu, rutscht, was du in den letzten 7 Tagen gesehen hast, ans Ende, hinter „Du hast alles Neue gesehen“; das merkt sich nur dein Handy (oder dein Browser), und es erscheint wieder als neu, wenn der Preis sinkt oder sich das Datum ändert (ausschalten unter Einstellungen → Was du siehst). Im Kalender ist die Tagesliste nach Uhrzeit oder Entfernung sortiert, bei Orte nach Entfernung oder bester Bewertung. Was du siehst, bestimmen die Fragen oben (Wo?, Wann?, Was?) und Filter. Gibt es in der Nähe nichts, schlägt dir die App etwas vor, passend zu deinen letzten Suchen und den Kategorien, die du dir am meisten ansiehst; das wird auf deinem Handy gespeichert. Wir nutzen keine Daten von anderen Websites. Auf jeder Seite erklärt es ein „Warum siehst du das?“.",
+   "v": "b0c78a86fb"
+  },
+  "antes-de-cerrar": {
+   "q": "Was ist „Vor Ladenschluss“?",
+   "a": "Was in Bäckereien, Cafés und Restaurants vom Tag übrig bleibt, mit Rabatt (zum Beispiel eine Überraschungstüte). Du holst dir den Code in Klendar, gehst vor der angegebenen Uhrzeit hin und zahlst im Lokal. Um nur das zu sehen: unter „Was?“ (oben, in der Filterleiste) „Vor Ladenschluss“ wählen oder in der Suche die Abkürzung „Vor Ladenschluss“ nehmen.",
+   "v": "fd88416c90"
+  },
+  "carne": {
+   "q": "Verlangt wird ein Studierendenausweis, eine Jugendkarte oder ein Alter über 65",
+   "a": "Manche Angebote gelten nur für alle, die so einen Nachweis zeigen: Das siehst du auf der Seite und beim Code holen. Zeig ihn beim Einlösen im Lokal; das prüft das Geschäft, nicht Klendar. Um nur diese Angebote zu sehen: Filter (☰) → Für wen → „Rabatte für“.",
+   "v": "055ad924f5"
+  },
+  "notificaciones": {
+   "q": "Ich bekomme keine Mitteilungen",
+   "a": "Prüf Konto → Einstellungen → Mitteilungen und die Mitteilungs-Berechtigungen des Systems. „In deiner Nähe“ meldet nur Angebote im gewählten Umkreis und höchstens 3-mal am Tag.",
+   "v": "ed73a472ad"
+  },
+  "avisame-hay-sitio": {
+   "q": "Was ist „Sag mir, wenn Platz frei ist“?",
+   "a": "Zeigt ein Lokal „Fast voll“ oder „Voll“, kannst du auf seiner Seite (und auf seiner Kachel in der Karte) mit deinem Konto „Sag mir, wenn Platz frei ist“ wählen. Wir sagen dir einmal Bescheid, sobald Platz frei ist, auch in deinen Ruhezeiten, denn du hast ja darum gebeten. Das läuft nach 3 Stunden ab oder wenn das Lokal schließt, und du kannst bei 5 Orten gleichzeitig warten. Ausschalten unter Einstellungen → Mitteilungen → „Wenn Platz frei ist“.",
+   "v": "d1f41cb6d8"
+  },
+  "que-tal": {
+   "q": "Warum bekomme ich „Wie war’s?“?",
+   "a": "Am Tag, nachdem du in einem Lokal etwas genutzt hast, fragen wir, ob du es bewerten möchtest; hast du schon eine ältere Bewertung, ob du sie aktualisieren möchtest. Das ist freiwillig („Jetzt nicht“), und wir fragen nicht nach. Ausschalten unter Einstellungen → Mitteilungen.",
+   "v": "81a363535d"
+  },
+  "no-puedo-entrar": {
+   "q": "Ich komme nicht in mein Konto",
+   "a": "Tipp bei „Anmelden“ auf „Passwort vergessen?“, dann schicken wir dir einen Link, um ein neues zu erstellen, oder wähl „Mit E-Mail-Code anmelden“ und melde dich ohne Passwort an. Hast du das Konto mit Google oder Apple erstellt, melde dich mit genau diesem Button an. Kannst du diese E-Mail-Adresse nicht mehr öffnen, schreib uns von einer anderen Adresse an <a href=\"mailto:info@klendar.app\">info@klendar.app</a> und sag uns, mit welcher E-Mail du das Konto erstellt hast.",
+   "v": "52c9bdc1ff"
+  },
+  "rrpp-que-ve": {
+   "q": "Ein Promoter hat mir seinen Link geschickt: Was sieht er von mir?",
+   "a": "Deinen Namen und dein Foto, wann du dich eingetragen hast, welches Angebot du geholt hast und ob und wann du reingekommen bist. Nie deine E-Mail, deine Telefonnummer oder dein Geburtsdatum. Willst du nicht auf seiner Liste stehen, öffne die Seite des Lokals ohne seinen Link.",
+   "v": "e7f794a817"
+  },
+  "mis-datos": {
+   "q": "Was passiert mit meinen Daten?",
+   "a": "Das steht vollständig in der <a href=\"/en/privacy\">Datenschutzerklärung</a>. Kurz gesagt: Sie werden genutzt, damit die App funktioniert, sie werden nicht verkauft, und du kannst sie herunterladen oder dein Konto löschen, in der App oder unter „Dein Konto“ im Web.",
+   "v": "58c595fd0f"
+  },
+  "ubicacion": {
+   "q": "Was macht ihr mit meinem Standort?",
+   "a": "Er wird genutzt, um nach Entfernung zu sortieren und, wenn du es einschaltest, um dir Angebote in der Nähe zu melden (mit dem letzten bekannten Standort, der nach 7 Tagen gelöscht wird; wir speichern keinen Verlauf). Er wird nie mit anderen Nutzern geteilt, und Geschäfte sehen nur zusammengefasste Entfernungszahlen, ohne zu wissen, von wem sie stammen.",
+   "v": "2db46ac248"
+  },
+  "cambiar-correo": {
+   "q": "Wie ändere ich meine E-Mail-Adresse?",
+   "a": "Unter Konto → Einstellungen → E-Mail ändern, in der App oder unter „Dein Konto“ im Web. Zuerst bitten wir dich zu bestätigen, dass du es bist. Dann kommen ein Code und ein Button an die neue Adresse und ebenso an die jetzige, und die Änderung gilt, sobald du beide bestätigst; bis dahin siehst du „Die Änderung auf … muss noch bestätigt werden“. Kannst du deine jetzige E-Mail nicht mehr öffnen, schreib uns an <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "v": "00a43c8602"
+  },
+  "borrar-cuenta": {
+   "q": "Wie lösche ich mein Konto?",
+   "a": "Unter Konto → Einstellungen → Mein Konto löschen, in der App oder unter „Dein Konto“ im Web. Alles von dir wird gelöscht. Du kannst es auch per E-Mail beantragen: <a href=\"/en/delete-account\">So geht’s</a>.",
+   "v": "8f6754297c"
+  },
+  "algo-que-no-deberia": {
+   "q": "Ich habe etwas gesehen, das da nicht hingehört",
+   "a": "Auf jeder Seite, in der App und im Web, gibt es einen Button zum Melden, und du brauchst kein Konto: Du kannst auch <a href=\"/cuenta/denunciar?lang=en\">das Meldeformular</a> nutzen. Wir prüfen es, und muss es weg, wird es mit Begründung entfernt, und das Geschäft kann Einspruch einlegen.",
+   "v": "fe2b74fa52"
+  },
+  "contenido-ilegal": {
+   "q": "Illegale Inhalte melden",
+   "a": "Siehst du etwas Illegales oder etwas, das gegen die <a href=\"/en/community-guidelines\">Community-Regeln</a> verstößt, tipp bei diesem Geschäft, diesem Beitrag, dieser Bewertung oder dieser Neuigkeit auf „Melden“ oder nutz das <a href=\"/cuenta/denunciar?lang=en\">Meldeformular</a> (auch unten auf jeder Seite: „Illegale Inhalte melden“). Du brauchst kein Konto. Wir bestätigen dir den Eingang und sagen dir, was wir entschieden haben und warum. Ist gerade jemand in Gefahr, ruf die 112 an.",
+   "v": "f01d8e7f0e"
+  },
+  "oferta-no-respetada": {
+   "q": "Ein Geschäft hat sich nicht an sein Angebot gehalten",
+   "a": "Melde es auf seiner Seite (Flaggensymbol) mit dem Grund „Das Angebot ist nicht wie beschrieben“. Wir prüfen es, und kommt es wieder vor, wird das Geschäft gesperrt.",
+   "v": "74e9db68b1"
+  },
+  "ciudades": {
+   "q": "In welchen Städten gibt es Klendar?",
+   "a": "Wir fangen gerade erst an. Gibt es in deiner Stadt noch nichts, ist <a href=\"/en/whats-on\">der Kalender</a> leer: Schreib uns, und wir legen dort los.",
+   "v": "d9b5038a3c"
+  },
+  "ya-no-lo-quiero": {
+   "q": "Ich will den Code nicht mehr: Wie storniere ich ihn?",
+   "a": "Tipp auf dem Code-Bildschirm (über Deine Codes, in der App oder im Web) unter dem Code auf „Ich will ihn nicht mehr“. Er gilt dann nicht mehr und verbraucht keine Einlösung: Du kannst ihn wieder holen, solange das Angebot läuft und du noch Einlösungen übrig hast. Er wandert unter „Vergangen“ als „Storniert“. Bei einer Reservierung heißt der Button „Ich komme doch nicht: Reservierung stornieren“, und deine Plätze werden für jemand anderen frei.",
+   "v": "07882eb4f4"
+  },
+  "ya-la-canjeaste": {
+   "q": "Was bedeutet „Schon eingelöst“?",
+   "a": "Dass du alle Einlösungen pro Person, die das Geschäft bei diesem Angebot erlaubt, schon genutzt hast: Deine Codes wurden geprüft, und du kannst keinen weiteren holen. Deshalb steht es grau anstelle des Buttons da, und das Angebot erscheint nicht mehr in Entdecken. Bei einem Event steht dort „Schon reingekommen“. Benutzte Codes findest du unter Deine Codes → „Vergangen“. Glaubst du, dass es ein Fehler ist (zum Beispiel wurde dein Code versehentlich geprüft), sag es sofort dem Geschäft: Es kann die Prüfung innerhalb von 10 Minuten rückgängig machen, und dein Code gilt wieder.",
+   "v": "7596fa6843"
+  },
+  "codigo-pantalla-bloqueo": {
+   "q": "Warum erscheint mein Code auf dem Sperrbildschirm?",
+   "a": "Damit du ihn an der Tür griffbereit hast, ohne die App zu suchen. Angezeigt wird der Code, den du als Nächstes benutzt, sobald er noch 6 Stunden oder weniger gilt, oder bei einer Reservierung ab 2 Stunden vor dem Event. Auf Android ist es eine feste Mitteilung mit Countdown, die den Code nicht zeigt: Tipp darauf, und nach dem Entsperren hast du ihn. Auf dem iPhone ist es eine Live-Aktivität mit Countdown (und dem QR-Code auf der Apple Watch); hast du das Klendar-Widget auf dem Sperrbildschirm, zeigt es auch den Countdown, nie den Code. Das verschwindet von selbst, wenn der Code abläuft und sobald er geprüft oder storniert wird, auch bei geschlossener App (auf dem iPhone kann das Widget bis zu etwa 15 Minuten brauchen). Ausschalten unter Konto → Einstellungen → Mitteilungen → „Sperrbildschirm“ (auf jedem Handy einzeln).",
+   "v": "cd1967950a"
+  },
+  "sellos-y-bonos": {
+   "q": "Wie funktionieren Stempel und Mehrfachkarten?",
+   "a": "Stempel funktionieren wie Stempelkarten aus Pappe: Bei einem Ort mit Karte bringt jede Einlösung (oder jeder Besuch mit dem QR-Code des Lokals, falls es einen hat) einen Stempel, und ist die Karte voll, tippst du auf „Prämie holen“ und zeigst den Code. Du findest sie unter Konto → „Stempel- und Mehrfachkarten“. Mehrfachkarten („10 Kaffees“, „5 Kurse“) kaufst und bezahlst du im Lokal: Das Geschäft bucht sie dir auf, indem es „Dein Kunden-QR-Code“ scannt (unter Stempel- und Mehrfachkarten), und zieht jedes Mal eine Nutzung ab, wenn du ihn zeigst. Klendar zählt nur mit: Die Mehrfachkarte verkauft und erfüllt das Geschäft. Die Mitteilungen dazu: Einstellungen → Mitteilungen („Stempel und Prämien“ und „Deine Mehrfachkarten“).",
+   "v": "168be42c4b"
+  },
+  "regalo-cumpleanos": {
+   "q": "Gibt es ein Geburtstagsgeschenk?",
+   "a": "Ja, wenn ein Geschäft in deinen Favoriten eins anbietet: An deinem Geburtstag bekommst du ab 9:00 eine Mitteilung und einen Geschenkcode, den du unter Deine Codes → „Geschenke und Gutscheine“ findest und im Lokal zeigst. Eins pro Jahr und Geschäft, gültig so viele Tage, wie das Geschäft festlegt. Dafür muss dein Geburtsdatum im Profil stehen und das Geschäft schon vor diesem Tag in deinen Favoriten sein. Schaltest du „Geburtstagsgeschenk“ unter Einstellungen → Mitteilungen aus, bekommst du es nicht. Erwähnt das Geschenk Alkohol, gilt es nur für Volljährige.",
+   "v": "8e063ee089"
+  },
+  "alta-negocio": {
+   "q": "Ich habe ein Geschäft: Wie trage ich es ein?",
+   "a": "In der App (Konto → Möchtest du dein Geschäft eintragen?) oder im <a href=\"/panel\">Web-Dashboard</a>; du brauchst den genauen Standort des Lokals. Wir prüfen es und verifizieren dich, meist innerhalb von 24-48 Stunden. Danach kannst du vom Handy oder vom Computer aus veröffentlichen.",
+   "v": "784ade29ce"
+  },
+  "precio-negocio": {
+   "q": "Was kostet es mich?",
+   "a": "Du <strong>testest kostenlos</strong>: 30 Tage mit allem ab der Anmeldung, ohne Karte. Danach ein einziger Tarif mit allem inklusive: 19,90 € + MwSt. pro Monat und Lokal (24,08 € mit MwSt.), ohne Limits, ohne Mindestlaufzeit und ohne Provision pro Einlösung. <a href=\"/en/pricing\">Preise ansehen</a>.",
+   "a_sin_precios": "Wir erklären es dir persönlich und unverbindlich: Schreib uns an <a href=\"mailto:info@klendar.app\">info@klendar.app</a>, und wir schauen uns deinen Fall an. Ohne Mindestlaufzeit und <strong>ohne Provision pro Einlösung</strong>.",
+   "v": "1bb11a4aaf"
+  },
+  "comision": {
+   "q": "Bekommt Klendar eine Provision von dem, was ich verkaufe?",
+   "a": "Nein. Was du in deinem Lokal kassierst, gehört komplett dir; Klendar fasst das Geld nicht an.",
+   "v": "a32262f6c6"
+  },
+  "si-no-pago": {
+   "q": "Was passiert, wenn ich nicht zahle?",
+   "a": "Wir erinnern dich 7 Tage und 1 Tag bevor deine Testphase oder dein bezahlter Zeitraum endet. Kommt der Tag ohne Zahlung, wird dein Geschäft <strong>gesperrt</strong>: Deine Beiträge sind nicht sichtbar, deine Seite zeigt „Gerade nicht verfügbar“, und du kannst nichts veröffentlichen oder bearbeiten. <strong>Es wird nichts gelöscht</strong>: Sobald du unter „Dein Tarif“ (klendar.app/panel) zahlst, ist alles von selbst wieder da. In der Zwischenzeit kannst du an der Tür die Codes und Mehrfachkarten prüfen, die die Leute schon haben, deine Daten herunterladen oder dein Geschäft abmelden. Schlägt eine Abbuchung fehl (oder gibt die Bank eine Lastschrift zurück), hast du 7 Tage, um das zu regeln.",
+   "v": "d317ab541f"
+  },
+  "pausar-plan": {
+   "q": "Kann ich den Tarif pausieren, wenn ich eine Zeit lang schließe?",
+   "a": "Ja. Unter „Dein Tarif“ (App oder Dashboard) auf „Tarif pausieren“: Du wählst den Tag, an dem du zurückkommst, oder „Ohne Datum“ (bis zu 6 Monate). Es wird nichts abgebucht, und die schon bezahlten Tage bleiben erhalten: Bei der Rückkehr werden sie zuerst verbraucht. Solange die Pause dauert, ruht dein Geschäft (wie gesperrt): Deine Beiträge sind nicht sichtbar, deine Seite zeigt „Vorübergehend geschlossen bis zum …“, und du kannst nur prüfen, was die Leute schon haben, deine Daten herunterladen, dein Geschäft abmelden oder „Wieder öffnen“. Am gewählten Tag geht es von selbst weiter (wir erinnern dich 7 Tage vorher), und wir sagen allen Bescheid, die dich in ihren Favoriten haben. Mit einer offenen oder laufenden Zahlung kannst du nicht pausieren.",
+   "v": "2a123d03cb"
+  },
+  "publicar": {
+   "q": "Wie veröffentliche ich ein Angebot oder ein Event?",
+   "a": "In der App im Tab „Veröffentlichen“ oder im <a href=\"/panel\">Dashboard am Computer</a>: oben Angebot (mit Countdown und Plätzen), Event (mit Datum), Tagesmenü oder Neuigkeit; der Rest unter „Weitere Möglichkeiten zu veröffentlichen“. Im Formular steht oben das Übliche (Titel, Fotos, wann und Preis oder Rabatt), alles andere in eingeklappten Abschnitten, jeweils mit einer Zeile, was drinsteht. Neben „Veröffentlichen“ zeigt „Fehlt: …“, was noch fehlt, und tippst du darauf, bringt es dich dorthin. Erstellst du einen leeren Beitrag, hast du „Ideen“ aus deiner Branche für den Anfang, und du kannst deine eigenen als Vorlagen speichern.",
+   "v": "ec91e88db8"
+  },
+  "repetir-cada-semana": {
+   "q": "Kann ich ein Angebot oder ein Event jede Woche wiederholen?",
+   "a": "Ja: „Jede Woche wiederholen“ (unter „Reihen und Wiederholungen“). Angebote erscheinen von selbst zu ihrer Uhrzeit und Events, jeder Termin, eine Woche vorher. Jede Wiederholung ist eine Reihe, der die Leute folgen können; entfernst du sie, endet sie, und alle, die ihr folgen, bekommen Bescheid.",
+   "v": "7eac56123c"
+  },
+  "validar-codigos": {
+   "q": "Wie prüfe ich einen Code?",
+   "a": "Unter „Codes prüfen“, mit der Handykamera oder indem du den Code eintippst (auch im Web-Dashboard, mit der Kamera des Computers). Die freien Plätze zählen von selbst herunter.",
+   "v": "4c35bf7829"
+  },
+  "equipo": {
+   "q": "Kann mein Team Codes prüfen?",
+   "a": "Ja. Unter „Team“ lädst du ein, wer an der Bar steht: Als Mitarbeiter prüft die Person Codes, ohne Zugriff auf den Rest; als Leitung kann sie auch veröffentlichen und verwalten. Jede Person nimmt die Einladung in ihrem eigenen Konto an.",
+   "v": "8189cb3eea"
+  },
+  "cifras": {
+   "q": "Woran sehe ich, was funktioniert hat?",
+   "a": "Unter „Mein Geschäft“ › „Zahlen“ hast du alles auf einem Bildschirm: oben, was Klendar dir gebracht hat, die Besuche sowie neue und wiederkehrende Kunden; darunter jeden Beitrag (im Vergleich mit denen in deiner Gegend), woher deine Leute kommen und die geprüften Einlösungen, exportierbar für deine Steuerberatung. Teilt jemand deinen Beitrag in seiner Story oder seinem WhatsApp-Status, siehst du, wie viele Besuche von dort kommen.",
+   "v": "4eb5e55364"
+  },
+  "cuanto-te-ha-traido": {
+   "q": "Was ist „Was Klendar dir gebracht hat“?",
+   "a": "Was die Leute, die über Klendar kamen, in deinem Lokal ausgegeben haben, ganz oben in „Zahlen“. Beim Prüfen eines Codes kannst du den Rechnungsbetrag eintragen (freiwillig); 24 Stunden lang geht das auch unter „Zuletzt geprüft“. Trägst du ihn nicht ein, rechnen wir den Preis des Angebots mal die Plätze: Deshalb steht dort „Mindestens“.",
+   "v": "3446dae679"
+  },
+  "hay-sitio": {
+   "q": "Wie funktioniert „Ist gerade Platz?“?",
+   "a": "Schalte es auf deiner Seite unter „So ist dein Lokal“ ein. Danach markiert jeder aus deinem Team in Mein Geschäft mit einem Tipp, wie voll es ist: Platz frei, Fast voll oder Voll. Das erscheint auf deiner Seite und auf der Karte, solange du geöffnet hast, und verschwindet nach 2 Stunden von selbst. Mit der Live-Belegung stellt es sich von selbst ein.",
+   "v": "332526e5fb"
+  },
+  "aforo-en-directo": {
+   "q": "Wie funktioniert die Live-Belegung?",
+   "a": "Unter Mein Geschäft → „Live-Belegung“ (auch im <a href=\"/panel\">Web-Dashboard</a>, unter „Weitere Tools“): Gib deine maximale Belegung ein, und an der Tür zählt jeder aus deinem Team mit +1 und −1, auch von mehreren Handys gleichzeitig. „Ist gerade Platz?“ stellt sich von selbst ein: Platz frei unter 70 %, Fast voll bis 95 % und Voll ab da (die Prozentwerte kannst du ändern). Markierst du etwas von Hand, gilt das 30 Minuten lang. Beim Schließen „Auf 0 setzen“; an einem neuen Tag steht es von selbst wieder auf 0. In „Zahlen“ siehst du, um wie viel Uhr es jeden Abend voll wurde. Nur Zahlen, nie, wer reinkommt. Die Belegung legst du selbst fest, und sie muss stimmen: Klendar kontrolliert nicht die zulässige Personenzahl deines Lokals.",
+   "v": "06e66fabe1"
+  },
+  "cola-virtual-negocio": {
+   "q": "Wie richte ich eine virtuelle Warteschlange an der Tür ein?",
+   "a": "Unter Mein Geschäft → „Virtuelle Warteschlange“ (auch im <a href=\"/panel\">Web-Dashboard</a>): Druck das „Plakat für die Tür“ aus und öffne die Warteschlange jeden Tag mit der Höchstzahl an Personen und den Minuten, die jeder hat, um zu kommen: mit dem Schieberegler oder indem du auf die Zahl tippst und sie eingibst. Du kannst sie auch „Ohne Personenlimit“ oder „Ohne Zeitlimit“ lassen (dann wird auf alle, die du aufrufst, gewartet, bis du sie selbst entfernst). Wer ankommt, scannt das Plakat und zieht eine Nummer; du tippst nur auf „Nächsten aufrufen“, und wir sagen der Person auf dem Handy Bescheid. Wer die App nicht hat, trägst du selbst ein. Die Liste löscht sich am Ende des Tages (um 6:00) von selbst oder wenn du auf „Für heute beenden“ tippst.",
+   "v": "212b8bf383"
+  },
+  "avisar-a-quien-reserva": {
+   "q": "Kann ich Leuten Bescheid sagen, die reserviert haben?",
+   "a": "Ja. Unter Gäste, auf der Warteliste und in der Warteschlange hat jede Person einen Button, um ihr zu schreiben (an ihre E-Mail), und einen, um sie anzurufen, falls sie eine Telefonnummer angegeben hat. Dein ganzes Team sieht das. Nutze das nur, um über diese Reservierung, Liste oder Nummer zu informieren (eine geänderte Uhrzeit, eine Absage, dass sie dran ist), nie für Werbung, und kopiere die Daten nicht aus Klendar heraus: 7 Tage nach dem Event sind sie nicht mehr sichtbar (in der Warteschlange: ab Ende des Tages). So steht es in den <a href=\"/en/business-terms\">Bedingungen für Geschäfte</a>.",
+   "v": "59c8637004"
+  },
+  "te-aviso-listo-negocio": {
+   "q": "Wie sage ich Leuten, die an der Theke bestellen, dass ihre Bestellung fertig ist?",
+   "a": "Mit „Ich sag Bescheid, wenn’s fertig ist“ unter Geschäft (auch im <a href=\"/panel\">Web-Dashboard</a>). Einschalten kann es der Inhaber oder die Leitung. Bei jeder Bestellung tippt jemand aus deinem Team auf „Neue Bestellung“ (mit kurzer Notiz, wenn ihr wollt, etwa einem Namen): Es erscheint die nächste Nummer des Tages und ein QR-Code nur für diese Bestellung, den die Person mit der Kamera oder der App scannt. Ist sie fertig, tippst du auf „Fertig“, und wir sagen ihr auf dem Handy Bescheid. Scannt sie ihn nicht, bleibt die Bestellung auf der Liste, und du markierst sie trotzdem, ohne Mitteilung: Sag es an der Theke an. Du siehst die Nummer, deine Notiz und das erste Wort ihres Namens, sonst nichts. Die Liste löscht sich um 6:00 von selbst oder wenn du auf „Für heute beenden“ tippst.",
+   "v": "fd85a42e37"
+  },
+  "antes-de-cerrar-negocio": {
+   "q": "Wie veröffentliche ich, was vom Tag übrig bleibt?",
+   "a": "Mit „Vor Ladenschluss“ unter Veröffentlichen (Bäckereien, Cafés, Restaurants und Ähnliche; steht es nicht oben, unter „Weitere Möglichkeiten zu veröffentlichen“ › „Für heute“): Mit zwei Tipps ist es veröffentlicht, mit den Angaben vom letzten Mal, bis zur Schließzeit, und bezahlt wird in deinem Lokal. Du kannst dich jeden Tag daran erinnern lassen.",
+   "v": "74d42cbd7b"
+  },
+  "horario-sin-confirmar": {
+   "q": "Was ist „Öffnungszeiten nicht bestätigt“?",
+   "a": "Das erscheint auf deiner Seite, wenn 3 verschiedene Personen dein Lokal innerhalb von 14 Tagen geschlossen vorfinden, obwohl laut deinen Öffnungszeiten geöffnet ist. Es verschwindet, sobald du deine Öffnungszeiten speicherst, Schließtage hinzufügst oder auf „Stimmt so“ tippst. Du erfährst nie, wer es gemeldet hat.",
+   "v": "09e5b4ed40"
+  },
+  "orden": {
+   "q": "Kann ich ganz oben erscheinen, wenn ich mehr zahle?",
+   "a": "Wir verkaufen weder deine Daten noch die deiner Kunden, wir verlangen nichts pro Einlösung, und wir stellen dein Angebot nicht vor ein anderes, weil du mehr zahlst: In der App wählt jede Person die Reihenfolge (in der Nähe, beginnt zuerst oder neu). Hervorgehobene Beiträge werden heute nicht verkauft; sollte das eines Tages möglich sein, <strong>steht es</strong> bei jedem dabei.",
+   "v": "5a6b5735aa"
+  },
+  "permanencia": {
+   "q": "Gibt es eine Mindestlaufzeit?",
+   "a": "Nein. Du kündigst, wann du willst: Bis zum Ende des bezahlten Zeitraums läuft alles weiter, danach verlängert es sich nicht.",
+   "v": "57ab5bd9cc"
+  },
+  "kit": {
+   "q": "Gibt es etwas, das ich im Lokal aufhängen kann?",
+   "a": "Ja: eine <a href=\"/assets/kit/klendar-guia-negocios.pdf\">Anleitung auf 1 Seite (PDF)</a> und ein <a href=\"/assets/kit/klendar-cartel.pdf\">Plakat mit QR-Code (PDF)</a>. Das Rechtliche steht in den <a href=\"/en/business-terms\">Bedingungen für Geschäfte</a>.",
+   "a_app": "Ja: ein <a href=\"/assets/kit/klendar-cartel.pdf\">Plakat mit QR-Code (PDF)</a>. Das Rechtliche steht in den <a href=\"/en/business-terms\">Bedingungen für Geschäfte</a>.",
+   "v": "951eab71ff"
+  },
+  "deshacer-validacion": {
+   "q": "Ich habe mich beim Prüfen vertan: Kann ich das rückgängig machen?",
+   "a": "Ja, 10 Minuten lang: Tipp unter dem gerade geprüften Code oder unter „Zuletzt geprüft“ auf „Prüfung rückgängig machen“ (auch im <a href=\"/panel\">Web-Dashboard</a>). Der Code gilt wieder (ist das Angebot schon vorbei, bleibt er abgelaufen), zählt nicht mehr in deinen Zahlen, und der Stempel oder Gutschein, den er gebracht hat, wird entfernt. Das geht nur einmal pro Code und nicht, wenn dieser Stempel schon in einer angeforderten Prämie steckt oder der Gutschein schon benutzt wurde. Jeder aus dem Team, der prüft, kann es tun, und es wird festgehalten, wer. Bei Mehrfachkarten lassen sich jeder Verkauf und jede Nutzung ebenfalls 10 Minuten lang rückgängig machen, und zu viel vergebene Stempel entfernst du auf der Karte des Kunden.",
+   "v": "ed08735fe5"
+  },
+  "sellos-negocio": {
+   "q": "Wie funktionieren Stempel?",
+   "a": "Unter Mein Geschäft → „Stempelkarten“ (auch im <a href=\"/panel\">Web-Dashboard</a>) erstellst du bis zu 5 Karten, jede mit Namen, Anzahl der nötigen Stempel und Prämie, und wählst, was einen Stempel bringt: alle Beiträge, nur Angebote, nur Events oder bestimmte Kategorien oder Beiträge. Jede Einlösung, die du prüfst, bringt von selbst einen Stempel und, wenn du es einschaltest, auch jeder Besuch mit dem QR-Code auf dem Plakat des Lokals (höchstens einer pro Tag). Ist die Karte voll, fordert der Kunde die Prämie an und zeigt dir einen Code, den du wie jeden anderen prüfst. Dein Team kann Stempel von Hand vergeben oder entfernen (bei Leuten, die hier schon etwas eingelöst haben), und es wird festgehalten, wer; die Karte ändern, sie auf 0 setzen oder die Prämie ohne Code übergeben dürfen nur Inhaber oder Leitung.",
+   "v": "2c4402c339"
+  },
+  "bonos-negocio": {
+   "q": "Was ist eine Mehrfachkarte?",
+   "a": "Ein Paket aus mehreren Nutzungen, das du in deinem Lokal verkaufst, etwa „10 Kaffees“ oder „5 Kurse“. Du erstellst sie unter Mein Geschäft → „Mehrfachkarten“ (auch im <a href=\"/panel\">Web-Dashboard</a>) mit Nutzungen, Ablaufdatum (oder ohne) und Bedingungen. Bezahlt wird bei dir im Lokal, wie immer: Klendar verlangt nichts und zählt nur die Nutzungen mit. Um sie aufzubuchen oder eine Nutzung abzuziehen, scann mit „Codes prüfen“ den Kunden-QR-Code der Person (sie hat ihn unter Stempel- und Mehrfachkarten). Jeder Verkauf und jede Nutzung lassen sich 10 Minuten lang rückgängig machen. Pausierst oder entfernst du eine Mehrfachkarte, wird sie nicht mehr verkauft, aber die bereits verkauften gelten weiter, und du musst sie annehmen.",
+   "v": "8e525a2638"
+  },
+  "cupon-proxima-visita": {
+   "q": "Was ist der Gutschein für den nächsten Besuch?",
+   "a": "Eine kleine Aufmerksamkeit, damit die Leute wiederkommen: Du schaltest ihn unter Mein Geschäft → „Gutschein für den nächsten Besuch“ ein (auch im <a href=\"/panel\">Web-Dashboard</a>), und jedes Mal, wenn du eine Einlösung prüfst, bekommt die Person einen Gutschein für ihren nächsten Besuch: einen Rabatt (5 bis 50 %) oder ein Geschenk. Er gilt ab dem nächsten Tag so viele Tage, wie du wählst, und wird wie die anderen unter „Codes prüfen“ geprüft. Einer pro Besuch (zwei Codes am selben Tag ergeben einen) und höchstens 1 bis 4 pro Monat und Person, wie du willst. Dein Team bekommt keine, und erwähnt er Alkohol, bekommen ihn nur Volljährige.",
+   "v": "19bdeabf30"
+  },
+  "primera-visita": {
+   "q": "Kann ich ein Angebot nur für Neukunden machen?",
+   "a": "Ja, ein Angebot für den ersten Besuch: unter Veröffentlichen › „Weitere Möglichkeiten zu veröffentlichen“ › „Erster Besuch“ (auch im <a href=\"/panel\">Web-Dashboard</a>). Einlösen kann es nur, wer in deinem Geschäft noch nie etwas eingelöst hat, und im Beitrag steht „Erster Besuch“. Das kommt einem Willkommensgeschenk am nächsten: Klendar gibt Erstbesuchern keinen automatischen Gutschein.",
+   "v": "f731fe4ca8"
+  },
+  "cumpleanos-negocio": {
+   "q": "Kann ich ein Geburtstagsgeschenk machen?",
+   "a": "Ja, unter Mein Geschäft → „Geburtstagsgeschenk“ (auch im <a href=\"/panel\">Web-Dashboard</a>): Schalte „Geburtstagsgeschenk anbieten“ ein und schreib, was du schenkst und wie viele Tage es gilt. Am Geburtstag bekommen alle, die dich in ihren Favoriten haben, ab 9:00 (Uhrzeit deines Geschäfts) eine Mitteilung und einen Geschenkcode, den du wie jeden anderen prüfst. Eins pro Jahr und Person, und dein Team bekommt keins. Es darf nichts mit Tabak oder Glücksspiel sein, und erwähnt es Alkohol, bekommen es nur Volljährige. Dort siehst du auch, wie viele Personen es im Jahr erreichen kann und wie viele eingelöst wurden. Ändern können es Inhaber oder Leitung.",
+   "v": "a5d806b390"
+  },
+  "varios-locales": {
+   "q": "Kann ich mit einem Konto mehrere Lokale führen?",
+   "a": "Ja. Mit demselben Konto trägst du über den Namen deines Lokals ▾ → „Neues Geschäft“ ein weiteres Geschäft ein (auch im <a href=\"/panel\">Web-Dashboard</a>), und wir prüfen es wie das erste. Mit demselben ▾ wechselst du zwischen ihnen. Jedes Lokal hat seine eigene Seite, sein Team, seine Beiträge, Codes und Zahlen; zum Prüfen musst du kein Lokal auswählen. Bist du Inhaber oder Leitung mehrerer Lokale, kannst du, was du in einem veröffentlichst, mit „In anderen Lokalen posten…“ im Menü des Beitrags in die anderen kopieren.",
+   "v": "457b00b1bd"
+  },
+  "dar-de-baja-negocio": {
+   "q": "Wie melde ich mein Geschäft ab?",
+   "a": "Nur der Inhaber, unter Mein Geschäft → „Geschäft abmelden“ (auch im <a href=\"/panel\">Web-Dashboard</a>). Dort hast du, vom kleinsten zum größten Schritt: „Bis auf Weiteres schließen“ (niemand sieht deine Seite oder deine Beiträge, und du öffnest wieder, wann du willst), „Geschäft übertragen“ an jemanden aus deinem Team, der 14 Tage Zeit hat, es anzunehmen, oder „Geschäft löschen“, für immer: Wir stornieren die Reservierungen und ungenutzten Codes und sagen jeder betroffenen Person Bescheid, ebenso allen mit Stempeln oder Geschenken und deinem Team. Sichere vorher deine Daten mit „Geschäftsdaten herunterladen“. Verkaufte, nicht aufgebrauchte Mehrfachkarten musst du weiter annehmen. Um dein Konto zu löschen, musst du vorher deine Geschäfte abmelden oder übertragen.",
+   "v": "c174383f7d"
+  },
+  "rellenar-desde": {
+   "q": "Kann ich einen Beitrag aus einem Foto, einem Link oder einem Text ausfüllen?",
+   "a": "Ja. Tipp beim Erstellen eines Beitrags auf „Ausfüllen aus…“ und wähl ein Foto deines Plakats, den Link zur Seite deines Events oder einen Text, den du hast (zum Beispiel eine WhatsApp-Nachricht); bei „Speisekarte“ fotografierst du deine Karte. Das Formular füllt sich aus, und sind es mehrere Events, erscheint eine Liste, um sie einzeln zu prüfen. Eine KI liest es (Claude, von Anthropic, USA und andere Länder): Prüf es, denn sie kann sich irren, und achte genau auf das Markierte und auf Allergene. Lässt sich ein Link nicht lesen (oft bei Instagram oder Facebook), nimm einen Screenshot. Nichts wird ohne dich veröffentlicht, und was du schickst, wird nicht gespeichert, außer du verwendest das Foto oder das Bild der Seite als Bild. Willst du das nicht, schreib es selbst: Die Erlaubnis entziehst du in den Einstellungen.",
+   "v": "ec54888061"
+  },
+  "ayudas-ia": {
+   "q": "Welche KI-Hilfen gibt es für mein Geschäft?",
+   "a": "<strong>Vorgeschlagene Kategorie und Merkmale.</strong> Beim Erstellen eines Beitrags liest eine KI (Claude, von Anthropic, USA und andere Länder) Titel und Beschreibung und setzt dir Kategorie und Merkmale schon ein. Du änderst sie, wenn du willst, und was du schon angepasst hast, bleibt, wie es ist. <strong>Ideen für diese Woche.</strong> Schaltest du sie ein, schlagen wir dir jede Woche 1 bis 3 Ideen vor, passend zu deinen Spielen, dem Wetter, den Feiertagen und dem, was bei dir funktioniert hat. Tipp eine an, und das Formular öffnet sich ausgefüllt: Prüf es und setz den Preis. Der Name deines Geschäfts und Daten deiner Kunden werden nicht mitgeschickt. Ausschalten kannst du sie auf derselben Karte. <strong>Antwort vorschlagen.</strong> Unter „Bewertungen“ ein kurzer, höflicher Entwurf in der Sprache der Bewertung, den du vor dem Senden anpasst. Gesendet wird nur der Text der Bewertung, ohne den Namen der Person, die sie geschrieben hat. Manche musst du selbst beantworten. Die Erlaubnis für jede Hilfe entziehst du in den Einstellungen.",
+   "v": "cab4499292"
+  }
+ }
+}

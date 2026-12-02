@@ -452,7 +452,14 @@
 
   // Las páginas publicadas están en dos idiomas: igual que `esOrEn` de la app.
   var enIngles = function () { return ['en', 'fr', 'de', 'it'].indexOf(idioma()) >= 0; };
-  function ayudaUrl() { return enIngles() ? '/en/faq' : '/preguntas'; }
+  // En «Tu cuenta» y el panel la Ayuda está dentro y en los 8 idiomas
+  // (assets/ayuda-vista.js, /cuenta/ayuda y /panel/ayuda); las páginas
+  // públicas (/preguntas, /en/faq), solo en español e inglés.
+  function ayudaDentro() {
+    if (!window.KL_AYUDA) return null;
+    return location.pathname.indexOf('/panel') === 0 ? '/panel/ayuda' : '/cuenta/ayuda';
+  }
+  function ayudaUrl() { return ayudaDentro() || (enIngles() ? '/en/faq' : '/preguntas'); }
 
   /** El correo, con la conversación solo si la persona ha marcado la casilla. */
   function mailto(adjunta) {
@@ -610,7 +617,19 @@
     if (r.redacted) hijos.push(el('p', { class: 'asis-nota', texto: t('redacted') }));
     (r.sources || []).forEach(function (s) {
       // Solo direcciones de la casa, por muy comprobado que venga.
-      if (s.url && /^\/[a-z]/.test(s.url)) hijos.push(el('a', { class: 'asis-enlace', href: s.url, target: '_blank', rel: 'noopener', texto: t('source', s.title) }));
+      if (!(s.url && /^\/[a-z]/.test(s.url))) return;
+      // Una pregunta de la Ayuda, dentro de «Tu cuenta» o del panel: la de
+      // dentro, con su título en el idioma de quien pregunta (el servidor lo
+      // da en español o en inglés).
+      var dentro = s.kind === 'help' && ayudaDentro();
+      var a = el('a', { class: 'asis-enlace', href: dentro ? dentro + '#' + s.id : s.url, target: '_blank', rel: 'noopener', texto: t('source', s.title) });
+      if (dentro) {
+        window.KL_AYUDA.carga().then(function () {
+          var q = window.KL_AYUDA.titulo(s.id, idioma());
+          if (q) a.textContent = t('source', q);
+        }).catch(function () { /* con el título que vino */ });
+      }
+      hijos.push(a);
     });
     if (r.screen && PANTALLAS[r.screen]) {
       var dir = r.screen === 'eliminar_cuenta' && enIngles() ? '/en/delete-account' : PANTALLAS[r.screen];

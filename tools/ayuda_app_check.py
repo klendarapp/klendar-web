@@ -13,6 +13,9 @@ que falla al importarlo si no) y en la copia de la app cada una lleva `c` con
 una categoría de `categories`.
 
     python tools/ayuda_app_check.py
+
+Los 8 idiomas (§4zzz-ayuda8): cada pregunta en es, en, ca, gl, eu, fr, de e it
+(`ayuda_idiomas.py`; `import ayuda` falla si falta una o se ha quedado atrás del español).
 """
 import io
 import json
@@ -29,8 +32,11 @@ publicado = json.load(io.open(os.path.join(RAIZ, 'assets', 'ayuda.json'), encodi
 ayuda.comprueba_app(publicado)
 if publicado != generado:
     sys.exit('assets/ayuda.json no está al día con ayuda.py: python build_pages.py')
+# La de «Tu cuenta» y el panel (8 idiomas, assets/ayuda-vista.js), también al día.
+if json.load(io.open(os.path.join(RAIZ, 'assets', 'ayuda-web.json'), encoding='utf-8')) != ayuda.json_para_la_web():
+    sys.exit('assets/ayuda-web.json no está al día con ayuda.py: python build_pages.py')
 ocultas = {p['id'] for p in ayuda.PREGUNTAS if not p.get('app', True)}
-for lang in ('es', 'en'):
+for lang in ayuda.IDIOMAS:
     for para in ('ti', 'negocios'):
         fuera = ocultas & {e['id'] for e in publicado[lang][para]}
         if fuera:

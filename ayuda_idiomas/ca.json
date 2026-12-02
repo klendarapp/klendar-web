@@ -1,0 +1,373 @@
+{
+ "_pestanas": {
+  "ti": "Per a tu",
+  "negocios": "Per a negocis"
+ },
+ "_categorias": {
+  "empezar": "Per començar",
+  "ofertas": "Ofertes i codis",
+  "reservas": "Reserves i cues",
+  "planes": "Els teus plans",
+  "sellos": "Segells i regals",
+  "avisos": "Avisos i ubicació",
+  "cuenta": "El teu compte i privadesa",
+  "problemas": "Si alguna cosa falla",
+  "alta": "Alta i condicions",
+  "publicaciones": "Publicar",
+  "validar": "Validar i clients",
+  "fidelizar": "Fidelitza",
+  "aforo": "Aforament i cues",
+  "resultados": "Xifres i fitxa"
+ },
+ "preguntas": {
+  "cuanto-cuesta": {
+   "q": "Quant costa fer servir Klendar?",
+   "a": "Per a qui busca plans, res. Per als negocis hi ha un sol pla, després de 30 dies de prova gratuïta; els detalls són a <a href=\"/precios\">preus</a>.",
+   "a_sin_precios": "Per a qui busca plans, res. Si tens un negoci, t'ho expliquem en persona i sense compromís: escriu-nos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "a_app": "Per a qui busca plans, res: Klendar és gratuït. El que bescanviïs o reservis, si costa alguna cosa, es paga al local.",
+   "v": "a82cbe45e3"
+  },
+  "cuenta-para-mirar": {
+   "q": "Cal un compte per mirar?",
+   "a": "No. Pots veure ofertes i esdeveniments sense crear un compte, a l'app i al web. El compte cal per bescanviar, desar plans o rebre avisos.",
+   "v": "8ec638aac5"
+  },
+  "canjear": {
+   "q": "Com es bescanvia una oferta?",
+   "a": "Prems «Aconsegueix el codi» i et surt un codi QR d'un sol ús. L'ensenyes al negoci, que l'escaneja o escriu el codi. Compte: alguns codis caduquen al cap de pocs minuts, així que demana'l quan ja siguis al local.",
+   "v": "1ba2058ef7"
+  },
+  "no-me-deja-canjear": {
+   "q": "No em deixa bescanviar una oferta",
+   "a": "Comprova que l'oferta continua activa (té una franja horària i un aforament), que has entrat al teu compte i que no has esgotat els bescanvis per persona que permet el negoci.",
+   "v": "e695a97fb3"
+  },
+  "codigo-no-funciona": {
+   "q": "El meu codi no funciona",
+   "a": "Sol ser una d'aquestes tres coses: ja s'ha fet servir, ha caducat (els de barra duren minuts) o és d'un altre negoci. A «Els teus codis» (a l'app o al web) veus l'estat de cadascun. Si alguna cosa no quadra, escriu-nos amb el codi a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "v": "2430da147b"
+  },
+  "codigo-caducado": {
+   "q": "El codi QR ha caducat",
+   "a": "Els codis caduquen al cap d'una estona (normalment pocs minuts; ho tria cada negoci). Prem «Genera un altre codi» a la mateixa pantalla.",
+   "v": "788141ea7a"
+  },
+  "reservar-plaza": {
+   "q": "Puc reservar una plaça en un esdeveniment?",
+   "a": "Si el negoci ho activa, sí: reserves plaça des de l'app o des del web i ensenyes el teu codi a la porta. Si el reserves o el deses amb temps, te'l recordem 24 hores abans, amb l'hora i el lloc. La reserva no és un pagament; el que costi, si costa alguna cosa, es paga al local.",
+   "v": "7ce8a50e8b"
+  },
+  "que-ve-el-negocio-reserva": {
+   "q": "Què veu el negoci quan reservo, m'apunto a la llista d'espera o agafo número?",
+   "a": "El teu nom visible i la teva foto (a la llista d'espera, només el nom) i, per avisar-te si hi ha algun canvi, el teu correu i el telèfon que decideixis donar-li (és opcional). Mai per a publicitat. Ho veu l'equip del negoci i ho deixa de veure 7 dies després de l'esdeveniment (a la cua, en acabar el dia). El telèfon que tens desat al perfil el canvies o l'esborres a «Les teves dades». Més informació a la <a href=\"/privacidad\">política de privadesa</a>.",
+   "v": "d88016693d"
+  },
+  "cola-virtual": {
+   "q": "Com funciona la cua virtual?",
+   "a": "Si un local té cua virtual, a la porta hi ha un cartell amb un QR. L'escaneges, dius quants sou i agafes número (amb el teu compte, a l'app o al web). Veus quantes persones tens davant i una espera aproximada, i quan et toca t'avisem al mòbil: tens uns minuts per presentar-te (si el local no posa límit de temps, t'esperen fins que arribis). Si te'n vas, «Surt de la cua». La llista s'esborra en acabar el dia.",
+   "v": "551dd1ffe2"
+  },
+  "te-aviso-listo": {
+   "q": "Com funciona «T’aviso quan estigui a punt»?",
+   "a": "En algunes cafeteries i llocs de menjar per emportar, quan demanes t'ensenyen al taulell un codi QR només per a la teva comanda, amb el seu número. L'escaneges i prems «Avisa’m quan estigui a punt» (amb el teu compte, a l'app o al web), i t'avisem al mòbil quan el local marca que la teva comanda és a punt, encara que siguis en hores de silenci, perquè l'acabes de demanar. Cada codi val per a una sola persona: si algú l'ha escanejat abans, digues-ho al taulell. Si ja no l'esperes, «Ja no l’espero». Una comanda a punt que no recolls es tanca sola al cap de 2 hores, i tot s'esborra a les 6:00.",
+   "v": "de6487319a"
+  },
+  "voy": {
+   "q": "Per a què serveix «Hi vaig»?",
+   "a": "Per apuntar-te a un pla sense codi, com un concert gratuït o amb entrades en un altre web: el desa a Plans i, si comparteixes els teus plans, el veuen els teus amics. En el que té codi o reserva no hi ha «Hi vaig»: aconseguir el codi o reservar plaça ja compta.",
+   "v": "79d20a0105"
+  },
+  "planes-en-el-calendario": {
+   "q": "Puc veure Els teus plans al calendari del mòbil?",
+   "a": "Sí. A Compte → Configuració → «Els teus plans al teu calendari» (al web, a «El teu compte» → Configuració) tria Google Calendar, Apple / iPhone o copia l'enllaç per a qualsevol altre calendari. Hi surten els esdeveniments als quals vas, les teves reserves, els codis amb hora i les dates que afegeixen les sèries que segueixes, i s'actualitzen sols: si alguna cosa s'anul·la, desapareix. Google pot trigar unes hores a mostrar els canvis. Qui tingui l'enllaç veu els teus plans: si se t'escapa, canvia'l des d'allà.",
+   "v": "5aa54ef6dd"
+  },
+  "dejar-de-seguir-serie": {
+   "q": "Deixar de seguir una sèrie",
+   "a": "A la fitxa de qualsevol data de la sèrie prem «Segueixes la sèrie» → «Deixa de seguir», o a Compte → «El que segueixes» → «Sèries». Per no rebre avisos de cap sèrie: Configuració → Notificacions → «Sèries que segueixes».",
+   "v": "bea099d6ac"
+  },
+  "traduccion-no-correcta": {
+   "q": "La traducció no és correcta",
+   "a": "Prem «Mostra l'original»: el que val és el que va escriure el negoci. Les traduccions les fa Claude, la IA d'Anthropic, o, si no està disponible, <a href=\"https://cloud.google.com/translate\">Google Translate</a>, només quan toques «Tradueix» o si tens activat «Tradueix sempre automàticament» (Configuració). Si la traducció canvia el sentit d'una oferta, escriu-nos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "v": "69fc188fa9"
+  },
+  "ia": {
+   "q": "Klendar fa servir intel·ligència artificial?",
+   "a": "Sí, en algunes coses, i sempre amb Claude, la IA d'Anthropic: per revisar el que publiques, si ens dones permís; per traduir els textos dels negocis quan ho demanes, i a l'assistent d'ajuda. Mai no publica res per tu i no se li envia el teu nom ni el teu compte. Els permisos es treuen a Configuració → Privadesa i dades. Què s'envia i què es desa és a la <a href=\"/privacidad#ia\">Política de privadesa</a>.",
+   "v": "dc1800c116"
+  },
+  "asistente": {
+   "q": "Què és l'assistent d'ajuda?",
+   "a": "Una IA que respon els teus dubtes sobre Klendar amb el que tenim publicat en aquestes preguntes i a les <a href=\"/normas\">Normes</a>. Es pot equivocar i el que diu no ens obliga: si no et serveix, escriu-nos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>. No hi posis dades personals. No desem la conversa.",
+   "v": "95d750b195"
+  },
+  "compartir-historias-whatsapp": {
+   "q": "Com comparteixo un pla a les meves històries o al meu estat de WhatsApp?",
+   "a": "A la fitxa, prem Comparteix i tria «Comparteix a les històries» o «Estat de WhatsApp»: és una imatge vertical amb el disseny del pla i un QR que porta a la seva fitxa. Al web, a la fitxa, «Comparteix a les històries» i allà «Estat de WhatsApp» la baixa perquè la pugis des de WhatsApp.",
+   "v": "c3657ce7b8"
+  },
+  "por-que-veo-esto": {
+   "q": "Per què veig unes coses i no unes altres?",
+   "a": "Avui ningú no paga per sortir abans. El que veus va en l'ordre que triïs a Filtres (☰), a dalt de tot: «Ordena per». Per defecte és «Recomanat»: el més nou a prop i, si deixes activades les seves caselles, amb pluja el d'avui sota cobert abans i amb bon temps les terrasses i l'aire lliure, i el que t'agrada (Configuració → El que veus) una mica abans, sense amagar res. També pots triar «Més a prop», «Comença abans» o «El més nou». Quan tornes a carregar Descobreix, el que ja has vist els últims 7 dies passa al final, darrere de «Ja has vist tot el que és nou»; només ho recorda el teu mòbil (o el teu navegador) i torna a sortir com a nou si baixa de preu o canvia de data (es desactiva a Configuració → El que veus). A l'agenda, la llista del dia va per hora o per proximitat, i a Llocs, per proximitat o per la millor valoració. El que es veu ho decideixen les preguntes de dalt (On?, Quan?, Què?) i Filtres. Si a prop no hi ha res, l'app et suggereix coses segons les teves últimes cerques i les categories que més mires, que es desen al teu mòbil. No fem servir dades d'altres webs. A cada fitxa hi ha un «Per què veus això?» que ho explica.",
+   "v": "b0c78a86fb"
+  },
+  "antes-de-cerrar": {
+   "q": "Què és «Abans de tancar»?",
+   "a": "El que sobra del dia en forns, cafeteries i restaurants, amb descompte (per exemple, una bossa sorpresa). Aconsegueixes el codi a Klendar, hi vas abans de l'hora que indica i ho pagues al local. Per veure només això, a «Què?» (a dalt, a la fila de filtres), «Abans de tancar», o la drecera «Abans de tancar» de la cerca.",
+   "v": "fd88416c90"
+  },
+  "carne": {
+   "q": "Em demana carnet d'estudiant, carnet jove o tenir més de 65 anys",
+   "a": "Algunes ofertes són només per a qui ho ensenyi: ho veuràs a la fitxa i en aconseguir el codi. Ensenya-ho al local quan bescanviïs; ho comprova el negoci, no Klendar. Per veure només aquestes, a Filtres (☰) → Per a qui → «Descomptes per a».",
+   "v": "055ad924f5"
+  },
+  "notificaciones": {
+   "q": "No rebo notificacions",
+   "a": "Revisa Compte → Configuració → Notificacions i els permisos de notificacions del sistema. «A prop teu» només avisa d'ofertes dins del radi triat i com a màxim 3 vegades al dia.",
+   "v": "ed73a472ad"
+  },
+  "avisame-hay-sitio": {
+   "q": "Què és «Avisa’m quan hi hagi lloc»?",
+   "a": "Si un local marca «Gairebé ple» o «Ple», a la seva fitxa (i a la seva targeta del mapa) pots demanar «Avisa’m quan hi hagi lloc», amb el teu compte. T'avisem un cop tan bon punt hi hagi lloc, encara que siguin les teves hores de silenci, perquè ho has demanat tu. Caduca al cap de 3 hores o quan tanca el local, i pots esperar l'avís de 5 llocs alhora. Es desactiva a Configuració → Notificacions → «Quan hi hagi lloc».",
+   "v": "d1f41cb6d8"
+  },
+  "que-tal": {
+   "q": "Per què rebo «Què tal?»?",
+   "a": "L'endemà de fer servir alguna cosa en un local et preguntem si en vols fer una ressenya; si ja en tens una d'antiga, si la vols actualitzar. És opcional («Ara no») i no hi insistim. Es desactiva a Configuració → Notificacions.",
+   "v": "81a363535d"
+  },
+  "no-puedo-entrar": {
+   "q": "No puc entrar al meu compte",
+   "a": "A «Entra», prem «Has oblidat la contrasenya?» i t'enviem un enllaç per crear-ne una de nova, o tria «Entra amb un codi per correu» i entra sense contrasenya. Si vas crear el compte amb Google o amb Apple, entra amb aquest mateix botó. Si ja no pots obrir aquest correu, escriu-nos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a> des d'una altra adreça i digues-nos amb quin correu vas crear el compte.",
+   "v": "52c9bdc1ff"
+  },
+  "rrpp-que-ve": {
+   "q": "Un RRPP m'ha passat el seu enllaç: què veu de mi?",
+   "a": "El teu nom i la teva foto, quan et vas apuntar, quina oferta has aconseguit i si has entrat i a quina hora. Mai el teu correu, el teu telèfon ni la teva data de naixement. Si no vols ser a la seva llista, entra a la fitxa del local sense el seu enllaç.",
+   "v": "e7f794a817"
+  },
+  "mis-datos": {
+   "q": "Què passa amb les meves dades?",
+   "a": "Ho expliquem tot a la <a href=\"/privacidad\">política de privadesa</a>. En resum: es fan servir perquè l'app funcioni, no es venen, i les pots baixar o esborrar el teu compte des de l'app o des d'«El teu compte» al web.",
+   "v": "58c595fd0f"
+  },
+  "ubicacion": {
+   "q": "Què feu amb la meva ubicació?",
+   "a": "Es fa servir per ordenar per proximitat i, si ho actives, per avisar-te d'ofertes a prop (amb l'última ubicació coneguda, que s'esborra al cap de 7 dies; no desem cap historial). Mai no es comparteix amb altres usuaris, i els negocis només veuen xifres agregades de distància, sense saber de qui són.",
+   "v": "2db46ac248"
+  },
+  "cambiar-correo": {
+   "q": "Com canvio el meu correu?",
+   "a": "Des de Compte → Configuració → Canvia el correu, a l'app o a «El teu compte» del web. Primer et demanem que confirmis que ets tu. Després arriben un codi i un botó al correu nou i uns altres al d'ara, i el canvi es fa quan confirmes tots dos; mentrestant, veuràs «Falta confirmar el canvi a…». Si ja no pots obrir el teu correu d'ara, escriu-nos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "v": "00a43c8602"
+  },
+  "borrar-cuenta": {
+   "q": "Com esborro el meu compte?",
+   "a": "Des de Compte → Configuració → Elimina el meu compte, a l'app o a «El teu compte» del web. S'esborra tot el que és teu. També ho pots demanar per correu: <a href=\"/eliminar-cuenta\">com fer-ho</a>.",
+   "v": "8f6754297c"
+  },
+  "algo-que-no-deberia": {
+   "q": "He vist una cosa que no hi hauria de ser",
+   "a": "A cada fitxa, a l'app i al web, hi ha un botó per denunciar, i no cal tenir compte: també pots fer servir <a href=\"/cuenta/denunciar\">el formulari de denúncies</a>. Ho revisem i, si s'ha de retirar, es retira amb un motiu i el negoci pot recórrer.",
+   "v": "fe2b74fa52"
+  },
+  "contenido-ilegal": {
+   "q": "Denunciar contingut il·legal",
+   "a": "Si veus alguna cosa il·legal o que incompleix les <a href=\"/normas\">Normes de la comunitat</a>, prem «Denuncia» en aquell negoci, publicació, ressenya o novetat, o fes servir el <a href=\"/cuenta/denunciar\">formulari de denúncies</a> (també al peu de cada pàgina: «Denuncia contingut il·legal»). No cal tenir compte. Et confirmem que l'hem rebuda i t'expliquem què hem decidit i per què. Si algú és en perill ara mateix, truca al 112.",
+   "v": "f01d8e7f0e"
+  },
+  "oferta-no-respetada": {
+   "q": "Un negoci no ha respectat la seva oferta",
+   "a": "Denuncia'l des de la seva fitxa (icona de bandera) amb el motiu «L'oferta no és com s'anuncia». Ho revisem i, si es repeteix, el negoci queda suspès.",
+   "v": "74e9db68b1"
+  },
+  "ciudades": {
+   "q": "A quines ciutats és?",
+   "a": "Estem començant. Si a la teva encara no hi ha res, a <a href=\"/agenda\">l'agenda</a> ho veuràs buit: escriu-nos i l'engeguem.",
+   "v": "d9b5038a3c"
+  },
+  "ya-no-lo-quiero": {
+   "q": "Ja no vull el codi, com l'anul·lo?",
+   "a": "A la pantalla del codi (des d'Els teus codis, a l'app o al web), sota el codi, prem «Ja no el vull». Deixa de valer i no gasta el teu ús: el pots tornar a demanar mentre l'oferta continuï i et quedin usos. Passa a «Passats» com a «Anul·lat». Si és una reserva, el botó és «Ja no hi vaig: anul·la la reserva», i les teves places queden lliures per a una altra persona.",
+   "v": "07882eb4f4"
+  },
+  "ya-la-canjeaste": {
+   "q": "Què vol dir «Ja l’has bescanviada»?",
+   "a": "Que ja has fet servir tots els bescanvis per persona que permet el negoci en aquesta oferta: t'han validat els codis i no en pots treure cap altre. Per això surt en gris en lloc del botó i deixa de sortir a Descobreix. En un esdeveniment diu «Ja hi has entrat». Els codis usats són a Els teus codis → «Passats». Si creus que és un error (per exemple, t'han validat el codi per equivocació), digues-ho al negoci de seguida: pot desfer la validació en els 10 minuts següents i el teu codi torna a valer.",
+   "v": "7596fa6843"
+  },
+  "codigo-pantalla-bloqueo": {
+   "q": "Per què em surt el codi a la pantalla de bloqueig?",
+   "a": "Perquè el tinguis a mà a la porta sense buscar l'app. Hi surt el primer codi que faràs servir, quan li queden 6 hores o menys o, si és una reserva, des de 2 hores abans de l'esdeveniment. A Android és una notificació fixa amb el compte enrere que no ensenya el codi: toca-la i, en desbloquejar, el tens. A l'iPhone és una activitat en directe amb el compte enrere (i el seu QR a l'Apple Watch); si has posat el widget de Klendar a la pantalla de bloqueig, també hi surt el compte enrere, mai el codi. Es treu sola quan caduca i tan bon punt te'l validen o l'anul·les, encara que tinguis l'app tancada (a l'iPhone, el widget pot trigar fins a uns 15 minuts). Es desactiva a Compte → Configuració → Notificacions → «Pantalla de bloqueig» (a cada mòbil).",
+   "v": "cd1967950a"
+  },
+  "sellos-y-bonos": {
+   "q": "Com funcionen els segells i els bons?",
+   "a": "Els segells, com les targetes de cartró: en un lloc amb targeta, cada bescanvi (o cada visita amb el QR del local, si en té) suma un segell i, quan la completes, prems «Demana el premi» i ensenyes el codi. Les tens a Compte → «Targetes i bons». Els bons («10 cafès», «5 classes») els compres i els pagues al local: el negoci te'l carrega escanejant «El teu QR de client» (a Targetes i bons) i et descompta un ús cada vegada que l'ensenyes. Klendar només porta el compte: el bo el ven i el compleix el negoci. Els avisos, a Configuració → Notificacions («Segells i premis» i «Els teus bons»).",
+   "v": "168be42c4b"
+  },
+  "regalo-cumpleanos": {
+   "q": "Hi ha regal d'aniversari?",
+   "a": "Si un negoci que tens als preferits l'ofereix, sí: el dia del teu aniversari, a partir de les 9:00, t'arriba un avís i un codi de regal, que tens a Els teus codis → «Regals i cupons» i ensenyes al local. Un a l'any per negoci, i val els dies que digui el negoci. Cal tenir la teva data de naixement al perfil i el negoci als preferits des d'abans d'aquell dia. Si desactives «Regal d'aniversari» a Configuració → Notificacions, no t'arriba. Si el regal esmenta alcohol, només és per a majors d'edat.",
+   "v": "8e063ee089"
+  },
+  "alta-negocio": {
+   "q": "Soc un negoci, com em dono d'alta?",
+   "a": "Des de l'app (Compte → Vols registrar el teu negoci?) o des del <a href=\"/panel\">tauler web</a>; cal la ubicació exacta del local. Ho revisem i et verifiquem, normalment en 24-48 hores. Després pots publicar des del mòbil o des de l'ordinador.",
+   "v": "784ade29ce"
+  },
+  "precio-negocio": {
+   "q": "Quant em costa?",
+   "a": "El <strong>proves gratis</strong>: 30 dies amb tot quan et dones d'alta, sense targeta. Després, un sol pla amb tot inclòs: 19,90 € + IVA al mes per local (24,08 € amb IVA), sense límits, sense permanència i sense comissió per bescanvi. <a href=\"/precios\">Mostra els preus</a>.",
+   "a_sin_precios": "T'ho expliquem en persona i sense compromís: escriu-nos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a> i ho mirem per al teu cas. Sense permanència i <strong>sense comissió per bescanvi</strong>.",
+   "v": "1bb11a4aaf"
+  },
+  "comision": {
+   "q": "Klendar es queda una comissió del que venc?",
+   "a": "No. El que cobres al teu local és tot teu; Klendar no toca els diners.",
+   "v": "a32262f6c6"
+  },
+  "si-no-pago": {
+   "q": "Què passa si no pago?",
+   "a": "T'avisem 7 dies i 1 dia abans que s'acabi la teva prova o el que tens pagat. Si arriba el dia sense pagar, el teu negoci es <strong>bloqueja</strong>: les teves publicacions no es veuen, la teva fitxa diu «No disponible ara mateix» i no pots publicar ni editar. <strong>No s'esborra res</strong>: tan bon punt pagues a «El teu pla» (klendar.app/panel), tot torna sol. Mentrestant pots validar a la porta els codis i bons que ja té la gent, baixar les teves dades o donar-te de baixa. Si un cobrament falla (o el banc retorna un rebut), tens 7 dies per posar-lo al dia.",
+   "v": "d317ab541f"
+  },
+  "pausar-plan": {
+   "q": "Puc posar el pla en pausa si tanco una temporada?",
+   "a": "Sí. A «El teu pla» (app o tauler), «Posa el pla en pausa»: tries el dia de tornada o «sense data» (fins a 6 mesos). No es cobra res i els dies que ja tenies pagats es guarden: quan tornes es gasten primer. Mentre dura, el teu negoci està aturat (com si estigués bloquejat): les teves publicacions no es veuen, la teva fitxa diu «Tancat temporalment fins al dia X» i només pots validar el que ja té la gent, baixar les teves dades, donar-te de baixa o «Torna a obrir». Torna sol el dia triat (t'avisem 7 dies abans) i avisem qui et té als preferits. No es pot posar en pausa amb un pagament pendent o en curs.",
+   "v": "2a123d03cb"
+  },
+  "publicar": {
+   "q": "Com publico una oferta o un esdeveniment?",
+   "a": "Des de l'app, a la pestanya «Publica», o des del <a href=\"/panel\">tauler de l'ordinador</a>: a dalt, Oferta (amb compte enrere i aforament), Esdeveniment (amb data), Menú del dia o Novetat; la resta, a «Més maneres de publicar». Al formulari, a dalt hi ha el de sempre (títol, fotos, quan i preu o descompte) i la resta en blocs plegats, cadascun amb una línia del que porta. Al costat de «Publica», «Falta: …» diu el que et queda i, si el toques, t'hi porta. Quan en crees una en blanc tens «Idees» del teu gremi per començar, i pots desar les teves com a plantilles.",
+   "v": "ec91e88db8"
+  },
+  "repetir-cada-semana": {
+   "q": "Puc repetir una oferta o un esdeveniment cada setmana?",
+   "a": "Sí: «Repeteix cada setmana» (a «Sèries i repeticions»). Les ofertes surten soles a la seva hora i els esdeveniments, cada data, una setmana abans. Cada repetició és una sèrie que la gent pot seguir; si la treus, s'acaba i s'avisa qui la segueix.",
+   "v": "7eac56123c"
+  },
+  "validar-codigos": {
+   "q": "Com valido un codi?",
+   "a": "A «Valida codis», amb la càmera del mòbil o escrivint el codi (també al tauler web, amb la càmera de l'ordinador). L'aforament baixa sol.",
+   "v": "4c35bf7829"
+  },
+  "equipo": {
+   "q": "El meu equip pot validar codis?",
+   "a": "Sí. A «Equip» convides qui sigui a la barra: com a empleat valida codis sense accés a la resta; com a encarregat també publica i gestiona. Cada persona accepta la invitació des del seu compte.",
+   "v": "8189cb3eea"
+  },
+  "cifras": {
+   "q": "Com sé què ha funcionat?",
+   "a": "A «El meu negoci» › «Xifres» ho tens tot en una pantalla: a dalt, quant t'ha portat Klendar, les visites i els clients nous i els que repeteixen; a sota, cada publicació (amb la comparació amb les de la teva zona), d'on ve la teva gent i els bescanvis validats, exportables per al teu gestor. Si algú comparteix la teva publicació a les seves històries o al seu estat de WhatsApp, veuràs quantes visites arriben des d'allà.",
+   "v": "4eb5e55364"
+  },
+  "cuanto-te-ha-traido": {
+   "q": "Què és «Quant t'ha portat Klendar»?",
+   "a": "El que ha gastat al teu local la gent que va venir amb Klendar, a dalt de «Xifres». Quan valides un codi pots apuntar l'import del tiquet (opcional); també a «Últims validats» durant 24 hores. Si no l'apuntes, comptem el preu de l'oferta per les places: per això diu «com a mínim».",
+   "v": "3446dae679"
+  },
+  "hay-sitio": {
+   "q": "Com funciona «Hi ha lloc ara?»?",
+   "a": "Activa-ho a la teva fitxa, a «Com és el teu local». Després qualsevol del teu equip marca des d'El meu negoci, amb un toc, com està el local: Hi ha lloc, Gairebé ple o Ple. Surt a la teva fitxa i al mapa mentre estàs obert i es treu sol al cap de 2 hores. Amb l'aforament en directe, es posa sol.",
+   "v": "332526e5fb"
+  },
+  "aforo-en-directo": {
+   "q": "Com funciona l'aforament en directe?",
+   "a": "A El meu negoci → «Aforament en directe» (també al <a href=\"/panel\">tauler web</a>, a «Més eines»): posa el teu aforament màxim i, a la porta, qualsevol del teu equip compta amb +1 i −1, des de diversos mòbils alhora. «Hi ha lloc ara?» es posa sol: Hi ha lloc per sota del 70 %, Gairebé ple fins al 95 % i Ple a partir d'aquí (els percentatges els canvies tu). Si marques alguna cosa a mà, té prioritat durant 30 minuts. Quan tanques, «Posa a 0»; quan comença un altre dia torna a 0 sol. A «Xifres» veus a quina hora es va omplir cada nit. Només números, mai qui entra. L'aforament el poses tu i ha de ser real: Klendar no controla l'aforament legal del teu local.",
+   "v": "06e66fabe1"
+  },
+  "cola-virtual-negocio": {
+   "q": "Com poso una cua virtual a la porta?",
+   "a": "A El meu negoci → «Cua virtual» (també al <a href=\"/panel\">tauler web</a>): imprimeix el «Cartell per a la porta» i obre la cua cada dia amb el màxim de persones i els minuts que té cadascú per presentar-se: amb el control lliscant o tocant el número per escriure'l. També la pots deixar «Sense màxim de persones» o «Sense límit de temps» (aleshores, a qui avises l'esperen fins que el treguis tu). Qui arriba escaneja el cartell i agafa número; tu només toques «Avisa el següent» i l'avisem al mòbil. Qui no tingui l'app l'apuntes tu. La llista s'esborra sola en acabar el dia (a les 6:00) o en prémer «Acaba per avui».",
+   "v": "212b8bf383"
+  },
+  "avisar-a-quien-reserva": {
+   "q": "Puc avisar qui ha reservat?",
+   "a": "Sí. A Assistents, a la llista d'espera i a la cua, cada persona té un botó per escriure-li (el seu correu) i un altre per trucar-li, si va deixar telèfon. Ho veu tot el teu equip. Fes-los servir només per avisar d'aquella reserva, llista o torn (un canvi d'hora, una cancel·lació, que li toca), mai per a publicitat, i no els copiïs fora de Klendar: deixen de veure's 7 dies després de l'esdeveniment (a la cua, en acabar el dia). Ho trobaràs a les <a href=\"/negocios\">condicions per a negocis</a>.",
+   "v": "59c8637004"
+  },
+  "te-aviso-listo-negocio": {
+   "q": "Com aviso qui demana al taulell que la seva comanda és a punt?",
+   "a": "Amb «T’aviso quan estigui a punt», a Negoci (també al <a href=\"/panel\">tauler web</a>). L'activa el propietari o un encarregat. Quan prens una comanda, qualsevol del teu equip toca «Comanda nova» (pot afegir-hi una nota curta, com un nom): surt el número següent del dia i un codi QR només per a aquesta comanda, que el client escaneja amb la càmera o l'app. Quan estigui feta, toques «A punt» i l'avisem al mòbil. Si no l'escaneja, la comanda continua a la llista i la marques igualment, sense avís: digues-ho al taulell. Veus el número, la teva nota i la primera paraula del seu nom, res més. La llista s'esborra sola a les 6:00 o en prémer «Acaba per avui».",
+   "v": "fd85a42e37"
+  },
+  "antes-de-cerrar-negocio": {
+   "q": "Com publico el que em sobra del dia?",
+   "a": "Amb «Abans de tancar», a Publica (forns, cafeteries, restaurants i semblants; si no és a dalt, a «Més maneres de publicar» › «Per a avui»): es publica en dos tocs amb el de l'última vegada, fins a l'hora de tancament, i es paga al teu local. Pots demanar que t'ho recordem cada dia.",
+   "v": "74d42cbd7b"
+  },
+  "horario-sin-confirmar": {
+   "q": "Què és «Horari sense confirmar»?",
+   "a": "Surt a la teva fitxa quan 3 persones diferents troben el teu local tancat en 14 dies mentre el teu horari diu que és obert. Es treu tan bon punt deses l'horari, afegeixes dies tancats o prems «Ja està bé així». Mai no sabràs qui va avisar.",
+   "v": "09e5b4ed40"
+  },
+  "orden": {
+   "q": "Puc sortir el primer si pago més?",
+   "a": "No venem les teves dades ni les dels teus clients, no cobrem per bescanvi i no posem la teva oferta per davant d'una altra perquè paguis més: a l'app l'ordre el tria la persona (a prop teu, comença abans o noves). Avui no es ven destacar publicacions; si algun dia es pot, <strong>es dirà</strong> a cadascuna.",
+   "v": "5a6b5735aa"
+  },
+  "permanencia": {
+   "q": "Hi ha permanència?",
+   "a": "No. Cancel·les quan vulguis: continues fins al final del període pagat i no es renova.",
+   "v": "57ab5bd9cc"
+  },
+  "kit": {
+   "q": "Hi ha alguna cosa per posar al local?",
+   "a": "Sí: una <a href=\"/assets/kit/klendar-guia-negocios.pdf\">guia d'1 pàgina (PDF)</a> i un <a href=\"/assets/kit/klendar-cartel.pdf\">cartell amb QR (PDF)</a>. La part legal, a les <a href=\"/negocios\">condicions per a negocis</a>.",
+   "a_app": "Sí: un <a href=\"/assets/kit/klendar-cartel.pdf\">cartell amb QR (PDF)</a>. La part legal, a les <a href=\"/negocios\">condicions per a negocis</a>.",
+   "v": "951eab71ff"
+  },
+  "deshacer-validacion": {
+   "q": "M'he equivocat en validar, es pot desfer?",
+   "a": "Sí, durant 10 minuts: sota el codi que acabes de validar o a «Últims validats», prem «Desfés la validació» (també al <a href=\"/panel\">tauler web</a>). El codi torna a valer (si l'oferta ja ha acabat, queda caducat), deixa de comptar a les teves xifres i es treuen el segell o el cupó que hagués donat. Es pot fer una sola vegada per codi, i no si aquell segell ja és en un premi demanat o el cupó ja s'ha fet servir. Ho pot fer qualsevol de l'equip que valida, i queda apuntat qui. En els bons, cada venda i cada ús també es desfan durant 10 minuts, i els segells posats de més es treuen des de la targeta del client.",
+   "v": "ed08735fe5"
+  },
+  "sellos-negocio": {
+   "q": "Com funcionen els segells?",
+   "a": "A El meu negoci → «Targetes de segells» (també al <a href=\"/panel\">tauler web</a>) crees fins a 5 targetes, cadascuna amb el seu nom, quants segells calen i el seu premi, i tries què dona segell: totes les publicacions, només ofertes, només esdeveniments o certes categories o publicacions. Cada bescanvi que valides suma un segell automàticament i, si ho actives, també cada visita amb el QR del cartell del local (com a màxim un al dia). Quan la completa, el client demana el premi i t'ensenya un codi, que valides com qualsevol altre. El teu equip pot posar o treure segells a mà (a qui ja ha bescanviat alguna cosa aquí), i queda apuntat qui; canviar la targeta, posar-la a 0 o lliurar el premi sense codi és cosa del propietari o d'un encarregat.",
+   "v": "2c4402c339"
+  },
+  "bonos-negocio": {
+   "q": "Què és un bo?",
+   "a": "Un paquet de diversos usos que vens al teu local, com «10 cafès» o «5 classes». El crees a El meu negoci → «Bons» (també al <a href=\"/panel\">tauler web</a>) amb els seus usos, la seva caducitat (o sense caducitat) i les seves condicions. El cobres tu al local, com sempre: Klendar no cobra res i només porta el compte dels usos. Per carregar-lo o descomptar-ne un ús, escaneja amb «Valida codis» el QR de client de la persona (el té a Targetes i bons). Cada venda i cada ús es poden desfer durant 10 minuts. Si poses en pausa o retires un bo, deixa de vendre's, però els venuts continuen valent i els has de complir.",
+   "v": "8e525a2638"
+  },
+  "cupon-proxima-visita": {
+   "q": "Què és el cupó per a la propera visita?",
+   "a": "Un detall perquè tornin: l'actives a El meu negoci → «Cupó per a la propera visita» (també al <a href=\"/panel\">tauler web</a>) i, cada vegada que valides un bescanvi, aquella persona rep un cupó per a la seva propera visita: un descompte (del 5 al 50 %) o un regal. Val des de l'endemà durant els dies que triïs i es valida a «Valida codis», com els altres. Un per visita (dos codis el mateix dia en donen un) i com a màxim d'1 a 4 al mes per persona, el que triïs. El teu equip no en rep i, si esmenta alcohol, només el reben majors d'edat.",
+   "v": "19bdeabf30"
+  },
+  "primera-visita": {
+   "q": "Puc fer una oferta només per a clients nous?",
+   "a": "Sí, una oferta de primera visita: a Publica › «Més maneres de publicar» › «Primera visita» (també al <a href=\"/panel\">tauler web</a>). Només la pot bescanviar qui no ha bescanviat mai res al teu negoci, i a la publicació hi posa «Primera visita». És el més semblant a una benvinguda: Klendar no dona cap cupó automàtic a qui ve per primera vegada.",
+   "v": "f731fe4ca8"
+  },
+  "cumpleanos-negocio": {
+   "q": "Puc fer un regal d'aniversari?",
+   "a": "Sí, a El meu negoci → «Regal d'aniversari» (també al <a href=\"/panel\">tauler web</a>): activa «Fes un regal d'aniversari» i escriu què regales i quants dies val. El dia del seu aniversari, a partir de les 9:00 a l'hora del teu negoci, a qui et té als preferits li arriba un avís i un codi de regal, que valides com qualsevol altre. Un a l'any per persona, i el teu equip no el rep. No pot ser tabac ni apostes i, si esmenta alcohol, només el reben majors d'edat. Allà veus a quantes persones pot arribar durant l'any i quants se n'han bescanviat. El canvia el propietari o un encarregat.",
+   "v": "a5d806b390"
+  },
+  "varios-locales": {
+   "q": "Puc portar diversos locals amb un sol compte?",
+   "a": "Sí. Amb el mateix compte dones d'alta un altre negoci des del nom del teu local ▾ → «Negoci nou» (també al <a href=\"/panel\">tauler web</a>), i el revisem com el primer. Amb aquest mateix ▾ canvies de l'un a l'altre. Cada local té la seva fitxa, el seu equip, les seves publicacions, els seus codis i les seves xifres; per validar no cal triar local. Si ets propietari o encarregat de diversos, el que publiques en un ho pots copiar als altres amb «Publica en altres locals…», al menú de la publicació.",
+   "v": "457b00b1bd"
+  },
+  "dar-de-baja-negocio": {
+   "q": "Com dono de baixa el meu negoci?",
+   "a": "Només el propietari, a El meu negoci → «Dona de baixa el negoci» (també al <a href=\"/panel\">tauler web</a>). Allà tens, de menys a més: «Tanca fins a nou avís» (ningú no veu la teva fitxa ni les teves publicacions i l'obres quan vulguis), «Traspassa el negoci» a algú del teu equip, que té 14 dies per acceptar-lo, o «Elimina el negoci», per sempre: anul·lem les reserves i els codis sense fer servir i avisem cada persona, qui té segells o regals i el teu equip. Abans, desa les teves dades amb «Baixa les dades del negoci». Els bons venuts sense gastar els has de complir. Per esborrar el teu compte, abans has de donar de baixa o traspassar els teus negocis.",
+   "v": "c174383f7d"
+  },
+  "rellenar-desde": {
+   "q": "Puc omplir una publicació des d'una foto, un enllaç o un text?",
+   "a": "Sí. Quan crees una publicació, prem «Omple-ho des de…» i tria una foto del teu cartell, l'enllaç de la pàgina del teu esdeveniment o un text que tinguis (un WhatsApp, per exemple); a «Carta», fes fotos a la teva carta. S'omple el formulari i, si hi ha diversos esdeveniments, surt una llista per revisar-los un per un. Ho llegeix una IA (Claude, d'Anthropic, EUA i altres països): revisa-ho, perquè es pot equivocar, i mira bé el que està marcat i els al·lèrgens. Si un enllaç no es pot llegir (Instagram o Facebook, moltes vegades), fes servir una captura. No es publica res sense tu i no es desa el que envies, tret que facis servir la foto o la imatge de la pàgina com a imatge. Si prefereixes que no, escriu a mà: els permisos es treuen a Configuració.",
+   "v": "ec54888061"
+  },
+  "ayudas-ia": {
+   "q": "Quines ajudes d'IA hi ha per al meu negoci?",
+   "a": "<strong>Categoria i etiquetes proposades.</strong> Quan crees una publicació, una IA (Claude, d'Anthropic, EUA i altres països) llegeix el títol i la descripció i et deixa posades la categoria i les marques. Les canvies si vols, i el que ja hagis tocat no es canvia. <strong>Idees per a aquesta setmana.</strong> Si les actives, cada setmana et proposem d'1 a 3 idees segons els teus partits, el temps, els festius i el que t'ha funcionat. En toques una i s'obre el formulari omplert: revisa-la i posa-hi el preu. No hi van el nom del teu negoci ni res dels teus clients. Les desactives a la mateixa targeta. <strong>Proposa una resposta.</strong> A «Ressenyes», un esborrany educat i curt en l'idioma de la ressenya, que canvies abans d'enviar-lo. Només s'envia el text de la ressenya, sense el nom de qui la va escriure. N'hi ha alguna que s'ha de contestar a mà. El permís de cadascuna es treu a Configuració.",
+   "v": "cab4499292"
+  }
+ }
+}

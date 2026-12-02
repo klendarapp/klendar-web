@@ -13,7 +13,9 @@ De aquí salen:
   (`build_site.py`): las marcadas con `soporte`, con el mismo texto.
 
 Cada pregunta: `id` (estable: la app y los enlaces `#id` lo usan), a quién
-va (`ti` | `negocios`), pregunta y respuesta en español e inglés. En la
+va (`ti` | `negocios`), pregunta y respuesta en español e inglés (los otros seis
+idiomas de la app, en `ayuda_idiomas/<lang>.json`: ver `ayuda_idiomas.py`; si cambias
+el español, cambia también esos seis o `comprueba_idiomas` no te deja). En la
 respuesta solo `<a href>` y `<strong>`; los enlaces, relativos a la web
 (`/precios`) o `mailto:`. Opciones:
 
@@ -65,6 +67,9 @@ PRECIOS = _precios()
 
 def P(id, para, q_es, a_es, q_en, a_en, **op):
     sin_es, sin_en = op.pop('sin_precios_es', None), op.pop('sin_precios_en', None)
+    if sin_es:
+        # Las dos respuestas, para traducirlas las dos (ayuda_idiomas.py).
+        op.update(_con_precios_es=a_es, _sin_precios_es=sin_es, _con_precios_en=a_en, _sin_precios_en=sin_en)
     if not PRECIOS and sin_es:
         a_es, a_en = sin_es, sin_en
     return dict(id=id, para=para, q_es=q_es, a_es=a_es, q_en=q_en, a_en=a_en, **op)
@@ -436,9 +441,17 @@ PREGUNTAS = legal_ia.ayuda(PREGUNTAS, P)
 import legal_contacto  # noqa: E402
 PREGUNTAS = legal_contacto.ayuda(PREGUNTAS, P)
 
+# Los otros seis idiomas de la app (ayuda_idiomas.py, `ayuda_idiomas/<lang>.json`):
+# `q_ca`, `a_ca`, `a_app_ca`… en cada pregunta. Falta una o se ha quedado atrás
+# del español → `comprueba_idiomas` (abajo) falla.
+import ayuda_idiomas  # noqa: E402
+IDIOMAS = ayuda_idiomas.IDIOMAS
+PREGUNTAS = ayuda_idiomas.pon(PREGUNTAS, PRECIOS)
+
 PESTANAS = {
     'es': {'ti': 'Para ti', 'negocios': 'Para negocios'},
     'en': {'ti': 'For you', 'negocios': 'For businesses'},
+    **{lang: ayuda_idiomas.TODAS[lang]['_pestanas'] for lang in ayuda_idiomas.NUEVOS},
 }
 
 
@@ -531,6 +544,25 @@ def comprueba_categorias():
 comprueba_categorias()
 
 
+def nombre_categoria(cid, lang):
+    for cats in CATEGORIAS.values():
+        for c in cats:
+            if c[0] == cid:
+                return c[1] if lang == 'es' else c[2] if lang == 'en' else ayuda_idiomas.TODAS[lang]['_categorias'][cid]
+    raise KeyError(cid)
+
+
+def comprueba_idiomas():
+    """Cada pregunta, pestaña y categoría en los ocho idiomas, y traducida del español de ahora."""
+    malas = ayuda_idiomas.problemas(PREGUNTAS, CATEGORIAS, PESTANAS['es'])
+    assert not malas, ('la Ayuda no está en los 8 idiomas (ayuda_idiomas.py --faltan): '
+                       + '; '.join(malas[:12]) + (f' … y {len(malas) - 12} más' if len(malas) > 12 else ''))
+
+
+if not _os.environ.get('AYUDA_SIN_IDIOMAS'):  # ayuda_idiomas.py --sella/--fuente: aún por poner al día
+    comprueba_idiomas()
+
+
 def de(para, lang=None, ayuda=True):
     """Las preguntas de una pestaña, en orden: por categorías, como en CATEGORIAS
     (con `ayuda=False`, las que solo están en Soporte, al final)."""
@@ -542,12 +574,11 @@ def de(para, lang=None, ayuda=True):
 def categorias(para, lang, app=False):
     """[(id, nombre, [preguntas])] de una pestaña, sin las vacías (en la app, sin las `app=False`)."""
     por_id = {p['id']: p for p in de(para) if not app or p.get('app', True)}
-    k = 1 if lang == 'es' else 2
     out = []
     for c in CATEGORIAS[para]:
         xs = [por_id[i] for i in c[3] if i in por_id]
         if xs:
-            out.append((c[0], c[k], xs))
+            out.append((c[0], nombre_categoria(c[0], lang), xs))
     return out
 
 
@@ -628,11 +659,11 @@ def comprueba_app(datos):
     cats = datos.get('categories') or {}
     for para in ('ti', 'negocios'):
         for c in cats.get(para, []):
-            for lang in ('es', 'en'):
+            for lang in IDIOMAS:
                 m = PROHIBIDO_EN_LA_APP.search(c.get(lang) or '')
                 if m:
                     malas.append(f"categoría {c['id']}: «{m.group(0)}»")
-    for lang in ('es', 'en'):
+    for lang in IDIOMAS:
         for para in ('ti', 'negocios'):
             validas = {c['id'] for c in cats.get(para, [])}
             for e in datos[lang][para]:
@@ -645,34 +676,52 @@ def comprueba_app(datos):
     assert not malas, 'la ayuda de la app habla de precios, lleva a pagar o va sin categoría: ' + '; '.join(malas)
 
 
-def json_para_la_app():
-    """Lo que descarga la app. Las preguntas, en el orden de sus categorías y con
-    `c` (la categoría); `categories`, por pestaña y en orden, con su nombre en
-    español e inglés. Las versiones ya instaladas no miran ni `c` ni
-    `categories`: ven la misma lista, solo en otro orden."""
+def _por_idiomas(app):
+    """{lang: {pestaña: [preguntas]}} en los 8 idiomas y `categories` (por pestaña,
+    en orden, con su nombre en los 8)."""
     datos = {
         lang: {
             para: [{'id': p['id'], 'c': cid, 'q': p[f'q_{lang}'],
-                    'a': trozos(p.get(f'a_app_{lang}') or p[f'a_{lang}'], app=True)}
-                   for cid, _, xs in categorias(para, lang, app=True) for p in xs]
+                    'a': trozos((p.get(f'a_app_{lang}') if app else None) or p[f'a_{lang}'], app=app)}
+                   for cid, _, xs in categorias(para, lang, app=app) for p in xs]
             for para in ('ti', 'negocios')
         }
-        for lang in ('es', 'en')
+        for lang in IDIOMAS
     }
     cats = {
-        para: [{'id': cid, 'es': nombre, 'en': dict((c[0], c[2]) for c in CATEGORIAS[para])[cid]}
-               for cid, nombre, _ in categorias(para, 'es', app=True)]
+        para: [{'id': cid, **{lang: nombre_categoria(cid, lang) for lang in IDIOMAS}}
+               for cid, _, _ in categorias(para, 'es', app=app)]
         for para in ('ti', 'negocios')
     }
-    datos_y_cats = {**datos, 'categories': cats}
-    comprueba_app(datos_y_cats)
-    cuerpo = json.dumps(datos_y_cats, ensure_ascii=False, sort_keys=True)
+    return {**datos, 'categories': cats}
+
+
+def _con_version(datos):
+    cuerpo = json.dumps(datos, ensure_ascii=False, sort_keys=True)
     return {
         'version': hashlib.sha1(cuerpo.encode('utf-8')).hexdigest()[:12],
         'contact': CORREO,
         'tabs': PESTANAS,
-        **datos_y_cats,
+        **datos,
     }
+
+
+def json_para_la_app():
+    """Lo que descarga la app (`assets/ayuda.json`). Las preguntas, en los 8
+    idiomas, en el orden de sus categorías y con `c` (la categoría);
+    `categories`, por pestaña y en orden, con su nombre en los 8. Las versiones
+    ya instaladas solo miran `es` y `en` (y no miran ni `c` ni `categories`):
+    ven la misma lista, solo en otro orden."""
+    datos = _por_idiomas(app=True)
+    comprueba_app(datos)
+    return _con_version(datos)
+
+
+def json_para_la_web():
+    """La Ayuda de «Tu cuenta» y del panel (`assets/ayuda-web.json`), en los 8
+    idiomas: la de la web (con lo que habla de precios, según `PRECIOS`, y los
+    enlaces de la web), con la misma forma que la de la app."""
+    return _con_version(_por_idiomas(app=False))
 
 
 if __name__ == '__main__':

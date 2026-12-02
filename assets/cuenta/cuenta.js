@@ -1750,6 +1750,19 @@ const ESTADO_SUGERENCIA = {
   new: 'Recibida', reviewing: 'La estamos viendo', planned: 'La vamos a hacer', done: 'Hecho', declined: 'De momento no',
 };
 
+// «Preguntas frecuentes» (Ayuda): en los 8 idiomas, como la Ayuda de la app
+// (assets/ayuda-vista.js). Sin cuenta también. `/preguntas` y `/en/faq`, las
+// públicas, solo están en español e inglés.
+RUTAS.ayuda = async (_p, params) => {
+  pinta(`
+    <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
+    <h1>${esc(t('Preguntas frecuentes'))}</h1>
+    <div data-asistente hidden></div>
+    <div id="ayudaVista"></div>`);
+  window.KL_ASISTENTE?.monta();
+  await window.KL_AYUDA?.monta($('#ayudaVista'), { lang: LANG, pestana: params?.get('para') === 'negocios' ? 'negocios' : 'ti' });
+};
+
 RUTAS.sugerencias = async (_p, params, crudo) => {
   // Con el texto ya empezado (`?texto=`, p. ej. «Recomiéndanos un negocio»
   // desde Explorar), también después de entrar.

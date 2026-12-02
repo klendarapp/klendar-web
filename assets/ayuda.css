@@ -1,4 +1,5 @@
-/* Centro de ayuda (/preguntas/, /en/faq/): pestañas «Para ti» / «Para
+/* Centro de ayuda (/preguntas/, /en/faq/ y, en los 8 idiomas, /cuenta/ayuda y
+   /panel/ayuda con assets/ayuda-vista.js): pestañas «Para ti» / «Para
    negocios», en cada una un índice de sus categorías y las preguntas por
    categorías, y buscador. Sin JavaScript se ven las dos listas seguidas, con
    su título y su índice, y sin buscador. Sobrio: neutros, la pestaña elegida
@@ -39,6 +40,13 @@
 .ayuda [role=tabpanel] { padding: 6px 0 0; }
 .ayuda-cat { padding: 0; scroll-margin-top: 84px; }
 .ayuda-cat[hidden] { display: none; }
-.doc .ayuda-cat h3 { font-family: var(--display); font-size: 20px; letter-spacing: -.2px; margin: 30px 0 2px; }
+.ayuda-cat h3 { font-family: var(--display); font-size: 20px; letter-spacing: -.2px; margin: 30px 0 2px; }
 .ayuda details.faq { scroll-margin-top: 84px; }
 .ayuda-cat h3:focus:not(:focus-visible) { outline: none; }
+/* En «Tu cuenta» y el panel (assets/ayuda-vista.js): mientras carga, el hueco;
+   si falla, el aviso con «Reintentar». Las preguntas, en su caja. */
+.ayuda-cargando { min-height: 50vh; }
+.ayuda-error { text-align: center; padding: 24px 0; color: var(--ink-2); }
+.ayuda-error p { margin: 0 0 12px; }
+[data-ayuda-vista] details.faq summary { overflow-wrap: anywhere; }
+[data-ayuda-vista] details.faq p { overflow-wrap: anywhere; }
