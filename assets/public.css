@@ -276,10 +276,10 @@ button.pill { font-family: inherit; cursor: pointer; }
 .momentos .ic { flex: none; color: var(--ink-2); margin-top: 1px; }
 
 /* ── La acción principal, siempre a mano en el móvil (/assets/barra.js) ── */
-.barra-accion { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+.barra-accion { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px var(--abajo-seguro);
   background: var(--elevated); border-top: 1px solid var(--glass-border); box-shadow: 0 -10px 30px -20px rgba(0,0,0,.4); }
 .barra-accion .pill { width: 100%; justify-content: center; margin: 0; }
-body.con-barra-accion { padding-bottom: 76px; }
+body.con-barra-accion { padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 861px) { .barra-accion { display: none; } }
 
 /* Reseñas: «Cliente verificado» (se explica al tocarlo) y el filtro. */
@@ -381,7 +381,7 @@ details.hoja[open] > summary::after { background: rgba(0,0,0,.5); }
    y empujaba a las de detrás a la fila siguiente (Iván, 11-11). La marcada ya
    va en tinta. */
 .op-r input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
-.hoja-pie { display: flex; gap: 10px; padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--glass-border); }
+.hoja-pie { display: flex; gap: 10px; padding: 14px 20px var(--abajo-seguro); border-top: 1px solid var(--glass-border); }
 .hoja-pie .pill { flex: 1; justify-content: center; text-align: center; }
 body.con-hoja { overflow: hidden; }
 
@@ -910,7 +910,7 @@ details.hoja-bloque[open] > summary .ic { transform: rotate(180deg); }
     max-height: min(560px, calc(100vh - 230px)); max-height: min(560px, calc(100dvh - 230px)); }
   details.hoja.zona[open] > summary::after { background: rgba(0,0,0,.2); }
 }
-.hoja-donde { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.hoja-donde { padding-bottom: var(--abajo-seguro); }
 .hoja-donde .donde-modos { margin: 4px 0 10px; }
 /* Un atajo encendido: chip con × para quitarlo. */
 .chip-quitar .ic:last-child { margin: 0 -4px 0 -2px; opacity: .8; }

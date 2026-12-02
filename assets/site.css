@@ -39,6 +39,12 @@
   --hoja-hueco: max(12vh, calc(env(safe-area-inset-top, 0px) + 48px));
   --hoja-max: calc(100vh - var(--hoja-hueco));
   --cuadro-alto: calc(100vh - 2 * var(--hoja-hueco));
+  /* El aire de abajo (Iván, 2-12; §4zzz-abajo): debajo de lo último de abajo
+     (una barra de botones fija, el final de una hoja o de una pantalla), como
+     poco 16 y además la zona segura del sistema. El mismo que `kBottomGap` de
+     la app. Nada fijo abajo usa otro número. */
+  --abajo: 16px;
+  --abajo-seguro: calc(var(--abajo) + env(safe-area-inset-bottom, 0px));
 }
 @supports (height: 100dvh) {
   :root { --hoja-hueco: max(12dvh, calc(env(safe-area-inset-top, 0px) + 48px));
