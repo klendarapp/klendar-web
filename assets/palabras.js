@@ -10,6 +10,8 @@
  * añade al entrar, con la marca de que se ha pulsado aquí (no vuelve a
  * preguntar; `hayIntencion` en app.js).
  */
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   'use strict';
   var yo = document.currentScript;
@@ -22,21 +24,21 @@
   var a = caja.querySelector('a');
   var cuenta = function (ruta) { ruta = ruta || ''; ruta = String(ruta).replace(/^\/+/, ''); var r = en ? ruta.replace(/\?|$/, function (m) { return m ? '?lang=en&' : '?lang=en'; }) : ruta; return '/cuenta' + (r && r.charAt(0) !== '?' ? '/' : '') + r; };
 
-  var T = en ? {
-    added: function (w) { return 'We’ll let you know if there’s something for “' + w + '” nearby'; },
-    already: function (w) { return 'You already get alerts for “' + w + '”'; },
-    too_short: 'Type at least 3 letters.', too_long: '40 characters at most.',
-    too_common: 'That word is too common: try a more specific one.',
-    too_many: '10 keywords at most: remove one to add another.',
-    oops: 'Something went wrong. If it happens again, email info@klendar.app.',
-  } : {
+  var T = KLW.o(en, {
     added: function (w) { return 'Te avisaremos si hay algo de «' + w + '» cerca'; },
     already: function (w) { return 'Ya te avisamos de «' + w + '»'; },
     too_short: 'Escribe al menos 3 letras.', too_long: 'Como mucho 40 caracteres.',
     too_common: 'Esa palabra es demasiado común: prueba con otra más concreta.',
     too_many: 'Como mucho 10 palabras: quita alguna para añadir otra.',
     oops: 'Algo no ha ido bien. Si vuelve a pasar, escríbenos a info@klendar.app.',
-  };
+  }, {
+    added: function (w) { return 'We’ll let you know if there’s something for “' + w + '” nearby'; },
+    already: function (w) { return 'You already get alerts for “' + w + '”'; },
+    too_short: 'Type at least 3 letters.', too_long: '40 characters at most.',
+    too_common: 'That word is too common: try a more specific one.',
+    too_many: '10 keywords at most: remove one to add another.',
+    oops: 'Something went wrong. If it happens again, email info@klendar.app.',
+  });
 
   // Sin sesión: la marca de que se ha pulsado aquí.
   a.addEventListener('click', function () {

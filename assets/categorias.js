@@ -15,12 +15,14 @@
 // Sirve igual para las páginas del navegador (script clásico: deja
 // `KlendarCategorias` en `window`) y para las Pages Functions (`import KC from
 // '../../assets/categorias.js'`), que solo usan los grupos y los nombres.
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   'use strict';
   // «Tu cuenta» y el panel, en un idioma sin tabla propia (catalán, francés…):
   // la española, pasada por el diccionario que ha cargado /assets/i18n.js.
-  const klBi = (x, lang) => (lang === 'en' ? x.en : globalThis.KL_TABLA ? globalThis.KL_TABLA(x.es, lang) : x.es);
-  const klLoc = (lang) => (globalThis.KL_LOCALE ? globalThis.KL_LOCALE(lang) : lang === 'en' ? 'en-GB' : 'es-ES');
+  const klBi = (x, lang) => (lang === 'en' && !globalThis.KL_WEB ? x.en : globalThis.KL_TABLA ? globalThis.KL_TABLA(x.es, globalThis.KL_WEB ? globalThis.KL_WEB.lang : lang) : x.es);
+  const klLoc = (lang) => (globalThis.KL_LOCALE ? globalThis.KL_LOCALE(globalThis.KL_WEB ? globalThis.KL_WEB.lang : lang) : KLW.t(lang === 'en', 'es-ES', 'en-GB'));
 
   // <generado:categorias> Lo escribe klendar/tool/export_categorias.py a partir de
   // tool/categorias.json (lo mismo que la app y la base): no se edita a mano.
@@ -438,7 +440,7 @@
       const mas = fs.querySelector('[data-cat-mas]');
       const visibles = fs.querySelector('[data-cat-visibles]');
       if (!boton || !mas || !visibles) return;
-      const lang = document.documentElement.lang === 'en' ? 'en' : 'es';
+      const lang = (document.documentElement.lang === 'en' || Boolean(globalThis.KL_WEB)) ? 'en' : 'es';
       // Varias (casillas, ¿Qué? de Explorar y Descubre desde 2026-10-26) o una
       // (radios, como antes).
       const campos = [...fs.querySelectorAll('input[type=radio], input[type=checkbox]')].filter((r) => r.value);

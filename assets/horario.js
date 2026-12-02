@@ -11,6 +11,8 @@
 // cerrada», como la app. Los días con otro horario (`data-dias`, festivos,
 // Navidad; migración 20261233100002) mandan ese día sobre el de la semana,
 // también para la cocina, como `business_hours_json` en la base.
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   'use strict';
   const KZ = window.KlendarZona;
@@ -29,21 +31,19 @@
   } catch { return; }
   const tz = KZ.zona(el.getAttribute('data-tz'));
   const en = el.getAttribute('data-lang') === 'en';
-  const T = en
-    ? { open: 'Open', closed: 'Closed', closingSoon: 'Closing soon', openingSoon: 'Opening soon',
-        closesAt: (t) => `closes at ${t}`, closesLate: (t) => `closes at ${t} (after midnight)`,
-        opensAt: (t) => `opens at ${t}`, opensTomorrow: (t) => `opens tomorrow at ${t}`,
-        opensOn: (d, t) => `opens on ${d} at ${t}`,
-        kitchenUntil: (t) => `Kitchen: until ${t}`, kitchenOpen: 'Kitchen open', kitchenClosed: 'Kitchen closed',
-        kitchenOpensAt: (t) => `Kitchen closed · opens at ${t}`,
-        days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] }
-    : { open: 'Abierto', closed: 'Cerrado', closingSoon: 'Cierra pronto', openingSoon: 'Abre pronto',
+  const T = KLW.o(en, { open: 'Abierto', closed: 'Cerrado', closingSoon: 'Cierra pronto', openingSoon: 'Abre pronto',
         closesAt: (t) => `cierra a las ${t}`, closesLate: (t) => `cierra a las ${t} (madrugada)`,
         opensAt: (t) => `abre a las ${t}`, opensTomorrow: (t) => `abre mañana a las ${t}`,
         opensOn: (d, t) => `abre el ${d} a las ${t}`,
         kitchenUntil: (t) => `Cocina: hasta las ${t}`, kitchenOpen: 'Cocina abierta', kitchenClosed: 'Cocina cerrada',
         kitchenOpensAt: (t) => `Cocina cerrada · abre a las ${t}`,
-        days: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'] };
+        days: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'] }, { open: 'Open', closed: 'Closed', closingSoon: 'Closing soon', openingSoon: 'Opening soon',
+        closesAt: (t) => `closes at ${t}`, closesLate: (t) => `closes at ${t} (after midnight)`,
+        opensAt: (t) => `opens at ${t}`, opensTomorrow: (t) => `opens tomorrow at ${t}`,
+        opensOn: (d, t) => `opens on ${d} at ${t}`,
+        kitchenUntil: (t) => `Kitchen: until ${t}`, kitchenOpen: 'Kitchen open', kitchenClosed: 'Kitchen closed',
+        kitchenOpensAt: (t) => `Kitchen closed · opens at ${t}`,
+        days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] });
 
   const min = (s) => {
     const m = /^(\d{1,2}):(\d{1,2})$/.exec(String(s || '').trim());

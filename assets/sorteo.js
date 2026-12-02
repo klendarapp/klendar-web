@@ -18,6 +18,8 @@
  * entrar, participa y vuelve aquí; se deja la marca de que se ha pulsado en
  * esta web (así no vuelve a preguntar; ver `hayIntencion` en app.js).
  */
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   'use strict';
   var yo = document.currentScript;
@@ -229,7 +231,7 @@
       mas = '<button type="button" class="enlace-discreto" data-sorteo="leave">' + esc(S.leave) + '</button>';
     } else if (!me.adult) {
       est = esc(S.noAge);
-      mas = '<a class="pill" href="' + (en ? '/cuenta/ajustes?lang=en' : '/cuenta/ajustes') + '">' + esc(S.addBirth) + '</a>';
+      mas = '<a class="pill" href="' + (KLW.t(en, '/cuenta/ajustes', '/cuenta/ajustes?lang=en')) + '">' + esc(S.addBirth) + '</a>';
     } else {
       btn = { texto: g.requires_favorite && !me.favorite ? S.enterFav : S.enter, hace: 'enter' };
       mas = '<p class="note">' + esc(S.free) + '</p>';
@@ -315,7 +317,7 @@
       if (n && y) { y.textContent = S.youreIn(n); y.hidden = false; }
     });
   }
-  function base() { return en ? '/en/giveaway/' : '/sorteo/'; }
+  function base() { return KLW.r(en, '/sorteo/', '/en/giveaway/'); }
   function tarjeta(g) {
     var b = g.business || {};
     var tz = (b.time_zone) || 'Europe/Madrid';

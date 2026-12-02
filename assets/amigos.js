@@ -24,6 +24,8 @@
  * Sin sesión guardada no carga nada más: ni la configuración ni Supabase
  * (quien no ha entrado no paga por esto).
  */
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   'use strict';
   var yo = document.currentScript;
@@ -50,48 +52,7 @@
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var cuenta = function (ruta) { ruta = ruta || ''; ruta = String(ruta).replace(/^\/+/, ''); var r = en ? ruta.replace(/\?|$/, function (m) { return m ? '?lang=en&' : '?lang=en'; }) : ruta; return '/cuenta' + (r && r.charAt(0) !== '?' ? '/' : '') + r; };
 
-  var T = en ? {
-    someone: 'Klendar user',
-    one: function (a) { return a + ' is going'; },
-    two: function (a, b) { return a + ' and ' + b + ' are going'; },
-    many: function (a, n) { return a + ' and ' + n + ' more friends are going'; },
-    going: "I'm going", youGo: "You're going", remove: 'Remove “I\'m going”',
-    auto: { reservation: "You're going: you've reserved a place", code: "You're going: you have the code" },
-    inv1: function (a) { return a + ' has invited you to this plan'; },
-    invN: function (a, n) { return a + ' and ' + n + (n === 1 ? ' more friend' : ' more friends') + ' have invited you to this plan'; },
-    yes: "I'm going", no: "Can't make it", change: 'Change',
-    saidYes: "You've said you're going", saidNo: "You've said you can't make it",
-    doneShare: "Done! Your friends will see you're going. It's in your plans too.",
-    doneNoShare: "Done. It's in your plans.",
-    declined: "Done. We won't tell them.",
-    gone: 'This publication is no longer available.',
-    oops: 'Something went wrong. If it happens again, email info@klendar.app.',
-    favOn: 'Remove from favourites', planOn: 'Remove from Plans',
-    block: function (a) { return 'Block ' + a; },
-    filtro: 'Friends going', cargando: 'Looking at your friends’ plans…',
-    total: function (n) { return n === 1 ? '1 plan your friends are going to' : n + ' plans your friends are going to'; },
-    vacioT: "Your friends aren't going to anything here yet",
-    vacioB: "When a friend taps “I'm going”, gets a code or reserves a place, it'll show up here. Each friend's page shows all their upcoming plans.",
-    sinT: "You don't have any friends on Klendar yet",
-    sinB: 'With “Friends going” you see which plans your friends are going to. Add them with your friend link or QR code: only people who have it can find you.',
-    verAmigos: 'See your friends', anadir: 'Add friends', quitar: 'Turn off “Friends going”', free: 'Free',
-    myCode: 'See your code', myTicket: 'See your ticket', waitLeave: 'Leave the waiting list',
-    mineUsed: 'Already redeemed', mineUsedEvent: 'Already checked in',
-    notifyOn: 'You’ll be notified', notifyOnHint: 'We’ll notify you when reservations open. Tap to cancel.',
-    usedUp: "You've already redeemed this offer", usedUpEvent: "You've already got in with this reservation",
-    waitIn: function (n) { return n > 1 ? 'You\'re on the waiting list (' + n + ' people in total)' : 'You\'re on the waiting list'; },
-    waitCount: function (n) { return n === 1 ? '1 person waiting' : n + ' people waiting'; },
-    waitHint: 'No commitment: we\'ll only notify you if a place opens up.',
-    notified: function (h) { return 'We’ve told you a place is free and we’re holding it for you until ' + h + '. If you don’t take it, you go back on the list.'; },
-    notifiedLast: function (h) { return 'Last notice: a place is free and we’re holding it for you until ' + h + '.'; },
-    secondChance: 'You’re still on the waiting list. We’ve told you once; you have one more notice left.',
-    exhausted: 'We told you twice and you didn’t take a place, so you’re no longer on the waiting list.',
-    left: function (l, m) { return l + ' of ' + m + ' left for you'; },
-    editReview: 'Edit my review',
-    stamps: function (n, g) { return n + ' of ' + g + ' stamps'; },
-    missing: function (n) { return n === 1 ? '1 stamp to go' : n + ' stamps to go'; },
-    ready: 'Your reward is ready!', claim: 'Claim the reward', showCode: 'Show the code',
-  } : {
+  var T = KLW.o(en, {
     someone: 'Usuario de Klendar',
     one: function (a) { return a + ' va'; },
     two: function (a, b) { return a + ' y ' + b + ' van'; },
@@ -132,7 +93,48 @@
     stamps: function (n, g) { return n + ' de ' + g + ' sellos'; },
     missing: function (n) { return n === 1 ? 'Te falta 1 sello' : 'Te faltan ' + n + ' sellos'; },
     ready: '¡Te toca premio!', claim: 'Pedir el premio', showCode: 'Ver el código',
-  };
+  }, {
+    someone: 'Klendar user',
+    one: function (a) { return a + ' is going'; },
+    two: function (a, b) { return a + ' and ' + b + ' are going'; },
+    many: function (a, n) { return a + ' and ' + n + ' more friends are going'; },
+    going: "I'm going", youGo: "You're going", remove: 'Remove “I\'m going”',
+    auto: { reservation: "You're going: you've reserved a place", code: "You're going: you have the code" },
+    inv1: function (a) { return a + ' has invited you to this plan'; },
+    invN: function (a, n) { return a + ' and ' + n + (n === 1 ? ' more friend' : ' more friends') + ' have invited you to this plan'; },
+    yes: "I'm going", no: "Can't make it", change: 'Change',
+    saidYes: "You've said you're going", saidNo: "You've said you can't make it",
+    doneShare: "Done! Your friends will see you're going. It's in your plans too.",
+    doneNoShare: "Done. It's in your plans.",
+    declined: "Done. We won't tell them.",
+    gone: 'This publication is no longer available.',
+    oops: 'Something went wrong. If it happens again, email info@klendar.app.',
+    favOn: 'Remove from favourites', planOn: 'Remove from Plans',
+    block: function (a) { return 'Block ' + a; },
+    filtro: 'Friends going', cargando: 'Looking at your friends’ plans…',
+    total: function (n) { return n === 1 ? '1 plan your friends are going to' : n + ' plans your friends are going to'; },
+    vacioT: "Your friends aren't going to anything here yet",
+    vacioB: "When a friend taps “I'm going”, gets a code or reserves a place, it'll show up here. Each friend's page shows all their upcoming plans.",
+    sinT: "You don't have any friends on Klendar yet",
+    sinB: 'With “Friends going” you see which plans your friends are going to. Add them with your friend link or QR code: only people who have it can find you.',
+    verAmigos: 'See your friends', anadir: 'Add friends', quitar: 'Turn off “Friends going”', free: 'Free',
+    myCode: 'See your code', myTicket: 'See your ticket', waitLeave: 'Leave the waiting list',
+    mineUsed: 'Already redeemed', mineUsedEvent: 'Already checked in',
+    notifyOn: 'You’ll be notified', notifyOnHint: 'We’ll notify you when reservations open. Tap to cancel.',
+    usedUp: "You've already redeemed this offer", usedUpEvent: "You've already got in with this reservation",
+    waitIn: function (n) { return n > 1 ? 'You\'re on the waiting list (' + n + ' people in total)' : 'You\'re on the waiting list'; },
+    waitCount: function (n) { return n === 1 ? '1 person waiting' : n + ' people waiting'; },
+    waitHint: 'No commitment: we\'ll only notify you if a place opens up.',
+    notified: function (h) { return 'We’ve told you a place is free and we’re holding it for you until ' + h + '. If you don’t take it, you go back on the list.'; },
+    notifiedLast: function (h) { return 'Last notice: a place is free and we’re holding it for you until ' + h + '.'; },
+    secondChance: 'You’re still on the waiting list. We’ve told you once; you have one more notice left.',
+    exhausted: 'We told you twice and you didn’t take a place, so you’re no longer on the waiting list.',
+    left: function (l, m) { return l + ' of ' + m + ' left for you'; },
+    editReview: 'Edit my review',
+    stamps: function (n, g) { return n + ' of ' + g + ' stamps'; },
+    missing: function (n) { return n === 1 ? '1 stamp to go' : n + ' stamps to go'; },
+    ready: 'Your reward is ready!', claim: 'Claim the reward', showCode: 'Show the code',
+  });
 
   // ── ¿Hay sesión? Sin llamar a nada: lo que guarda Supabase en el navegador.
   function sesionGuardada(ref) {
@@ -362,7 +364,7 @@
       }
       if (!nota) return;
       var hora = espera && espera.notified_until
-        ? new Date(espera.notified_until).toLocaleTimeString(en ? 'en-GB' : 'es-ES', { hour: '2-digit', minute: '2-digit' }) : '';
+        ? new Date(espera.notified_until).toLocaleTimeString(KLW.t(en, 'es-ES', 'en-GB'), { hour: '2-digit', minute: '2-digit' }) : '';
       nota.textContent = espera && espera.state === 'notified' && hora
         ? (espera.notices >= 2 ? T.notifiedLast(hora) : T.notified(hora))
         : espera && espera.state === 'waiting' && espera.notices > 0 ? T.secondChance
@@ -477,7 +479,7 @@
 
   function beneficio(o) {
     var d = o.discount || null;
-    var loc = en ? 'en-GB' : 'es-ES';
+    var loc = KLW.t(en, 'es-ES', 'en-GB');
     if (d && d.type === 'percent') return '−' + d.value + ' %';
     if (d && d.type === '2x1') return '2x1';
     if (d && d.type === 'free') return T.free;
@@ -490,7 +492,7 @@
   }
 
   function cuandoEs(o) {
-    var loc = en ? 'en-GB' : 'es-ES';
+    var loc = KLW.t(en, 'es-ES', 'en-GB');
     var largo = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
     if (o.kind === 'future_event') return o.event_at ? new Date(o.event_at).toLocaleString(loc, largo) : '';
     if (!o.redeem_start_at) return '';
@@ -506,8 +508,8 @@
     // (La genérica de la agenda pública no es una foto: assets/tarjeta.js, `arteDe`.)
     var foto = (o.images || []).filter(function (u) { return /^https:\/\//.test(u) && !/\.(mp4|mov|webm)(\?|$)/i.test(u) && !/\/business-images\/agenda\//.test(u); })[0];
     var tag = beneficio(o);
-    var lugar = o.venue_name ? (en ? 'at ' : 'en ') + o.venue_name : '';
-    return '<a class="ocard" href="' + (en ? '/en' : '') + '/o/' + id + '" data-o="' + esc(o.id) + '">' +
+    var lugar = o.venue_name ? (KLW.t(en, 'en ', 'at ')) + o.venue_name : '';
+    return '<a class="ocard" href="' + (KLW.r(en, '', '/en')) + '/o/' + id + '" data-o="' + esc(o.id) + '">' +
       (foto ? '<img src="' + esc(foto) + '" alt="" loading="lazy" decoding="async">' : '<span class="ph">✦</span>') +
       '<span class="ocard-body"><b>' + esc(o.title) + '</b>' +
       '<span class="muted">' + esc(o.business_name || '') + (lugar ? ' · ' + esc(lugar) : '') + '</span>' +

@@ -11,6 +11,8 @@
  *
  * Va en `<script data-biz data-lang data-url data-key>`. Sin red,
  * la ficha se queda como la pinta la Function. */
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   'use strict';
   var yo = document.currentScript;
@@ -18,19 +20,7 @@
   var biz = yo.getAttribute('data-biz');
   var en = yo.getAttribute('data-lang') === 'en';
   var cuenta = function (ruta) { ruta = ruta || ''; ruta = String(ruta).replace(/^\/+/, ''); var r = en ? ruta.replace(/\?|$/, function (m) { return m ? '?lang=en&' : '?lang=en'; }) : ruta; return '/cuenta' + (r && r.charAt(0) !== '?' ? '/' : '') + r; };
-  var T = en ? {
-    tuyas: 'Your questions', esperando: 'Waiting for a reply', oculta: 'Hidden by the business',
-    borrar: 'Delete my question', borrarSeguro: 'Delete your question?', sirve: 'Helpful to me too',
-    pendiente: 'You already have a question waiting for a reply here.',
-    hoy: "That's enough for today: you can ask more tomorrow.",
-    equipo: function (n) { return n === 0 ? 'No questions to answer' : n === 1 ? '1 question to answer' : n + ' questions to answer'; },
-    contestar: 'Answer', ver: 'See questions', error: 'Something went wrong. Try again in a moment.',
-    propia: "It's your question.",
-    motivos: {
-      answered_elsewhere: 'The answer is already on the page', not_about_us: "It isn't about the venue",
-      personal_data: 'It contains personal details', inappropriate: "It isn't appropriate", outdated: "It's out of date",
-    },
-  } : {
+  var T = KLW.o(en, {
     tuyas: 'Tus preguntas', esperando: 'Esperando respuesta', oculta: 'Oculta por el negocio',
     borrar: 'Borrar mi pregunta', borrarSeguro: '¿Borrar tu pregunta?', sirve: 'A mí también me sirve',
     pendiente: 'Ya tienes una pregunta esperando respuesta aquí.',
@@ -42,7 +32,19 @@
       answered_elsewhere: 'La respuesta ya está en la ficha', not_about_us: 'No es sobre el local',
       personal_data: 'Lleva datos personales', inappropriate: 'No es apropiada', outdated: 'Ya no está al día',
     },
-  };
+  }, {
+    tuyas: 'Your questions', esperando: 'Waiting for a reply', oculta: 'Hidden by the business',
+    borrar: 'Delete my question', borrarSeguro: 'Delete your question?', sirve: 'Helpful to me too',
+    pendiente: 'You already have a question waiting for a reply here.',
+    hoy: "That's enough for today: you can ask more tomorrow.",
+    equipo: function (n) { return n === 0 ? 'No questions to answer' : n === 1 ? '1 question to answer' : n + ' questions to answer'; },
+    contestar: 'Answer', ver: 'See questions', error: 'Something went wrong. Try again in a moment.',
+    propia: "It's your question.",
+    motivos: {
+      answered_elsewhere: 'The answer is already on the page', not_about_us: "It isn't about the venue",
+      personal_data: 'It contains personal details', inappropriate: "It isn't appropriate", outdated: "It's out of date",
+    },
+  });
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {

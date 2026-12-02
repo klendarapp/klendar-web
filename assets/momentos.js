@@ -10,7 +10,7 @@
 // '../../assets/momentos.js'`), como assets/marcas.js.
 (function () {
   'use strict';
-  const klBi = (x, lang) => (lang === 'en' ? x.en : globalThis.KL_TABLA ? globalThis.KL_TABLA(x.es, lang) : x.es);
+  const klBi = (x, lang) => (lang === 'en' && !globalThis.KL_WEB ? x.en : globalThis.KL_TABLA ? globalThis.KL_TABLA(x.es, globalThis.KL_WEB ? globalThis.KL_WEB.lang : lang) : x.es);
 
   // [desde, hasta) en minutos del día; hasta <= desde cruza la medianoche.
   const MOMENTOS = [

@@ -1,5 +1,5 @@
 {
-  "_": "Textos de la interfaz que en un idioma nuevo se escriben igual que en español o en inglés (tools/web8_check.mjs no los cuenta como sin traducir). '*' vale para todos.",
+  "_": "Textos de la interfaz que en un idioma nuevo se escriben igual que en español o en inglés (tools/web8_check.mjs no los cuenta como sin traducir). '*' vale para todos. Las que empiezan por «re:» son expresiones regulares.",
   "*": [
     "Afterwork",
     "App Store",
@@ -57,7 +57,10 @@
     "Menú",
     "Ordenar por: Por hora",
     "€, Económico",
-    "€€€, Caro"
+    "€€€, Caro",
+    "✓ Comprobado por Klendar",
+    "formulario de denuncias",
+    "re:^(lun|mar|mér|mié|xov|jue|ven|vie|sáb|dom)\\.?,? \\d+( (de )?\\w+\\.?)?,? \\d{1,2}:\\d{2}$"
   ],
   "eu": [
     "Agenda",
@@ -113,6 +116,7 @@
     "mar",
     "Menu",
     "Privacy",
-    "€€€, Caro"
+    "€€€, Caro",
+    "re:^(lun|mar|dom) \\d+$"
   ]
 }

@@ -21,6 +21,8 @@
  * deportistas que no caben van en «Ver N más» (`.seguir-mas`): los que ya
  * sigues salen de ahí.
  */
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   'use strict';
   var yo = document.currentScript;
@@ -31,15 +33,15 @@
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var KA = globalThis.KlendarArtistas ? globalThis.KlendarArtistas.t(en ? 'en' : 'es') : null;
 
-  var T = en ? {
-    teams: 'Following', follow: 'Follow',
-    oops: 'Something went wrong. If it happens again, email info@klendar.app.',
-    rate: 'Too many attempts. Wait a while and try again.',
-  } : {
+  var T = KLW.o(en, {
     teams: 'Sigues', follow: 'Seguir',
     oops: 'Algo no ha ido bien. Si vuelve a pasar, escríbenos a info@klendar.app.',
     rate: 'Demasiados intentos. Espera un rato y vuelve a probar.',
-  };
+  }, {
+    teams: 'Following', follow: 'Follow',
+    oops: 'Something went wrong. If it happens again, email info@klendar.app.',
+    rate: 'Too many attempts. Wait a while and try again.',
+  });
 
   /** Lo que cambia entre seguir a un equipo y a un artista. */
   var TIPOS = [
@@ -49,7 +51,7 @@
       mios: ['my_followed_teams', { p_lang: en ? 'en' : 'es' }],
       // Los textos de la app (watchTooMany, watchFollowedSnack,
       // watchUnfollowedSnack) y los de «Tu cuenta» (assets/cuenta/partidos.js).
-      tope: en ? 'You can follow up to 30 teams, athletes and competitions' : 'Puedes seguir 30 equipos, deportistas y competiciones como mucho',
+      tope: KLW.t(en, 'Puedes seguir 30 equipos, deportistas y competiciones como mucho', 'You can follow up to 30 teams, athletes and competitions'),
       on: function (n) { return en ? "You're following " + n + ": we'll let you know before their matches" : 'Sigues a ' + n + ': te avisamos antes de sus partidos'; },
       off: function (n) { return en ? "You're no longer following " + n : 'Ya no sigues a ' + n; },
     },
@@ -156,7 +158,7 @@
   function misEquipos(lista) {
     var base = caja.getAttribute('data-base') || '/partidos';
     var zona = caja.getAttribute('data-zona') || '';
-    var cuenta = en ? '/cuenta/sigues?apartado=equipos&lang=en' : '/cuenta/sigues?apartado=equipos';
+    var cuenta = KLW.t(en, '/cuenta/sigues?apartado=equipos', '/cuenta/sigues?apartado=equipos&lang=en');
     caja.innerHTML = '<p class="mis-equipos-t">' + esc(T.teams) + '</p><div class="mis-equipos-chips">'
       + lista.map(function (x) {
         var q = new URLSearchParams(zona);

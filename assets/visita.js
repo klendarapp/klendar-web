@@ -10,6 +10,8 @@
  * §4zzz-ubicacion-web2): con el permiso ya dado, se usa; si no, el aviso
  * ofrece «Usar mi ubicación» (y, si está bloqueado, cómo permitirlo).
  */
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   'use strict';
   var yo = document.currentScript;
@@ -25,20 +27,7 @@
     history.replaceState(null, '', u.pathname + u.search + u.hash);
   } catch (e) { /* navegador viejo: se queda */ }
 
-  var T = en ? {
-    added: function (c, n, m) { return '+1 stamp on “' + c + '” · ' + n + '/' + m; },
-    already: function (c, n, m) { return '“' + c + "”: you already have today's stamp · " + n + '/' + m; },
-    reward: "You've earned the reward! Ask for it in Stamp cards.",
-    far: function (d) { return "No stamp: you seem to be " + d + " from the venue. If you're inside, turn on precise location and try again."; },
-    noLoc: "No stamp: we need to check you're at the venue, and we don't have your location.",
-    blocked: 'Allow location for klendar.app in your browser settings and try again.',
-    team: "You're on this venue's team: the QR code works, but the stamps are for your customers.",
-    signIn: "Log in to get today's stamp",
-    changed: 'This QR code no longer gives stamps: the venue has changed it. Scan the new poster.',
-    rate: 'Too many attempts. Give it a moment.',
-    checking: "Checking you're at the venue…",
-    cards: 'Stamp cards', retry: 'Try again', useLoc: 'Use my location', login: 'Log in', close: 'Close the notice',
-  } : {
+  var T = KLW.o(en, {
     added: function (c, n, m) { return '+1 sello en «' + c + '» · ' + n + '/' + m; },
     already: function (c, n, m) { return '«' + c + '»: ya tenías el sello de hoy · ' + n + '/' + m; },
     reward: '¡Te toca premio! Pídelo en Tarjetas de sellos.',
@@ -51,7 +40,20 @@
     rate: 'Demasiados intentos. Espera un momento.',
     checking: 'Comprobando que estás en el local…',
     cards: 'Tarjetas de sellos', retry: 'Volver a probar', useLoc: 'Usar mi ubicación', login: 'Entrar', close: 'Cerrar el aviso',
-  };
+  }, {
+    added: function (c, n, m) { return '+1 stamp on “' + c + '” · ' + n + '/' + m; },
+    already: function (c, n, m) { return '“' + c + "”: you already have today's stamp · " + n + '/' + m; },
+    reward: "You've earned the reward! Ask for it in Stamp cards.",
+    far: function (d) { return "No stamp: you seem to be " + d + " from the venue. If you're inside, turn on precise location and try again."; },
+    noLoc: "No stamp: we need to check you're at the venue, and we don't have your location.",
+    blocked: 'Allow location for klendar.app in your browser settings and try again.',
+    team: "You're on this venue's team: the QR code works, but the stamps are for your customers.",
+    signIn: "Log in to get today's stamp",
+    changed: 'This QR code no longer gives stamps: the venue has changed it. Scan the new poster.',
+    rate: 'Too many attempts. Give it a moment.',
+    checking: "Checking you're at the venue…",
+    cards: 'Stamp cards', retry: 'Try again', useLoc: 'Use my location', login: 'Log in', close: 'Close the notice',
+  });
   var cuenta = function (ruta) { ruta = ruta || ''; ruta = String(ruta).replace(/^\/+/, ''); var r = en ? ruta.replace(/\?|$/, function (m) { return m ? '?lang=en&' : '?lang=en'; }) : ruta; return '/cuenta' + (r && r.charAt(0) !== '?' ? '/' : '') + r; };
 
   // «1,2 km» / «350 m», como la app.

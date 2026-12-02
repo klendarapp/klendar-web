@@ -21,6 +21,8 @@
 // «Traducir»): nunca se manda el texto. Las reseñas, las preguntas y los
 // nombres no se traducen. Lo traducido se pinta como texto (sin HTML) y se
 // marca como traducción automática (`lang="en-x-mtfrom-es"`, lo pide Google).
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (() => {
   'use strict';
 
@@ -37,11 +39,9 @@
   let siempre = false;
   try { siempre = localStorage.getItem('klendar.traducir') === '1'; } catch { /* sin permisos */ }
 
-  const T = lang === 'en'
-    ? { tr: 'Translate', orig: 'See original', verTr: 'See translation', por: 'Translated by', auto: 'Automatic translation',
-      falla: "Couldn't translate right now", mismo: "It's already in your language", traduciendo: 'Translating…' }
-    : { tr: 'Traducir', orig: 'Ver original', verTr: 'Ver traducción', por: 'Traducido por', auto: 'Traducción automática',
-      falla: 'No se ha podido traducir ahora', mismo: 'Ya está en tu idioma', traduciendo: 'Traduciendo…' };
+  const T = KLW.o(lang === 'en', { tr: 'Traducir', orig: 'Ver original', verTr: 'Ver traducción', por: 'Traducido por', auto: 'Traducción automática',
+      falla: 'No se ha podido traducir ahora', mismo: 'Ya está en tu idioma', traduciendo: 'Traduciendo…' }, { tr: 'Translate', orig: 'See original', verTr: 'See translation', por: 'Translated by', auto: 'Automatic translation',
+      falla: "Couldn't translate right now", mismo: "It's already in your language", traduciendo: 'Translating…' });
   // A quién hay que nombrar (Google lo exige). A la IA, no.
   const PROVEEDOR = { google: 'Google', deepl: 'DeepL' };
 

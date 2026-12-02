@@ -13,15 +13,15 @@
  * Sin sesión guardada no carga nada más: ni la configuración ni Supabase.
  * Lo mismo que la app (migración 20261112100001).
  */
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   'use strict';
   var yo = document.currentScript;
   var feed = document.getElementById('feed');
   if (!yo || !feed) return;
   var en = yo.dataset.lang === 'en';
-  var T = en
-    ? { from: function (n) { return 'From ' + n + "'s list"; }, user: 'Klendar user', remove: 'Remove from Discover' }
-    : { from: function (n) { return 'De la lista de ' + n; }, user: 'Usuario de Klendar', remove: 'Quitar de Descubre' };
+  var T = KLW.o(en, { from: function (n) { return 'De la lista de ' + n; }, user: 'Usuario de Klendar', remove: 'Quitar de Descubre' }, { from: function (n) { return 'From ' + n + "'s list"; }, user: 'Klendar user', remove: 'Remove from Discover' });
   var esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -65,7 +65,7 @@
     // Al principio de la lista, en su orden (como mucho dos).
     pins.slice(0, 2).reverse().forEach(function (p) {
       var nombre = String(p.promoter_name || '').trim() || T.user;
-      var href = (en ? '/en' : '') + '/o/' + encodeURIComponent(p.id) + (p.rp ? '?rp=' + encodeURIComponent(p.rp) : '');
+      var href = (KLW.r(en, '', '/en')) + '/o/' + encodeURIComponent(p.id) + (p.rp ? '?rp=' + encodeURIComponent(p.rp) : '');
       var tmp = document.createElement('div');
       tmp.innerHTML = KT.tarjeta(p, en ? 'en' : 'es', { forma: 'pantalla', desc: true, h: 'h2', galeria: true, href: href });
       var el = tmp.firstElementChild;

@@ -157,7 +157,8 @@ if (A_MIRAR.length) {
       if (!new RegExp(`<html lang="${l}"`).test(r.html)) { lista.push(`${ruta}: <html lang> no es "${l}"`); }
       const iguales = new Set([...(IGUALES['*'] || []), ...(IGUALES[l] || []), ...traducidos(l)]);
       const plantillas = plantillasDe(l);
-      const sin = [...textos(r.html)].filter((x) => ui.has(x) && !iguales.has(x) && !plantillas.some((re) => re.test(x)));
+      const reIg = [...iguales].filter((x) => String(x).startsWith('re:')).map((x) => new RegExp(x.slice(3)));
+      const sin = [...textos(r.html)].filter((x) => ui.has(x) && !iguales.has(x) && !plantillas.some((re) => re.test(x)) && !reIg.some((re) => re.test(x)));
       for (const x of sin) lista.push(`${ruta}: «${x.length > 90 ? `${x.slice(0, 90)}…` : x}»`);
     }
   }

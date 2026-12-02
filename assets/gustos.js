@@ -27,7 +27,7 @@
   'use strict';
 
   var yo = document.currentScript;
-  var en = (yo && yo.dataset.lang === 'en') || document.documentElement.lang === 'en';
+  var en = (yo && yo.dataset.lang === 'en') || (document.documentElement.lang === 'en' || Boolean(globalThis.KL_WEB));
   var KG = 'klendar.gustos';
   var KB = 'klendar.busquedas';
   var KV = 'klendar.viaje';

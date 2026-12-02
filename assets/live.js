@@ -7,6 +7,8 @@
 //
 // Solo lee datos públicos (los mismos que la agenda) con la clave publicable
 // de `/config.js`. No pide ubicación ni pone cookies.
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (() => {
   'use strict';
 
@@ -15,14 +17,14 @@
   const lista = document.getElementById('liveList');
   if (!env.url || !env.key || !seccion || !lista) return;
 
-  const en = document.documentElement.lang === 'en';
-  const LOC = en ? 'en-GB' : 'es-ES';
+  const en = (document.documentElement.lang === 'en' || Boolean(globalThis.KL_WEB));
+  const LOC = KLW.t(en, 'es-ES', 'en-GB');
   const MAX = 4;
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (c, cur = 'EUR') => (c == null ? '' : (c / 100)
-    .toLocaleString(en ? 'en-IE' : 'es-ES', { style: 'currency', currency: cur }));
+    .toLocaleString(KLW.t(en, 'es-ES', 'en-IE'), { style: 'currency', currency: cur }));
   // Cada hora, la de su negocio (Canarias va una por detrás): ver
   // `/assets/zona.js`. Si no ha cargado, Madrid.
   const KZ = window.KlendarZona;
@@ -46,7 +48,7 @@
       if (d.type === 'percent') return `−${d.value} %`;
       if (d.type === 'fixed') return money(Math.round(Number(d.value) * 100), d.currency || cur);
       if (d.type === '2x1') return '2x1';
-      if (d.type === 'free') return en ? 'Free' : 'Gratis';
+      if (d.type === 'free') return KLW.t(en, 'Gratis', 'Free');
       if (d.type === 'other' && d.value) return String(d.value);
     }
     return money(price, cur);
@@ -63,7 +65,7 @@
     return r.ok ? r.json() : null;
   };
 
-  const base = en ? '/en' : '';
+  const base = KLW.r(en, '', '/en');
 
   // La agenda pública sin foto lleva el mismo diseño que en Descubre y en la
   // app (el color de su categoría y su icono: `arteDe`/`arteHtml` de
@@ -95,7 +97,7 @@
     } catch { return new Map(); }
   };
 
-  const enlaceAgenda = (ciudad) => `${base}${en ? '/whats-on/' : '/agenda/'}${encodeURIComponent(ciudad.toLowerCase())}`;
+  const enlaceAgenda = (ciudad) => `${base}${KLW.t(en, '/agenda/', '/whats-on/')}${encodeURIComponent(ciudad.toLowerCase())}`;
 
   // `vigente`: si entretanto se ha elegido otra ciudad, esta ya no pinta
   // (si no, la respuesta que llegaba tarde dejaba la lista de otra ciudad).
@@ -109,7 +111,7 @@
       if (!nombre) return false;
       lista.innerHTML = `<p class="live-vacio" style="grid-column:1/-1;margin:0">${en
         ? `Nothing posted in ${esc(nombre)} in the next few days.`
-        : `Nada publicado en ${esc(nombre)} en los próximos días.`} <a href="${enlaceAgenda(ciudad)}">${en ? 'See what&#39;s on' : 'Ver la agenda'}</a></p>`;
+        : `Nada publicado en ${esc(nombre)} en los próximos días.`} <a href="${enlaceAgenda(ciudad)}">${KLW.t(en, 'Ver la agenda', 'See what&#39;s on')}</a></p>`;
       const todas = document.getElementById('liveAll');
       if (todas) todas.href = enlaceAgenda(ciudad);
       return true;
@@ -160,7 +162,7 @@
     // (/hoy/madrid/), que enlaza a su vez con la semana y las categorías.
     const enlaces = document.getElementById('liveCiudades');
     if (enlaces) {
-      enlaces.innerHTML = ciudades.filter((c) => c.city).slice(0, 5).map((c) => `<a href="${base}${en ? '/today/' : '/hoy/'}${encodeURIComponent(String(c.slug || c.city).toLowerCase())}">${esc(c.city)}</a>`).join('');
+      enlaces.innerHTML = ciudades.filter((c) => c.city).slice(0, 5).map((c) => `<a href="${base}${KLW.t(en, '/hoy/', '/today/')}${encodeURIComponent(String(c.slug || c.city).toLowerCase())}">${esc(c.city)}</a>`).join('');
     }
 
     if (!await pintar(inicial)) return;
@@ -170,7 +172,7 @@
       if (ciudades.length > 1) {
         // Como una píldora (el selector del sistema medía 20 px de alto y
         // salía en claro también en oscuro); 44 px para el dedo.
-        donde.innerHTML = `<select id="liveSelect" aria-label="${en ? 'City' : 'Ciudad'}" style="font:700 15px/1.2 var(--display);color:var(--ink);background-color:var(--elevated);border:1px solid var(--field-border);border-radius:999px;padding:0 12px;min-height:44px;margin-left:6px;vertical-align:middle;cursor:pointer;color-scheme:light dark;letter-spacing:0">`
+        donde.innerHTML = `<select id="liveSelect" aria-label="${KLW.t(en, 'Ciudad', 'City')}" style="font:700 15px/1.2 var(--display);color:var(--ink);background-color:var(--elevated);border:1px solid var(--field-border);border-radius:999px;padding:0 12px;min-height:44px;margin-left:6px;vertical-align:middle;cursor:pointer;color-scheme:light dark;letter-spacing:0">`
           + ciudades.map((c) => `<option value="${esc(c.slug || c.city)}">${esc(c.city)}</option>`).join('')
           + '</select>';
         // Otra ciudad: si no llega (sin red), el selector vuelve a la que se

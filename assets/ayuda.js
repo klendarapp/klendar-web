@@ -9,7 +9,7 @@
 (function () {
   var raiz = document.querySelector('[data-ayuda]');
   if (!raiz) return;
-  var EN = document.documentElement.lang === 'en';
+  var EN = (document.documentElement.lang === 'en' || Boolean(globalThis.KL_WEB));
   var T = EN
     ? { nada: 'Nothing matches “%s”.', una: '1 result', varias: '%d results', otra: 'In “%t” there %v.', ver: 'See them in “%t”', es1: 'is 1', esN: 'are %d' }
     : { nada: 'No hay nada con «%s».', una: '1 resultado', varias: '%d resultados', otra: 'En «%t» hay %v.', ver: 'Verlas en «%t»', es1: '1', esN: '%d' };

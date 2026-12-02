@@ -17,6 +17,8 @@
 // `data-url`, `data-key` y `data-lang` (necesita /assets/marcas.js antes).
 // El mapa llama a `KlendarSitioAhora.pide(ids)` y pinta lo que vuelve (y
 // `KlendarSitioAhora.avisame(caja, id, marca)` para el botón).
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   'use strict';
   const KM = window.KlendarMarcas;
@@ -73,16 +75,7 @@
   }
 
   // ── «Avísame cuando haya sitio» ───────────────────────────────────────────
-  const T = lang === 'en' ? {
-    pedir: 'Tell me when there’s room', pedido: 'We’ll tell you when there’s room', quitar: 'Remove',
-    nota: (h) => `We’ll tell you once, until ${h}.`,
-    apagados: 'You’ve turned off “When there’s room” notifications.',
-    activar: 'Turn on and tell me', ahoraNo: 'Not now',
-    tope: 'You’re already waiting to hear from 5 places. Remove one to ask for another.',
-    hay: 'There’s room already: no need to tell you.',
-    rapido: 'Slow down a little. Wait a moment and try again.',
-    error: 'Something went wrong. Try again in a moment.',
-  } : {
+  const T = KLW.o(lang === 'en', {
     pedir: 'Avísame cuando haya sitio', pedido: 'Te avisaremos cuando haya sitio', quitar: 'Quitar',
     nota: (h) => `Te avisaremos una vez, hasta las ${h}.`,
     apagados: 'Tienes apagados los avisos «Cuando haya sitio».',
@@ -91,7 +84,16 @@
     hay: 'Ya hay sitio: no hace falta avisarte.',
     rapido: 'Vas muy rápido. Espera un momento y vuelve a probar.',
     error: 'Algo no ha ido bien. Prueba otra vez en un momento.',
-  };
+  }, {
+    pedir: 'Tell me when there’s room', pedido: 'We’ll tell you when there’s room', quitar: 'Remove',
+    nota: (h) => `We’ll tell you once, until ${h}.`,
+    apagados: 'You’ve turned off “When there’s room” notifications.',
+    activar: 'Turn on and tell me', ahoraNo: 'Not now',
+    tope: 'You’re already waiting to hear from 5 places. Remove one to ask for another.',
+    hay: 'There’s room already: no need to tell you.',
+    rapido: 'Slow down a little. Wait a moment and try again.',
+    error: 'Something went wrong. Try again in a moment.',
+  });
   // notifications (Material), como la app.
   const CAMPANA = 'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z';
   const campana = `<svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="${CAMPANA}"/></svg>`;
@@ -153,7 +155,7 @@
   const equipo = new Set();
   const zona = () => document.querySelector('[data-tz]')?.getAttribute('data-tz') || undefined;
   const hora = (iso) => {
-    try { return new Date(iso).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'es-ES', { hour: 'numeric', minute: '2-digit', timeZone: zona() }); } catch { return ''; }
+    try { return new Date(iso).toLocaleTimeString(KLW.t(lang === 'en', 'es-ES', 'en-GB'), { hour: 'numeric', minute: '2-digit', timeZone: zona() }); } catch { return ''; }
   };
   function estilos() {
     if (document.getElementById('hay-sitio-css')) return;

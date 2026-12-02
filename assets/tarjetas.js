@@ -1,3 +1,5 @@
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 /* Las tarjetas de publicación de la web pública (functions/_lib/tarjeta.js),
  * el feed de Descubre y los filtros de Explorar y Descubre.
  *
@@ -38,8 +40,8 @@
  */
 (function () {
   'use strict';
-  var EN = document.documentElement.lang === 'en';
-  var LOC = EN ? 'en-GB' : 'es-ES';
+  var EN = (document.documentElement.lang === 'en' || Boolean(globalThis.KL_WEB));
+  var LOC = globalThis.KL_WEB ? globalThis.KL_WEB.locale : EN ? 'en-GB' : 'es-ES';
   var feed = document.getElementById('feed');
   // El ancho de la barra de desplazamiento que ocupa sitio (Windows, Linux):
   // `--sb`, en <html>. Lo fijo (la cabecera del móvil, la fila de filtros y
@@ -316,7 +318,7 @@
       q.classList.add('mov-ph-sale');
       setTimeout(function () {
         q.setAttribute('placeholder', i++ % (nombres.length + 1) === nombres.length ? base
-          : (EN ? 'Try: “' : 'Prueba: «') + nombres[(i - 1) % nombres.length] + (EN ? '”' : '»'));
+          : KLW.t(EN, 'Prueba: «{0}»', 'Try: “{0}”', [nombres[(i - 1) % nombres.length]]));
         q.classList.remove('mov-ph-sale');
       }, 150);
     }, 3000);
@@ -360,15 +362,15 @@
       if (!txt || !fin) return;
       var primera = !el.hasAttribute('data-original');
       if (primera) el.setAttribute('data-original', txt.textContent);
-      if (n >= fin) { txt.textContent = EN ? 'Ended' : 'Terminada'; el.classList.remove('ahora'); el.classList.add('fin'); }
+      if (n >= fin) { txt.textContent = KLW.t(EN, 'Terminada', 'Ended'); el.classList.remove('ahora'); el.classList.add('fin'); }
       else if (n >= ini) {
-        rodillo(txt, EN ? dur(fin - n) + ' left' : 'Quedan ' + dur(fin - n), primera); el.classList.add('ahora');
+        rodillo(txt, KLW.t(EN, 'Quedan {0}', '{0} left', [dur(fin - n)]), primera); el.classList.add('ahora');
         // La urgencia, con la negrita (como la app): menos de 60 min, menos de 15.
         el.classList.toggle('pronto', fin - n < 3600e3);
         el.classList.toggle('urgente', fin - n < 900e3);
       }
       // Antes de empezar, «Empieza en 3 h» (como la app).
-      else if (ini) { rodillo(txt, EN ? 'Starts in ' + dur(ini - n) : 'Empieza en ' + dur(ini - n), primera); }
+      else if (ini) { rodillo(txt, KLW.t(EN, 'Empieza en {0}', 'Starts in {0}', [dur(ini - n)]), primera); }
     });
     // El botón de la tarjeta: «Conseguir el código» mientras se puede.
     document.querySelectorAll('.tj-cta[data-cta-fin]').forEach(function (b) {

@@ -9,6 +9,8 @@
 //
 // Uso: `<p data-cola-ficha="<id del negocio>" data-lang="es|en" hidden></p>`
 // y este script con `data-url` y `data-key`.
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   'use strict';
   const yo = document.currentScript;
@@ -24,8 +26,8 @@
     const n = Number(q.waiting_people) || 0;
     const m = q.wait_minutes == null ? null : redondea(Number(q.wait_minutes));
     return [
-      en ? `Virtual queue · ${n} waiting` : `Cola virtual · ${n} esperando`,
-      m == null ? '' : m <= 1 ? '1 min' : (en ? `about ${m} min` : `unos ${m} min`),
+      KLW.t(en, 'Cola virtual · {0} esperando', 'Virtual queue · {0} waiting', [n]),
+      m == null ? '' : m <= 1 ? '1 min' : (KLW.t(en, 'unos {0} min', 'about {0} min', [m])),
     ].filter(Boolean).join(' · ');
   };
   const pinta = async (caja) => {
@@ -41,7 +43,7 @@
       if (!r.ok) return;
       const q = await r.json();
       if (!q || q.open !== true || !/^[A-Za-z0-9_-]{16}$/.test(q.code || '')) return;
-      caja.innerHTML = `<a class="cola-ficha-fila" href="${en ? '/en/queue/' : '/cola/'}${esc(q.code)}">`
+      caja.innerHTML = `<a class="cola-ficha-fila" href="${KLW.r(en, '/cola/', '/en/queue/')}${esc(q.code)}">`
         + `<span>${esc(texto(q, en))}</span><span aria-hidden="true">›</span></a>`;
       // Estilo por CSSOM (sin tocar site.css, que va en caché un año).
       const a = caja.firstElementChild;

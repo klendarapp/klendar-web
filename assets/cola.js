@@ -16,6 +16,8 @@
 // Sirve igual para las Pages Functions (`functions/_lib/cola.js` pinta la
 // página en el servidor) y para el navegador (script clásico, `KlendarCola`
 // en `window`), que la vuelve a pedir cada 10 s mientras está a la vista.
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   'use strict';
 
@@ -81,7 +83,7 @@
   /** Entrar y volver a la cola en «Tu cuenta». */
   const entrar = (lang, code) => `${cuenta(lang, `entrar?siguiente=${encodeURIComponent(`cola/${code}`)}`)}`;
   /** La ficha del negocio. */
-  const ficha = (lang, b) => `${lang === 'en' ? '/en' : ''}/b/${encodeURIComponent(b?.slug || b?.id || '')}`;
+  const ficha = (lang, b) => `${KLW.r(lang === 'en', '', '/en')}/b/${encodeURIComponent(b?.slug || b?.id || '')}`;
 
   /** «Calle Mayor 12, Madrid» (lo mismo que el cartel). */
   function direccionCorta(address, city) {
@@ -109,7 +111,7 @@
     const S = T[en ? 'en' : 'es'];
     if (!info || info.ok !== true || !info.business) {
       return vacio(S, S.bad, S.badBody,
-        `<a class="pill accent" href="${en ? '/en/discover' : '/descubre'}">${esc(S.explore)}</a>`);
+        `<a class="pill accent" href="${KLW.r(en, '/descubre', '/en/discover')}">${esc(S.explore)}</a>`);
     }
     const b = info.business;
     const q = info.queue;
@@ -118,7 +120,7 @@
     // sin verificar o cerrado): no es que el cartel no funcione.
     if (info.unavailable) {
       return vacio(S, S.unavailable, S.unavailableBody(b.name || ''),
-        `<a class="pill accent" href="${en ? '/en/discover' : '/descubre'}">${esc(S.explore)}</a>`);
+        `<a class="pill accent" href="${KLW.r(en, '/descubre', '/en/discover')}">${esc(S.explore)}</a>`);
     }
     // Terminada hoy («Terminar por hoy») no es lo mismo que sin abrir.
     if (!q && info.ended_today) return vacio(S, S.ended, S.endedBody(b.name || ''), verLocal('accent'));

@@ -272,6 +272,16 @@ def soporte_nuevo(lang):
 EMAIL_OFF, EMAIL_ON = '<!--email_off-->', '<!--/email_off-->'
 
 
+def scripts_idioma(lang):
+    """El diccionario del navegador y assets/web-idioma.js en una página de un
+    idioma nuevo encendido (como scriptsIdioma de functions/_lib/traduce.js)."""
+    if lang not in NUEVOS:
+        return ''
+    import re as _r
+    v = _r.search(r"WEB_I18N_V = '([^']+)'", io.open(os.path.join(AQUI, 'functions', '_lib', 'i18n', 'version.js'), encoding='utf-8').read()).group(1)
+    return chr(10) + f'<script src="/assets/web-i18n/{lang}.js?v={v}"></script><script src="/assets/web-idioma.js?v={v}"></script>'
+
+
 def head(t, path, page_title=None, page_desc=None, extra=''):
     title = page_title or t['title']; desc = page_desc or t['desc']
     canonical = BASE + path
@@ -285,7 +295,7 @@ def head(t, path, page_title=None, page_desc=None, extra=''):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{ERRORES}
+{ERRORES}{scripts_idioma(t["lang"])}
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{canonical}">
@@ -326,7 +336,7 @@ ERRORES = '<script src="/assets/errores.js?v=20261123admin" async></script>'
 LIVE_SCRIPTS = (
     '<script src="/config.js?v=4"></script>'
     '<script src="/assets/zona.js?v=2" defer></script>'
-    '<script src="/assets/live.js?v=20261126sinnada" defer></script>'
+    '<script src="/assets/live.js?v=20261202web8" defer></script>'
 )
 
 

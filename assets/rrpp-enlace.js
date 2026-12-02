@@ -18,6 +18,8 @@
 //
 // Necesita `assets/zona.js` y `assets/tarjeta.js` cargados antes para pintar
 // (en el servidor los importa `functions/_lib/rrpp.js`).
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   'use strict';
 
@@ -133,9 +135,9 @@
   const aviso = (nombre, negocio, lang) => `<p class="exclusiva rp-aviso">${ICONO_AVISO}<span>${esc(S(lang).notice(nombre, negocio))}</span></p>`;
 
   /** La dirección de la ficha del negocio (por su dirección con nombre). */
-  const fichaNegocio = (b, lang) => `${lang === 'en' ? '/en' : ''}/b/${encodeURIComponent((b && (b.slug || b.id)) || '')}`;
+  const fichaNegocio = (b, lang) => `${KLW.r(lang === 'en', '', '/en')}/b/${encodeURIComponent((b && (b.slug || b.id)) || '')}`;
   /** La ficha de una publicación con el código del enlace. */
-  const fichaOferta = (id, code, lang) => `${lang === 'en' ? '/en' : ''}/o/${encodeURIComponent(id)}?rp=${encodeURIComponent(code)}`;
+  const fichaOferta = (id, code, lang) => `${KLW.r(lang === 'en', '', '/en')}/o/${encodeURIComponent(id)}?rp=${encodeURIComponent(code)}`;
 
   /**
    * El contenido de la página con el enlace válido: `d` es la respuesta de
@@ -178,7 +180,7 @@
     const t = iso ? new Date(iso) : null;
     if (!t || Number.isNaN(t.getTime())) return s.closedNow;
     const zona = tz || 'Europe/Madrid';
-    const loc = lang === 'en' ? 'en-GB' : 'es-ES';
+    const loc = KLW.t(lang === 'en', 'es-ES', 'en-GB');
     const f = (o) => new Intl.DateTimeFormat(loc, { ...o, timeZone: zona }).format(t);
     const diaDe = (x) => new Intl.DateTimeFormat('en-CA', { timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit' }).format(x);
     const hora = f({ hour: lang === 'en' ? '2-digit' : 'numeric', minute: '2-digit', hour12: false });
@@ -199,7 +201,7 @@
       : error === 'link_paused' ? s.paused : error === 'link_expired' ? s.expired
         : error === 'link_inactive' ? s.inactive : s.notFound;
     // «Ir a Descubre», como la app (`rrppGoDiscover`).
-    const explorar = lang === 'en' ? '/en/discover' : '/descubre';
+    const explorar = KLW.r(lang === 'en', '/descubre', '/en/discover');
     const quien = cerrada ? [s.list(nombreDe(d && d.promoter, lang)), b && b.name].filter(Boolean).join(' · ') : '';
     return `
   <section class="vacio">

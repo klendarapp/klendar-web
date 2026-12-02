@@ -17,6 +17,7 @@
 // apagado, `en` es '' o 'en' y todo es exactamente lo de antes.
 
 import { NUEVOS_PUBLICOS, deIngles, esOEn } from './idioma.js';
+import { WEB_I18N_V } from './i18n/version.js';
 import ca from './i18n/ca.js';
 import gl from './i18n/gl.js';
 import eu from './i18n/eu.js';
@@ -152,6 +153,18 @@ const conHuecos = (s, fijos) => {
 };
 const sinHuecos = (s, fijos) => String(s).replace(/\{v(\d+)\}/g, (m, i) => (fijos[i] ?? m));
 
+// La frase con sus datos (números y textos cortos) por {0}, {1}…
+const conDatos = (s, args) => {
+  let k = String(s);
+  args.forEach((a, i) => {
+    if ((typeof a === 'number' && Number.isFinite(a)) || (typeof a === 'string' && a.length > 0 && a.length < 40)) {
+      const v = String(a).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      k = k.replace(new RegExp(`(^|[^\\p{L}\\p{N}])${v}(?=$|[^\\p{L}\\p{N}])`, 'gu'), `$1{${i}}`);
+    }
+  });
+  return k;
+};
+
 function traduceValor(l, ves, ven, fijos) {
   if (typeof ven === 'string') {
     // Lo que tenga entrada en el diccionario se traduce; si no, las
@@ -165,14 +178,29 @@ function traduceValor(l, ves, ven, fijos) {
     return ven;
   }
   if (typeof ven === 'function' && typeof ves === 'function') {
-    // Con huecos: la plantilla del español con {0}, {1}… es la clave.
+    // Con huecos: la plantilla del español con {0}, {1}… es la clave. Antes,
+    // la frase de verdad con sus datos por {0}, {1}… («1 plan publicado» →
+    // «{0} plan publicado»): así el singular tiene su propia clave (con «{0}»
+    // solo, el español siempre da el plural).
     return (...args) => {
       let clave;
       try { clave = conHuecos(ves(...args.map((_, i) => `{${i}}`)), fijos); } catch { clave = null; }
-      const t = typeof clave === 'string' ? DIC[l]?.[clave] : undefined;
-      if (t === undefined && typeof clave === 'string') {
+      let deVerdad = null;
+      try { deVerdad = conHuecos(conDatos(ves(...args), args), fijos); } catch { deVerdad = null; }
+      const t = (typeof deVerdad === 'string' && deVerdad !== clave ? DIC[l]?.[deVerdad] : undefined)
+        ?? (typeof clave === 'string' ? DIC[l]?.[clave] : undefined);
+      if (FALTAN && typeof clave === 'string') {
         let ci; try { ci = conHuecos(ven(...args.map((_, i) => `{${i}}`)), fijos); } catch { ci = null; }
-        falta(l, clave, ci);
+        if (DIC[l]?.[clave] === undefined) falta(l, clave, ci);
+        // El singular de cada número, para tenerlo en el diccionario.
+        args.forEach((a, k) => {
+          if (typeof a !== 'number') return;
+          const uno = args.map((x, i) => (i === k ? 1 : x));
+          try {
+            const ks = conHuecos(conDatos(ves(...uno), uno), fijos);
+            if (ks !== clave && DIC[l]?.[ks] === undefined) falta(l, ks, conHuecos(conDatos(ven(...uno), uno), fijos));
+          } catch { /* nada */ }
+        });
       }
       return t === undefined ? ven(...args) : sinHuecos(rellena(t, args), fijos);
     };
@@ -197,6 +225,13 @@ export function trObj(en, es, ing, fijos = []) {
   if (l === 'en') return ing;
   return traduceObj(l, es, ing, fijos);
 }
+
+/** En el <head> de una página en un idioma nuevo encendido: el diccionario
+ * del navegador y assets/web-idioma.js (antes que los demás scripts). En
+ * español e inglés, nada. */
+export const scriptsIdioma = (lang) => (NUEVOS_PUBLICOS.includes(lang)
+  ? `${String.fromCharCode(10)}<script src="/assets/web-i18n/${lang}.js?v=${WEB_I18N_V}"></script><script src="/assets/web-idioma.js?v=${WEB_I18N_V}"></script>`
+  : '');
 
 /** Para las comprobaciones: los diccionarios. */
 export const DICCIONARIOS = DIC;

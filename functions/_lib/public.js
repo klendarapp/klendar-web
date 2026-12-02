@@ -6,7 +6,7 @@
 // que hay, cuándo y dónde se lee aquí. Eso es lo que Google indexa y lo que
 // se le puede enseñar a un ayuntamiento o a un bar que aún no se fía.
 
-import { enDe, nombreEn, rx, trObj, tx } from './traduce.js';
+import { enDe, nombreEn, rx, scriptsIdioma, trObj, tx } from './traduce.js';
 import KZ from '../../assets/zona.js';
 // Dinero, fechas cortas y el beneficio: los mismos que pinta la tarjeta, en
 // un solo sitio (`assets/tarjeta.js`, que también usa el panel del negocio).
@@ -368,7 +368,7 @@ export function publicPage({ lang: pedido, path, title, description, head = '', 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-${erroresScript()}
+${erroresScript()}${scriptsIdioma(lang)}
 <title>${esc(title)} · Klendar</title>
 <meta name="description" content="${esc(description)}">
 ${privada ? '' : `<link rel="canonical" href="${BASE}${esc(path)}">
@@ -401,9 +401,9 @@ ${siteHeader(lang, esc(es + (consultas ? consultas.es : consulta)), esc(enPath +
 <main class="pub wrap" id="contenido">${body}</main>
 ${siteFooter(lang)}
 ${conTarjetas || conAmigos ? `<script src="/assets/celda.js?v=1" defer></script>
-` : ''}${conAmigos ? `<script src="/assets/amigos.js?v=20261201tarjetas" defer data-lang="${en ? 'en' : 'es'}"></script>
+` : ''}${conAmigos ? `<script src="/assets/amigos.js?v=20261202web8" defer data-lang="${en ? 'en' : 'es'}"></script>
 ` : ''}${conVisor ? `<script src="/assets/tarjeta.js?v=20261125pildoras" defer></script>
-` : ''}${conTarjetas ? `<script src="/assets/tarjetas.js?v=20261126revweb" defer></script>
+` : ''}${conTarjetas ? `<script src="/assets/tarjetas.js?v=20261202web8" defer></script>
 ` : ''}${/class="detail[" ]/.test(body) ? `<script src="/assets/barra.js?v=5" defer></script>
 ` : ''}${/^\/(o|b|coleccion|sorteo)\//.test(rutaEnEspanol(path)) && !/^\/sorteo\/[^/]+\/./.test(rutaEnEspanol(path)) ? desdeHistorias() : ''}${contador ? CONTADOR : ''}
 </body></html>`;

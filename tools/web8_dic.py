@@ -11,6 +11,9 @@ páginas al vuelo pasan por `tx`, `rx` y `trObj` (functions/_lib/traduce.js).
       `node tools/web8_check.mjs --todos --faltan faltan.json`) y ya está
       traducido en «Tu cuenta» o en el panel, igual que allí; dice lo que queda
   python tools/web8_dic.py --cuenta           cuántas entradas hay
+  python tools/web8_dic.py --web              (también lo hace --pon) el
+      diccionario del navegador de cada idioma, assets/web-i18n/<idioma>.js, y
+      su huella en functions/_lib/i18n/version.js (?v= de las páginas)
 """
 import io, json, os, re, sys
 
@@ -58,6 +61,28 @@ def de_cuenta():
     return D
 
 
+def web():
+    """Los diccionarios del navegador (los mismos que los de las Functions)."""
+    import hashlib
+    NL = chr(10)
+    h = hashlib.sha1()
+    os.makedirs(os.path.join(RAIZ, 'assets', 'web-i18n'), exist_ok=True)
+    for l in IDIOMAS:
+        d = lee(l)
+        js = ('// Generado por python tools/web8_dic.py --web desde functions/_lib/i18n/%s.js (§4zzz-web8): no se edita a mano.' % l + NL
+              + 'globalThis.KL_WEB_DIC = %s;' % json.dumps(dict(sorted(d.items())), ensure_ascii=False, separators=(',', ':')) + NL)
+        io.open(os.path.join(RAIZ, 'assets', 'web-i18n', f'{l}.js'), 'w', encoding='utf-8', newline=NL).write(js)
+        h.update(js.encode('utf-8'))
+    io.open(os.path.join(RAIZ, 'functions', '_lib', 'i18n', 'version.js'), 'w', encoding='utf-8', newline=NL).write(
+        '// La huella de assets/web-i18n/*.js y assets/web-idioma.js (python tools/web8_dic.py --web).' + NL
+        + "export const WEB_I18N_V = '%s';" % huella(h) + NL)
+
+
+def huella(h):
+    h.update(io.open(os.path.join(RAIZ, 'assets', 'web-idioma.js'), 'rb').read())
+    return h.hexdigest()[:10]
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[:1] == ['--pon']:
@@ -66,6 +91,7 @@ if __name__ == '__main__':
             assert l in IDIOMAS, l
             x = lee(l); x.update(d); escribe(l, x)
             print(l, len(d), 'puestas;', len(x), 'en total')
+        web()
     elif a[:1] == ['--de-cuenta']:
         faltan = json.load(io.open(a[1], encoding='utf-8'))
         D = de_cuenta()
@@ -83,6 +109,8 @@ if __name__ == '__main__':
             escribe(l, x)
             print(l, n, 'de «Tu cuenta» y el panel;', len(quedan.get(l, {})), 'por traducir')
         io.open(a[2] if len(a) > 2 else 'web8_quedan.json', 'w', encoding='utf-8').write(json.dumps(quedan, ensure_ascii=False, indent=1))
+    elif a[:1] == ['--web']:
+        web()
     else:
         for l in IDIOMAS:
             print(l, len(lee(l)))

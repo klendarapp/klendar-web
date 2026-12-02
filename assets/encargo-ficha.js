@@ -8,6 +8,8 @@
 //
 // Uso: `<p data-encargo-ficha="<id del negocio>" data-lang="es|en" hidden></p>`
 // y este script con `data-url` y `data-key`.
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   'use strict';
   const yo = document.currentScript;
@@ -31,8 +33,8 @@
       const m = await r.json();
       if (!m || m.enabled !== true || !Array.isArray(m.items) || !m.items.length) return;
       const que = m.items.slice(0, 3).map((i) => i.name).join(' · ');
-      caja.innerHTML = `<a class="encargo-ficha-fila" href="${en ? '/en' : ''}/cuenta/encargar/${esc(id)}">`
-        + `<span><b>${esc(en ? 'Place a pre-order' : 'Hacer un encargo')}</b><br><small>${esc(que)}</small></span>`
+      caja.innerHTML = `<a class="encargo-ficha-fila" href="${KLW.r(en, '', '/en')}/cuenta/encargar/${esc(id)}">`
+        + `<span><b>${esc(KLW.t(en, 'Hacer un encargo', 'Place a pre-order'))}</b><br><small>${esc(que)}</small></span>`
         + '<span aria-hidden="true">›</span></a>';
       const a = caja.firstElementChild;
       Object.assign(a.style, {

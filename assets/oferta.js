@@ -3,6 +3,8 @@
 // Lo que cambia de una ficha a otra va en la etiqueta: data-lang, data-over
 // («Terminada»…), data-abre-en («Abre en »), data-abren (con la apertura de
 // las reservas), data-url y data-key (Supabase público) y data-oferta (el id).
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   var s = document.currentScript, D = (s && s.dataset) || {};
   var en = D.lang === 'en';
@@ -17,7 +19,7 @@
     function tic() {
       var n = Date.now();
       if (n >= fin) { el.textContent = D.over || ''; return; }
-      el.textContent = n < ini ? (en ? 'Starts in ' : 'Empieza en ') + dur(ini - n) : (en ? dur(fin - n) + ' left' : 'Quedan ' + dur(fin - n));
+      el.textContent = n < ini ? KLW.t(en, 'Empieza en {0}', 'Starts in {0}', [dur(ini - n)]) : KLW.t(en, 'Quedan {0}', '{0} left', [dur(fin - n)]);
       el.style.fontWeight = n < ini ? 600 : fin - n < 900e3 ? 800 : fin - n < 3600e3 ? 700 : 600; el.hidden = false;
       // Cada 30 s, y justo al empezar o al acabar (antes, «Quedan 1 min» hasta 30 s después de acabar).
       setTimeout(tic, Math.max(1000, Math.min(30000, (n < ini ? ini : fin) - n + 50)));

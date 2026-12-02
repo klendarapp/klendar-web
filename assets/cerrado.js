@@ -11,25 +11,15 @@
  *
  * Va en `<div data-cerrado="<id>">` debajo del horario (con
  * `data-solo-publico`: el equipo del negocio no lo ve). Sin red, nada. */
+// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
+globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
 (function () {
   'use strict';
   var el = document.querySelector('[data-cerrado]');
   if (!el) return;
   var id = el.getAttribute('data-cerrado');
   var en = el.getAttribute('data-lang') === 'en';
-  var T = en ? {
-    sin: 'Opening hours not confirmed',
-    sinAyuda: 'Several people found it closed when its opening hours said open, and the business hasn’t checked them yet. If you’re going, better call first.',
-    boton: 'It was closed',
-    pregunta: 'Was it closed? We’ll ask the business to check its opening hours. They won’t know it was you.',
-    avisar: 'Let them know', cancelar: 'Cancel',
-    gracias: 'Thanks. We’ve told the business.',
-    ya: 'You’ve already reported it closed today.',
-    lejos: 'You can only report this when you’re near the venue.',
-    noAbierto: 'The page already says it’s closed now.',
-    tope: 'That’s enough for today: try again tomorrow.',
-    error: 'Something went wrong. Try again in a moment.',
-  } : {
+  var T = KLW.o(en, {
     sin: 'Horario sin confirmar',
     sinAyuda: 'Varias personas lo encontraron cerrado cuando su horario decía abierto, y el negocio aún no lo ha revisado. Si vas, mejor llama antes.',
     boton: 'Estaba cerrado',
@@ -41,7 +31,19 @@
     noAbierto: 'La ficha ya dice que ahora está cerrado.',
     tope: 'Por hoy ya está: inténtalo mañana.',
     error: 'Algo no ha ido bien. Prueba otra vez en un momento.',
-  };
+  }, {
+    sin: 'Opening hours not confirmed',
+    sinAyuda: 'Several people found it closed when its opening hours said open, and the business hasn’t checked them yet. If you’re going, better call first.',
+    boton: 'It was closed',
+    pregunta: 'Was it closed? We’ll ask the business to check its opening hours. They won’t know it was you.',
+    avisar: 'Let them know', cancelar: 'Cancel',
+    gracias: 'Thanks. We’ve told the business.',
+    ya: 'You’ve already reported it closed today.',
+    lejos: 'You can only report this when you’re near the venue.',
+    noAbierto: 'The page already says it’s closed now.',
+    tope: 'That’s enough for today: try again tomorrow.',
+    error: 'Something went wrong. Try again in a moment.',
+  });
   var ERR = { already: T.ya, too_far: T.lejos, not_open: T.noAbierto, rate_limited: T.tope };
 
   function esc(s) {
