@@ -19,7 +19,7 @@
     for (var i = 0; i < botones.length; i++) if (!botones[i].hidden) return botones[i];
     return null;
   }
-  var movil = window.matchMedia('(max-width: 860px)');
+  var movil = window.matchMedia('(max-width: 839px), (max-width: 860px) and (max-aspect-ratio: 1/1), (max-width: 860px) and (max-height: 599px)');
 
   var barra = document.createElement('div');
   barra.className = 'barra-accion';

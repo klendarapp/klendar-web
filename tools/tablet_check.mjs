@@ -34,8 +34,10 @@ if (!RAPIDO) mkdirSync(OUT, { recursive: true });
 const TAMANOS = [
   ['768x1024', 768, 1024], ['820x1180', 820, 1180], ['1024x768', 1024, 768], ['1180x820', 1180, 820],
   ['1366x1024', 1366, 1024], ['1024x1366', 1024, 1366],
-  // Plegable abierto (casi cuadrado) y cerrado (la pantalla de fuera, muy estrecha y alta).
-  ['plegable-720x820', 720, 820], ['plegable-cerrado-344x882', 344, 882],
+  // Tablet Android de 10" tumbada (la más baja de las grandes, §4zzz-horizontal).
+  ['1280x800', 1280, 800],
+  // Plegable abierto (casi cuadrado, en los dos sentidos) y cerrado (la pantalla de fuera, muy estrecha y alta).
+  ['plegable-720x820', 720, 820], ['plegable-h-840x700', 840, 700], ['plegable-cerrado-344x882', 344, 882],
   ['1920x1080', 1920, 1080], ['2560x1440', 2560, 1440],
 ];
 const RAPIDOS = new Set(['768x1024', '1024x768', '1366x1024', '1920x1080']);
@@ -52,6 +54,8 @@ const RUTAS = [
   ['/admin', 'admin'],
 ];
 const solo = (process.env.TABLET_SOLO || '').split(',').filter(Boolean);
+/** TABLET_TAMANOS=1024x768,1280x800 …: solo esos tamaños. */
+const soloTam = (process.env.TABLET_TAMANOS || '').split(',').filter(Boolean);
 
 /** Lo visto que no es un fallo de maquetación: [ruta, tamaño, aviso]. */
 const PERMITIDOS = [];
@@ -190,6 +194,7 @@ const t0 = Date.now();
 try {
   for (const [tn, w, h] of TAMANOS) {
     if (RAPIDO && !RAPIDOS.has(tn)) continue;
+    if (soloTam.length && !soloTam.includes(tn)) continue;
     for (const tema of RAPIDO ? ['light'] : ['light', 'dark']) {
       for (const sesion of [false, true]) {
         const rutas = RUTAS.filter(([r, z]) => Boolean(z) === sesion && (!solo.length || solo.some((s) => r.startsWith(s))));

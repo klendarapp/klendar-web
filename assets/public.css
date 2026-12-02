@@ -13,6 +13,12 @@ main.pub { padding: 34px 20px 72px; }
 .pub h2 { font-size: 20px; font-weight: 800; margin: 34px 0 14px; font-family: var(--display); }
 .pub p { margin: 0 0 14px; }
 
+/* Una columna o dos (§4zzz-horizontal, 2-12): dos desde 861 px y también desde
+   840 con la pantalla apaisada y de tablet (600 de alto o más), como
+   `Breakpoints.twoPane` de la app; un plegable abierto de lado (841×701) ya no
+   enseña la foto a todo lo ancho con el título debajo de la vista. Las
+   consultas de una columna y de dos de este archivo, grupos-sorteos.css y
+   assets/barra.js son esas dos y no otras (tools/horizontal_check.mjs). */
 .detail { display: grid; gap: 34px; align-items: start;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   grid-template-areas: "head side" "body side"; }
@@ -22,7 +28,7 @@ main.pub { padding: 34px 20px 72px; }
 /* En el móvil el botón sube: lo primero que quieres saber es qué es y cuándo,
    y lo segundo cómo conseguirlo. Leer el texto entero antes de ver el botón
    sobra. */
-@media (max-width: 860px) {
+@media (max-width: 839px), (max-width: 860px) and (max-aspect-ratio: 1/1), (max-width: 860px) and (max-height: 599px) {
   .detail { grid-template-columns: minmax(0, 1fr); gap: 22px; grid-template-areas: "head" "side" "body"; }
 }
 
@@ -43,7 +49,7 @@ main.pub { padding: 34px 20px 72px; }
 /* ── Tarjeta lateral (cuándo, dónde, abrir en la app) ──────────────────── */
 .side { position: sticky; top: 84px; background: var(--elevated); border: 1px solid var(--glass-border);
   border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
-@media (max-width: 860px) { .side { position: static; } }
+@media (max-width: 839px), (max-width: 860px) and (max-aspect-ratio: 1/1), (max-width: 860px) and (max-height: 599px) { .side { position: static; } }
 .side dl { margin: 0 0 16px; display: grid; gap: 12px; }
 .side dt { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
 .side dd { margin: 2px 0 0; font-weight: 600; }
@@ -280,7 +286,7 @@ button.pill { font-family: inherit; cursor: pointer; }
   background: var(--elevated); border-top: 1px solid var(--glass-border); box-shadow: 0 -10px 30px -20px rgba(0,0,0,.4); }
 .barra-accion .pill { width: 100%; justify-content: center; margin: 0; }
 body.con-barra-accion { padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
-@media (min-width: 861px) { .barra-accion { display: none; } }
+@media (min-width: 861px), (min-width: 840px) and (min-aspect-ratio: 1/1) and (min-height: 600px) { .barra-accion { display: none; } }
 
 /* Reseñas: «Cliente verificado» (se explica al tocarlo) y el filtro. */
 .filtro-resenas { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
@@ -505,7 +511,7 @@ ul.pl-lista b { font-size: 14px; line-height: 1.3; }
 .ficha .d-body > h2:first-child { margin-top: 6px; }
 .detail.negocio { grid-template-areas: "media media" "head side" "body side"; }
 .negocio > .ficha-media { grid-area: media; }
-@media (max-width: 860px) {
+@media (max-width: 839px), (max-width: 860px) and (max-aspect-ratio: 1/1), (max-width: 860px) and (max-height: 599px) {
   .detail.ficha, .detail.ficha.sin-media, .detail.negocio { grid-template-columns: minmax(0, 1fr); grid-template-areas: "media" "head" "side" "body"; row-gap: 20px; }
   /* De lado a lado, como la cabecera de la ficha en la app. */
   .ficha > .ficha-media, .negocio > .ficha-media { position: relative; top: auto; width: calc(100% + 40px); margin: 0 -20px; border-radius: 0; }
@@ -1014,12 +1020,12 @@ details.mas-menu.compartir[open] > .mas-lista { animation: mov-crece var(--mov-b
    Lo publicado justo después del nombre y una línea de estado; el contacto,
    las redes y «Cómo llegar» a la derecha en el escritorio y al final en el
    móvil. */
-@media (max-width: 860px) {
+@media (max-width: 839px), (max-width: 860px) and (max-aspect-ratio: 1/1), (max-width: 860px) and (max-height: 599px) {
   .detail.negocio.ordenada { grid-template-areas: "media" "head" "body" "side"; }
 }
 .negocio.ordenada .side { position: static; }
 /* En el escritorio, la portada más baja: lo publicado se ve al entrar. */
-@media (min-width: 861px) { .negocio.ordenada > .ficha-media--negocio { max-height: 300px; } }
+@media (min-width: 861px), (min-width: 840px) and (min-aspect-ratio: 1/1) and (min-height: 600px) { .negocio.ordenada > .ficha-media--negocio { max-height: 300px; } }
 .negocio.ordenada .contacto-h { margin-top: 0; }
 .negocio.ordenada .d-body > h2:first-child { margin-top: 0; }
 /* El favorito: un corazón neutro junto a ⋮ (coral solo para el botón

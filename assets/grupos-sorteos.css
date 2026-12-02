@@ -78,7 +78,7 @@ section.grupo-ficha { padding: 14px 16px; margin: 0 0 18px; border-radius: 22px;
 
 /* La página del sorteo: la portada del negocio arriba, de lado a lado (es
    apaisada), y debajo lo de siempre de una ficha. */
-@media (min-width: 861px) {
+@media (min-width: 861px), (min-width: 840px) and (min-aspect-ratio: 1/1) and (min-height: 600px) {
   .detail.ficha.sorteo:not(.sin-media) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-areas: "media media" "head side" "body side"; }
   .detail.ficha.sorteo > .ficha-media { position: relative; top: auto; }
 }
