@@ -207,9 +207,16 @@ for (const [nombre, w, h, lateral] of [['escritorio', 1440, 900, true], ['tablet
   ok(await p.$eval('#view h1', (e) => e.textContent.trim()) === 'Publicar', 'Publicar: su título');
   ok((await p.$$eval('.crear > .crear-arriba .neg-tile.grande', (es) => es.length)) === 4, 'Publicar: las cuatro principales, en baldosas grandes');
   ok(!!(await p.$('details.crear-mas')), 'Publicar: «Más formas de publicar ▾»');
-  ok(await p.$eval('#pubsT', (e) => e.textContent.trim()) === 'Publicaciones', 'Publicar: «Publicaciones» debajo');
+  // Publicar solo crea (§4zzz-pubfacil): la foto arriba y «Tus publicaciones»,
+  // que lleva a Negocio › Publicaciones (la lista).
+  ok(!!(await p.$('a.pub-fila-foto[href="/panel/publicaciones/nueva-flash?foto=1"]')), 'Publicar: «Hazle una foto a tu pizarra o cartel» arriba');
+  ok(!!(await p.$('a.pub-fila[href="/panel/publicaciones"]')), 'Publicar: «Tus publicaciones» lleva a la lista');
+  ok(!(await p.$('#pubsT')), 'Publicar: sin la lista (está en Negocio)');
   ok(!(await p.$('.page-head a[href="/panel/publicaciones/nueva-flash"]')), 'Publicar: sin «Nueva oferta» arriba (un solo camino)');
-  ok((await p.$$eval('#filtroArch button', (es) => es.map((b) => b.textContent))).every((x) => !/^Tod[ao]s?\b/.test(x)), 'Publicar: chips sin «Todas»');
+  await p.goto(`${web.BASE}/panel/publicaciones`);
+  await p.waitForSelector('#pubsT', { timeout: 15000 });
+  ok(await p.$eval('#nav a.nav[aria-current]', (a) => a.getAttribute('href')) === '/panel/negocio', 'Publicaciones: de la sección Negocio');
+  ok((await p.$$eval('#filtroArch button', (es) => es.map((b) => b.textContent))).every((x) => !/^Tod[ao]s?\b/.test(x)), 'Publicaciones: chips sin «Todas»');
   // «Imprimir cartel» (§4zzz-cartel): a la página de la web, en otra pestaña;
   // una exclusiva o una +18, sin enlace (el botón dice por qué).
   const acc = await p.evaluate(() => {
@@ -234,7 +241,7 @@ for (const [nombre, w, h, lateral] of [['escritorio', 1440, 900, true], ['tablet
   const { ctx, p } = await abre({}, 'negocio/en-el-local');
   await p.waitForSelector('.neg-tiles');
   await p.waitForTimeout(600);
-  ok(JSON.stringify(await textos(p, '.neg-grupo > h2')) === JSON.stringify(['Tu ficha', 'Que vuelvan', 'En el local', 'Agenda y equipo', 'Cifras, plan y ayuda', 'Zona delicada · solo el propietario']), 'Negocio: los grupos de la app, en orden');
+  ok(JSON.stringify(await textos(p, '.neg-grupo > h2')) === JSON.stringify(['Publicaciones', 'Tu ficha', 'Que vuelvan', 'En el local', 'Agenda y equipo', 'Cifras, plan y ayuda', 'Zona delicada · solo el propietario']), 'Negocio: los grupos de la app, en orden');
   ok(await p.evaluate(() => document.activeElement?.id === 'gt-en-el-local'), 'Negocio: /panel/negocio/en-el-local baja a su grupo');
   ok(await p.$eval('#nav .nav-sub a[href="/panel/negocio/en-el-local"]', (a) => a.getAttribute('aria-current')) === 'page', 'Negocio: el grupo, marcado en el menú');
   const ficha = await textos(p, '#g-tu-ficha .neg-tile > span:last-child');
@@ -303,7 +310,7 @@ for (const [nombre, w, h, lateral] of [['escritorio', 1440, 900, true], ['tablet
   ok(await hash(p) === '/panel' && !!(await p.$('#view .hoy-cab')), '/panel abre Hoy y se queda en /panel');
   await p.evaluate(() => { go('/panel/publicaciones?estado=borrador'); });
   await p.waitForTimeout(900);
-  ok(await hash(p) === '/panel/publicar?estado=borrador', '/panel/publicaciones?estado=… → /panel/publicar?estado=…');
+  ok(await hash(p) === '/panel/publicaciones?estado=borrador', '/panel/publicaciones?estado=… se queda (la lista, en Negocio; §4zzz-pubfacil)');
   await p.evaluate(() => { go('/panel/publicaciones/nueva-flash'); });
   await p.waitForTimeout(900);
   ok(await hash(p) === '/panel/publicaciones/nueva-flash' && await p.$eval('#nav a[href="/panel/publicar"]', (a) => a.getAttribute('aria-current')) === 'true', 'Nueva oferta: se queda y marca Publicar');
