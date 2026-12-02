@@ -339,7 +339,7 @@ try {
       await pg.reload();
       await pintada('publicar');
       a = await aqui();
-      ok(`${nombre}: recargar en /panel/publicar?estado=borrador la vuelve a abrir`, a.ruta === '/panel/publicar' && /estado=borrador/.test(a.q) && a.on === '/panel/publicar', JSON.stringify(a));
+      ok(`${nombre}: /panel/publicar?estado=borrador lleva a Negocio › Publicaciones con su filtro (§4zzz-pubfacil)`, a.ruta === '/panel/publicaciones' && /estado=borrador/.test(a.q) && a.on === '/panel/negocio', JSON.stringify(a));
       await pg.goto(`${BASE}/panel/negocio/en-el-local`);
       await pintada('negocio');
       await pg.reload();

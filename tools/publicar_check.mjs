@@ -70,7 +70,9 @@ ok('8. publicar algo ya terminado: no', tiene("if (publicar && !alas && acaba &&
   && tiene("Ya ha terminado: cambia las fechas para publicarla."));
 
 // 9
-ok('9. «Activar» no en un borrador terminado', tiene("o.status === 'draft' && !(finDe(o) && new Date(finDe(o)) < new Date()) ? `<button type=\"button\" class=\"btn sm ghost\" data-act=\"activate\""));
+// Desde «Publicar fácil» (§4zzz-pubfacil) «Activar» es el botón de la tarjeta.
+ok('9. «Activar» no en un borrador terminado', tiene("const activable = o.status === 'draft' && !o.publish_at && !(finDe(o) && new Date(finDe(o)) < new Date());")
+  && tiene('activable ? `<button type="button" class="btn sm" data-act="activate"'));
 
 // 10
 ok('10. Primeros pasos mira «publicadas»', tiene('cuentas?.publicadas != null ? cuentas.publicadas === 0'));

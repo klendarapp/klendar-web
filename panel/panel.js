@@ -1556,10 +1556,13 @@ const SECCIONES = [
  * (para marcarlo en el menú). Lo delicado y «Salir del equipo» van al final
  * de Negocio, sin entrada propia (como la app). */
 const GRUPOS_NEGOCIO = [
+  // Arriba, la lista de lo publicado (antes en Publicar), «Lo que se repite» y
+  // el Calendario (§4zzz-pubfacil de la app, parte 3).
+  ['publicaciones', ['publicaciones', 'series', 'calendario']],
   ['tu-ficha', ['ficha', 'carta', 'cerrados', 'resenas', 'preguntas', 'estaba-cerrado']],
   ['que-vuelvan', ['fidelizar', 'sellos', 'bonos', 'cupon', 'cumpleanos', 'habituales', 'mensajes', 'sorteos']],
   ['en-el-local', ['cola', 'aforo', 'pedidos', 'encargos', 'encargos-cosas', 'menu-del-dia', 'antes-de-cerrar', 'wifi-clientes', 'cartel-local', 'tele', 'partidos', 'grupos']],
-  ['agenda-y-equipo', ['series', 'calendario', 'equipo', 'rrpp']],
+  ['agenda-y-equipo', ['equipo', 'rrpp']],
   ['cifras', ['informe', 'plan', 'ayuda']],
 ];
 /** La sección de una pantalla. Lo de publicar es de Publicar para quien
@@ -1567,6 +1570,9 @@ const GRUPOS_NEGOCIO = [
  * mirar, cuelga de Hoy, como «Ver todo» de la app). */
 function seccionDe(page) {
   if (page === 'alta') return null;
+  // La lista de lo publicado vive en Negocio (§4zzz-pubfacil); el formulario
+  // (`/panel/publicaciones/<id>`), en Publicar.
+  if (page === 'publicaciones' && !currentRoute()[1]) return 'negocio';
   if (['hoy', 'festivo'].includes(page)) return 'hoy';
   if (['validar', 'momento'].includes(page)) return 'validar';
   if (['publicar', 'publicaciones', 'novedades', 'asistentes', 'cartel'].includes(page)) return gestiona() && !bloqueado() ? 'publicar' : 'hoy';
@@ -1814,11 +1820,11 @@ async function route() {
   // Con la barra de abajo del móvil, que el formulario de publicación esconde.
   document.body.classList.remove('con-barra-pub');
   let [page, param] = currentRoute();
-  // `/panel/publicaciones` (sin más, también con `?estado=`) es Publicar: a
-  // su dirección, con lo que lleve detrás.
-  if (page === 'publicaciones' && !param) {
-    page = 'publicar';
-    history.replaceState(null, '', `/panel/publicar${location.search}`);
+  // La lista de lo publicado pasa a Negocio › Publicaciones (§4zzz-pubfacil):
+  // `/panel/publicar?estado=…` (enlaces de avisos y de antes), a su sitio.
+  if (page === 'publicar' && !param && ['estado', 'extend'].some((k) => new URLSearchParams(location.search).has(k))) {
+    page = 'publicaciones';
+    history.replaceState(null, '', `/panel/publicaciones${location.search}`);
     RUTA_ANTES = aqui();
   }
   const pedida = page;
@@ -2544,9 +2550,45 @@ PAGES.publicaciones = async (v, param) => {
   if (param === 'nueva-flash') return offerForm(v, null, 'flash_offer', desde);
   if (param === 'nuevo-evento') return offerForm(v, null, 'future_event', desde);
   if (param) return offerForm(v, param);
-  // Sin más, es Publicar (la dirección vieja la cambia `route`).
-  return PAGES.publicar(v);
+  // Sin más, la lista de lo publicado (Negocio › Publicaciones).
+  return PAGES.publicar(v, 'lista');
 };
+
+// ── Publicar: solo crear (§4zzz-pubfacil, parte 3) ───────────────────────────
+/** Arriba «Hazle una foto a tu pizarra o cartel» (el formulario con la foto
+ * ya pedida: la IA lo deja como oferta o evento), las baldosas de «¿Qué
+ * quieres publicar?», «Tus publicaciones» con su resumen (lleva a Negocio ›
+ * Publicaciones) y «Seguir con un borrador» con los tres últimos. */
+async function publicarCrea(v) {
+  const [cuentasRaw, borradores] = await Promise.all([
+    rpc('my_business_offer_counts', { p_business: BIZ.id }).catch(() => null),
+    pubsElegidas(['borrador']).catch(() => []),
+    !herrAhora() ? herrEstado() : null,
+  ]);
+  const cuentas = cuentasRaw || {};
+  const n = (k) => Number(cuentas[k]) || 0;
+  const crear = BIZ.entity?.pending ? `<p class="muted crear-bloqueado">${esc(I18N.t('Podrás publicar cuando verifiquemos la entidad.'))}</p>`
+    : await herrCrearHtml();
+  const resumen = [
+    n('activas') ? bi(n('activas') === 1 ? '1 activa' : `${n('activas')} activas`, `${n('activas')} active`) : '',
+    n('borrador') ? bi(n('borrador') === 1 ? '1 borrador' : `${n('borrador')} borradores`, n('borrador') === 1 ? '1 draft' : `${n('borrador')} drafts`) : '',
+  ].filter(Boolean).join(' · ') || (n('total') ? `${I18N.t('Terminadas')} ${n('terminada')}` : bi('Aún no has publicado nada', 'You haven’t published anything yet'));
+  const fila = (href, icono, tit, sub, extra = '') => `<a class="pub-fila${extra}" href="${href}">${ms(icono)}<span class="pub-fila-txt"><b>${esc(tit)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${ms('chevron_right')}</a>`;
+  const ultimos = (borradores || []).filter((o) => o.status === 'draft').slice(0, 3);
+  v.innerHTML = `
+    <div class="page-head"><h1>${esc(bi('Publicar', 'Publish'))}</h1></div>
+    ${BIZ.verification_status === 'pending' ? lineaVerificacion() : ''}
+    ${BIZ.entity?.pending ? '' : fila('/panel/publicaciones/nueva-flash?foto=1', 'photo_camera', bi('Hazle una foto a tu pizarra o cartel', 'Take a photo of your chalkboard or poster'), bi('Lo preparamos por ti: oferta o evento. Tú lo revisas y publicas.', 'We get it ready for you: an offer or an event. You check it and publish.'), ' pub-fila-foto')}
+    ${crear}
+    <div id="ideasIA" class="publicar-ideas"></div>
+    ${fila('/panel/publicaciones', 'campaign', bi('Tus publicaciones', 'Your publications'), resumen)}
+    ${ultimos.length ? `<h2 class="pub-borr-tit">${esc(bi('Seguir con un borrador', 'Continue a draft'))}</h2>
+      ${ultimos.map((o) => fila(`/panel/publicaciones/${esc(o.id)}`, o.kind === 'flash_offer' ? 'local_offer' : 'event', o.title || '—', fmtDate(o.created_at))).join('')}` : ''}`;
+  I18N.translate(v);
+  herrCrearActiva(v);
+  // «Ideas para esta semana» (como la pestaña Publicar de la app).
+  if (window.KAyudas && BIZ.verification_status !== 'rejected') KAyudas.tarjeta($('#ideasIA', v));
+}
 
 // ── Publicar ────────────────────────────────────────────────────────────────
 // Como la pestaña Publicar del modo negocio de la app (Iván, 23-11;
@@ -2558,7 +2600,10 @@ PAGES.publicaciones = async (v, param) => {
 // doble). Solo quien gestiona: el personal no tiene Publicar y, si llega
 // aquí (un enlace, «Ver todo» de Hoy en una entidad), ve la lista para
 // mirar, como «Ver todo» en la app. Parado, solo el aviso (como la app).
-PAGES.publicar = async (v) => {
+PAGES.publicar = async (v, modo) => {
+  // Publicar solo crea (§4zzz-pubfacil): la lista, en Negocio › Publicaciones
+  // (`modo` «lista»). El personal no publica: su lista, para mirar.
+  if (modo !== 'lista' && gestiona() && !bloqueado()) return publicarCrea(v);
   if (bloqueado()) {
     if (!gestiona()) { go('/panel/hoy', true); return; }
     v.innerHTML = `<div class="page-head"><h1>${esc(bi('Publicar', 'Publish'))}</h1></div>${avisoParado(cobro())}`;
@@ -2584,21 +2629,15 @@ PAGES.publicar = async (v) => {
   // «¿Qué quieres publicar?»: a quien gestiona. Una entidad aún sin
   // comprobar no publica (la base tampoco la deja); sin verificar, puede
   // preparar, con la línea de arriba (como la app).
-  const crear = !gestiona() ? ''
-    : BIZ.entity?.pending ? `<p class="muted crear-bloqueado">${esc(I18N.t('Podrás publicar cuando verifiquemos la entidad.'))}</p>`
-      : await herrCrearHtml();
   // Las cargadas del filtro elegido; las acciones buscan aquí la suya.
   const offers = [...primera];
   let hayMas = primera.length >= POR_PARTE;
   OTROS_LOCALES = otros || [];
   // El personal: la lista para mirar, con su título de siempre.
-  const pubTit = `<h${gestiona() ? 2 : 1} id="pubsT">${esc(bi('Publicaciones', 'Publications'))}</h${gestiona() ? 2 : 1}>`;
+  const pubTit = `<h1 id="pubsT">${esc(bi('Publicaciones', 'Publications'))}</h1>`;
   v.innerHTML = `
-    ${gestiona() ? `<div class="page-head"><h1>${esc(bi('Publicar', 'Publish'))}</h1></div>
-    ${BIZ.verification_status === 'pending' ? lineaVerificacion() : ''}
-    ${crear}
-    <div id="ideasIA" class="publicar-ideas"></div>` : ''}
     <div class="page-head pubs-cab">${pubTit}<span class="spacer"></span>
+      <a class="btn sm ghost" href="/panel/calendario">${esc(bi('Calendario', 'Calendar'))}</a>
       <button class="btn sm ghost" id="csv">Exportar CSV</button></div>
     ${esEntidad() ? '' : helpBox('¿Oferta o evento?', bi('<p><b>Oferta</b>: de unas horas a varios días, o cada semana, con cuenta atrás y aforo («café + tostada 2,50 € hasta mediodía»). <b>Evento</b>: algo con fecha, que se guarda en la agenda y puede admitir reserva de plaza.</p>',
       '<p><b>Offer</b>: from a few hours to several days, or every week, with a countdown and a limit (“coffee + toast €2.50 until noon”). <b>Event</b>: something with a date, which people save to their agenda and where people can reserve a place.</p>'))}
@@ -2622,49 +2661,6 @@ PAGES.publicar = async (v) => {
     $('#rules').innerHTML = reglas.length ? `<p class="muted small">${esc(bi(`${reglas.length === 1 ? '1 publicación se repite sola' : `${reglas.length} publicaciones se repiten solas`}: las ves en «Lo que se repite».`,
       `${reglas.length === 1 ? '1 publication repeats' : `${reglas.length} publications repeat`} automatically: see them in “What repeats”.`))} <a class="link" href="/panel/series">${esc(bi('Abrir', 'Open'))}</a></p>` : '';
   };
-
-  async function repetirDialogo(offerId) {
-    const o = offers.find((x) => x.id === offerId) || {};
-    const evento = o.kind === 'future_event';
-    const ini = evento ? o.event_at : o.redeem_start_at;
-    const fin = evento ? o.event_end_at : o.redeem_end_at;
-    const hIni = ini ? partesNegocio(new Date(ini)) : null;
-    const diaIni = ini ? new Date(new Date(ini).toLocaleString('en-US', { timeZone: TZ })).getDay() : null;
-    const durIni = ini && fin ? Math.round((new Date(fin) - new Date(ini)) / 6e4) : null;
-    const durOpts = [['60', '1 hora'], ['120', '2 horas'], ['180', '3 horas'], ['240', '4 horas'], ['480', 'Toda la tarde (8 h)']];
-    if (durIni && durIni >= 15 && durIni <= 1440 && !durOpts.some((d) => Number(d[0]) === durIni)) {
-      durOpts.push([String(durIni), `${Math.round(durIni / 6) / 10} h`]);
-      durOpts.sort((a, b) => Number(a[0]) - Number(b[0]));
-    }
-    const r = await modal({
-      title: 'Repetir cada semana',
-      intro: evento
-        ? bi(`«${esc(o.title || '')}» se publicará sola una semana antes de cada fecha, a la misma hora, con su aforo y sus reservas. Puedes pausarla cuando quieras.`,
-          `“${esc(o.title || '')}” will be posted automatically a week before each date, at the same time, with its capacity and bookings. You can pause it whenever you like.`)
-        : bi(`«${esc(o.title || '')}» se publicará sola los días y la hora que elijas, con su cuenta atrás y su aforo. Puedes pausarla cuando quieras.`,
-          `“${esc(o.title || '')}” will be posted on its own on the days and at the time you choose, with its countdown and its limit. You can pause it whenever you like.`),
-      submit: 'Crear la repetición',
-      // Cualquier combinación de días, como en la app (de lunes a domingo).
-      fields: [
-        ...[[1, 'Lunes'], [2, 'Martes'], [3, 'Miércoles'], [4, 'Jueves'], [5, 'Viernes'], [6, 'Sábado'], [0, 'Domingo']]
-          .map(([d, n]) => ({ name: `d${d}`, type: 'checkbox', label: n, value: evento && diaIni != null ? d === diaIni : d >= 1 && d <= 5 })),
-        { name: 'hora', type: 'time', label: '¿A qué hora empieza?', required: true,
-          value: hIni ? `${String(hIni.h).padStart(2, '0')}:${String(hIni.min).padStart(2, '0')}` : '17:00' },
-        { name: 'duracion', type: 'select', label: '¿Cuánto dura?', value: durIni && durOpts.some((d) => Number(d[0]) === durIni) ? String(durIni) : '120', options: durOpts },
-      ],
-    });
-    if (!r) return;
-    const dias = [0, 1, 2, 3, 4, 5, 6].filter((d) => r[`d${d}`]);
-    if (!dias.length) { toast('Marca al menos un día.', true); return; }
-    try {
-      await rpc('save_offer_rule', {
-        p_business: BIZ.id, p_offer: offerId, p_weekdays: dias,
-        p_start_time: r.hora, p_duration_min: Number(r.duracion),
-      });
-      toast('Se repetirá sola');
-      renderRules();
-    } catch (e) { toast(friendly(e.message), true); }
-  }
 
   // Otros chips: la primera parte de esos estados.
   const cambiaFiltro = async () => {
@@ -2744,14 +2740,6 @@ PAGES.publicar = async (v) => {
       b.onclick = async () => {
         const id = b.dataset.id;
         try {
-          if (b.dataset.act === 'serie') {
-            await serieDialogo(offers.find((x) => x.id === id) || { id });
-            return;
-          }
-          if (b.dataset.act === 'repeat') {
-            await repetirDialogo(id);
-            return;
-          }
           if (b.dataset.act === 'extend') {
             await ampliarDialogo(offers.find((x) => x.id === id));
             return;
@@ -2825,15 +2813,12 @@ PAGES.publicar = async (v) => {
   ].map(([c, h]) => [c, I18N.t(h)]));
   };
   render();
-  herrCrearActiva(v);
-  // «Ideas para esta semana» (como la pestaña Publicar de la app).
-  if (gestiona() && window.KAyudas && BIZ.verification_status !== 'rejected') KAyudas.tarjeta($('#ideasIA', v));
   if (gestiona()) renderRules().catch((e) => toast(friendly(e.message), true));
   // Desde el aviso «tu oferta termina en 1 h» (Tu cuenta → notificaciones).
   const qx = new URLSearchParams(location.search);
   const aAmpliar = qx.get('extend') && (offers.find((x) => x.id === qx.get('extend')) || await miPublicacion(qx.get('extend')).catch(() => null));
   if (aAmpliar) {
-    cambiaDireccion('/panel/publicar');
+    cambiaDireccion('/panel/publicaciones');
     ampliarDialogo(aAmpliar);
   }
 };
@@ -3001,14 +2986,21 @@ function accionesPub(o) {
   // cancelada. Una oferta, mañana a la misma hora; un evento, el mismo
   // día de la semana siguiente a la misma hora.
   const repetir = estadoPub(o) === 'agotada' || estadoPub(o) === 'terminada' || estadoPub(o) === 'cancelada';
+  // El botón según el estado (§4zzz-pubfacil): Repetir (agotada, terminada o
+  // cancelada), Activar (un borrador por venir) o Editar; lo demás, en «Más».
+  const activable = o.status === 'draft' && !o.publish_at && !(finDe(o) && new Date(finDe(o)) < new Date());
+  const editar = `/panel/publicaciones/${esc(o.id)}`;
+  const principal = repetir ? `<a class="btn sm" href="${crear}&repeat=1">${o.kind === 'flash_offer' ? 'Repetir mañana' : 'Repetir'}</a>`
+    : activable ? `<button type="button" class="btn sm" data-act="activate" data-id="${esc(o.id)}">Activar</button>`
+      : `<a class="btn sm" href="${editar}">Editar</a>`;
   return `<div class="actions">
-    <a class="btn sm" href="/panel/publicaciones/${esc(o.id)}">Editar</a>
-    ${cifras}
-    ${asistentes}
-    ${sePuedePausar(o) ? `<button type="button" class="btn sm ghost" data-act="pause" data-id="${esc(o.id)}">Pausar</button>` : o.status === 'draft' && !(finDe(o) && new Date(finDe(o)) < new Date()) ? `<button type="button" class="btn sm ghost" data-act="activate" data-id="${esc(o.id)}">Activar</button>` : ''}
+    ${principal}
     <details class="mas"><summary class="btn sm ghost">Más</summary><div class="mas-menu">
+      ${repetir || activable ? `<a href="${editar}">Editar</a>` : ''}
+      <button type="button" data-act="stats" data-id="${esc(o.id)}">Cifras</button>
+      ${o.kind === 'future_event' && o.reservations_enabled ? `<a href="/panel/asistentes/${esc(o.id)}">Asistentes</a>` : ''}
+      ${sePuedePausar(o) ? `<button type="button" data-act="pause" data-id="${esc(o.id)}">Pausar</button>` : ''}
       <a href="${crear}">Crear a partir de esta</a>
-      ${repetir ? `<a href="${crear}&repeat=1">${o.kind === 'flash_offer' ? 'Repetir mañana' : 'Repetir'}</a>` : ''}
       ${o.kind === 'flash_offer' && o.status === 'active' && new Date(o.redeem_end_at) > new Date() ? `<button type="button" data-act="extend" data-id="${esc(o.id)}">Ampliar 1 h</button>` : ''}
       ${OTROS_LOCALES.length && o.status !== 'cancelled' ? `<button type="button" data-act="locales" data-id="${esc(o.id)}">Publicar en otros locales…</button>` : ''}
       ${difundir}
@@ -3019,7 +3011,7 @@ function accionesPub(o) {
 /** «Tus publicaciones» en tarjetas: la misma que verá la gente y, debajo,
  * su estado, sus cifras y lo que se puede hacer con ella. Pulsar la tarjeta
  * la edita (o, a quien no publica, abre su ficha). */
-const tarjetasPublicaciones = (rows) => `<div class="pubs">${rows.map((o) => `
+const tarjetasPublicaciones = (rows) => `<div class="pubs pubs-negocio">${rows.map((o) => `
   <div class="pub-item pub-${estadoPub(o)}">
     <div class="tjv" translate="no">${tarjetaPanel(o, { href: hrefPub(o) })}</div>
     <div class="pub-meta">
@@ -4766,7 +4758,10 @@ async function offerForm(v, id, kindDefault, desde = null) {
   // «Rellenar desde…» una foto (panel/foto.js), un enlace o un texto (panel/enlace.js): llena el formulario para
   // revisarlo. Nunca publica. Con el enlace y el texto apagados, solo la foto, como siempre.
   if (!id && !desde && !partido?.id && !ideaIA && window.KFotoRellena) {
-    (window.KEnlaceRellena || KFotoRellena).oferta($('#fotoRellena', v), {
+    // «Hazle una foto a tu pizarra o cartel» (Publicar, `?foto=1`): con la
+    // foto ya pedida (§4zzz-pubfacil).
+    const conFoto = /[?&]foto=1/.test(location.search);
+    (conFoto ? KFotoRellena : (window.KEnlaceRellena || KFotoRellena)).oferta($('#fotoRellena', v), {
       campo, pon, val,
       // El sitio (enlace o texto): se pone sin punto en el mapa. «Más opciones» sigue plegado (su línea
       // lo dice) y «Falta: sitio» lleva hasta el mapa.
@@ -4786,7 +4781,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
         renderPhotos();
         return true;
       },
-    });
+    }, conFoto ? { abrir: true } : undefined);
   }
   const cierraMenuTpl = () => { const d = $('.tpl-menu', v); if (d) d.open = false; };
   $('#usarTpl', v).onclick = async () => {

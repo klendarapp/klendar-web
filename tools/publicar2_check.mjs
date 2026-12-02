@@ -38,7 +38,7 @@ ok('1. se pausa una activa', reglas.sePuedePausar(pub('active')));
 ok('1. se pausa una agotada', reglas.sePuedePausar(pub('sold_out')));
 ok('1. no lo que ha terminado', !reglas.sePuedePausar(pub('sold_out', { redeem_end_at: hora(-0.1) })));
 ok('1. ni un borrador', !reglas.sePuedePausar(pub('draft')));
-ok('1. el botón usa la regla', tiene('${sePuedePausar(o) ? `<button type="button" class="btn sm ghost" data-act="pause"'));
+ok('1. el botón usa la regla', tiene('${sePuedePausar(o) ? `<button type="button" data-act="pause"'));
 ok('2. se comparte una activa y una agotada', reglas.seComparte(pub('active')) && reglas.seComparte(pub('sold_out')));
 ok('2. no una programada', !reglas.seComparte(pub('draft', { publish_at: hora(24) })));
 ok('2. ni terminada, cancelada o en revisión', !reglas.seComparte(pub('expired')) && !reglas.seComparte(pub('cancelled'))

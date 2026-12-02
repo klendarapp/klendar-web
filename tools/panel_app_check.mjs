@@ -131,7 +131,7 @@ for (const [nombre, w, h, lateral] of [['escritorio', 1440, 900, true], ['tablet
   ok(await visible(p, '#tabbar') === !lateral, `${nombre}: barra de abajo ${lateral ? 'escondida' : 'a la vista'}`);
   if (lateral) {
     ok(JSON.stringify(await textos(p, '#nav > a.nav > span:last-child')) === JSON.stringify(['Hoy', 'Validar', 'Publicar', 'Negocio']), `${nombre}: las cuatro, en el orden de la app`);
-    ok(JSON.stringify(await textos(p, '#nav .nav-sub a')) === JSON.stringify(['Tu ficha', 'Que vuelvan', 'En el local', 'Agenda y equipo', 'Cifras, plan y ayuda']), `${nombre}: los grupos de Negocio, en orden`);
+    ok(JSON.stringify(await textos(p, '#nav .nav-sub a')) === JSON.stringify(['Publicaciones', 'Tu ficha', 'Que vuelvan', 'En el local', 'Agenda y equipo', 'Cifras, plan y ayuda']), `${nombre}: los grupos de Negocio, en orden`);
     ok(await p.$eval('#nav a[href="/panel/hoy"]', (a) => a.getAttribute('aria-current')) === 'page', `${nombre}: Hoy marcada como la página`);
   } else {
     ok(JSON.stringify(await textos(p, '#tabbar a > span:last-child')) === JSON.stringify(['Hoy', 'Validar', 'Publicar', 'Negocio']), `${nombre}: la barra con las cuatro`);

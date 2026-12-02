@@ -147,38 +147,6 @@ PAGES.series = async (v) => {
   });
 };
 
-/** «Serie…» en el menú de una publicación: una serie nueva, una de las que
- * hay o ninguna. Devuelve true si ha cambiado algo. */
-async function serieDialogo(o) {
-  const lista = await seriesDeNegocio();
-  const activas = lista.filter((s) => s.status === 'active');
-  const actual = lista.find((s) => (s.offer_ids || []).includes(o.id));
-  const r = await modal({
-    title: bi('Forma parte de una serie', 'Part of a series'),
-    intro: esc(bi('Quien siga la serie recibirá un aviso con cada fecha nueva.', 'People who follow the series get a notification with each new date.')),
-    fields: [
-      { name: 'serie', type: 'select', label: bi('Serie', 'Series'), value: actual?.id || (activas.length ? '' : '+'), options: [
-        ['', bi('No forma parte de ninguna', "It isn't part of any")],
-        ...activas.map((s) => [s.id, `${s.name} · ${seguidoresTxt(s.followers || 0)}`]),
-        ['+', bi('Una serie nueva', 'A new series')],
-      ] },
-      { name: 'name', label: bi('Nombre de la serie nueva', 'New series name'), value: o.title || '', maxlength: 90,
-        placeholder: bi('Ej.: Micro abierto de los jueves', 'E.g. Thursday open mic'),
-        help: bi('Solo si eliges «Una serie nueva».', 'Only if you choose “A new series”.') },
-    ],
-  });
-  if (!r) return false;
-  if (r.serie === (actual?.id || '')) return false;
-  try {
-    await rpcSerie('set_offer_series', {
-      p_offer: o.id,
-      p_series: r.serie && r.serie !== '+' ? r.serie : null,
-      p_name: r.serie === '+' ? r.name : null,
-    });
-    toast(bi('Guardado', 'Saved'));
-    return true;
-  } catch (e) { toast(errorSerieTxt(e), true); return false; }
-}
 
 /** La tarjeta del Informe: cuántas personas siguen cada serie (hoy). */
 async function informeSeriesHtml() {

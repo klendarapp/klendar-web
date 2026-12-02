@@ -169,8 +169,11 @@ function negHerramientas(c) {
       c.edit && !c.ent && negLleva(c, 'groups', (o) => herrSi(o, 'groups', 'enabled'))],
     ['webWidget', 'en-el-local', 'code', bi('En tu web', 'On your website'), bi('Klendar en tu web', 'Klendar on your website'), 'widget', true],
     // ── Agenda y equipo ──
-    ['series', 'agenda-y-equipo', 'event_repeat', bi('Se repite', 'Repeats'), bi('Lo que se repite', 'What repeats'), '/panel/series', true],
-    ['calendar', 'agenda-y-equipo', 'calendar_month', bi('Calendario', 'Calendar'), null, '/panel/calendario', true],
+    // Arriba (§4zzz-pubfacil, parte 3): lo publicado, «Lo que se repite» y el
+    // Calendario.
+    ['publications', 'publicaciones', 'campaign', bi('Publicaciones', 'Publications'), null, '/panel/publicaciones', true],
+    ['series', 'publicaciones', 'event_repeat', bi('Se repite', 'Repeats'), bi('Lo que se repite', 'What repeats'), '/panel/series', true],
+    ['calendar', 'publicaciones', 'calendar_month', bi('Calendario', 'Calendar'), null, '/panel/calendario', true],
     ['team', 'agenda-y-equipo', 'group', bi('Equipo', 'Team'), null, '/panel/equipo', c.edit],
     ['promoters', 'agenda-y-equipo', 'badge', 'RRPP', bi('RRPP', 'Promoters'), '/panel/rrpp', c.edit && !c.ent],
     // Las listas de la puerta: el personal siempre (es lo suyo); quien
@@ -191,6 +194,7 @@ const pegatinaUrl = () => new URL(`${I18N.pub === 'en' ? '/en/poster/sticker/' :
 /** El título de un grupo (los de la app). */
 function negTitulo(g, lista, c) {
   return {
+    publicaciones: bi('Publicaciones', 'Publications'),
     'tu-ficha': bi('Tu ficha', 'Your page'),
     'que-vuelvan': bi('Que vuelvan', 'Bring them back'),
     // Una entidad no tiene local: ahí solo le quedan la tele y la web.
@@ -250,13 +254,31 @@ function negEncaja(t, terminos) {
   const palabras = pajar.flatMap((h) => h.split(/[\s,.:;()«»"\/-]+/)).filter(Boolean);
   return terminos.every((x) => palabras.some((w) => w.startsWith(x)) || (x.length >= 3 && pajar.some((h) => h.includes(x))));
 }
-/** Lo que encuentra [q]: [las de Negocio, las de «Otras herramientas»]. */
+/** Lo de Publicar en el buscador de Negocio (§4zzz-pubfacil, parte 3): con
+ * sus palabras, solo a quien publica. Como baldosas: [clave, '', icono,
+ * nombre, palabras, destino]. */
+function negPublicar(c = negContexto()) {
+  if (!gestiona() || BIZ.entity?.pending) return [];
+  return [
+    ...(c.ent ? [] : [['pub-oferta', '', 'local_offer', bi('Publicar una oferta', 'Publish an offer'), 'oferta offer descuento', '/panel/publicaciones/nueva-flash']]),
+    ['pub-evento', '', 'event', bi('Publicar un evento', 'Publish an event'), 'evento event concierto', '/panel/publicaciones/nuevo-evento'],
+    ['pub-novedad', '', 'post_add', bi('Publicar una novedad', 'Post some news'), 'novedad news post', '/panel/novedades'],
+    ['pub-foto', '', 'photo_camera', bi('Publicar desde una foto', 'Publish from a photo'), 'foto photo pizarra cartel', '/panel/publicaciones/nueva-flash?foto=1'],
+  ];
+}
+/** Lo que encuentra [q]: [las de Negocio, las de «Otras herramientas», lo de
+ * Publicar]. */
 function negBusca(q, c = negContexto()) {
   const terminos = negTerminos(q);
   if (!terminos.length) return null;
+  const pub = negPublicar(c).filter((t) => {
+    const palabras = negPliega(`${t[3]} ${t[4]} ${bi('Publicar', 'Publish')}`).split(/[\s,.:;()«»"\/-]+/).filter(Boolean);
+    return terminos.every((x) => palabras.some((w) => w.startsWith(x)));
+  }).map(([k, g, ic, n, , d]) => [k, g, ic, n, null, d]);
   return [
     negGrupos(c).flatMap(([, , lista]) => lista).filter((t) => negEncaja(t, terminos)),
     negOtras(c).filter((t) => negEncaja(t, terminos)),
+    pub,
   ];
 }
 const NEG_OTRAS_LINEA = () => bi('Las que tu tipo de negocio no trae. Puedes usarlas igual.', 'The ones your type of business doesn’t come with. You can still use them.');
@@ -287,14 +309,16 @@ function negPintaBusqueda(v, q) {
     if (n.textContent) n.textContent = '';
     return;
   }
-  const [hay, otras] = r;
-  const total = hay.length + otras.length;
+  const [hay, otras, pub] = r;
+  const total = hay.length + otras.length + pub.length;
   const txt = total === 0
     ? bi('Ninguna herramienta con «{q}». Prueba con otra palabra, como «cola», «bono» o «cartel».', 'No tool matches “{q}”. Try another word, like “queue”, “pass” or “poster”.').replace('{q}', q.trim())
     : total === 1 ? bi('1 herramienta', '1 tool') : bi('{n} herramientas', '{n} tools').replace('{n}', fmtNum(total));
   // Solo cambia el texto si cambia (la región viva no repite lo mismo).
   if (n.textContent !== txt) n.textContent = txt;
-  caja.innerHTML = `${hay.length ? `<ul class="neg-tiles baldosas">${hay.map(negBaldosa).join('')}</ul>` : ''}
+  caja.innerHTML = `${pub.length ? `<section class="neg-grupo neg-pub-res" aria-labelledby="gt-pub-res"><h2 id="gt-pub-res">${esc(bi('Publicar', 'Publish'))}</h2>
+      <ul class="neg-tiles baldosas">${pub.map(negBaldosa).join('')}</ul></section>` : ''}
+    ${hay.length ? `<ul class="neg-tiles baldosas">${hay.map(negBaldosa).join('')}</ul>` : ''}
     ${otras.length ? `<section class="neg-grupo neg-otras-res" aria-labelledby="gt-otras-res"><h2 id="gt-otras-res">${esc(bi('Otras herramientas', 'Other tools'))}</h2>
       <p class="muted neg-otras-linea">${esc(NEG_OTRAS_LINEA())}</p>
       <ul class="neg-tiles baldosas">${otras.map(negBaldosa).join('')}</ul></section>` : ''}`;
