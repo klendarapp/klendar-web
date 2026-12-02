@@ -3535,7 +3535,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
         <p class="hint" style="margin:0">Elige una y ajusta el precio o los días: sale sola cada semana a su hora.</p>
         ${sugLista(sugForm)}</div>` : ''}
       ${ideas.length ? `<div class="ideas" id="ideas"><p class="etq">Ideas</p>
-        <div class="ideas-fila">${ideas.map((t, i) => `<button type="button" class="btn sm" data-idea="${i}">${esc(en ? t.en : I18N.t(t.es))}</button>`).join('')}</div>
+        <div class="ideas-fila">${ideas.map((t, i) => `<button type="button" class="btn sm" data-idea="${i}">${esc(textoIdea(t, 'es'))}</button>`).join('')}</div>
         <p class="hint">Toca una y cámbiala a tu gusto.</p></div>` : ''}
       <label class="f"><span>Título</span><input name="title" value="${esc(o.title || '')}" required maxlength="90" placeholder="${kind === 'future_event' ? 'Concierto de jazz' : 'Café + tostada 2,50 €'}"></label>
       <label class="f"><span>Descripción <small>(opcional)</small></span><textarea name="description" rows="3" maxlength="600" placeholder="${esc(I18N.t('Qué incluye, cómo es…'))}">${esc(o.description || '')}</textarea></label>
@@ -4442,12 +4442,12 @@ async function offerForm(v, id, kindDefault, desde = null) {
   // ── Ideas y «Tus plantillas» ────────────────────────────────────────────
   const precioTxt = (x) => (x == null || x === '' ? '' : String(x).replace('.', ','));
   const aplicarIdea = (t) => {
-    pon('title', en ? t.en : I18N.t(t.es));
-    const desc = en ? t.descEn : t.descEs && I18N.t(t.descEs);
+    pon('title', textoIdea(t, 'es'));
+    const desc = textoIdea(t, 'descEs');
     if (desc) pon('description', desc);
     pon('discount_type', t.discount === 'none' ? '' : t.discount);
     pon('discount_value', precioTxt(t.value));
-    const cond = en ? t.termsEn : t.termsEs && I18N.t(t.termsEs);
+    const cond = textoIdea(t, 'termsEs');
     if (cond) pon('terms', cond);
     if (t.seats) pon('max_redemptions', t.seats);
     // «Antes de cerrar»: con su sello y hasta el cierre del local.
@@ -4545,7 +4545,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       cards: () => $$('[name=card_requirements]:checked', v).map((x) => x.value),
       ponCards: (lista) => $$('[name=card_requirements]', v).forEach((x) => { x.checked = lista.includes(x.value); }),
       // Una plantilla, una idea o una foto no es lo que escribe el dueño.
-      ocupado: () => !!$('.foto-hecho', v) || (ideaIA && val('title') === ideaIA.title && val('description') === ideaIA.description) || ideas.some((t) => val('title') === (en ? t.en : I18N.t(t.es))),
+      ocupado: () => !!$('.foto-hecho', v) || (ideaIA && val('title') === ideaIA.title && val('description') === ideaIA.description) || ideas.some((t) => val('title') === textoIdea(t, 'es')),
       refresca: () => { syncNinos(); resumenes(); pintaPrevia(); },
       conEdad: () => edadSel() != null,
     });
@@ -5118,6 +5118,17 @@ async function offerForm(v, id, kindDefault, desde = null) {
   const estado = () => JSON.stringify([[...new FormData($('#form')).entries()], images, estilo, lugar.punto, kind, programada, artistas.lista()]);
   const foto = estado();
   GUARDA = { sucia: () => v.isConnected && estado() !== foto };
+}
+
+/** Un texto de una idea por gremio (panel/ideas.js) en el idioma del panel:
+ * `campo` es el español ('es', 'descEs', 'termsEs'); el inglés va al lado
+ * (`en`, `descEn`, `termsEn`) y los otros seis en `tr` (tool/ideas_idiomas.json
+ * de la app; los 8, como en la app). null si la idea no lo tiene. */
+function textoIdea(t, campo) {
+  if (!t[campo]) return null;
+  if (I18N.lang === 'es') return t[campo];
+  if (I18N.lang === 'en') return t[campo === 'es' ? 'en' : campo.replace(/Es$/, 'En')] || t[campo];
+  return t.tr?.[I18N.lang]?.[campo] || I18N.t(t[campo]);
 }
 
 // ── Calendario ──────────────────────────────────────────────────────────────
