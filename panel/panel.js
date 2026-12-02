@@ -899,6 +899,53 @@ const bi = (es, en) => (I18N.lang === 'en' ? en : I18N.t(es));
 const biTrozos = (es, en) => (I18N.lang === 'en' ? en : es);
 const helpBox = (title, body) => `<details class="help"><summary>${esc(title)}</summary>${body}</details>`;
 
+// ── Pantallas de editar: vacío y «Guardar» (Iván, 2-12; RUNBOOK §4zzz-vacios) ─
+/** El estado vacío común de una pantalla de editar (como `EmptyState` en la
+ * app): icono, para qué sirve, el botón principal de añadir y, si encajan,
+ * atajos (`.vacio`, centrado). `principal` y cada atajo: { texto, attrs }
+ * (los atributos para engancharle el clic). Sin `principal` (el personal),
+ * solo el texto. */
+function vacioEditor({ icono, titulo, texto, principal = null, atajos = [] }) {
+  const boton = (b, clase) => `<button type="button" class="btn${clase}" ${b.attrs || ''}>${esc(b.texto)}</button>`;
+  const botones = [principal && boton(principal, ' primary'), ...atajos.map((a) => boton(a, ''))].filter(Boolean);
+  return `<section class="vacio vacio-editor full">
+    <span class="vacio-ic" aria-hidden="true">${ms(icono)}</span>
+    <h2>${esc(titulo)}</h2>${texto ? `<p>${esc(texto)}</p>` : ''}
+    ${botones.length ? `<div class="vacio-botones">${botones.join('')}</div>` : ''}</section>`;
+}
+
+/** «Guardar» de una pantalla de editar (como `SaveBar` en la app): abajo y
+ * fijo (`.barra-guardar`, con `--abajo`) y apagado hasta que hay cambios. Va
+ * justo después del formulario `formId` (fuera de su rejilla, para poder
+ * quedarse abajo del todo con poco contenido) y lo envía con `form=`. */
+const barraGuardar = (formId, texto = I18N.t('Guardar')) => `<div class="barra-guardar">
+  <button class="btn primary" type="submit" form="${esc(formId)}" disabled>${esc(texto)}</button></div>`;
+
+/** Enciende o apaga el «Guardar» de `.barra-guardar` dentro de `form` según
+ * `sucia()`: al escribir, al tocar y cuando algo se repinta (un diálogo que
+ * añade un enlace, el editor del horario). Devuelve la función que lo
+ * comprueba, para llamarla a mano. */
+function activaGuardar(form, sucia) {
+  const boton = () => document.querySelector(`.barra-guardar button[form="${form.id}"]`);
+  let pendiente = false;
+  const mira = () => {
+    pendiente = false;
+    const b = boton();
+    if (!b || b.getAttribute('aria-busy') === 'true') return;
+    let s = false;
+    try { s = !!sucia(); } catch { s = true; }
+    b.disabled = !s;
+  };
+  const luego = () => { if (!pendiente) { pendiente = true; setTimeout(mira, 0); } };
+  ['input', 'change', 'click'].forEach((t) => form.addEventListener(t, luego));
+  // (`aria-busy`: al acabar de guardar, `sinDobleEnvio` los vuelve a encender.)
+  const obs = new MutationObserver(luego);
+  obs.observe(form, { childList: true, subtree: true });
+  if (boton()) obs.observe(boton(), { attributes: true, attributeFilter: ['aria-busy'] });
+  mira();
+  return mira;
+}
+
 // ── «Que vuelvan»: la misma forma en todas (parte D, Iván 30-11) ────────────
 // Bonos, Tarjetas de sellos, Sorteos, Cupón, Cumpleaños y Agradecer se leen
 // igual (como la app, `ComeBackToolView` de `widgets/come_back_tool.dart`;
@@ -1742,7 +1789,9 @@ function sinDobleEnvio(caja) {
       e.preventDefault();
       if (ocupado) return;
       ocupado = true;
-      const botones = [...form.querySelectorAll('button[type=submit], button:not([type])')];
+      // También los de fuera que lo envían con `form=` (la barra de «Guardar»).
+      const botones = [...form.querySelectorAll('button[type=submit], button:not([type])'),
+        ...(form.id ? document.querySelectorAll(`button[type=submit][form="${form.id}"]`) : [])];
       // El que se ha pulsado se funde en la rueda (GLOSARIO, «Botón
       // ocupado»: `.mov-ocupado`, sin cambiar de ancho).
       const pulsado = e.submitter && botones.includes(e.submitter) ? e.submitter : botones[0];
@@ -8833,7 +8882,14 @@ PAGES.cerrados = async (v) => {
   v.innerHTML = `
     <div class="page-head"><h1>Días cerrados</h1></div>
     ${helpBox('¿Cómo funciona?', '<p>Vacaciones, festivos, obras. Esos días no se ve nada de tu negocio, como con «Cerrado por hoy», y tu ficha dice hasta cuándo cierras. Al acabar, todo vuelve a verse solo.</p><p>Como mucho tres meses seguidos y doce cierres por delante.</p>')}
-    ${vacio ? `<p class="cierres-vacio"><b>${esc(I18N.t('No tienes días cerrados por delante.'))}</b><br><span class="muted">${esc(bi('Marca vacaciones, festivos u obras, por ejemplo «del 1 al 15 de agosto», y tu ficha dirá hasta cuándo cierras.', 'Mark holidays, bank holidays or works, for example “1 to 15 August”, and your page will say until when you’re closed.'))}</span></p>` : ''}
+    ${vacio ? vacioEditor({
+    // Vacío: el estado vacío común con las dos opciones de «Añadir…» (§4zzz-vacios).
+    icono: 'event_busy',
+    titulo: I18N.t('No tienes días cerrados por delante.'),
+    texto: bi('Marca vacaciones, festivos u obras, por ejemplo «del 1 al 15 de agosto», y tu ficha dirá hasta cuándo cierras.', 'Mark holidays, bank holidays or works, for example “1 to 15 August”, and your page will say until when you’re closed.'),
+    principal: gestiona() ? { texto: I18N.t('Cerrar unos días'), attrs: 'data-cierre="cerrar"' } : null,
+    atajos: gestiona() ? [{ texto: I18N.t('Abrir con otro horario'), attrs: 'data-cierre="otro"' }] : [],
+  }) : ''}
     ${lista.length ? `<div class="card"><h2>Por delante</h2>${table({
       cols: [
         { h: 'Días', r: (c) => `<b class="title">${esc(tramo(c))}</b>${c.starts_on <= hoy && hoy <= c.ends_on ? ` ${tag('Ahora', 'st-pending')}` : ''}` },
@@ -8850,7 +8906,7 @@ PAGES.cerrados = async (v) => {
       ],
       rows: dias,
     })}</div>` : ''}
-    ${gestiona() ? `<p class="actions cierres-anadir"><button class="btn primary principal" type="button" id="anadirCierre">${esc(I18N.t('Añadir…'))}</button></p>` : ''}`;
+    ${gestiona() && !vacio ? `<p class="actions cierres-anadir"><button class="btn primary principal" type="button" id="anadirCierre">${esc(I18N.t('Añadir…'))}</button></p>` : ''}`;
 
   // Quitar unos días cerrados o un día con otro horario se deshace: sin
   // preguntar, fuera de la lista y con «Deshacer»; se quita de verdad cuando
@@ -8874,13 +8930,14 @@ PAGES.cerrados = async (v) => {
   $$('[data-del-dia]', v).forEach((b) => { b.onclick = () => {
     quitaFila(b, 'Día con otro horario quitado', 'delete_business_day_hours', dias[+b.dataset.delDia].id, PED_ERR_DIA);
   }; });
-  const anadir = $('#anadirCierre', v);
-  if (!anadir) return;
-  anadir.onclick = async () => {
-    const que = await cierresElige();
+  const hazlo = async (que) => {
     if (que === 'cerrar') await cierresCerrar(hoy, maxDia);
     if (que === 'otro') await cierresOtroHorario(hoy, maxDia);
   };
+  $$('[data-cierre]', v).forEach((b) => { b.onclick = () => hazlo(b.dataset.cierre); });
+  const anadir = $('#anadirCierre', v);
+  if (!anadir) return;
+  anadir.onclick = async () => hazlo(await cierresElige());
 };
 
 /** «Añadir…» de «Días cerrados»: las dos opciones de la hoja de la app. */

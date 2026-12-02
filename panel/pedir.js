@@ -50,7 +50,9 @@ async function pedQuePedir(v, carta) {
   const items = (info?.highlights || []).map((h) => ({ title: h.title || '', note: h.note || '', image_url: h.image_url || '', menu_item_id: h.menu_item_id || null }));
   if (!items.length) items.push({ title: '', note: '', image_url: '', menu_item_id: null });
   const platos = (carta || []).flatMap((s) => (s.items || []).map((it) => ({ ...it, seccion: s.name })));
-  const valor = () => JSON.stringify(items);
+  // Lo que se guardaría (las vacías no cuentan): para «Guardar» y para salir.
+  const valor = () => JSON.stringify(items.filter((it) => it.title.trim() || it.note.trim() || it.image_url)
+    .map((it) => [it.title.trim(), it.note.trim(), it.image_url, it.menu_item_id]));
   let inicial = '';
 
   const pinta = () => {
@@ -72,10 +74,12 @@ async function pedQuePedir(v, carta) {
           </div>
         </div>`).join('')}
         ${items.length < 3 ? `<div class="full"><button type="button" class="btn sm" data-otra>${esc(I18N.t('Añadir otra'))}</button></div>` : ''}
-        <div class="full"><button class="btn primary" type="submit">Guardar</button> <span id="qpMsg" class="err"></span></div>
-      </form>`;
+        <p id="qpMsg" class="err full" role="alert"></p>
+      </form>${barraGuardar('qp')}`;
     I18N.translate(v);
     const f = $('#qp', v);
+    // «Guardar», abajo y fijo, encendido solo con cambios (§4zzz-vacios).
+    activaGuardar(f, () => inicial !== '' && valor() !== inicial);
     // Lo escrito se apunta al cambiar (para no perderlo al repintar).
     $$('[data-i]', f).forEach((fs) => {
       const it = items[+fs.dataset.i];
@@ -148,6 +152,7 @@ async function pedQuePedir(v, carta) {
   pinta();
   inicial = valor();
   GUARDA = { sucia: () => valor() !== inicial };
+  $('#qp', v)?.dispatchEvent(new Event('change'));
 }
 
 /** Elegir un plato de la carta (nombre, descripción y foto). */

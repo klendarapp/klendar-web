@@ -77,6 +77,8 @@ if [ -n "$PW" ]; then
   PW="$PW" node tools/panel_app_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/panel_app_check.mjs (node tools/panel_app_check.mjs para ver qué); no se sube."; exit 1; }
   # Las baldosas con filas equilibradas (§4zzz-baldosas): la regla de la app en CSS, Publicar y Negocio en cuatro tamaños (unos 20 s).
   PW="$PW" node tools/baldosas_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/baldosas_check.mjs (node tools/baldosas_check.mjs para ver qué); no se sube."; exit 1; }
+  # Las pantallas de editar vacías (§4zzz-vacios): el estado vacío común con su botón y atajos, y «Guardar» abajo, apagado hasta que hay cambios, en cuatro tamaños (unos 40 s).
+  PW="$PW" node tools/vacios_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/vacios_check.mjs (node tools/vacios_check.mjs para ver qué); no se sube."; exit 1; }
   # El formulario de publicar más corto (§4zzz-plegados): bloques plegados siempre, «Quién la ve» arriba en RRPP, exclusiva y primera visita, «Falta: …» y su toque, en cuatro tamaños (unos 60 s).
   PW="$PW" node tools/plegados_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/plegados_check.mjs (node tools/plegados_check.mjs para ver qué); no se sube."; exit 1; }
   # «Lo que se repite» (§4zzz-pubfacil, parte 2): lo de cada semana y las fechas sueltas, con su «Más», en cuatro tamaños (unos 15 s).

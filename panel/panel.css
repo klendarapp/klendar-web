@@ -1763,3 +1763,29 @@ dialog.modal { max-height: var(--cuadro-alto); }
     box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .4); }
   .tpl-menu[open] .mas-menu button { min-height: 48px; font-size: 1rem; }
 }
+
+/* ── Pantallas de editar: vacío y «Guardar» (Iván, 2-12; RUNBOOK §4zzz-vacios) ──
+   Vacías: el estado vacío común (`vacioEditor()`, `.vacio`) con el botón de
+   añadir y atajos, un poco más bajo que el de pantalla completa (va debajo de
+   la cabecera y de «¿Cómo funciona?»). «Guardar»: abajo y fijo, apagado hasta
+   que hay cambios (`barraGuardar()` y `activaGuardar()`; app `SaveBar`). En el
+   ordenador es una tarjeta a --abajo del borde; en el móvil, de lado a lado y
+   sin la barra de pestañas debajo (como la de publicar). */
+.vacio.vacio-editor { min-height: min(40vh, 360px); padding: 16px 0 24px; }
+.vacio-editor .vacio-botones .btn { white-space: normal; }
+/* La pantalla llega hasta abajo y el formulario ocupa lo que sobra: así la
+   barra (pegajosa) se queda abajo aunque haya poco (antes, en medio). */
+#view:has(.barra-guardar) { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: 0; }
+#view > :has(> .barra-guardar) { flex: 1 0 auto; display: flex; flex-direction: column; width: 100%; }
+#view > :has(> .barra-guardar) > form { flex: 1 0 auto; align-content: start; }
+.barra-guardar { position: sticky; bottom: var(--abajo); z-index: 5; margin: 16px 0 0; padding: 12px 16px;
+  background: var(--elevated); border: 1px solid var(--glass-border); border-radius: 18px; }
+.barra-guardar .btn { width: 100%; justify-content: center; min-height: 48px; margin: 0; }
+@media (max-width: 900px) {
+  /* Encima, la barra del negocio (unos 120 px): con eso, la de «Guardar» ya cae abajo. */
+  #view:has(.barra-guardar) { min-height: calc(100dvh - 120px); }
+  .barra-guardar { bottom: 0; margin: 16px -16px 0; padding: 12px 16px var(--abajo-seguro); border-width: 1px 0 0; border-radius: 0; }
+  body:has(.barra-guardar) .tabbar { display: none; }
+  body:has(.barra-guardar) main.content { padding-bottom: 0; }
+  body:has(.barra-guardar) .toasts { bottom: calc(110px + env(safe-area-inset-bottom)); }
+}

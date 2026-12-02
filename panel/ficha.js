@@ -111,8 +111,12 @@ function resumenHorario(horas) {
  * «Abierto», sus tramos (hasta tres, con las horas a la vista), «+ Tramo» y
  * «Copiar a…» (de lunes a viernes, fin de semana, todos o uno a uno). Un
  * tramo que cierra antes de abrir cruza la medianoche («+1 día»). Devuelve
- * { valor() } con el horario (null = sin horario). */
-function editorHorario(caja, inicial, alCambiar = () => {}) {
+ * { valor() } con el horario (null = sin horario).
+ *
+ * Con `vacio` (su pantalla, «Tu ficha › Horario»), sin horario sale el estado
+ * vacío común (`vacioEditor`) con «Añadir horario» y dos atajos, como la app
+ * (§4zzz-vacios); si no (el alta), el botón pequeño, alineado con el resto. */
+function editorHorario(caja, inicial, alCambiar = () => {}, { vacio = false } = {}) {
   let horas = hayHorario(inicial) ? JSON.parse(JSON.stringify(inicial)) : null;
   const cambia = () => alCambiar(horas);
   const pon = (d, tr) => { horas = { ...horas, [String(d)]: tr }; };
@@ -132,13 +136,27 @@ function editorHorario(caja, inicial, alCambiar = () => {}) {
 
   const pinta = () => {
     if (!horas) {
-      caja.innerHTML = `<p style="margin:0"><button type="button" class="btn sm" data-h-anadir>${esc(I18N.t('Añadir horario'))}</button></p>`;
-      $('[data-h-anadir]', caja).onclick = () => {
-        const manana = ['09:00', '14:00'];
-        horas = { 1: [manana, ['17:00', '20:00']], 2: [manana, ['17:00', '20:00']], 3: [manana, ['17:00', '20:00']], 4: [manana, ['17:00', '20:00']], 5: [manana, ['17:00', '20:00']], 6: [['10:00', '14:00']], 7: [] };
-        pinta(); cambia();
-        $('[data-abierto="1"]', caja)?.focus();
-      };
+      caja.innerHTML = vacio ? vacioEditor({
+        icono: 'schedule',
+        titulo: I18N.t('Aún no has puesto tu horario'),
+        texto: I18N.t('Sale en tu ficha y dice a la gente si estás abierto ahora. Empieza con uno de estos y cámbialo día a día.'),
+        principal: { texto: I18N.t('Añadir horario'), attrs: 'data-h-anadir' },
+        atajos: [
+          { texto: I18N.t('De lunes a viernes, 9:00–14:00 y 17:00–20:00'), attrs: 'data-h-atajo="lv"' },
+          { texto: I18N.t('Todos los días, 12:00–00:00'), attrs: 'data-h-atajo="todos"' },
+        ],
+      }) : `<p style="margin:0"><button type="button" class="btn sm" data-h-anadir>${esc(I18N.t('Añadir horario'))}</button></p>`;
+      const manana = ['09:00', '14:00'];
+      const tarde = ['17:00', '20:00'];
+      const semana = (f) => Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((d) => [d, f(d)]));
+      const empieza = (h) => { horas = h; pinta(); cambia(); $('[data-abierto="1"]', caja)?.focus(); };
+      // Lo de siempre: de lunes a viernes mañana y tarde, el sábado por la mañana.
+      $('[data-h-anadir]', caja).onclick = () => empieza(semana((d) => (d <= 5 ? [[...manana], [...tarde]] : d === 6 ? [['10:00', '14:00']] : [])));
+      $$('[data-h-atajo]', caja).forEach((b) => {
+        b.onclick = () => empieza(b.dataset.hAtajo === 'lv'
+          ? semana((d) => (d <= 5 ? [[...manana], [...tarde]] : []))
+          : semana(() => [['12:00', '00:00']]));
+      });
       return;
     }
     const mal = diasMalHorario(horas);
@@ -817,7 +835,7 @@ async function parteFicha(v, parte, b, cats) {
     donde: () => `${htmlDonde(d)}<p class="hint full">Si cambias la ciudad o te mudas a más de 1 km, lo revisamos de nuevo. Tu negocio sigue a la vista mientras tanto y lo que tengas publicado se muda contigo.</p>`,
     // Encima, si alguien lo encontró cerrado: el aviso y «Está bien así» (cerrado.js).
     horario: () => `<div class="full" data-cerr-aviso></div><div class="full" data-horario></div>
-      <div class="full"><label class="opcion"><input type="checkbox" id="cocinaOn" ${cocinaOn ? 'checked' : ''}><span>${esc(bi('La cocina tiene otro horario', 'The kitchen has different hours'))}</span></label>
+      <div class="full" data-cocina-caja><label class="opcion"><input type="checkbox" id="cocinaOn" ${cocinaOn ? 'checked' : ''}><span>${esc(bi('La cocina tiene otro horario', 'The kitchen has different hours'))}</span></label>
         <p class="hint">${esc(bi('Opcional. Si no lo pones, la cocina va con el horario del local. Se usa en la ficha, en «Se puede comer ahora» y en el Menú del día.',
     'Optional. If you don’t set it, the kitchen follows the venue’s hours. Used on your page, in “Food served now” and in the daily menu.'))}</p>
         <div data-cocina ${cocinaOn ? '' : 'hidden'}></div></div>`,
@@ -860,7 +878,7 @@ async function parteFicha(v, parte, b, cats) {
   let inicial = null;
   const pinta = (foco) => {
     v.innerHTML = `${cab}<form id="parte" class="form ficha-form" novalidate>${cuerpo()}
-      <div class="full"><button class="btn primary" type="submit">Guardar</button></div></form>`;
+      </form>${barraGuardar('parte')}`;
     I18N.translate(v);
     if (parte === 'basico') {
       KlendarCategorias.campo($('[data-campo-cat]', v), {
@@ -882,7 +900,10 @@ async function parteFicha(v, parte, b, cats) {
       f().elements.no_fixed_venue.addEventListener('change', () => pintaSinLocal(f(), d));
     }
     if (parte === 'horario') {
-      horario = editorHorario($('[data-horario]', v), horario ? horario.valor() : b.opening_hours);
+      // Sin horario: el estado vacío común y, debajo, nada de la cocina (como la app).
+      const conHorario = () => { $('[data-cocina-caja]', v).hidden = !horario?.valor(); };
+      horario = editorHorario($('[data-horario]', v), horario ? horario.valor() : b.opening_hours, conHorario, { vacio: true });
+      conHorario();
       if (typeof cerrAvisoHorario === 'function') cerrAvisoHorario($('[data-cerr-aviso]', v));
       cocina = editorHorario($('[data-cocina]', v), cocina ? cocina.valor() : (b.kitchen_hours || b.opening_hours));
       $('#cocinaOn', v).onchange = (e) => { cocinaOn = e.target.checked; $('[data-cocina]', v).hidden = !cocinaOn; };
@@ -902,6 +923,8 @@ async function parteFicha(v, parte, b, cats) {
     }
     f().onsubmit = guardar;
     sinDobleEnvio(v);
+    // «Guardar», encendido solo con cambios (antes de saber lo de al abrir, apagado).
+    activaGuardar(f(), () => inicial !== null && estado() !== inicial);
     if (foco) $(foco, v)?.focus();
   };
 
@@ -977,6 +1000,7 @@ async function parteFicha(v, parte, b, cats) {
   pinta();
   inicial = estado();
   GUARDA = { sucia: () => !!f() && estado() !== inicial };
+  f()?.dispatchEvent(new Event('change'));
 }
 
 // ── Alta en tres pasos ──────────────────────────────────────────────────────

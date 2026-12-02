@@ -233,7 +233,7 @@ async function panel(nav, nombre, t, vp) {
   await p.check('#cocinaOn');
   ok(await p.locator('[data-cocina]').isVisible(), `${nombre}/${t} ficha: «La cocina tiene otro horario» abre su horario`);
   await p.screenshot({ path: `${OUT}/panel-horario-cocina-${nombre}-${t}.png`, fullPage: true });
-  await p.locator('#parte button[type=submit]').click();
+  await p.locator('button[type=submit][form=parte]').click();
   await p.waitForTimeout(600);
   const k = llamada(estado, 'set_kitchen_hours').slice(-1)[0];
   ok(k && k.p_hours && typeof k.p_hours === 'object', `${nombre}/${t} ficha: guarda el horario de cocina`);

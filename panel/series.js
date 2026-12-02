@@ -105,10 +105,17 @@ PAGES.series = async (v) => {
     <div class="page-head"><h1>${esc(bi('Lo que se repite', 'What repeats'))}</h1></div>
     ${helpBox(bi('¿Cómo funciona?', 'How does it work?'), `<p>${esc(bi('Lo que creas con «¿Se repite?» (cada semana u otras fechas). Quien lo sigue recibe un aviso con cada fecha nueva. Para cambiarlo, «Editar»; para parar, «Pausar» (solo lo de cada semana), «Terminar» (no habrá más fechas) o «Cancelar» (también las próximas).',
       'What you create with “Does it repeat?” (every week or other dates). Followers get a notification for each new date. To change it, “Edit”; to stop, “Pause” (weekly only), “End” (no more dates) or “Cancel” (the upcoming ones too).'))}</p>`)}
-    <div class="card">${filas.length ? `<ul class="lqr-lista">${filas.map(fila).join('')}</ul>`
-    : `<p><b>${esc(bi('Aún no se repite nada', 'Nothing repeats yet'))}</b></p><p class="muted">${esc(bi('Al crear una oferta o un evento, elige «¿Se repite?»: cada semana u otras fechas. La gente podrá seguirlo y le avisamos de cada fecha.',
-      'When you create an offer or an event, choose “Does it repeat?”: every week or other dates. People can follow it and we let them know about each date.'))}</p>
-      ${puede ? `<p class="actions" style="margin:10px 0 0"><a class="btn sm" href="/panel/publicar">${esc(bi('Ver publicaciones', 'See publications'))}</a></p>` : ''}`}</div>`;
+    ${filas.length ? `<div class="card"><ul class="lqr-lista">${filas.map(fila).join('')}</ul></div>`
+    // Vacío: el estado vacío común (§4zzz-vacios); se repite desde el formulario.
+    : vacioEditor({
+      icono: 'repeat',
+      titulo: bi('Aún no se repite nada', 'Nothing repeats yet'),
+      texto: bi('Al crear una oferta o un evento, elige «¿Se repite?»: cada semana u otras fechas. La gente podrá seguirlo y le avisamos de cada fecha.',
+        'When you create an offer or an event, choose “Does it repeat?”: every week or other dates. People can follow it and we let them know about each date.'),
+      principal: puede ? { texto: bi('Ver publicaciones', 'See publications'), attrs: 'data-ir-publicar' } : null,
+    })}`;
+  const ir = $('[data-ir-publicar]', v);
+  if (ir) ir.onclick = () => go('/panel/publicar');
   $$('[data-lqr]', v).forEach((b) => {
     b.onclick = async () => {
       const { s, r } = filas[+b.dataset.i];

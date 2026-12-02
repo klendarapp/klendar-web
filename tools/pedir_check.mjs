@@ -167,7 +167,7 @@ async function panel(nav, nombre, t, vp) {
   await p.screenshot({ path: `${OUT}/panel-que-pedir-${nombre}-${t}.png`, fullPage: true });
   await p.click('[data-otra]');
   await p.locator('[data-i="2"] [name=title]').fill('x');
-  await p.click('#qp button[type=submit]');
+  await p.click('button[type=submit][form=qp]');
   await p.waitForTimeout(300);
   ok(llamada(estado, 'set_business_highlights').length === 0 && /de 2 a 60/.test(await p.locator('#qpMsg').innerText()), `${nombre}/${t} qué pedir: un nombre de 1 letra no se manda`);
   await p.click('[data-carta="2"]');
@@ -175,7 +175,7 @@ async function panel(nav, nombre, t, vp) {
   await p.click('#modal[open] button[type=submit]');
   await p.waitForTimeout(200);
   ok(await p.locator('[data-i="2"] [name=title]').inputValue() === 'Bravas', `${nombre}/${t} qué pedir: «Elegir de la carta» rellena el nombre`);
-  await p.click('#qp button[type=submit]');
+  await p.click('button[type=submit][form=qp]');
   await p.waitForTimeout(500);
   const g = llamada(estado, 'set_business_highlights').slice(-1)[0] || {};
   ok(Array.isArray(g.p_items) && g.p_items.length === 3 && g.p_items[2].title === 'Bravas' && g.p_items[2].note === 'Con alioli'
@@ -186,7 +186,7 @@ async function panel(nav, nombre, t, vp) {
   ok(await p.locator('[name=momento][value=vermouth]').isChecked(), `${nombre}/${t} local: «Vermut» marcado`);
   await p.locator('[name=momento][value=drinks]').check({ force: true });
   await p.screenshot({ path: `${OUT}/panel-momentos-${nombre}-${t}.png`, fullPage: true });
-  await p.click('#parte button[type=submit]');
+  await p.click('button[type=submit][form=parte]');
   await p.waitForTimeout(600);
   const m = llamada(estado, 'set_business_moments').slice(-1)[0] || {};
   ok(JSON.stringify(m.p_moments) === '["vermouth","drinks"]', `${nombre}/${t} local: guarda los momentos (${JSON.stringify(m)})`);
