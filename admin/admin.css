@@ -671,11 +671,13 @@ main.content p.muted { max-width: 90ch; }
    - --admin-ancho (1.400): el de todas las pantallas (desde 1.700 px, centrado
      en lo que deja el menú; por debajo, todo lo que deja el menú). Lo de dentro
      (ayuda, filtros, tablas, tarjetas, formularios) va de borde a borde;
-   - --admin-menu (250, el menú lateral), --admin-acceso (400, «Entrar»),
+   - --admin-menu (250, el menú lateral; crece con la letra del navegador, hasta
+     360, para que «Veröffentlichen» o «Zurück zu Klendar» con la letra grande
+     no se partan ni se corten: §4zzz-horizontal), --admin-acceso (400, «Entrar»),
      --admin-dialogo (560) y --admin-dialogo-ancho (680, los diálogos).
    admin.css también lo carga el panel (panel.html): lo que no debe tocarle va
    bajo `.adm` (el <body> de admin.html). */
-:root { --admin-ancho: 1400px; --admin-menu: 250px; --admin-acceso: 400px; --admin-dialogo: 560px; --admin-dialogo-ancho: 680px; }
+:root { --admin-ancho: 1400px; --admin-menu: clamp(250px, 15.625rem, 360px); --admin-acceso: 400px; --admin-dialogo: 560px; --admin-dialogo-ancho: 680px; }
 
 /* Los campos, con la misma letra y el mismo alto en todas partes: dentro de
    una etiqueta (`label.f`) heredaban sus 13 px y su negrita, y en Safari un

@@ -59,6 +59,7 @@ const oferta = PLANES.find((p) => p.kind === 'flash_offer');
 const RUTAS = [
   ['/descubre', null], ['/explorar', null], [`/o/${oferta.id}`, null], [`/b/${NEGOCIOS[0].slug}`, null],
   ['/cuenta', 'cuenta'],
+  ['/panel/hoy', 'panel'], ['/panel/publicar', 'panel'], ['/panel/negocio', 'panel'],
 ];
 
 /** Lo fijo (position: fixed o sticky) con un botón fuera de la pantalla. */
