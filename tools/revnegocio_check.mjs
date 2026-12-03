@@ -55,7 +55,8 @@ ok('alta de entidad: igual', /creado = true;[\s\S]*if \(creado\) \{ location\.as
 
 // Validar sin conexión: uno a la vez en toda la página y sin perder los nuevos.
 ok('cola sin conexión: bandera de la página', panel.includes('window.KL_COLA_ENVIANDO = true;') && !/let enviando = false;\n  const enviaCola/.test(panel));
-ok('cola sin conexión: los guardados mientras tanto se quedan', panel.includes('guardaCola([...quedan, ...nuevos]);'));
+// Desde §4zzz-arreglos1 (revisión 3-12, A57) la cola es del panel entero y va por negocio: `guardaCola(biz, …)`.
+ok('cola sin conexión: los guardados mientras tanto se quedan', panel.includes('guardaCola(biz, [...quedan, ...nuevos]);'));
 
 // Festivo y menú del día.
 const pedir = leer('panel/pedir.js');
