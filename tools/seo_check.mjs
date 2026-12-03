@@ -3,9 +3,10 @@
 // (tools/_web_con_datos.mjs; sin red ni Supabase):
 //
 //  1. Cada dirección de cada sitemap (agenda, negocios, planes, guías,
-//     artistas y el estático) tiene su pareja en el otro idioma como <url>
-//     propia (lo que pide Bing y recomienda Google), con el mismo trío de
-//     hreflang es/en/x-default y la misma fecha; las dos se abren con 200 y SE
+//     artistas y el estático) tiene su pareja en cada otro idioma con páginas
+//     públicas (es, en y, con la web en 8 idiomas, ca, gl, eu, fr, de e it;
+//     §4zzz-web8) como <url> propia (lo que pide Bing y recomienda Google), con
+//     el mismo juego de hreflang y la misma fecha; todas se abren con 200 y SE
 //     PUEDEN INDEXAR: sin noindex ni en la página ni en la cabecera, con
 //     canonical a sí mismas y el mismo hreflang que el sitemap. Y ninguno pasa
 //     de 50 000 URL ni de 50 MB.
@@ -28,6 +29,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { DATOS, webConDatos } from './_web_con_datos.mjs';
 import { EN_CACHE } from '../functions/_lib/cache.js';
 import { TIPOS_SCHEMA, UMBRALES } from '../functions/_lib/seo.js';
+import { IDIOMAS_PUBLICOS } from '../functions/_lib/idioma.js';
 
 let fallos = 0;
 const ok = (c, m) => { if (!c) { fallos += 1; console.log('FALLA:', m); } else if (process.env.VERBOSO) console.log('ok:', m); };
@@ -157,6 +159,8 @@ async function entradasDe(web, ruta) {
     loc: des((/<loc>([^<]+)<\/loc>/.exec(b) || [])[1]),
     lastmod: (/<lastmod>([^<]+)<\/lastmod>/.exec(b) || [])[1] || null,
     es: alt(b, 'es'), en: alt(b, 'en'), xd: alt(b, 'x-default'),
+    // Todos sus hreflang ({idioma: dirección}), x-default aparte.
+    todos: Object.fromEntries([...b.matchAll(/<xhtml:link rel="alternate" hreflang="([a-z]{2})" href="([^"]+)"/g)].map((m) => [m[1], des(m[2])])),
   }));
   ok(entradas.length <= TOPE_URLS && Buffer.byteLength(t) <= TOPE_BYTES, `${ruta}: dentro de 50 000 URL y 50 MB (${entradas.length})`);
   return entradas;
@@ -174,19 +178,24 @@ async function revisaSitemaps(web, etiqueta) {
     const entradas = await entradasDe(web, s);
     const porLoc = new Map(entradas.map((e) => [e.loc, e]));
     ok(porLoc.size === entradas.length, `${etiqueta} ${s}: sin direcciones repetidas`);
-    let es = 0; let en = 0;
+    const cuenta = Object.fromEntries(IDIOMAS_PUBLICOS.map((l) => [l, 0]));
     for (const e of entradas) {
       const ruta = new URL(e.loc).pathname;
-      const espanola = e.loc === e.es;
-      if (espanola) es += 1; else en += 1;
-      ok(e.es && e.en && e.xd === e.es && (espanola || e.loc === e.en), `${etiqueta} ${s}: ${ruta} con hreflang es/en/x-default y él entre ellos`);
-      ok(espanola ? !/^\/en(\/|$)/.test(ruta) : /^\/en(\/|$)/.test(ruta), `${etiqueta} ${s}: ${ruta} en su idioma`);
-      const pareja = porLoc.get(espanola ? e.en : e.es);
-      ok(pareja && pareja.es === e.es && pareja.en === e.en && pareja.xd === e.xd && pareja.lastmod === e.lastmod,
-        `${etiqueta} ${s}: ${ruta} tiene su pareja en el otro idioma con el mismo trío (${espanola ? e.en : e.es})`);
+      const suyo = Object.keys(e.todos).find((l) => e.todos[l] === e.loc);
+      if (suyo) cuenta[suyo] = (cuenta[suyo] || 0) + 1;
+      ok(suyo && e.es && e.en && e.xd === e.es && JSON.stringify(Object.keys(e.todos).sort()) === JSON.stringify([...IDIOMAS_PUBLICOS].sort()),
+        `${etiqueta} ${s}: ${ruta} con un hreflang por idioma (${IDIOMAS_PUBLICOS.join('/')}), x-default y él entre ellos`);
+      const prefijo = (/^\/([a-z]{2})(?=\/|$)/.exec(ruta) || [])[1];
+      ok(suyo === (IDIOMAS_PUBLICOS.includes(prefijo) && prefijo !== 'es' ? prefijo : 'es'), `${etiqueta} ${s}: ${ruta} en su idioma`);
+      for (const [l, otra] of Object.entries(e.todos)) {
+        if (l === suyo) continue;
+        const pareja = porLoc.get(otra);
+        ok(pareja && JSON.stringify(pareja.todos) === JSON.stringify(e.todos) && pareja.xd === e.xd && pareja.lastmod === e.lastmod,
+          `${etiqueta} ${s}: ${ruta} tiene su pareja en ${l} con los mismos hreflang (${otra})`);
+      }
       todas.push([s, e]);
     }
-    ok(es === en, `${etiqueta} ${s}: tantas en español como en inglés (${es}/${en})`);
+    ok(IDIOMAS_PUBLICOS.every((l) => cuenta[l] === cuenta.es), `${etiqueta} ${s}: tantas en cada idioma (${JSON.stringify(cuenta)})`);
   }
   ok(todas.length > 10, `${etiqueta}: los sitemaps traen direcciones (${todas.length})`);
   for (const [s, e] of todas) {

@@ -704,71 +704,71 @@
     <loc>https://klendar.app/ca/descobreix</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/descubre"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/discover"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/descobreix"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/descubre"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/aurkitu"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/decouvrir"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/entdecken"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/scopri"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/descubre"/>
   </url>
   <url>
     <loc>https://klendar.app/ca/explora</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/explorar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/explore"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/explora"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/explorar"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/arakatu"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/explorer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/erkunden"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/esplora"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/explorar"/>
   </url>
   <url>
     <loc>https://klendar.app/ca/partits</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/partidos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/matches"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/partits"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/partidos"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/partidak"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/matchs"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/spiele"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/partite"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/partidos"/>
   </url>
   <url>
     <loc>https://klendar.app/ca/grups</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/grupos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/groups"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/grups"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/grupos"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/taldeak"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/groupes"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/gruppen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/gruppi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/grupos"/>
   </url>
   <url>
     <loc>https://klendar.app/ca/agenda</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/agenda"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-on"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/agenda"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/axenda"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/agenda"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/agenda"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/kalender"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/agenda"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/agenda"/>
   </url>
   <url>
     <loc>https://klendar.app/ca/per-a-negocis</loc>
@@ -1040,71 +1040,71 @@
     <loc>https://klendar.app/gl/descubre</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/descubre"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/discover"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/descobreix"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/descubre"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/aurkitu"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/decouvrir"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/entdecken"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/scopri"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/descubre"/>
   </url>
   <url>
     <loc>https://klendar.app/gl/explorar</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/explorar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/explore"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/explora"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/explorar"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/arakatu"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/explorer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/erkunden"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/esplora"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/explorar"/>
   </url>
   <url>
     <loc>https://klendar.app/gl/partidos</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/partidos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/matches"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/partits"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/partidos"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/partidak"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/matchs"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/spiele"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/partite"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/partidos"/>
   </url>
   <url>
     <loc>https://klendar.app/gl/grupos</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/grupos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/groups"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/grups"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/grupos"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/taldeak"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/groupes"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/gruppen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/gruppi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/grupos"/>
   </url>
   <url>
     <loc>https://klendar.app/gl/axenda</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/agenda"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-on"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/agenda"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/axenda"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/agenda"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/agenda"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/kalender"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/agenda"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/agenda"/>
   </url>
   <url>
     <loc>https://klendar.app/gl/para-negocios</loc>
@@ -1376,71 +1376,71 @@
     <loc>https://klendar.app/eu/aurkitu</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/descubre"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/discover"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/descobreix"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/descubre"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/aurkitu"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/decouvrir"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/entdecken"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/scopri"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/descubre"/>
   </url>
   <url>
     <loc>https://klendar.app/eu/arakatu</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/explorar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/explore"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/explora"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/explorar"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/arakatu"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/explorer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/erkunden"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/esplora"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/explorar"/>
   </url>
   <url>
     <loc>https://klendar.app/eu/partidak</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/partidos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/matches"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/partits"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/partidos"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/partidak"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/matchs"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/spiele"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/partite"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/partidos"/>
   </url>
   <url>
     <loc>https://klendar.app/eu/taldeak</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/grupos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/groups"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/grups"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/grupos"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/taldeak"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/groupes"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/gruppen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/gruppi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/grupos"/>
   </url>
   <url>
     <loc>https://klendar.app/eu/agenda</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/agenda"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-on"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/agenda"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/axenda"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/agenda"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/agenda"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/kalender"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/agenda"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/agenda"/>
   </url>
   <url>
     <loc>https://klendar.app/eu/negozioentzat</loc>
@@ -1712,71 +1712,71 @@
     <loc>https://klendar.app/fr/decouvrir</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/descubre"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/discover"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/descobreix"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/descubre"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/aurkitu"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/decouvrir"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/entdecken"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/scopri"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/descubre"/>
   </url>
   <url>
     <loc>https://klendar.app/fr/explorer</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/explorar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/explore"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/explora"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/explorar"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/arakatu"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/explorer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/erkunden"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/esplora"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/explorar"/>
   </url>
   <url>
     <loc>https://klendar.app/fr/matchs</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/partidos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/matches"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/partits"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/partidos"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/partidak"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/matchs"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/spiele"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/partite"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/partidos"/>
   </url>
   <url>
     <loc>https://klendar.app/fr/groupes</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/grupos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/groups"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/grups"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/grupos"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/taldeak"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/groupes"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/gruppen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/gruppi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/grupos"/>
   </url>
   <url>
     <loc>https://klendar.app/fr/agenda</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/agenda"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-on"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/agenda"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/axenda"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/agenda"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/agenda"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/kalender"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/agenda"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/agenda"/>
   </url>
   <url>
     <loc>https://klendar.app/fr/commerces</loc>
@@ -2048,71 +2048,71 @@
     <loc>https://klendar.app/de/entdecken</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/descubre"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/discover"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/descobreix"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/descubre"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/aurkitu"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/decouvrir"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/entdecken"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/scopri"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/descubre"/>
   </url>
   <url>
     <loc>https://klendar.app/de/erkunden</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/explorar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/explore"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/explora"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/explorar"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/arakatu"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/explorer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/erkunden"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/esplora"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/explorar"/>
   </url>
   <url>
     <loc>https://klendar.app/de/spiele</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/partidos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/matches"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/partits"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/partidos"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/partidak"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/matchs"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/spiele"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/partite"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/partidos"/>
   </url>
   <url>
     <loc>https://klendar.app/de/gruppen</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/grupos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/groups"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/grups"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/grupos"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/taldeak"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/groupes"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/gruppen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/gruppi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/grupos"/>
   </url>
   <url>
     <loc>https://klendar.app/de/kalender</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/agenda"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-on"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/agenda"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/axenda"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/agenda"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/agenda"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/kalender"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/agenda"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/agenda"/>
   </url>
   <url>
     <loc>https://klendar.app/de/fuer-geschaefte</loc>
@@ -2384,71 +2384,71 @@
     <loc>https://klendar.app/it/scopri</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/descubre"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/discover"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/descobreix"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/descubre"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/aurkitu"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/decouvrir"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/entdecken"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/scopri"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/descubre"/>
   </url>
   <url>
     <loc>https://klendar.app/it/esplora</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/explorar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/explore"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/explora"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/explorar"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/arakatu"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/explorer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/erkunden"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/esplora"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/explorar"/>
   </url>
   <url>
     <loc>https://klendar.app/it/partite</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/partidos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/matches"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/partits"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/partidos"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/partidak"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/matchs"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/spiele"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/partite"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/partidos"/>
   </url>
   <url>
     <loc>https://klendar.app/it/gruppi</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/grupos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/groups"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/grups"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/grupos"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/taldeak"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/groupes"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/gruppen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/gruppi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/grupos"/>
   </url>
   <url>
     <loc>https://klendar.app/it/agenda</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
-    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca"/>
-    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl"/>
-    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/agenda"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-on"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://klendar.app/ca/agenda"/>
+    <xhtml:link rel="alternate" hreflang="gl" href="https://klendar.app/gl/axenda"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://klendar.app/eu/agenda"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://klendar.app/fr/agenda"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klendar.app/de/kalender"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://klendar.app/it/agenda"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://klendar.app/agenda"/>
   </url>
   <url>
     <loc>https://klendar.app/it/per-attivita</loc>

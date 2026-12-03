@@ -727,7 +727,9 @@ def sitemap():
         es_path = path if path in ALT_PAIRS else next((k for k, v in ALT_PAIRS.items() if v == path), None)
         en_path = ALT_PAIRS.get(path) or (path if path.startswith('/en') else None)
         if lang in NUEVOS:
-            es_path, en_path = alternates(path)
+            # La inglesa de la misma página (`/fr/decouvrir` → `/en/discover`) y su española.
+            en_path = a_ingles(path)
+            es_path = next((k for k, v in ALT_PAIRS.items() if v == en_path), None)
         alts = ''
         if es_path and en_path:
             idiomas = PUBLICOS
