@@ -2191,4 +2191,15 @@ const I18N = makeI18N({
   "Todavía nadie la ha visto.": "Nobody has seen it yet.",
   "No hace falta código: ve y pídela.": "No code needed: just go and ask for it.",
   "Esta oferta ya no lleva código: no hace falta validarlo.": "This offer no longer has a code: there’s nothing to validate.",
+  // Arreglos de la revisión del 3-12, parte 1: la puerta (§4zzz-arreglos1)
+  "Es para otro día": "It's for another day",
+  "Demasiados códigos que no existen seguidos. Espera unos minutos.": "Too many codes that don’t exist in a row. Wait a few minutes.",
+  "Este código queda guardado y se comprueba solo en cuanto se pueda. Si no vale, se avisa al encargado.": "This code is saved and will be checked automatically as soon as possible. If it isn’t valid, the manager is told.",
+  "No se ha gastado. Si quieres que entre hoy, valídalo igualmente.": "It hasn’t been used. If you want to let them in today, validate it anyway.",
+  "Validar igualmente": "Validate anyway",
+  "Empieza el {fecha}.": "Starts {fecha}.",
+  "1 código escaneado sin conexión, por comprobar": "1 code scanned offline, still to check",
+  "{n} códigos escaneados sin conexión, por comprobar": "{n} codes scanned offline, still to check",
+  "Escaneados sin conexión. Se comprueban solos en cuanto vuelve la cobertura; si alguno no valía, se avisa al encargado.": "Scanned offline. They’re checked automatically once you’re back online; if any wasn’t valid, the manager is told.",
+  "Comprobar ahora": "Check now",
 });

@@ -1398,6 +1398,8 @@ async function boot() {
   // Sin foto, el icono de la categoría de cada publicación (§4zzz-sinfoto).
   globalThis.KlendarSinFoto?.categorias(CATS);
   route();
+  // Lo escaneado sin conexión se manda solo, en cualquier pantalla.
+  vigilaColas();
 }
 /** Sin sesión: a la pantalla de entrar de siempre (la de «Tu cuenta»), que
  * devuelve aquí, a la misma página del panel, al entrar. Una sola cuenta y
@@ -2450,6 +2452,7 @@ PAGES.hoy = async (v) => {
       ${puedeCerrar ? `<button class="btn sm ghost" type="button" id="pausa" title="${esc(I18N.t('Si hoy no puedes atender, esconde todo de una vez. Mañana vuelve a verse solo.'))}">${esc(I18N.t('Cerrar por hoy'))}</button>` : ''}</div>
     ${aviso}
     ${lineaPendiente}
+    <div id="colaSinRedCaja"></div>
     ${aviso ? '' : '<div id="festivoCaja"></div>'}
     ${fichaSitios ? '<div id="fichaSitiosCaja"></div>' : ''}
     ${cifras}
@@ -2467,6 +2470,8 @@ PAGES.hoy = async (v) => {
     .observe(v, { childList: true, subtree: true });
   const otra = $('[data-hoy-otra]', v);
   if (otra) otra.onclick = () => route();
+  // Lo validado sin conexión que aún no ha llegado (revisión 3-12, A57).
+  pintaColaSinRed($('#colaSinRedCaja', v));
   herrHoy(v, { cajaFilas: $('#filasCaja', v), cajaPendiente: $('#pendienteCaja', v) });
   herrLimitaAhora($('#ahoraCaja', v));
   const revision = $('#otra-revision', v);
@@ -5775,7 +5780,100 @@ const ERR_VALIDAR = {
   named_qr_invalid: 'Este QR no es de la persona que reservó.',
   // Oferta «Sin código: solo informa» (§4zzz-sincodigo): no hay nada que validar.
   no_code: 'Esta oferta ya no lleva código: no hace falta validarlo.',
+  // Revisión 3-12 (§4zzz-arreglos1): es para otro día (no se ha gastado) y
+  // demasiados códigos que no existen seguidos (no es un «no vale»).
+  not_today: 'Es para otro día',
+  too_many_bad: 'Demasiados códigos que no existen seguidos. Espera unos minutos.',
 };
+
+// ── Lo validado sin conexión (como la app; revisión 3-12, A56–A58) ──────────
+// Se guarda por negocio en este navegador y se manda solo en cuanto hay red,
+// estés en la pantalla que estés (antes, solo con «Validar» abierta): al
+// volver la conexión y, mientras quede algo, cada minuto (un wifi sin
+// internet no avisa al volver). Lo que la base no ha llegado a mirar
+// (`too_many_bad`, la sesión, un fallo suyo o de la red) se queda en la cola;
+// lo que rechaza (ya usado, caducado, de otro día…) sale y se avisa.
+const COLA_PREFIJO = 'klendar.cola.';
+const leeCola = (biz) => { try { return JSON.parse(localStorage.getItem(COLA_PREFIJO + biz) || '[]'); } catch { return []; } };
+const guardaCola = (biz, c) => {
+  try { if (c.length) localStorage.setItem(COLA_PREFIJO + biz, JSON.stringify(c)); else localStorage.removeItem(COLA_PREFIJO + biz); } catch { /* sin espacio */ }
+};
+/** Los negocios con algo guardado en este navegador. */
+function colasGuardadas() {
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(COLA_PREFIJO)) out.push(k.slice(COLA_PREFIJO.length));
+    }
+  } catch { /* sin almacenamiento */ }
+  return out;
+}
+const pendientesSinRed = () => colasGuardadas().reduce((n, b) => n + leeCola(b).length, 0);
+const COLA_REINTENTA = new Set(['too_many_bad', 'rate_limited', 'not_authenticated']);
+/** Manda lo guardado de todos tus locales, uno detrás de otro. */
+async function enviaColas() {
+  if (window.KL_COLA_ENVIANDO || !navigator.onLine || !pendientesSinRed()) return;
+  window.KL_COLA_ENVIANDO = true;
+  let ok = 0; let mal = 0; let espera = false;
+  try {
+    for (const biz of colasGuardadas()) {
+      const c = leeCola(biz);
+      const quedan = [];
+      for (const item of c) {
+        if (espera) { quedan.push(item); continue; }
+        try {
+          // Con la hora del escaneo: la base lo acepta si valía entonces (hasta
+          // 6 h antes). Las entradas viejas, sin hora, van como siempre.
+          const r = await rpc('validate_redemption', item.at
+            ? { p_code: item.code, p_scanned_at: item.at } : { p_code: item.code });
+          if (r?.ok) ok++;
+          else if (COLA_REINTENTA.has(r?.error)) { quedan.push(item); espera = r.error !== 'not_authenticated'; } else mal++;
+        } catch {
+          // Sin red, sin internet o la base que no contesta: se queda.
+          quedan.push(item);
+        }
+      }
+      // Los que se guardaron mientras tanto, también (antes se perdían).
+      const nuevos = leeCola(biz).filter((x) => !c.some((y) => y.code === x.code && y.at === x.at));
+      guardaCola(biz, [...quedan, ...nuevos]);
+    }
+  } finally {
+    window.KL_COLA_ENVIANDO = false;
+  }
+  document.dispatchEvent(new CustomEvent('kl-cola'));
+  if (ok || mal) {
+    toast(I18N.lang === 'en' ? `Pending codes sent: ${ok} valid, ${mal} rejected.`
+      : I18N.t(`Pendientes enviados: ${ok} validados, ${mal} rechazados.`), mal > 0);
+    document.dispatchEvent(new CustomEvent('kl-cola-enviada'));
+  }
+}
+/** Una vez al entrar en el panel: al volver la red y cada minuto. */
+function vigilaColas() {
+  if (window.KL_COLAS_VIGILADAS) return;
+  window.KL_COLAS_VIGILADAS = true;
+  window.addEventListener('online', () => enviaColas());
+  setInterval(() => enviaColas(), 60000);
+  enviaColas();
+}
+/** En Hoy: «3 códigos escaneados sin conexión, por comprobar» y «Comprobar
+ * ahora» (como la app). Sin nada guardado, vacío. */
+function pintaColaSinRed(caja) {
+  if (!caja) return;
+  const pinta = () => {
+    if (!caja.isConnected) { document.removeEventListener('kl-cola', pinta); return; }
+    const n = pendientesSinRed();
+    caja.innerHTML = n ? `<div class="scan-result warn cola-hoy">${ms('cloud_off')}${esc(bi(
+      n === 1 ? '1 código escaneado sin conexión, por comprobar' : `${n} códigos escaneados sin conexión, por comprobar`,
+      n === 1 ? '1 code scanned offline, still to check' : `${n} codes scanned offline, still to check`))}<small>${esc(I18N.t(
+      'Escaneados sin conexión. Se comprueban solos en cuanto vuelve la cobertura; si alguno no valía, se avisa al encargado.'))}</small>
+      <button class="btn sm" type="button" data-cola-ya>${esc(I18N.t('Comprobar ahora'))}</button></div>` : '';
+    const b = $('[data-cola-ya]', caja);
+    if (b) b.onclick = () => { b.disabled = true; enviaColas(); };
+  };
+  document.addEventListener('kl-cola', pinta);
+  pinta();
+}
 
 /** El QR de una entrada nominativa: `<código>.<ventana>.<firma>` (el código
  * de 24 cifras hex, la ventana de 30 s y la firma con la clave del QR de
@@ -6162,57 +6260,26 @@ PAGES.validar = async (v) => {
   if (typeof listoEntradaValidar === 'function') listoEntradaValidar($('#listoEntrada', v));
 
   // ── Sin conexión: los códigos se guardan y se validan al volver la red ──
-  // (como en la app). Se guardan por negocio en este navegador.
-  const COLA = `klendar.cola.${BIZ.id}`;
-  const leeCola = () => { try { return JSON.parse(localStorage.getItem(COLA) || '[]'); } catch { return []; } };
-  const guardaCola = (c) => { try { localStorage.setItem(COLA, JSON.stringify(c)); } catch { /* sin espacio */ } };
+  // (como en la app; la cola es de todo el panel: `enviaColas`).
   const pintaCola = () => {
-    const c = leeCola();
+    const c = leeCola(BIZ.id);
     const caja = $('#cola');
-    if (!caja) return; // ya estás en otra pantalla
+    if (!caja || !caja.isConnected) { document.removeEventListener('kl-cola', pintaCola); return; }
     caja.innerHTML = c.length ? `<div class="scan-result warn">${ms('cloud_off')}${esc(I18N.lang === 'en'
       ? `${c.length} code(s) waiting for a connection`
       : `${c.length} código(s) esperando conexión`)}<small>${esc(I18N.t('Se validará solo en cuanto vuelva la cobertura.'))}</small>
       <button class="btn sm" id="enviaCola" type="button">${esc(I18N.t('Enviar ahora'))}</button></div>` : '';
     const b = $('#enviaCola');
-    if (b) b.onclick = () => enviaCola();
+    if (b) b.onclick = () => enviaColas();
   };
+  document.addEventListener('kl-cola', pintaCola);
+  const alEnviar = () => {
+    if (!$('#recent')?.isConnected) { document.removeEventListener('kl-cola-enviada', alEnviar); return; }
+    loadRecent();
+  };
+  document.addEventListener('kl-cola-enviada', alEnviar);
   // `rpc` ya lo trae traducido («No hay conexión…»); se mira también el crudo.
-  const sinRed = (msg) => !navigator.onLine || /fetch|network|NetworkError|Load failed|No hay conexión/i.test(String(msg || ''));
-  // Uno a la vez en toda la página (no por pintado): volver a entrar en
-  // Validar mientras se mandaban los guardados los mandaba otra vez y salían
-  // como «rechazados» los que sí se habían validado.
-  const enviaCola = async () => {
-    const c = leeCola();
-    if (!c.length || window.KL_COLA_ENVIANDO || !navigator.onLine) return;
-    window.KL_COLA_ENVIANDO = true;
-    let ok = 0; let mal = 0; const quedan = [];
-    for (const item of c) {
-      try {
-        // Con la hora del escaneo: la base lo acepta si valía entonces (hasta
-        // 24 h antes). Las entradas viejas, sin hora, van como siempre.
-        const r = await rpc('validate_redemption', item.at
-          ? { p_code: item.code, p_scanned_at: item.at } : { p_code: item.code });
-        if (r?.ok) ok++; else mal++;
-      } catch (e) {
-        if (sinRed(e.message)) quedan.push(item); else mal++;
-      }
-    }
-    // Los que se guardaron mientras tanto, también (antes se perdían).
-    const nuevos = leeCola().filter((x) => !c.some((y) => y.code === x.code && y.at === x.at));
-    guardaCola([...quedan, ...nuevos]);
-    window.KL_COLA_ENVIANDO = false;
-    pintaCola();
-    if (ok || mal) {
-      toast(I18N.lang === 'en' ? `Pending codes sent: ${ok} valid, ${mal} rejected.`
-        : `Pendientes enviados: ${ok} validados, ${mal} rechazados.`, mal > 0);
-      if ($('#recent')) loadRecent();
-    }
-  };
-  // Un solo oyente aunque se entre varias veces en esta pantalla.
-  window.removeEventListener('online', window.KL_ENVIA_COLA || (() => {}));
-  window.KL_ENVIA_COLA = enviaCola;
-  window.addEventListener('online', enviaCola);
+  const sinRed = (msg) => !navigator.onLine || /fetch|network|NetworkError|Load failed|No hay conexión|timeout|Failed/i.test(String(msg || ''));
 
   // Todo lo que se valida aquí, de la publicación que sea (antes solo las 5
   // más recientes): también premios de sellos y regalos de cumpleaños. Lo
@@ -6369,7 +6436,10 @@ PAGES.validar = async (v) => {
     // guiones. De una entrada nominativa, el token entero (con la ventana y
     // la firma: la base mira que sea de ese momento y de esa persona).
     const code = codigoLeido(raw);
-    const aLaCola = () => {
+    // [titulo] y [pie]: por qué se guarda (sin conexión, o demasiados
+    // códigos que no existen seguidos).
+    const aLaCola = (titulo = I18N.t('Sin conexión: código guardado'),
+      pie = I18N.t('Se validará solo en cuanto vuelva la cobertura.')) => {
       // Sin conexión, una captura de una entrada nominativa (su ventana no
       // es la de ahora) no se guarda: en rojo ya.
       if (nominativaDeOtroMomento(code)) {
@@ -6378,16 +6448,30 @@ PAGES.validar = async (v) => {
         if (navigator.vibrate) navigator.vibrate([60, 60, 60]);
         return;
       }
-      const c = leeCola();
+      const c = leeCola(BIZ.id);
       if (!c.some((x) => x.code === code)) c.push({ code, at: new Date().toISOString() });
-      guardaCola(c);
-      $('#result').innerHTML = `<div class="scan-result warn">${ms('cloud_off')}${esc(I18N.t('Sin conexión: código guardado'))}<small>${esc(I18N.t('Se validará solo en cuanto vuelva la cobertura.'))}</small></div>`;
+      guardaCola(BIZ.id, c);
+      $('#result').innerHTML = `<div class="scan-result warn">${ms('cloud_off')}${esc(titulo)}<small>${esc(pie)}</small></div>`;
       $('#code').value = '';
       pintaCola();
     };
     if (!navigator.onLine) { aLaCola(); return; }
     try {
-      const res = await rpc('validate_redemption', { p_code: code });
+      // Un wifi sin internet se queda esperando: a los 12 s, como sin
+      // conexión (revisión 3-12, A58).
+      const res = await Promise.race([
+        rpc('validate_redemption', { p_code: code }),
+        new Promise((_, no) => { setTimeout(() => no(new Error('timeout')), 12000); }),
+      ]);
+      // Demasiados códigos que no existen seguidos (o el tope de antes): no
+      // es un «no vale». Se guarda y se comprueba solo (A54).
+      if (res?.error === 'too_many_bad' || res?.error === 'rate_limited') {
+        aLaCola(I18N.t(ERR_VALIDAR.too_many_bad),
+          I18N.t('Este código queda guardado y se comprueba solo en cuanto se pueda. Si no vale, se avisa al encargado.'));
+        return;
+      }
+      // Es para otro día (A55): no se ha gastado; cuándo es y «Validar igualmente».
+      if (res?.error === 'not_today') { pintaResultado({ ...res, code_input: code }, 'otrodia'); return; }
       pintaResultado({ ...res, code_input: code }, res.ok ? 'ok' : 'bad');
       if (res.ok) {
         if (navigator.vibrate) navigator.vibrate(120);
@@ -6402,10 +6486,15 @@ PAGES.validar = async (v) => {
       if (sinRed(e.message)) aLaCola(); else toast(friendly(e.message), true);
     }
   };
-  /** Arriba, el estado (verde: aplicar; ámbar: sin validar todavía; rojo: no
-   * vale); debajo, qué código es. En la vista previa, el botón «Validar». */
+  /** Arriba, el estado (verde: aplicar; ámbar: sin validar todavía o de otro
+   * día; rojo: no vale); debajo, qué código es. En la vista previa, el botón
+   * «Validar»; en uno de otro día, «Validar igualmente». */
   const pintaResultado = (res, estado) => {
-    const cab = estado === 'ok' ? `${ms('check_circle')}${esc(I18N.t('Validado'))}`
+    const empieza = res.starts_at || res.event_at;
+    const cab = estado === 'otrodia' ? `${ms('event')}${esc(I18N.t(ERR_VALIDAR.not_today))}<small>${esc([
+      empieza ? bi(`Empieza el ${fmtDate(empieza)}.`, `Starts ${fmtDate(empieza)}.`) : '',
+      I18N.t('No se ha gastado. Si quieres que entre hoy, valídalo igualmente.')].filter(Boolean).join(' '))}</small>`
+      : estado === 'ok' ? `${ms('check_circle')}${esc(I18N.t('Validado'))}`
       : estado === 'ready' ? `${ms('qr_code_2')}${esc(bi('Código sin usar', 'Unused code'))}<small>${esc(bi(
         'Todavía no está validado. Compruébalo y pulsa «Validar».', 'It hasn’t been validated yet. Check it and tap “Validate”.'))}</small>`
         : `${ms('cancel')}${esc(textoErrorValidar(res))}${deOtroNegocio(res)
@@ -6414,9 +6503,11 @@ PAGES.validar = async (v) => {
     // Un código de otro negocio no se enseña: ni foto, ni tipo, ni título,
     // ni precio, ni a nombre de quién.
     const ajeno = res.error === 'not_authorized';
-    $('#result').innerHTML = `<div class="scan-result ${estado === 'ready' ? 'warn' : estado}">${cab}</div>
-      ${res.offer_title && !ajeno ? tarjetaCodigo(res, estado) : ''}
+    const suave = estado === 'ready' || estado === 'otrodia';
+    $('#result').innerHTML = `<div class="scan-result ${suave ? 'warn' : estado}">${cab}</div>
+      ${res.offer_title && !ajeno ? tarjetaCodigo(res, suave ? 'ready' : estado) : ''}
       ${estado === 'ready' ? `<button class="btn primary grande" id="validaYa" type="button">${ms('check')}${esc(I18N.t('Validar'))}</button>` : ''}
+      ${estado === 'otrodia' ? `<button class="btn primary grande" id="validaIgual" type="button">${ms('check')}${esc(I18N.t('Validar igualmente'))}</button>` : ''}
       <div id="ticketVal"></div>
       ${estado === 'ok' && (res.kind || 'offer') === 'offer' && res.code_input && sePuedeDeshacer(res)
     ? `<button class="btn ghost" type="button" id="deshazVal">${esc(I18N.t('Deshacer la validación'))}</button>` : ''}`;
@@ -6435,6 +6526,24 @@ PAGES.validar = async (v) => {
     }
     const b = $('#validaYa');
     if (b) b.onclick = () => { $('#code').value = res.code_input || $('#code').value; validate(); };
+    // De otro día: se valida sin volver a preguntar (`p_any_day`).
+    const igual = $('#validaIgual');
+    if (igual) {
+      igual.onclick = async () => {
+        igual.disabled = true;
+        try {
+          const r2 = await rpc('validate_redemption', { p_code: res.code_input, p_any_day: true });
+          pintaResultado({ ...r2, code_input: res.code_input }, r2.ok ? 'ok' : 'bad');
+          if (r2.ok) {
+            if (navigator.vibrate) navigator.vibrate(120);
+            $('#code').value = '';
+            sumaValidado();
+            listoParaOtro();
+            loadRecent();
+          }
+        } catch (e) { toast(friendly(e.message), true); igual.disabled = false; }
+      };
+    }
     const otro = $('[data-otro-local]', $('#result'));
     if (otro) otro.onclick = () => cambiaDeLocal(otro.dataset.otroLocal);
   };
@@ -6443,7 +6552,7 @@ PAGES.validar = async (v) => {
   const mira = async (code) => {
     try {
       const res = await rpc('redemption_preview', { p_code: code });
-      pintaResultado({ ...res, code_input: code }, res.ok ? 'ready' : 'bad');
+      pintaResultado({ ...res, code_input: code }, res.ok ? (res.not_today ? 'otrodia' : 'ready') : 'bad');
     } catch (e) {
       toast(friendly(e.message), true);
     }
@@ -6467,7 +6576,7 @@ PAGES.validar = async (v) => {
     cajaListas.scrollIntoView({ block: 'start' });
   });
   pintaCola();
-  enviaCola();
+  enviaColas();
   $('#code').addEventListener('keydown', (e) => { if (e.key === 'Enter') validate(); });
   // Desde klendar.app/r/<código> (el QR escaneado con la cámara del móvil,
   // sin la app): el código llega puesto y se enseña qué es; se valida con el
