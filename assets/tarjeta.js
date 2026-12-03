@@ -120,6 +120,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   const T = {
     es: {
       flash: 'Oferta', event: 'Evento', verOferta: 'Conseguir el código', aunNo: 'Aún no disponible', verEvento: 'Ver evento',
+      // Oferta «Sin código: solo informa» (§4zzz-sincodigo): «Voy», como en la app.
+      voy: 'Voy',
       seats: (n) => (n === 1 ? 'Queda 1 plaza' : `Quedan ${n} plazas`), soldOut: 'Agotado',
       antes: 'Antes de cerrar', bolsas: (n) => (n === 1 ? 'Queda 1 bolsa' : `Quedan ${n} bolsas`),
       primera: 'Primera visita', menu: 'Menú del día',
@@ -137,6 +139,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     },
     en: {
       flash: 'Offer', event: 'Event', verOferta: 'Get the code', aunNo: 'Not available yet', verEvento: 'View event',
+      voy: "I'm going",
       seats: (n) => (n === 1 ? '1 place left' : `${n} places left`), soldOut: 'Sold out',
       antes: 'Before closing', bolsas: (n) => (n === 1 ? '1 bag left' : `${n} bags left`),
       primera: 'First visit', menu: 'Daily menu',
@@ -155,6 +158,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   // Iconos de Material en SVG (las páginas públicas no cargan la fuente).
   const IC = {
     cal: 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 16H5V10h14v10Zm0-12H5V6h14v2Z',
+    // «Voy» (check_circle, outlined), como el botón de la app.
+    voy: 'M16.59 7.58 10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z',
     // La oferta: la etiqueta de precio (local_offer, outlined), como la app
     // y el panel (antes, el rayo; aprobado por Iván el 24-11).
     oferta: 'M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM13 20.01 4 11V4h7v-.01l9 9-7 7.02zM6.5 5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
@@ -664,6 +669,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
         // «Aún no disponible» antes o después (la página va en caché:
         // /assets/tarjetas.js lo pone al día con la hora del navegador).
         if (!flash) return `<span class="tj-cta" aria-hidden="true">${ic('cal', 18)}${esc(S.verEvento)}</span>`;
+        // Sin código: «Voy» (se marca en la ficha), como en la app.
+        if (o.style?.no_code === true) return `<span class="tj-cta" aria-hidden="true">${ic('voy', 18)}<span>${esc(S.voy)}</span></span>`;
         const ahora = Date.now();
         const puede = (!ini || Date.parse(ini) <= ahora) && (!o.redeem_end_at || Date.parse(o.redeem_end_at) > ahora);
         return `<span class="tj-cta" aria-hidden="true"${o.redeem_end_at ? ` data-cta-ini="${esc(ini || '')}" data-cta-fin="${esc(o.redeem_end_at)}" data-si="${esc(S.verOferta)}" data-no="${esc(S.aunNo)}"` : ''}>${ic('oferta', 18)}<span>${esc(puede ? S.verOferta : S.aunNo)}</span></span>`;

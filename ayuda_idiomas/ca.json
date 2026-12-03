@@ -34,8 +34,8 @@
   },
   "canjear": {
    "q": "Com es bescanvia una oferta?",
-   "a": "Prems «Aconsegueix el codi» i et surt un codi QR d'un sol ús. L'ensenyes al negoci, que l'escaneja o escriu el codi. Compte: alguns codis caduquen al cap de pocs minuts, així que demana'l quan ja siguis al local.",
-   "v": "1ba2058ef7"
+   "a": "Prems «Aconsegueix el codi» i et surt un codi QR d'un sol ús. L'ensenyes al negoci, que l'escaneja o escriu el codi. Compte: alguns codis caduquen al cap de pocs minuts, així que demana'l quan ja siguis al local. Si l'oferta diu «No cal cap codi», no hi ha res a bescanviar: ves-hi i demana-la.",
+   "v": "893e6b766d"
   },
   "no-me-deja-canjear": {
    "q": "No em deixa bescanviar una oferta",
@@ -74,8 +74,8 @@
   },
   "voy": {
    "q": "Per a què serveix «Hi vaig»?",
-   "a": "Per apuntar-te a un pla sense codi, com un concert gratuït o amb entrades en un altre web: el desa a Plans i, si comparteixes els teus plans, el veuen els teus amics. En el que té codi o reserva no hi ha «Hi vaig»: aconseguir el codi o reservar plaça ja compta.",
-   "v": "79d20a0105"
+   "a": "Per apuntar-te a un pla sense codi, com un concert gratuït, un amb entrades en un altre web o una oferta en què n’hi ha prou d’anar-hi («No cal cap codi»): el desa a Plans i, si comparteixes els teus plans, el veuen els teus amics. En el que té codi o reserva no hi ha «Hi vaig»: aconseguir el codi o reservar plaça ja compta.",
+   "v": "a7923837e5"
   },
   "planes-en-el-calendario": {
    "q": "Puc veure Els teus plans al calendari del mòbil?",

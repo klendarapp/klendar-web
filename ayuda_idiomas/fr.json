@@ -34,8 +34,8 @@
   },
   "canjear": {
    "q": "Comment utiliser une offre ?",
-   "a": "Touche « Obtenir le code » et un code QR à usage unique s’affiche. Montre-le à l’établissement, qui le scanne ou saisit le code. Attention : certains codes expirent au bout de quelques minutes, alors demande-le une fois sur place.",
-   "v": "1ba2058ef7"
+   "a": "Touche « Obtenir le code » et un code QR à usage unique s’affiche. Montre-le à l’établissement, qui le scanne ou saisit le code. Attention : certains codes expirent au bout de quelques minutes, alors demande-le une fois sur place. Si l’offre indique « Pas besoin de code », il n’y a rien à utiliser : vas-y et demande-la.",
+   "v": "893e6b766d"
   },
   "no-me-deja-canjear": {
    "q": "Je n’arrive pas à utiliser une offre",
@@ -74,8 +74,8 @@
   },
   "voy": {
    "q": "À quoi sert « J’y vais » ?",
-   "a": "À t’inscrire à un plan sans code, comme un concert gratuit ou avec des billets vendus sur un autre site : il l’enregistre dans Plans et, si tu partages tes plans, tes amis le voient. Pour ce qui a un code ou une réservation, il n’y a pas de « J’y vais » : obtenir le code ou réserver une place compte déjà.",
-   "v": "79d20a0105"
+   "a": "À t’inscrire à un plan sans code, comme un concert gratuit, un concert avec des billets vendus sur un autre site ou une offre où il suffit d’y aller (« Pas besoin de code ») : il l’enregistre dans Plans et, si tu partages tes plans, tes amis le voient. Pour ce qui a un code ou une réservation, il n’y a pas de « J’y vais » : obtenir le code ou réserver une place compte déjà.",
+   "v": "a7923837e5"
   },
   "planes-en-el-calendario": {
    "q": "Je peux voir « Tes plans » dans le calendrier de mon téléphone ?",

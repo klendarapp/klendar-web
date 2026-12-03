@@ -491,6 +491,7 @@ export default {
   "No encontramos ese equipo, deportista o competición": "Ez dugu aurkitu talde, kirolari edo txapelketa hori",
   "No encontramos ese municipio. Prueba con otro nombre.": "Ez dugu udalerri hori aurkitu. Saiatu beste izen batekin.",
   "No encontramos ese nombre": "Ez dugu izen hori aurkitu",
+  "No hace falta código: ve y pídela.": "Ez da koderik behar: joan eta eskatu.",
   "No hay conexión. Revisa tu internet y vuelve a probar.": "Ez dago konexiorik. Egiaztatu zure internet eta saiatu berriro.",
   "No hay nada activo ahora mismo. Los negocios publican cada día: vuelve luego o deja que te avisemos.": "Oraintxe ez dago ezer aktibo. Negozioek egunero argitaratzen dute: itzuli geroago edo utzi abisatzen.",
   "No hay nada con esos filtros": "Ez dago ezer iragazki horiekin",

@@ -491,6 +491,7 @@ export default {
   "No encontramos ese equipo, deportista o competición": "No trobem aquest equip, esportista o competició",
   "No encontramos ese municipio. Prueba con otro nombre.": "No trobem aquest municipi. Prova amb un altre nom.",
   "No encontramos ese nombre": "No trobem aquest nom",
+  "No hace falta código: ve y pídela.": "No cal cap codi: ves-hi i demana-la.",
   "No hay conexión. Revisa tu internet y vuelve a probar.": "No hi ha connexió. Revisa la connexió a internet i torna-ho a provar.",
   "No hay nada activo ahora mismo. Los negocios publican cada día: vuelve luego o deja que te avisemos.": "Ara mateix no hi ha res actiu. Els negocis publiquen cada dia: torna després o deixa que t’avisem.",
   "No hay nada con esos filtros": "No hi ha res amb aquests filtres",

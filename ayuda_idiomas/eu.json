@@ -34,8 +34,8 @@
   },
   "canjear": {
    "q": "Nola trukatzen da eskaintza bat?",
-   "a": "«Lortu kodea» sakatzen duzu, eta erabilera bakarreko QR kode bat agertzen zaizu. Negozioari erakusten diozu, eta hark eskaneatu edo kodea idatzi egiten du. Kontuz: kode batzuk minutu gutxiren buruan iraungitzen dira; beraz, eskatu lokalean zaudela.",
-   "v": "1ba2058ef7"
+   "a": "«Lortu kodea» sakatzen duzu, eta erabilera bakarreko QR kode bat agertzen zaizu. Negozioari erakusten diozu, eta hark eskaneatu edo kodea idatzi egiten du. Kontuz: kode batzuk minutu gutxiren buruan iraungitzen dira; beraz, eskatu lokalean zaudela. Eskaintzak «Ez da koderik behar» badio, ez dago ezer trukatzeko: joan eta eskatu.",
+   "v": "893e6b766d"
   },
   "no-me-deja-canjear": {
    "q": "Ezin dut eskaintza bat trukatu",
@@ -74,8 +74,8 @@
   },
   "voy": {
    "q": "Zertarako balio du «Banoa» aukerak?",
-   "a": "Koderik gabeko plan batean izena emateko, hala nola doako kontzertu batean edo sarrerak beste webgune batean saltzen dituen batean: Planak atalean gordetzen da eta, zure planak partekatzen badituzu, zure lagunek ikusten dute. Kodea edo erreserba duenean ez dago «Banoa» aukerarik: kodea lortzea edo plaza erreserbatzea nahikoa da.",
-   "v": "79d20a0105"
+   "a": "Koderik gabeko plan batean izena emateko, hala nola doako kontzertu batean, sarrerak beste webgune batean saltzen dituen batean edo joatea nahikoa den eskaintza batean («Ez da koderik behar»): Planak atalean gordetzen da eta, zure planak partekatzen badituzu, zure lagunek ikusten dute. Kodea edo erreserba duenean ez dago «Banoa» aukerarik: kodea lortzea edo plaza erreserbatzea nahikoa da.",
+   "v": "a7923837e5"
   },
   "planes-en-el-calendario": {
    "q": "Zure planak mugikorraren egutegian ikus ditzaket?",

@@ -1,5 +1,5 @@
 {
- "version": "feb224a1c33b",
+ "version": "7e1a76f64480",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -90,7 +90,7 @@
     "q": "¿Cómo se canjea una oferta?",
     "a": [
      {
-      "t": "Pulsas «Conseguir el código» y te sale un código QR de un solo uso. Se lo enseñas al negocio, que lo escanea o escribe el código. Ojo: algunos códigos caducan a los pocos minutos, así que se pide estando ya en el local."
+      "t": "Pulsas «Conseguir el código» y te sale un código QR de un solo uso. Se lo enseñas al negocio, que lo escanea o escribe el código. Ojo: algunos códigos caducan a los pocos minutos, así que se pide estando ya en el local. Si la oferta dice «No hace falta código», no hay nada que canjear: ve y pídela."
      }
     ]
    },
@@ -244,7 +244,7 @@
     "q": "¿Para qué sirve «Voy»?",
     "a": [
      {
-      "t": "Para apuntarte a un plan sin código, como un concierto gratis o con entradas en otra web: lo guarda en Planes y, si compartes tus planes, lo ven tus amigos. En lo que tiene código o reserva no hay «Voy»: conseguir el código o reservar plaza ya cuenta."
+      "t": "Para apuntarte a un plan sin código, como un concierto gratis, uno con entradas en otra web o una oferta en la que basta con ir («No hace falta código»): lo guarda en Planes y, si compartes tus planes, lo ven tus amigos. En lo que tiene código o reserva no hay «Voy»: conseguir el código o reservar plaza ya cuenta."
      }
     ]
    },
@@ -862,7 +862,7 @@
     "q": "How do I redeem a deal?",
     "a": [
      {
-      "t": "Tap “Get the code” and you get a single-use QR code. Show it to the business, and they scan it or type in the code. Careful: some codes expire within minutes, so get it once you're at the venue."
+      "t": "Tap “Get the code” and you get a single-use QR code. Show it to the business, and they scan it or type in the code. Careful: some codes expire within minutes, so get it once you're at the venue. If the deal says “No code needed”, there's nothing to redeem: just go and ask for it."
      }
     ]
    },
@@ -1016,7 +1016,7 @@
     "q": "What is “I'm going” for?",
     "a": [
      {
-      "t": "To sign up for a plan without a code, like a free gig or one with tickets on another site: it saves it in Plans and, if you share your plans, your friends see it. Things with a code or a reservation don't have “I'm going”: getting the code or reserving a place already counts."
+      "t": "To sign up for a plan without a code, like a free gig, one with tickets on another site or a deal where you just turn up (“No code needed”): it saves it in Plans and, if you share your plans, your friends see it. Things with a code or a reservation don't have “I'm going”: getting the code or reserving a place already counts."
      }
     ]
    },
@@ -1634,7 +1634,7 @@
     "q": "Com es bescanvia una oferta?",
     "a": [
      {
-      "t": "Prems «Aconsegueix el codi» i et surt un codi QR d'un sol ús. L'ensenyes al negoci, que l'escaneja o escriu el codi. Compte: alguns codis caduquen al cap de pocs minuts, així que demana'l quan ja siguis al local."
+      "t": "Prems «Aconsegueix el codi» i et surt un codi QR d'un sol ús. L'ensenyes al negoci, que l'escaneja o escriu el codi. Compte: alguns codis caduquen al cap de pocs minuts, així que demana'l quan ja siguis al local. Si l'oferta diu «No cal cap codi», no hi ha res a bescanviar: ves-hi i demana-la."
      }
     ]
    },
@@ -1788,7 +1788,7 @@
     "q": "Per a què serveix «Hi vaig»?",
     "a": [
      {
-      "t": "Per apuntar-te a un pla sense codi, com un concert gratuït o amb entrades en un altre web: el desa a Plans i, si comparteixes els teus plans, el veuen els teus amics. En el que té codi o reserva no hi ha «Hi vaig»: aconseguir el codi o reservar plaça ja compta."
+      "t": "Per apuntar-te a un pla sense codi, com un concert gratuït, un amb entrades en un altre web o una oferta en què n’hi ha prou d’anar-hi («No cal cap codi»): el desa a Plans i, si comparteixes els teus plans, el veuen els teus amics. En el que té codi o reserva no hi ha «Hi vaig»: aconseguir el codi o reservar plaça ja compta."
      }
     ]
    },
@@ -2406,7 +2406,7 @@
     "q": "Como se canxea unha oferta?",
     "a": [
      {
-      "t": "Tocas «Conseguir o código» e sáeche un código QR dun só uso. Ensínasllo ao negocio, que o escanea ou escribe o código. Ollo: algúns códigos caducan aos poucos minutos, así que pídeo cando xa esteas no local."
+      "t": "Tocas «Conseguir o código» e sáeche un código QR dun só uso. Ensínasllo ao negocio, que o escanea ou escribe o código. Ollo: algúns códigos caducan aos poucos minutos, así que pídeo cando xa esteas no local. Se a oferta di «Non fai falta código», non hai nada que canxear: vai e pídea."
      }
     ]
    },
@@ -2560,7 +2560,7 @@
     "q": "Para que serve «Vou»?",
     "a": [
      {
-      "t": "Para apuntarte a un plan sen código, como un concerto gratis ou con entradas noutra web: gárdao en Plans e, se compartes os teus plans, veno os teus amigos. No que ten código ou reserva non hai «Vou»: conseguir o código ou reservar praza xa conta."
+      "t": "Para apuntarte a un plan sen código, como un concerto gratis, un con entradas noutra web ou unha oferta na que abonda con ir («Non fai falta código»): gárdao en Plans e, se compartes os teus plans, veno os teus amigos. No que ten código ou reserva non hai «Vou»: conseguir o código ou reservar praza xa conta."
      }
     ]
    },
@@ -3178,7 +3178,7 @@
     "q": "Nola trukatzen da eskaintza bat?",
     "a": [
      {
-      "t": "«Lortu kodea» sakatzen duzu, eta erabilera bakarreko QR kode bat agertzen zaizu. Negozioari erakusten diozu, eta hark eskaneatu edo kodea idatzi egiten du. Kontuz: kode batzuk minutu gutxiren buruan iraungitzen dira; beraz, eskatu lokalean zaudela."
+      "t": "«Lortu kodea» sakatzen duzu, eta erabilera bakarreko QR kode bat agertzen zaizu. Negozioari erakusten diozu, eta hark eskaneatu edo kodea idatzi egiten du. Kontuz: kode batzuk minutu gutxiren buruan iraungitzen dira; beraz, eskatu lokalean zaudela. Eskaintzak «Ez da koderik behar» badio, ez dago ezer trukatzeko: joan eta eskatu."
      }
     ]
    },
@@ -3332,7 +3332,7 @@
     "q": "Zertarako balio du «Banoa» aukerak?",
     "a": [
      {
-      "t": "Koderik gabeko plan batean izena emateko, hala nola doako kontzertu batean edo sarrerak beste webgune batean saltzen dituen batean: Planak atalean gordetzen da eta, zure planak partekatzen badituzu, zure lagunek ikusten dute. Kodea edo erreserba duenean ez dago «Banoa» aukerarik: kodea lortzea edo plaza erreserbatzea nahikoa da."
+      "t": "Koderik gabeko plan batean izena emateko, hala nola doako kontzertu batean, sarrerak beste webgune batean saltzen dituen batean edo joatea nahikoa den eskaintza batean («Ez da koderik behar»): Planak atalean gordetzen da eta, zure planak partekatzen badituzu, zure lagunek ikusten dute. Kodea edo erreserba duenean ez dago «Banoa» aukerarik: kodea lortzea edo plaza erreserbatzea nahikoa da."
      }
     ]
    },
@@ -3950,7 +3950,7 @@
     "q": "Comment utiliser une offre ?",
     "a": [
      {
-      "t": "Touche « Obtenir le code » et un code QR à usage unique s’affiche. Montre-le à l’établissement, qui le scanne ou saisit le code. Attention : certains codes expirent au bout de quelques minutes, alors demande-le une fois sur place."
+      "t": "Touche « Obtenir le code » et un code QR à usage unique s’affiche. Montre-le à l’établissement, qui le scanne ou saisit le code. Attention : certains codes expirent au bout de quelques minutes, alors demande-le une fois sur place. Si l’offre indique « Pas besoin de code », il n’y a rien à utiliser : vas-y et demande-la."
      }
     ]
    },
@@ -4104,7 +4104,7 @@
     "q": "À quoi sert « J’y vais » ?",
     "a": [
      {
-      "t": "À t’inscrire à un plan sans code, comme un concert gratuit ou avec des billets vendus sur un autre site : il l’enregistre dans Plans et, si tu partages tes plans, tes amis le voient. Pour ce qui a un code ou une réservation, il n’y a pas de « J’y vais » : obtenir le code ou réserver une place compte déjà."
+      "t": "À t’inscrire à un plan sans code, comme un concert gratuit, un concert avec des billets vendus sur un autre site ou une offre où il suffit d’y aller (« Pas besoin de code ») : il l’enregistre dans Plans et, si tu partages tes plans, tes amis le voient. Pour ce qui a un code ou une réservation, il n’y a pas de « J’y vais » : obtenir le code ou réserver une place compte déjà."
      }
     ]
    },
@@ -4722,7 +4722,7 @@
     "q": "Wie löse ich ein Angebot ein?",
     "a": [
      {
-      "t": "Tipp auf „Code holen“, und du bekommst einen QR-Code, der nur einmal gilt. Zeig ihn dem Geschäft, das ihn scannt oder den Code eintippt. Achtung: Manche Codes laufen nach wenigen Minuten ab, also hol ihn dir erst, wenn du schon im Lokal bist."
+      "t": "Tipp auf „Code holen“, und du bekommst einen QR-Code, der nur einmal gilt. Zeig ihn dem Geschäft, das ihn scannt oder den Code eintippt. Achtung: Manche Codes laufen nach wenigen Minuten ab, also hol ihn dir erst, wenn du schon im Lokal bist. Steht beim Angebot „Kein Code nötig“, gibt es nichts einzulösen: einfach hingehen und danach fragen."
      }
     ]
    },
@@ -4876,7 +4876,7 @@
     "q": "Wofür ist „Bin dabei“?",
     "a": [
      {
-      "t": "Um dich für einen Plan ohne Code anzumelden, etwa ein Gratiskonzert oder eins mit Tickets auf einer anderen Website: Er landet in Pläne, und wenn du deine Pläne teilst, sehen ihn deine Freunde. Wo es einen Code oder eine Reservierung gibt, gibt es kein „Bin dabei“: Code holen oder Platz reservieren zählt schon."
+      "t": "Um dich für einen Plan ohne Code anzumelden, etwa ein Gratiskonzert, eins mit Tickets auf einer anderen Website oder ein Angebot, bei dem Hingehen reicht („Kein Code nötig“): Er landet in Pläne, und wenn du deine Pläne teilst, sehen ihn deine Freunde. Wo es einen Code oder eine Reservierung gibt, gibt es kein „Bin dabei“: Code holen oder Platz reservieren zählt schon."
      }
     ]
    },
@@ -5494,7 +5494,7 @@
     "q": "Come si riscatta un’offerta?",
     "a": [
      {
-      "t": "Tocchi «Ottieni il codice» e compare un codice QR monouso. Lo mostri all’attività, che lo scansiona o digita il codice. Attenzione: alcuni codici scadono dopo pochi minuti, quindi chiedilo quando sei già nel locale."
+      "t": "Tocchi «Ottieni il codice» e compare un codice QR monouso. Lo mostri all’attività, che lo scansiona o digita il codice. Attenzione: alcuni codici scadono dopo pochi minuti, quindi chiedilo quando sei già nel locale. Se l’offerta dice «Non serve nessun codice», non c’è niente da riscattare: vai e chiedila."
      }
     ]
    },
@@ -5648,7 +5648,7 @@
     "q": "A cosa serve «Ci vado»?",
     "a": [
      {
-      "t": "Per segnarti a un piano senza codice, come un concerto gratuito o con i biglietti su un altro sito: lo salva in Piani e, se condividi i tuoi piani, lo vedono i tuoi amici. Dove c’è un codice o una prenotazione non c’è «Ci vado»: ottenere il codice o prenotare il posto conta già."
+      "t": "Per segnarti a un piano senza codice, come un concerto gratuito, uno con i biglietti su un altro sito o un’offerta per cui basta andare («Non serve nessun codice»): lo salva in Piani e, se condividi i tuoi piani, lo vedono i tuoi amici. Dove c’è un codice o una prenotazione non c’è «Ci vado»: ottenere il codice o prenotare il posto conta già."
      }
     ]
    },

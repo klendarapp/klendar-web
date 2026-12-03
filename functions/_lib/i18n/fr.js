@@ -491,6 +491,7 @@ export default {
   "No encontramos ese equipo, deportista o competición": "On ne trouve pas cette équipe, ce sportif ou cette compétition",
   "No encontramos ese municipio. Prueba con otro nombre.": "On ne trouve pas cette commune. Essaie un autre nom.",
   "No encontramos ese nombre": "On ne trouve pas ce nom",
+  "No hace falta código: ve y pídela.": "Pas besoin de code : vas-y et demande-la.",
   "No hay conexión. Revisa tu internet y vuelve a probar.": "Pas de connexion. Vérifie ta connexion internet et réessaie.",
   "No hay nada activo ahora mismo. Los negocios publican cada día: vuelve luego o deja que te avisemos.": "Rien en cours pour l’instant. Les commerces publient tous les jours : reviens plus tard ou laisse-nous te prévenir.",
   "No hay nada con esos filtros": "Rien avec ces filtres",

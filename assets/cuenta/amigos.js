@@ -470,7 +470,9 @@ RUTAS.voy = async ([id], params, crudo) => {
   // ya cuenta como que vas. Un enlace viejo o una invitación llevan ahí.
   const fila = await llamar('offer_detail', { p_id: id }).catch(() => null);
   const of = Array.isArray(fila) ? fila[0] : fila;
-  if (!quitar && of && (of.kind === 'flash_offer' || of.reservations_enabled)) {
+  // Una oferta «Sin código: solo informa» (§4zzz-sincodigo) se marca aquí.
+  const conCodigo = of && (of.kind === 'flash_offer' ? of.style?.no_code !== true : !!of.reservations_enabled);
+  if (!quitar && conCodigo) {
     irA(`${of.kind === 'flash_offer' ? 'codigo' : 'reservar'}/${encodeURIComponent(id)}`, { reemplaza: true });
     return;
   }

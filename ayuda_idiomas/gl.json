@@ -34,8 +34,8 @@
   },
   "canjear": {
    "q": "Como se canxea unha oferta?",
-   "a": "Tocas «Conseguir o código» e sáeche un código QR dun só uso. Ensínasllo ao negocio, que o escanea ou escribe o código. Ollo: algúns códigos caducan aos poucos minutos, así que pídeo cando xa esteas no local.",
-   "v": "1ba2058ef7"
+   "a": "Tocas «Conseguir o código» e sáeche un código QR dun só uso. Ensínasllo ao negocio, que o escanea ou escribe o código. Ollo: algúns códigos caducan aos poucos minutos, así que pídeo cando xa esteas no local. Se a oferta di «Non fai falta código», non hai nada que canxear: vai e pídea.",
+   "v": "893e6b766d"
   },
   "no-me-deja-canjear": {
    "q": "Non me deixa canxear unha oferta",
@@ -74,8 +74,8 @@
   },
   "voy": {
    "q": "Para que serve «Vou»?",
-   "a": "Para apuntarte a un plan sen código, como un concerto gratis ou con entradas noutra web: gárdao en Plans e, se compartes os teus plans, veno os teus amigos. No que ten código ou reserva non hai «Vou»: conseguir o código ou reservar praza xa conta.",
-   "v": "79d20a0105"
+   "a": "Para apuntarte a un plan sen código, como un concerto gratis, un con entradas noutra web ou unha oferta na que abonda con ir («Non fai falta código»): gárdao en Plans e, se compartes os teus plans, veno os teus amigos. No que ten código ou reserva non hai «Vou»: conseguir o código ou reservar praza xa conta.",
+   "v": "a7923837e5"
   },
   "planes-en-el-calendario": {
    "q": "Podo ver Os teus plans no calendario do móbil?",

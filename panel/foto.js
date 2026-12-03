@@ -163,7 +163,7 @@ window.KFotoRellena = (() => {
   const rellena = (caja, api, r, o = {}) => {
     const origen = o.origen || 'foto';
     const { campo, pon, val } = api;
-    const NOMBRES = ['title', 'description', 'price', 'discount_type', 'discount_value', 'prior_price', 'start', 'end'];
+    const NOMBRES = ['title', 'description', 'price', 'discount_type', 'discount_value', 'prior_price', 'start', 'end', 'no_code'];
     const antes = Object.fromEntries(NOMBRES.map((n) => [n, val(n)]));
     const tipoAntes = api.tipo();
     const catAntes = campo('category_id')?.value || null;
@@ -187,6 +187,10 @@ window.KFotoRellena = (() => {
       else pon('end', '');
     }
     if (!catAntes && r.category_id) api.categoria(r.category_id);
+    // Una oferta que no habla de código ni de canje: «Sin código: solo
+    // informa» (§4zzz-sincodigo). Solo si se puede (la base lo exige igual).
+    if (r.no_code === true && api.tipo() === 'flash_offer' && !campo('no_code')?.disabled
+      && !document.querySelector('[name=no_code][value=si]')?.disabled) pon('no_code', 'si');
     reglaActual = r.repeat || null;
     // Enlace o texto: el sitio, si lo dice y aún no hay uno. Sin punto en el mapa: lo pone el dueño.
     const sitioAntes = api.sitio ? api.sitio() : null;

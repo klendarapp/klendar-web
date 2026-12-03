@@ -591,7 +591,8 @@
     var sub = '';
     if (d.tipo === 'oferta') {
       url = SITIO + '/o/' + encodeURIComponent(d.o.id) + '?ref=tv';
-      texto = d.o.kind === 'flash_offer' ? T.qrFlash : T.qrEvento;
+      // Sin código (§4zzz-sincodigo): «Míralo en Klendar», como un evento.
+      texto = d.o.kind === 'flash_offer' && !(d.o.style && d.o.style.no_code === true) ? T.qrFlash : T.qrEvento;
     } else {
       url = SITIO + '/b/' + encodeURIComponent(b.slug || b.id) + '?ref=tv';
       texto = T.qrFav;

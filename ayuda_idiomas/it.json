@@ -34,8 +34,8 @@
   },
   "canjear": {
    "q": "Come si riscatta un’offerta?",
-   "a": "Tocchi «Ottieni il codice» e compare un codice QR monouso. Lo mostri all’attività, che lo scansiona o digita il codice. Attenzione: alcuni codici scadono dopo pochi minuti, quindi chiedilo quando sei già nel locale.",
-   "v": "1ba2058ef7"
+   "a": "Tocchi «Ottieni il codice» e compare un codice QR monouso. Lo mostri all’attività, che lo scansiona o digita il codice. Attenzione: alcuni codici scadono dopo pochi minuti, quindi chiedilo quando sei già nel locale. Se l’offerta dice «Non serve nessun codice», non c’è niente da riscattare: vai e chiedila.",
+   "v": "893e6b766d"
   },
   "no-me-deja-canjear": {
    "q": "Non riesco a riscattare un’offerta",
@@ -74,8 +74,8 @@
   },
   "voy": {
    "q": "A cosa serve «Ci vado»?",
-   "a": "Per segnarti a un piano senza codice, come un concerto gratuito o con i biglietti su un altro sito: lo salva in Piani e, se condividi i tuoi piani, lo vedono i tuoi amici. Dove c’è un codice o una prenotazione non c’è «Ci vado»: ottenere il codice o prenotare il posto conta già.",
-   "v": "79d20a0105"
+   "a": "Per segnarti a un piano senza codice, come un concerto gratuito, uno con i biglietti su un altro sito o un’offerta per cui basta andare («Non serve nessun codice»): lo salva in Piani e, se condividi i tuoi piani, lo vedono i tuoi amici. Dove c’è un codice o una prenotazione non c’è «Ci vado»: ottenere il codice o prenotare il posto conta già.",
+   "v": "a7923837e5"
   },
   "planes-en-el-calendario": {
    "q": "Posso vedere I tuoi piani nel calendario del telefono?",

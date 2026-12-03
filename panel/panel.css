@@ -749,6 +749,7 @@ label.f.casilla small { display: block; font-weight: 500; margin-top: 2px; }
   border: 1px solid var(--glass-border); background: var(--glass); color: var(--ink); font-weight: 600; font-size: .875rem; cursor: pointer; }
 .elige input:checked + span { background: var(--ink); color: var(--surface); border-color: var(--ink); } /* sin negrita: no cambia de ancho (Iván, 11-11) */
 .elige input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.elige input:disabled + span { opacity: .45; cursor: not-allowed; } /* «Sin código» apagada en una exclusiva (§4zzz-sincodigo) */
 /* Bloques plegables: cerrados dicen lo que llevan dentro. */
 details.bloque { border: 1px solid var(--glass-border); border-radius: 18px; margin: 0; }
 details.bloque > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; column-gap: 10px; padding: 14px 16px; }

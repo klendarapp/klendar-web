@@ -397,6 +397,9 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   const serie = await serieP;
 
   const flash = o.kind === 'flash_offer';
+  // «Sin código: solo informa» (§4zzz-sincodigo): una oferta a la que basta
+  // con ir; como un evento sin reserva, el botón es «Voy».
+  const sinCodigo = flash && o.style?.no_code === true;
   // «Antes de cerrar» (la bolsa sorpresa): su sello y «Quedan N bolsas».
   const antesDeCerrar = flash && o.style?.badge === 'before_closing';
   const soldOut = o.status === 'sold_out' || (o.seats_left != null && o.seats_left <= 0);
@@ -407,7 +410,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   const fin = o.redeem_end_at || o.event_end_at || finAuto?.ends_at
     || (o.event_at ? new Date(new Date(o.event_at).getTime() + 6 * 3600e3).toISOString() : 0);
   const over = new Date(fin || 0) < new Date();
-  const noEmpezada = flash && o.redeem_start_at && new Date(o.redeem_start_at) > new Date();
+  const noEmpezada = flash && !sinCodigo && o.redeem_start_at && new Date(o.redeem_start_at) > new Date();
   const availability = soldOut ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock';
   const tag = benefit(o.discount, o.price_cents, o.currency, lang);
   const prior = priorPrice(o.discount, lang);
@@ -591,6 +594,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
         ${o.style?.first_visit === true ? `<span class="dato-chip">${esc(tx(en, 'Primera visita', 'First visit'))}</span>` : ''}
       </p>
       ${o.style?.first_visit === true ? `<p class="rule">${esc(tx(en, 'Solo para quien no ha canjeado nunca nada en {0}.', 'Only for people who have never redeemed anything at {0}.', [o.business_name || '']))}</p>` : ''}
+      ${sinCodigo ? `<p class="rule" id="sin-codigo">${esc(tx(en, 'No hace falta código: ve y pídela.', 'No code needed: just go and ask for it.'))}</p>` : ''}
       ${prior ? `<p class="rule">${S.prior}</p>` : ''}
       ${notaCarne}
       ${listaSitio((await rasgosP).filter((t) => SITIO_PLAN.includes(t)), lang, { cls: 'sitio-linea' })}
@@ -606,7 +610,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
         // cuenta como «vas» (no hay «Voy» aparte). Sin código: con entradas
         // fuera, conseguirlas manda y «Voy» queda discreto debajo; sin
         // ellas, «Voy» es el botón principal.
-        const conCodigo = flash || !!o.reservations_enabled;
+        const conCodigo = (flash && !sinCodigo) || (!flash && !!o.reservations_enabled);
         const entradas = !conCodigo && seguro(o.external_url);
         const voy = (clase) => `<a class="${clase}" id="voy" href="${cuenta(lang, `voy/${id}`)}" rel="nofollow">${icono('voy', 16)} <span>${S.going}</span></a>`;
         // Fuera del horario de su lista, la oferta de RRPP no se puede
@@ -630,8 +634,8 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
           : listaCerrada && conCodigo ? apagado(flash ? S.code : S.reserve)
           // Si deja coger varias plazas, «¿Para cuántos?» antes (`/cuenta/reservar`,
           // que con una sola va directa al código), como la app.
-          : flash ? `<a class="pill accent big" data-principal="codigo" href="${cuenta(lang, `${(o.max_seats || 1) > 1 ? 'reservar' : 'codigo'}/${id}${rpQ}`)}">${S.code}</a>`
-            : o.reservations_enabled ? `<a class="pill accent big" data-principal="codigo" href="${cuenta(lang, `reservar/${id}${rpQ}`)}">${S.reserve}</a>`
+          : flash && !sinCodigo ? `<a class="pill accent big" data-principal="codigo" href="${cuenta(lang, `${(o.max_seats || 1) > 1 ? 'reservar' : 'codigo'}/${id}${rpQ}`)}">${S.code}</a>`
+            : !flash && o.reservations_enabled ? `<a class="pill accent big" data-principal="codigo" href="${cuenta(lang, `reservar/${id}${rpQ}`)}">${S.reserve}</a>`
               : entradas ? (() => {
                 // Como la app: «Entradas en DICE» si es una plataforma conocida;
                 // si no, «Conseguir entradas» con el dominio debajo.
@@ -666,7 +670,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   })}
             ${openInApp(path + rpQ, S.open, 'pill ghost')}</div>`;
       })()}
-      <p class="note">${!(flash || o.reservations_enabled) ? S.noteNoCode : entidad ? S.noteEntity : S.note}</p>
+      <p class="note">${sinCodigo || !(flash || o.reservations_enabled) ? S.noteNoCode : entidad ? S.noteEntity : S.note}</p>
     </aside>
     <div class="d-body">
       ${serieFicha(serie, o.id, lang)}

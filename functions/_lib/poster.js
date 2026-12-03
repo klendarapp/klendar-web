@@ -128,7 +128,9 @@ function beneficioDe(o, S, lang) {
 
 /** Qué hacer al escanear. */
 function accionDe(o, S) {
-  if (o.kind === 'flash_offer') return S.code;
+  // Sin código (§4zzz-sincodigo): el QR lleva a la ficha, como un evento.
+  if (o.kind === 'flash_offer' && o.style?.no_code !== true) return S.code;
+  if (o.kind === 'flash_offer') return S.info;
   if (o.reservations_enabled) return S.seat;
   if (o.external_url) return S.ticket;
   return S.info;

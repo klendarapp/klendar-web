@@ -186,6 +186,9 @@ const hechoBreve = (msg) => {
   }, 1300);
 };
 const ERRORS = {
+  // «Sin código: solo informa» (§4zzz-sincodigo): la base no deja pasar a sin
+  // código una oferta con códigos sin usar.
+  no_code_has_codes: 'Hay códigos sin usar de esta oferta: no puede pasar a «Sin código» hasta que se usen o caduquen.',
   invalid_name: 'Pon el nombre del negocio (dos letras como mínimo).',
   invalid_location: 'Marca en el mapa dónde está el local.',
   not_authorized: 'No tienes permiso para esto. Pídeselo a quien lleve el negocio.',
@@ -2931,12 +2934,16 @@ const etiquetaEstado = (o) => {
   return `<span class="tag ${cls}" translate="no">${esc(nombre)}${esc(cuando)}</span>`;
 };
 /** Las cifras de un vistazo: vistas, canjes, plazas, reservas y lista de espera. */
+/** Una oferta «Sin código: solo informa» (§4zzz-sincodigo): no hay canjes
+ * que contar, solo las vistas y los «Voy». */
+const sinCodigoPub = (o) => o?.kind === 'flash_offer' && (o.no_code === true || o.style?.no_code === true);
 function cifrasRapidas(o) {
   const v = o.views || 0;
   const c = o.redemptions_count || 0;
   const partes = [
     esc(bi(`${fmtNum(v)} ${v === 1 ? 'vista' : 'vistas'}`, `${fmtNum(v)} ${v === 1 ? 'view' : 'views'}`)),
-    esc(bi(`${fmtNum(c)} ${c === 1 ? 'canje' : 'canjes'}`, `${fmtNum(c)} ${c === 1 ? 'redemption' : 'redemptions'}`)),
+    sinCodigoPub(o) ? esc(I18N.t('Sin código'))
+      : esc(bi(`${fmtNum(c)} ${c === 1 ? 'canje' : 'canjes'}`, `${fmtNum(c)} ${c === 1 ? 'redemption' : 'redemptions'}`)),
   ];
   if (o.max_redemptions != null) partes.push(esc(bi(`${plazasTxt(o, plazasOcupadas(o))} plazas`, `${plazasTxt(o, plazasOcupadas(o))} places`)));
   if (o.kind === 'future_event' && o.reservations_enabled && o.reserved_seats) partes.push(esc(bi(`${fmtNum(o.reserved_seats)} ${o.reserved_seats === 1 ? 'reservada' : 'reservadas'}`, `${fmtNum(o.reserved_seats)} reserved`)));
@@ -3107,11 +3114,13 @@ async function cifrasDialogo(o, boton = null) {
     boton?.removeAttribute('aria-busy');
     if (boton) boton.disabled = false;
   };
-  const [dias, bench, asis] = await Promise.all([
+  const sinCod = sinCodigoPub(o);
+  const [dias, bench, asis, voy] = await Promise.all([
     rpc('offer_daily_stats', { p_offer: o.id, p_days: 14 }).catch(() => []),
     rpc('offer_benchmark', { p_offer: o.id }).catch(() => null),
     o.kind === 'future_event' && o.reservations_enabled
       ? rpc('offer_attendance', { p_offer: o.id }).catch(() => null) : Promise.resolve(null),
+    sinCod ? rpc('offer_going_count', { p_offer: o.id }).catch(() => null) : Promise.resolve(null),
   ]);
   const d = dias || [];
   const vistas = d.reduce((a, x) => a + (x.views || 0), 0);
@@ -3130,7 +3139,15 @@ async function cifrasDialogo(o, boton = null) {
   }
   const hora = bench?.best_hours?.[0]?.hour;
   const pad = (n) => String(n).padStart(2, '0');
-  const html = `
+  const html = sinCod ? `
+    <div class="kpis">
+      <div class="kpi"><b>${fmtNum(vistas)}</b><span>Vistas</span></div>
+      <div class="kpi"><b>${voy == null ? '—' : fmtNum(Number(voy))}</b><span>«Voy»</span></div>
+    </div>
+    <p class="muted" style="margin:0">Sin código: no se cuentan los canjes.</p>
+    <h3 style="margin:6px 0 0">Últimos 14 días</h3>
+    ${vistas ? `<div class="spark">${d.map((x) => `<i title="${esc(dia(x.day))}: ${x.views}" style="height:${Math.round((x.views / max) * 100)}%"></i>`).join('')}</div>`
+      : `<p class="muted" style="margin:0">${esc(I18N.t('Todavía nadie la ha visto.'))}</p>`}` : `
     <div class="kpis">
       <div class="kpi"><b>${fmtNum(vistas)}</b><span>Vistas</span></div>
       <div class="kpi"><b>${fmtNum(canjes)}</b><span>Canjes</span></div>
@@ -3393,6 +3410,19 @@ async function offerForm(v, id, kindDefault, desde = null) {
   }
   let kind = o.kind === 'future_event' ? 'future_event' : 'flash_offer';
   const isFlash = () => kind === 'flash_offer';
+  // «Sin código: solo informa» (§4zzz-sincodigo): solo una oferta para todo
+  // el mundo, sin primera visita y que no sea la del partido (esas se
+  // comprueban con el código). La marca viaja en el aspecto (`style.no_code`).
+  const sinCodigo0 = o.kind === 'flash_offer' && (o.no_code === true || o.style?.no_code === true);
+  const puedeSinCodigo = () => isFlash() && !esEntidad() && !partido?.id
+    && (val('audience') || 'all') === 'all' && !campo('first_visit')?.checked;
+  const sinCodigo = () => puedeSinCodigo() && val('no_code') === 'si';
+  // Al pasar a una audiencia que lleva código, vuelve a «Con código» y se dice.
+  const vuelveConCodigo = () => {
+    if (val('no_code') !== 'si' || puedeSinCodigo()) return;
+    pon('no_code', 'no');
+    toast(I18N.t('Para esa audiencia hace falta código: la oferta vuelve a «Con código».'));
+  };
   const disc = o.discount || {};
   // «Ideas» (las de su gremio, generadas desde la app en ideas.js; solo en
   // una nueva en blanco) y «Tus plantillas» (lo que el negocio ha guardado).
@@ -3638,12 +3668,16 @@ async function offerForm(v, id, kindDefault, desde = null) {
 
       ${filasArriba()}
       ${bloque('bPlazas', I18N.t('Códigos'), `
-        ${Deslizador.html({
+        <div id="sinCodigoRow" class="bl-fila">
+          ${elige('no_code', [['si', I18N.t('Sin código: solo informa')], ['no', I18N.t('Con código')]], sinCodigo0 ? 'si' : 'no', I18N.t('Códigos'))}
+          <p class="hint" id="sinCodigoAyuda"></p>
+        </div>
+        <div id="aforoRow">${Deslizador.html({
     name: 'max_redemptions', etiqueta: I18N.t('Aforo / unidades'), valor: o.max_redemptions ?? null,
     min: 1, max: 100000, crecientes: true, hasta: 1000,
     texto: (n) => (n === 1 ? bi('1 plaza', '1 place') : bi(`${n} plazas`, `${n} places`)),
     sin: { etiqueta: I18N.t('Sin tope de plazas'), pista: I18N.t('Se puede canjear o reservar sin un número máximo.'), valor: I18N.t('Sin tope'), defecto: 50 },
-  })}
+  })}</div>
         <div id="plazasRow" class="bl-fila">
           <p class="etq">Cómo se llenan las plazas</p>
           ${elige('holds_seats', [['si', I18N.t('El código guarda la plaza')], ['no', I18N.t('Por orden de llegada')]], o.holds_seats === false ? 'no' : 'si', I18N.t('Cómo se llenan las plazas'))}
@@ -3652,6 +3686,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
         <p class="hint" id="esperaNota">Si se llena, la gente puede apuntarse a la lista de espera.</p>
         <div id="reservaRow" class="bl-fila">
           <label class="opcion"><input type="checkbox" name="reservations_enabled" ${o.reservations_enabled ? 'checked' : ''}><span><b>Reserva de plaza (sin pago)</b><br><small class="muted">Reservan desde la app y enseñan el código en la puerta.</small></span></label>
+          <p class="hint" id="sinReservaNota">${esc(I18N.t('Sin reserva: solo informa. La gente pulsa «Voy».'))}</p>
           <div id="seatsRow">${Deslizador.html({
     name: 'max_seats', etiqueta: I18N.t('Plazas por persona (con un mismo código)'), valor: Math.min(6, Math.max(1, Number(o.max_seats || 1))),
     min: 1, max: 6, texto: (n) => (n === 1 ? I18N.t('1 (solo quien reserva)') : bi(`${n} personas`, `${n} people`)),
@@ -3681,6 +3716,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     min: 1, max: 20, texto: (n) => (n === 1 ? bi('1 canje por persona', '1 redemption per person') : bi(`Hasta ${n} canjes por persona`, `Up to ${n} redemptions per person`)),
   })}</div>
         ${ayuda([
+          [I18N.t('Sin código: solo informa'), I18N.t('Para ofertas en las que basta con venir. No ves cuántos la usan: solo las vistas y los «Voy».')],
           [I18N.t('El código guarda la plaza'), I18N.t('Quien tiene código tiene sitio. Para talleres, cenas o mesas. Si alguien no va y no anula, su plaza se queda sin usar.')],
           [I18N.t('Por orden de llegada'), I18N.t('El código no guarda sitio: cuentan los que entran. Para conciertos o fiestas, donde siempre falla alguien. Cuando se llena, los que lleguen después ya no pasan.')],
           [I18N.t('Lista de espera'), I18N.t('Cuando se acaban las plazas, la gente puede apuntarse. Si se libera una, avisamos por orden y cada persona tiene un rato para cogerla (30 minutos en una oferta, 2 horas en un evento).')],
@@ -3843,9 +3879,22 @@ async function offerForm(v, id, kindDefault, desde = null) {
   const syncKind = () => {
     const flash = isFlash();
     const conReserva = !flash && campo('reservations_enabled').checked;
-    const conCodigo = flash || conReserva;
     const deRrpp = (val('audience') || 'all') === 'promoters';
-    const conAforo = !!String(campo('max_redemptions').value || '').trim();
+    // «Sin código: solo informa» (§4zzz-sincodigo): arriba de «Códigos»; si
+    // no se puede (otra audiencia, primera visita, la del partido), apagada
+    // y con el porqué.
+    const puede = puedeSinCodigo();
+    const sinCod = sinCodigo();
+    $('#sinCodigoRow', v).hidden = !flash || deRrpp || esEntidad();
+    const siSin = $('[name=no_code][value=si]', v);
+    siSin.disabled = !puede;
+    siSin.closest('label').classList.toggle('apagada', !puede);
+    $('#sinCodigoAyuda', v).textContent = puede
+      ? I18N.t('Para ofertas en las que basta con venir. No ves cuántos la usan: solo las vistas y los «Voy».')
+      : I18N.t('Solo en ofertas para todo el mundo. Las exclusivas, las de primera visita, las de RRPP y la del partido llevan código.');
+    $('#aforoRow', v).hidden = sinCod;
+    const conCodigo = (flash && !sinCod) || conReserva;
+    const conAforo = !sinCod && !!String(campo('max_redemptions').value || '').trim();
     // La oferta: descuento y precio arriba. El evento: «Entrada» (y su
     // descuento, si lo hay, en «Más opciones»).
     const ent = entradaDe();
@@ -3863,6 +3912,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     $('#solidarioRow', v).hidden = flash;
     if (flash) $('#entradasAyuda', v).hidden = true; else pintaEntradas();
     $('#reservaRow', v).hidden = flash;
+    $('#sinReservaNota', v).hidden = conReserva;
     $('#seatsRow', v).hidden = !conReserva;
     if ($('#aperturaRow', v)) $('#aperturaRow', v).hidden = !conReserva;
     if ($('#preguntasRow', v)) $('#preguntasRow', v).hidden = !conReserva;
@@ -3873,7 +3923,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       ? I18N.t('Solo para quien reserva. Su QR cambia cada 30 segundos (una captura no sirve) y en la puerta ves su nombre, su foto si la tiene y cuántas veces ha venido.')
       : I18N.t('Se pueden pasar a otra persona.');
     $('#ttlRow', v).hidden = !conCodigo || deRrpp;
-    $('#porPersonaRow', v).hidden = !flash;
+    $('#porPersonaRow', v).hidden = !flash || sinCod;
     // «Antes de cerrar»: solo en una oferta para todo el mundo (y de un
     // local: «hasta el cierre» no va con un organizador sin local fijo).
     $('#cierreRow', v).hidden = !flash || deRrpp || organizador;
@@ -4147,8 +4197,12 @@ async function offerForm(v, id, kindDefault, desde = null) {
       $('#audAyuda', v).hidden = ['all', 'promoters'].includes(val('audience') || 'all');
       // «Primera visita» no vale en una de RRPP (no se guarda): fuera, como la app.
       $('#primeraRow', v).hidden = val('audience') === 'promoters';
+      vuelveConCodigo();
+      syncKind();
     });
   });
+  campo('first_visit').addEventListener('change', () => { vuelveConCodigo(); syncKind(); });
+  $$('[name=no_code]', v).forEach((r) => r.addEventListener('change', () => { syncKind(); resumenes(); pintaPrevia(); }));
   rrppFormularioEngancha(v);
   // «Quién actúa» (panel/artistas.js): chips, buscador y «Añadir … como nuevo».
   const artistas = quienActuaEngancha(v, artistasIni);
@@ -4331,6 +4385,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     ...(estilo.before_closing && kind === 'flash_offer' ? { badge: 'before_closing' }
       : estilo.daily_menu && kind === 'flash_offer' ? { badge: 'daily_menu', ...(estilo.meal ? { meal: estilo.meal } : {}) } : {}),
     ...(estilo.first_visit && (val('audience') || 'all') !== 'promoters' ? { first_visit: true } : {}),
+    ...(sinCodigo() ? { no_code: true } : {}),
   });
   const enPaleta = (c) => PALETA.some(([h]) => h === c);
   // El color de marca guardado en el negocio (`businesses.brand_color`):
@@ -4520,7 +4575,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     const validez = $('[name=rrpp_validez]:checked', v)?.value || 'siempre';
     const horas = Number($('[name=promoter_code_hours]', v)?.value) || 3;
     const hasta = String($('[name=promoter_code_until]', v)?.value || '01:00').replace(/^0(\d)/, '$1');
-    $('#bPlazasRes', v).innerHTML = t([
+    $('#bPlazasRes', v).innerHTML = sinCodigo() ? t(I18N.t('Sin código')) : t([
       ...(!flash && String(campo('external_url').value || '').trim() ? [I18N.t('con enlace de entradas')] : []),
       cap ? bi(cap === 1 ? '1 plaza' : `${cap} plazas`, cap === 1 ? '1 place' : `${cap} places`) : bi('Sin límite', 'No limit'),
       ...(flash ? [] : [reserva ? bi('con reserva', 'with reservations') : bi('sin reserva', 'no reservations')]),
@@ -4712,6 +4767,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     if (d.style) estilo = limpiaEstilo(d.style);
     campo('before_closing').checked = !!estilo.before_closing;
     campo('first_visit').checked = !!estilo.first_visit;
+    pon('no_code', d.style?.no_code === true ? 'si' : 'no');
     lugar.pon(d.venue_address ? { name: d.venue_name, address: d.venue_address, lat: d.venue_lat, lng: d.venue_lng } : null);
     renderPhotos(); pintaTipo(); syncKind(); syncDiscount(); pintaEstilo();
   };
@@ -5087,9 +5143,11 @@ async function offerForm(v, id, kindDefault, desde = null) {
       redeem_end_at: flash ? finF : null,
       event_at: flash ? null : iniF,
       event_end_at: flash ? null : finF,
-      max_redemptions: f.get('max_redemptions') ? Number(f.get('max_redemptions')) : null,
+      // Sin código: sin aforo ni canjes por persona (la base lo exige).
+      no_code: sinCodigo(),
+      max_redemptions: !sinCodigo() && f.get('max_redemptions') ? Number(f.get('max_redemptions')) : null,
       holds_seats: val('holds_seats') !== 'no',
-      max_per_user: Number(f.get('max_per_user') || 1),
+      max_per_user: sinCodigo() ? 1 : Number(f.get('max_per_user') || 1),
       code_ttl_minutes: val('code_ttl_minutes') ? Number(val('code_ttl_minutes')) : null,
       reservations_enabled: reservas,
       max_seats: reservas ? Number(f.get('max_seats') || 1) : 1,
@@ -8468,8 +8526,9 @@ PAGES.informe = async (v, param) => {
           { h: 'Publicación', r: (o) => `${o.status === 'archived' ? `<b class="title">${esc(o.title)}</b>` : `<button type="button" class="linkbtn title" data-cifras-of="${esc(o.id)}">${esc(o.title)}</button>`}<span class="sub">${esc(LABELS[o.kind] || o.kind)} · ${fmtDate(o.starts_at)}${o.status === 'archived' ? ` ${tag('archived')}` : ''}</span>` },
           { h: 'Precio', num: true, r: (o) => fmtMoney(o.price_cents, o.currency) },
           { h: 'Vistas', num: true, r: (o) => fmtNum(o.views) },
-          { h: 'Códigos', num: true, r: (o) => fmtNum(o.codes) },
-          { h: 'Canjes', num: true, r: (o) => fmtNum(o.redeemed) },
+          // Sin código (§4zzz-sincodigo): en vez de códigos, sus «Voy»; canjes, ninguno.
+          { h: 'Códigos', num: true, r: (o) => (o.no_code ? `${fmtNum(o.going || 0)} ${esc(I18N.t('«Voy»'))}` : fmtNum(o.codes)) },
+          { h: 'Canjes', num: true, r: (o) => (o.no_code ? esc(I18N.t('Sin código')) : fmtNum(o.redeemed)) },
           ...(entidadCifras || !gestiona() ? [] : [{ h: 'Ha traído', num: true, r: (o) => (o.brought_cents ? esc(eurosEnteros(o.brought_cents, o.currency)) : '—') }]),
           { h: 'Plazas libres', num: true, r: (o) => (o.max_redemptions == null ? '—' : `${o.seats_left}/${o.max_redemptions}`) },
         ],

@@ -2172,4 +2172,18 @@ const I18N = makeI18N({
   "salen solas": "go out by themselves",
   "Se repite": "Repeats",
   "Lo que se repite": "What repeats",
+  // «Sin código: solo informa» (§4zzz-sincodigo, Iván, 3-12-2026)
+  "Sin código: solo informa": "No code: just to let people know",
+  "Con código": "With a code",
+  "Para ofertas en las que basta con venir. No ves cuántos la usan: solo las vistas y los «Voy».": "For offers where just coming is enough. You won’t see how many use it: only the views and the “I'm going” taps.",
+  "Solo en ofertas para todo el mundo. Las exclusivas, las de primera visita, las de RRPP y la del partido llevan código.": "Only for offers for everyone. Exclusive, first-visit, promoter and match offers have a code.",
+  "Sin reserva: solo informa. La gente pulsa «Voy».": "No bookings: just to let people know. People tap “I'm going”.",
+  "Para esa audiencia hace falta código: la oferta vuelve a «Con código».": "That audience needs a code: the offer is back to “With a code”.",
+  "Sin código": "No code",
+  "Hay códigos sin usar de esta oferta: no puede pasar a «Sin código» hasta que se usen o caduquen.": "There are unused codes for this offer: it can’t switch to “No code” until they’re used or expire.",
+  "Sin código: no se cuentan los canjes.": "No code: redemptions aren’t counted.",
+  "«Voy»": "“I'm going”",
+  "Voy": "I'm going",
+  "Todavía nadie la ha visto.": "Nobody has seen it yet.",
+  "No hace falta código: ve y pídela.": "No code needed: just go and ask for it.",
 });

@@ -34,8 +34,8 @@
   },
   "canjear": {
    "q": "Wie löse ich ein Angebot ein?",
-   "a": "Tipp auf „Code holen“, und du bekommst einen QR-Code, der nur einmal gilt. Zeig ihn dem Geschäft, das ihn scannt oder den Code eintippt. Achtung: Manche Codes laufen nach wenigen Minuten ab, also hol ihn dir erst, wenn du schon im Lokal bist.",
-   "v": "1ba2058ef7"
+   "a": "Tipp auf „Code holen“, und du bekommst einen QR-Code, der nur einmal gilt. Zeig ihn dem Geschäft, das ihn scannt oder den Code eintippt. Achtung: Manche Codes laufen nach wenigen Minuten ab, also hol ihn dir erst, wenn du schon im Lokal bist. Steht beim Angebot „Kein Code nötig“, gibt es nichts einzulösen: einfach hingehen und danach fragen.",
+   "v": "893e6b766d"
   },
   "no-me-deja-canjear": {
    "q": "Ich kann ein Angebot nicht einlösen",
@@ -74,8 +74,8 @@
   },
   "voy": {
    "q": "Wofür ist „Bin dabei“?",
-   "a": "Um dich für einen Plan ohne Code anzumelden, etwa ein Gratiskonzert oder eins mit Tickets auf einer anderen Website: Er landet in Pläne, und wenn du deine Pläne teilst, sehen ihn deine Freunde. Wo es einen Code oder eine Reservierung gibt, gibt es kein „Bin dabei“: Code holen oder Platz reservieren zählt schon.",
-   "v": "79d20a0105"
+   "a": "Um dich für einen Plan ohne Code anzumelden, etwa ein Gratiskonzert, eins mit Tickets auf einer anderen Website oder ein Angebot, bei dem Hingehen reicht („Kein Code nötig“): Er landet in Pläne, und wenn du deine Pläne teilst, sehen ihn deine Freunde. Wo es einen Code oder eine Reservierung gibt, gibt es kein „Bin dabei“: Code holen oder Platz reservieren zählt schon.",
+   "v": "a7923837e5"
   },
   "planes-en-el-calendario": {
    "q": "Kann ich meine Pläne im Kalender meines Handys sehen?",
