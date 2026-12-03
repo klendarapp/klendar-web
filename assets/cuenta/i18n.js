@@ -2,6 +2,12 @@
 'use strict';
 
 const APP_EN = {
+  // Varios códigos a la vez (revisión 3-12, B10 y A28)
+  "Código anterior": "Previous code",
+  "Código siguiente": "Next code",
+  "Código {n} de {m}": "Code {n} of {m}",
+  "y 1 código más": "and 1 more code",
+  "y {n} códigos más": "and {n} more codes",
   // «Te aviso cuando esté listo»: el pedido lo crea el equipo (Iván, 30-11)
   "Ya tienes 3 pedidos esperando aquí.": "You already have 3 orders waiting here.",
   "Este código ya no vale": "This code no longer works",

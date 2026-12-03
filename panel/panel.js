@@ -1248,6 +1248,9 @@ function rutaDeVuelta() {
 /** Los códigos guardados sin conexión son de quien tenía la sesión: al salir
  * se olvidan (si no, los mandaría la siguiente persona que entre aquí). */
 function olvidaColas() {
+  // Lo que no se ha mandado, antes, aparte a nombre de quien lo escaneó
+  // (revisión 3-12, A59; assets/cabecera-yo.js).
+  window.KL_YO?.aparcaColas?.();
   try {
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i);
@@ -1482,6 +1485,15 @@ let saliendo = false;
 $('#logout').onclick = async (e) => {
   e.preventDefault();
   if (!await puedeSalir()) return;
+  // Códigos escaneados sin conexión sin mandar (revisión 3-12, A59): primero
+  // se intenta; si no se puede, se dice que se guardan para cuando vuelvas.
+  if (pendientesSinRed()) await enviaColas();
+  const quedan = pendientesSinRed();
+  if (quedan && !(await confirmDlg(
+    bi(quedan === 1 ? 'Tienes 1 código sin enviar' : `Tienes ${quedan} códigos sin enviar`,
+      quedan === 1 ? 'You have 1 code not sent yet' : `You have ${quedan} codes not sent yet`),
+    I18N.t('Los escaneaste sin conexión. Se guardan en este dispositivo y se envían solos cuando vuelvas a entrar con esta cuenta.'),
+    { submit: I18N.t('Cerrar sesión') }))) return;
   saliendo = true;
   olvidaColas();
   await sb.auth.signOut({ scope: 'local' }); // solo este navegador
@@ -5849,9 +5861,28 @@ async function enviaColas() {
   }
 }
 /** Una vez al entrar en el panel: al volver la red y cada minuto. */
+/** Lo que esta cuenta dejó sin mandar al cerrar sesión (A59), otra vez en
+ * su cola. Lo de hace más de un día ya no se puede validar: fuera. */
+function restauraColas() {
+  try {
+    const clave = `klendar.colaguardada.${ME.id}`;
+    const guardado = JSON.parse(localStorage.getItem(clave) || 'null');
+    if (!guardado) return;
+    localStorage.removeItem(clave);
+    const limite = Date.now() - 86400e3;
+    for (const [biz, lista] of Object.entries(guardado)) {
+      const ya = leeCola(biz);
+      const vuelven = (lista || []).filter((x) => x?.code && x.at && Date.parse(x.at) > limite
+        && !ya.some((y) => y.code === x.code));
+      if (vuelven.length) guardaCola(biz, [...ya, ...vuelven]);
+    }
+    if (pendientesSinRed()) localStorage.setItem('klendar.coladuena', ME.id);
+  } catch { /* sin almacenamiento */ }
+}
 function vigilaColas() {
   if (window.KL_COLAS_VIGILADAS) return;
   window.KL_COLAS_VIGILADAS = true;
+  restauraColas();
   window.addEventListener('online', () => enviaColas());
   setInterval(() => enviaColas(), 60000);
   enviaColas();
@@ -6451,6 +6482,8 @@ PAGES.validar = async (v) => {
       const c = leeCola(BIZ.id);
       if (!c.some((x) => x.code === code)) c.push({ code, at: new Date().toISOString() });
       guardaCola(BIZ.id, c);
+      // De quién es lo guardado (si cierra sesión sin mandarlo, se aparta a su nombre).
+      try { localStorage.setItem('klendar.coladuena', ME.id); } catch { /* sin almacenamiento */ }
       $('#result').innerHTML = `<div class="scan-result warn">${ms('cloud_off')}${esc(titulo)}<small>${esc(pie)}</small></div>`;
       $('#code').value = '';
       pintaCola();

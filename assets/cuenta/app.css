@@ -1012,3 +1012,15 @@ html.con-visor { overflow: hidden; }
 .plegado-bonos .olist { margin-bottom: 14px; }
 .plegado-bonos .ver-mas { margin: 0 0 14px; }
 @media (prefers-reduced-motion: reduce) { .plegado-bonos > summary .ms { transition: none; } }
+
+/* Varios códigos a la vez: «‹ Código 2 de 3 ›» encima del ticket y «+2» en la
+ * píldora de arriba (revisión 3-12, B10 y A28; como la app). */
+.codigo-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 520px; margin: 0 auto 10px; }
+.codigo-nav .pill.icono { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
+.codigo-nav .pill[aria-disabled="true"] { opacity: .35; pointer-events: none; }
+.codigo-nav-t { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.codigo-nav .puntos { display: flex; gap: 6px; }
+.codigo-nav .puntos i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-2); opacity: .35; }
+.codigo-nav .puntos i.si { background: var(--ink); opacity: 1; }
+.ticket { touch-action: pan-y; }
+.arriba-mas { flex: none; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; font-size: .8rem; font-weight: 700; opacity: .8; }

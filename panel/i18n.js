@@ -2202,4 +2202,5 @@ const I18N = makeI18N({
   "{n} códigos escaneados sin conexión, por comprobar": "{n} codes scanned offline, still to check",
   "Escaneados sin conexión. Se comprueban solos en cuanto vuelve la cobertura; si alguno no valía, se avisa al encargado.": "Scanned offline. They’re checked automatically once you’re back online; if any wasn’t valid, the manager is told.",
   "Comprobar ahora": "Check now",
+  "Los escaneaste sin conexión. Se guardan en este dispositivo y se envían solos cuando vuelvas a entrar con esta cuenta.": "You scanned them offline. They’re kept on this device and sent automatically when you log back in with this account.",
 });

@@ -45,7 +45,34 @@
   var PREFIJOS = ['klendar.cola.', 'klendar.codigos.', 'klendar.herr.'];
   var LOCALES = ['klendar.biz', 'klendar.gustos', 'klendar.busquedas', 'klendar.vuelta'];
   var DE_SESION = ['klendar.intencion', 'klendar.contacto', 'klendar.preguntas', 'klendar.grupos.elegidos'];
+  /** Lo validado sin conexión que aún no se ha mandado no se tira al salir
+   * (revisión 3-12, A59): se guarda aparte a nombre de quien lo escaneó
+   * (`klendar.coladuena`) y vuelve a su cola cuando esa cuenta entra otra
+   * vez en este navegador (el panel, `restauraColas`). Otra cuenta no lo ve. */
+  function aparcaColas() {
+    try {
+      var duena = localStorage.getItem('klendar.coladuena');
+      if (!duena) return;
+      var clave = 'klendar.colaguardada.' + duena;
+      var guardado = {};
+      try { guardado = JSON.parse(localStorage.getItem(clave) || '{}') || {}; } catch (e) { guardado = {}; }
+      var hay = false;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf('klendar.cola.') !== 0) continue;
+        var lista = [];
+        try { lista = JSON.parse(localStorage.getItem(k) || '[]') || []; } catch (e) { lista = []; }
+        if (!lista.length) continue;
+        var biz = k.slice('klendar.cola.'.length);
+        guardado[biz] = (guardado[biz] || []).concat(lista);
+        hay = true;
+      }
+      if (hay) localStorage.setItem(clave, JSON.stringify(guardado));
+      localStorage.removeItem('klendar.coladuena');
+    } catch (e) { /* sin almacenamiento */ }
+  }
   function olvida(deProyecto) {
+    aparcaColas();
     try {
       for (var i = localStorage.length - 1; i >= 0; i--) {
         var k = localStorage.key(i);
@@ -191,7 +218,7 @@
     try { localStorage.setItem('klendar.vuelta', JSON.stringify({ r: v, t: Date.now() })); } catch (e) { /* sin almacenamiento */ }
   }, true);
 
-  window.KL_YO = { sesion: sesion, clave: clave, proyecto: proyecto, refDe: refDe, pinta: pinta, justa: justa, vueltaDe: vueltaDe, olvida: olvida };
+  window.KL_YO = { sesion: sesion, clave: clave, proyecto: proyecto, refDe: refDe, pinta: pinta, justa: justa, vueltaDe: vueltaDe, olvida: olvida, aparcaColas: aparcaColas };
   pinta();
   justa();
 

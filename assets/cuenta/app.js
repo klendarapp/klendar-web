@@ -433,7 +433,9 @@ sb.auth.onAuthStateChange((ev, s) => {
   if (ev === 'SIGNED_OUT') {
     // Todo lo de la persona en este navegador (assets/cabecera-yo.js,
     // `olvida`): los códigos y colas sin conexión, el negocio del panel, tus
-    // gustos, las búsquedas, lo que ibas a hacer… (Iván, 2-12).
+    // gustos, las búsquedas, lo que ibas a hacer… (Iván, 2-12). Lo validado
+    // sin conexión que no se ha mandado, antes, aparte (revisión 3-12, A59).
+    window.KL_YO?.aparcaColas?.();
     try {
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const k = localStorage.key(i);
@@ -1018,13 +1020,17 @@ function eligeArriba(canjes, guardados, ahoraMs) {
     && Date.parse(r.expires_at) > ahoraMs
     && (!r.event_at || Date.parse(r.event_at) - ARRIBA_ANTES <= ahoraMs))
     .sort((a, b) => foco(a) - foco(b));
-  if (vivos.length) return { codigo: vivos[0] };
+  // Cuántos más hay vivos a la vez («+2»; revisión 3-12, A28).
+  const otros = (canjes || []).filter((r) => r && r.status === 'pending' && Date.parse(r.expires_at) > ahoraMs).length - 1;
+  if (vivos.length) return { codigo: vivos[0], mas: Math.max(0, otros) };
   const planes = [];
   for (const o of guardados || []) {
     if (!o) continue;
     const ev = o.kind === 'future_event';
     const ini = Date.parse(ev ? o.event_at : o.redeem_start_at);
-    const fin = ev ? ini + ARRIBA_EVENTO : Date.parse(o.redeem_end_at);
+    // Con hora de fin, esa (una fiesta de 23:00 a 06:00 seguía a las 02:00;
+    // revisión 3-12, A21); sin ella, 3 h.
+    const fin = ev ? (o.event_end_at ? Date.parse(o.event_end_at) : ini + ARRIBA_EVENTO) : Date.parse(o.redeem_end_at);
     if (!(ini > 0) || !(fin > ahoraMs) || ini - ARRIBA_ANTES > ahoraMs) continue;
     planes.push({ o, ini });
   }
@@ -1053,7 +1059,7 @@ async function pintaArribaCuenta(caja) {
     const ahoraMs = Date.now();
     const a = eligeArriba(canjes, guardados, ahoraMs);
     if (!a) { caja.innerHTML = ''; caja.hidden = true; return false; }
-    let href; let icono; let etiqueta; let titulo; let derecha; let coral = false;
+    let href; let icono; let etiqueta; let titulo; let derecha; let coral = false; let mas = 0;
     if (a.codigo) {
       const r = a.codigo;
       const ev = r.event_at ? Date.parse(r.event_at) : NaN;
@@ -1064,6 +1070,7 @@ async function pintaArribaCuenta(caja) {
       titulo = r.offer_title;
       derecha = falta < 6 * 3600000 ? relojArriba(falta) : t('Ver');
       coral = true;
+      mas = a.mas || 0;
     } else {
       const o = a.plan;
       href = `${pre}/o/${esc(o.id)}`;
@@ -1073,9 +1080,10 @@ async function pintaArribaCuenta(caja) {
       derecha = a.ini <= ahoraMs ? t('Ahora') : hm.format(new Date(a.ini));
     }
     caja.hidden = false;
-    caja.innerHTML = `<a class="arriba-codigo" href="${href}" aria-label="${esc(`${etiqueta}: ${titulo || ''}. ${derecha}`)}">
+    const masTxt = mas > 0 ? (mas === 1 ? t('y 1 código más') : t('y {n} códigos más').replace('{n}', mas)) : '';
+    caja.innerHTML = `<a class="arriba-codigo" href="${href}" aria-label="${esc(`${etiqueta}: ${titulo || ''}. ${derecha}${masTxt ? `. ${masTxt}` : ''}`)}">
       ${ic(icono)}<span class="arriba-t"><b>${esc(etiqueta)}:</b> <span translate="no">${esc(titulo || '')}</span></span>
-      <span class="arriba-d${coral ? ' coral' : ''}">${esc(derecha)}</span>${ic('chevron_right')}</a>`;
+      ${mas > 0 ? `<span class="arriba-mas" aria-hidden="true">+${mas}</span>` : ''}<span class="arriba-d${coral ? ' coral' : ''}">${esc(derecha)}</span>${ic('chevron_right')}</a>`;
     return true;
   };
   if (!pinta1()) return;
@@ -2634,6 +2642,7 @@ function recuerdaCodigos(filas, todos = false) {
       offer_id: r.offer_id, code: r.code, offer_title: r.offer_title || '', business_name: r.business_name || '',
       expires_at: r.expires_at, seats: r.seats || 1, discount: r.discount || null,
       price_cents: r.price_cents ?? null, currency: r.currency || 'EUR', tz: r.tz || null,
+      event_at: r.event_at || m[r.offer_id]?.event_at || null,
     };
   }
   // Lo caducado no se guarda.
@@ -2656,6 +2665,56 @@ function codigoGuardado(offerId) {
 const sinRedCuenta = (e) => navigator.onLine === false
   || /Failed to fetch|NetworkError|network|Load failed/i.test(`${e?.clave || ''} ${e?.message || ''}`)
   || e?.message === t('No hay conexión. Revisa tu internet y vuelve a probar.');
+/** Lo que toca antes: un evento por su hora de empiezo (si no ha empezado) y
+ * lo demás por cuándo caduca (como la app, `PlansWidgetSync.pickCodes`). */
+const focoCodigo = (r, ahoraMs) => {
+  const e = r.event_at ? Date.parse(r.event_at) : NaN;
+  return e > ahoraMs ? e : Date.parse(r.expires_at);
+};
+/** Con dos o más códigos vivos: «‹ Código 2 de 3 ›» con los puntos encima del
+ * ticket, flechas con su nombre para el lector y deslizar de lado sobre el
+ * ticket (revisión 3-12, B10; como la app). Los vivos, los guardados en este
+ * navegador (los de «Tus códigos» y los que se han visto). */
+function navCodigos(id) {
+  const ahora = Date.now();
+  const vivos = Object.values(codigosGuardados())
+    .filter((g) => new Date(g.expires_at).getTime() > ahora)
+    .sort((a, b) => focoCodigo(a, ahora) - focoCodigo(b, ahora));
+  const i = vivos.findIndex((g) => g.offer_id === id);
+  const ticket = $('.ticket');
+  if (vivos.length < 2 || i < 0 || !ticket) return;
+  const ir = (j) => (j >= 0 && j < vivos.length ? `/cuenta/codigo/${encodeURIComponent(vivos[j].offer_id)}` : null);
+  const ant = ir(i - 1);
+  const sig = ir(i + 1);
+  const flecha = (href, icono, nombre) => (href
+    ? `<a class="pill icono" href="${href}" aria-label="${esc(nombre)}" title="${esc(nombre)}">${ic(icono)}</a>`
+    : `<span class="pill icono" aria-disabled="true" aria-label="${esc(nombre)}">${ic(icono)}</span>`);
+  const nav = document.createElement('nav');
+  nav.className = 'codigo-nav';
+  nav.setAttribute('aria-label', t('Tus códigos'));
+  nav.innerHTML = `${flecha(ant, 'chevron_left', t('Código anterior'))}
+    <span class="codigo-nav-t"><b aria-live="polite">${esc(t('Código {n} de {m}').replace('{n}', i + 1).replace('{m}', vivos.length))}</b>
+      <span class="puntos" aria-hidden="true">${vivos.slice(0, 8).map((_, k) => `<i${k === i ? ' class="si"' : ''}></i>`).join('')}</span></span>
+    ${flecha(sig, 'chevron_right', t('Código siguiente'))}`;
+  ticket.before(nav);
+  // Lo ha pedido la persona aquí: sin «¿Conseguir tu código?» (como al
+  // tocarlo en «Tus códigos»).
+  const marca = (href) => marcaIntencion(href.replace(/^\/cuenta\//, ''));
+  $$('a.pill', nav).forEach((a) => a.addEventListener('click', () => marca(a.getAttribute('href'))));
+  // Deslizar de lado sobre el ticket: al siguiente (hacia la izquierda) o al anterior.
+  let x0 = null;
+  let y0 = null;
+  ticket.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
+  ticket.addEventListener('pointerup', (e) => {
+    if (x0 == null) return;
+    const dx = e.clientX - x0;
+    const dy = e.clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
+    const destino = dx < 0 ? sig : ant;
+    if (destino) { marca(destino); irA(destino.replace(/^\/cuenta\//, '')); }
+  });
+}
 /** El ticket del código guardado, sin red: el mismo QR, sin «anular» (que
  * necesita la base). */
 function pintaCodigoGuardado(g) {
@@ -2694,6 +2753,7 @@ function pintaCodigoGuardado(g) {
   qr.addData(`https://klendar.app/r/${g.code}`);
   qr.make();
   $('#qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  navCodigos(g.offer_id);
   // En cuanto vuelva la red: si el local ya lo validó mientras tanto,
   // «¡Canjeado!» (antes la copia se quedaba como si nada); si sigue sin usar,
   // la pantalla de siempre (con «anular»), sin volver a preguntar.
@@ -2833,12 +2893,18 @@ RUTAS.codigos = async (_partes, params) => {
   const deLaOferta = (lista || []).filter((r) => r.offer_id === pedido);
   const resaltado = deLaOferta.find((r) => r.status === 'pending' && new Date(r.expires_at).getTime() > Date.now())
     || deLaOferta[0] || null;
+  // Lo que toca antes, primero (la base ya lo manda así; aquí, también con
+  // una lista de antes).
+  const ahoraMs = Date.now();
+  const paraUsar = (lista || []).filter(vivo).sort((a, b) => focoCodigo(a, ahoraMs) - focoCodigo(b, ahoraMs));
   pinta(`
     <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
     <div class="pl-titulo"><h1>${esc(t('Tus códigos'))}</h1>
       ${navigator.mediaDevices?.getUserMedia ? `<a class="pill" href="/cuenta/escanear">${ic('qr_code_scanner')} ${esc(t('Escanear un QR'))}</a>` : ''}</div>
     ${turnoHtml}
     ${encargosCaja}
+    ${paraUsar.length ? `${seccionQuitable(t('Para usar'), '')}
+      <div class="olist">${paraUsar.map((r) => filaCanje(r, zona(r), r === resaltado)).join('')}</div>` : ''}
     ${conRegalos ? `<h2 class="seccion-t">${esc(t('Regalos y cupones'))}</h2>
       <div class="olist">${regalos.map(filaRegalo).join('')}</div>` : ''}
     ${conPremios ? `${seccionQuitable(t('Premios de tarjetas de sellos'), quitarPremios && premios.some((p) => !premioVivo(p)) ? 'rewards' : '')}
@@ -2846,9 +2912,10 @@ RUTAS.codigos = async (_partes, params) => {
     ${conDados ? `<h2 class="seccion-t">${esc(t('Te dieron'))}</h2>
       <div class="olist">${dados.map(momentoFila).join('')}</div>` : ''}
     ${(lista || []).length ? [
-    // Los que aún se pueden usar, aparte de los pasados (usados, caducados
-    // o anulados), como la app.
-    [t('Para usar'), lista.filter(vivo)],
+    // Los que aún se pueden usar van arriba (justo después de la cola y los
+    // encargos; revisión 3-12, A28); aquí, los pasados (usados, caducados o
+    // anulados), como la app. `i === 1`: la parte de los pasados.
+    [null, []],
     [t('Pasados'), lista.filter((r) => !vivo(r))],
   ].map(([titulo, parte], i) => (parte.length ? `${seccionQuitable(titulo, i === 1 && quitar ? 'codes' : '')}
       <div class="olist"${i === 1 ? ' id="codigosPasados"' : ''}>${parte.map((r) => quitable(filaCanje(r, zona(r), r === resaltado), r.id, i === 1 && quitar)).join('')}</div>` : '')).join('')
@@ -3174,12 +3241,22 @@ RUTAS.codigo = async ([id], params, crudo) => {
   // La zona del negocio, para «vale hasta el…» y la hora del canje.
   let tk;
   let tz;
+  // Con mala cobertura la base puede tardar mucho: si hay una copia que aún
+  // vale, a los 2,5 s se enseña la copia y, cuando conteste, lo de la base
+  // (revisión 3-12, A29; como la app).
+  const aqui = location.pathname;
+  const copia = guardado && !guardado.named
+    ? setTimeout(() => { if (location.pathname === aqui) pintaCodigoGuardado(guardado); }, 2500) : null;
   try {
     [tk, tz] = await Promise.all([
       llamar('start_redemption', { p_offer_id: id, p_seats: plazas, p_rp: rp || null }),
       llamar('offer_tz', { p_offer: id }).catch(() => null),
     ]);
+    clearTimeout(copia);
+    // Se ha ido a otra pantalla mientras tanto: no se pinta encima.
+    if (location.pathname !== aqui) return;
   } catch (e) {
+    clearTimeout(copia);
     // Exclusiva para favoritos o clientes y no es tu caso: se dice de quién
     // es y cómo conseguirla, no un error suelto.
     if (e.clave === 'audience_only') {
@@ -3371,6 +3448,8 @@ RUTAS.codigo = async ([id], params, crudo) => {
     qr.make();
     $('#qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
   }
+  // Con varios códigos a la vez: pasar de uno a otro (B10).
+  navCodigos(id);
 
   // En cuanto el negocio lo valida, esta pantalla se entera sola.
   alSalir(vigilaCanje(tk.code, (at) => {
