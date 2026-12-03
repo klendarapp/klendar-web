@@ -22,6 +22,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { DATOS, webConDatos } from './_web_con_datos.mjs';
+import { enRuta, ladoPublico, portada } from '../functions/_lib/idioma.js';
+
+// La ficha que hay en cada idioma (§4zzz-web8): con la web en 8 idiomas, la
+// suya (/fr/o/…); con un idioma apagado, la española o la inglesa (`esOEn`).
+const fichaEn = (l) => `${enRuta(ladoPublico(l), '', '/en')}/o/`;
 
 let fallos = 0;
 const ok = (c, m, extra = '') => { if (c) console.log(`ok: ${m}`); else { fallos += 1; console.log(`FALLO: ${m} ${extra}`); } };
@@ -77,8 +82,8 @@ try {
     ok(st === 200 && h.includes('Scan and get your code') && /<html lang="en">/.test(h), 'inglés: /en/poster/');
     ok(qrDe(h)[0] === `https://klendar.app/en/o/${flash.id}`, 'inglés: el QR a la ficha en inglés', qrDe(h)[0]);
   }
-  const IDIOMAS = { ca: ['Escaneja i aconsegueix el teu codi', '/o/'], gl: ['Escanea e consegue o teu código', '/o/'], eu: ['Eskaneatu eta lortu zure kodea', '/o/'],
-    fr: ['Scannez et obtenez votre code', '/en/o/'], de: ['Scannen und Code holen', '/en/o/'], it: ['Scansiona e ottieni il tuo codice', '/en/o/'] };
+  const IDIOMAS = { ca: ['Escaneja i aconsegueix el teu codi', fichaEn('ca')], gl: ['Escanea e consegue o teu código', fichaEn('gl')], eu: ['Eskaneatu eta lortu zure kodea', fichaEn('eu')],
+    fr: ['Scannez et obtenez votre code', fichaEn('fr')], de: ['Scannen und Code holen', fichaEn('de')], it: ['Scansiona e ottieni il tuo codice', fichaEn('it')] };
   for (const [l, [frase, ficha]] of Object.entries(IDIOMAS)) {
     const { st, h } = await pide(`/cartel/${flash.id}?lang=${l}`);
     ok(st === 200 && h.includes(frase) && h.includes(`<html lang="${l}">`), `${l}: el cartel en su idioma`);
@@ -115,7 +120,7 @@ try {
     const { st, h } = await pide('/cartel/pegatina');
     ok(st === 200 && qrDe(h).every((u) => u === 'https://klendar.app/') && h.includes('Estamos en Klendar'), 'pegatina genérica: «Estamos en Klendar» y QR a klendar.app', qrDe(h)[0]);
     const e = await pide('/en/poster/sticker?lang=de');
-    ok(e.st === 200 && e.h.includes('Wir sind auf Klendar') && qrDe(e.h)[0] === 'https://klendar.app/en', 'pegatina genérica en alemán: QR a klendar.app/en', qrDe(e.h)[0]);
+    ok(e.st === 200 && e.h.includes('Wir sind auf Klendar') && qrDe(e.h)[0] === `https://klendar.app${portada(ladoPublico('de'))}`, `pegatina genérica en alemán: QR a klendar.app${portada(ladoPublico('de'))}`, qrDe(e.h)[0]);
     const c = await pide(`/cartel/pegatina/${negocio.id}?lang=ca`);
     ok(c.h.includes('Troba’ns a Klendar'), 'pegatina en catalán');
     const x = await pide('/cartel/pegatina/00000000-0000-4000-8000-000000000000');
@@ -136,7 +141,7 @@ try {
     try {
       const casos = [
         [`/cartel/${flash.id}`, `https://klendar.app/o/${flash.id}`, 'M', '.folio'],
-        [`/cartel/${evento.id}?tam=a3&lang=de`, `https://klendar.app/en/o/${evento.id}`, 'M', '.folio'],
+        [`/cartel/${evento.id}?tam=a3&lang=de`, `https://klendar.app${fichaEn('de')}${evento.id}`, 'M', '.folio'],
         [`/cartel/pegatina/${negocio.id}`, `https://klendar.app/b/${negocio.slug}`, 'Q', '.hoja'],
         [`/cartel/pegatina/${negocio.id}?modo=imprenta`, `https://klendar.app/b/${negocio.slug}`, 'Q', '.hoja'],
         ['/cartel/pegatina?modo=grande&fondo=claro', 'https://klendar.app/', 'Q', '.hoja'],

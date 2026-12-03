@@ -789,6 +789,9 @@ if __name__ == '__main__':
     # dos cabeceras y los dos pies, y el propio app.js enseña la que toca.
     # Se estampan aquí para que el menú sea el mismo que en el resto.
     import re as _re
+
+    def sin_scripts(h):
+        return _re.sub(r'<script\b[^>]*></script>', '', h)
     ruta = 'cuenta.html'
     if os.path.exists(ruta):
         app = io.open(ruta, encoding='utf-8').read()
@@ -804,7 +807,10 @@ if __name__ == '__main__':
             app = _re.sub(r'<!--%s-->.*?<!--/%s-->' % (marca, marca),
                           lambda _m, h=html_, m=marca: '<!--%s-->%s<!--/%s-->' % (m, h, m),
                           app, flags=_re.S)
-        app = idiomas_nuevos_en(app, 'CABECERA', lambda l: cabecera(l, '/cuenta?lang=es', '/cuenta?lang=en').replace('href="#contenido"', 'href="#view"'))
+        # Los bloques de los idiomas nuevos, sin sus <script> (cabecera.js y
+        # sin-red.js ya van en los de español e inglés: cargados ocho veces,
+        # el panel pedía sus datos de más al entrar; panel_app_check).
+        app = idiomas_nuevos_en(app, 'CABECERA', lambda l: sin_scripts(cabecera(l, '/cuenta?lang=es', '/cuenta?lang=en').replace('href="#contenido"', 'href="#view"')))
         app = idiomas_nuevos_en(app, 'PIE', lambda l: FOOTER_HTML[l])
         io.open(ruta, 'w', encoding='utf-8', newline=chr(10)).write(app)
         print('ok: cuenta.html (cabecera y pie)')
@@ -819,6 +825,6 @@ if __name__ == '__main__':
             panel = _re.sub(r'<!--%s-->.*?<!--/%s-->' % (marca, marca),
                             lambda _m, h=html_, m=marca: '<!--%s-->%s<!--/%s-->' % (m, h, m),
                             panel, flags=_re.S)
-        panel = idiomas_nuevos_en(panel, 'CABECERA', lambda l: cabecera(l, '/panel?lang=es', '/panel?lang=en').replace('href="#contenido"', 'href="#view"'))
+        panel = idiomas_nuevos_en(panel, 'CABECERA', lambda l: sin_scripts(cabecera(l, '/panel?lang=es', '/panel?lang=en').replace('href="#contenido"', 'href="#view"')))
         io.open(ruta, 'w', encoding='utf-8', newline=chr(10)).write(panel)
         print('ok: panel.html (cabecera)')

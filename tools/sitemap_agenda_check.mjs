@@ -27,6 +27,7 @@
 
 import { KEY } from './_supabase_simulado.mjs';
 import { UMBRALES } from '../functions/_lib/seo.js';
+import { NUEVOS_PUBLICOS, deIngles } from '../functions/_lib/idioma.js';
 
 const U = UMBRALES;
 // Las provincias, de dos en dos municipios; la primera con contenido de sobra.
@@ -86,6 +87,7 @@ async function vuelta(dir, sin = []) {
     loc: (/<loc>([^<]+)<\/loc>/.exec(b) || [])[1],
     es: (/hreflang="es" href="([^"]+)"/.exec(b) || [])[1],
     en: (/hreflang="en" href="([^"]+)"/.exec(b) || [])[1],
+    otros: [...b.matchAll(/hreflang="([a-z]{2})" href="([^"]+)"/g)].map((m) => m[2]),
   }));
   const locs = new Set(urls.map((x) => x.loc.slice(BASE.length)));
   return { r, xml, urls, locs, llamadas: [...llamadas] };
@@ -124,14 +126,18 @@ const enDe = (es) => { for (const [re, en] of EN) if (re.test(es)) return es.rep
 
 function compara(etiqueta, v, quiere) {
   check(`${etiqueta}: responde 200`, v.r.status === 200, v.r.status);
-  const es = new Set([...v.locs].filter((p) => !p.startsWith('/en/')));
+  // Con la web en 8 idiomas (§4zzz-web8), cada española tiene además una por idioma nuevo (`deIngles`).
+  const es = new Set([...v.locs].filter((p) => !/^\/[a-z]{2}\//.test(p)));
   const sobra = [...es].filter((p) => !quiere.has(p));
   const falta = [...quiere].filter((p) => !es.has(p));
   check(`${etiqueta}: exactamente lo que pasa los umbrales (${quiere.size})`, !sobra.length && !falta.length,
     `sobra ${sobra.slice(0, 5).join(' ')} · falta ${falta.slice(0, 5).join(' ')}`);
   const sinPareja = [...es].filter((p) => !v.locs.has(enDe(p)));
-  check(`${etiqueta}: cada una con su pareja en inglés (${v.locs.size - es.size} EN)`, !sinPareja.length && v.locs.size === 2 * es.size, sinPareja.slice(0, 5).join(' '));
-  check(`${etiqueta}: cada <url> con su hreflang es/en`, v.urls.every((x) => x.es && x.en && (x.loc === x.es || x.loc === x.en)));
+  check(`${etiqueta}: cada una con su pareja en inglés (${es.size} EN)`, !sinPareja.length, sinPareja.slice(0, 5).join(' '));
+  const sinNueva = [...es].flatMap((p) => NUEVOS_PUBLICOS.map((l) => deIngles(enDe(p), l))).filter((p) => !v.locs.has(p));
+  check(`${etiqueta}: y en cada idioma nuevo encendido (${NUEVOS_PUBLICOS.join(', ') || 'ninguno'})`,
+    !sinNueva.length && v.locs.size === (2 + NUEVOS_PUBLICOS.length) * es.size, sinNueva.slice(0, 5).join(' '));
+  check(`${etiqueta}: cada <url> con su hreflang es/en y él entre ellos`, v.urls.every((x) => x.es && x.en && x.otros.includes(x.loc)));
 }
 
 // ── 1. Con public_seo_places ────────────────────────────────────────────────
