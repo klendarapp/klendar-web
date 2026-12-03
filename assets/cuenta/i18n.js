@@ -310,7 +310,7 @@ const APP_EN = {
   'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.': 'Too many attempts in a row. Wait a minute and try again.',
   'Tienes que entrar en tu cuenta.': 'You need to log in.',
   "Esta publicación ya no está.": "This publication is no longer here.",
-  "Los eventos no se canjean con QR.": "Events aren't redeemed with a QR code.",
+  "Esta publicación no lleva código.": "This listing doesn’t have a code.",
   "Esta oferta ya no está activa.": "This offer is no longer active.",
   "Esta oferta todavía no ha empezado.": "This offer hasn't started yet.",
   "Esta oferta ya ha terminado.": "This offer has already ended.",

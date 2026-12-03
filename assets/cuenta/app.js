@@ -279,7 +279,8 @@ const ERRORES = {
   image_not_allowed: 'Esa foto no se puede usar. Súbela desde Klendar.',
   offensive_name: 'Ese nombre no está permitido: no puede tener insultos ni palabras malsonantes. Elige otro.',
   offer_not_found: 'Esta publicación ya no está.',
-  not_redeemable: 'Los eventos no se canjean con QR.',
+  // Un evento sin reserva o una oferta «Sin código» (§4zzz-sincodigo).
+  not_redeemable: 'Esta publicación no lleva código.',
   offer_not_active: 'Esta oferta ya no está activa.',
   not_started: 'Esta oferta todavía no ha empezado.',
   outside_window: 'Esta oferta ya ha terminado.',

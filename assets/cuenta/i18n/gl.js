@@ -1196,7 +1196,7 @@ KL_DIC('gl', {
   "Los avisos han terminado por hoy": "Os avisos remataron por hoxe",
   "Los cartones de siempre, sin cartón": "Os cartóns de sempre, sen cartón",
   "Los correos de Klendar no llegan a": "Os correos de Klendar non chegan a",
-  "Los eventos no se canjean con QR.": "Os eventos non se canxean con QR.",
+  "Esta publicación no lleva código.": "Esta publicación non leva código.",
   "los fines de semana": "os fins de semana",
   "Los jueves, lo que hay estos días en tu ciudad. Uno a la semana y se apaga cuando quieras.": "Os xoves, o que hai estes días na túa cidade. Un á semana, e apágase cando queiras.",
   "Los lunes, por correo: vistas, canjes, favoritos y reseñas de la semana pasada.": "Os luns, por correo: vistas, canxes, favoritos e recensións da semana pasada.",

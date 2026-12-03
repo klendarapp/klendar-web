@@ -1196,7 +1196,7 @@ KL_DIC('eu', {
   "Los avisos han terminado por hoy": "Gaurko abisuak amaitu dira",
   "Los cartones de siempre, sin cartón": "Betiko txartelak, kartoirik gabe",
   "Los correos de Klendar no llegan a": "Klendarren mezuak ez dira iristen helbide honetara:",
-  "Los eventos no se canjean con QR.": "Ekitaldiak ez dira QR bidez trukatzen.",
+  "Esta publicación no lleva código.": "Argitalpen honek ez du koderik.",
   "los fines de semana": "asteburuetan",
   "Los jueves, lo que hay estos días en tu ciudad. Uno a la semana y se apaga cuando quieras.": "Ostegunetan, egun hauetan zure hirian dagoena. Bat astean, eta nahi duzunean itzal dezakezu.",
   "Los lunes, por correo: vistas, canjes, favoritos y reseñas de la semana pasada.": "Astelehenetan, posta elektronikoz: aurreko asteko bistaratzeak, trukeak, gogokoak eta iritziak.",

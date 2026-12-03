@@ -1197,7 +1197,7 @@ KL_DIC('de', {
   "Los avisos han terminado por hoy": "Die Hinweise sind für heute beendet",
   "Los cartones de siempre, sin cartón": "Die gute alte Stempelkarte, nur ohne Papier",
   "Los correos de Klendar no llegan a": "Klendar-E-Mails kommen nicht an bei",
-  "Los eventos no se canjean con QR.": "Events werden nicht per QR-Code eingelöst.",
+  "Esta publicación no lleva código.": "Für diesen Beitrag gibt es keinen Code.",
   "los fines de semana": "am Wochenende",
   "Los jueves, lo que hay estos días en tu ciudad. Uno a la semana y se apaga cuando quieras.": "Donnerstags, was in den nächsten Tagen in deiner Stadt los ist. Einmal pro Woche und jederzeit abschaltbar.",
   "Los lunes, por correo: vistas, canjes, favoritos y reseñas de la semana pasada.": "Montags per E-Mail: Aufrufe, Einlösungen, Favoriten und Bewertungen der letzten Woche.",

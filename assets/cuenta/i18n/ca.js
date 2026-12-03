@@ -1196,7 +1196,7 @@ KL_DIC('ca', {
   "Los avisos han terminado por hoy": "Els avisos s’han acabat per avui",
   "Los cartones de siempre, sin cartón": "Les targetes de sempre, sense paper",
   "Los correos de Klendar no llegan a": "Els correus de Klendar no arriben a",
-  "Los eventos no se canjean con QR.": "Els esdeveniments no es bescanvien amb QR.",
+  "Esta publicación no lleva código.": "Aquesta publicació no porta codi.",
   "los fines de semana": "els caps de setmana",
   "Los jueves, lo que hay estos días en tu ciudad. Uno a la semana y se apaga cuando quieras.": "Els dijous, el que hi ha aquests dies a la teva ciutat. Un a la setmana i el desactives quan vulguis.",
   "Los lunes, por correo: vistas, canjes, favoritos y reseñas de la semana pasada.": "Els dilluns, per correu: visualitzacions, bescanvis, preferits i ressenyes de la setmana passada.",
