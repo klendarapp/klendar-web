@@ -1466,7 +1466,7 @@ KL_DIC('eu', {
   "Es lo único que se puede pedir: participar es gratis y sin compra.": "Hori da eska daitekeen gauza bakarra: parte hartzea doan da eta erosketarik gabe.",
   "Es mañana": "Bihar da",
   "Es para la próxima visita: todavía no vale.": "Hurrengo bisitarako da: oraindik ez du balio.",
-  "Es para otro día": "Beste egun baterako da",
+  "Es para otro día.": "Beste egun baterako da.",
   "Es sobre salud (alergias, intolerancias…)": "Osasunari buruzkoa da (alergiak, intolerantziak…)",
   "Es solo para la primera visita y ya ha canjeado aquí.": "Lehen bisitarako da soilik, eta dagoeneko trukatu du hemen.",
   "Es tu propio QR: no puedes cargarte ni usar un bono a ti mismo.": "Zure QRa da: ezin duzu zeure buruari bonurik kargatu edo erabili.",

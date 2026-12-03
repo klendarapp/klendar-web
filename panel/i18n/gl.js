@@ -1466,7 +1466,7 @@ KL_DIC('gl', {
   "Es lo único que se puede pedir: participar es gratis y sin compra.": "É o único que se pode pedir: participar é de balde e sen compra.",
   "Es mañana": "É mañá",
   "Es para la próxima visita: todavía no vale.": "É para a próxima visita: aínda non vale.",
-  "Es para otro día": "É para outro día",
+  "Es para otro día.": "É para outro día.",
   "Es sobre salud (alergias, intolerancias…)": "É sobre saúde (alerxias, intolerancias…)",
   "Es solo para la primera visita y ya ha canjeado aquí.": "É só para a primeira visita e xa canxeou aquí.",
   "Es tu propio QR: no puedes cargarte ni usar un bono a ti mismo.": "É o teu propio QR: non podes cargarte nin usar un bono a ti mesmo.",

@@ -2192,7 +2192,7 @@ const I18N = makeI18N({
   "No hace falta código: ve y pídela.": "No code needed: just go and ask for it.",
   "Esta oferta ya no lleva código: no hace falta validarlo.": "This offer no longer has a code: there’s nothing to validate.",
   // Arreglos de la revisión del 3-12, parte 1: la puerta (§4zzz-arreglos1)
-  "Es para otro día": "It's for another day",
+  "Es para otro día.": "It's for another day.",
   "Demasiados códigos que no existen seguidos. Espera unos minutos.": "Too many codes that don’t exist in a row. Wait a few minutes.",
   "Este código queda guardado y se comprueba solo en cuanto se pueda. Si no vale, se avisa al encargado.": "This code is saved and will be checked automatically as soon as possible. If it isn’t valid, the manager is told.",
   "No se ha gastado. Si quieres que entre hoy, valídalo igualmente.": "It hasn’t been used. If you want to let them in today, validate it anyway.",

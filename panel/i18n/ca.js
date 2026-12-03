@@ -1466,7 +1466,7 @@ KL_DIC('ca', {
   "Es lo único que se puede pedir: participar es gratis y sin compra.": "És l'únic que es pot demanar: participar és gratis i sense compra.",
   "Es mañana": "És demà",
   "Es para la próxima visita: todavía no vale.": "És per a la propera visita: encara no és vàlid.",
-  "Es para otro día": "És per a un altre dia",
+  "Es para otro día.": "És per a un altre dia.",
   "Es sobre salud (alergias, intolerancias…)": "És sobre salut (al·lèrgies, intoleràncies…)",
   "Es solo para la primera visita y ya ha canjeado aquí.": "És només per a la primera visita i ja ha bescanviat aquí.",
   "Es tu propio QR: no puedes cargarte ni usar un bono a ti mismo.": "És el teu propi QR: no et pots carregar ni fer servir un bo a tu mateix.",

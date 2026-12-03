@@ -1466,7 +1466,7 @@ KL_DIC('fr', {
   "Es lo único que se puede pedir: participar es gratis y sin compra.": "C’est la seule condition possible : participer est gratuit et sans obligation d’achat.",
   "Es mañana": "C'est demain",
   "Es para la próxima visita: todavía no vale.": "C’est pour la prochaine visite : pas encore valable.",
-  "Es para otro día": "C’est pour un autre jour",
+  "Es para otro día.": "C’est pour un autre jour.",
   "Es sobre salud (alergias, intolerancias…)": "Concerne la santé (allergies, intolérances…)",
   "Es solo para la primera visita y ya ha canjeado aquí.": "C’est réservé à la première visite et ce client a déjà utilisé quelque chose ici.",
   "Es tu propio QR: no puedes cargarte ni usar un bono a ti mismo.": "C’est ton propre QR : tu ne peux pas t’ajouter ni utiliser un carnet toi-même.",

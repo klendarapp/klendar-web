@@ -5782,7 +5782,7 @@ const ERR_VALIDAR = {
   no_code: 'Esta oferta ya no lleva código: no hace falta validarlo.',
   // Revisión 3-12 (§4zzz-arreglos1): es para otro día (no se ha gastado) y
   // demasiados códigos que no existen seguidos (no es un «no vale»).
-  not_today: 'Es para otro día',
+  not_today: 'Es para otro día.',
   too_many_bad: 'Demasiados códigos que no existen seguidos. Espera unos minutos.',
 };
 
