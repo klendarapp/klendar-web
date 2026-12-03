@@ -1612,6 +1612,7 @@ KL_DIC('ca', {
   "Esta lista está cerrada ahora.": "Aquesta llista ara està tancada.",
   "Esta noche": "Aquesta nit",
   "Esta noche: máximo {peak} a las {peak_at}": "Aquesta nit: màxim {peak} a les {peak_at}",
+  "Esta oferta ya no lleva código: no hace falta validarlo.": "Aquesta oferta ja no porta codi: no cal validar-lo.",
   "Esta petición ya está cerrada.": "Aquesta petició ja està tancada.",
   "Esta petición ya se ha cerrado.": "Aquesta petició ja s'ha tancat.",
   "Esta pregunta está oculta.": "Aquesta pregunta està amagada.",

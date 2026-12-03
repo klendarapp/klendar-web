@@ -2190,4 +2190,5 @@ const I18N = makeI18N({
   "Voy": "I'm going",
   "Todavía nadie la ha visto.": "Nobody has seen it yet.",
   "No hace falta código: ve y pídela.": "No code needed: just go and ask for it.",
+  "Esta oferta ya no lleva código: no hace falta validarlo.": "This offer no longer has a code: there’s nothing to validate.",
 });

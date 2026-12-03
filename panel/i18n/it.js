@@ -1612,6 +1612,7 @@ KL_DIC('it', {
   "Esta lista está cerrada ahora.": "Questa lista ora è chiusa.",
   "Esta noche": "Stasera",
   "Esta noche: máximo {peak} a las {peak_at}": "Stasera: massimo {peak} alle {peak_at}",
+  "Esta oferta ya no lleva código: no hace falta validarlo.": "Questa offerta non ha più un codice: non serve convalidarlo.",
   "Esta petición ya está cerrada.": "Questa richiesta è già chiusa.",
   "Esta petición ya se ha cerrado.": "Questa richiesta è già stata chiusa.",
   "Esta pregunta está oculta.": "Questa domanda è nascosta.",

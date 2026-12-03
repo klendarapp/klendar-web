@@ -1612,6 +1612,7 @@ KL_DIC('eu', {
   "Esta lista está cerrada ahora.": "Zerrenda hau itxita dago orain.",
   "Esta noche": "Gaur gauean",
   "Esta noche: máximo {peak} a las {peak_at}": "Gaur gauean: gehienez {peak} ({peak_at})",
+  "Esta oferta ya no lleva código: no hace falta validarlo.": "Eskaintza honek ez du koderik jada: ez da balioztatu behar.",
   "Esta petición ya está cerrada.": "Eskaera hau itxita dago jada.",
   "Esta petición ya se ha cerrado.": "Eskaera hau itxita dago jada.",
   "Esta pregunta está oculta.": "Galdera hau ezkutatuta dago.",

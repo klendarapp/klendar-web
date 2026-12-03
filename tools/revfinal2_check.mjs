@@ -44,7 +44,8 @@ function traducido(area, texto) {
 // P1. Canjear: los textos de la app (app_es.arb, con punto final).
 const CANJEAR = {
   offer_not_found: 'Esta publicación ya no está.',
-  not_redeemable: 'Los eventos no se canjean con QR.',
+  // Un evento sin reserva o una oferta «Sin código» (§4zzz-sincodigo).
+  not_redeemable: 'Esta publicación no lleva código.',
   offer_not_active: 'Esta oferta ya no está activa.',
   not_started: 'Esta oferta todavía no ha empezado.',
   outside_window: 'Esta oferta ya ha terminado.',
@@ -79,6 +80,7 @@ const VALIDAR = {
   code_cancelled: 'Reserva anulada: este código ya no vale.',
   sold_out: 'Aforo completo: ya han entrado todas las plazas.',
   rate_limited: 'Demasiados intentos. Espera un momento.',
+  no_code: 'Esta oferta ya no lleva código: no hace falta validarlo.',
 };
 const panel = lee('panel/panel.js');
 const validar = tabla(panel, 'ERR_VALIDAR');

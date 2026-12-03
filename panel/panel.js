@@ -5764,6 +5764,8 @@ const ERR_VALIDAR = {
   named_needs_live_qr: 'Entrada nominativa: escanea el QR de su móvil, que cambia cada 30 segundos.',
   named_qr_old: 'Es un QR de otro momento (una captura). Pide que abra Klendar.',
   named_qr_invalid: 'Este QR no es de la persona que reservó.',
+  // Oferta «Sin código: solo informa» (§4zzz-sincodigo): no hay nada que validar.
+  no_code: 'Esta oferta ya no lleva código: no hace falta validarlo.',
 };
 
 /** El QR de una entrada nominativa: `<código>.<ventana>.<firma>` (el código
