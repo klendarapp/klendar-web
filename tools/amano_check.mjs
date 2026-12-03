@@ -65,7 +65,8 @@ const panel = readFileSync(new URL('panel/panel.js', raiz), 'utf8');
 const esc3 = panel.slice(panel.indexOf('async function escanerQR('), panel.indexOf('/** Las fotos que caben'));
 ok('3. la pantalla encendida con la cámara (y se suelta al pararla)', /navigator\.wakeLock\.request\('screen'\)/.test(esc3) && /despierta\.release\(\)/.test(esc3)
   && /visibilitychange/.test(esc3));
-ok('3. el contador de la sesión, al validar (también desde las listas)', (panel.match(/sumaValidado\(\);/g) || []).length === 2);
+// Tres: al validar, desde las listas y con «Validar igualmente» un código de otro día (§4zzz-arreglos1, A55).
+ok('3. el contador de la sesión, al validar (también desde las listas y «Validar igualmente»)', (panel.match(/sumaValidado\(\);/g) || []).length === 3);
 
 const BASE = process.env.BASE;
 if (BASE) {
