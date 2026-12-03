@@ -67,12 +67,28 @@ def web():
     NL = chr(10)
     h = hashlib.sha1()
     os.makedirs(os.path.join(RAIZ, 'assets', 'web-i18n'), exist_ok=True)
+    import subprocess
+    slugs = json.loads(subprocess.run(
+        ['node', '-e', "import('./functions/_lib/idioma.js').then(m=>process.stdout.write(JSON.stringify(m.SLUGS)))"],
+        cwd=RAIZ, capture_output=True, text=True, encoding='utf-8', check=True).stdout)
     for l in IDIOMAS:
         d = lee(l)
         js = ('// Generado por python tools/web8_dic.py --web desde functions/_lib/i18n/%s.js (§4zzz-web8): no se edita a mano.' % l + NL
-              + 'globalThis.KL_WEB_DIC = %s;' % json.dumps(dict(sorted(d.items())), ensure_ascii=False, separators=(',', ':')) + NL)
+              + 'globalThis.KL_WEB_DIC = %s;' % json.dumps(dict(sorted(d.items())), ensure_ascii=False, separators=(',', ':')) + NL
+              # Las palabras de sus direcciones (`SLUGS` de functions/_lib/idioma.js).
+              + 'globalThis.KL_WEB_SLUGS = %s;' % json.dumps(slugs[l], ensure_ascii=False, separators=(',', ':')) + NL)
         io.open(os.path.join(RAIZ, 'assets', 'web-i18n', f'{l}.js'), 'w', encoding='utf-8', newline=NL).write(js)
         h.update(js.encode('utf-8'))
+    # Las mismas palabras en assets/i18n.js («Tu cuenta» y el panel: `I18N.web`).
+    import re
+    i18n = os.path.join(RAIZ, 'assets', 'i18n.js')
+    txt = io.open(i18n, encoding='utf-8').read()
+    nuevo = re.sub(r'(// <slugs web8>[^\n]*\n)const KL_SLUGS_WEB = .*?;\n(// </slugs web8>)',
+                   lambda m: m.group(1) + 'const KL_SLUGS_WEB = %s;' % json.dumps(slugs, ensure_ascii=False, separators=(',', ':')) + NL + m.group(2),
+                   txt, flags=re.S)
+    assert '// <slugs web8>' in nuevo
+    if nuevo != txt:
+        io.open(i18n, 'w', encoding='utf-8', newline=NL).write(nuevo)
     io.open(os.path.join(RAIZ, 'functions', '_lib', 'i18n', 'version.js'), 'w', encoding='utf-8', newline=NL).write(
         '// La huella de assets/web-i18n/*.js y assets/web-idioma.js (python tools/web8_dic.py --web).' + NL
         + "export const WEB_I18N_V = '%s';" % huella(h) + NL)

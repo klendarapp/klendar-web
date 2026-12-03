@@ -1,10 +1,13 @@
 // Las páginas al vuelo de los idiomas nuevos: /ca/…, /gl/…, /eu/…, /fr/…, /de/…
 // e /it/… (RUNBOOK §4zzz-web8).
 //
-// Usan las mismas direcciones que /en/… con su prefijo (`/fr/discover`,
-// `/de/whats-on/malaga`, `/it/o/<id>`): una sola tabla, la de aquí, en vez de
-// treinta ficheros por idioma en functions/. La entrada de cada idioma es
-// `functions/<idioma>/[[ruta]].js` y solo llama a `rutaIdioma`.
+// Usan las direcciones de /en/… con su prefijo y el primer tramo traducido
+// (`/fr/decouvrir`, `/de/kalender/malaga`, `/it/o/<id>`; las palabras, en
+// `SLUGS` de _lib/idioma.js): una sola tabla, la de aquí (en inglés), en vez
+// de treinta ficheros por idioma en functions/. La entrada de cada idioma es
+// `functions/<idioma>/[[ruta]].js` y solo llama a `rutaIdioma`. Las palabras
+// inglesas bajo un idioma nuevo (`/fr/discover`) las manda _lib/direccion.js
+// de un salto a las buenas.
 //
 // Con el idioma APAGADO (`IDIOMAS_PUBLICOS`, _lib/idioma.js) no se hace nada:
 // `next()` y lo de siempre (la 404 normal). Lo que no está en la tabla (la
@@ -12,12 +15,12 @@
 // build_pages.py) también sigue a `next()`.
 //
 // Lo que NO tiene versión en los idiomas nuevos: las bases de un sorteo
-// (`/en/giveaway/<id>/rules`), que son un texto legal (no se traducen: se
-// enlaza la española o la inglesa, la regla de `esOEn`).
+// (`/en/giveaway/<id>/rules`): las escribe la base de datos (`giveaway_bases`)
+// en español o en inglés, y se enlaza la española o la inglesa (`esOEn`).
 
 import { configure } from './page.js';
 import { guard } from './public.js';
-import { esPublico, NUEVOS } from './idioma.js';
+import { deIngles, esPublico, NUEVOS, tramoEn, tramoIngles } from './idioma.js';
 import { explorePage, kidsPage, collectionPage, categoryPage } from './explore.js';
 import { agendaPage, todayPage, citiesPage, offerPage, businessPage, friendLinkPage } from './views.js';
 import { artistaPage } from './artistas.js';
@@ -78,7 +81,7 @@ const TABLA = [
 
 // Las que en inglés son un salto a otra (functions/en/today/index.js y
 // functions/en/kids/index.js).
-const SALTOS = { today: 'whats-on', kids: 'collection/con-ninos' };
+export const SALTOS = { today: 'whats-on', kids: 'collection/con-ninos' };
 
 const decodifica = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 
@@ -102,8 +105,11 @@ export async function rutaIdioma(ctx, lang) {
   if (!NUEVOS.includes(lang) || !esPublico(lang)) return ctx.next();
   const url = new URL(ctx.request.url);
   const segs = url.pathname.split('/').filter(Boolean).slice(1);
+  // Solo con su palabra (`/fr/decouvrir`); `/fr/discover` no es de aquí.
+  if (segs.length && tramoEn(lang, segs[0]) !== segs[0]) return ctx.next();
+  if (segs.length) segs[0] = tramoIngles(lang, segs[0]);
   if (segs.length === 1 && SALTOS[segs[0]]) {
-    return new Response(null, { status: 301, headers: { location: `/${lang}/${SALTOS[segs[0]]}`, 'cache-control': 'public, max-age=86400' } });
+    return new Response(null, { status: 301, headers: { location: deIngles(`/en/${SALTOS[segs[0]]}`, lang), 'cache-control': 'public, max-age=86400' } });
   }
   const hay = segs.length ? buscaRuta(segs) : null;
   if (!hay) return ctx.next();

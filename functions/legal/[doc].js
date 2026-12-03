@@ -2,9 +2,10 @@
 //
 // Es la URL que se da a terceros (Google, Apple, las tiendas, contratos): una
 // sola dirección, estable, que no ata el documento a un idioma. Quien navega en
-// inglés (o en francés, alemán o italiano, que no tienen versión propia) acaba
-// en /en/…; el resto, en la versión española, que es la que prevalece
-// legalmente.
+// inglés acaba en /en/…; en catalán, gallego, euskera, francés, alemán o
+// italiano, en el suyo si la web está encendida en ese idioma (traducción
+// informativa, §4zzz-web8) y, si no, en la inglesa (fr, de, it) o la española;
+// el resto, en la española, que es la que prevalece legalmente.
 //
 // No se indexa (robots.txt la excluye): lo que buscan los buscadores son las
 // páginas de cada idioma, que ya llevan canonical y hreflang.
@@ -20,12 +21,7 @@ const DOCS = {
   support: ['/soporte', '/en/support'],
 };
 
-import { deIngles, esOEn, idiomaDeCabecera, ladoPublico } from '../_lib/idioma.js';
-
-// Las que tienen versión en los idiomas nuevos cuando están encendidos
-// (_lib/idioma.js): Soporte. Los textos legales no se traducen: español o
-// inglés (`esOEn`).
-const TRADUCIDAS = new Set(['support']);
+import { deIngles, idiomaDeCabecera, ladoPublico } from '../_lib/idioma.js';
 
 export function onRequestGet({ request, params }) {
   const clave = String(params.doc || '').toLowerCase();
@@ -35,8 +31,7 @@ export function onRequestGet({ request, params }) {
   // → inglés; es, ca, gl, eu → español (o el suyo, si la página lo tiene).
   const forced = new URL(request.url).searchParams.get('lang');
   const lang = forced ? ladoPublico(forced) : idiomaDeCabecera(request.headers.get('accept-language'));
-  const l = TRADUCIDAS.has(clave) ? lang : esOEn(lang);
-  const destino = l === 'es' ? doc[0] : deIngles(doc[1], l);
+  const destino = lang === 'es' ? doc[0] : deIngles(doc[1], lang);
   return new Response(null, {
     status: 302,
     headers: {

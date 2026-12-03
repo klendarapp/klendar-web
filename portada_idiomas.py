@@ -309,34 +309,27 @@ T_NUEVOS = {
   ),
 }
 
-# Soporte y «Esta página no existe» en los idiomas nuevos. Los documentos
-# legales no se traducen: Soporte enlaza la versión española (ca, gl, eu) o la
-# inglesa (fr, de, it) y lo dice (`nota_legal`).
+# Soporte y «Esta página no existe» en los idiomas nuevos. Soporte enlaza los
+# documentos legales en su idioma (traducción informativa, legal_idiomas.py).
 SOPORTE_NUEVOS = {
   'ca': dict(titulo='Suport', desc='Ajuda de Klendar: com bescanviar una oferta, donar d’alta el teu negoci, recuperar el compte o denunciar contingut. Responem en 2 dies laborables.',
              contacto='Contacte', escribenos='Escriu-nos a {mail}. Responem en un màxim de 2 dies laborables.', preguntas='Preguntes freqüents', legales='Documents legals',
-             docs=[('privacidad', 'Privadesa'), ('terminos', 'Termes d’ús'), ('negocios', 'Condicions per a negocis'), ('normas', 'Normes de la comunitat'), ('eliminar-cuenta', 'Elimina el compte')],
-             nota_legal='Aquests textos estan disponibles en castellà i en anglès.'),
+             docs=[('privacidad', 'Privadesa'), ('terminos', 'Termes d’ús'), ('negocios', 'Condicions per a negocis'), ('normas', 'Normes de la comunitat'), ('eliminar-cuenta', 'Elimina el compte')]),
   'gl': dict(titulo='Soporte', desc='Axuda de Klendar: como canxear unha oferta, dar de alta o teu negocio, recuperar a conta ou denunciar contido. Respondemos en 2 días laborables.',
              contacto='Contacto', escribenos='Escríbenos a {mail}. Respondemos nun máximo de 2 días laborables.', preguntas='Preguntas frecuentes', legales='Documentos legais',
-             docs=[('privacidad', 'Privacidade'), ('terminos', 'Termos de uso'), ('negocios', 'Condicións para negocios'), ('normas', 'Normas da comunidade'), ('eliminar-cuenta', 'Eliminar a conta')],
-             nota_legal='Estes textos están dispoñibles en castelán e en inglés.'),
+             docs=[('privacidad', 'Privacidade'), ('terminos', 'Termos de uso'), ('negocios', 'Condicións para negocios'), ('normas', 'Normas da comunidade'), ('eliminar-cuenta', 'Eliminar a conta')]),
   'eu': dict(titulo='Laguntza', desc='Klendarren laguntza: nola trukatu eskaintza bat, nola eman alta zure negozioari, nola berreskuratu kontua edo nola salatu edukia. 2 egun baliodunetan erantzuten dugu.',
              contacto='Harremana', escribenos='Idatz iezaguzu helbide honetara: {mail}. Gehienez 2 egun baliodunetan erantzungo dizugu.', preguntas='Ohiko galderak', legales='Lege-dokumentuak',
-             docs=[('privacidad', 'Pribatutasuna'), ('terminos', 'Erabilera-baldintzak'), ('negocios', 'Negozioentzako baldintzak'), ('normas', 'Komunitatearen arauak'), ('eliminar-cuenta', 'Ezabatu kontua')],
-             nota_legal='Testu hauek gaztelaniaz eta ingelesez daude eskuragarri.'),
+             docs=[('privacidad', 'Pribatutasuna'), ('terminos', 'Erabilera-baldintzak'), ('negocios', 'Negozioentzako baldintzak'), ('normas', 'Komunitatearen arauak'), ('eliminar-cuenta', 'Ezabatu kontua')]),
   'fr': dict(titulo='Assistance', desc='Aide Klendar : comment utiliser une offre, inscrire ton commerce, récupérer ton compte ou signaler un contenu. Nous répondons sous 2 jours ouvrés.',
              contacto='Contact', escribenos='Écris-nous à {mail}. Nous répondons sous 2 jours ouvrés maximum.', preguntas='Questions fréquentes', legales='Documents juridiques',
-             docs=[('privacidad', 'Confidentialité'), ('terminos', 'Conditions d’utilisation'), ('negocios', 'Conditions pour les commerces'), ('normas', 'Règles de la communauté'), ('eliminar-cuenta', 'Supprimer le compte')],
-             nota_legal='Ces textes sont disponibles en espagnol et en anglais.'),
+             docs=[('privacidad', 'Confidentialité'), ('terminos', 'Conditions d’utilisation'), ('negocios', 'Conditions pour les commerces'), ('normas', 'Règles de la communauté'), ('eliminar-cuenta', 'Supprimer le compte')]),
   'de': dict(titulo='Support', desc='Hilfe zu Klendar: wie du ein Angebot einlöst, dein Geschäft anmeldest, dein Konto wiederherstellst oder Inhalte meldest. Wir antworten innerhalb von 2 Werktagen.',
              contacto='Kontakt', escribenos='Schreib uns an {mail}. Wir antworten innerhalb von höchstens 2 Werktagen.', preguntas='Häufige Fragen', legales='Rechtliche Dokumente',
-             docs=[('privacidad', 'Datenschutz'), ('terminos', 'Nutzungsbedingungen'), ('negocios', 'Bedingungen für Geschäfte'), ('normas', 'Community-Regeln'), ('eliminar-cuenta', 'Konto löschen')],
-             nota_legal='Diese Texte gibt es auf Spanisch und Englisch.'),
+             docs=[('privacidad', 'Datenschutz'), ('terminos', 'Nutzungsbedingungen'), ('negocios', 'Bedingungen für Geschäfte'), ('normas', 'Community-Regeln'), ('eliminar-cuenta', 'Konto löschen')]),
   'it': dict(titulo='Assistenza', desc='Aiuto di Klendar: come riscattare un’offerta, registrare la tua attività, recuperare l’account o segnalare contenuti. Rispondiamo entro 2 giorni lavorativi.',
              contacto='Contatti', escribenos='Scrivici a {mail}. Rispondiamo entro un massimo di 2 giorni lavorativi.', preguntas='Domande frequenti', legales='Documenti legali',
-             docs=[('privacidad', 'Privacy'), ('terminos', 'Termini d’uso'), ('negocios', 'Condizioni per le attività'), ('normas', 'Regole della community'), ('eliminar-cuenta', 'Elimina l’account')],
-             nota_legal='Questi testi sono disponibili in spagnolo e in inglese.'),
+             docs=[('privacidad', 'Privacy'), ('terminos', 'Termini d’uso'), ('negocios', 'Condizioni per le attività'), ('normas', 'Regole della community'), ('eliminar-cuenta', 'Elimina l’account')]),
 }
 
 NO_EXISTE_NUEVOS = {

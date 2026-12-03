@@ -16,11 +16,11 @@
 //  - «Tu cuenta» y el panel.
 // La cámara, solo el panel (validar códigos).
 // Con el interruptor de idiomas encendido (_lib/idioma.js), lo mismo en
-// /fr/…, /de/… (las direcciones de /en/ con su prefijo).
-import { NUEVOS_PUBLICOS } from './idioma.js';
+// /fr/…, /de/… (las de /en/ con su prefijo y sus palabras: `/fr/decouvrir`).
+import { NUEVOS_PUBLICOS, conTraducciones } from './idioma.js';
 
 const OTROS = ['en', ...NUEVOS_PUBLICOS].join('|');
-const CON_UBICACION = new RegExp(`^\/((?:${OTROS})\/)?b\/|^\/(explorar|descubre|partidos|grupos|sorteos|guia|(?:${OTROS})\/(?:explore|discover|matches|groups|giveaways|guide)|cuenta|panel)(\/|$)`);
+const CON_UBICACION = new RegExp(`^\/((?:${OTROS})\/)?b\/|^\/(explorar|descubre|partidos|grupos|sorteos|guia|(?:${OTROS})\/(?:${conTraducciones(['explore', 'discover', 'matches', 'groups', 'giveaways', 'guide']).join('|')})|cuenta|panel)(\/|$)`);
 
 export const ubicacionPermitida = (pathname) => CON_UBICACION.test(pathname);
 

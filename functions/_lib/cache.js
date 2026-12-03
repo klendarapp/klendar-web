@@ -43,26 +43,29 @@
 import { dependeDeLaConexion } from './explore.js';
 import { celdaDeConexion, zonaDeConexion } from './conexion.js';
 import { celdaDeUrl } from './celda_zona.js';
-import { NUEVOS_PUBLICOS } from './idioma.js';
+import { NUEVOS_PUBLICOS, conTraducciones } from './idioma.js';
 
 // El prefijo de los idiomas que no son el español (`/en/`; con el interruptor
 // de idiomas encendido, también `/fr/`, `/de/`…; _lib/idioma.js).
 const IDI = `((?:${['en', ...NUEVOS_PUBLICOS].join('|')})\/)?`;
 const re = (cuerpo) => new RegExp(`^\/${IDI}${cuerpo}`);
+// Las palabras de las direcciones y, encendidos, sus traducciones
+// (`/fr/decouvrir`, `/de/kalender`…: `SLUGS` de _lib/idioma.js).
+const w = (...palabras) => conTraducciones(palabras).join('|');
 
 // v4 (23-11, §4zzz-csp): lo guardado antes llevaba <script> en línea, que la
 // CSP nueva ya no deja correr; con la clave nueva no se sirve.
 export const VERSION = 'v4';
 
 // Las páginas públicas que pasan por aquí.
-export const EN_CACHE = new RegExp(`${re('(o|b|a|agenda|whats-on|hoy|today|con-ninos|kids|ofertas|deals|provincia|province|coleccion|collection|explorar|explore|descubre|discover|guia|guide|partidos|matches|grupos|groups|sorteos|giveaways|sorteo|giveaway|cartel|poster|historia|story|widget|m)(\/|$)').source}|^\\/sitemap-[a-z]+\\.xml$`);
+export const EN_CACHE = new RegExp(`${re(`(${w('o', 'b', 'a', 'agenda', 'whats-on', 'hoy', 'today', 'con-ninos', 'kids', 'ofertas', 'deals', 'provincia', 'province', 'coleccion', 'collection', 'explorar', 'explore', 'descubre', 'discover', 'guia', 'guide', 'partidos', 'matches', 'grupos', 'groups', 'sorteos', 'giveaways', 'sorteo', 'giveaway', 'cartel', 'poster', 'historia', 'story', 'widget', 'm')})(\/|$)`).source}|^\\/sitemap-[a-z]+\\.xml$`);
 
 // Cuánto más se puede servir algo caducado mientras se pinta lo nuevo (s).
 const RESERVA = [
   [re('o\/'), 600],
-  [re('(sorteo|giveaway|sorteos|giveaways)(\/|$)'), 600],
-  [re('(explorar|explore|descubre|discover)(\/|$)'), 120],
-  [re('(partidos|matches)(\/|$)'), 1800],
+  [re(`(${w('sorteo', 'giveaway', 'sorteos', 'giveaways')})(\/|$)`), 600],
+  [re(`(${w('explorar', 'explore', 'descubre', 'discover')})(\/|$)`), 120],
+  [re(`(${w('partidos', 'matches')})(\/|$)`), 1800],
   [/^\/sitemap-/, 86400],
 ];
 const RESERVA_DE_SERIE = 3600;

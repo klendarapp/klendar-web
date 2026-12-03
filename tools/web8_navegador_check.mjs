@@ -23,6 +23,7 @@ const PW = process.env.PW || readdirSync(join(process.env.LOCALAPPDATA || '', 'n
   .map((d) => join(process.env.LOCALAPPDATA, 'npm-cache', '_npx', d.name, 'node_modules', 'playwright')).find((p) => existsSync(p));
 const { chromium } = await import(pathToFileURL(join(PW, 'index.mjs')).href);
 const { webConDatos, DATOS } = await import('./_web_con_datos.mjs');
+const { deIngles } = await import(pathToFileURL(join(RAIZ, 'functions/_lib/idioma.js')).href);
 const NUEVOS = ['ca', 'gl', 'eu', 'fr', 'de', 'it'];
 const SOLO = (process.env.SOLO || '').split(',').filter(Boolean);
 const LANGS = NUEVOS.filter((l) => !SOLO.length || SOLO.includes(l));
@@ -88,7 +89,7 @@ for (const [es, en] of PAGINAS) {
   const sEs = new Set(tEs.textos);
   const ui = new Set([...sEn].filter((x) => !sEs.has(x)).concat([...sEs].filter((x) => !sEn.has(x))));
   for (const l of LANGS) {
-    const ruta = en.replace(/^\/en(?=[/?#]|$)/, `/${l}`);
+    const ruta = deIngles(en, l);
     const t = await textos(ruta);
     const { v, plant } = traducidos(l);
     const iguales = new Set([...(IGUALES['*'] || []), ...(IGUALES[l] || []), ...v]);

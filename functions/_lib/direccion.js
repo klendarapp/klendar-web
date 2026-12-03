@@ -7,6 +7,8 @@
 // a la buena. `/legal/<doc>` y `/.well-known/` se quedan como están: lo
 // primero lo resuelve su Function (también con barra) y lo segundo lo leen
 // Android e iOS tal cual.
+import { NUEVOS_PUBLICOS, deIngles, tramoEn, tramoIngles } from './idioma.js';
+
 const ALIAS = [
   [/^\/privacy$/, '/privacidad'],
   [/^\/terms$/, '/terminos'],
@@ -31,5 +33,23 @@ export function direccionBuena(pathname) {
     .replace(/^(\/.+)\.html$/i, '$1')
     .replace(/\/+$/, '') || '/';
   for (const [patron, destino] of ALIAS) if (patron.test(ruta)) { ruta = ruta.replace(patron, destino); break; }
-  return ruta;
+  return enSuIdioma(ruta);
+}
+
+// Las que en inglés son un salto a otra (las de `ALIAS`), también en los
+// idiomas nuevos: `/fr/aujourdhui` y `/fr/today` → `/fr/agenda` de un salto.
+const SALTOS_IDIOMA = { today: '/en/whats-on', kids: '/en/collection/con-ninos' };
+
+// Los idiomas nuevos encendidos (§4zzz-web8) llevan su palabra en el primer
+// tramo (`SLUGS` de _lib/idioma.js): con la inglesa (`/fr/discover/x`, lo
+// que se escribe a mano o se copia de /en/), un salto a la suya
+// (`/fr/decouvrir/x`). Apagados, nada.
+function enSuIdioma(ruta) {
+  const m = /^\/([a-z]{2})\/([^/]+)(.*)$/.exec(ruta);
+  if (!m || !NUEVOS_PUBLICOS.includes(m[1])) return ruta;
+  const [, l, tramo, resto] = m;
+  const ingles = tramoIngles(l, tramo);
+  if (!resto && SALTOS_IDIOMA[ingles]) return deIngles(SALTOS_IDIOMA[ingles], l);
+  const suyo = tramoEn(l, ingles);
+  return suyo === tramo ? ruta : `/${l}/${suyo}${resto}`;
 }

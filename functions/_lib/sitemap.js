@@ -1,15 +1,15 @@
 // Piezas comunes de los sitemaps dinámicos (agenda, artistas y negocios).
 import { BASE } from './public.js';
-import { IDIOMAS_PUBLICOS, NUEVOS_PUBLICOS } from './idioma.js';
+import { IDIOMAS_PUBLICOS, NUEVOS_PUBLICOS, deIngles } from './idioma.js';
 
 const NL = String.fromCharCode(10);
 const CABECERA = { 'content-type': 'application/xml; charset=utf-8' };
 
 const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-// La dirección inglesa en un idioma nuevo (`https://klendar.app/en/x` →
-// `…/fr/x`; los idiomas nuevos usan las de /en/ con su prefijo, §4zzz-web8).
-const enIdiomaNuevo = (en, l) => String(en).replace(/^(https:\/\/[^/]+)\/en(?=[/?#]|$)/, `$1/${l}`);
+// La dirección inglesa en un idioma nuevo (`https://klendar.app/en/whats-on/x`
+// → `…/fr/agenda/x`: su prefijo y su palabra, `deIngles`, §4zzz-web8).
+const enIdiomaNuevo = (en, l) => String(en).replace(/^(https:\/\/[^/]+)(\/en(?=[/?#]|$).*)$/, (m, host, ruta) => host + deIngles(ruta, l));
 
 /** La misma página en cada idioma con páginas públicas (español e inglés; con
  * el interruptor de idiomas encendido, los ocho): un <url> por idioma,

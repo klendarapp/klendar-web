@@ -37,32 +37,50 @@ ALT_EN = {en: es for es, en in ALT.items()}
 
 def alternates(path):
     """(ruta ES, ruta EN) de cualquier página del sitio (también de /fr/…)."""
-    if NUEVO_PREFIJO.match(path): path = '/en' + path[3:]
+    if NUEVO_PREFIJO.match(path): path = a_ingles(path)
     if path in ALT: return path, ALT[path]
     if path in ALT_EN: return ALT_EN[path], path
     return '/', '/en'
 
 
-# Los textos legales: no se traducen (§4zzz-web8). En los idiomas nuevos se
-# enlaza la versión española o la inglesa, y su hreflang solo lleva es y en.
-LEGALES = {'/aviso-legal', '/privacidad', '/terminos', '/negocios', '/cookies', '/normas', '/eliminar-cuenta'}
-
-
-def es_legal(path):
-    return alternates(path)[0] in LEGALES
+# Los textos legales, en los ocho idiomas desde el 3-12 (§4zzz-web8): en los
+# nuevos, una traducción informativa (legal_idiomas.py) con la misma dirección
+# que las demás páginas (`/fr/confidentialite`).
 
 
 import re as _re_idioma  # noqa: E402
 NUEVO_PREFIJO = _re_idioma.compile(r'^/(ca|gl|eu|fr|de|it)(?=/|$)')
 
 
+# Las palabras de las direcciones de cada idioma nuevo (`SLUGS` de
+# functions/_lib/idioma.js): `/fr/tarifs`, `/de/kalender`…
+_SLUGS = []
+
+
+def slugs():
+    """{idioma: {palabra inglesa: la suya}} (se lee una vez, con node)."""
+    if not _SLUGS: _SLUGS.append(_chrome('slugs'))
+    return _SLUGS[0]
+
+
 def de_ingles(en_path, lang):
     """La misma dirección en un idioma nuevo a partir de la inglesa (como
-    `deIngles` de functions/_lib/idioma.js): `/en/faq` → `/fr/faq`, `/en` →
-    `/fr`, `/cuenta?lang=en` → `/cuenta?lang=fr`."""
+    `deIngles` de functions/_lib/idioma.js): `/en/pricing` → `/fr/tarifs`,
+    `/en` → `/fr`, `/cuenta?lang=en` → `/cuenta?lang=fr`."""
     if lang == 'en': return en_path
-    if _re_idioma.match(r'^/en(?=[/?#]|$)', en_path): return '/' + lang + en_path[3:]
+    m = _re_idioma.match(r'^/en(?:/([^/?#]*))?(?=[/?#]|$)(.*)$', en_path)
+    if m:
+        tramo = '' if m.group(1) is None else '/' + slugs().get(lang, {}).get(m.group(1), m.group(1))
+        return '/' + lang + tramo + m.group(2)
     return _re_idioma.sub(r'([?&]lang=)en(?=[&#]|$)', r'\g<1>' + lang, en_path)
+
+
+def a_ingles(path):
+    """`/fr/tarifs` → `/en/pricing` (como `aIngles` de functions/_lib/idioma.js)."""
+    m = _re_idioma.match(r'^/([a-z]{2})(/([^/?#]*))?(.*)$', path)
+    if not m or m.group(1) not in slugs(): return path
+    inverso = {v: k for k, v in slugs()[m.group(1)].items()}
+    return '/en' + ('/' + inverso.get(m.group(3), m.group(3)) if m.group(2) else '') + m.group(4)
 
 
 def ruta_en(lang, es_path, en_path):
@@ -241,9 +259,6 @@ def relocaliza(html_, lang):
         es_path, en_path = alternates(base)
         if base not in ALT and base not in ALT_EN and not base.startswith('/en'):
             return m.group(0)
-        if es_legal(base):
-            legal = es_path if lang in ('ca', 'gl', 'eu') else en_path
-            return m.group(1) + legal + (q + consulta if q else '') + ('#' + resto if resto else '') + m.group(3)
         nueva = ruta_en(lang, es_path, en_path) + (q + consulta if q else '') + ('#' + resto if resto else '')
         return m.group(1) + nueva + m.group(3)
     return _re_idioma.sub(r'(href=")([^"]+)(")', cambia, html_)
@@ -252,8 +267,7 @@ def relocaliza(html_, lang):
 def soporte_nuevo(lang):
     """(título, descripción, cuerpo) de Soporte en un idioma nuevo."""
     s = SOPORTE_NUEVOS[lang]
-    lado = 'en' if lang in ('fr', 'de', 'it') else 'es'
-    docs = ' · '.join(f'<a href="{ALT["/" + d] if lado == "en" else "/" + d}">{n}</a>' for d, n in s['docs'])
+    docs = ' · '.join(f'<a href="{de_ingles(ALT["/" + d], lang)}">{n}</a>' for d, n in s['docs'])
     correo = '<a href="mailto:info@klendar.app">info@klendar.app</a>'
     return (s['titulo'], s['desc'], f'''
 <h2>{s['contacto']}</h2>
@@ -261,7 +275,7 @@ def soporte_nuevo(lang):
 <h2>{s['preguntas']}</h2>
 ''' + relocaliza(soporte_html(lang), lang) + f'''
 <h2>{s['legales']}</h2>
-<p>{docs}. {s['nota_legal']}</p>
+<p>{docs}.</p>
 ''')
 
 
@@ -303,9 +317,8 @@ def head(t, path, page_title=None, page_desc=None, extra=''):
     canonical = BASE + path
     es_path, en_path = alternates(path)
     alt_es = BASE + es_path
-    # Una por idioma con la página (los textos legales, solo es y en) y x-default.
-    idiomas = ['es', 'en'] if es_legal(path) else PUBLICOS
-    hreflang = chr(10).join(f'<link rel="alternate" hreflang="{l}" href="{BASE}{ruta_en(l, es_path, en_path)}">' for l in idiomas)
+    # Una por idioma con la página y x-default.
+    hreflang = chr(10).join(f'<link rel="alternate" hreflang="{l}" href="{BASE}{ruta_en(l, es_path, en_path)}">' for l in PUBLICOS)
     return f'''<!doctype html>
 <html lang="{t['lang']}">
 <head>
@@ -335,7 +348,7 @@ def head(t, path, page_title=None, page_desc=None, extra=''):
 </head>
 <body>
 {EMAIL_OFF}
-{cabecera(t['lang'], es_path, en_path, es_legal(path))}
+{cabecera(t['lang'], es_path, en_path)}
 '''
 
 
@@ -422,16 +435,13 @@ for _l, _t in T_NUEVOS.items():
     T[_l] = _d
 
 HEADER_TPL = {lang: _chrome('siteHeader', lang, '{{ES}}', '{{EN}}') for lang in PUBLICOS}
-# Los textos legales solo existen en español e inglés: su selector lleva los
-# idiomas nuevos a una de esas dos (solo hace falta con el interruptor encendido).
-HEADER_TPL_LEGAL = {lang: _chrome('siteHeader', lang, '{{ES}}', '{{EN}}', '', ['es', 'en']) for lang in ('es', 'en')} if NUEVOS else HEADER_TPL
 FOOTER_HTML = {lang: _chrome('siteFooter', lang) for lang in PUBLICOS}
 
 
-def cabecera(lang, es_path, en_path, legal=False):
+def cabecera(lang, es_path, en_path):
     """La barra de arriba de una página: `{{ES}}`, `{{EN}}` y, con los idiomas
     nuevos encendidos, `{{FR}}`… con la misma página en cada idioma."""
-    h = (HEADER_TPL_LEGAL if legal else HEADER_TPL)[lang].replace('{{ES}}', es_path).replace('{{EN}}', en_path)
+    h = HEADER_TPL[lang].replace('{{ES}}', es_path).replace('{{EN}}', en_path)
     for l in NUEVOS:
         h = h.replace('{{%s}}' % l.upper(), de_ingles(en_path, l))
     return h
@@ -699,7 +709,7 @@ def robots():
     for linea in lineas:
         salida.append(linea)
         if linea.startswith('Disallow: /en/'):
-            salida += ['Disallow: /%s/%s' % (l, linea[len('Disallow: /en/'):]) for l in NUEVOS]
+            salida += ['Disallow: ' + de_ingles(linea[len('Disallow: '):], l) for l in NUEVOS]
     return nl.join(salida)
 
 
@@ -709,10 +719,10 @@ def sitemap():
     urls = []
     # Cada idioma con páginas públicas, uno detrás de otro (es, en y, con el
     # interruptor encendido, los nuevos con las direcciones de /en/ y su
-    # prefijo); los textos legales, solo en español e inglés.
+    # prefijo y sus palabras).
     por_idioma = [(p, 'es') for p in SITEMAP_ES] + [(p, 'en') for p in SITEMAP_EN]
     for l in NUEVOS:
-        por_idioma += [(de_ingles(p, l), l) for p in SITEMAP_EN if not es_legal(p)]
+        por_idioma += [(de_ingles(p, l), l) for p in SITEMAP_EN]
     for path, lang in por_idioma:
         es_path = path if path in ALT_PAIRS else next((k for k, v in ALT_PAIRS.items() if v == path), None)
         en_path = ALT_PAIRS.get(path) or (path if path.startswith('/en') else None)
@@ -720,7 +730,7 @@ def sitemap():
             es_path, en_path = alternates(path)
         alts = ''
         if es_path and en_path:
-            idiomas = ['es', 'en'] if es_legal(es_path) else PUBLICOS
+            idiomas = PUBLICOS
             alts = nl.join([
                 '',
                 *[f'    <xhtml:link rel="alternate" hreflang="{l}" href="{BASE}{ruta_en(l, es_path, en_path)}"/>' for l in idiomas],
@@ -750,9 +760,10 @@ if __name__ == '__main__':
     for l in NUEVOS:
         os.makedirs(l, exist_ok=True)
         io.open(f'{l}.html', 'w', encoding='utf-8', newline='\n').write(landing(T[l]))
-        io.open(f'{l}/how-it-works.html', 'w', encoding='utf-8', newline='\n').write(como_funciona(T[l]))
-        io.open(f'{l}/support.html', 'w', encoding='utf-8', newline='\n').write(doc_page(T[l], f'/{l}/support', *soporte_nuevo(l)))
-        print(f'ok: {l}.html, {l}/how-it-works.html, {l}/support.html')
+        como, soporte = de_ingles('/en/how-it-works', l), de_ingles('/en/support', l)
+        io.open(f'{como[1:]}.html', 'w', encoding='utf-8', newline='\n').write(como_funciona(T[l]))
+        io.open(f'{soporte[1:]}.html', 'w', encoding='utf-8', newline='\n').write(doc_page(T[l], soporte, *soporte_nuevo(l)))
+        print(f'ok: {l}.html, {como[1:]}.html, {soporte[1:]}.html')
     # `_redirects`: la barra final de las páginas estáticas de los idiomas
     # nuevos (`/fr/pricing/` → `/fr/pricing`), en su bloque; apagados, sin bloque.
     import re as _re_r

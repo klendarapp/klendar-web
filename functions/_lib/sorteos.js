@@ -31,7 +31,7 @@ import { GRUPOS_CSS } from './grupos.js';
 /** Dónde vive cada página en cada idioma. */
 export const sorteosBase = (lang) => (rx(enDe(lang), '/sorteos', '/en/giveaways'));
 export const sorteoPath = (lang, id) => `${rx(enDe(lang), '/sorteo', '/en/giveaway')}/${id}`;
-export const basesPath = (lang, id) => `${sorteoPath(lang, id)}/${lang === 'en' ? 'rules' : 'bases'}`;
+export const basesPath = (lang, id) => rx(enDe(lang), `/sorteo/${id}/bases`, `/en/giveaway/${id}/rules`);
 const cuentaBase = enlaceCuenta;
 
 // Una papeleta (confirmation_number de Material Icons, Apache 2.0).

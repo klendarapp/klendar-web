@@ -14,7 +14,7 @@ import KT from '../../assets/tarjeta.js';
 import { BackendDown, CONTADOR, datosDePrueba, erroresScript, esc, fmtWhen, html, isUuid, rows, supabasePublic, jsonEnScript } from './page.js';
 
 import { siteFooter, siteHeader } from './chrome.js';
-import { IDIOMAS_PUBLICOS, LOCALE, OG_LOCALE, deIngles, enRuta, idiomaDeRuta, normal } from './idioma.js';
+import { IDIOMAS_PUBLICOS, LOCALE, OG_LOCALE, aIngles, deIngles, enRuta, idiomaDeRuta, normal } from './idioma.js';
 
 export const BASE = 'https://klendar.app';
 
@@ -286,15 +286,15 @@ export const altPath = (path, lang) =>
         .replace(/^\/cola\//, '/queue/')
         .replace(/^\/listo\//, '/ready/')}`;
 
-/** La misma página en español, venga del idioma que venga (`/fr/discover` →
- * `/descubre`; los idiomas nuevos usan las direcciones de /en/ con su prefijo). */
+/** La misma página en español, venga del idioma que venga (`/fr/decouvrir` →
+ * `/descubre`; los idiomas nuevos, por la inglesa: `aIngles`). */
 export function rutaEnEspanol(path) {
   const l = idiomaDeRuta(path);
   if (l === 'es') return path;
-  return altPath(l === 'en' ? path : `/en${path.slice(3)}`, 'en');
+  return altPath(l === 'en' ? path : aIngles(path), 'en');
 }
 
-/** La página española `esPath` en `lang` (`/descubre` → `/en/discover`, `/fr/discover`). */
+/** La página española `esPath` en `lang` (`/descubre` → `/en/discover`, `/fr/decouvrir`). */
 export const rutaEnIdioma = (esPath, lang) => (lang === 'es' ? esPath : deIngles(altPath(esPath, 'es'), lang));
 
 /** Las <link rel="alternate" hreflang> de una página: una por idioma con

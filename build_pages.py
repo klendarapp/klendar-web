@@ -8,7 +8,7 @@
 import io
 import os
 
-from build_site import NO_EXISTE_NUEVOS, NUEVOS, PRECIOS, REDES_HTML, T, _chrome, doc_page, footer, head, relocaliza
+from build_site import NO_EXISTE_NUEVOS, NUEVOS, PRECIOS, REDES_HTML, T, _chrome, de_ingles, doc_page, footer, head, relocaliza
 import paginas_idiomas as PI
 
 # Precios reales de `subscription_plans` (Supabase). Si cambian allí, aquí.
@@ -923,9 +923,9 @@ if __name__ == '__main__':
                     assert es_txt in body, f'paginas_idiomas.py: «{es_txt[:60]}…» ya no está en {es_slug}; ponlo al día'
                     body = body.replace(es_txt, trad[i])
             body = relocaliza(body, l)
-            path = f'/{l}/{en_slug}'
+            path = de_ingles(f'/en/{en_slug}', l)
             noindex = '<meta name="robots" content="noindex">' if es_slug == 'precios' and not PRECIOS else ''
-            io.open(f'{l}/{en_slug}.html', 'w', encoding='utf-8', newline='\n').write(
+            io.open(f'{path[1:]}.html', 'w', encoding='utf-8', newline='\n').write(
                 doc_page(T[l], path, title, desc, body, pestana=tab, extra=noindex))
         print('ok', l, len(PAGINAS), 'páginas')
 
@@ -955,7 +955,7 @@ if __name__ == '__main__':
     # Los idiomas nuevos encendidos (§4zzz-web8): /fr/404.html…
     for l in NUEVOS:
         titulo, texto, ver, portada_, pie = NO_EXISTE_NUEVOS[l]
-        NO_EXISTE[l] = ('/' + l, titulo, texto, [(f'/{l}/explore', ver), ('/' + l, portada_)], l, pie.replace('{soporte}', f'/{l}/support'))
+        NO_EXISTE[l] = ('/' + l, titulo, texto, [(de_ingles('/en/explore', l), ver), ('/' + l, portada_)], l, pie.replace('{soporte}', de_ingles('/en/support', l)))
     for lang, (path, titulo, texto, botones, carpeta, pie) in NO_EXISTE.items():
         pills = ''.join(f'<a class="pill{" accent" if i == 0 else " ghost"}" href="{h}">{l}</a>' for i, (h, l) in enumerate(botones))
         pagina = head(T[lang], path, f'{titulo} · Klendar', texto, extra='<meta name="robots" content="noindex">') + f'''

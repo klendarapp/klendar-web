@@ -20,8 +20,13 @@
   var D = globalThis.KL_WEB_DIC || {};
   if (!/^(ca|gl|eu|fr|de|it)$/.test(L)) return;
   var LOCALES = { ca: 'ca-ES', gl: 'gl-ES', eu: 'eu-ES', fr: 'fr-FR', de: 'de-DE', it: 'it-IT' };
+  // Las palabras de las direcciones de este idioma (`/en/discover` →
+  // `/fr/decouvrir`), de assets/web-i18n/<idioma>.js (`SLUGS` de
+  // functions/_lib/idioma.js).
+  var SLUGS = globalThis.KL_WEB_SLUGS || {};
+  // Las bases de un sorteo (de la base de datos, en español o inglés).
   var LADO = /^(fr|de|it)$/.test(L) ? 'en' : 'es';
-  var LEGAL_EN = /^\/en\/(privacy|terms|business-terms|cookies|community-guidelines|legal-notice|delete-account|giveaway\/[^/]+\/rules)(?=[/?#]|$)/;
+  var BASES_EN = /^\/en\/giveaway\/[^/]+\/rules(?=[/?#]|$)/;
   var faltan = {};
   var rellena = function (s, v) { return v ? String(s).replace(/\{(\d+)\}/g, function (m, k) { return v[k] !== undefined ? v[k] : m; }) : s; };
   // Las claves con huecos con nombre ('Quedan {n} plazas'), como en «Tu cuenta».
@@ -59,8 +64,10 @@
   }
   function ruta(es, ing) {
     if (typeof ing !== 'string') return es;
-    if (LEGAL_EN.test(ing)) return LADO === 'en' ? ing : es;
-    return ing.replace(/^\/en(?=[/?#]|$)/, '/' + L).replace(/([?&]lang=)en(?=[&#]|$)/, '$1' + L);
+    if (BASES_EN.test(ing)) return LADO === 'en' ? ing : es;
+    return ing.replace(/^\/en(?:\/([^/?#]*))?(?=[/?#]|$)/, function (m, tramo) {
+      return '/' + L + (tramo === undefined ? '' : '/' + (SLUGS[tramo] || tramo));
+    }).replace(/([?&]lang=)en(?=[&#]|$)/, '$1' + L);
   }
   function conDatos(s, args) {
     var k = String(s);

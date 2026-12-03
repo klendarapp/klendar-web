@@ -475,17 +475,17 @@ PAGINAS_TRAD['para-negocios'] = dict(
 _C = '<a href="mailto:info@klendar.app">info@klendar.app</a>'
 AYUDA_T_NUEVOS = {
     'ca': dict(lead='El que més ens pregunten, per a qui busca plans i per als negocis.', buscar='Cerca a l’ajuda', ph='Cerca: codi, reserva, calendari…', pestanas='Preguntes freqüents', indice='Categories',
-               nada_h='No ho trobes?', nada_p='Escriu-nos i et responem en 2 dies laborables com a molt. Si és una cosa que es pregunta sovint, l’afegim aquí.', boton='Escriu-nos', correo='O per correu a ' + _C + ' · <a href="/ca/support">Suport</a>'),
+               nada_h='No ho trobes?', nada_p='Escriu-nos i et responem en 2 dies laborables com a molt. Si és una cosa que es pregunta sovint, l’afegim aquí.', boton='Escriu-nos', correo='O per correu a ' + _C + ' · <a href="/ca/suport">Suport</a>'),
     'gl': dict(lead='O que máis nos preguntan, para quen busca plans e para os negocios.', buscar='Buscar na axuda', ph='Buscar: código, reserva, calendario…', pestanas='Preguntas frecuentes', indice='Categorías',
-               nada_h='Non o atopas?', nada_p='Escríbenos e respondémosche en 2 días laborables como moito. Se é algo que se pregunta a miúdo, engadímolo aquí.', boton='Escríbenos', correo='Ou por correo a ' + _C + ' · <a href="/gl/support">Soporte</a>'),
+               nada_h='Non o atopas?', nada_p='Escríbenos e respondémosche en 2 días laborables como moito. Se é algo que se pregunta a miúdo, engadímolo aquí.', boton='Escríbenos', correo='Ou por correo a ' + _C + ' · <a href="/gl/soporte">Soporte</a>'),
     'eu': dict(lead='Gehien galdetzen digutena, planak bilatzen dituztenentzat eta negozioentzat.', buscar='Bilatu laguntzan', ph='Bilatu: kodea, erreserba, egutegia…', pestanas='Ohiko galderak', indice='Kategoriak',
-               nada_h='Ez duzu aurkitzen?', nada_p='Idatz iezaguzu eta gehienez 2 egun baliodunetan erantzungo dizugu. Sarri galdetzen den zerbait bada, hemen gehituko dugu.', boton='Idatz iezaguzu', correo='Edo posta elektronikoz: ' + _C + ' · <a href="/eu/support">Laguntza</a>'),
+               nada_h='Ez duzu aurkitzen?', nada_p='Idatz iezaguzu eta gehienez 2 egun baliodunetan erantzungo dizugu. Sarri galdetzen den zerbait bada, hemen gehituko dugu.', boton='Idatz iezaguzu', correo='Edo posta elektronikoz: ' + _C + ' · <a href="/eu/laguntza">Laguntza</a>'),
     'fr': dict(lead='Ce qu’on nous demande le plus, pour ceux qui cherchent des sorties et pour les commerces.', buscar='Chercher dans l’aide', ph='Chercher : code, réservation, calendrier…', pestanas='Questions fréquentes', indice='Catégories',
-               nada_h='Tu ne trouves pas ?', nada_p='Écris-nous et nous te répondons sous 2 jours ouvrés maximum. Si c’est une question fréquente, nous l’ajoutons ici.', boton='Écris-nous', correo='Ou par e-mail à ' + _C + ' · <a href="/fr/support">Assistance</a>'),
+               nada_h='Tu ne trouves pas ?', nada_p='Écris-nous et nous te répondons sous 2 jours ouvrés maximum. Si c’est une question fréquente, nous l’ajoutons ici.', boton='Écris-nous', correo='Ou par e-mail à ' + _C + ' · <a href="/fr/assistance">Assistance</a>'),
     'de': dict(lead='Was wir am häufigsten gefragt werden, für alle, die etwas vorhaben, und für Geschäfte.', buscar='Hilfe durchsuchen', ph='Suchen: Code, Reservierung, Kalender…', pestanas='Häufige Fragen', indice='Kategorien',
                nada_h='Nicht gefunden?', nada_p='Schreib uns, und wir antworten innerhalb von höchstens 2 Werktagen. Wenn es oft gefragt wird, ergänzen wir es hier.', boton='Schreib uns', correo='Oder per E-Mail an ' + _C + ' · <a href="/de/support">Support</a>'),
     'it': dict(lead='Quello che ci chiedono di più, per chi cerca piani e per le attività.', buscar='Cerca nell’aiuto', ph='Cerca: codice, prenotazione, calendario…', pestanas='Domande frequenti', indice='Categorie',
-               nada_h='Non lo trovi?', nada_p='Scrivici e ti rispondiamo entro 2 giorni lavorativi al massimo. Se è una domanda frequente, la aggiungiamo qui.', boton='Scrivici', correo='Oppure per e-mail a ' + _C + ' · <a href="/it/support">Assistenza</a>'),
+               nada_h='Non lo trovi?', nada_p='Scrivici e ti rispondiamo entro 2 giorni lavorativi al massimo. Se è una domanda frequente, la aggiungiamo qui.', boton='Scrivici', correo='Oppure per e-mail a ' + _C + ' · <a href="/it/assistenza">Assistenza</a>'),
 }
 PREGUNTAS_T = dict(
     t=['Preguntes freqüents', 'Preguntas frecuentes', 'Ohiko galderak', 'Questions fréquentes', 'Häufige Fragen', 'Domande frequenti'],

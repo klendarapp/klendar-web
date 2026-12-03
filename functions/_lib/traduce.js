@@ -130,9 +130,10 @@ export function tx(en, es, ing, vars) {
   return rellena(t ?? ing, vars);
 }
 
-// Los textos legales no se traducen: en un idioma nuevo, la versión española
-// o la inglesa (`esOEn`).
-const LEGAL_EN = /^\/en\/(privacy|terms|business-terms|cookies|community-guidelines|legal-notice|delete-account|giveaway\/[^/]+\/rules)(?=[/?#]|$)/;
+// Las bases de un sorteo las escribe la base de datos en español o en inglés
+// (`giveaway_bases`): en un idioma nuevo, la española o la inglesa (`esOEn`).
+// Los demás textos legales tienen su traducción informativa (legal_idiomas.py).
+const LEGAL_EN = /^\/en\/giveaway\/[^/]+\/rules(?=[/?#]|$)/;
 
 /** La dirección en el idioma de `en` (`/en/x` → `/fr/x`; los legales, la de `esOEn`). */
 export function rx(en, es, ing) {

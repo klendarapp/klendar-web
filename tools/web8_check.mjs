@@ -15,8 +15,14 @@
 //    nada suyo (`fr.html`, `fr/…`, hreflang="fr" en el HTML ni en
 //    sitemap.xml, `data-idiomas` en la cabecera); con uno encendido, su
 //    portada, su 404 y sus páginas estáticas (las de /en/ menos los textos
-//    legales, que no se traducen) existen. Lo que se genera con
+//    legales, en su traducción informativa entera) existen. Lo que se genera con
 //    KLENDAR_WEB8_PRUEBA=1 (la prueba en local) no puede subirse así.
+//    Las palabras de las direcciones (`SLUGS` de _lib/idioma.js; Iván, 2-12):
+//    cada página de /en/ tiene la suya en cada idioma (salvo las de un solo
+//    uso: `SIN_PALABRA`), sin repetidas ni que choquen con otra inglesa; las
+//    mismas en assets/i18n.js y en assets/web-i18n/<idioma>.js; y lo generado
+//    de un idioma encendido no enlaza `/fr/discover` (la inglesa) sino
+//    `/fr/decouvrir`.
 // 2. Sin traducir (con los idiomas encendidos o `--todos`; la web local con
 //    datos de mentira, tools/_web_con_datos.mjs, unos 20 s): cada página se
 //    pinta en español, en inglés y en el idioma; los textos de la interfaz
@@ -33,7 +39,7 @@ const TODOS_MODO = args.has('--todos');
 const ESTRICTO = args.has('--estricto') || !TODOS_MODO;
 if (TODOS_MODO) process.env.KLENDAR_WEB8_PRUEBA = '1';
 const idioma = await import(pathToFileURL(join(RAIZ, 'functions/_lib/idioma.js')).href);
-const { NUEVOS } = idioma;
+const { NUEVOS, SLUGS, deIngles } = idioma;
 // El interruptor de verdad (sin la prueba): lo que hay en el fichero.
 const fuente = readFileSync(join(RAIZ, 'functions/_lib/idioma.js'), 'utf8');
 const INTERRUPTOR = JSON.parse((/const INTERRUPTOR = (\[[^\]]*\]);/.exec(fuente)?.[1] || "['es','en']").replace(/'/g, '"'));
@@ -57,6 +63,34 @@ const recorre = (d) => {
   }
 };
 recorre(RAIZ);
+// Las palabras de las direcciones.
+const SIN_PALABRA = ['o', 'b', 'a', 'm', 'rp', 'friend', 'queue', 'ready', 'story', 'poster'];
+const { RUTAS_IDIOMA } = await import(pathToFileURL(join(RAIZ, 'functions/_lib/rutas_idioma.js')).href).catch(() => ({ RUTAS_IDIOMA: [] }));
+const primeras = new Set([...estaticasEn.filter((s) => s !== '404'), ...RUTAS_IDIOMA.map((r) => r.split('/')[1])]);
+const INGLESAS = Object.keys(SLUGS.fr);
+for (const w of primeras) if (!SIN_PALABRA.includes(w) && !INGLESAS.includes(w)) falla(`/en/${w} no tiene su palabra en los idiomas nuevos: añádela a SLUGS (functions/_lib/idioma.js) o a SIN_PALABRA (aquí).`);
+const KL_SLUGS_WEB = JSON.parse(/const KL_SLUGS_WEB = (.*);/.exec(readFileSync(join(RAIZ, 'assets/i18n.js'), 'utf8'))?.[1] || '{}');
+for (const l of NUEVOS) {
+  const m = SLUGS[l] || {};
+  if (JSON.stringify(Object.keys(m)) !== JSON.stringify(INGLESAS)) falla(`SLUGS.${l} no tiene las mismas palabras que SLUGS.fr.`);
+  const vistos = new Map();
+  for (const [k, v] of Object.entries(m)) {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v)) falla(`SLUGS.${l}.${k} = «${v}»: solo minúsculas sin tildes, números y guiones.`);
+    if (vistos.has(v)) falla(`SLUGS.${l}: «${v}» está dos veces (${vistos.get(v)} y ${k}).`);
+    vistos.set(v, k);
+    if (v !== k && (INGLESAS.includes(v) || SIN_PALABRA.includes(v))) falla(`SLUGS.${l}.${k} = «${v}» choca con la inglesa /en/${v}.`);
+  }
+  if (JSON.stringify(KL_SLUGS_WEB[l]) !== JSON.stringify(m)) falla(`assets/i18n.js (KL_SLUGS_WEB.${l}) no cuadra con SLUGS: python tools/web8_dic.py --web.`);
+  const web = join(RAIZ, `assets/web-i18n/${l}.js`);
+  const enWeb = existsSync(web) ? /globalThis\.KL_WEB_SLUGS = (.*);/.exec(readFileSync(web, 'utf8'))?.[1] : null;
+  if (enWeb !== JSON.stringify(m)) falla(`assets/web-i18n/${l}.js (KL_WEB_SLUGS) no cuadra con SLUGS: python tools/web8_dic.py --web.`);
+}
+// Un enlace de `l` con la palabra inglesa donde tiene la suya (`/fr/discover`).
+const palabraInglesa = (h, l) => {
+  const malas = Object.entries(SLUGS[l]).filter(([k, v]) => k !== v).map(([k]) => k);
+  const re = new RegExp(`(?:href|content|action)="(?:https://klendar\\.app)?/${l}/(${malas.join('|')})(?=[/?#"])`, 'g');
+  return [...h.matchAll(re)].map((x) => `/${l}/${x[1]}`);
+};
 for (const l of NUEVOS) {
   // Con --todos, como si estuvieran encendidos (lo generado con KLENDAR_WEB8_PRUEBA=1).
   const encendido = INTERRUPTOR.includes(l) || TODOS_MODO;
@@ -66,10 +100,24 @@ for (const l of NUEVOS) {
     if (conSuHreflang.length) falla(`${l} está apagado pero ${conSuHreflang.length} páginas llevan hreflang="${l}" (p. ej. ${conSuHreflang[0].slice(RAIZ.length + 1)}): vuelve a generar sin KLENDAR_WEB8_PRUEBA.`);
     if (readFileSync(join(RAIZ, 'sitemap.xml'), 'utf8').includes(`hreflang="${l}"`)) falla(`${l} está apagado pero sale en sitemap.xml.`);
   } else {
-    for (const f of [`${l}.html`, `${l}/404.html`, ...estaticasEn.filter((s) => s !== '404' && !LEGALES_EN.includes(s)).map((s) => `${l}/${s}.html`)]) {
+    for (const f of [`${l}.html`, `${l}/404.html`, ...estaticasEn.filter((s) => s !== '404').map((s) => `${deIngles(`/en/${s}`, l).slice(1)}.html`)]) {
       if (!existsSync(join(RAIZ, f))) falla(`${l} está encendido y falta ${f} (python build_site.py && python build_pages.py).`);
     }
-    for (const s of LEGALES_EN) if (existsSync(join(RAIZ, l, `${s}.html`))) falla(`${l}/${s}.html no debe existir: los textos legales no se traducen.`);
+    for (const p of html.filter((x) => x.slice(RAIZ.length + 1).replace(/\\/g, '/').startsWith(`${l}/`) || x.endsWith(`${l}.html`))) {
+      const malas = palabraInglesa(readFileSync(p, 'utf8'), l);
+      if (malas.length) falla(`${p.slice(RAIZ.length + 1)} enlaza ${malas[0]} (la palabra inglesa): en ${l} va la suya (deIngles / de_ingles).`);
+    }
+    // Los textos legales: su traducción informativa entera (lo que no tiene
+    // traducción sale con lang="es": legal_idiomas.py --faltan) y la línea
+    // «Traducción informativa…» con el enlace a la española.
+    for (const s of LEGALES_EN) {
+      const f = join(RAIZ, `${deIngles(`/en/${s}`, l).slice(1)}.html`);
+      if (!existsSync(f)) continue;
+      const h = readFileSync(f, 'utf8');
+      const sin = (h.match(/<span lang="es">/g) || []).length;
+      if (sin) falla(`${f.slice(RAIZ.length + 1)}: ${sin} trozos del texto legal sin traducir (python legal_idiomas.py --faltan ${l}, tradúcelos y --pon).`);
+      if (!/<p class="notice">[^<]*<a href="\/[a-z-]+">/.test(h)) falla(`${f.slice(RAIZ.length + 1)}: falta la línea «Traducción informativa…» con el enlace a la española.`);
+    }
   }
 }
 if (!ENCENDIDOS.length && !TODOS_MODO) {
@@ -123,7 +171,7 @@ if (A_MIRAR.length) {
   const web = await webConDatos({ puerto: 8971, datos, entorno: { KLENDAR_WEB8_FALTAN: '1', ...(TODOS_MODO ? { KLENDAR_WEB8_PRUEBA: '1' } : {}) } });
   const neg = DATOS.NEGOCIOS[0];
   const plan = DATOS.PLANES[0];
-  // [española, inglesa]: la del idioma nuevo es la inglesa con su prefijo.
+  // [española, inglesa]: la del idioma nuevo es la inglesa con su prefijo y su palabra (`deIngles`).
   const PAGINAS = [
     ['/', '/en'], ['/descubre', '/en/discover'], ['/explorar', '/en/explore'], ['/explorar?vista=mapa', '/en/explore?view=map'],
     ['/agenda', '/en/whats-on'], ['/agenda/madrid', '/en/whats-on/madrid'], ['/hoy/madrid', '/en/today/madrid'],
@@ -147,7 +195,6 @@ if (A_MIRAR.length) {
     for (const m of h.matchAll(/<(?:title)>([^<]*)<\/title>|<meta (?:name="description"|property="og:title") content="([^"]*)"/g)) { const x = limpia(m[1] || m[2] || ''); if (x) out.add(x); }
     return out;
   };
-  const enPrefijo = (en, l) => en.replace(/^\/en(?=[/?#]|$)/, `/${l}`);
   for (const [es, en] of PAGINAS) {
     const ten = await pide(en);
     const tes = es ? await pide(es) : { status: 200, html: '' };
@@ -157,9 +204,10 @@ if (A_MIRAR.length) {
     // estáticas sin pareja aquí, todo lo de la inglesa.
     const ui = new Set([...sEn].filter((x) => !sEs.has(x)).concat(es ? [...sEs].filter((x) => !sEn.has(x)) : []));
     for (const l of A_MIRAR) {
-      const ruta = enPrefijo(en, l);
+      const ruta = deIngles(en, l);
       const r = await pide(ruta);
       const lista = informe[l] ||= [];
+      for (const x of palabraInglesa(r.html, l)) lista.push(`${ruta}: enlaza ${x} (la palabra inglesa)`);
       if (r.status >= 400 && ten.status < 400) { lista.push(`${ruta}: ${r.status} (en inglés, ${ten.status})`); continue; }
       if (!new RegExp(`<html lang="${l}"`).test(r.html)) { lista.push(`${ruta}: <html lang> no es "${l}"`); }
       const iguales = new Set([...(IGUALES['*'] || []), ...(IGUALES[l] || []), ...traducidos(l)]);

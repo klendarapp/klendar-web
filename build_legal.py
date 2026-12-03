@@ -9,7 +9,7 @@
 import datetime, html, io, os, re, sys
 from types import SimpleNamespace
 
-from build_site import head, footer, T, ALT
+from build_site import head, footer, T, ALT, NUEVOS, de_ingles, relocaliza
 from ayuda import soporte_html
 import legal_ia
 import legal_contacto
@@ -17,6 +17,7 @@ import legal_encargos
 import legal_preguntas
 import legal_oferta
 import legal_entidad
+import legal_idiomas
 import legal_porlocal
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -2864,14 +2865,57 @@ def parar_si_faltan_datos(D, publicar):
         sys.exit(1)
 
 
-def paginas(ES, EN):
-    """(ruta del archivo, html) de todas las páginas legales."""
+def paginas(ES, EN, idiomas=()):
+    """(ruta del archivo, html) de todas las páginas legales (y, con los
+    idiomas nuevos encendidos, las suyas: `idiomas`)."""
     out = []
     for slug, (title, desc, body) in ES.items():
         out.append((f'{slug}.html', render('es', f'/{slug}', title, desc, body)))
     for es_slug, (en_slug, title, desc, body) in EN.items():
         assert ALT[f'/{es_slug}'] == f'/en/{en_slug}', es_slug
         out.append((f'en/{en_slug}.html', render('en', f'/en/{en_slug}', title, desc, body, es_path=f'/{es_slug}')))
+    for l in idiomas:
+        for es_slug in EN:
+            ruta, html_, _ = pagina_idioma(es_slug, *ES[es_slug], l)
+            out.append((ruta[1:] + '.html', html_))
+    return out
+
+
+def principal_es(slug, title, body):
+    """Lo de dentro de <main> de un texto legal en español (como `render`)."""
+    todo = TODO['es'] if slug in LEGAL_SLUGS and 'class="tbd"' in body else ''
+    return ('<h1>' + title + '</h1>\n' + f'<div class="meta">{cabecera(slug, "es")}</div>\n' + todo + '\n'
+            + body + versiones(slug, 'es') + historial(slug, 'es'))
+
+
+def pagina_idioma(slug, title, desc, body, lang):
+    """(ruta, html, trozos sin traducir) de un texto legal en un idioma nuevo
+    (legal_idiomas.py): la española, trozo a trozo, con la línea «Traducción
+    informativa…» arriba y los enlaces a las páginas de `lang`."""
+    dic = legal_idiomas.lee(lang)
+    es_path = f'/{slug}'
+    ruta = de_ingles(ALT[es_path], lang)
+    main, faltan = legal_idiomas.traduce(principal_es(slug, title, body), lang, dic)
+    tit, f2 = legal_idiomas.traduce(title, lang, dic)
+    des, f3 = legal_idiomas.traduce(desc, lang, dic)
+    main = relocaliza(main, lang)
+    aviso = f'<p class="notice">{legal_idiomas.AVISO[lang].format(es=es_path)}</p>\n'
+    main = main.replace('</div>\n', '</div>\n' + aviso, 1)
+    sin = lambda x: re.sub(r'<span lang="es">(.*?)</span>', r'\1', x)  # noqa: E731
+    html_ = (head(T[lang], ruta, f'{sin(tit)} · Klendar', sin(des))
+             + '<main class="doc" id="contenido">\n' + main + '\n</main>\n' + footer(T[lang]))
+    return ruta, html_, faltan + f2 + f3
+
+
+def faltan_idioma(lang):
+    """Los trozos españoles de los textos legales sin traducción en `lang`."""
+    ES, EN = textos(TITULAR_DATOS)
+    vistos, out = set(), []
+    for es_slug in EN:
+        for x in pagina_idioma(es_slug, *ES[es_slug], lang)[2]:
+            if legal_idiomas.huella(x) not in vistos:
+                vistos.add(legal_idiomas.huella(x))
+                out.append(x)
     return out
 
 
@@ -2880,7 +2924,7 @@ def generar():
     legal_ia.aviso_fecha()
     ES, EN = textos(TITULAR_DATOS)
     # Todo se genera antes de escribir nada: o salen todas o ninguna.
-    for ruta, contenido in paginas(ES, EN):
+    for ruta, contenido in paginas(ES, EN, NUEVOS):
         if os.path.dirname(ruta):
             os.makedirs(os.path.dirname(ruta), exist_ok=True)
         io.open(ruta, 'w', encoding='utf-8', newline='\n').write(contenido)

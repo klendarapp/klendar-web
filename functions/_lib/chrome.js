@@ -1,5 +1,5 @@
 // La barra de arriba y el pie, en un solo sitio.
-import { IDIOMAS_PUBLICOS, NUEVOS_PUBLICOS, deIngles, esOEn, normal, portada } from './idioma.js';
+import { IDIOMAS_PUBLICOS, NUEVOS_PUBLICOS, SLUGS, deIngles, esOEn, normal, portada } from './idioma.js';
 //
 // La web tiene dos mitades: las páginas estáticas las genera `build_site.py`
 // y las dinámicas (fichas, explorar, agenda, colecciones) se pintan aquí al
@@ -63,6 +63,12 @@ export function precios() {
  * qué idiomas hay páginas públicas (el interruptor de _lib/idioma.js). */
 export function idiomasPublicos() {
   return IDIOMAS_PUBLICOS;
+}
+
+/** Para los `build_*.py`: las palabras de las direcciones de cada idioma
+ * nuevo (`SLUGS` de _lib/idioma.js). */
+export function slugs() {
+  return SLUGS;
 }
 
 // Lo demás va en el menú «Más» (y en el pie): lo de informarse y lo de los
@@ -195,8 +201,7 @@ const TEXTOS = {
     notaIdioma: 'Public pages are in English and Spanish; “Your account” and the business panel, in all eight languages.',
   },
   // Los idiomas nuevos (§4zzz-web8), con las palabras de la app y de «Tu
-  // cuenta» (sus .arb y sus diccionarios). `notaLegal`: la línea del pie sobre
-  // los textos legales, que no se traducen.
+  // cuenta» (sus .arb y sus diccionarios).
   ca: {
     menu: "Menú",
     mas: "Més",
@@ -216,7 +221,6 @@ const TEXTOS = {
     notificaciones: "Notificacions",
     notificacionesN: "Notificacions, {n} sense llegir",
     idioma: "Idioma",
-    notaLegal: "Aquests textos estan disponibles en castellà i en anglès.",
   },
   gl: {
     menu: "Menú",
@@ -237,7 +241,6 @@ const TEXTOS = {
     notificaciones: "Notificacións",
     notificacionesN: "Notificacións, {n} sen ler",
     idioma: "Idioma",
-    notaLegal: "Estes textos están dispoñibles en castelán e en inglés.",
   },
   eu: {
     menu: "Menua",
@@ -258,7 +261,6 @@ const TEXTOS = {
     notificaciones: "Jakinarazpenak",
     notificacionesN: "Jakinarazpenak, {n} irakurri gabe",
     idioma: "Hizkuntza",
-    notaLegal: "Testu hauek gaztelaniaz eta ingelesez daude eskuragarri.",
   },
   fr: {
     menu: "Menu",
@@ -279,7 +281,6 @@ const TEXTOS = {
     notificaciones: "Notifications",
     notificacionesN: "Notifications, {n} non lues",
     idioma: "Langue",
-    notaLegal: "Ces textes sont disponibles en espagnol et en anglais.",
   },
   de: {
     menu: "Menü",
@@ -300,7 +301,6 @@ const TEXTOS = {
     notificaciones: "Mitteilungen",
     notificacionesN: "Mitteilungen, {n} ungelesen",
     idioma: "Sprache",
-    notaLegal: "Diese Texte gibt es auf Spanisch und Englisch.",
   },
   it: {
     menu: "Menu",
@@ -321,20 +321,19 @@ const TEXTOS = {
     notificaciones: "Notifiche",
     notificacionesN: "Notifiche, {n} da leggere",
     idioma: "Lingua",
-    notaLegal: "Questi testi sono disponibili in spagnolo e in inglese.",
   },
 };
 
 // El enlace de cada idioma: el español y el inglés, los suyos; los idiomas
-// nuevos, el inglés con su prefijo (`/en/faq` → `/fr/faq`, `/cuenta?lang=en`
-// → `/cuenta?lang=fr`), salvo los textos legales, que no se traducen: la
-// versión española o la inglesa (`esOEn`). Sin su texto en ese idioma, el de
+// nuevos, el inglés con su prefijo y su palabra (`/en/faq` → `/it/domande`,
+// `/cuenta?lang=en` → `/cuenta?lang=fr`; los textos legales también: su
+// traducción informativa, legal_idiomas.py). Sin su texto en ese idioma, el de
 // la versión que le toca (con el interruptor encendido no pasa: lo vigila
 // tools/web8_check.py).
 const hrefDe = (n, lang) => {
   if (lang === 'es') return n.hrefEs;
   if (lang === 'en') return n.hrefEn;
-  return n.legal ? (esOEn(lang) === 'en' ? n.hrefEn : n.hrefEs) : deIngles(n.hrefEn, lang);
+  return deIngles(n.hrefEn, lang);
 };
 const item = (n, lang) => ({ label: n[lang] ?? n[esOEn(lang)], href: hrefDe(n, lang), cls: n.cls, legal: n.legal });
 const enIdioma = (lista, lang) => lista.filter((n) => !(n.soloEsEn && lang !== 'es' && lang !== 'en')).map((n) => item(n, lang));
@@ -374,8 +373,8 @@ const icono = (n, s = 24) => `<svg class="ic" viewBox="0 0 24 24" width="${s}" h
 // ☰. En el móvil, las pestañas abajo y el idioma dentro de ☰. Lo que hace
 // cada botón según la página lo pone cabecera.js (la lupa abre «Buscar» en
 // Descubre y lleva al buscador desde las demás).
-// `existe`: los idiomas en que hay esta página (los textos legales, solo en
-// español e inglés); el selector lleva a los demás a la versión que les toca.
+// `existe`: los idiomas en que hay esta página (las bases de un sorteo, solo
+// en español e inglés); el selector lleva a los demás a la versión que les toca.
 export function siteHeader(pedido, esPath = '/', enPath = '/en', actual = '', existe = IDIOMAS_PUBLICOS) {
   const lang = normal(pedido);
   const T = textos(lang);
@@ -481,14 +480,13 @@ export function siteFooter(pedido) {
     .map((n) => `<a href="${n.href}">${n.label}</a>`).join('');
   // En los idiomas nuevos, los textos legales llevan a la versión española o
   // inglesa: una línea lo dice (no es un texto legal; §4zzz-web8).
-  const notaLegal = lang !== 'es' && lang !== 'en' && T.notaLegal ? `<p class="pie-nota">${T.notaLegal}</p>` : '';
   return `<footer><div class="wrap">
   <div class="cols">
     <div><a class="brand" href="${portada(lang)}"><svg class="simbolo" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><path class="simbolo-anillo" pathLength="1" d="M32 6.8A25.2 25.2 0 1 1 8.03 24.21" fill="none" stroke="#FF4D6D" stroke-width="8.4" stroke-linecap="round"/><g class="simbolo-aguja"><path d="M32 32V19.4" stroke="currentColor" stroke-width="5.6" stroke-linecap="round"/></g><circle cx="32" cy="32" r="5.6" fill="currentColor"/></svg> Klendar</a>
       <p style="margin:12px 0 0;max-width:340px">${T.lema}</p>
       ${REDES.length ? `<nav class="pie-redes" aria-label="${T.redes}" style="display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px">${redesHtml(lang, { estilo: 'display:inline-flex;align-items:center;gap:6px;color:var(--ink);min-height:44px' })}</nav>` : ''}</div>
     <div><h2 class="pie-h">${T.producto}</h2>${col(FOOT_PRODUCT)}</div>
-    <div><h2 class="pie-h">${T.legal}</h2>${notaLegal}${col(FOOT_LEGAL)}</div>
+    <div><h2 class="pie-h">${T.legal}</h2>${col(FOOT_LEGAL)}</div>
   </div>
   <div class="bottom">
     <span>${T.derechos.replace('{anio}', anioActual())}</span>
