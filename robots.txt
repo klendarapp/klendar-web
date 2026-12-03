@@ -4,6 +4,12 @@ Disallow: /r/
 Disallow: /c/
 Disallow: /cola/
 Disallow: /en/queue/
+Disallow: /ca/queue/
+Disallow: /gl/queue/
+Disallow: /eu/queue/
+Disallow: /fr/queue/
+Disallow: /de/queue/
+Disallow: /it/queue/
 Disallow: /cal/
 Disallow: /legal/
 # Explorar y Descubre con filtros: noindex y con canonical a la página sin
@@ -11,20 +17,56 @@ Disallow: /legal/
 Disallow: /explorar?
 Disallow: /descubre?
 Disallow: /en/explore?
+Disallow: /ca/explora?
+Disallow: /gl/explorar?
+Disallow: /eu/arakatu?
+Disallow: /fr/explorer?
+Disallow: /de/erkunden?
+Disallow: /it/esplora?
 Disallow: /en/discover?
+Disallow: /ca/descobreix?
+Disallow: /gl/descubre?
+Disallow: /eu/aurkitu?
+Disallow: /fr/decouvrir?
+Disallow: /de/entdecken?
+Disallow: /it/scopri?
 # Lo mismo en las guías con su zona o filtros (noindex) y lo abierto con el
 # enlace de un RRPP o desde el QR del local (privado). Las páginas buenas
 # (fichas, agenda, municipios, guías por municipio) siguen abiertas.
 Disallow: /guia/*?
 Disallow: /en/guide/*?
+Disallow: /ca/guia/*?
+Disallow: /gl/guia/*?
+Disallow: /eu/gida/*?
+Disallow: /fr/guide/*?
+Disallow: /de/guide/*?
+Disallow: /it/guida/*?
 # Partidos, grupos y sorteos con su zona (`?celda=`) o filtros: noindex y con
 # canonical a la página sin nada, como Explorar (RUNBOOK §4zzz-cpu-web).
 Disallow: /partidos?
 Disallow: /grupos?
 Disallow: /sorteos?
 Disallow: /en/matches?
+Disallow: /ca/partits?
+Disallow: /gl/partidos?
+Disallow: /eu/partidak?
+Disallow: /fr/matchs?
+Disallow: /de/spiele?
+Disallow: /it/partite?
 Disallow: /en/groups?
+Disallow: /ca/grups?
+Disallow: /gl/grupos?
+Disallow: /eu/taldeak?
+Disallow: /fr/groupes?
+Disallow: /de/gruppen?
+Disallow: /it/gruppi?
 Disallow: /en/giveaways?
+Disallow: /ca/sortejos?
+Disallow: /gl/sorteos?
+Disallow: /eu/zozketak?
+Disallow: /fr/tirages?
+Disallow: /de/gewinnspiele?
+Disallow: /it/concorsi?
 Disallow: /*?rp=
 Disallow: /*&rp=
 Disallow: /*?visita=
@@ -33,11 +75,29 @@ Disallow: /*&visita=
 # compartir. Las vistas previas de WhatsApp y compañía no miran esto.
 Disallow: /cartel/
 Disallow: /en/poster/
+Disallow: /ca/poster/
+Disallow: /gl/poster/
+Disallow: /eu/poster/
+Disallow: /fr/poster/
+Disallow: /de/poster/
+Disallow: /it/poster/
 Disallow: /historia/
 Disallow: /en/story/
+Disallow: /ca/story/
+Disallow: /gl/story/
+Disallow: /eu/story/
+Disallow: /fr/story/
+Disallow: /de/story/
+Disallow: /it/story/
 Disallow: /widget/
 Disallow: /m/
 Disallow: /en/m/
+Disallow: /ca/m/
+Disallow: /gl/m/
+Disallow: /eu/m/
+Disallow: /fr/m/
+Disallow: /de/m/
+Disallow: /it/m/
 
 Sitemap: https://klendar.app/sitemap.xml
 Sitemap: https://klendar.app/sitemap-agenda.xml

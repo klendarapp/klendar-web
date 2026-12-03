@@ -9,8 +9,8 @@
 //
 // ── EL INTERRUPTOR (RUNBOOK §4zzz-web8) ──────────────────────────────────────
 // `INTERRUPTOR` dice en qué idiomas existe la web pública. Con
-// ['es', 'en'] (APAGADO, hasta que Iván lo apruebe) la web es exactamente la
-// de antes. Con los ocho (ENCENDIDO) nacen /ca/…, /gl/…, /eu/…, /fr/…, /de/… e
+// ['es', 'en'] (APAGADO) la web es exactamente la
+// de antes. Con los ocho (ENCENDIDO desde el 3-12, Iván lo aprobó) nacen /ca/…, /gl/…, /eu/…, /fr/…, /de/… e
 // /it/… (las de /en/… con su prefijo y sus palabras: `SLUGS`), salen en el
 // `hreflang`, en los sitemaps, en el selector de idioma y en los carteles. Lo
 // leen las Functions (este fichero) y, con `node`, `build_site.py`,
@@ -20,7 +20,7 @@
 // subir. Los textos legales salen con el interruptor, en su traducción
 // informativa (legal_idiomas.py: «Traducción informativa. En caso de
 // discrepancia, prevalece la versión en español», con el enlace a la española).
-const INTERRUPTOR = ['es', 'en'];
+const INTERRUPTOR = ['es', 'en', 'ca', 'gl', 'eu', 'fr', 'de', 'it'];
 
 /** Los ocho idiomas de Klendar, en el orden del selector. */
 export const TODOS = ['es', 'en', 'ca', 'gl', 'eu', 'fr', 'de', 'it'];
