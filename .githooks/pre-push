@@ -89,6 +89,8 @@ if [ -n "$PW" ]; then
   PW="$PW" node tools/quevuelvan_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/quevuelvan_check.mjs (node tools/quevuelvan_check.mjs para ver qué); no se sube."; exit 1; }
   # La pestaña Cuenta y Ajustes en filas iguales (Iván, 30-11): portada, Privacidad y datos con sus hojas, «Tarjetas y bonos», «Lo que sigues» y las direcciones de antes, en cuatro tamaños (unos 2 min).
   PW="$PW" node tools/cuenta_ajustes_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/cuenta_ajustes_check.mjs (node tools/cuenta_ajustes_check.mjs para ver qué); no se sube."; exit 1; }
+  # Revisión del 3-12, grupo 5, segunda mitad (C121 y lo que siga): entrar sin confirmar el correo con el código y «Enviar otro código» (unos 10 s).
+  PW="$PW" node tools/arreglos1_navega_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/arreglos1_navega_check.mjs (node tools/arreglos1_navega_check.mjs para ver qué); no se sube."; exit 1; }
   # «Tu código» en ventanas bajas o apaisadas (§4zzz-codigoancho de la app): a 1280x720, 1024x820, 2560x1440 y el móvil tumbado, el QR a un lado y los textos al otro, todo a la vista; en el móvil, una columna; con el zoom al 200 %, nada se sale de lado (unos 20 s).
   PW="$PW" node tools/codigo_ancho_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/codigo_ancho_check.mjs (node tools/codigo_ancho_check.mjs para ver qué); no se sube."; exit 1; }
   # Tamaños coherentes (§4zzz-coherencia1-3): el panel, la web pública y «Tu cuenta» y el admin; los bloques comparten los bordes, nada se sale de su tarjeta, los filtros de borde a borde y los campos con la misma letra, de 360 a 1.920, en Chromium y WebKit (unos 4 min).

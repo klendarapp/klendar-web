@@ -1725,7 +1725,19 @@ RUTAS.entrar = async (_p, params) => {
     ocupado(form.querySelector('button[type=submit]'), async () => {
       const robot = await sinRobots();
       if (robot.error) { $('#err').textContent = errAuth(robot.error); return; }
-      const { error } = await sb.auth.signInWithPassword({ email: form.email.value.trim(), password: form.password.value, options: { captchaToken: robot.token } });
+      const email = form.email.value.trim();
+      const { error } = await sb.auth.signInWithPassword({ email, password: form.password.value, options: { captchaToken: robot.token } });
+      // Sin confirmar el correo (cerró sin hacerlo y vuelve): el código y
+      // «Enviar otro código», como tras crear la cuenta (C121).
+      if (error && (error.code === 'email_not_confirmed' || /email not confirmed/i.test(error.message || ''))) {
+        pantallaConfirma({
+          email, destino: `${location.origin}/cuenta`, recienEnviado: false,
+          titulo: t('Confirma tu correo'),
+          texto: EN ? `You haven't confirmed ${email} yet. Ask for another code and type it here, or open the link in the email.` : `Aún no has confirmado ${email}. Pide otro código y escríbelo aquí, o abre el enlace del correo.`,
+          alConfirmar: () => trasEntrar(siguiente),
+        });
+        return;
+      }
       if (error) { $('#err').textContent = errAuth(error); return; }
       toast(t('Dentro'));
       trasEntrar(siguiente);
@@ -1889,6 +1901,51 @@ RUTAS.movil = async (_p, params) => {
   };
 };
 
+/** «Revisa tu correo»: el código de 6 cifras del correo de confirmación y
+ * «Enviar otro código» (el mismo correo, con enlace y código; 60 s entre uno
+ * y otro). Al crear la cuenta (el primero acaba de salir: la cuenta atrás
+ * empieza ya) y al entrar con un correo sin confirmar (C121, revisión del
+ * 3-12: antes solo decía «Confirma tu correo» y nada más; se puede pedir ya).
+ * Como la app. */
+function pantallaConfirma({ email, destino, recienEnviado, titulo, texto, alConfirmar }) {
+  pinta(`<h1>${esc(titulo)}</h1>
+    <p class="muted">${esc(texto)}</p>
+    <form id="fc" class="formu" novalidate>
+      <label>${esc(t('Código de 6 cifras'))}
+        <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label>
+      <p id="errc" class="err" role="alert"></p>
+      ${HUECO_CAPTCHA}
+      <button class="pill accent" type="submit">${esc(t('Confirmar'))}</button>
+      <div class="acciones"><button type="button" class="pill" id="otro">${esc(t('Enviar otro código'))}</button></div>
+    </form>
+    <p class="muted">${esc(t('¿No te llega? Mira en spam o en «Promociones».'))} <a href="/cuenta/entrar">${esc(t('Ir a entrar'))}</a></p>`);
+  I18N.translate(view);
+  preCaptcha();  // para «Enviar otro código»
+  const arranca = reenvio($('#otro'), async () => {
+    $('#errc').textContent = '';
+    const otroRobot = await sinRobots();
+    if (otroRobot.error) { $('#errc').textContent = errAuth(otroRobot.error); return false; }
+    const r = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: destino, captchaToken: otroRobot.token } });
+    if (r.error) { $('#errc').textContent = errAuth(r.error); return false; }
+    toast(t('Te hemos mandado el código'));
+    return true;
+  });
+  if (recienEnviado) arranca();
+  $('#fc').onsubmit = (ev) => {
+    ev.preventDefault();
+    const fc = ev.target;
+    $('#errc').textContent = '';
+    const code = fc.code.value.replace(/\D/g, '');
+    if (!/^\d{6}$/.test(code)) { errorCampo(fc.code, t('Son 6 cifras.')); return; }
+    ocupado(fc.querySelector('button[type=submit]'), async () => {
+      const r = await sb.auth.verifyOtp({ email, token: code, type: 'signup' });
+      if (r.error) { $('#errc').textContent = errAuth(r.error); return; }
+      toast(t('Cuenta confirmada'));
+      alConfirmar();
+    });
+  };
+}
+
 // ── Registrarse ───────────────────────────────────────────────────────────
 // Lo mismo que pide la app: nombre, fecha de nacimiento (14 años o más),
 // términos y, aparte, si quiere novedades.
@@ -1978,43 +2035,12 @@ RUTAS.registro = async (_p, params) => {
       if (!data.session) {
         // El correo lleva enlace y código: el código sirve si lo abres en otro
         // dispositivo (el ordenador aquí, el correo en el móvil).
-        pinta(`<h1>${esc(t('Revisa tu correo'))}</h1>
-          <p class="muted">${esc(EN ? `We've sent an email to ${email} with a link and a 6-digit code. Open the link or type the code here.` : `Te hemos enviado un correo a ${email} con un enlace y un código de 6 cifras. Abre el enlace o escribe aquí el código.`)}</p>
-          <form id="fc" class="formu" novalidate>
-            <label>${esc(t('Código de 6 cifras'))}
-              <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label>
-            <p id="errc" class="err" role="alert"></p>
-            ${HUECO_CAPTCHA}
-            <button class="pill accent" type="submit">${esc(t('Confirmar'))}</button>
-            <div class="acciones"><button type="button" class="pill" id="otro">${esc(t('Enviar otro código'))}</button></div>
-          </form>
-          <p class="muted">${esc(t('¿No te llega? Mira en spam o en «Promociones».'))} <a href="/cuenta/entrar">${esc(t('Ir a entrar'))}</a></p>`);
-        I18N.translate(view);
-        preCaptcha();  // para «Enviar otro código»
-        // «Enviar otro código» (el mismo correo, con enlace y código), con su
-        // cuenta atrás de 60 s, que empieza ya: el primero acaba de salir.
-        reenvio($('#otro'), async () => {
-          $('#errc').textContent = '';
-          const otroRobot = await sinRobots();
-          if (otroRobot.error) { $('#errc').textContent = errAuth(otroRobot.error); return false; }
-          const r = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: destino, captchaToken: otroRobot.token } });
-          if (r.error) { $('#errc').textContent = errAuth(r.error); return false; }
-          toast(t('Te hemos mandado el código'));
-          return true;
-        })();
-        $('#fc').onsubmit = (ev) => {
-          ev.preventDefault();
-          const fc = ev.target;
-          $('#errc').textContent = '';
-          const code = fc.code.value.replace(/\D/g, '');
-          if (!/^\d{6}$/.test(code)) { errorCampo(fc.code, t('Son 6 cifras.')); return; }
-          ocupado(fc.querySelector('button[type=submit]'), async () => {
-            const r = await sb.auth.verifyOtp({ email, token: code, type: 'signup' });
-            if (r.error) { $('#errc').textContent = errAuth(r.error); return; }
-            toast(t('Cuenta confirmada'));
-            if (negocio) location.href = '/panel?alta=1'; else vuelve(siguiente);
-          });
-        };
+        pantallaConfirma({
+          email, destino, recienEnviado: true,
+          titulo: t('Revisa tu correo'),
+          texto: EN ? `We've sent an email to ${email} with a link and a 6-digit code. Open the link or type the code here.` : `Te hemos enviado un correo a ${email} con un enlace y un código de 6 cifras. Abre el enlace o escribe aquí el código.`,
+          alConfirmar: () => { if (negocio) location.href = '/panel?alta=1'; else vuelve(siguiente); },
+        });
         return;
       }
       toast(t('Cuenta creada'));

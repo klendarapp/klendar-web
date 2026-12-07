@@ -792,6 +792,7 @@ const APP_EN = {
   "Crear cuenta": "Sign up",
   "Tienes que aceptar los términos y la política de privacidad.": "You need to accept the terms and the privacy policy.",
   "Revisa tu correo": "Check your email",
+  "Confirma tu correo": "Confirm your email",
   "Recuperar contraseña": "Reset password",
   "Te enviamos un enlace para crear una nueva.": "We'll send you a link to create a new one.",
   "Enviar enlace": "Send link",
