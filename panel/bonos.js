@@ -354,6 +354,11 @@ function bonoPintaCliente(caja) {
         ${p.sold_by ? `<p class="muted">${esc(bi(`Vendido por ${p.sold_by} el ${bonoFecha(p.sold_at)}`, `Sold by ${p.sold_by} on ${bonoFecha(p.sold_at)}`))}</p>` : ''}
       </div>`;
   }).join('') : `<p class="muted">${esc(I18N.t('No tiene bonos de este negocio.'))}</p>`}
+    ${(s.stamp_cards || []).length ? `<h3 class="bono-sellos-t">${esc(I18N.t('Tarjetas de sellos'))}</h3>
+      ${s.stamp_cards.map((c) => `<div class="bono-sello" data-tarjeta="${esc(c.id)}" style="display:flex;align-items:center;gap:12px;margin:8px 0">
+        <div style="flex:1"><b>${esc(c.name)}</b><br><span class="muted">${esc(I18N.t('{n} de {meta} sellos').replace('{n}', c.stamps).replace('{meta}', c.goal))}</span></div>
+        ${BONO_CLIENTE.ultimoSello === c.id ? `<button class="btn ghost" type="button" data-deshaz-sello="${esc(c.id)}">${esc(I18N.t('Deshacer el sello'))}</button>` : ''}
+        <button class="btn" type="button" data-sello="${esc(c.id)}">${esc(I18N.t('+1 sello'))}</button></div>`).join('')}` : ''}
     ${typeof bloqueado === 'function' && bloqueado()
     // Parado: se descuentan usos de lo que ya tiene la gente, pero no se
     // cargan bonos nuevos (la base tampoco deja), como la app.
@@ -383,6 +388,31 @@ function bonoPintaCliente(caja) {
         toast(bi(`Uso descontado. ${r.uses_left === 1 ? 'Queda 1' : `Quedan ${r.uses_left}`} de ${r.uses_total}.`, `Use recorded. ${r.uses_left} of ${r.uses_total} left.`));
         bonoPintaCliente(caja);
       } catch (e) { b.disabled = false; toast(e.message, true); }
+    };
+  });
+  // «+1 sello» y «Deshacer el sello» (revisión 3-12, A43; `scan_stamp`).
+  $$('[data-sello]', caja).forEach((b) => {
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        const r = await bonoRpc('scan_stamp', { p_scan: s.scan_id, p_card: b.dataset.sello, p_delta: 1 });
+        bonoVibra(80);
+        BONO_CLIENTE.scan = r;
+        BONO_CLIENTE.ultimoSello = b.dataset.sello;
+        const c = (r.stamp_cards || []).find((x) => x.id === b.dataset.sello) || {};
+        toast(I18N.t('Sello puesto en {tarjeta}: {n} de {meta}').replace('{tarjeta}', c.name || '').replace('{n}', c.stamps ?? '').replace('{meta}', c.goal ?? ''));
+        bonoPintaCliente(caja);
+      } catch (e) { b.disabled = false; toast(e.message, true); }
+    };
+  });
+  $$('[data-deshaz-sello]', caja).forEach((b) => {
+    b.onclick = async () => {
+      try {
+        BONO_CLIENTE.scan = await bonoRpc('scan_stamp', { p_scan: s.scan_id, p_card: b.dataset.deshazSello, p_delta: -1 });
+        BONO_CLIENTE.ultimoSello = null;
+        toast(I18N.t('Sello quitado'));
+        bonoPintaCliente(caja);
+      } catch (e) { toast(e.message, true); }
     };
   });
   $$('[data-deshaz-uso]', caja).forEach((b) => {

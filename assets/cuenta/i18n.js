@@ -1349,6 +1349,11 @@ const APP_EN = {
   "Pedir un local": "Ask for a place",
   "Un sitio que echas en falta y lo que ya has pedido": "A place you miss and what you've already asked for",
   "Ideas y sugerencias": "Ideas and suggestions",
+  // Revisión 3-12, A34 y A90.
+  "Faltan tus respuestas": "Your answers are missing",
+  "Tu reserva está hecha, pero tus respuestas no han llegado al negocio. Revísalas y mándalas.": "Your booking is done, but your answers haven’t reached the business. Check them and send them.",
+  "Mandar mis respuestas": "Send my answers",
+  "Los usos que te quedan de tus bonos también se pierden.": "The uses left on your passes are lost too.",
   "El mapa no se puede cargar ahora mismo. Con la dirección basta.": "The map can't load right now. The address is enough.",
   "Lo que has pedido": "What you've asked for",
   "¿Echas en falta un sitio en Klendar? Dinos cuál y dónde está.": "Is a place missing from Klendar? Tell us which one and where it is.",

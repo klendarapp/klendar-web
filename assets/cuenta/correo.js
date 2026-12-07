@@ -215,6 +215,10 @@ function correoCodigos(nuevo, actual) {
 
 /** Debajo de la lista de lo que se pierde al eliminar la cuenta. */
 const PIE_VIVO = 'Las reservas y los códigos se anulan (si hay lista de espera, la plaza pasa a otra persona) y los premios, los regalos y los sellos se pierden.';
+/** Debajo, si tiene bonos en uso (revisión 3-12, A90). */
+const PIE_BONOS = 'Los usos que te quedan de tus bonos también se pierden.';
+/** El pie de la lista: el de siempre y, con bonos, el de los bonos. */
+const pieVivo = (vivo) => [t(PIE_VIVO), vivo.bonos ? t(PIE_BONOS) : ''].filter(Boolean).join(' ');
 
 /** Lo que se pierde al eliminar la cuenta, en líneas (vacío si nada). */
 async function cuentaVivaLineas() {
@@ -223,7 +227,7 @@ async function cuentaVivaLineas() {
   if (!v) return [];
   const cuando = (iso, tz) => fecha(iso, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }, tz);
   const q = (s) => (EN ? `“${s}”` : `«${s}»`);
-  return [
+  const lineas = [
     ...(v.reservations || []).map((r) => (EN ? `A booking for ${q(r.title)} (${r.business}), ${cuando(r.at, r.time_zone)}`
       : `Reserva en ${q(r.title)} (${r.business}), ${cuando(r.at, r.time_zone)}`)),
     ...(v.codes || []).map((c) => (EN ? `An unused code for ${q(c.title)} (${c.business})` : `Un código sin usar de ${q(c.title)} (${c.business})`)),
@@ -235,5 +239,10 @@ async function cuentaVivaLineas() {
         : (EN ? `A reward to collect: ${r.reward} (${r.business})` : `Un premio por recoger: ${r.reward} (${r.business})`))),
     ...(v.stamps || []).map((s) => (EN ? `${s.count} of ${s.goal} stamps on ${q(s.card)} (${s.business})`
       : `${s.count} de ${s.goal} sellos en ${q(s.card)} (${s.business})`)),
+    // Los bonos en uso, con sus usos (A90; como la app, `profileDeleteLivePass`).
+    ...(v.passes || []).map((p) => (EN ? `Pass ${q(p.name)} at ${p.business}: ${p.uses_left === 1 ? '1 use left' : `${p.uses_left} uses left`}`
+      : p.uses_left === 1 ? `Bono ${q(p.name)} en ${p.business}: te queda 1 uso` : `Bono ${q(p.name)} en ${p.business}: te quedan ${p.uses_left} usos`)),
   ];
+  lineas.bonos = (v.passes || []).length > 0;
+  return lineas;
 }

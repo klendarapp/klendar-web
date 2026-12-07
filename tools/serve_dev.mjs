@@ -224,7 +224,10 @@ createServer(async (req, res) => {
     if (mod) {
       // POST (los botones de /baja/ y /avisame/), si la página lo tiene.
       const post = req.method === 'POST' && mod.onRequestPost;
-      const request = new Request(`https://klendar.app${path}${url.search}`, { method: post ? 'POST' : 'GET', headers: { 'accept-language': 'es', ...(req.headers.cookie ? { cookie: req.headers.cookie } : {}) } });
+      // Con la cookie y la sesión de la ficha (`x-klendar-sesion`, la que manda
+      // /assets/ficha-con-codigo.js; revisión 3-12, A14), como en Cloudflare.
+      const request = new Request(`https://klendar.app${path}${url.search}`, { method: post ? 'POST' : 'GET', headers: { 'accept-language': 'es', ...(req.headers.cookie ? { cookie: req.headers.cookie } : {}),
+        ...(req.headers['x-klendar-sesion'] ? { 'x-klendar-sesion': req.headers['x-klendar-sesion'] } : {}) } });
       // `request.cf` de Cloudflare (la zona aproximada de la conexión) no existe
       // en local: CF_PRUEBA='{"country":"ES","city":"Madrid","latitude":"40.41","longitude":"-3.70"}'
       // lo simula, para probar «Ubicación aproximada».

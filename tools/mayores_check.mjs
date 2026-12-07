@@ -5,7 +5,8 @@
 //     calendario, que es lo primero que se ve desde el 3-11; y Sitios).
 //  2. «Tengo 18 años o más»: se guarda (cookie `klendar_18`), la página se
 //     vuelve a pedir, salen los +18 y la pregunta no vuelve.
-//  3. «Soy menor»: desaparece, no vuelve y no sale nada +18.
+//  3. «Soy menor»: desaparece, no vuelve y no sale nada +18 (la ficha +18,
+//     «Solo para mayores de 18»; revisión 3-12, A14).
 //  4. Ficha de una publicación +18: la pregunta en su lugar; con «18 o más»,
 //     la ficha.
 //  5. «Una ciudad» con «Más cerca»: ordena desde su centro, sin pedir nada;
@@ -138,7 +139,8 @@ for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
       ok(!(await page.locator('[data-edad]').count()) && (await totalDe(page)) === antes, `${t} «Soy menor»: no vuelve y nada +18`);
       if (OFERTA18) {
         await page.goto(`${BASE}/o/${OFERTA18}`);
-        ok(/ya no está/.test(await page.locator('h1').first().innerText()), `${t} «Soy menor»: la ficha +18 no se ve`);
+        // Revisión 3-12, A14: «Solo para mayores de 18» (antes, «ya no está»).
+        ok((await page.locator('h1').first().innerText()) === 'Solo para mayores de 18', `${t} «Soy menor»: la ficha +18 no se ve, y se dice por qué`);
       }
       await ctx.close();
     }
@@ -152,6 +154,12 @@ for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
       await page.waitForLoadState('load');
       ok((await page.locator('h1').first().innerText()) !== '¿Tienes 18 años o más?', `${t} ficha +18: con «18 o más», la ficha`);
       await ctx.close();
+      // «Soy menor» en la ficha: «Solo para mayores de 18» ahí mismo (A14).
+      const otro = await nuevo();
+      await otro.page.goto(`${BASE}/o/${OFERTA18}`);
+      await otro.page.locator('[data-edad-no]').click();
+      ok(!(await otro.page.locator('[data-edad]').count()) && await otro.page.locator('[data-solo-mayores]').isVisible(), `${t} ficha +18: con «Soy menor», «Solo para mayores de 18»`);
+      await otro.ctx.close();
     }
 
     // 5. «Más cerca» (en la lista: el orden de ☰ es de la lista; el

@@ -1172,7 +1172,7 @@ RUTAS.ajustes = async ([sub]) => {
     // de espera (correo.js).
     const vivo = await cuentaVivaLineas();
     if (!(await confirma({
-      ...(vivo.length ? { lista: [`${t('Ahora mismo tienes')}:`, ...vivo], pie: t(PIE_VIVO) } : {}),
+      ...(vivo.length ? { lista: [`${t('Ahora mismo tienes')}:`, ...vivo], pie: pieVivo(vivo) } : {}),
       titulo: t('¿Eliminar tu cuenta?'),
       texto: t('Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'),
       aceptar: t('Eliminar'),
@@ -2920,7 +2920,7 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
       const boton = ev.currentTarget;
       const vivo = await cuentaVivaLineas();
       if (!(await confirma({
-        ...(vivo.length ? { lista: [`${t('Ahora mismo tienes')}:`, ...vivo], pie: t(PIE_VIVO) } : {}),
+        ...(vivo.length ? { lista: [`${t('Ahora mismo tienes')}:`, ...vivo], pie: pieVivo(vivo) } : {}),
         titulo: t('¿Eliminar tu cuenta?'),
         texto: t('Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'),
         aceptar: t('Eliminar'),

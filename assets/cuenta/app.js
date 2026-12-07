@@ -1037,8 +1037,9 @@ function eligeArriba(canjes, guardados, ahoraMs) {
     if (!o) continue;
     const ev = o.kind === 'future_event';
     const ini = Date.parse(ev ? o.event_at : o.redeem_start_at);
-    // Con hora de fin, esa (una fiesta de 23:00 a 06:00 seguía a las 02:00;
-    // revisión 3-12, A21); sin ella, 3 h.
+    // Su final (una fiesta de 23:00 a 06:00 seguía a las 02:00; revisión
+    // 3-12, A21): la base lo manda siempre (la hora de fin o el cierre del
+    // local); 3 h, solo si no llega.
     const fin = ev ? (o.event_end_at ? Date.parse(o.event_end_at) : ini + ARRIBA_EVENTO) : Date.parse(o.redeem_end_at);
     if (!(ini > 0) || !(fin > ahoraMs) || ini - ARRIBA_ANTES > ahoraMs) continue;
     planes.push({ o, ini });
@@ -2220,10 +2221,33 @@ new MutationObserver(() => {
 // tres bloques. «En curso»: los códigos vivos (pedidos y sin caducar).
 // «Próximos»: lo guardado que aún no ha pasado. «Pasados»: los canjes hechos
 // y lo guardado que ya pasó, de lo más reciente a lo más antiguo.
-/** Cuándo «pasa» algo guardado: un evento, a su hora; una oferta, al acabar
- * el canje. Sin fecha, se da por próximo (como la app). */
+/** La reserva con las respuestas y el teléfono de las pantallas de antes en la
+ * misma llamada (`start_booking`, revisión 3-12 A34): sin red no se guarda
+ * nada y se vuelve a intentar con lo mismo (no se gastan hasta que sale). Con
+ * una base sin la función, `start_redemption` y `junta: false`. */
+async function reservaJunta(id, plazas, rp) {
+  const pendR = typeof miraRespuestas === 'function' ? miraRespuestas(id) : null;
+  const pendC = typeof miraContacto === 'function' ? miraContacto(id) : null;
+  try {
+    const r = await llamar('start_booking', {
+      p_offer_id: id, p_seats: plazas, p_rp: rp || null,
+      p_answers: pendR?.answers && Object.keys(pendR.answers).length ? pendR.answers : null,
+      p_consents: pendR?.consents || [],
+      p_contact_shown: !!pendC?.shown, p_phone: pendC?.shown ? pendC.phone || null : null,
+    });
+    return { ...r, junta: true };
+  } catch (e) {
+    if (!/could not find the function|start_booking/i.test(`${e.clave || ''} ${e.message || ''}`)) throw e;
+    return { ...(await llamar('start_redemption', { p_offer_id: id, p_seats: plazas, p_rp: rp || null })), junta: false };
+  }
+}
+
+/** Cuándo «pasa» algo guardado: lo que dice la base (`moment`): un evento, al
+ * terminar (su hora de fin o el cierre del local, `offer_ends_at`, revisión
+ * 3-12 A21; antes, al empezar); una oferta, al acabar el canje. Sin fecha, se
+ * da por próximo (como la app). */
 const momentoPlan = (o) => {
-  const iso = o.kind === 'future_event' ? o.event_at : o.redeem_end_at;
+  const iso = o.moment || (o.kind === 'future_event' ? o.event_end_at || o.event_at : o.redeem_end_at);
   return iso ? new Date(iso).getTime() : null;
 };
 // Lo guardado que ya pasó llega por partes: 20 y «Ver más» (cursor `moment`,
@@ -3259,7 +3283,7 @@ RUTAS.codigo = async ([id], params, crudo) => {
     ? setTimeout(() => { if (location.pathname === aqui) pintaCodigoGuardado(guardado); }, 2500) : null;
   try {
     [tk, tz] = await Promise.all([
-      llamar('start_redemption', { p_offer_id: id, p_seats: plazas, p_rp: rp || null }),
+      reservaJunta(id, plazas, rp),
       llamar('offer_tz', { p_offer: id }).catch(() => null),
     ]);
     clearTimeout(copia);
@@ -3314,10 +3338,21 @@ RUTAS.codigo = async ([id], params, crudo) => {
     throw e;
   }
   recuerdaCodigos([{ ...tk, offer_id: id, tz }]);
-  // El teléfono que dio antes de reservar (una copia, con esta reserva).
-  aplicaContacto('reservation', id, tomaContacto(id));
-  // Las respuestas a las preguntas del negocio (si las había).
-  const respuestasP = typeof aplicaRespuestas === 'function' ? aplicaRespuestas(id, tomaRespuestas(id)) : null;
+  let respuestasP = null;
+  if (tk.junta) {
+    // Fueron con la reserva (A34): se quitan las de antes y, si las respuestas
+    // no llegaron, «Faltan tus respuestas» en el código.
+    const pendC = tomaContacto(id);
+    const pendR = typeof tomaRespuestas === 'function' ? tomaRespuestas(id) : null;
+    if (pendC?.saveToProfile) llamar('set_my_contact_phone', { p_phone: pendC.saveToProfile }).catch(() => null);
+    if (pendR && tk.answers && tk.answers !== 'ok' && typeof guardaFaltan === 'function') guardaFaltan(id, pendR);
+  } else {
+    // Una base sin `start_booking`: aparte, como antes.
+    // El teléfono que dio antes de reservar (una copia, con esta reserva).
+    aplicaContacto('reservation', id, tomaContacto(id));
+    // Las respuestas a las preguntas del negocio (si las había).
+    respuestasP = typeof aplicaRespuestas === 'function' ? aplicaRespuestas(id, tomaRespuestas(id)) : null;
+  }
   // Con carné: «Lleva el carné de estudiante: te lo pedirán en el local.»
   // (lo comprueba el local, como en la app). Aparte: un fallo no estorba.
   // «Para ir»: con 16, 21 o 25, «Lleva el DNI: +21» (lo mira el local; el

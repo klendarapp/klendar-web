@@ -278,16 +278,24 @@ export async function offerPage(id, lang, rpRaw = '', request = null) {
   // sin caché y fuera de los buscadores.
   const sesion = sesionDeFicha(request);
   if (sesion) {
-    const res = await fichaOferta(id, lang, rpRaw, { ...(cabeceraEdad(edad) || {}), Authorization: `Bearer ${sesion}` }, true);
+    let res = await fichaOferta(id, lang, rpRaw, { ...(cabeceraEdad(edad) || {}), Authorization: `Bearer ${sesion}` }, true);
+    // A14: una cuenta de menor y una publicación +18 (`offer_adults_gate`,
+    // migración 20261297500000 de la app): «Solo para mayores de 18».
+    if (res.status === 404 && isUuid(id)) {
+      const solo = await rpc('offer_adults_gate', { p_id: id, p_rp: KR.codigoValido(rpRaw) || null }, { Authorization: `Bearer ${sesion}` }).catch(() => null);
+      if (solo === true) res = soloMayores(lang, `${pre(lang)}/o/${id}`);
+    }
     res.headers.set('cache-control', 'private, no-store');
     res.headers.set('vary', 'x-klendar-sesion, Cookie');
     res.headers.set('x-robots-tag', 'noindex');
     return res;
   }
   const res = await fichaOferta(id, lang, rpRaw, cabeceraEdad(edad));
-  if (res.status === 404 && !edad && isUuid(id) && (await preguntaEdadEncendida())) {
+  // A14: +18 y sin «18 o más» en este navegador. Sin contestar, la pregunta;
+  // con «Soy menor», «Solo para mayores de 18» (antes, «ya no está»).
+  if (res.status === 404 && edad !== '1' && isUuid(id) && (await preguntaEdadEncendida())) {
     const o18 = await rpc('offer_detail', { p_id: id, p_rp: KR.codigoValido(rpRaw) || null }, cabeceraEdad('1')).catch(() => null);
-    if (o18?.adults_only) return puertaEdad(lang, `${pre(lang)}/o/${id}`);
+    if (o18?.adults_only) return edad ? soloMayores(lang, `${pre(lang)}/o/${id}`) : puertaEdad(lang, `${pre(lang)}/o/${id}`);
   }
   if (edad) {
     res.headers.set('vary', 'Cookie');
@@ -308,18 +316,49 @@ export function sesionDeFicha(request) {
 const fichaConCodigo = (id) => `<span hidden data-ficha-codigo="${esc(id)}"></span>
 <script src="/assets/ficha-con-codigo.js?v=1" defer></script>`;
 
-/** «¿Tienes 18 años o más?» en lugar de una ficha +18 (sin indexar). */
+/** «Solo para mayores de 18» (A14): una publicación +18 abierta por un menor
+ * (con «Soy menor» o una cuenta de menor), en vez de «ya no está». Como la
+ * app (`OfferGoneView`). Con `oculto`, escondido tras la pregunta de la edad
+ * (`[data-tras-edad]`: «Soy menor» lo enseña). */
+function bloqueSoloMayores(lang, oculto = false) {
+  const en = enDe(lang);
+  const S = trObj(en, { t: 'Solo para mayores de 18', b: 'Este plan es solo para mayores de 18. Seguro que hay otra cosa para ti cerca.', exp: 'Ver qué hay ahora', agenda: 'Agenda local' },
+    { t: 'Over-18s only', b: 'This plan is for over-18s only. There is probably something else for you nearby.', exp: "See what's on now", agenda: "What's on" });
+  return `<section class="vacio" data-solo-mayores${oculto ? ' data-tras-edad hidden' : ''}>
+    <h1>${esc(S.t)}</h1>
+    <p>${esc(S.b)}</p>
+    <div class="vacio-botones"><a class="pill accent" href="${exploreBase(lang)}">${esc(S.exp)}</a>
+      <a class="pill" href="${agendaBase(lang)}">${esc(S.agenda)}</a></div>
+  </section>`;
+}
+
+function soloMayores(lang, path) {
+  const en = enDe(lang);
+  const t = trObj(en, { t: 'Solo para mayores de 18' }, { t: 'Over-18s only' }).t;
+  const r = html(publicPage({
+    lang, path, body: `
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a></p>
+  ${bloqueSoloMayores(lang)}`,
+    title: t, description: t, head: '<meta name="robots" content="noindex">',
+  }), 200, 'no-store');
+  r.headers.set('vary', 'Cookie');
+  return r;
+}
+
+/** «¿Tienes 18 años o más?» en lugar de una ficha +18 (sin indexar). Con
+ * «Soy menor», «Solo para mayores de 18» ahí mismo (A14; antes, a Explorar). */
 function puertaEdad(lang, path) {
   const en = enDe(lang);
   const S = trObj(en, { t: '¿Tienes 18 años o más?', b: 'Este plan es solo para mayores de 18. Solo te lo preguntamos esta vez y la respuesta se queda en este navegador.', si: 'Tengo 18 años o más', no: 'Soy menor' }, { t: 'Are you 18 or over?', b: 'This plan is for over-18s only. We only ask once, and your answer stays in this browser.', si: 'I’m 18 or over', no: 'I’m under 18' });
   const body = `
   <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a></p>
-  <section class="vacio" data-edad data-edad-salir="${esc(exploreBase(lang))}">
+  <section class="vacio" data-edad>
     <h1>${esc(S.t)}</h1>
     <p>${esc(S.b)}</p>
     <div class="vacio-botones"><button type="button" class="pill ink" data-edad-si>${esc(S.si)}</button>
       <button type="button" class="pill" data-edad-no>${esc(S.no)}</button></div>
   </section>
+  ${bloqueSoloMayores(lang, true)}
   <script src="/assets/edad.js?v=2" defer></script>`;
   const r = html(publicPage({
     lang, path, body, title: S.t, description: S.b, head: '<meta name="robots" content="noindex">',

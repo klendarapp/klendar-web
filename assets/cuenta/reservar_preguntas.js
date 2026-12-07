@@ -283,7 +283,8 @@ async function preguntasDe(offerId) {
   } catch { return { enabled: false, questions: [] }; }
 }
 
-/** Lo contestado antes de ir a la pantalla del código (sessionStorage, 15 min). */
+/** Lo contestado antes de ir a la pantalla del código (sessionStorage, 3 h;
+ * antes 15 min). Va con la reserva (`start_booking`, revisión 3-12 A34). */
 const PREGUNTAS_PENDIENTES = 'klendar.preguntas';
 function guardaRespuestas(offerId, answers, consents = []) {
   try {
@@ -292,14 +293,31 @@ function guardaRespuestas(offerId, answers, consents = []) {
   } catch { /* sin almacenamiento: se contestan luego desde el código */ }
 }
 function tomaRespuestas(offerId) {
+  const r = miraRespuestas(offerId);
+  try { sessionStorage.removeItem(PREGUNTAS_PENDIENTES); } catch { /* nada */ }
+  return r;
+}
+/** Lo mismo sin quitarlo (la reserva puede fallar sin red y repetirse). */
+function miraRespuestas(offerId) {
   try {
     const m = JSON.parse(sessionStorage.getItem(PREGUNTAS_PENDIENTES) || 'null');
-    sessionStorage.removeItem(PREGUNTAS_PENDIENTES);
-    return m && m.o === offerId && Date.now() - m.t < 15 * 60 * 1000 ? { answers: m.a, consents: m.c || [] } : null;
+    return m && m.o === offerId && Date.now() - m.t < 3 * 60 * 60 * 1000 ? { answers: m.a, consents: m.c || [] } : null;
   } catch { return null; }
 }
-/** En cuanto la reserva existe. Si falla, la reserva sigue: se contestan
- * desde el código. */
+/** Lo contestado que no llegó al negocio aunque la reserva sí (A34): el
+ * código dice «Faltan tus respuestas» y «Mandar mis respuestas» lo abre. */
+const PREGUNTAS_FALTAN = 'klendar.preguntas.faltan';
+function guardaFaltan(offerId, pend) {
+  try { sessionStorage.setItem(`${PREGUNTAS_FALTAN}.${offerId}`, JSON.stringify(pend)); } catch { /* nada */ }
+}
+function faltanDe(offerId) {
+  try { return JSON.parse(sessionStorage.getItem(`${PREGUNTAS_FALTAN}.${offerId}`) || 'null'); } catch { return null; }
+}
+function quitaFaltan(offerId) {
+  try { sessionStorage.removeItem(`${PREGUNTAS_FALTAN}.${offerId}`); } catch { /* nada */ }
+}
+/** Con una base sin `start_booking`: en cuanto la reserva existe. Si falla,
+ * la reserva sigue y el código dice «Faltan tus respuestas». */
 async function aplicaRespuestas(offerId, pendientes) {
   const answers = pendientes && pendientes.answers;
   if (!answers || !Object.keys(answers).length) return;
@@ -308,7 +326,7 @@ async function aplicaRespuestas(offerId, pendientes) {
     if (r && r.ok === false) throw new Error(r.error || 'unknown');
   } catch (e) {
     console.warn('preguntas', e);
-    if (typeof toast === 'function') toast(t('No se han podido guardar tus respuestas: contéstalas desde tu código.'), true);
+    guardaFaltan(offerId, pendientes);
   }
 }
 
@@ -353,10 +371,13 @@ async function pintaTusRespuestas(offerId, antes) {
   const r = info.mine.answers || {};
   const dichas = qs.filter((q) => r[q.id]);
   const salud = dichas.some((q) => q.health);
-  caja.innerHTML = `<h2>${esc(t('Tus respuestas'))}</h2>
+  if (dichas.length) quitaFaltan(offerId);
+  // Reservó con respuestas que no llegaron al negocio (A34).
+  const faltan = !dichas.length && !!faltanDe(offerId);
+  caja.innerHTML = `<h2>${esc(t(faltan ? 'Faltan tus respuestas' : 'Tus respuestas'))}</h2>
     ${dichas.length ? `<dl>${dichas.map((q) => `<dt>${esc(KlPreguntas.etiqueta(q, t))}</dt><dd>${esc(KlPreguntas.textoRespuesta(q, r[q.id], t))}</dd>`).join('')}</dl>`
-    : `<p class="muted">${esc(t('Aún no has respondido a las preguntas del negocio.'))}</p>`}
-    <p>${info.mine.editable ? `<a class="pill" href="/cuenta/respuestas/${esc(offerId)}">${esc(dichas.length ? t('Cambiar respuestas') : t('Responder'))}</a>` : ''}
+    : `<p class="muted">${esc(t(faltan ? 'Tu reserva está hecha, pero tus respuestas no han llegado al negocio. Revísalas y mándalas.' : 'Aún no has respondido a las preguntas del negocio.'))}</p>`}
+    <p>${info.mine.editable ? `<a class="pill${faltan ? ' accent' : ''}" href="/cuenta/respuestas/${esc(offerId)}">${esc(faltan ? t('Mandar mis respuestas') : dichas.length ? t('Cambiar respuestas') : t('Responder'))}</a>` : ''}
     ${salud ? `<button type="button" class="pill" id="retiraConsentimiento">${esc(t('Retirar mi consentimiento'))}</button>` : ''}</p>`;
   caja.hidden = false;
   $('#retiraConsentimiento')?.addEventListener('click', async () => {
@@ -392,6 +413,12 @@ RUTAS.respuestas = async ([id]) => {
   const fila = await llamar('offer_detail', { p_id: id, p_rp: null }).catch(() => null);
   const o = (Array.isArray(fila) ? fila[0] : fila) || {};
   let cons = Object.keys(info.mine.consents || {});
+  // Lo que no llegó (A34), si no hay nada guardado.
+  const faltan = faltanDe(id);
+  if (faltan && !Object.keys(info.mine.answers || {}).length) {
+    info.mine.answers = faltan.answers || {};
+    cons = faltan.consents || [];
+  }
   for (;;) {
     const { answers, consents } = await pantallaPreguntas({
       titulo: t('Tus respuestas'), qs: info.questions, ans: info.mine.answers || {}, cons,
@@ -401,6 +428,7 @@ RUTAS.respuestas = async ([id]) => {
     const r = await llamar('set_booking_answers', { p_offer: id, p_answers: answers, p_consents: consents })
       .catch((e) => ({ ok: false, error: e.clave || 'x' }));
     if (r && r.ok) {
+      quitaFaltan(id);
       toast(t('Respuestas guardadas.'));
       irA(`codigo/${encodeURIComponent(id)}`, { reemplaza: true });
       return;

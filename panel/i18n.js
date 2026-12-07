@@ -1553,6 +1553,12 @@ const I18N = makeI18N({
     "Durante 10 minutos puedes cargar o descontar sin volver a escanear. Cada venta y cada uso se pueden deshacer en ese rato.": "For 10 minutes you can add or use passes without scanning again. Every sale and use can be undone during that time.",
     "Gastado: no quedan usos": "Used up: no uses left",
     "No tiene bonos de este negocio.": "They have no passes from this business.",
+    // Revisión 3-12, A43: sellar desde el QR de cliente.
+    "+1 sello": "+1 stamp",
+    "{n} de {meta} sellos": "{n} of {meta} stamps",
+    "Sello puesto en {tarjeta}: {n} de {meta}": "Stamp added to {tarjeta}: {n} of {meta}",
+    "Deshacer el sello": "Undo the stamp",
+    "Sello quitado": "Stamp removed",
     "Este negocio aún no vende bonos.": "This business doesn't sell passes yet.",
     "Descontar un uso": "Use one",
     "Deshacer la venta": "Undo the sale",

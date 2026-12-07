@@ -137,7 +137,8 @@ async function aplicaContacto(kind, ref, r) {
   } catch (e) { console.warn('contacto', e); }
 }
 
-/** Lo decidido antes de ir a la pantalla del código (sessionStorage, 15 min). */
+/** Lo decidido antes de ir a la pantalla del código (sessionStorage, 3 h; antes
+ * 15 min y se perdía si tardaba: revisión 3-12 A34). */
 const CONTACTO_PENDIENTE = 'klendar.contacto';
 function guardaContacto(offerId, r) {
   try {
@@ -146,10 +147,15 @@ function guardaContacto(offerId, r) {
   } catch { /* sin almacenamiento: sin teléfono */ }
 }
 function tomaContacto(offerId) {
+  const r = miraContacto(offerId);
+  try { sessionStorage.removeItem(CONTACTO_PENDIENTE); } catch { /* nada */ }
+  return r;
+}
+/** Lo mismo sin quitarlo (la reserva puede fallar sin red y repetirse). */
+function miraContacto(offerId) {
   try {
     const m = JSON.parse(sessionStorage.getItem(CONTACTO_PENDIENTE) || 'null');
-    sessionStorage.removeItem(CONTACTO_PENDIENTE);
-    return m && m.o === offerId && Date.now() - m.t < 15 * 60 * 1000 ? m.r : null;
+    return m && m.o === offerId && Date.now() - m.t < 3 * 60 * 60 * 1000 ? m.r : null;
   } catch { return null; }
 }
 
