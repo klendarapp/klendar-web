@@ -2228,6 +2228,9 @@ new MutationObserver(() => {
 async function reservaJunta(id, plazas, rp) {
   const pendR = typeof miraRespuestas === 'function' ? miraRespuestas(id) : null;
   const pendC = typeof miraContacto === 'function' ? miraContacto(id) : null;
+  // Sin respuestas ni teléfono que mandar, la reserva de siempre (como la app).
+  const hay = (pendR?.answers && Object.keys(pendR.answers).length) || pendC?.shown;
+  if (!hay) return { ...(await llamar('start_redemption', { p_offer_id: id, p_seats: plazas, p_rp: rp || null })), junta: false };
   try {
     const r = await llamar('start_booking', {
       p_offer_id: id, p_seats: plazas, p_rp: rp || null,

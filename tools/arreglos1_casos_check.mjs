@@ -109,6 +109,11 @@ const edadJs = lee('assets/edad.js');
   try { await hazReserva(async () => { throw new Error('sold_out'); })(ID, 1, null); } catch (e) { otroError = e.message; }
   ok('A34. otro error (agotado…) se dice, no se reintenta', otroError === 'sold_out');
 
+  llamadas.length = 0;
+  const OTRA = 'a9000000-0000-4000-8000-000000000011';
+  const sola = await hazReserva(async (fn) => ({ code: fn }))(OTRA, 1, null);
+  ok('A34. sin nada que mandar: la reserva de siempre (como la app)', sola.junta === false && llamadas.map((l) => l.fn).join() === 'start_redemption');
+
   guardaFaltan(ID, { answers: { q1: 'sí' }, consents: [] });
   ok('A34. «Faltan tus respuestas»: se guarda lo contestado', faltanDe(ID)?.answers?.q1 === 'sí' && faltanDe('otra') === null);
   quitaFaltan(ID);
