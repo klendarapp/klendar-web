@@ -1053,6 +1053,7 @@ KL_DIC('ca', {
   "Hoy ya no se apunta nadie más.": "Avui ja no s'hi apunta ningú més.",
   "Huevos": "Ous",
   "Ideal para ir solo": "Ideal per anar-hi sol",
+  "Ideas y sugerencias": "Idees i suggeriments",
   "Idioma": "Idioma",
   "Idioma, notificaciones, privacidad y cuenta": "Idioma, notificacions, privadesa i compte",
   "Idioma: Español": "Idioma: Català",

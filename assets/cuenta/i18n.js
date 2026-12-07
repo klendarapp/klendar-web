@@ -1348,6 +1348,7 @@ const APP_EN = {
   // «Pedir un local» y «Avísame cuando llegue» (crecer, assets/cuenta/crecer.js)
   "Pedir un local": "Ask for a place",
   "Un sitio que echas en falta y lo que ya has pedido": "A place you miss and what you've already asked for",
+  "Ideas y sugerencias": "Ideas and suggestions",
   "El mapa no se puede cargar ahora mismo. Con la dirección basta.": "The map can't load right now. The address is enough.",
   "Lo que has pedido": "What you've asked for",
   "¿Echas en falta un sitio en Klendar? Dinos cuál y dónde está.": "Is a place missing from Klendar? Tell us which one and where it is.",

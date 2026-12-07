@@ -1053,6 +1053,7 @@ KL_DIC('gl', {
   "Hoy ya no se apunta nadie más.": "Hoxe xa non se apunta ninguén máis.",
   "Huevos": "Ovos",
   "Ideal para ir solo": "Ideal para ir só",
+  "Ideas y sugerencias": "Ideas e suxestións",
   "Idioma": "Idioma",
   "Idioma, notificaciones, privacidad y cuenta": "Idioma, notificacións, privacidade e conta",
   "Idioma: Español": "Idioma: Galego",

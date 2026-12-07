@@ -1053,6 +1053,7 @@ KL_DIC('fr', {
   "Hoy ya no se apunta nadie más.": "Plus personne ne peut s’inscrire aujourd’hui.",
   "Huevos": "Œufs",
   "Ideal para ir solo": "Idéal en solo",
+  "Ideas y sugerencias": "Idées et propositions",
   "Idioma": "Langue",
   "Idioma, notificaciones, privacidad y cuenta": "Langue, notifications, confidentialité et compte",
   "Idioma: Español": "Langue : Français",

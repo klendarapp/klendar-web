@@ -38,7 +38,7 @@ const ERR_PEDIDO = {
 };
 const errorPedido = (e) => (ERR_PEDIDO[e?.clave] ? t(ERR_PEDIDO[e.clave]) : e?.message || amable(''));
 
-/** La fila de la portada de «Tu cuenta» (grupo Preferencias). */
+/** La fila de la portada de «Tu cuenta» (grupo «Ideas y sugerencias», junto a «Sugerencias y mejoras»). */
 function filaPedidos() {
   return fila({ href: '/cuenta/pedidos', icono: 'storefront', titulo: t('Pedir un local'), detalle: t('Un sitio que echas en falta y lo que ya has pedido') });
 }

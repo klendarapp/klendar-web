@@ -1054,6 +1054,7 @@ KL_DIC('de', {
   "Hoy ya no se apunta nadie más.": "Heute kann sich niemand mehr anstellen.",
   "Huevos": "Eier",
   "Ideal para ir solo": "Ideal allein",
+  "Ideas y sugerencias": "Ideen und Vorschläge",
   "Idioma": "Sprache",
   "Idioma, notificaciones, privacidad y cuenta": "Sprache, Mitteilungen, Datenschutz und Konto",
   "Idioma: Español": "Sprache: Deutsch",

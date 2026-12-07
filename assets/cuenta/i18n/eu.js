@@ -1053,6 +1053,7 @@ KL_DIC('eu', {
   "Hoy ya no se apunta nadie más.": "Gaur ez du beste inork izena ematen.",
   "Huevos": "Arrautzak",
   "Ideal para ir solo": "Bakarrik joateko ezin hobea",
+  "Ideas y sugerencias": "Ideiak eta iradokizunak",
   "Idioma": "Hizkuntza",
   "Idioma, notificaciones, privacidad y cuenta": "Hizkuntza, jakinarazpenak, pribatutasuna eta kontua",
   "Idioma: Español": "Hizkuntza: Euskara",

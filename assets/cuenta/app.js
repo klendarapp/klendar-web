@@ -917,14 +917,23 @@ const fila = ({ href, icono, titulo, detalle, fuera = false, id = '' }) => `
     ${ic(fuera ? 'open_in_new' : 'chevron_right')}
   </a>`;
 
-/** «Ayuda», como `_HelpSection` de la app: preguntas frecuentes, novedades, sugerencias
- * (con cuenta), contacto y «Legal» en una fila. */
-const seccionAyuda = (conSugerencias) => `
+/** «Ideas y sugerencias» (solo con sesión), como `_IdeasSection` de la app:
+ * «Sugerencias y mejoras» y «Pedir un local» (Iván, 3-12; antes, en
+ * Preferencias). En la lupa, «Pedir un local» sigue en «Más formas de buscar». */
+const seccionIdeas = () => `
+    <h2 class="seccion-t" id="ideas-t">${esc(t('Ideas y sugerencias'))}</h2>
+    <div class="lista" id="ideas" aria-labelledby="ideas-t">
+      ${fila({ href: '/cuenta/sugerencias', icono: 'lightbulb', titulo: t('Sugerencias y mejoras'), detalle: t('Cuéntanos qué cambiarías o qué falla') })}
+      ${typeof filaPedidos === 'function' ? filaPedidos() : ''}
+    </div>
+`;
+/** «Ayuda», como `_HelpSection` de la app: preguntas frecuentes, novedades,
+ * contacto y «Legal» en una fila («Sugerencias y mejoras», en «Ideas y sugerencias»). */
+const seccionAyuda = () => `
     <h2 class="seccion-t">${esc(t('Ayuda'))}</h2>
     <div class="lista">
       ${filaSvg({ href: '/cuenta/ayuda', icono: 'ayuda', titulo: t('Preguntas frecuentes'), detalle: t('Para ti y para negocios, con buscador') })}
       ${fila({ href: I18N.web('/novedades', '/en/whats-new'), icono: 'new_releases', titulo: t('Novedades'), detalle: t('Lo nuevo de cada versión de la app') })}
-      ${conSugerencias ? fila({ href: '/cuenta/sugerencias', icono: 'lightbulb', titulo: t('Sugerencias y mejoras'), detalle: t('Cuéntanos qué cambiarías o qué falla') }) : ''}
       ${fila({ href: 'mailto:info@klendar.app', icono: 'mail', titulo: t('Contacto y soporte'), detalle: 'info@klendar.app' })}
       <!-- Los textos legales, en una sola fila (como la app: términos, privacidad, normas, aviso legal y fuentes). -->
       <button type="button" class="fila fila-btn" id="legal">${ic('gavel')}
@@ -971,7 +980,7 @@ function cuentaSinSesion() {
       ${fila({ href: '/cuenta/idioma', icono: 'tune', titulo: t('Ajustes'), detalle: t('Idioma') })}
     </div>
 
-    ${seccionAyuda(false)}`);
+    ${seccionAyuda()}`);
   $('#legal').onclick = abreLegal;
 }
 
@@ -1186,11 +1195,12 @@ RUTAS[''] = async () => {
       <a class="fila" href="/cuenta/sigues">${ic('event_repeat')}
         <span class="fila-t"><b>${esc(t('Lo que sigues'))}</b><small><span>${esc(t('Series, equipos y artistas'))}</span><span id="sigues-n"></span></small></span>
         ${ic('chevron_right')}</a>
-      ${typeof filaPedidos === 'function' ? filaPedidos() : ''}
       ${fila({ href: '/cuenta/ajustes', icono: 'tune', titulo: t('Ajustes'), detalle: t('Idioma, notificaciones, privacidad y cuenta') })}
     </div>
 
-    ${seccionAyuda(true)}
+    ${seccionIdeas()}
+
+    ${seccionAyuda()}
 
     <button class="pill ancho" id="salir">${ic('logout')} ${esc(t('Cerrar sesión'))}</button>`);
   pintaSinLeer();

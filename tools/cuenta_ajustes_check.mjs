@@ -5,7 +5,9 @@
 //
 //  1. La portada: «Tus códigos · Favoritos · Tarjetas y bonos · Notificaciones
 //     · Amigos» y en Preferencias «Avísame si… · Lo que sigues (con el total)
-//     · Ajustes», sin «Tus datos» ni las filas de series, equipos y artistas.
+//     · Ajustes», sin «Tus datos» ni las filas de series, equipos y artistas;
+//     después, «Ideas y sugerencias»: «Sugerencias y mejoras · Pedir un local»
+//     (Iván, 3-12; antes, «Pedir un local» iba en Preferencias).
 //  2. Ajustes › Privacidad y datos: Tus datos · Ubicación · Personas
 //     bloqueadas (con cuántas) · Planes con amigos · Términos y privacidad; los
 //     permisos como filas con su interruptor (los de IA, solo cuando tocan) y
@@ -126,9 +128,9 @@ async function ve(p, ruta, sel) {
 const dir = (p) => { const u = new URL(p.url()); return u.pathname + u.search; };
 const conLang = (ruta) => ruta;
 const TX = {
-  es: { sigues: 'Series, equipos y artistas · 7', bloq: '3 personas bloqueadas', tarj: 'Tarjetas y bonos', plegado: 'Gastados y caducados', planes: 'Planes con amigos', lo: 'Lo que sigues',
+  es: { ideas: 'Ideas y sugerencias', sigues: 'Series, equipos y artistas · 7', bloq: '3 personas bloqueadas', tarj: 'Tarjetas y bonos', plegado: 'Gastados y caducados', planes: 'Planes con amigos', lo: 'Lo que sigues',
     sinBonos: 'Aún no tienes bonos. Se compran en el local enseñando tu QR de cliente.', noVa: 'No sales en el «quién va» de tus amigos', siVa: 'Tus amigos ven a qué vas' },
-  en: { sigues: 'Series, teams and artists · 7', bloq: '3 blocked people', tarj: 'Stamp cards and passes', plegado: 'Used up and expired', planes: 'Plans with friends', lo: 'What you follow',
+  en: { ideas: 'Ideas and suggestions', sigues: 'Series, teams and artists · 7', bloq: '3 blocked people', tarj: 'Stamp cards and passes', plegado: 'Used up and expired', planes: 'Plans with friends', lo: 'What you follow',
     sinBonos: 'You don’t have any passes yet. You buy them at the venue by showing your customer QR code.', noVa: "You don't appear in your friends' “who's going”", siVa: 'Your friends see what you’re going to' },
 };
 
@@ -168,8 +170,15 @@ async function lleno(vp, lang) {
   ok(JSON.stringify(arriba) === JSON.stringify(['/cuenta/codigos', '/cuenta/favoritos', '/cuenta/tarjetas', '/cuenta/notificaciones', '/cuenta/amigos']), `${tag} portada: las filas de arriba en su orden`, JSON.stringify(arriba));
   ok((await p.locator('a[href="/cuenta/tarjetas"]').innerText()).includes(T.tarj), `${tag} portada: «${T.tarj}»`);
   const prefs = await p.locator('a[href="/cuenta/alertas"]').evaluate((a) => [...a.parentElement.querySelectorAll(':scope > a')].map((x) => x.getAttribute('href')));
-  ok(prefs[0] === '/cuenta/alertas' && prefs[1] === '/cuenta/sigues' && prefs[prefs.length - 1] === '/cuenta/ajustes' && prefs.every((h) => ['/cuenta/alertas', '/cuenta/sigues', '/cuenta/pedidos', '/cuenta/ajustes'].includes(h)),
-    `${tag} portada: Preferencias = Avísame si… · Lo que sigues · (pedidos) · Ajustes`, JSON.stringify(prefs));
+  ok(JSON.stringify(prefs) === JSON.stringify(['/cuenta/alertas', '/cuenta/sigues', '/cuenta/ajustes']),
+    `${tag} portada: Preferencias = Avísame si… · Lo que sigues · Ajustes`, JSON.stringify(prefs));
+  const ideas = await p.locator('#ideas > a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+  ok(JSON.stringify(ideas) === JSON.stringify(['/cuenta/sugerencias', '/cuenta/pedidos']), `${tag} portada: «${T.ideas}» = Sugerencias y mejoras · Pedir un local`, JSON.stringify(ideas));
+  ok((await p.locator('#ideas-t').innerText()).trim() === T.ideas, `${tag} portada: el título «${T.ideas}»`, await p.locator('#ideas-t').innerText());
+  ok(await p.evaluate(() => {
+    const h = [...document.querySelectorAll('#view h2.seccion-t')].map((x) => x.id || x.textContent.trim());
+    return h.indexOf('ideas-t') === h.length - 2;
+  }), `${tag} portada: «${T.ideas}» justo antes de «Ayuda»`);
   ok((await p.locator('a[href="/cuenta/sigues"]').innerText()).replace(/\s+/g, ' ').includes(T.sigues), `${tag} portada: «${T.sigues}»`, await p.locator('a[href="/cuenta/sigues"]').innerText());
   ok(await p.locator('#view a[href^="/cuenta/tus-datos"], #view a[href^="/cuenta/series"], #view a[href^="/cuenta/equipos"], #view a[href^="/cuenta/artistas"], #view a[href^="/cuenta/sellos"]').count() === 0,
     `${tag} portada: sin «Tus datos» ni las filas de antes`);
