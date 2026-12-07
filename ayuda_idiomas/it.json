@@ -235,8 +235,8 @@
   },
   "pausar-plan": {
    "q": "Posso mettere in pausa il piano se chiudo per una stagione?",
-   "a": "Sì. In «Il tuo piano» (app o pannello), «Metti in pausa il piano»: scegli il giorno di riapertura o «Senza data» (fino a 6 mesi). Non paghi nulla e i giorni che avevi già pagato restano da parte: al ritorno si usano per primi. Finché dura, la tua attività è ferma (come se fosse bloccata): le tue pubblicazioni non si vedono, la tua scheda dice «Chiuso temporaneamente fino al giorno X» e puoi solo convalidare ciò che le persone hanno già, scaricare i tuoi dati, ritirare l’attività o «Riapri». Riapre da sola il giorno scelto (ti avvisiamo 7 giorni prima) e avvisiamo chi ti ha tra i preferiti. Non si può mettere in pausa con un pagamento in sospeso o in corso.",
-   "v": "2a123d03cb"
+   "a": "Sì. In «Il tuo piano» (app o pannello), «Metti in pausa il mio piano…»: scegli il giorno di riapertura o «Senza data» (fino a 6 mesi). Non paghi nulla e i giorni che avevi già pagato restano da parte: al ritorno si usano per primi. Finché dura, la tua attività è ferma (come se fosse bloccata): non compari in Scopri né nella ricerca, le tue pubblicazioni non si vedono, la tua scheda dice «Chiuso temporaneamente fino al giorno X» e puoi solo convalidare ciò che le persone hanno già, scaricare i tuoi dati, ritirare l’attività o «Riapri». Riapre da sola il giorno scelto (ti avvisiamo 7 giorni prima) e avvisiamo chi ti ha tra i preferiti. Non si può mettere in pausa con un pagamento in sospeso o in corso. Se salvi in «Giorni di chiusura» 30 giorni di fila o più, te lo proponiamo.",
+   "v": "828903122d"
   },
   "publicar": {
    "q": "Come pubblico un’offerta o un evento?",
@@ -356,8 +356,9 @@
   },
   "dar-de-baja-negocio": {
    "q": "Come ritiro la mia attività?",
-   "a": "Solo il titolare, in La mia attività → «Ritira l’attività» (anche nel <a href=\"/panel\">pannello web</a>). Lì hai, dalla scelta più leggera alla più drastica: «Chiudi fino a nuovo avviso» (nessuno vede la tua scheda né le tue pubblicazioni e la riapri quando vuoi), «Trasferisci l’attività» a qualcuno del tuo team, che ha 14 giorni per accettarla, oppure «Elimina l’attività», per sempre: annulliamo le prenotazioni e i codici non usati e avvisiamo ogni persona, chi ha timbri o regali e il tuo team. Prima, salva i tuoi dati con «Scarica i dati dell’attività». I carnet venduti e non ancora esauriti devi onorarli. Per eliminare il tuo account, prima devi ritirare o trasferire le tue attività.",
-   "v": "c174383f7d"
+   "a": "Solo il titolare, alla fine di «Il tuo piano», in «Lasciare Klendar» (o in La mia attività → «Ritira l’attività»; anche nel <a href=\"/panel\">pannello web</a>). Lì hai, dalla scelta più leggera alla più drastica: «Trasferisci l’attività» a qualcuno del tuo team, che ha 14 giorni per accettarla, oppure «Elimina l’attività», per sempre: annulliamo le prenotazioni e i codici non usati e avvisiamo ogni persona, chi ha timbri o regali e il tuo team. Prima, salva i tuoi dati con «Scarica i dati dell’attività». I carnet venduti e non ancora esauriti devi onorarli. Per eliminare il tuo account, prima devi ritirare o trasferire le tue attività. Se chiudi solo per una stagione, meglio «Metti in pausa il mio piano», in «Il tuo piano».",
+   "v": "be392f0bbe",
+   "a_app": "Solo il titolare, in La mia attività → «Ritira l’attività» (anche nel <a href=\"/panel\">pannello web</a>). Lì hai, dalla scelta più leggera alla più drastica: «Trasferisci l’attività» a qualcuno del tuo team, che ha 14 giorni per accettarla, oppure «Elimina l’attività», per sempre: annulliamo le prenotazioni e i codici non usati e avvisiamo ogni persona, chi ha timbri o regali e il tuo team. Prima, salva i tuoi dati con «Scarica i dati dell’attività». I carnet venduti e non ancora esauriti devi onorarli. Per eliminare il tuo account, prima devi ritirare o trasferire le tue attività. Se chiudi solo per una stagione, meglio «Metti in pausa il mio piano»."
   },
   "rellenar-desde": {
    "q": "Posso compilare una pubblicazione da una foto, un link o un testo?",
@@ -368,6 +369,12 @@
    "q": "Quali aiuti di IA ci sono per la mia attività?",
    "a": "<strong>Categoria ed etichette proposte.</strong> Quando crei una pubblicazione, un’IA (Claude, di Anthropic, USA e altri paesi) legge il titolo e la descrizione e ti imposta già la categoria e le etichette. Puoi cambiarle, e ciò che hai già modificato non viene toccato. <strong>Idee per questa settimana.</strong> Se le attivi, ogni settimana ti proponiamo da 1 a 3 idee in base alle tue partite, al meteo, ai festivi e a ciò che ha funzionato per te. Ne tocchi una e si apre il modulo già compilato: controllala e metti il prezzo. Non vengono inviati né il nome della tua attività né dati dei tuoi clienti. Le disattivi dallo stesso riquadro. <strong>Proponi una risposta.</strong> In «Recensioni», una bozza educata e breve nella lingua della recensione, che modifichi prima di inviarla. Viene inviato solo il testo della recensione, senza il nome di chi l’ha scritta. Ad alcune bisogna rispondere a mano. Il permesso di ciascuna si toglie in Impostazioni.",
    "v": "cab4499292"
+  },
+  "cerrar-unos-dias": {
+   "q": "Come chiudo oggi o per qualche giorno (ferie, festivi, lavori)?",
+   "a": "Se oggi non apri, in Oggi tocca «Oggi non apro»: quello di oggi non compare più, la tua scheda dice «Chiuso · apre…» e domani tutto torna a comparire da solo. Per ferie, festivi o lavori, in La tua scheda → Orari → «Giorni di chiusura» (anche nel <a href=\"/panel\">pannello web</a>): in quei giorni non risulti aperto e non compaiono le tue offerte ed eventi di quei giorni; quelli degli altri giorni continuano a comparire. Se hai eventi con prenotazioni in quei giorni, ti chiediamo se annullarli e avvisiamo le persone. Con «Giorni di chiusura» si paga uguale; se salvi 30 giorni di fila o più, ti proponiamo «Metti in pausa il mio piano», in «Il tuo piano»: nel frattempo non paghi, ma la tua scheda non compare finché non torni.",
+   "v": "ad7be03eb3",
+   "a_app": "Se oggi non apri, in Oggi tocca «Oggi non apro»: quello di oggi non compare più, la tua scheda dice «Chiuso · apre…» e domani tutto torna a comparire da solo. Per ferie, festivi o lavori, in La tua scheda → Orari → «Giorni di chiusura» (anche nel <a href=\"/panel\">pannello web</a>): in quei giorni non risulti aperto e non compaiono le tue offerte ed eventi di quei giorni; quelli degli altri giorni continuano a comparire. Se hai eventi con prenotazioni in quei giorni, ti chiediamo se annullarli e avvisiamo le persone. Con «Giorni di chiusura» si paga uguale; se salvi 30 giorni di fila o più, ti proponiamo «Metti in pausa il mio piano»: nel frattempo non paghi, ma la tua scheda non compare finché non torni."
   }
  }
 }

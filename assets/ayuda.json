@@ -1,5 +1,5 @@
 {
- "version": "7e1a76f64480",
+ "version": "6589b8793add",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -584,7 +584,7 @@
     "q": "¿Cómo doy de baja mi negocio?",
     "a": [
      {
-      "t": "Solo el propietario, en Mi negocio → «Dar de baja el negocio» (también en el panel web). Ahí tienes, de menos a más: «Cerrar hasta nuevo aviso» (nadie ve tu ficha ni tus publicaciones y lo abres cuando quieras), «Traspasar el negocio» a alguien de tu equipo, que tiene 14 días para aceptarlo, o «Eliminar el negocio», para siempre: anulamos las reservas y los códigos sin usar y avisamos a cada persona, a quien tiene sellos o regalos y a tu equipo. Antes, guarda tus datos con «Descargar los datos del negocio». Los bonos vendidos sin gastar tienes que cumplirlos. Para borrar tu cuenta, antes tienes que dar de baja o traspasar tus negocios."
+      "t": "Solo el propietario, en Mi negocio → «Dar de baja el negocio» (también en el panel web). Ahí tienes, de menos a más: «Traspasar el negocio» a alguien de tu equipo, que tiene 14 días para aceptarlo, o «Eliminar el negocio», para siempre: anulamos las reservas y los códigos sin usar y avisamos a cada persona, a quien tiene sellos o regalos y a tu equipo. Antes, guarda tus datos con «Descargar los datos del negocio». Los bonos vendidos sin gastar tienes que cumplirlos. Para borrar tu cuenta, antes tienes que dar de baja o traspasar tus negocios. Si solo cierras una temporada, mejor «Pausar mi plan»."
      }
     ]
    },
@@ -792,6 +792,16 @@
     "a": [
      {
       "t": "Lo que ha gastado en tu local la gente que vino con Klendar, arriba de «Cifras». Al validar un código puedes apuntar el importe del ticket (opcional); también en «Últimos validados» durante 24 horas. Si no lo apuntas, contamos el precio de la oferta por las plazas: por eso dice «al menos»."
+     }
+    ]
+   },
+   {
+    "id": "cerrar-unos-dias",
+    "c": "resultados",
+    "q": "¿Cómo cierro hoy o unos días (vacaciones, festivos, obras)?",
+    "a": [
+     {
+      "t": "Si hoy no abres, en Hoy pulsa «Hoy no abro»: lo de hoy deja de salir, tu ficha dice «Cerrado · abre…» y mañana todo vuelve a salir solo. Para vacaciones, festivos u obras, en Tu ficha → Horario → «Días cerrados» (también en el panel web): esos días no sales como abierto ni salen tus ofertas y eventos de esos días; lo de otros días sigue saliendo. Si tienes eventos con reservas esos días, te preguntamos si los cancelas y avisamos. Con «Días cerrados» se paga igual; si guardas 30 días seguidos o más, te proponemos «Pausar mi plan»: no pagas mientras, pero tu ficha deja de salir hasta que vuelvas."
      }
     ]
    },
@@ -1356,7 +1366,7 @@
     "q": "How do I take my business off Klendar?",
     "a": [
      {
-      "t": "Only the owner can, in My business → “Leave Klendar” (also on the web dashboard). There you have, from least to most: “Close until further notice” (nobody sees your page or your publications and you reopen whenever you like), “Hand over the business” to someone on your team, who has 14 days to accept, or “Delete the business”, for good: we cancel unused reservations and codes and let each person know, as well as anyone with stamps or gifts and your team. Before that, keep your data with “Download the business data”. Unused passes you've sold still have to be honoured. To delete your account, you first have to take your businesses off Klendar or hand them over."
+      "t": "Only the owner can, in My business → “Leave Klendar” (also on the web dashboard). There you have, from least to most: “Hand over the business” to someone on your team, who has 14 days to accept, or “Delete the business”, for good: we cancel unused reservations and codes and let each person know, as well as anyone with stamps or gifts and your team. Before that, keep your data with “Download the business data”. Unused passes you've sold still have to be honoured. To delete your account, you first have to take your businesses off Klendar or hand them over. If you're only closing for a season, “Pause my plan” is better."
      }
     ]
    },
@@ -1564,6 +1574,16 @@
     "a": [
      {
       "t": "What people who came with Klendar spent at your place, at the top of “Stats”. When you validate a code you can enter the receipt total (optional); also in “Recently validated” for 24 hours. If you don't, we count the offer's price times the places: that's why it says “at least”."
+     }
+    ]
+   },
+   {
+    "id": "cerrar-unos-dias",
+    "c": "resultados",
+    "q": "How do I close today or for a few days (holidays, bank holidays, works)?",
+    "a": [
+     {
+      "t": "If you're not opening today, in Today tap “Not opening today”: today's things stop showing, your page says “Closed · opens…” and tomorrow everything shows again by itself. For holidays, bank holidays or works, in Your page → Opening hours → “Closed days” (also on the web dashboard): on those days you don't show as open and your offers and events for those days aren't shown; those on other days still are. If you have events with reservations on those days, we ask whether to cancel them and let people know. With “Closed days” you pay as usual; if you save 30 days in a row or more, we suggest “Pause my plan”: you don't pay in the meantime, but your page stops showing until you're back."
      }
     ]
    },
@@ -2128,7 +2148,7 @@
     "q": "Com dono de baixa el meu negoci?",
     "a": [
      {
-      "t": "Només el propietari, a El meu negoci → «Dona de baixa el negoci» (també al tauler web). Allà tens, de menys a més: «Tanca fins a nou avís» (ningú no veu la teva fitxa ni les teves publicacions i l'obres quan vulguis), «Traspassa el negoci» a algú del teu equip, que té 14 dies per acceptar-lo, o «Elimina el negoci», per sempre: anul·lem les reserves i els codis sense fer servir i avisem cada persona, qui té segells o regals i el teu equip. Abans, desa les teves dades amb «Baixa les dades del negoci». Els bons venuts sense gastar els has de complir. Per esborrar el teu compte, abans has de donar de baixa o traspassar els teus negocis."
+      "t": "Només el propietari, a El meu negoci → «Dona de baixa el negoci» (també al tauler web). Allà tens, de menys a més: «Traspassa el negoci» a algú del teu equip, que té 14 dies per acceptar-lo, o «Elimina el negoci», per sempre: anul·lem les reserves i els codis sense fer servir i avisem cada persona, qui té segells o regals i el teu equip. Abans, desa les teves dades amb «Baixa les dades del negoci». Els bons venuts sense gastar els has de complir. Per esborrar el teu compte, abans has de donar de baixa o traspassar els teus negocis. Si només tanques una temporada, millor «Posa en pausa el meu pla»."
      }
     ]
    },
@@ -2336,6 +2356,16 @@
     "a": [
      {
       "t": "El que ha gastat al teu local la gent que va venir amb Klendar, a dalt de «Xifres». Quan valides un codi pots apuntar l'import del tiquet (opcional); també a «Últims validats» durant 24 hores. Si no l'apuntes, comptem el preu de l'oferta per les places: per això diu «com a mínim»."
+     }
+    ]
+   },
+   {
+    "id": "cerrar-unos-dias",
+    "c": "resultados",
+    "q": "Com tanco avui o uns dies (vacances, festius, obres)?",
+    "a": [
+     {
+      "t": "Si avui no obres, a Avui prem «Avui no obro»: el d’avui deixa de sortir, la teva fitxa diu «Tancat · obre…» i demà tot torna a sortir sol. Per a vacances, festius o obres, a La teva fitxa → Horari → «Dies tancats» (també al tauler web): aquests dies no surts com a obert ni surten les teves ofertes i esdeveniments d’aquests dies; els d’altres dies continuen sortint. Si tens esdeveniments amb reserves aquests dies, et preguntem si els cancel·les i avisem. Amb «Dies tancats» es paga igual; si deses 30 dies seguits o més, et proposem «Posa en pausa el meu pla»: no pagues mentrestant, però la teva fitxa deixa de sortir fins que tornis."
      }
     ]
    },
@@ -2900,7 +2930,7 @@
     "q": "Como dou de baixa o meu negocio?",
     "a": [
      {
-      "t": "Só o propietario, en O meu negocio → «Dar de baixa o negocio» (tamén no panel web). Aí tes, de menos a máis: «Pechar ata novo aviso» (ninguén ve a túa ficha nin as túas publicacións e ábrelo cando queiras), «Traspasar o negocio» a alguén do teu equipo, que ten 14 días para aceptalo, ou «Eliminar o negocio», para sempre: anulamos as reservas e os códigos sen usar e avisamos a cada persoa, a quen ten selos ou agasallos e ao teu equipo. Antes, garda os teus datos con «Descargar os datos do negocio». Os bonos vendidos sen gastar tes que cumprilos. Para borrar a túa conta, antes tes que dar de baixa ou traspasar os teus negocios."
+      "t": "Só o propietario, en O meu negocio → «Dar de baixa o negocio» (tamén no panel web). Aí tes, de menos a máis: «Traspasar o negocio» a alguén do teu equipo, que ten 14 días para aceptalo, ou «Eliminar o negocio», para sempre: anulamos as reservas e os códigos sen usar e avisamos a cada persoa, a quen ten selos ou agasallos e ao teu equipo. Antes, garda os teus datos con «Descargar os datos do negocio». Os bonos vendidos sen gastar tes que cumprilos. Para borrar a túa conta, antes tes que dar de baixa ou traspasar os teus negocios. Se só pechas unha tempada, mellor «Pausar o meu plan»."
      }
     ]
    },
@@ -3108,6 +3138,16 @@
     "a": [
      {
       "t": "O que gastou no teu local a xente que veu con Klendar, arriba de «Cifras». Ao validar un código podes apuntar o importe do tíquet (opcional); tamén en «Últimos validados» durante 24 horas. Se non o apuntas, contamos o prezo da oferta polas prazas: por iso pon «polo menos»."
+     }
+    ]
+   },
+   {
+    "id": "cerrar-unos-dias",
+    "c": "resultados",
+    "q": "Como pecho hoxe ou uns días (vacacións, festivos, obras)?",
+    "a": [
+     {
+      "t": "Se hoxe non abres, en Hoxe preme «Hoxe non abro»: o de hoxe deixa de saír, a túa ficha pon «Pechado · abre…» e mañá todo volve saír só. Para vacacións, festivos ou obras, en A túa ficha → Horario → «Días pechados» (tamén no panel web): eses días non saes como aberto nin saen as túas ofertas e eventos deses días; os doutros días seguen saíndo. Se tes eventos con reservas eses días, preguntámosche se os cancelas e avisamos. Con «Días pechados» págase igual; se gardas 30 días seguidos ou máis, propoñémosche «Pausar o meu plan»: non pagas mentres, pero a túa ficha deixa de saír ata que volvas."
      }
     ]
    },
@@ -3672,7 +3712,7 @@
     "q": "Nola ematen diot baja nire negozioari?",
     "a": [
      {
-      "t": "Jabeak bakarrik, Nire negozioa → «Eman baja negozioari» atalean (baita web-panelean ere). Han dituzu, txikienetik handienera: «Itxi beste abisu bat arte» (inork ez ditu zure fitxa eta argitalpenak ikusten, eta nahi duzunean irekitzen duzu), «Eskualdatu negozioa» zure taldeko norbaiti, onartzeko 14 egun dituena, edo «Ezabatu negozioa», betiko: erreserbak eta erabili gabeko kodeak bertan behera uzten ditugu, eta pertsona bakoitzari abisatzen diogu, baita zigiluak edo opariak dituenari eta zure taldeari ere. Aurretik, gorde zure datuak «Deskargatu negozioaren datuak» aukerarekin. Saldutako eta gastatu gabeko bonuak bete egin behar dituzu. Zure kontua ezabatzeko, lehenik zure negozioei baja eman edo haiek eskualdatu behar dituzu."
+      "t": "Jabeak bakarrik, Nire negozioa → «Eman baja negozioari» atalean (baita web-panelean ere). Han dituzu, txikienetik handienera: «Eskualdatu negozioa» zure taldeko norbaiti, onartzeko 14 egun dituena, edo «Ezabatu negozioa», betiko: erreserbak eta erabili gabeko kodeak bertan behera uzten ditugu, eta pertsona bakoitzari abisatzen diogu, baita zigiluak edo opariak dituenari eta zure taldeari ere. Aurretik, gorde zure datuak «Deskargatu negozioaren datuak» aukerarekin. Saldutako eta gastatu gabeko bonuak bete egin behar dituzu. Zure kontua ezabatzeko, lehenik zure negozioei baja eman edo haiek eskualdatu behar dituzu. Denboraldi baterako bakarrik ixten baduzu, hobe «Pausatu nire plana»."
      }
     ]
    },
@@ -3880,6 +3920,16 @@
     "a": [
      {
       "t": "Klendarren bidez etorritako jendeak zure lokalean gastatu duena, «Zenbakiak» atalaren goialdean. Kode bat balidatzean, tiketaren zenbatekoa idatz dezakezu (aukerakoa); baita «Azken balidatuak» atalean ere, 24 orduz. Idazten ez baduzu, eskaintzaren prezioa bider plazak kontatzen dugu: horregatik dio «Gutxienez»."
+     }
+    ]
+   },
+   {
+    "id": "cerrar-unos-dias",
+    "c": "resultados",
+    "q": "Nola itxi gaur edo egun batzuetan (oporrak, jaiegunak, obrak)?",
+    "a": [
+     {
+      "t": "Gaur irekitzen ez baduzu, Gaur atalean sakatu «Gaur ez dut irekiko»: gaurkoa ez da agertzen, zure fitxak «Itxita · irekiko du…» dio, eta bihar dena berez agertuko da berriro. Oporretarako, jaiegunetarako edo obretarako, Zure fitxa → Ordutegia → «Itxitako egunak» (baita web-panelean ere): egun horietan ez zara irekita agertzen, ezta egun horietako zure eskaintzak eta ekitaldiak ere; beste egunetakoak agertzen jarraitzen dute. Egun horietan erreserbak dituzten ekitaldiak badituzu, bertan behera utzi nahi dituzun galdetuko dizugu, eta abisatu egingo dugu. «Itxitako egunak» erabilita berdin ordaintzen da; jarraian 30 egun edo gehiago gordetzen badituzu, «Pausatu nire plana» proposatuko dizugu: bitartean ez duzu ordaintzen, baina zure fitxa ez da agertuko itzuli arte."
      }
     ]
    },
@@ -4444,7 +4494,7 @@
     "q": "Comment retirer mon commerce ?",
     "a": [
      {
-      "t": "Seul le propriétaire peut le faire, dans Mon établissement → « Retirer le commerce » (aussi sur le tableau de bord web). Tu y trouves, du plus léger au plus définitif : « Fermer jusqu’à nouvel ordre » (personne ne voit ta fiche ni tes publications, et tu rouvres quand tu veux), « Transférer le commerce » à quelqu’un de ton équipe, qui a 14 jours pour accepter, ou « Supprimer le commerce », pour toujours : on annule les réservations et les codes non utilisés et on prévient chaque personne concernée, ceux qui ont des tampons ou des cadeaux et ton équipe. Avant, sauvegarde tes données avec « Télécharger les données du commerce ». Les carnets vendus et non épuisés, tu dois les honorer. Pour supprimer ton compte, tu dois d’abord retirer ou transférer tes commerces."
+      "t": "Seul le propriétaire peut le faire, dans Mon établissement → « Retirer le commerce » (aussi sur le tableau de bord web). Tu y trouves, du plus léger au plus définitif : « Transférer le commerce » à quelqu’un de ton équipe, qui a 14 jours pour accepter, ou « Supprimer le commerce », pour toujours : on annule les réservations et les codes non utilisés et on prévient chaque personne concernée, ceux qui ont des tampons ou des cadeaux et ton équipe. Avant, sauvegarde tes données avec « Télécharger les données du commerce ». Les carnets vendus et non épuisés, tu dois les honorer. Pour supprimer ton compte, tu dois d’abord retirer ou transférer tes commerces. Si tu fermes seulement pour une saison, mieux vaut « Mettre ma formule en pause »."
      }
     ]
    },
@@ -4652,6 +4702,16 @@
     "a": [
      {
       "t": "Ce qu’ont dépensé dans ton établissement les personnes venues grâce à Klendar, en haut de « Chiffres ». Quand tu valides un code, tu peux noter le montant du ticket (facultatif) ; aussi dans « Derniers validés » pendant 24 heures. Si tu ne le notes pas, on compte le prix de l’offre multiplié par les places : c’est pour ça qu’il est écrit « au moins »."
+     }
+    ]
+   },
+   {
+    "id": "cerrar-unos-dias",
+    "c": "resultados",
+    "q": "Comment fermer aujourd’hui ou quelques jours (vacances, jours fériés, travaux) ?",
+    "a": [
+     {
+      "t": "Si tu n’ouvres pas aujourd’hui, dans Aujourd’hui appuie sur « Je n’ouvre pas aujourd’hui » : ce qui est prévu aujourd’hui ne s’affiche plus, ta fiche indique « Fermé · ouvre… » et demain tout réapparaît tout seul. Pour des vacances, des jours fériés ou des travaux, dans Ta fiche → Horaires → « Jours de fermeture » (aussi sur le tableau de bord web) : ces jours-là, tu n’apparais pas comme ouvert et tes offres et événements de ces jours-là ne s’affichent pas ; ceux des autres jours continuent de s’afficher. Si tu as des événements avec réservations ces jours-là, on te demande si tu les annules et on prévient les gens. Avec « Jours de fermeture », tu paies comme d’habitude ; si tu enregistres 30 jours d’affilée ou plus, on te propose « Mettre ma formule en pause » : tu ne paies pas pendant ce temps, mais ta fiche n’apparaît plus jusqu’à ton retour."
      }
     ]
    },
@@ -5216,7 +5276,7 @@
     "q": "Wie melde ich mein Geschäft ab?",
     "a": [
      {
-      "t": "Nur der Inhaber, unter Mein Geschäft → „Geschäft abmelden“ (auch im Web-Dashboard). Dort hast du, vom kleinsten zum größten Schritt: „Bis auf Weiteres schließen“ (niemand sieht deine Seite oder deine Beiträge, und du öffnest wieder, wann du willst), „Geschäft übertragen“ an jemanden aus deinem Team, der 14 Tage Zeit hat, es anzunehmen, oder „Geschäft löschen“, für immer: Wir stornieren die Reservierungen und ungenutzten Codes und sagen jeder betroffenen Person Bescheid, ebenso allen mit Stempeln oder Geschenken und deinem Team. Sichere vorher deine Daten mit „Geschäftsdaten herunterladen“. Verkaufte, nicht aufgebrauchte Mehrfachkarten musst du weiter annehmen. Um dein Konto zu löschen, musst du vorher deine Geschäfte abmelden oder übertragen."
+      "t": "Nur der Inhaber, unter Mein Geschäft → „Geschäft abmelden“ (auch im Web-Dashboard). Dort hast du, vom kleinsten zum größten Schritt: „Geschäft übertragen“ an jemanden aus deinem Team, der 14 Tage Zeit hat, es anzunehmen, oder „Geschäft löschen“, für immer: Wir stornieren die Reservierungen und ungenutzten Codes und sagen jeder betroffenen Person Bescheid, ebenso allen mit Stempeln oder Geschenken und deinem Team. Sichere vorher deine Daten mit „Geschäftsdaten herunterladen“. Verkaufte, nicht aufgebrauchte Mehrfachkarten musst du weiter annehmen. Um dein Konto zu löschen, musst du vorher deine Geschäfte abmelden oder übertragen. Wenn du nur für eine Saison schließt, ist „Meinen Tarif pausieren“ besser."
      }
     ]
    },
@@ -5424,6 +5484,16 @@
     "a": [
      {
       "t": "Was die Leute, die über Klendar kamen, in deinem Lokal ausgegeben haben, ganz oben in „Zahlen“. Beim Prüfen eines Codes kannst du den Rechnungsbetrag eintragen (freiwillig); 24 Stunden lang geht das auch unter „Zuletzt geprüft“. Trägst du ihn nicht ein, rechnen wir den Preis des Angebots mal die Plätze: Deshalb steht dort „Mindestens“."
+     }
+    ]
+   },
+   {
+    "id": "cerrar-unos-dias",
+    "c": "resultados",
+    "q": "Wie schließe ich heute oder für ein paar Tage (Urlaub, Feiertage, Umbau)?",
+    "a": [
+     {
+      "t": "Wenn du heute nicht öffnest, tippe in Heute auf „Heute öffne ich nicht“: Was heute ist, wird nicht mehr angezeigt, deine Seite zeigt „Geschlossen · öffnet …“, und morgen ist alles von selbst wieder zu sehen. Für Urlaub, Feiertage oder Umbau unter Deine Seite → Öffnungszeiten → „Schließtage“ (auch im Web-Dashboard): An diesen Tagen wirst du nicht als geöffnet angezeigt und deine Angebote und Events dieser Tage auch nicht; die an anderen Tagen schon. Hast du an diesen Tagen Events mit Reservierungen, fragen wir dich, ob du sie absagst, und sagen den Leuten Bescheid. Mit „Schließtage“ zahlst du wie gewohnt; speicherst du 30 Tage am Stück oder mehr, schlagen wir dir „Meinen Tarif pausieren“ vor: In der Zeit zahlst du nichts, aber dein Profil wird erst wieder angezeigt, wenn du zurück bist."
      }
     ]
    },
@@ -5988,7 +6058,7 @@
     "q": "Come ritiro la mia attività?",
     "a": [
      {
-      "t": "Solo il titolare, in La mia attività → «Ritira l’attività» (anche nel pannello web). Lì hai, dalla scelta più leggera alla più drastica: «Chiudi fino a nuovo avviso» (nessuno vede la tua scheda né le tue pubblicazioni e la riapri quando vuoi), «Trasferisci l’attività» a qualcuno del tuo team, che ha 14 giorni per accettarla, oppure «Elimina l’attività», per sempre: annulliamo le prenotazioni e i codici non usati e avvisiamo ogni persona, chi ha timbri o regali e il tuo team. Prima, salva i tuoi dati con «Scarica i dati dell’attività». I carnet venduti e non ancora esauriti devi onorarli. Per eliminare il tuo account, prima devi ritirare o trasferire le tue attività."
+      "t": "Solo il titolare, in La mia attività → «Ritira l’attività» (anche nel pannello web). Lì hai, dalla scelta più leggera alla più drastica: «Trasferisci l’attività» a qualcuno del tuo team, che ha 14 giorni per accettarla, oppure «Elimina l’attività», per sempre: annulliamo le prenotazioni e i codici non usati e avvisiamo ogni persona, chi ha timbri o regali e il tuo team. Prima, salva i tuoi dati con «Scarica i dati dell’attività». I carnet venduti e non ancora esauriti devi onorarli. Per eliminare il tuo account, prima devi ritirare o trasferire le tue attività. Se chiudi solo per una stagione, meglio «Metti in pausa il mio piano»."
      }
     ]
    },
@@ -6196,6 +6266,16 @@
     "a": [
      {
       "t": "Quello che ha speso nel tuo locale chi è arrivato tramite Klendar, in cima a «Numeri». Quando convalidi un codice puoi annotare l’importo dello scontrino (facoltativo); puoi farlo anche in «Ultimi convalidati» per 24 ore. Se non lo annoti, contiamo il prezzo dell’offerta moltiplicato per i posti: per questo dice «almeno»."
+     }
+    ]
+   },
+   {
+    "id": "cerrar-unos-dias",
+    "c": "resultados",
+    "q": "Come chiudo oggi o per qualche giorno (ferie, festivi, lavori)?",
+    "a": [
+     {
+      "t": "Se oggi non apri, in Oggi tocca «Oggi non apro»: quello di oggi non compare più, la tua scheda dice «Chiuso · apre…» e domani tutto torna a comparire da solo. Per ferie, festivi o lavori, in La tua scheda → Orari → «Giorni di chiusura» (anche nel pannello web): in quei giorni non risulti aperto e non compaiono le tue offerte ed eventi di quei giorni; quelli degli altri giorni continuano a comparire. Se hai eventi con prenotazioni in quei giorni, ti chiediamo se annullarli e avvisiamo le persone. Con «Giorni di chiusura» si paga uguale; se salvi 30 giorni di fila o più, ti proponiamo «Metti in pausa il mio piano»: nel frattempo non paghi, ma la tua scheda non compare finché non torni."
      }
     ]
    },

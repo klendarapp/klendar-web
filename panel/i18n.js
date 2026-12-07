@@ -2210,4 +2210,13 @@ const I18N = makeI18N({
   "Cierras más de un mes. Si pausas tu plan, no pagas mientras, pero tu ficha deja de salir hasta que vuelvas.": "You’re closing for more than a month. If you pause your plan you don’t pay in the meantime, but your page stops showing until you’re back.",
   "Pausar mi plan": "Pause my plan",
   "Vacaciones, festivos, obras. Esos días no sales como abierto ni salen tus ofertas y eventos de esos días (lo de otros días, sí). Se paga igual.": "Holidays, bank holidays, refurbishments. On those days you don’t show as open and your offers and events for those days aren’t shown (those on other days are). You pay as usual.",
+  // C108: «Tu plan» (Iván, 3-12)
+  "Pausar mi plan…": "Pause my plan…",
+  "Dejar Klendar": "Leave Klendar",
+  "Traspasarlo o eliminarlo": "Hand it over or delete it",
+  // Arreglos 1, grupo 4 (A70, A71, A81)
+  "El fin pasa al día siguiente: {when}.": "The end moves to the next day: {when}.",
+  "En revisión: la miramos pronto y sale en cuanto esté.": "In review: we’ll look at it soon and it goes live as soon as it’s done.",
+  "El {day}": "On {day}",
+  "Del {from} al {to}": "{from} to {to}",
 });

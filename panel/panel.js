@@ -747,6 +747,20 @@ const toLocalInput = (iso) => KZ.aInput(iso, TZ);
  * ordenador) y se devuelve el instante en ISO. */
 const fromLocalInput = (v) => KZ.deInput(v, TZ);
 
+/** A71: qué decir al publicar algo que no sale tal cual (en revisión o solo
+ * para mayores porque menciona alcohol; `offers.moderation_*`), o null. */
+async function textoRevisionOferta(id) {
+  try {
+    const { data: o } = await sb.from('offers').select('moderation_status, moderation_flags').eq('id', id).maybeSingle();
+    if (!o) return null;
+    const marcas = o.moderation_flags || [];
+    if (o.moderation_status !== 'pending') return marcas.includes('alcohol') ? I18N.t('Publicada. Menciona alcohol: solo la verán mayores de edad.') : null;
+    if (marcas.includes('offensive')) return I18N.t('Lo revisamos antes de publicarlo porque puede contener lenguaje ofensivo. Normalmente en menos de 24 h.');
+    if (marcas.includes('tobacco') || marcas.includes('gambling')) return I18N.t('Lo revisamos antes de publicarlo porque menciona tabaco o apuestas. Normalmente en menos de 24 h.');
+    return I18N.t('En revisión: la miramos pronto y sale en cuanto esté.');
+  } catch { return null; }
+}
+
 // Modal sencillo (mismo patrón que el panel de administración).
 function modal({ title, intro, html = '', fields = [], submit = 'Guardar', danger = false, cancel = 'Cancelar' }) {
   return new Promise((resolve) => {
@@ -3198,6 +3212,13 @@ async function cifrasDialogo(o, boton = null) {
     sinCod ? rpc('offer_going_count', { p_offer: o.id }).catch(() => null) : Promise.resolve(null),
   ]);
   const d = dias || [];
+  // A81: el periodo de verdad, los días en que estuvo publicada (como mucho 14).
+  const periodoCifras = (filas, fmt) => {
+    if (!filas.length) return I18N.t('Últimos 14 días');
+    const de = fmt(filas[0].day);
+    const a = fmt(filas[filas.length - 1].day);
+    return de === a ? I18N.t('El {day}').replace('{day}', de) : I18N.t('Del {from} al {to}').replace('{from}', de).replace('{to}', a);
+  };
   const vistas = d.reduce((a, x) => a + (x.views || 0), 0);
   const canjes = d.reduce((a, x) => a + (x.redemptions || 0), 0);
   const conv = vistas ? `${(canjes / vistas * 100).toFixed(1).replace('.', I18N.lang === 'en' ? '.' : ',')} %` : '—';
@@ -3220,7 +3241,7 @@ async function cifrasDialogo(o, boton = null) {
       <div class="kpi"><b>${voy == null ? '—' : fmtNum(Number(voy))}</b><span>«Voy»</span></div>
     </div>
     <p class="muted" style="margin:0">Sin código: no se cuentan los canjes.</p>
-    <h3 style="margin:6px 0 0">Últimos 14 días</h3>
+    <h3 style="margin:6px 0 0">${esc(periodoCifras(d, dia))}</h3>
     ${vistas ? `<div class="spark">${d.map((x) => `<i title="${esc(dia(x.day))}: ${x.views}" style="height:${Math.round((x.views / max) * 100)}%"></i>`).join('')}</div>`
       : `<p class="muted" style="margin:0">${esc(I18N.t('Todavía nadie la ha visto.'))}</p>`}` : `
     <div class="kpis">
@@ -3228,7 +3249,7 @@ async function cifrasDialogo(o, boton = null) {
       <div class="kpi"><b>${fmtNum(canjes)}</b><span>Canjes</span></div>
       <div class="kpi"><b>${conv}</b><span>Conversión</span></div>
     </div>
-    <h3 style="margin:6px 0 0">Últimos 14 días</h3>
+    <h3 style="margin:6px 0 0">${esc(periodoCifras(d, dia))}</h3>
     ${vistas ? `<div class="spark">${d.map((x) => `<i title="${esc(dia(x.day))}: ${x.views} · ${x.redemptions}" style="height:${Math.round((x.views / max) * 100)}%"><u style="height:${x.views ? Math.round((x.redemptions / Math.max(x.views, 1)) * 100) : 0}%"></u></i>`).join('')}</div>`
       : '<p class="muted" style="margin:0">Todavía nadie la ha visto. En cuanto lleguen visitas y canjes, los verás aquí día a día.</p>'}
     ${comparativa ? `<p style="margin:0">${esc(comparativa)}</p>` : ''}
@@ -4066,6 +4087,35 @@ async function offerForm(v, id, kindDefault, desde = null) {
   };
   $$('[name=repite], [name=rep_dias]', v).forEach((x) => x.addEventListener('change', syncRepite));
   campo('start').addEventListener('change', syncRepite);
+  // A70 (revisión del 3-12; como la app): al mover el inicio, el fin se mueve
+  // con él (la misma duración); un fin antes del inicio el mismo día (un
+  // 22:00–02:00) pasa al día siguiente, y se dice.
+  let iniPrevio = campo('start').value;
+  campo('start').addEventListener('change', () => {
+    const antes = fromLocalInput(iniPrevio);
+    const ahora = fromLocalInput(campo('start').value);
+    const fin = fromLocalInput(campo('end').value);
+    if (antes && ahora && fin && new Date(fin) > new Date(antes)) {
+      pon('end', toLocalInput(new Date(new Date(ahora).getTime() + (new Date(fin) - new Date(antes))).toISOString()));
+      campo('end').dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    iniPrevio = campo('start').value;
+  });
+  campo('end').addEventListener('change', () => {
+    const ini = fromLocalInput(campo('start').value);
+    const finL = campo('end').value;
+    const fin = fromLocalInput(finL);
+    if (!ini || !fin || new Date(fin) > new Date(ini)) return;
+    const d = new Date(`${finL.slice(0, 10)}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + 1);
+    const sig = `${d.toISOString().slice(0, 10)}${finL.slice(10)}`;
+    const sigIso = fromLocalInput(sig);
+    if (!sigIso || new Date(sigIso) <= new Date(ini)) return;
+    pon('end', sig);
+    campo('end').dispatchEvent(new Event('input', { bubbles: true }));
+    const cuando = new Date(sigIso).toLocaleString(LOC(), { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: TZ });
+    toast(I18N.t('El fin pasa al día siguiente: {when}.').replace('{when}', cuando));
+  });
   syncRepite();
   if (id) {
     Promise.all([
@@ -5323,9 +5373,13 @@ async function offerForm(v, id, kindDefault, desde = null) {
         const unida = await rpc('set_business_broadcast_offer', { p_business: BIZ.id, p_broadcast: partido.id, p_offer: offerId }).catch((e3) => ({ ok: false, error: e3.message }));
         if (unida?.ok === false) toast(friendly(unida.error), true);
       }
+      // A71 (revisión del 3-12; como la app): si se queda en revisión o solo
+      // para mayores (menciona alcohol), se dice, no «Publicada» sin más.
+      const revision = !alas && data.status === 'active' ? await textoRevisionOferta(offerId) : null;
       // Publicada sin más que contar: la confirmación con la marca de
       // «hecho» (como la app); si no, el aviso de abajo.
-      if (!alas && data.status === 'active' && !enVivo) hechoBreve('Publicada');
+      if (revision) toast(revision);
+      else if (!alas && data.status === 'active' && !enVivo) hechoBreve('Publicada');
       else {
         toast(alas ? bi(`Programada: se publica el ${fmtProgramada(alas)}`, `Scheduled: goes live on ${fmtProgramada(alas)}`)
           : data.status === 'active' ? I18N.t('Cambios guardados')

@@ -235,8 +235,8 @@
   },
   "pausar-plan": {
    "q": "Podo pausar o plan se pecho unha tempada?",
-   "a": "Si. En «O teu plan» (app ou panel), «Pausar o plan»: escolles o día de volta ou «sen data» (ata 6 meses). Non se cobra nada e os días que xa tiñas pagados gárdanse: ao volver gástanse primeiro. Mentres dura, o teu negocio está parado (como bloqueado): as túas publicacións non se ven, a túa ficha pon «Pechado temporalmente ata o día X» e só podes validar o que xa ten a xente, descargar os teus datos, darte de baixa ou «Abrir de novo». Volve automaticamente o día escollido (avisámoste 7 días antes) e avisamos a quen te ten en favoritos. Non se pode pausar cun pagamento pendente ou en proceso.",
-   "v": "2a123d03cb"
+   "a": "Si. En «O teu plan» (app ou panel), «Pausar o meu plan…»: escolles o día de volta ou «sen data» (ata 6 meses). Non se cobra nada e os días que xa tiñas pagados gárdanse: ao volver gástanse primeiro. Mentres dura, o teu negocio está parado (como bloqueado): non saes en Descubre nin na busca, as túas publicacións non se ven, a túa ficha pon «Pechado temporalmente ata o día X» e só podes validar o que xa ten a xente, descargar os teus datos, darte de baixa ou «Abrir de novo». Volve automaticamente o día escollido (avisámoste 7 días antes) e avisamos a quen te ten en favoritos. Non se pode pausar cun pagamento pendente ou en proceso. Se gardas en «Días pechados» 30 días seguidos ou máis, propoñémosllo.",
+   "v": "828903122d"
   },
   "publicar": {
    "q": "Como publico unha oferta ou un evento?",
@@ -356,8 +356,9 @@
   },
   "dar-de-baja-negocio": {
    "q": "Como dou de baixa o meu negocio?",
-   "a": "Só o propietario, en O meu negocio → «Dar de baixa o negocio» (tamén no <a href=\"/panel\">panel web</a>). Aí tes, de menos a máis: «Pechar ata novo aviso» (ninguén ve a túa ficha nin as túas publicacións e ábrelo cando queiras), «Traspasar o negocio» a alguén do teu equipo, que ten 14 días para aceptalo, ou «Eliminar o negocio», para sempre: anulamos as reservas e os códigos sen usar e avisamos a cada persoa, a quen ten selos ou agasallos e ao teu equipo. Antes, garda os teus datos con «Descargar os datos do negocio». Os bonos vendidos sen gastar tes que cumprilos. Para borrar a túa conta, antes tes que dar de baixa ou traspasar os teus negocios.",
-   "v": "c174383f7d"
+   "a": "Só o propietario, ao final de «O teu plan», en «Deixar Klendar» (ou en O meu negocio → «Dar de baixa o negocio»; tamén no <a href=\"/panel\">panel web</a>). Aí tes, de menos a máis: «Traspasar o negocio» a alguén do teu equipo, que ten 14 días para aceptalo, ou «Eliminar o negocio», para sempre: anulamos as reservas e os códigos sen usar e avisamos a cada persoa, a quen ten selos ou agasallos e ao teu equipo. Antes, garda os teus datos con «Descargar os datos do negocio». Os bonos vendidos sen gastar tes que cumprilos. Para borrar a túa conta, antes tes que dar de baixa ou traspasar os teus negocios. Se só pechas unha tempada, mellor «Pausar o meu plan», en «O teu plan».",
+   "v": "be392f0bbe",
+   "a_app": "Só o propietario, en O meu negocio → «Dar de baixa o negocio» (tamén no <a href=\"/panel\">panel web</a>). Aí tes, de menos a máis: «Traspasar o negocio» a alguén do teu equipo, que ten 14 días para aceptalo, ou «Eliminar o negocio», para sempre: anulamos as reservas e os códigos sen usar e avisamos a cada persoa, a quen ten selos ou agasallos e ao teu equipo. Antes, garda os teus datos con «Descargar os datos do negocio». Os bonos vendidos sen gastar tes que cumprilos. Para borrar a túa conta, antes tes que dar de baixa ou traspasar os teus negocios. Se só pechas unha tempada, mellor «Pausar o meu plan»."
   },
   "rellenar-desde": {
    "q": "Podo encher unha publicación desde unha foto, unha ligazón ou un texto?",
@@ -368,6 +369,12 @@
    "q": "Que axudas de IA hai para o meu negocio?",
    "a": "<strong>Categoría e etiquetas propostas.</strong> Ao crear unha publicación, unha IA (Claude, de Anthropic, EUA e outros países) le o título e a descrición e déixache postas a categoría e as marcas. Cámbialas se queres, e o que xa tocases non se cambia. <strong>Ideas para esta semana.</strong> Se as acendes, cada semana propoñémosche de 1 a 3 ideas segundo os teus partidos, o tempo, os festivos e o que che funcionou. Tocas unha e ábrese o formulario cuberto: revísaa e pon o prezo. Non van o nome do teu negocio nin nada dos teus clientes. Apágalas na mesma tarxeta. <strong>Propor resposta.</strong> En «Recensións», un borrador educado e curto no idioma da recensión, que cambias antes de envialo. Só se envía o texto da recensión, sen o nome de quen a escribiu. Algunha hai que contestala a man. O permiso de cada unha quítase en Axustes.",
    "v": "cab4499292"
+  },
+  "cerrar-unos-dias": {
+   "q": "Como pecho hoxe ou uns días (vacacións, festivos, obras)?",
+   "a": "Se hoxe non abres, en Hoxe preme «Hoxe non abro»: o de hoxe deixa de saír, a túa ficha pon «Pechado · abre…» e mañá todo volve saír só. Para vacacións, festivos ou obras, en A túa ficha → Horario → «Días pechados» (tamén no <a href=\"/panel\">panel web</a>): eses días non saes como aberto nin saen as túas ofertas e eventos deses días; os doutros días seguen saíndo. Se tes eventos con reservas eses días, preguntámosche se os cancelas e avisamos. Con «Días pechados» págase igual; se gardas 30 días seguidos ou máis, propoñémosche «Pausar o meu plan», en «O teu plan»: non pagas mentres, pero a túa ficha deixa de saír ata que volvas.",
+   "v": "ad7be03eb3",
+   "a_app": "Se hoxe non abres, en Hoxe preme «Hoxe non abro»: o de hoxe deixa de saír, a túa ficha pon «Pechado · abre…» e mañá todo volve saír só. Para vacacións, festivos ou obras, en A túa ficha → Horario → «Días pechados» (tamén no <a href=\"/panel\">panel web</a>): eses días non saes como aberto nin saen as túas ofertas e eventos deses días; os doutros días seguen saíndo. Se tes eventos con reservas eses días, preguntámosche se os cancelas e avisamos. Con «Días pechados» págase igual; se gardas 30 días seguidos ou máis, propoñémosche «Pausar o meu plan»: non pagas mentres, pero a túa ficha deixa de saír ata que volvas."
   }
  }
 }

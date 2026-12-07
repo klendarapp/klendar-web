@@ -254,7 +254,7 @@ PAGES.plan = async (v) => {
   if (duena && ov.pause && (ov.pause.enabled || ov.pause.open) && (enPausa || !parado)) {
     const p = ov.pause;
     const motivo = enPausa ? null : planNoPausa(sub, bill, st);
-    html += `<div class="card"><h2>${ms('event_busy')} ${esc(bi('Pausa por cierre', 'Pause while closed'))}</h2>
+    html += `<div class="card" id="plan-pausa"><h2>${ms('event_busy')} ${esc(I18N.t('Pausar mi plan'))}</h2>
       ${enPausa
         ? `<p style="margin:0 0 6px"><b>${esc(bi(`Cerrado temporalmente hasta el ${planDia(p.open?.until || bill.paused_until)}.`, `Temporarily closed until ${planDia(p.open?.until || bill.paused_until)}.`))}</b></p>
            <p class="muted" style="margin:0 0 12px">${esc(bi('No se cobra nada y los días que tenías pagados se guardan: se gastan al volver. Vuelve solo ese día, o antes si quieres, y avisamos a quien te tiene en favoritos.',
@@ -263,7 +263,7 @@ PAGES.plan = async (v) => {
         : `<p class="muted" style="margin:0 0 10px">${esc(bi(`Si cierras por vacaciones, obras o temporada, pausa tu negocio: no se cobra nada mientras dure y los días que ya tenías pagados se guardan para cuando vuelvas. Mientras, queda parado como si estuviera bloqueado: tus publicaciones no se ven y solo podrás validar los códigos y bonos que ya tiene la gente. Como mucho ${p.max_days} días cada vez.`,
           `If you close for holidays, works or the season, pause your business: nothing is charged while it lasts and the days you’d already paid for are kept for when you’re back. Meanwhile it’s on hold as if it were blocked: your publications are hidden and you can only validate the codes and passes people already have. Up to ${p.max_days} days each time.`))}</p>
           ${motivo ? `<p class="muted small" style="margin:0">${esc(motivo)}</p>`
-            : `<button class="btn" type="button" id="plan-pausar">${ms('timer_off')}${esc(bi('Pausar el plan…', 'Pause the plan…'))}</button>`}`}
+            : `<button class="btn" type="button" id="plan-pausar">${ms('timer_off')}${esc(I18N.t('Pausar mi plan…'))}</button>`}`}
     </div>`;
   }
 
@@ -302,10 +302,15 @@ PAGES.plan = async (v) => {
       </form></div>`;
   }
 
-  // Cancelar (propietario con tarjeta): solo la suscripción de este local.
-  if (duena && st) {
-    html += `<div class="card"><h2>${ms('more_horiz')} ${esc(bi('Más', 'More'))}</h2><div class="plan-mas">
-      ${!bill.cancel_at_period_end ? `<a class="btn sm ghost" href="/panel/baja">${esc(bi('Cancelar la suscripción…', 'Cancel the subscription…'))}</a>` : `<a class="btn sm ghost" href="/panel/baja">${esc(bi('Deshacer la cancelación…', 'Undo the cancellation…'))}</a>`}
+  // «Dejar Klendar», al final y separado (Iván, 3-12, C108): cancelar la
+  // suscripción de este local, traspasarlo o eliminarlo, en /panel/baja. Solo
+  // el propietario; con la cancelación pedida, «Deshacer la cancelación…».
+  if (duena) {
+    html += `<div class="card plan-dejar" id="plan-dejar" style="margin-top:32px"><h2>${ms('logout')} ${esc(I18N.t('Dejar Klendar'))}</h2>
+      <p class="muted" style="margin:0 0 10px">${esc(I18N.t(st ? 'Cancelar la suscripción, traspasarlo o eliminarlo' : 'Traspasarlo o eliminarlo'))}</p>
+      <div class="plan-mas">
+      ${st && bill.cancel_at_period_end ? `<a class="btn sm ghost" href="/panel/baja">${esc(bi('Deshacer la cancelación…', 'Undo the cancellation…'))}</a>` : ''}
+      <a class="btn sm ghost" href="/panel/baja">${esc(I18N.t('Dar de baja el negocio'))}</a>
     </div></div>`;
   }
   v.innerHTML = html;
@@ -411,7 +416,7 @@ PAGES.plan = async (v) => {
       const desde = planMasDias(hoy, p.min_days || 1);
       const hasta = planMasDias(hoy, p.max_days);
       const espera1 = modal({
-        title: bi('Pausar el plan', 'Pause the plan'),
+        title: I18N.t('Pausar mi plan'),
         intro: esc(bi(`Elige el día en que vuelves a abrir. Sin fecha, la pausa dura como mucho ${p.max_days} días (hasta el ${diaLargoFecha(hasta)}); puedes volver antes cuando quieras.`,
           `Choose the day you reopen. Without a date, the pause lasts at most ${p.max_days} days (until ${diaLargoFecha(hasta)}); you can come back earlier whenever you like.`)),
         fields: [

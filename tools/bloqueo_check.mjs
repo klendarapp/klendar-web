@@ -19,7 +19,11 @@
 //     a abrir» (manda `resume` a la Edge Function `billing`).
 //  4. Se bloquea pronto: un aviso arriba con «Pagar»; un recibo devuelto, con
 //     «Escribir a soporte».
-//  5. «Pausar el plan…»: sin fecha (`days: null`) y hasta un día (`days`).
+//  5. «Pausar mi plan…»: sin fecha (`days: null`) y hasta un día (`days`).
+//  5b. «Tu plan» (Iván, 3-12, C108): la tarjeta «Pausar mi plan» y, al final y
+//     separada, «Dejar Klendar» (a /panel/baja), solo al propietario; con
+//     Stripe, «Cancelar la suscripción, traspasarlo o eliminarlo». A 390, 820
+//     y 1366, sin salirse de lado.
 //  6. Admin, «Planes y pagos → Cobro con tarjeta»: bloqueados y en pausa,
 //     «Se bloquean pronto», «Desbloquear hasta…», «Comprobar ahora» y los
 //     ajustes (bloqueo, pausa, formas de pago, IVA no sujeto).
@@ -573,6 +577,39 @@ async function panelPausar(nav, nombre, t, vp) {
   await ctx.close();
 }
 
+async function panelTuPlan(nav, nombre, t) {
+  // El móvil, a 390; el escritorio, a 820 y a 1366.
+  const anchos = t === 'movil' ? [390] : [820, 1366];
+  for (const ancho of anchos) {
+    const vp = { width: ancho, height: 900 };
+    for (const caso of ['pagado', 'devuelto', 'encargado']) {
+      const { ctx, p, errores } = await contextoPanel(nav, vp, caso);
+      await p.goto(`${BASE}/panel/plan`, { waitUntil: 'networkidle' });
+      await p.waitForSelector('.plan-card');
+      const tag = `${nombre}/${t}/${ancho} ${caso}`;
+      const dejar = p.locator('#plan-dejar');
+      if (caso === 'encargado') {
+        ok(await dejar.count() === 0, `${tag}: sin «Dejar Klendar» (no es el propietario)`);
+      } else {
+        ok(await dejar.count() === 1, `${tag}: «Dejar Klendar»`);
+        ok(await p.evaluate(() => [...document.querySelectorAll('#view .card')].pop()?.id === 'plan-dejar'), `${tag}: «Dejar Klendar» es lo último`);
+        const txt = await dejar.innerText();
+        ok(/Dejar Klendar/.test(txt) && await dejar.locator('a[href="/panel/baja"]').count() >= 1, `${tag}: lleva a /panel/baja`);
+        ok(caso === 'devuelto' ? /Cancelar la suscripción, traspasarlo o eliminarlo/.test(txt) : /Traspasarlo o eliminarlo/.test(txt), `${tag}: lo que hay dentro`);
+        ok(!/nuevo aviso/.test(await texto(p)), `${tag}: sin «Cerrar hasta nuevo aviso»`);
+        if (caso === 'pagado') {
+          ok(/Pausar mi plan/.test(await p.locator('#plan-pausa h2').innerText()), `${tag}: la tarjeta «Pausar mi plan»`);
+          ok(/Pausar mi plan…/.test(await p.locator('#plan-pausar').innerText()), `${tag}: el botón «Pausar mi plan…»`);
+        }
+      }
+      ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${tag}: no se sale de lado`);
+      if (caso !== 'encargado') await p.screenshot({ path: `${OUT}/web-tuplan-${caso}-${nombre}-${ancho}.png`, fullPage: true });
+      ok(errores.length === 0, `${tag}: sin errores JS ${errores.join(' | ')}`);
+      await ctx.close();
+    }
+  }
+}
+
 async function admin(nav, nombre, t, vp) {
   const ctx = await nav.newContext({ viewport: vp, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
   await ctx.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch { /* */ } }, [`sb-${REF}-admin-auth-token`, sesion()]);
@@ -731,7 +768,7 @@ if (!SOLO || SOLO.includes('ficha')) {
   servidorFichas = await serveDev(FICHA_PORT, { SUPABASE_URL: `http://localhost:${FALSO_PORT}`, SUPABASE_KEY: 'falsa' });
 }
 
-const PRUEBAS = { idioma: panelIdioma, bloqueado: panelBloqueado, causa: panelCausa, encargado: panelEncargado, personal: panelPersonal, pausa: panelPausa, pronto: panelPronto, entidad: panelEntidad, arranque: panelArranque, pausar: panelPausar, admin, ficha: fichas };
+const PRUEBAS = { idioma: panelIdioma, bloqueado: panelBloqueado, causa: panelCausa, encargado: panelEncargado, personal: panelPersonal, pausa: panelPausa, pronto: panelPronto, entidad: panelEntidad, arranque: panelArranque, pausar: panelPausar, tuplan: panelTuPlan, admin, ficha: fichas };
 for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
   const nav = await tipo.launch();
   for (const [t, vp] of [['movil', { width: 390, height: 844 }], ['escritorio', { width: 1280, height: 900 }]]) {

@@ -235,8 +235,8 @@
   },
   "pausar-plan": {
    "q": "Puc posar el pla en pausa si tanco una temporada?",
-   "a": "Sí. A «El teu pla» (app o tauler), «Posa el pla en pausa»: tries el dia de tornada o «sense data» (fins a 6 mesos). No es cobra res i els dies que ja tenies pagats es guarden: quan tornes es gasten primer. Mentre dura, el teu negoci està aturat (com si estigués bloquejat): les teves publicacions no es veuen, la teva fitxa diu «Tancat temporalment fins al dia X» i només pots validar el que ja té la gent, baixar les teves dades, donar-te de baixa o «Torna a obrir». Torna sol el dia triat (t'avisem 7 dies abans) i avisem qui et té als preferits. No es pot posar en pausa amb un pagament pendent o en curs.",
-   "v": "2a123d03cb"
+   "a": "Sí. A «El teu pla» (app o tauler), «Posa en pausa el meu pla…»: tries el dia de tornada o «sense data» (fins a 6 mesos). No es cobra res i els dies que ja tenies pagats es guarden: quan tornes es gasten primer. Mentre dura, el teu negoci està aturat (com si estigués bloquejat): no surts a Descobreix ni a la cerca, les teves publicacions no es veuen, la teva fitxa diu «Tancat temporalment fins al dia X» i només pots validar el que ja té la gent, baixar les teves dades, donar-te de baixa o «Torna a obrir». Torna sol el dia triat (t'avisem 7 dies abans) i avisem qui et té als preferits. No es pot posar en pausa amb un pagament pendent o en curs. Si deses a «Dies tancats» 30 dies seguits o més, t’ho proposem.",
+   "v": "828903122d"
   },
   "publicar": {
    "q": "Com publico una oferta o un esdeveniment?",
@@ -356,8 +356,9 @@
   },
   "dar-de-baja-negocio": {
    "q": "Com dono de baixa el meu negoci?",
-   "a": "Només el propietari, a El meu negoci → «Dona de baixa el negoci» (també al <a href=\"/panel\">tauler web</a>). Allà tens, de menys a més: «Tanca fins a nou avís» (ningú no veu la teva fitxa ni les teves publicacions i l'obres quan vulguis), «Traspassa el negoci» a algú del teu equip, que té 14 dies per acceptar-lo, o «Elimina el negoci», per sempre: anul·lem les reserves i els codis sense fer servir i avisem cada persona, qui té segells o regals i el teu equip. Abans, desa les teves dades amb «Baixa les dades del negoci». Els bons venuts sense gastar els has de complir. Per esborrar el teu compte, abans has de donar de baixa o traspassar els teus negocis.",
-   "v": "c174383f7d"
+   "a": "Només el propietari, al final d’«El teu pla», a «Deixar Klendar» (o a El meu negoci → «Dona de baixa el negoci»; també al <a href=\"/panel\">tauler web</a>). Allà tens, de menys a més: «Traspassa el negoci» a algú del teu equip, que té 14 dies per acceptar-lo, o «Elimina el negoci», per sempre: anul·lem les reserves i els codis sense fer servir i avisem cada persona, qui té segells o regals i el teu equip. Abans, desa les teves dades amb «Baixa les dades del negoci». Els bons venuts sense gastar els has de complir. Per esborrar el teu compte, abans has de donar de baixa o traspassar els teus negocis. Si només tanques una temporada, millor «Posa en pausa el meu pla», a «El teu pla».",
+   "v": "be392f0bbe",
+   "a_app": "Només el propietari, a El meu negoci → «Dona de baixa el negoci» (també al <a href=\"/panel\">tauler web</a>). Allà tens, de menys a més: «Traspassa el negoci» a algú del teu equip, que té 14 dies per acceptar-lo, o «Elimina el negoci», per sempre: anul·lem les reserves i els codis sense fer servir i avisem cada persona, qui té segells o regals i el teu equip. Abans, desa les teves dades amb «Baixa les dades del negoci». Els bons venuts sense gastar els has de complir. Per esborrar el teu compte, abans has de donar de baixa o traspassar els teus negocis. Si només tanques una temporada, millor «Posa en pausa el meu pla»."
   },
   "rellenar-desde": {
    "q": "Puc omplir una publicació des d'una foto, un enllaç o un text?",
@@ -368,6 +369,12 @@
    "q": "Quines ajudes d'IA hi ha per al meu negoci?",
    "a": "<strong>Categoria i etiquetes proposades.</strong> Quan crees una publicació, una IA (Claude, d'Anthropic, EUA i altres països) llegeix el títol i la descripció i et deixa posades la categoria i les marques. Les canvies si vols, i el que ja hagis tocat no es canvia. <strong>Idees per a aquesta setmana.</strong> Si les actives, cada setmana et proposem d'1 a 3 idees segons els teus partits, el temps, els festius i el que t'ha funcionat. En toques una i s'obre el formulari omplert: revisa-la i posa-hi el preu. No hi van el nom del teu negoci ni res dels teus clients. Les desactives a la mateixa targeta. <strong>Proposa una resposta.</strong> A «Ressenyes», un esborrany educat i curt en l'idioma de la ressenya, que canvies abans d'enviar-lo. Només s'envia el text de la ressenya, sense el nom de qui la va escriure. N'hi ha alguna que s'ha de contestar a mà. El permís de cadascuna es treu a Configuració.",
    "v": "cab4499292"
+  },
+  "cerrar-unos-dias": {
+   "q": "Com tanco avui o uns dies (vacances, festius, obres)?",
+   "a": "Si avui no obres, a Avui prem «Avui no obro»: el d’avui deixa de sortir, la teva fitxa diu «Tancat · obre…» i demà tot torna a sortir sol. Per a vacances, festius o obres, a La teva fitxa → Horari → «Dies tancats» (també al <a href=\"/panel\">tauler web</a>): aquests dies no surts com a obert ni surten les teves ofertes i esdeveniments d’aquests dies; els d’altres dies continuen sortint. Si tens esdeveniments amb reserves aquests dies, et preguntem si els cancel·les i avisem. Amb «Dies tancats» es paga igual; si deses 30 dies seguits o més, et proposem «Posa en pausa el meu pla», a «El teu pla»: no pagues mentrestant, però la teva fitxa deixa de sortir fins que tornis.",
+   "v": "ad7be03eb3",
+   "a_app": "Si avui no obres, a Avui prem «Avui no obro»: el d’avui deixa de sortir, la teva fitxa diu «Tancat · obre…» i demà tot torna a sortir sol. Per a vacances, festius o obres, a La teva fitxa → Horari → «Dies tancats» (també al <a href=\"/panel\">tauler web</a>): aquests dies no surts com a obert ni surten les teves ofertes i esdeveniments d’aquests dies; els d’altres dies continuen sortint. Si tens esdeveniments amb reserves aquests dies, et preguntem si els cancel·les i avisem. Amb «Dies tancats» es paga igual; si deses 30 dies seguits o més, et proposem «Posa en pausa el meu pla»: no pagues mentrestant, però la teva fitxa deixa de sortir fins que tornis."
   }
  }
 }
