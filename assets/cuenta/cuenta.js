@@ -414,17 +414,28 @@ const paramsAlerta = (a) => ({
   p_active: a.active !== false,
 });
 
+/** «Avísame si…»: una sola pantalla con sus dos formas (revisión del 3-12,
+ * C139; antes las palabras iban aparte, en Ajustes › Notificaciones, con el
+ * mismo nombre): «Con filtros» (los avisos de siempre) y «Por palabras» (su
+ * interruptor y las palabras). Van aparte de «Ofertas cerca de ti» (A92): se
+ * dice arriba y, si un aviso «Donde esté» no puede llegar porque no sabemos
+ * dónde estás, se dice que está en pausa y por qué. Como la app. */
 RUTAS.alertas = async () => {
   if (!exigeSesion('alertas')) return;
-  const [lista, cats, palabras] = await Promise.all([llamar('my_offer_alerts', {}), categorias(),
-    llamar('my_alert_words', {}).catch(() => null)]);
-  const misPalabras = (palabras?.words || []).map((w) => w.word);
+  const [lista, cats, palabras, prefs] = await Promise.all([llamar('my_offer_alerts', {}), categorias(),
+    llamar('my_alert_words', {}).catch(() => null),
+    llamar('my_notification_preferences', {}).catch(() => null)]);
+  // Un aviso «Donde esté» (sin punto fijo) activo necesita tu última posición.
+  const dondeEste = (lista || []).some((a) => a.active && (a.lat == null || a.lng == null));
+  const posicion = dondeEste ? await llamar('my_nearby_location', {}).catch(() => null) : null;
+  const enPausa = dondeEste && !!posicion && !posicion.saved_at;
+  const palabrasOn = prefs?.notify_word_alerts !== false;
   pinta(`
     <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
     <h1>${esc(t('Avísame si…'))}</h1>
-    <div class="lista"><a class="fila" href="/cuenta/ajustes/notificaciones">
-      <span class="fila-t"><b>${esc(t('Por palabras'))}</b><small>${esc(misPalabras.length ? misPalabras.join(' · ') : t('Por palabras: «karaoke», «sushi», «2x1»'))}</small></span>
-      <span aria-hidden="true">›</span></a></div>
+    <p class="muted">${esc(t('Dos formas: con filtros (qué, dónde y hasta qué precio) o por palabras. Van aparte de «Ofertas cerca de ti»: te llegan aunque lo apagues.'))}</p>
+    ${enPausa ? `<p class="muted nota" id="alertas-pausa" role="status">${esc(t('Tus avisos «Donde esté» están en pausa: no sabemos dónde estás. Abre la app de Klendar de vez en cuando para que lo sepamos (guardamos solo la última posición, 7 días).'))}</p>` : ''}
+    <h2 class="seccion-t">${esc(t('Con filtros'))}</h2>
     <p class="muted">${esc(t('Te avisamos cuando se publique algo que encaje. Como mucho tres notificaciones al día, y puedes apagar cada aviso por separado.'))}</p>
     <p><a class="pill accent" href="/cuenta/alerta/nueva">${ic('add')} ${esc(t('Nuevo aviso'))}</a></p>
     ${(lista || []).length ? `<div class="avisos">${lista.map((a) => `
@@ -438,7 +449,28 @@ RUTAS.alertas = async () => {
     { texto: t('Borrar'), attrs: `data-borra="${esc(a.id)}"`, peligro: true },
   ], EN ? `More options: ${a.label || 'Alert'}` : `Más opciones: ${a.label || 'Aviso'}`)}
       </div>`).join('')}</div>`
-    : `<p class="empty">${esc(t('Todavía no tienes avisos. Crea uno y te escribimos cuando salga algo que encaje: «sushi a menos de 1 km», «conciertos el finde».'))}</p>`}`);
+    : `<p class="empty">${esc(t('Todavía no tienes avisos. Crea uno y te escribimos cuando salga algo que encaje: «sushi a menos de 1 km», «conciertos el finde».'))}</p>`}
+    <h2 class="seccion-t">${esc(t('Por palabras'))}</h2>
+    <div class="lista">
+      <label class="fila fila-sw">
+        <span class="fila-t"><b>${esc(t('Avisarme por palabras'))}</b><small>${esc(t('Por palabras: «karaoke», «sushi», «2x1»'))}</small></span>
+        <input type="checkbox" class="interruptor" role="switch" id="palabras-on"${palabrasOn ? ' checked' : ''}>
+      </label>
+      <div id="palabras-mas" class="fila palabras-caja"${palabrasOn ? '' : ' hidden'}></div>
+    </div>`);
+
+  // «Por palabras»: el interruptor se guarda solo (como en Ajustes) y, debajo,
+  // las palabras (añadir y quitar).
+  const sw = $('#palabras-on');
+  sw.addEventListener('change', async () => {
+    $('#palabras-mas').hidden = !sw.checked;
+    sw.disabled = true;
+    try {
+      await llamar('update_notification_preferences', { p: { notify_word_alerts: sw.checked } });
+      toast(t('Guardado'));
+    } catch (e) { sw.checked = !sw.checked; $('#palabras-mas').hidden = !sw.checked; toast(e.message, true); } finally { sw.disabled = false; }
+  });
+  editorPalabras($('#palabras-mas'), palabras);
 
   // Como la app: un interruptor para pausarlo; editar y borrar, en ⋮.
   $$('[data-activo]').forEach((caja) => caja.addEventListener('change', async () => {
@@ -1430,12 +1462,11 @@ RUTAS.perfil = async () => {
  * línea por fila y cada cambio se guarda solo (como el resto de Ajustes). */
 async function ajustesNotificaciones() {
   if (!exigeSesion('ajustes/notificaciones')) return;
-  const [prefs, cons, cats, negocios, palabras] = await Promise.all([
+  const [prefs, cons, cats, negocios] = await Promise.all([
     llamar('my_notification_preferences', {}),
     llamar('my_consents', {}).catch(() => null),
     categorias(),
     llamar('my_businesses', {}).catch(() => []),
-    llamar('my_alert_words', {}).catch(() => null),
   ]);
   const sorteosOn = await sorteosEnCuenta();
   // El resumen del negocio solo le llega a quien lo lleva (dueño o encargado).
@@ -1510,8 +1541,7 @@ async function ajustesNotificaciones() {
           </fieldset>
           <div class="fila fila-cats"><span class="fila-t"><b>${esc(t('Categorías'))}</b></span><span id="cats-cerca"></span></div>
         </div>
-        ${sw('palabras', 'Avísame si…', prefs.notify_word_alerts !== false, 'Por palabras: «karaoke», «sushi», «2x1»')}
-        <div id="palabras-mas" class="fila palabras-caja"${prefs.notify_word_alerts !== false ? '' : ' hidden'}></div>`)}
+        ${fila({ href: '/cuenta/alertas', icono: 'add_alert', titulo: t('Avísame si…'), detalle: t('Con filtros y por palabras') })}`)}
       ${llevaNegocio ? grupo('Tu negocio', [
     // Las preguntas de la gente en su ficha (migración 20261237100002) y la
     // pregunta de los festivos (20261233100006): apagadas, siguen en «Mi
@@ -1559,7 +1589,6 @@ async function ajustesNotificaciones() {
         ...(el.sorteos ? { notify_giveaways: el.sorteos.checked } : {}),
         notify_requests: el.pedidos.checked,
         notify_quetal: el.quetal.checked,
-        notify_word_alerts: el.palabras.checked,
         notify_room: el.sitio.checked,
         notify_question_replies: el.respuestas.checked,
         ...(el.preguntasFicha ? { notify_questions_received: el.preguntasFicha.checked } : {}),
@@ -1606,7 +1635,6 @@ async function ajustesNotificaciones() {
     const el = fa.elements;
     if (ev.target === el.cerca) { $('#cerca-mas').hidden = !el.cerca.checked; notaCerca(); }
     if (ev.target === el.silencio) $('#silencio-mas').hidden = !el.silencio.checked;
-    if (ev.target === el.palabras) $('#palabras-mas').hidden = !el.palabras.checked;
     if (ev.target === el.amigos) {
       const det = $('#det-amigos');
       det.textContent = el.amigos.checked ? '' : t('Apagado, no te pueden invitar');
@@ -1616,10 +1644,6 @@ async function ajustesNotificaciones() {
   });
   fa.addEventListener('submit', (ev) => ev.preventDefault());
 
-  // «Avísame si…» por palabras: lo de dentro no guarda las preferencias.
-  const cajaPalabras = $('#palabras-mas');
-  cajaPalabras.addEventListener('change', (ev) => ev.stopPropagation());
-  editorPalabras(cajaPalabras, palabras);
 
   $('#sin-push')?.addEventListener('click', async (ev) => {
     const boton = ev.currentTarget;
@@ -1736,12 +1760,13 @@ RUTAS['avisame-palabra'] = async (_partes, params) => {
       que: palabra,
       texto: t('Te escribimos cuando algo cerca encaje'),
       boton: t('Añadir palabra'),
-      volver: '/cuenta/ajustes/notificaciones',
+      volver: '/cuenta/alertas',
     });
     if (!sigue) return;
     await anadePalabra(palabra);
   }
-  irA('ajustes/notificaciones', { reemplaza: true });
+  // A «Avísame si…», donde están tus palabras (C139).
+  irA('alertas', { reemplaza: true });
 };
 
 // ── Sugerencias y mejoras ─────────────────────────────────────────────────

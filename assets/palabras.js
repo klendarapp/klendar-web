@@ -102,7 +102,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     var sm = a.querySelector('small');
     if (b) b.textContent = caja.getAttribute('data-si') || '';
     if (sm) sm.textContent = caja.getAttribute('data-si-hint') || '';
-    a.href = cuenta('ajustes/notificaciones');
+    a.href = cuenta('alertas');
     a.setAttribute('data-directo', '1');
     caja.classList.add('on');
   }

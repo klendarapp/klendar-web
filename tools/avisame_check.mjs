@@ -6,13 +6,15 @@
 //     sale cerrado en Klendar. ¿Abres hoy?» con «Sí, abro hoy» (al horario;
 //     con «Días cerrados», a /panel/cerrados) y «Seguir igualmente», que lo quita.
 //     Sin `closed_today`, nada.
-//  2. Tu cuenta, Ajustes → Notificaciones → Para ti: «Avísame si…» con la
-//     zona, las palabras, «Añadir palabra» (`add_alert_word`), quitar
+//  2. Tu cuenta, «Avísame si…» (/cuenta/alertas) › «Por palabras» (desde la
+//     revisión del 3-12, C139; antes en Ajustes → Notificaciones): la zona,
+//     las palabras, «Añadir palabra» (`add_alert_word`), quitar
 //     (`remove_alert_word`), una palabra corta no se manda, y el interruptor
 //     (`notify_word_alerts`).
-//  3. Tu cuenta, «Avísame si…» (/cuenta/alertas): la fila «Por palabras».
+//  3. Ajustes → Notificaciones: ya sin las palabras, la fila «Avísame si…»
+//     («Con filtros y por palabras») que lleva a /cuenta/alertas.
 //  4. Tu cuenta, /cuenta/avisame-palabra?palabra=karaoke (desde Explorar, con la
-//     marca): la añade sin preguntar y va a Ajustes → Notificaciones.
+//     marca): la añade sin preguntar y va a «Avísame si…».
 //  5. Explorar (las Functions de verdad): buscar «karaoke» enseña «Avísame si
 //     hay algo de «karaoke»» (con resultados y sin ellos); sin sesión lleva a
 //     Tu cuenta; con sesión la añade sin salir y pasa a «Te avisaremos de
@@ -177,12 +179,12 @@ async function panel(nav, nombre, t, vp) {
 
 async function cuenta(nav, nombre, t, vp) {
   const { ctx, p, estado, errores } = await contexto(nav, vp);
-  // 2. Ajustes → Notificaciones
-  await p.goto(`${BASE}/cuenta/ajustes/notificaciones`);
+  // 2. «Avísame si…» › «Por palabras» (C139)
+  await p.goto(`${BASE}/cuenta/alertas`);
   await p.waitForSelector('#palabras-mas .palabras', { timeout: 15000 });
   let txt = await p.locator('#palabras-mas').innerText();
   ok(/a 1 km encaje/.test(txt) && /sushi/.test(txt) && /1 de 10/.test(txt), `${nombre}/${t} ajustes: zona, «sushi» y «1 de 10»`);
-  ok(await p.locator('input[name=palabras]').isChecked(), `${nombre}/${t} ajustes: «Avísame si…» encendido`);
+  ok(await p.locator('#palabras-on').isChecked(), `${nombre}/${t} ajustes: «Avísame si…» encendido`);
   await p.fill('#palabra-nueva', 'dj');
   await p.click('#palabra-anade');
   await p.waitForTimeout(300);
@@ -207,23 +209,24 @@ async function cuenta(nav, nombre, t, vp) {
     && /sushi/.test(await p.locator('#palabras-mas').innerText()), `${nombre}/${t} ajustes: «Deshacer» vuelve a poner «sushi»`);
   await p.click('[data-quita="sushi"]');
   await p.waitForTimeout(500);
-  await p.locator('label:has(input[name=palabras])').click();
+  await p.locator('label:has(#palabras-on)').click();
   await p.waitForTimeout(900);
   const pr = llamada(estado, 'update_notification_preferences').slice(-1)[0]?.p || {};
   ok(pr.notify_word_alerts === false && await p.locator('#palabras-mas').isHidden(), `${nombre}/${t} ajustes: apagar «Avísame si…» (${JSON.stringify(pr.notify_word_alerts)})`);
 
-  // 3. /cuenta/alertas
-  await p.goto(`${BASE}/cuenta/alertas`);
-  await p.waitForSelector('a[href="/cuenta/ajustes/notificaciones"]', { timeout: 15000 });
-  ok(/Por palabras/.test(await p.locator('#view, main').first().innerText()) && /karaoke/.test(await p.locator('a[href="/cuenta/ajustes/notificaciones"]').innerText()),
-    `${nombre}/${t} «Avísame si…»: la fila «Por palabras» con las palabras`);
+  // 3. Ajustes → Notificaciones: la fila que lleva a «Avísame si…» (C139)
+  await p.goto(`${BASE}/cuenta/ajustes/notificaciones`);
+  await p.waitForSelector('#view a[href="/cuenta/alertas"]', { timeout: 15000 });
+  ok(/Con filtros y por palabras/.test(await p.locator('#view a[href="/cuenta/alertas"]').innerText())
+    && await p.locator('#palabras-mas, #palabras-on, input[name=palabras]').count() === 0,
+  `${nombre}/${t} Notificaciones: «Avísame si…» es una fila a /cuenta/alertas, sin las palabras`);
 
   // 4. Desde Explorar, con la marca
   await p.evaluate(() => sessionStorage.setItem('klendar.intencion', JSON.stringify({ r: 'avisame-palabra?palabra=jazz', t: Date.now() })));
   await p.goto(`${BASE}/cuenta/avisame-palabra?palabra=jazz`);
-  await p.waitForFunction(() => location.pathname === '/cuenta/ajustes/notificaciones', null, { timeout: 10000 }).catch(() => {});
-  ok(llamada(estado, 'add_alert_word').some((b) => b.p_word === 'jazz') && /ajustes\/notificaciones/.test(p.url()),
-    `${nombre}/${t} /cuenta/avisame-palabra: la añade y va a Ajustes → Notificaciones`);
+  await p.waitForFunction(() => location.pathname === '/cuenta/alertas', null, { timeout: 10000 }).catch(() => {});
+  ok(llamada(estado, 'add_alert_word').some((b) => b.p_word === 'jazz') && new URL(p.url()).pathname === '/cuenta/alertas',
+    `${nombre}/${t} /cuenta/avisame-palabra: la añade y va a «Avísame si…»`);
   ok(errores.length === 0, `${nombre}/${t} cuenta: sin errores (${errores.join(' | ')})`);
   await ctx.close();
 }
@@ -293,7 +296,7 @@ async function publico(nav, nombre, t, vp, estado) {
   await p.goto(`${PUB}/explorar?q=karaoke`);
   await p.waitForFunction(() => document.querySelector('.avisame-palabra')?.classList.contains('on'), null, { timeout: 8000 }).catch(() => {});
   ok(/Te avisaremos de «karaoke»/.test(await p.locator('.avisame-palabra').innerText())
-    && /\/cuenta\/ajustes\/notificaciones$/.test(await p.locator('.avisame-palabra a').getAttribute('href')),
+    && /\/cuenta\/alertas$/.test(await p.locator('.avisame-palabra a').getAttribute('href')),
   `${nombre}/${t} explorar: si ya la tienes, lo dice y lleva a tus palabras`);
   ok(errores.length === 0, `${nombre}/${t} explorar: sin errores (${errores.join(' | ')})`);
   await ctx.close();

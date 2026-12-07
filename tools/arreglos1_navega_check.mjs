@@ -4,6 +4,11 @@
 //   C121 Entrar con un correo sin confirmar: «Confirma tu correo» con el
 //        código de 6 cifras y «Enviar otro código» ya a mano (antes solo el
 //        aviso); confirmar abre la sesión y lleva a «Tu cuenta».
+//   C139 «Avísame si…» en una sola pantalla (/cuenta/alertas) con sus dos
+//        formas, «Con filtros» y «Por palabras» (el interruptor y las
+//        palabras); Ajustes › Notificaciones solo lleva allí.
+//   A92  Los avisos van aparte de «Ofertas cerca de ti» y se dice; un aviso
+//        «Donde esté» sin tu última posición sale «en pausa» con el porqué.
 //
 // Con la web en local (serve_dev con la base simulada, _web_con_datos.mjs) y
 // la autenticación de mentira: no toca dev ni prod.
@@ -71,6 +76,81 @@ try {
     ok(visto.verify.length === 1 && visto.verify[0].token === '123456' && visto.verify[0].type === 'signup', 'C121. confirma con el código', JSON.stringify(visto.verify));
     ok(new URL(pg.url()).pathname === '/cuenta', 'C121. y entra en «Tu cuenta»', pg.url());
     ok(!errores.length, 'C121. sin errores en la página', errores.join(' | '));
+    await ctx.close();
+  }
+
+  // ── C139 y A92 ───────────────────────────────────────────────────────────
+  const alertas = async ({ savedAt, conDondeEste = true }) => {
+    const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+    await ctx.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); localStorage.setItem('klendar_lang', 'es'); } catch { /* */ } },
+      [`sb-${REF}-auth-token`, JSON.stringify(TOKENS)]);
+    const llamadas = [];
+    const rpc = {
+      my_consents: { terms_accepted_at: '2026-01-01T00:00:00Z', terms_outdated: false, has_display_name: true, push_devices: 1 },
+      my_businesses: [],
+      my_notification_preferences: { notify_favorites: true, notify_nearby: false, nearby_radius_m: 1000, nearby_categories: null,
+        quiet_hours_start: null, quiet_hours_end: null, weekly_email: false, notify_word_alerts: true },
+      my_offer_alerts: conDondeEste
+        ? [{ id: 'al1', label: 'Sushi', active: true, lat: null, lng: null, radius_m: 1000, category_ids: null, max_price_cents: null }]
+        : [{ id: 'al2', label: 'Centro', active: true, lat: 36.72, lng: -4.42, radius_m: 1000, category_ids: null, max_price_cents: null }],
+      my_nearby_location: { saved_at: savedAt },
+      my_alert_words: { words: [{ word: 'sushi', created_at: '2026-10-17T10:00:00Z' }], max: 10, on: true, area: { how: 'nearby', radius_m: 1000, city: null } },
+    };
+    await ctx.route(`${SUPA}/**`, async (route) => {
+      const req = route.request();
+      const p = new URL(req.url()).pathname;
+      const json = (b) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
+      if (p.startsWith('/auth/v1/user')) return json(USER);
+      if (p.startsWith('/auth/v1/')) return json({});
+      if (p.startsWith('/rest/v1/rpc/')) {
+        const fn = p.slice('/rest/v1/rpc/'.length);
+        let body = {};
+        try { body = req.postDataJSON() || {}; } catch { /* */ }
+        llamadas.push([fn, body]);
+        return json(rpc[fn] === undefined ? null : rpc[fn]);
+      }
+      if (p.startsWith('/rest/v1/')) return json([]);
+      return json({});
+    });
+    if (ctx.routeWebSocket) await ctx.routeWebSocket(new RegExp(`^wss://${REF}\\.supabase\\.co/realtime/`), () => { /* mudo */ });
+    const pg = await ctx.newPage();
+    const errores = [];
+    pg.on('pageerror', (e) => errores.push(e.message));
+    pg.setDefaultTimeout(15000);
+    return { ctx, pg, llamadas, errores };
+  };
+  {
+    const { ctx, pg, llamadas, errores } = await alertas({ savedAt: null });
+    await pg.goto(`${BASE}/cuenta/alertas`);
+    await pg.waitForSelector('#palabras-mas .palabras');
+    const h2 = await pg.$$eval('#view h2', (hs) => hs.map((h) => h.textContent.trim()));
+    ok(h2.includes('Con filtros') && h2.includes('Por palabras'), 'C139. «Avísame si…» con sus dos formas', JSON.stringify(h2));
+    ok(/sushi/.test(await pg.locator('#palabras-mas').innerText()) && await pg.locator('#palabras-on').isChecked(), 'C139. las palabras y su interruptor, aquí');
+    ok(/te llegan aunque lo apagues/.test(await pg.locator('#view').innerText()), 'A92. dice que van aparte de «Ofertas cerca de ti»');
+    ok(await pg.locator('#alertas-pausa').isVisible() && /en pausa/.test(await pg.locator('#alertas-pausa').innerText()),
+      'A92. «Donde esté» sin tu posición: en pausa y por qué');
+    await pg.locator('label:has(#palabras-on)').click();
+    await pg.waitForFunction(() => !document.querySelector('#palabras-on')?.disabled);
+    await pg.waitForTimeout(300);
+    const pr = llamadas.filter(([f]) => f === 'update_notification_preferences').map(([, b]) => b).slice(-1)[0];
+    ok(pr?.p?.notify_word_alerts === false && JSON.stringify(Object.keys(pr.p)) === '["notify_word_alerts"]' && await pg.locator('#palabras-mas').isHidden(),
+      'C139. apagar «Por palabras» guarda solo eso', JSON.stringify(pr));
+    await pg.goto(`${BASE}/cuenta/ajustes/notificaciones`);
+    await pg.waitForSelector('#view a[href="/cuenta/alertas"]');
+    ok(/Con filtros y por palabras/.test(await pg.locator('#view a[href="/cuenta/alertas"]').innerText())
+      && await pg.locator('#palabras-on, #palabras-mas, input[name=palabras]').count() === 0,
+    'C139. Notificaciones: una fila a «Avísame si…», sin las palabras repetidas');
+    ok(!errores.length, 'C139. sin errores en la página', errores.join(' | '));
+    await ctx.close();
+  }
+  for (const [caso, opc] of [['con tu posición', { savedAt: '2026-12-07T10:00:00Z' }], ['sin avisos «Donde esté»', { savedAt: null, conDondeEste: false }]]) {
+    const { ctx, pg, llamadas } = await alertas(opc);
+    await pg.goto(`${BASE}/cuenta/alertas`);
+    await pg.waitForSelector('#palabras-on');
+    ok(await pg.locator('#alertas-pausa').count() === 0, `A92. ${caso}: sin «en pausa»`);
+    if (!opc.conDondeEste && opc.conDondeEste !== undefined) {
+      ok(!llamadas.some(([f]) => f === 'my_nearby_location'), 'A92. sin «Donde esté» no pregunta por tu posición');
+    }
     await ctx.close();
   }
 } finally {
