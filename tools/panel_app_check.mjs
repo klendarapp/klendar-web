@@ -88,6 +88,8 @@ function rpcs({ rol = 'owner', entidad = false, bloqueado = false } = {}) {
     business_terms_notice: null, business_closure_state: null, business_recent_validations: [],
     my_offer_rules: [], my_publishable_businesses: [], assistant_status: { available: false }, my_stamp_cards: [], my_redemptions: [],
     business_loyalty: { ok: true, can_edit: rol !== 'staff', coupon: {}, thanks: {} },
+    // «Hazle una foto…» solo sale si se pueden leer fotos (C83, revisión del 3-12).
+    photo_fill_status: { available: true, consent: true, asked: true },
   };
 }
 async function conSesion(ctx, R, peticiones) {

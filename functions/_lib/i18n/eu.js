@@ -911,6 +911,7 @@ export default {
   "{0} sitios": "{0} leku",
   "{0} tipo": "{0} mota",
   "{0} tipos": "{0} mota",
+  "{0} · hasta el {1}": "{0} · {1} arte",
   "{0}: {1} planes": "{0}: {1} plan",
   "{n} planes": "{n} plan",
   "{n} planes hoy": "{n} plan gaur",

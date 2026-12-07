@@ -2652,10 +2652,14 @@ PAGES.publicaciones = async (v, param) => {
  * quieres publicar?», «Tus publicaciones» con su resumen (lleva a Negocio ›
  * Publicaciones) y «Seguir con un borrador» con los tres últimos. */
 async function publicarCrea(v) {
-  const [cuentasRaw, borradores] = await Promise.all([
+  const [cuentasRaw, borradores, , fotoSt] = await Promise.all([
     rpc('my_business_offer_counts', { p_business: BIZ.id }).catch(() => null),
     pubsElegidas(['borrador']).catch(() => []),
     !herrAhora() ? herrEstado() : null,
+    // «Hazle una foto…» solo si ahora se pueden leer fotos: apagado, sin
+    // poder usarlo o sin red, no sale (antes abría el formulario en blanco;
+    // revisión del 3-12, C83). Como la app.
+    BIZ.entity?.pending ? null : rpc('photo_fill_status', { p_business: BIZ.id }).catch(() => null),
   ]);
   const cuentas = cuentasRaw || {};
   const n = (k) => Number(cuentas[k]) || 0;
@@ -2670,7 +2674,7 @@ async function publicarCrea(v) {
   v.innerHTML = `
     <div class="page-head"><h1>${esc(bi('Publicar', 'Publish'))}</h1></div>
     ${BIZ.verification_status === 'pending' ? lineaVerificacion() : ''}
-    ${BIZ.entity?.pending ? '' : fila('/panel/publicaciones/nueva-flash?foto=1', 'photo_camera', bi('Hazle una foto a tu pizarra o cartel', 'Take a photo of your chalkboard or poster'), bi('Lo preparamos por ti: oferta o evento. Tú lo revisas y publicas.', 'We get it ready for you: an offer or an event. You check it and publish.'), ' pub-fila-foto')}
+    ${BIZ.entity?.pending || !fotoSt?.available ? '' : fila('/panel/publicaciones/nueva-flash?foto=1', 'photo_camera', bi('Hazle una foto a tu pizarra o cartel', 'Take a photo of your chalkboard or poster'), bi('Lo preparamos por ti: oferta o evento. Tú lo revisas y publicas.', 'We get it ready for you: an offer or an event. You check it and publish.'), ' pub-fila-foto')}
     ${crear}
     <div id="ideasIA" class="publicar-ideas"></div>
     ${fila('/panel/publicaciones', 'campaign', bi('Tus publicaciones', 'Your publications'), resumen)}

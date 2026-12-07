@@ -114,7 +114,17 @@ window.KFotoRellena = (() => {
     reglaActual = null;
     if (!caja) return;
     const st = await estado();
-    if (!st?.available || !caja.isConnected) return;
+    if (!caja.isConnected) return;
+    if (!st?.available) {
+      // Desde «Hazle una foto…» (`abrir`) sin poder leer fotos: se dice, en
+      // vez del formulario en blanco sin más (revisión del 3-12, C83). Con
+      // un enlace o un texto, lo ofrece panel/enlace.js.
+      if (opciones.abrir) {
+        caja.innerHTML = `<p class="muted" role="status">${esc(mensaje('off'))}</p>`;
+        toast(mensaje('off'));
+      }
+      return;
+    }
 
     const pintaTarjeta = (abierta = false) => {
       caja.innerHTML = `<div class="foto-caja">

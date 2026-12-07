@@ -76,20 +76,24 @@
     return { panel: null, fg: '#FFFFFF', fg2: 'rgba(255,255,255,0.85)', pill: acento, pillFg: on, divisor: null, qrBorde: null, sombra: true };
   }
 
-  // ── El cuándo, en la hora del sitio («Hoy · 18:00–20:00») ─────────────────
+  // ── El cuándo, en la hora del sitio y siempre con su fecha ───────────────
+  // «Jue 4 dic · 14:15–16:15», una noche «Sáb 10 oct · 22:00–03:00» y lo que
+  // dura días (12 h o más y acaba otro día) «Jue 4 dic · hasta el sáb 6 dic».
+  // Nunca «Hoy»: la historia dura 24 h y se ve otro día (A96; como la app).
   function cuando() {
     if (!D.start) return '';
     const KZ = window.KlendarZona;
-    const loc = D.lang === 'en' ? 'en-GB' : 'es-ES';
+    const loc = D.loc || (D.lang === 'en' ? 'en-GB' : 'es-ES');
     const tz = D.tz;
     const hm = (iso) => KZ.fmt(iso, tz, loc, { hour: '2-digit', minute: '2-digit' });
-    const dia = KZ.dia(D.start, tz);
-    let d;
-    if (dia === KZ.hoy(tz)) d = D.t.today;
-    else if (dia === KZ.hoy(tz, 1)) d = D.t.tomorrow;
-    else d = KZ.fmt(D.start, tz, loc, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/[.,]/g, '');
-    d = d.charAt(0).toUpperCase() + d.slice(1);
-    return `${d} · ${hm(D.start)}${D.end ? `–${hm(D.end)}` : ''}`;
+    const dia = (iso) => KZ.fmt(iso, tz, loc, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/[.,]/g, '');
+    const a = Date.parse(D.start);
+    const b = D.end ? Date.parse(D.end) : NaN;
+    let txt;
+    if (!(b > a)) txt = `${dia(D.start)} · ${hm(D.start)}`;
+    else if (KZ.dia(D.start, tz) === KZ.dia(D.end, tz) || b - a < 12 * 3600e3) txt = `${dia(D.start)} · ${hm(D.start)}–${hm(D.end)}`;
+    else txt = String(D.t.until || '{0} · {1}').replace('{0}', dia(D.start)).replace('{1}', dia(D.end));
+    return txt.charAt(0).toUpperCase() + txt.slice(1);
   }
 
   // ── Cargar fotos (con CORS: si no, el canvas no se puede guardar) ─────────
@@ -325,16 +329,18 @@
     }
     if (poster && kicker) {
       letra(800, 14, 'manrope', 0.6);
-      const k = lineas(kicker, w - 20, 1)[0];
-      const kw = ancho(k) + 20;
+      // Hasta dos líneas: «JUE 4 DIC · HASTA EL SÁB 6 DIC» no se corta (A96).
+      const ks = lineas(kicker, w - 20, 2);
+      const kw = Math.max(...ks.map((k) => ancho(k))) + 20;
+      const kh = 29.5 + (ks.length - 1) * 18;
       if (pinta) {
-        redondo(x, cy, kw, 29.5, 6);
+        redondo(x, cy, kw, kh, 6);
         ctx.fillStyle = D.accent;
         ctx.fill();
         ctx.fillStyle = sobre(D.accent);
-        ctx.fillText(k, x + 10, cy + 20.5);
+        ks.forEach((k, i) => ctx.fillText(k, x + 10, cy + 20.5 + i * 18));
       }
-      cy += 29.5 + 12;
+      cy += kh + 12;
     }
     // Título
     const tam = poster ? 40 : t === 'photo' ? (negocio ? 32 : 30) : 26;

@@ -911,6 +911,7 @@ export default {
   "{0} sitios": "{0} llocs",
   "{0} tipo": "{0} tipus",
   "{0} tipos": "{0} tipus",
+  "{0} · hasta el {1}": "{0} · fins al {1}",
   "{0}: {1} planes": "{0}: {1} plans",
   "{n} planes": "{n} plans",
   "{n} planes hoy": "{n} plans avui",

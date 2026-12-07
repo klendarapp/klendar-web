@@ -911,6 +911,7 @@ export default {
   "{0} sitios": "{0} Orte",
   "{0} tipo": "{0} Art",
   "{0} tipos": "{0} Arten",
+  "{0} · hasta el {1}": "{0} · bis {1}",
   "{0}: {1} planes": "{0}: {1} Pläne",
   "{n} planes": "{n} Pläne",
   "{n} planes hoy": "{n} Pläne heute",

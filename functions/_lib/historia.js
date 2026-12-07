@@ -26,6 +26,7 @@
 // que no se abre. Con el código en la dirección, la página es privada
 // (sin buscadores, sin caché compartida y sin contador).
 
+import { LOCALE } from './idioma.js';
 import { enDe, nombreEn, rx, trObj, tx } from './traduce.js';
 import { esc, html, isUuid, rows, rpc, rpcAll, jsonEnScript } from './page.js';
 import {
@@ -51,7 +52,7 @@ const T = {
     failed: 'No hemos podido preparar la imagen. Prueba otra vez en un momento.',
     noscript: 'Para preparar la imagen hace falta JavaScript.',
     back: 'Volver', preview: 'Vista previa de la imagen para historias',
-    see: 'Míralo en Klendar', organisedBy: 'Organiza: {x}', today: 'Hoy', tomorrow: 'Mañana',
+    see: 'Míralo en Klendar', organisedBy: 'Organiza: {x}', until: '{0} · hasta el {1}',
     collection: 'Colección', plans: (n) => (n === 1 ? '1 plan' : `${n} planes`),
     // Estado de WhatsApp: la misma imagen, con `?ref=whatsapp`.
     tabs: 'Dónde la vas a compartir', tabStories: 'Historias', tabWa: 'Estado de WhatsApp',
@@ -72,7 +73,7 @@ const T = {
     failed: 'We couldn’t prepare the image. Try again in a moment.',
     noscript: 'Preparing the image needs JavaScript.',
     back: 'Back', preview: 'Preview of the story image',
-    see: 'See it on Klendar', organisedBy: 'Organised by {x}', today: 'Today', tomorrow: 'Tomorrow',
+    see: 'See it on Klendar', organisedBy: 'Organised by {x}', until: '{0} · until {1}',
     collection: 'Collection', plans: (n) => (n === 1 ? '1 plan' : `${n} plans`),
     tabs: 'Where you’ll share it', tabStories: 'Stories', tabWa: 'WhatsApp status',
     titleWa: 'WhatsApp status',
@@ -131,10 +132,12 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
       media: media[0] || null,
       fallback: arte ? null : firstPhoto(media) || https(o.business_cover),
       benefit: benefit(o.discount, o.price_cents, o.currency, lang) || null,
-      // El cuándo se escribe en el navegador («Hoy», «Mañana»): esta página
-      // va en caché y un «Hoy» de ayer sería mentira.
+      // El cuándo, siempre con su fecha y en el navegador (la hora del sitio):
+      // «Jue 4 dic · 14:15–16:15» y, si dura días, «… · hasta el sáb 6 dic».
+      // Nunca «Hoy»: la historia se ve al día siguiente (revisión del 3-12,
+      // A96; como la app, `storyWhen`).
       start: flash ? o.redeem_start_at : o.event_at,
-      end: flash ? o.redeem_end_at : null,
+      end: flash ? o.redeem_end_at : o.event_end_at || null,
       tz: zonaDe(o),
       path: `/o/${o.id}`,
     };
@@ -229,8 +232,10 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
   datos.link = `${BASE}${datos.path}${rpQ ? `${rpQ}&` : '?'}ref=${wa ? 'whatsapp' : 'stories'}`;
   datos.display = `${new URL(BASE).host}${datos.path}`;
   datos.lang = en ? 'en' : 'es';
+  // Las fechas en el idioma de la página («jeu. 4 déc.» en francés).
+  datos.loc = LOCALE[lang] || (en ? 'en-GB' : 'es-ES');
   datos.t = {
-    see: S.see, organisedBy: S.organisedBy, today: S.today, tomorrow: S.tomorrow,
+    see: S.see, organisedBy: S.organisedBy, until: S.until,
     preparing: S.preparing, failed: S.failed, copied: S.copied, preview: S.preview,
   };
   if (datos.media && isVideo(datos.media) && !datos.fallback) datos.fallback = null;
@@ -262,7 +267,7 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
   <script type="application/json" id="historia-datos">${jsonEnScript(datos)}</script>
   <script src="/assets/zona.js?v=2" defer></script>
   <script src="/assets/vendor/qrcode.js?v=1" defer></script>
-  <script src="/assets/historia.js?v=2" defer></script>`;
+  <script src="/assets/historia.js?v=3" defer></script>`;
 
   const estilo = `<meta name="robots" content="noindex, follow">
 <style>

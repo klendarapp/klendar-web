@@ -911,6 +911,7 @@ export default {
   "{0} sitios": "{0} posti",
   "{0} tipo": "{0} tipo",
   "{0} tipos": "{0} tipi",
+  "{0} · hasta el {1}": "{0} · fino a {1}",
   "{0}: {1} planes": "{0}: {1} piani",
   "{n} planes": "{n} piani",
   "{n} planes hoy": "{n} piani oggi",
