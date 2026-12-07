@@ -1415,7 +1415,7 @@ KL_DIC('eu', {
   "Ofertas a tu alrededor (como mucho 3 al día)": "Eskaintzak zure inguruan (gehienez 3 egunean)",
   "ofertas ahora": "eskaintza orain",
   "Ofertas cerca de ti": "Eskaintzak zure inguruan",
-  "Ofertas con cuenta atrás y eventos de los negocios de tu barrio, ordenados por cercanía. Marca tus favoritos, recibe avisos y canjea con un QR.": "Zure auzoko negozioen atzerako kontaketadun eskaintzak eta ekitaldiak, hurbiltasunaren arabera ordenatuta. Markatu zure gogokoak, jaso abisuak eta trukatu QR batekin.",
+  "Ofertas con cuenta atrás y eventos de los negocios de tu barrio, ordenados por cercanía. Marca tus favoritos, recibe avisos y consigue tu código o pulsa «Voy».": "Zure auzoko negozioen atzerako kontaketadun eskaintzak eta ekitaldiak, hurbiltasunaren arabera ordenatuta. Markatu zure gogokoak, jaso abisuak eta lortu zure kodea edo sakatu «Banoa».",
   "Olvidado lo que has visto": "Ikusi duzuna ahaztuta",
   "One fewer": "Bat gutxiago",
   "One more": "Bat gehiago",

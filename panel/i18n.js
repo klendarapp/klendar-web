@@ -2203,4 +2203,11 @@ const I18N = makeI18N({
   "Escaneados sin conexión. Se comprueban solos en cuanto vuelve la cobertura; si alguno no valía, se avisa al encargado.": "Scanned offline. They’re checked automatically once you’re back online; if any wasn’t valid, the manager is told.",
   "Comprobar ahora": "Check now",
   "Los escaneaste sin conexión. Se guardan en este dispositivo y se envían solos cuando vuelvas a entrar con esta cuenta.": "You scanned them offline. They’re kept on this device and sent automatically when you log back in with this account.",
+  // C108: cerrar (Iván, 3-12)
+  "Hoy no abro": "Not opening today",
+  "Hoy no sales como abierto ni salen tus ofertas de hoy. Mañana vuelve a verse solo.": "You won’t show as open and today’s offers won’t show. Tomorrow everything shows again by itself.",
+  "Cancelar la suscripción, traspasarlo o eliminarlo": "Cancel the subscription, transfer it or delete it",
+  "Cierras más de un mes. Si pausas tu plan, no pagas mientras, pero tu ficha deja de salir hasta que vuelvas.": "You’re closing for more than a month. If you pause your plan you don’t pay in the meantime, but your page stops showing until you’re back.",
+  "Pausar mi plan": "Pause my plan",
+  "Vacaciones, festivos, obras. Esos días no sales como abierto ni salen tus ofertas y eventos de esos días (lo de otros días, sí). Se paga igual.": "Holidays, bank holidays, refurbishments. On those days you don’t show as open and your offers and events for those days aren’t shown (those on other days are). You pay as usual.",
 });

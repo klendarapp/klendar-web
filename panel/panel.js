@@ -2461,7 +2461,7 @@ PAGES.hoy = async (v) => {
 
   v.innerHTML = `
     <div class="page-head hoy-cab"><h1>${esc(diaDeHoy())}</h1><span class="spacer"></span>
-      ${puedeCerrar ? `<button class="btn sm ghost" type="button" id="pausa" title="${esc(I18N.t('Si hoy no puedes atender, esconde todo de una vez. Mañana vuelve a verse solo.'))}">${esc(I18N.t('Cerrar por hoy'))}</button>` : ''}</div>
+      ${puedeCerrar ? `<button class="btn sm ghost" type="button" id="pausa" title="${esc(I18N.t('Hoy no sales como abierto ni salen tus ofertas de hoy. Mañana vuelve a verse solo.'))}">${esc(I18N.t('Hoy no abro'))}</button>` : ''}</div>
     ${aviso}
     ${lineaPendiente}
     <div id="colaSinRedCaja"></div>
@@ -9137,6 +9137,15 @@ async function cierresCerrar(hoy, maxDia) {
   toast('Días cerrados guardados');
   // Eventos con reservas o lista de espera esos días: ¿cancelar y avisar o dejarlos?
   await avisaEventosDelCierre({ p_starts: r.from, p_ends: to });
+  // Un tramo de 30 días seguidos o más: pausar el plan sale más a cuenta (Iván,
+  // 3-12, C108; como la app). Una vez, al guardar; no con el lanzamiento gratis
+  // ni a una entidad (no pagan), ni con el plan ya en pausa.
+  const sub = typeof SUB === 'object' && SUB ? SUB : null;
+  const sinPago = !sub || sub.plan_slug === 'free' || sub.billing?.entity === true || esEntidad()
+    || sub.status === 'paused' || sub.billing?.hold === 'paused';
+  if (dias >= 29 && !sinPago && await confirmDlg(I18N.t('Días cerrados'),
+    I18N.t('Cierras más de un mes. Si pausas tu plan, no pagas mientras, pero tu ficha deja de salir hasta que vuelvas.'),
+    { submit: I18N.t('Pausar mi plan') })) { go('/panel/plan'); return; }
   route();
 }
 
@@ -9401,12 +9410,11 @@ PAGES.baja = async (v, param) => {
     <div class="page-head"><h1>Dar de baja el negocio</h1><span class="spacer"></span><a class="btn sm ghost" href="/panel/ficha">← Tu ficha</a></div>
     <p class="muted" style="margin:0 0 14px">Lo que puedes hacer si dejas de usar Klendar, de menos a más. Solo lo ve el propietario.</p>
     ${tarjetaDescarga()}
-    <div class="card"><h2>Cerrar hasta nuevo aviso</h2>
-      <p class="muted" style="margin:0 0 10px">Nadie verá tu ficha ni tus publicaciones en Descubre, el mapa o la búsqueda; quien tenga el enlace verá «Cerrado temporalmente». Lo abres de nuevo cuando quieras. Cerrar no cancela la suscripción.</p>
-      <p class="muted small" style="margin:0 0 10px">Si pagas el plan con tarjeta, puedes pausarlo mientras esté cerrado. <a href="/panel/plan">Ver tu plan</a></p>
-      ${s.closed_since ? `<p style="margin:0 0 10px"><b>${esc(I18N.t('Cerrado hasta nuevo aviso'))}</b> · ${esc(bi(`Desde el ${diaLargoFecha(s.closed_since)}. No se ve nada de tu negocio.`, `Since ${diaLargoFecha(s.closed_since)}. Nothing from your business is showing.`))}</p>
-        <button class="btn primary" type="button" data-accion="abrir">Abrir de nuevo</button>`
-        : '<button class="btn" type="button" data-accion="cerrar">Cerrar hasta nuevo aviso</button>'}</div>
+    ${s.closed_since ? `<div class="card"><h2>Cerrar hasta nuevo aviso</h2>
+      <!-- Iván, 3-12 (C108): esta forma de cerrar se quita (escondía todo y seguía cobrando). Quien ya estaba así
+           solo la ve para abrir de nuevo; para no abrir: «Hoy no abro», «Días cerrados» o «Pausar mi plan». -->
+      <p style="margin:0 0 10px"><b>${esc(I18N.t('Cerrado hasta nuevo aviso'))}</b> · ${esc(bi(`Desde el ${diaLargoFecha(s.closed_since)}. No se ve nada de tu negocio.`, `Since ${diaLargoFecha(s.closed_since)}. Nothing from your business is showing.`))}</p>
+        <button class="btn primary" type="button" data-accion="abrir">Abrir de nuevo</button></div>` : ''}
     <div class="card"><h2>Suscripción</h2>
       <p class="muted" style="margin:0 0 10px">El negocio sigue igual hasta el final de lo pagado; después no se renueva. Te mandamos un correo de confirmación.</p>
       <p style="margin:0 0 10px"><b>${esc(estadoSub)}</b></p>

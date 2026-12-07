@@ -1416,7 +1416,7 @@ KL_DIC('de', {
   "Ofertas a tu alrededor (como mucho 3 al día)": "Angebote in deiner Nähe (höchstens 3 pro Tag)",
   "ofertas ahora": "Angebote jetzt",
   "Ofertas cerca de ti": "Angebote in deiner Nähe",
-  "Ofertas con cuenta atrás y eventos de los negocios de tu barrio, ordenados por cercanía. Marca tus favoritos, recibe avisos y canjea con un QR.": "Angebote mit Countdown und Events der Geschäfte in deinem Viertel, nach Entfernung sortiert. Markier deine Favoriten, erhalte Mitteilungen und löse mit einem QR-Code ein.",
+  "Ofertas con cuenta atrás y eventos de los negocios de tu barrio, ordenados por cercanía. Marca tus favoritos, recibe avisos y consigue tu código o pulsa «Voy».": "Angebote mit Countdown und Events der Geschäfte in deinem Viertel, nach Entfernung sortiert. Markier deine Favoriten, erhalte Mitteilungen und hol dir deinen Code oder tippe auf „Bin dabei“.",
   "Olvidado lo que has visto": "Vergessen, was du gesehen hast",
   "One fewer": "Einen weniger",
   "One more": "Einer mehr",

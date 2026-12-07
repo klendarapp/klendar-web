@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://klendar.app/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
@@ -16,7 +16,7 @@
   </url>
   <url>
     <loc>https://klendar.app/como-funciona</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/como-funciona"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/how-it-works"/>
@@ -30,7 +30,7 @@
   </url>
   <url>
     <loc>https://klendar.app/descubre</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/descubre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/discover"/>
@@ -44,7 +44,7 @@
   </url>
   <url>
     <loc>https://klendar.app/explorar</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/explorar"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/explore"/>
@@ -58,7 +58,7 @@
   </url>
   <url>
     <loc>https://klendar.app/partidos</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/partidos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/matches"/>
@@ -72,7 +72,7 @@
   </url>
   <url>
     <loc>https://klendar.app/grupos</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/grupos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/groups"/>
@@ -86,7 +86,7 @@
   </url>
   <url>
     <loc>https://klendar.app/agenda</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/agenda"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-on"/>
@@ -100,7 +100,7 @@
   </url>
   <url>
     <loc>https://klendar.app/para-negocios</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-business"/>
@@ -114,7 +114,7 @@
   </url>
   <url>
     <loc>https://klendar.app/para-entidades</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-entidades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-organisations"/>
@@ -128,7 +128,7 @@
   </url>
   <url>
     <loc>https://klendar.app/preguntas</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/preguntas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/faq"/>
@@ -142,7 +142,7 @@
   </url>
   <url>
     <loc>https://klendar.app/novedades</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/novedades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-new"/>
@@ -156,7 +156,7 @@
   </url>
   <url>
     <loc>https://klendar.app/prensa</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/prensa"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/press"/>
@@ -170,7 +170,7 @@
   </url>
   <url>
     <loc>https://klendar.app/sobre</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/sobre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/about"/>
@@ -184,7 +184,7 @@
   </url>
   <url>
     <loc>https://klendar.app/accesibilidad</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/accesibilidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/accessibility"/>
@@ -198,7 +198,7 @@
   </url>
   <url>
     <loc>https://klendar.app/estado</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/estado"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/status"/>
@@ -212,7 +212,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fuentes</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/fuentes"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/sources"/>
@@ -226,7 +226,7 @@
   </url>
   <url>
     <loc>https://klendar.app/negocios</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/business-terms"/>
@@ -240,7 +240,7 @@
   </url>
   <url>
     <loc>https://klendar.app/soporte</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/soporte"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/support"/>
@@ -254,7 +254,7 @@
   </url>
   <url>
     <loc>https://klendar.app/privacidad</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/privacidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/privacy"/>
@@ -268,7 +268,7 @@
   </url>
   <url>
     <loc>https://klendar.app/terminos</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/terminos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/terms"/>
@@ -282,7 +282,7 @@
   </url>
   <url>
     <loc>https://klendar.app/aviso-legal</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/aviso-legal"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/legal-notice"/>
@@ -296,7 +296,7 @@
   </url>
   <url>
     <loc>https://klendar.app/cookies</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/cookies"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/cookies"/>
@@ -310,7 +310,7 @@
   </url>
   <url>
     <loc>https://klendar.app/normas</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/normas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/community-guidelines"/>
@@ -324,7 +324,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eliminar-cuenta</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/eliminar-cuenta"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/delete-account"/>
@@ -338,7 +338,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
@@ -352,7 +352,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/how-it-works</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/como-funciona"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/how-it-works"/>
@@ -366,7 +366,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/discover</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/descubre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/discover"/>
@@ -380,7 +380,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/explore</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/explorar"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/explore"/>
@@ -394,7 +394,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/matches</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/partidos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/matches"/>
@@ -408,7 +408,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/groups</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/grupos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/groups"/>
@@ -422,7 +422,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/whats-on</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/agenda"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-on"/>
@@ -436,7 +436,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/for-business</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-business"/>
@@ -450,7 +450,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/for-organisations</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-entidades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-organisations"/>
@@ -464,7 +464,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/faq</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/preguntas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/faq"/>
@@ -478,7 +478,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/whats-new</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/novedades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-new"/>
@@ -492,7 +492,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/press</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/prensa"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/press"/>
@@ -506,7 +506,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/about</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/sobre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/about"/>
@@ -520,7 +520,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/accessibility</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/accesibilidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/accessibility"/>
@@ -534,7 +534,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/status</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/estado"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/status"/>
@@ -548,7 +548,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/sources</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/fuentes"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/sources"/>
@@ -562,7 +562,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/business-terms</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/business-terms"/>
@@ -576,7 +576,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/support</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/soporte"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/support"/>
@@ -590,7 +590,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/privacy</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/privacidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/privacy"/>
@@ -604,7 +604,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/terms</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/terminos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/terms"/>
@@ -618,7 +618,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/legal-notice</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/aviso-legal"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/legal-notice"/>
@@ -632,7 +632,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/cookies</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/cookies"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/cookies"/>
@@ -646,7 +646,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/community-guidelines</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/normas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/community-guidelines"/>
@@ -660,7 +660,7 @@
   </url>
   <url>
     <loc>https://klendar.app/en/delete-account</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/eliminar-cuenta"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/delete-account"/>
@@ -674,7 +674,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
@@ -688,7 +688,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/com-funciona</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/como-funciona"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/how-it-works"/>
@@ -702,7 +702,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/descobreix</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/descubre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/discover"/>
@@ -716,7 +716,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/explora</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/explorar"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/explore"/>
@@ -730,7 +730,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/partits</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/partidos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/matches"/>
@@ -744,7 +744,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/grups</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/grupos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/groups"/>
@@ -758,7 +758,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/agenda</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/agenda"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-on"/>
@@ -772,7 +772,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/per-a-negocis</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-business"/>
@@ -786,7 +786,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/per-a-entitats</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-entidades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-organisations"/>
@@ -800,7 +800,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/preguntes</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/preguntas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/faq"/>
@@ -814,7 +814,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/novetats</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/novedades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-new"/>
@@ -828,7 +828,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/premsa</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/prensa"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/press"/>
@@ -842,7 +842,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/sobre</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/sobre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/about"/>
@@ -856,7 +856,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/accessibilitat</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/accesibilidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/accessibility"/>
@@ -870,7 +870,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/estat</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/estado"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/status"/>
@@ -884,7 +884,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/fonts</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/fuentes"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/sources"/>
@@ -898,7 +898,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/condicions-negocis</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/business-terms"/>
@@ -912,7 +912,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/suport</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/soporte"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/support"/>
@@ -926,7 +926,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/privadesa</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/privacidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/privacy"/>
@@ -940,7 +940,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/termes</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/terminos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/terms"/>
@@ -954,7 +954,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/avis-legal</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/aviso-legal"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/legal-notice"/>
@@ -968,7 +968,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/galetes</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/cookies"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/cookies"/>
@@ -982,7 +982,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/normes</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/normas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/community-guidelines"/>
@@ -996,7 +996,7 @@
   </url>
   <url>
     <loc>https://klendar.app/ca/eliminar-compte</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/eliminar-cuenta"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/delete-account"/>
@@ -1010,7 +1010,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
@@ -1024,7 +1024,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/como-funciona</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/como-funciona"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/how-it-works"/>
@@ -1038,7 +1038,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/descubre</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/descubre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/discover"/>
@@ -1052,7 +1052,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/explorar</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/explorar"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/explore"/>
@@ -1066,7 +1066,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/partidos</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/partidos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/matches"/>
@@ -1080,7 +1080,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/grupos</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/grupos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/groups"/>
@@ -1094,7 +1094,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/axenda</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/agenda"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-on"/>
@@ -1108,7 +1108,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/para-negocios</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-business"/>
@@ -1122,7 +1122,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/para-entidades</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-entidades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-organisations"/>
@@ -1136,7 +1136,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/preguntas</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/preguntas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/faq"/>
@@ -1150,7 +1150,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/novidades</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/novedades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-new"/>
@@ -1164,7 +1164,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/prensa</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/prensa"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/press"/>
@@ -1178,7 +1178,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/sobre</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/sobre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/about"/>
@@ -1192,7 +1192,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/accesibilidade</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/accesibilidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/accessibility"/>
@@ -1206,7 +1206,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/estado</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/estado"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/status"/>
@@ -1220,7 +1220,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/fontes</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/fuentes"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/sources"/>
@@ -1234,7 +1234,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/condicions-negocios</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/business-terms"/>
@@ -1248,7 +1248,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/soporte</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/soporte"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/support"/>
@@ -1262,7 +1262,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/privacidade</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/privacidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/privacy"/>
@@ -1276,7 +1276,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/termos</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/terminos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/terms"/>
@@ -1290,7 +1290,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/aviso-legal</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/aviso-legal"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/legal-notice"/>
@@ -1304,7 +1304,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/cookies</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/cookies"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/cookies"/>
@@ -1318,7 +1318,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/normas</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/normas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/community-guidelines"/>
@@ -1332,7 +1332,7 @@
   </url>
   <url>
     <loc>https://klendar.app/gl/eliminar-conta</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/eliminar-cuenta"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/delete-account"/>
@@ -1346,7 +1346,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
@@ -1360,7 +1360,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/nola-dabilen</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/como-funciona"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/how-it-works"/>
@@ -1374,7 +1374,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/aurkitu</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/descubre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/discover"/>
@@ -1388,7 +1388,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/arakatu</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/explorar"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/explore"/>
@@ -1402,7 +1402,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/partidak</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/partidos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/matches"/>
@@ -1416,7 +1416,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/taldeak</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/grupos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/groups"/>
@@ -1430,7 +1430,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/agenda</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/agenda"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-on"/>
@@ -1444,7 +1444,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/negozioentzat</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-business"/>
@@ -1458,7 +1458,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/erakundeentzat</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-entidades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-organisations"/>
@@ -1472,7 +1472,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/galderak</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/preguntas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/faq"/>
@@ -1486,7 +1486,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/berritasunak</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/novedades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-new"/>
@@ -1500,7 +1500,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/prentsa</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/prensa"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/press"/>
@@ -1514,7 +1514,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/guri-buruz</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/sobre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/about"/>
@@ -1528,7 +1528,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/irisgarritasuna</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/accesibilidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/accessibility"/>
@@ -1542,7 +1542,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/egoera</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/estado"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/status"/>
@@ -1556,7 +1556,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/iturriak</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/fuentes"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/sources"/>
@@ -1570,7 +1570,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/negozio-baldintzak</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/business-terms"/>
@@ -1584,7 +1584,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/laguntza</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/soporte"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/support"/>
@@ -1598,7 +1598,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/pribatutasuna</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/privacidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/privacy"/>
@@ -1612,7 +1612,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/baldintzak</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/terminos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/terms"/>
@@ -1626,7 +1626,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/lege-oharra</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/aviso-legal"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/legal-notice"/>
@@ -1640,7 +1640,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/cookieak</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/cookies"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/cookies"/>
@@ -1654,7 +1654,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/arauak</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/normas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/community-guidelines"/>
@@ -1668,7 +1668,7 @@
   </url>
   <url>
     <loc>https://klendar.app/eu/kontua-ezabatu</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/eliminar-cuenta"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/delete-account"/>
@@ -1682,7 +1682,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
@@ -1696,7 +1696,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/comment-ca-marche</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/como-funciona"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/how-it-works"/>
@@ -1710,7 +1710,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/decouvrir</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/descubre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/discover"/>
@@ -1724,7 +1724,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/explorer</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/explorar"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/explore"/>
@@ -1738,7 +1738,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/matchs</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/partidos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/matches"/>
@@ -1752,7 +1752,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/groupes</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/grupos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/groups"/>
@@ -1766,7 +1766,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/agenda</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/agenda"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-on"/>
@@ -1780,7 +1780,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/commerces</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-business"/>
@@ -1794,7 +1794,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/organisations</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-entidades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-organisations"/>
@@ -1808,7 +1808,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/faq</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/preguntas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/faq"/>
@@ -1822,7 +1822,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/nouveautes</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/novedades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-new"/>
@@ -1836,7 +1836,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/presse</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/prensa"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/press"/>
@@ -1850,7 +1850,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/a-propos</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/sobre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/about"/>
@@ -1864,7 +1864,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/accessibilite</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/accesibilidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/accessibility"/>
@@ -1878,7 +1878,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/etat</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/estado"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/status"/>
@@ -1892,7 +1892,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/sources</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/fuentes"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/sources"/>
@@ -1906,7 +1906,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/conditions-commerces</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/business-terms"/>
@@ -1920,7 +1920,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/assistance</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/soporte"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/support"/>
@@ -1934,7 +1934,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/confidentialite</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/privacidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/privacy"/>
@@ -1948,7 +1948,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/conditions</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/terminos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/terms"/>
@@ -1962,7 +1962,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/mentions-legales</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/aviso-legal"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/legal-notice"/>
@@ -1976,7 +1976,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/cookies</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/cookies"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/cookies"/>
@@ -1990,7 +1990,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/regles</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/normas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/community-guidelines"/>
@@ -2004,7 +2004,7 @@
   </url>
   <url>
     <loc>https://klendar.app/fr/supprimer-compte</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/eliminar-cuenta"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/delete-account"/>
@@ -2018,7 +2018,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
@@ -2032,7 +2032,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/so-gehts</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/como-funciona"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/how-it-works"/>
@@ -2046,7 +2046,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/entdecken</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/descubre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/discover"/>
@@ -2060,7 +2060,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/erkunden</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/explorar"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/explore"/>
@@ -2074,7 +2074,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/spiele</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/partidos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/matches"/>
@@ -2088,7 +2088,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/gruppen</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/grupos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/groups"/>
@@ -2102,7 +2102,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/kalender</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/agenda"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-on"/>
@@ -2116,7 +2116,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/fuer-geschaefte</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-business"/>
@@ -2130,7 +2130,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/fuer-organisationen</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-entidades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-organisations"/>
@@ -2144,7 +2144,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/faq</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/preguntas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/faq"/>
@@ -2158,7 +2158,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/neuigkeiten</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/novedades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-new"/>
@@ -2172,7 +2172,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/presse</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/prensa"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/press"/>
@@ -2186,7 +2186,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/ueber-uns</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/sobre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/about"/>
@@ -2200,7 +2200,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/barrierefreiheit</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/accesibilidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/accessibility"/>
@@ -2214,7 +2214,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/status</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/estado"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/status"/>
@@ -2228,7 +2228,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/quellen</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/fuentes"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/sources"/>
@@ -2242,7 +2242,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/geschaeftsbedingungen</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/business-terms"/>
@@ -2256,7 +2256,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/support</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/soporte"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/support"/>
@@ -2270,7 +2270,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/datenschutz</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/privacidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/privacy"/>
@@ -2284,7 +2284,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/nutzungsbedingungen</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/terminos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/terms"/>
@@ -2298,7 +2298,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/impressum</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/aviso-legal"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/legal-notice"/>
@@ -2312,7 +2312,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/cookies</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/cookies"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/cookies"/>
@@ -2326,7 +2326,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/regeln</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/normas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/community-guidelines"/>
@@ -2340,7 +2340,7 @@
   </url>
   <url>
     <loc>https://klendar.app/de/konto-loeschen</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/eliminar-cuenta"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/delete-account"/>
@@ -2354,7 +2354,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en"/>
@@ -2368,7 +2368,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/come-funziona</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/como-funciona"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/how-it-works"/>
@@ -2382,7 +2382,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/scopri</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/descubre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/discover"/>
@@ -2396,7 +2396,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/esplora</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/explorar"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/explore"/>
@@ -2410,7 +2410,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/partite</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/partidos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/matches"/>
@@ -2424,7 +2424,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/gruppi</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/grupos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/groups"/>
@@ -2438,7 +2438,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/agenda</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/agenda"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-on"/>
@@ -2452,7 +2452,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/per-attivita</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-business"/>
@@ -2466,7 +2466,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/per-enti</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/para-entidades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/for-organisations"/>
@@ -2480,7 +2480,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/domande</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/preguntas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/faq"/>
@@ -2494,7 +2494,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/novita</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/novedades"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/whats-new"/>
@@ -2508,7 +2508,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/stampa</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/prensa"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/press"/>
@@ -2522,7 +2522,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/chi-siamo</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/sobre"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/about"/>
@@ -2536,7 +2536,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/accessibilita</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/accesibilidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/accessibility"/>
@@ -2550,7 +2550,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/stato</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/estado"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/status"/>
@@ -2564,7 +2564,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/fonti</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/fuentes"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/sources"/>
@@ -2578,7 +2578,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/condizioni-attivita</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/negocios"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/business-terms"/>
@@ -2592,7 +2592,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/assistenza</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/soporte"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/support"/>
@@ -2606,7 +2606,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/privacy</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/privacidad"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/privacy"/>
@@ -2620,7 +2620,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/termini</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/terminos"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/terms"/>
@@ -2634,7 +2634,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/note-legali</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/aviso-legal"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/legal-notice"/>
@@ -2648,7 +2648,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/cookie</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/cookies"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/cookies"/>
@@ -2662,7 +2662,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/regole</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/normas"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/community-guidelines"/>
@@ -2676,7 +2676,7 @@
   </url>
   <url>
     <loc>https://klendar.app/it/elimina-account</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://klendar.app/eliminar-cuenta"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://klendar.app/en/delete-account"/>

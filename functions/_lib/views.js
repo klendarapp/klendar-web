@@ -1012,7 +1012,7 @@ export async function businessPage(param, lang, search = '') {
     rpcAll('business_closures', { p_business: id }),
     rpc('business_verified_review_count', { p_id: id }).then((n) => Number(n) || 0).catch(() => 0),
     // «El sitio»: lo que marca el negocio (terraza, apto para niños…).
-    rows('businesses', `select=amenities,price_level,crowd_enabled,entity_kind,kitchen_hours&id=eq.${id}`).then((r) => r[0] || {}).catch(() => ({})),
+    rows('businesses', `select=amenities,price_level,crowd_enabled,entity_kind,kitchen_hours,paused_until,closed_indefinitely_at&id=eq.${id}`).then((r) => r[0] || {}).catch(() => ({})),
     // «Pone el partido»: lo que pone los próximos 7 días (opcional).
     partidosDelBar(id, lang, zonaDe(b)).catch(() => ''),
     // «Acepta grupos» y sus sorteos abiertos (tanda C; opcionales).
@@ -1214,6 +1214,11 @@ export async function businessPage(param, lang, search = '') {
   // Todo lo de la ficha, en la hora del negocio (Canarias, una menos).
   const tz = zonaDe(b);
   const ayerCerrado = await ayerCerradoP;
+  // «Cerrar por hoy»: hoy cuenta como cerrado («Cerrado · abre mañana a
+  // las…»). Antes la ficha seguía diciendo «Abierto» (revisión 3-12, A16; como
+  // la app). «Hasta nuevo aviso» lo dice su propio aviso.
+  const cerradoPorHoy = !local.closed_indefinitely_at && !!local.paused_until
+    && Date.parse(local.paused_until) > Date.now();
   const SA = KA.t(lang);
   const fechasOrg = organizador ? events
     .map((o) => ({ offer_id: o.id, title: o.title, starts_at: o.event_at || o.redeem_start_at, time_zone: tz,
@@ -1504,7 +1509,7 @@ ${traducir(lang, `business:${b.id}`, '')}${ver === 'preguntas' ? `\n${PREGUNTAS_
   const colaFicha = !organizador && !parado;
   const estadoHtml = horario
     ? `<details class="estado-neg">
-        <summary><span class="estado-hoy" hidden data-horario="${esc(JSON.stringify(horas))}" data-cierres="${esc(JSON.stringify([...(ayerCerrado ? [{ starts_on: KZ.hoy(tz, -1), ends_on: KZ.hoy(tz, -1) }] : []), ...cierres.map((c) => ({ starts_on: c.starts_on, ends_on: c.ends_on }))]))}" data-tz="${esc(tz)}" data-lang="${en ? 'en' : 'es'}"${cocina ? ` data-cocina="${esc(JSON.stringify(cocina))}"` : ''}${Object.keys(diasOtro).length ? ` data-dias="${esc(JSON.stringify(diasOtro))}"` : ''}></span>${crowdOn ? `<span class="sitio-ahora" data-sitio-ahora="${esc(b.id)}" hidden></span>` : ''}<span class="estado-fb">${S.hours}</span>${flecha}</summary>
+        <summary><span class="estado-hoy" hidden data-horario="${esc(JSON.stringify(horas))}" data-cierres="${esc(JSON.stringify([...(ayerCerrado ? [{ starts_on: KZ.hoy(tz, -1), ends_on: KZ.hoy(tz, -1) }] : []), ...(cerradoPorHoy ? [{ starts_on: KZ.hoy(tz), ends_on: KZ.hoy(tz) }] : []), ...cierres.map((c) => ({ starts_on: c.starts_on, ends_on: c.ends_on }))]))}" data-tz="${esc(tz)}" data-lang="${en ? 'en' : 'es'}"${cocina ? ` data-cocina="${esc(JSON.stringify(cocina))}"` : ''}${Object.keys(diasOtro).length ? ` data-dias="${esc(JSON.stringify(diasOtro))}"` : ''}></span>${crowdOn ? `<span class="sitio-ahora" data-sitio-ahora="${esc(b.id)}" hidden></span>` : ''}<span class="estado-fb">${S.hours}</span>${flecha}</summary>
         <div class="estado-dentro">
           <h3 class="side-h">${S.hours}</h3>${horario}${horarioCocina}
           ${festivoAviso ? '' : festivo}

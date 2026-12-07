@@ -793,7 +793,7 @@ function indiceFicha(v, b, cats, carta) {
     ${esPropietario() ? `<section class="card indice zona-delicada" aria-labelledby="zonaFicha">
       <h2 id="zonaFicha">Zona delicada · solo el propietario</h2>
       ${fila('datos', 'Descargar los datos del negocio', '')}
-      ${fila('baja', 'Dar de baja el negocio', I18N.t('Cerrar hasta nuevo aviso, cancelar la suscripción, traspasarlo o eliminarlo'), { peligro: true, href: '/panel/baja' })}
+      ${fila('baja', 'Dar de baja el negocio', I18N.t('Cancelar la suscripción, traspasarlo o eliminarlo'), { peligro: true, href: '/panel/baja' })}
     </section>` : ''}`;
 }
 
@@ -905,6 +905,11 @@ async function parteFicha(v, parte, b, cats) {
       horario = editorHorario($('[data-horario]', v), horario ? horario.valor() : b.opening_hours, conHorario, { vacio: true });
       conHorario();
       if (typeof cerrAvisoHorario === 'function') cerrAvisoHorario($('[data-cerr-aviso]', v));
+      // «Días cerrados» va con el horario (Iván, 3-12, C108): festivos y vacaciones.
+      const enlaceCerrados = document.createElement('p');
+      enlaceCerrados.className = 'muted';
+      enlaceCerrados.innerHTML = `<a href="/panel/cerrados">${esc(I18N.t('Días cerrados'))}</a> · ${esc(I18N.t('Vacaciones, festivos, obras. Esos días no sales como abierto ni salen tus ofertas y eventos de esos días (lo de otros días, sí). Se paga igual.'))}`;
+      $('[data-horario]', v).after(enlaceCerrados);
       cocina = editorHorario($('[data-cocina]', v), cocina ? cocina.valor() : (b.kitchen_hours || b.opening_hours));
       $('#cocinaOn', v).onchange = (e) => { cocinaOn = e.target.checked; $('[data-cocina]', v).hidden = !cocinaOn; };
     }
