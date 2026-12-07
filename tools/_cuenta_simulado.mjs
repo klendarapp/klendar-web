@@ -84,6 +84,14 @@ export async function conSesionCuenta(ctx, extra = {}) {
     if (p.startsWith('/auth/v1/factors')) return json([]);
     if (p.startsWith('/rest/v1/rpc/')) {
       const fn = p.slice('/rest/v1/rpc/'.length);
+      // `start_booking` (revisión 3-12, A34) es `start_redemption` con las
+      // respuestas y el teléfono: sin una suya, la de `start_redemption`.
+      if (fn === 'start_booking' && !(fn in R) && 'start_redemption' in R) {
+        let args = {};
+        try { args = route.request().postDataJSON() || {}; } catch { /* */ }
+        const r = typeof R.start_redemption === 'function' ? R.start_redemption(args) : R.start_redemption;
+        return json(r && typeof r === 'object' ? { ...r, answers: 'ok', phone: 'ok' } : r);
+      }
       if (fn in R) {
         let args = {};
         try { args = route.request().postDataJSON() || {}; } catch { /* */ }

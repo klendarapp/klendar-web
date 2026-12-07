@@ -146,7 +146,12 @@ async function codigo(vp, edad) {
     const path = new URL(route.request().url()).pathname;
     const json = (b) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
     if (path.startsWith('/auth/v1/user')) return json(USER);
-    if (path.startsWith('/rest/v1/rpc/')) { const r = rpc[path.slice('/rest/v1/rpc/'.length)]; return json(r === undefined ? null : r); }
+    if (path.startsWith('/rest/v1/rpc/')) {
+      const fn = path.slice('/rest/v1/rpc/'.length);
+      // `start_booking` (revisión 3-12, A34): la reserva con respuestas y teléfono, que es la de `start_redemption`.
+      const r = rpc[fn] ?? (fn === 'start_booking' ? rpc.start_redemption : undefined);
+      return json(r === undefined ? null : r);
+    }
     if (path.startsWith('/rest/v1/')) return json([]);
     return json({});
   });

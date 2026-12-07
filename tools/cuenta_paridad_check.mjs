@@ -57,7 +57,8 @@ function supabaseFalso(estado) {
     if (p.startsWith('/rest/v1/rpc/')) {
       const fn = p.slice('/rest/v1/rpc/'.length);
       estado.llamadas.push([fn, body]);
-      const r = estado.rpc[fn];
+      // `start_booking` (revisión 3-12, A34): la reserva con respuestas y teléfono, que es la de `start_redemption`.
+      const r = estado.rpc[fn] ?? (fn === 'start_booking' ? estado.rpc.start_redemption : undefined);
       if (r !== undefined) return json(typeof r === 'function' ? r(body) : r);
       return json(null);
     }
