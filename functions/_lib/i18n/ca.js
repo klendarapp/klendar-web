@@ -249,6 +249,8 @@ export default {
   "Distancia": "Distància",
   "Domingo": "Diumenge",
   "Durante el partido.": "Durant el partit.",
+  "Día anterior": "Dia anterior",
+  "Día siguiente": "Dia següent",
   "Día y hora": "Dia i hora",
   "Días": "Dies",
   "Dónde": "On",

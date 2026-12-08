@@ -102,3 +102,10 @@ a.mes-dlg-mes:hover, button.mes-dlg-mes:hover:not(:disabled) { background: color
   .mes-titulo:active, .mes-dlg-mes:active:not(:disabled) { transform: none; }
   .mes-despliega { transition: none; }
 }
+
+/* La cabecera de la lista del día (B8): ‹ Hoy · jueves, 1 de diciembre ›.
+   Las flechas, como las del mes; deslizar de lado sobre ella cambia de día
+   (el scroll vertical, para la página). */
+.dia-cab { display: flex; align-items: center; gap: 2px; min-width: 0; touch-action: pan-y; }
+.dia-cab > .dia-nav:first-child { margin-left: -10px; }
+.dia-cab .dia-h { margin: 0; min-width: 0; text-wrap: balance; }

@@ -215,6 +215,8 @@ const APP_EN = {
   "Calendario": "Calendar",
   "Hoy": "Today",
   "Mes anterior": "Previous month",
+  "Día anterior": "Previous day",
+  "Día siguiente": "Next day",
   "Mes siguiente": "Next month",
   // El selector de mes del calendario (2026-12-01), como la app.
   "Cambiar de mes": "Change month",

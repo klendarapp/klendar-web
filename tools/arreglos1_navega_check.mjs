@@ -9,6 +9,9 @@
 //        palabras); Ajustes › Notificaciones solo lleva allí.
 //   A92  Los avisos van aparte de «Ofertas cerca de ti» y se dice; un aviso
 //        «Donde esté» sin tu última posición sale «en pausa» con el porqué.
+//   B8   La lista del día: ‹ › en su cabecera («Hoy · …») y deslizar con el
+//        dedo sobre ella, en Explorar › Calendario y Planes › Calendario; con el
+//        teclado, el foco vuelve a la flecha en el día nuevo.
 //
 // Con la web en local (serve_dev con la base simulada, _web_con_datos.mjs) y
 // la autenticación de mentira: no toca dev ni prod.
@@ -16,6 +19,7 @@
 //   PW=<ruta a playwright> node tools/arreglos1_navega_check.mjs
 import { playwright, REF, SUPA } from './_supabase_simulado.mjs';
 import { webConDatos } from './_web_con_datos.mjs';
+import { conSesionCuenta } from './_cuenta_simulado.mjs';
 
 const { chromium } = playwright();
 const web = await webConDatos({ puerto: Number(process.env.PORT || 9361) });
@@ -50,6 +54,8 @@ try {
       if (p === '/auth/v1/verify') { visto.verify.push(body); return json(TOKENS); }
       if (p === '/auth/v1/user') return json(USER);
       if (p.startsWith('/rest/v1/rpc/my_consents')) return json({ terms_accepted_at: '2026-01-01T00:00:00Z', terms_outdated: false, has_display_name: true });
+      // Ya se le preguntó por sus gustos (si no, «Tu cuenta» salta a «¿Qué te gusta?»).
+      if (p.startsWith('/rest/v1/rpc/my_tastes')) return json({ c: [] });
       if (p.startsWith('/rest/v1/')) return json(null);
       return route.fallback();
     });
@@ -151,6 +157,73 @@ try {
     if (!opc.conDondeEste && opc.conDondeEste !== undefined) {
       ok(!llamadas.some(([f]) => f === 'my_nearby_location'), 'A92. sin «Donde esté» no pregunta por tu posición');
     }
+    await ctx.close();
+  }
+
+  // ── B8 ───────────────────────────────────────────────────────────────────
+  const hoyMadrid = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const masDia = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  for (const [sitio, ruta] of [['Explorar', '/explorar?vista=calendario'], ['Planes', '/cuenta/planes?vista=calendario']]) {
+    const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', hasTouch: true, isMobile: true });
+    await web.conDatos(ctx);
+    if (sitio === 'Planes') await conSesionCuenta(ctx);
+    const pg = await ctx.newPage();
+    const errores = [];
+    pg.on('pageerror', (e) => errores.push(e.message));
+    pg.setDefaultTimeout(20000);
+    await pg.goto(`${BASE}${ruta}`, { waitUntil: 'load' });
+    await pg.waitForSelector('[data-dia-cab] h2');
+    const titulo = () => pg.$eval('[data-dia-cab] h2', (h) => h.textContent.trim());
+    const diaUrl = () => new URL(pg.url()).searchParams.get('dia');
+    ok(/^Hoy · /.test(await titulo()), `B8. ${sitio}: la cabecera del día, «Hoy · …»`, await titulo());
+    const ant = pg.locator('[data-dia-cab] a[data-dia-paso="-1"]');
+    const sig = pg.locator('[data-dia-cab] a[data-dia-paso="1"]');
+    ok(await sig.count() === 1 && await sig.getAttribute('aria-label') === 'Día siguiente', `B8. ${sitio}: «Día siguiente» (›)`);
+    // Explorar empieza hoy: sin día de antes (el hueco); Planes va un año atrás.
+    ok(sitio === 'Explorar' ? await ant.count() === 0 && await pg.locator('[data-dia-cab] span.dia-nav').count() === 1 : await ant.count() === 1,
+      `B8. ${sitio}: ‹ ${sitio === 'Explorar' ? 'apagado hoy (el primer día)' : 'también hoy (va un año atrás)'}`);
+    // El título cambia (Explorar recarga; Planes vuelve a pintar).
+    const esperaTitulo = (antes) => pg.waitForFunction((a) => {
+      const t = document.querySelector('[data-dia-cab] h2')?.textContent.trim();
+      return t && t !== a;
+    }, antes).catch(() => {});
+    const manana = String(Number(masDia(hoyMadrid, 1).slice(8)));
+    let antes = await titulo();
+    await sig.click();
+    await pg.waitForFunction((d) => new URL(location.href).searchParams.get('dia') === d, masDia(hoyMadrid, 1));
+    await esperaTitulo(antes);
+    // Explorar dice «Mañana · …»; Planes, como la app, solo «Hoy».
+    ok(!/^Hoy/.test(await titulo()) && (await titulo()).includes(` ${manana} `) && (sitio === 'Planes' || /^Mañana · /.test(await titulo())),
+      `B8. ${sitio}: › pasa a mañana`, `${await titulo()} ${diaUrl()}`);
+    // Deslizar con el dedo sobre la cabecera, a la derecha: el día de antes.
+    const cdp = await ctx.newCDPSession(pg);
+    // Con mes-selector.js ya cargado (va con `defer`) y en medio de la
+    // pantalla (abajo está la barra de pestañas).
+    await pg.waitForLoadState('load');
+    await pg.waitForFunction(() => typeof window.KL_MES?.diaFoco === 'function');
+    await pg.locator('[data-dia-cab]').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    const b = await pg.locator('[data-dia-cab] h2').boundingBox();
+    const x0 = b.x + b.width / 2;
+    // Un punto del título que no tape nada (la barra de pestañas va fija abajo).
+    const y0 = await pg.evaluate(([x, y1, y2]) => {
+      for (let y = y1 + 2; y < y2; y += 2) if (document.elementFromPoint(x, y)?.closest('[data-dia-cab]')) return y;
+      return (y1 + y2) / 2;
+    }, [x0, b.y, b.y + b.height]);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0, id: 1 }] });
+    for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + 12 * i, y: y0 + i * 0.3, id: 1 }] });
+    antes = await titulo();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await pg.waitForFunction((d) => new URL(location.href).searchParams.get('dia') === d, hoyMadrid).catch(() => {});
+    await esperaTitulo(antes);
+    ok(diaUrl() === hoyMadrid && /^Hoy · /.test(await titulo()), `B8. ${sitio}: deslizar a la derecha sobre la cabecera vuelve a hoy`, `${diaUrl()} ${await titulo()}`);
+    // Con el teclado, el foco sigue en la flecha en el día nuevo.
+    await pg.focus('[data-dia-cab] a[data-dia-paso="1"]');
+    await pg.keyboard.press('Enter');
+    await pg.waitForFunction((d) => new URL(location.href).searchParams.get('dia') === d, masDia(hoyMadrid, 1));
+    await pg.waitForFunction(() => document.activeElement?.matches?.('[data-dia-cab] a[data-dia-paso="1"]'), null, { timeout: 5000 }).catch(() => {});
+    ok(await pg.evaluate(() => document.activeElement?.matches?.('[data-dia-cab] a[data-dia-paso="1"]')), `B8. ${sitio}: con el teclado, el foco vuelve a ›`);
+    ok(await pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `B8. ${sitio}: sin desplazamiento de lado`);
+    ok(!errores.length, `B8. ${sitio}: sin errores en la página`, errores.join(' | '));
     await ctx.close();
   }
 } finally {

@@ -249,6 +249,8 @@ export default {
   "Distancia": "Entfernung",
   "Domingo": "Sonntag",
   "Durante el partido.": "Während des Spiels.",
+  "Día anterior": "Vorheriger Tag",
+  "Día siguiente": "Nächster Tag",
   "Día y hora": "Tag und Uhrzeit",
   "Días": "Tage",
   "Dónde": "Wo",

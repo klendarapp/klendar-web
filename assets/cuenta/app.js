@@ -2346,6 +2346,12 @@ function planesCalendario({ saved, reds, zona, params }) {
   }
   const delDia = porDia.get(dia)?.filas || [];
   const titulo = dia === hoy ? `${t('Hoy')} · ${largo(dia)}` : largo(dia).charAt(0).toUpperCase() + largo(dia).slice(1);
+  // El día de antes y el de después (B8, como la app): en los límites del
+  // calendario (del 1 del mes de hace un año al último del de dentro de uno).
+  const masDia = (iso, n) => { const [a, b, c] = iso.split('-').map(Number); return diaLocal(new Date(a, b - 1, c + n)); };
+  const [maxY, maxM] = max.split('-').map(Number);
+  const diaAnt = masDia(dia, -1) >= `${min}-01` ? masDia(dia, -1) : null;
+  const diaSig = masDia(dia, 1) <= diaLocal(new Date(maxY, maxM, 0)) ? masDia(dia, 1) : null;
   // La cabecera del mes, la misma en toda la web (/assets/mes-selector.js):
   // ‹ el mes ▾ (Hoy) ›. El título abre «Cambiar de mes» (de hace 12 meses a
   // dentro de 12, como las flechas); «Hoy», si no se ve hoy.
@@ -2366,7 +2372,12 @@ function planesCalendario({ saved, reds, zona, params }) {
       <p class="pl-leyenda"><span><i class="pe"></i>${esc(t('Eventos'))}</span><span><i class="pf"></i>${esc(t('Ofertas'))}</span></p>
     </section>
     <section class="pl-lista">
-      <h2 class="seccion-t">${esc(titulo)}</h2>
+      ${window.KL_MES.diaCab({
+    id: 'plDia', titulo, clase: 'seccion-t',
+    ant: diaAnt ? { href: enlace({ mes: diaAnt.slice(0, 7), dia: diaAnt }) } : null,
+    sig: diaSig ? { href: enlace({ mes: diaSig.slice(0, 7), dia: diaSig }) } : null,
+    textos: { ant: t('Día anterior'), sig: t('Día siguiente') },
+  })}
       ${delDia.length ? `<div class="olist">${delDia.join('')}</div>` : `<p class="muted">${esc(t('Nada guardado para este día.'))}</p>`}
     </section>
   </div>`;
@@ -2422,6 +2433,8 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
   if (enCalendario) {
     pinta(`${cabecera}${planesCalendario({ saved: [...saved, ...savedPast], reds, zona, params })}`);
     window.KL_MES.monta(view.querySelector('[data-mes-cab]'));
+    // Tras ‹ › con el teclado, el foco en la misma flecha (B8).
+    window.KL_MES.diaFoco();
     return;
   }
   // Vacío de verdad: sin un turno ni un pedido a la vista (como la app).

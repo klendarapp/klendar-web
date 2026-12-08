@@ -4,6 +4,8 @@
 //   A96  La imagen para historias con su fecha, nunca «Hoy»: «Jue 4 dic ·
 //        14:15–16:15», una noche del día en que empieza y lo que dura días
 //        «… · hasta el sáb 6 dic» (`cuando` de assets/historia.js).
+//   B8   La cabecera de la lista del día con ‹ › (`KL_MES.diaCab`), en
+//        Explorar y en Planes de «Tu cuenta».
 //   C83  «Hazle una foto…» solo si se pueden leer fotos (Publicar del panel) y,
 //        si se llega sin poder, «Ahora no se pueden leer fotos…» en vez del
 //        formulario en blanco (panel/foto.js).
@@ -81,6 +83,22 @@ function funcion(src, nombre, previo = '', extra = '') {
   const c2 = caja();
   await hazFoto({ available: false }).oferta(c2, {});
   ok('C83. sin pedir la foto (el formulario de siempre): nada', c2.innerHTML === '' && toasts.length === 1);
+}
+
+// B8 — la cabecera del día (assets/mes-selector.js, la usa también Explorar).
+{
+  await import('../assets/mes-selector.js');
+  const KM = globalThis.KL_MES;
+  const html = KM.diaCab({ id: 'diaTitulo', titulo: 'Hoy · jueves, 1 de diciembre', ant: null, sig: { href: '/explorar?dia=2026-12-02#dia' },
+    textos: { ant: 'Día anterior', sig: 'Día siguiente' } });
+  ok('B8. ‹ › alrededor del título: sin día de antes, el hueco', /data-dia-cab/.test(html) && /<h2 id="diaTitulo"/.test(html)
+    && /<span class="mes-nav dia-nav" aria-hidden="true"><\/span>/.test(html)
+    && /<a class="mes-nav dia-nav" href="\/explorar\?dia=2026-12-02#dia" aria-label="Día siguiente" data-dia-paso="1">/.test(html), html);
+  const ex = lee('functions/_lib/explore.js');
+  ok('B8. Explorar la usa, de hoy al último día del calendario', /KMES\.diaCab\(/.test(ex) && /masDia\(dia, -1\) >= hoy/.test(ex)
+    && /prevDay: 'Día anterior'/.test(ex) && /prevDay: 'Previous day'/.test(ex));
+  const ap = lee('assets/cuenta/app.js');
+  ok('B8. Planes de «Tu cuenta» la usa y devuelve el foco', /window\.KL_MES\.diaCab\(/.test(ap) && /window\.KL_MES\.diaFoco\(\)/.test(ap));
 }
 
 console.log(fallos ? `\n${fallos} fallos` : '\nTodo bien.');

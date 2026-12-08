@@ -12,6 +12,8 @@
 //   600 px; en el centro, si no.
 // - «Hoy» (nombre accesible «Volver a hoy») solo si no se ve hoy.
 // - Deslizar en táctil sobre la rejilla del mes = la flecha de ese lado.
+// - La lista del día, debajo, con su cabecera `diaCab`: ‹ el día › (B8);
+//   deslizar sobre ella cambia de día.
 // - El mes nuevo entra deslizándose desde su lado; se anuncia a los lectores
 //   de pantalla (o el foco vuelve al título, que ya lo dice).
 //
@@ -95,7 +97,34 @@
       </div>`;
   }
 
-  const KL_MES = { cabecera, sumaMes, PLANTILLA };
+  /**
+   * La cabecera de la lista del día (revisión del 3-12, B8; como la app,
+   * `DayHeader`):
+   *
+   *   [‹]  Hoy · jueves, 1 de diciembre  [›]
+   *
+   * Las flechas son enlaces al día de antes y al de después (sin él, el
+   * hueco, para que el título no se mueva) y, en táctil, deslizar sobre esta
+   * cabecera, y solo sobre ella (la lista de debajo tiene galerías que se
+   * deslizan), es la flecha de ese lado. Opciones:
+   *   id        el id del h2; titulo: «Hoy · jueves, 1 de diciembre»
+   *   ant, sig  { href } | null
+   *   textos    { ant: 'Día anterior', sig: 'Día siguiente' }
+   *   iconos    { ant, sig } (opcional: los chevrones de siempre)
+   *   clase     una clase más para el h2 (opcional)
+   */
+  function diaCab(o) {
+    const f = (lado) => {
+      const x = o[lado];
+      const ico = (o.iconos && o.iconos[lado]) || CHEVRON[lado];
+      return x && x.href
+        ? `<a class="mes-nav dia-nav" href="${esc(x.href)}" aria-label="${esc(o.textos[lado])}" data-dia-paso="${lado === 'ant' ? -1 : 1}">${ico}</a>`
+        : '<span class="mes-nav dia-nav" aria-hidden="true"></span>';
+    };
+    return `<div class="dia-cab" data-dia-cab>${f('ant')}<h2 id="${esc(o.id)}" class="dia-h${o.clase ? ` ${o.clase}` : ''}">${esc(o.titulo)}</h2>${f('sig')}</div>`;
+  }
+
+  const KL_MES = { cabecera, diaCab, sumaMes, PLANTILLA };
   globalThis.KL_MES = KL_MES;
   if (typeof module === 'object' && module && module.exports) module.exports = KL_MES;
   if (typeof document === 'undefined') return;
@@ -365,13 +394,65 @@
   }
 
   KL_MES.monta = monta;
+
+  // ── La cabecera del día (B8): deslizar sobre ella y el foco ──────────────
+  // Con delegación: vale para lo pintado en el servidor (Explorar) y para lo
+  // que pinta «Tu cuenta» después. Con el teclado, la flecha pulsada vuelve a
+  // tener el foco en el día nuevo (Explorar recarga la página).
+  const DIA_FOCO = 'kl-dia-flecha';
+  let pd = null; // { id, x, y, cab }
+  let diaAcaba = 0;
+  document.addEventListener('pointerdown', (e) => {
+    const cab = e.target && e.target.closest && e.target.closest('[data-dia-cab]');
+    pd = cab && e.pointerType === 'touch' && e.isPrimary ? { id: e.pointerId, x: e.clientX, y: e.clientY, cab } : null;
+  });
+  const diaFin = (e) => {
+    if (!pd || e.pointerId !== pd.id) return;
+    const dx = e.clientX - pd.x;
+    const dy = e.clientY - pd.y;
+    const cab = pd.cab;
+    pd = null;
+    if (e.type !== 'pointerup' || Math.abs(dx) < UMBRAL || Math.abs(dx) <= 1.5 * Math.abs(dy)) return;
+    const f = cab.querySelector(`a[data-dia-paso="${dx < 0 ? 1 : -1}"]`);
+    if (!f) return;
+    diaAcaba = Date.now();
+    f.click();
+  };
+  document.addEventListener('pointerup', diaFin);
+  document.addEventListener('pointercancel', diaFin);
+  document.addEventListener('click', (e) => {
+    const f = e.target && e.target.closest && e.target.closest('a[data-dia-paso]');
+    if (!f) return;
+    // El toque que termina un deslizamiento sobre una flecha no la pulsa dos veces.
+    if (e.isTrusted && e.detail > 0 && Date.now() - diaAcaba < 400) { e.preventDefault(); return; }
+    try { if (e.detail === 0 && e.isTrusted) sessionStorage.setItem(DIA_FOCO, f.dataset.diaPaso); } catch (er) { /* sin sessionStorage */ }
+  }, true);
+  /** Tras cambiar de día con el teclado, el foco en la misma flecha (o en el
+   * título si a ese lado ya no hay día). */
+  function diaFoco() {
+    let paso = null;
+    try { paso = sessionStorage.getItem(DIA_FOCO); sessionStorage.removeItem(DIA_FOCO); } catch (e) { /* */ }
+    if (!paso) return;
+    const pon = () => {
+      const cab = document.querySelector('[data-dia-cab]');
+      if (!cab) return;
+      const f = cab.querySelector(`a[data-dia-paso="${paso}"]`);
+      if (f) f.focus({ preventScroll: true });
+      else { const h = cab.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+    };
+    // Explorar recarga con `#dia`: al ir al ancla tras cargar, el navegador
+    // quita el foco; se pone después.
+    if (document.readyState === 'complete') pon();
+    else addEventListener('load', () => setTimeout(pon, 0), { once: true });
+  }
+  KL_MES.diaFoco = diaFoco;
   // Al volver con «Atrás» a una página guardada (bfcache), la rejilla que se
   // iba deslizando, en su sitio.
   addEventListener('pageshow', (e) => {
     if (e.persisted) document.querySelectorAll('[data-mes-rejilla]').forEach((r) => { r.style.transform = ''; r.style.opacity = ''; r.style.transition = ''; });
   });
   // Lo pintado en el servidor (Explorar) se monta solo.
-  const todas = () => document.querySelectorAll('[data-mes-cab][data-mes-href]:not([data-mes-montado])').forEach((c) => monta(c));
+  const todas = () => { document.querySelectorAll('[data-mes-cab][data-mes-href]:not([data-mes-montado])').forEach((c) => monta(c)); diaFoco(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', todas);
   else todas();
 })();

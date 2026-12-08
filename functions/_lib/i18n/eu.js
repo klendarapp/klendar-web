@@ -249,6 +249,8 @@ export default {
   "Distancia": "Distantzia",
   "Domingo": "Igandea",
   "Durante el partido.": "Partidak irauten duen bitartean.",
+  "Día anterior": "Aurreko eguna",
+  "Día siguiente": "Hurrengo eguna",
   "Día y hora": "Eguna eta ordua",
   "Días": "Egunak",
   "Dónde": "Non",

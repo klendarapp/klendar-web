@@ -88,7 +88,7 @@ const T = (en) => trObj(en, {
       seeMap: 'Ver en el mapa', seeCal: 'Ver el calendario', seeList: 'Ver en lista',
       filters: 'Filtros', filtersN: (n) => (n === 1 ? 'Filtros, 1 puesto' : `Filtros, ${n} puestos`), showResults: 'Ver resultados', close: 'Cerrar',
       mapNo: 'El mapa no se puede cargar ahora mismo. En la lista está lo mismo.', onMap: (n) => `${n} en el mapa`,
-      prevMonth: 'Mes anterior', nextMonth: 'Mes siguiente', legendEv: 'Eventos', legendFl: 'Ofertas',
+      prevMonth: 'Mes anterior', nextMonth: 'Mes siguiente', prevDay: 'Día anterior', nextDay: 'Día siguiente', legendEv: 'Eventos', legendFl: 'Ofertas',
       dayPlans: (n) => (n === 0 ? 'Sin planes' : `${n} ${n === 1 ? 'plan' : 'planes'}`), dayNone: 'Nada este día',
       dayNoneBody: 'Prueba otro día o cambia los filtros.', todayPill: 'Hoy',
       changeMonth: 'Cambiar de mes', prevYear: 'Año anterior', nextYear: 'Año siguiente', backToday: 'Volver a hoy',
@@ -234,7 +234,7 @@ const T = (en) => trObj(en, {
       filters: 'Filters', filtersN: (n) => `Filters, ${n} on`, showResults: 'Show results', close: 'Close',
       mapNo: "The map can't load right now. The list shows the same results.", onMap: (n) => `${n} on the map`,
       // Calendario (la agenda de la app).
-      prevMonth: 'Previous month', nextMonth: 'Next month', legendEv: 'Events', legendFl: 'Offers',
+      prevMonth: 'Previous month', nextMonth: 'Next month', prevDay: 'Previous day', nextDay: 'Next day', legendEv: 'Events', legendFl: 'Offers',
       dayPlans: (n) => (n === 0 ? 'No plans' : `${n} ${n === 1 ? 'plan' : 'plans'}`), dayNone: 'Nothing this day',
       dayNoneBody: 'Try another day or change the filters.', todayPill: 'Today',
       // El selector de mes (como `MonthCalendar` en la app).
@@ -817,7 +817,7 @@ const dos = (n) => String(n).padStart(2, '0');
 /** El calendario llega a este mes y los 12 siguientes (13), como la app. */
 const MESES_CAL = 12;
 /** El `?v=` de la cabecera del mes y su selector (/assets/mes-selector.*). */
-const MES_V = '20261202titulo';
+const MES_V = '20261207dia';
 /** Los días (AAAA-MM-DD, hora de Madrid) que cuentan con «¿Cuándo?», o null
  * sin él: el calendario solo marca esos y abre en el primero (como la app,
  * `whenDays`). */
@@ -872,6 +872,11 @@ function calendarioHtml({ items, lang, S, link, mes, dia, hoy, delDiaParte = nul
   const hoyMes = hoy.slice(0, 7);
   const anterior = mes > hoyMes ? sumaMes(mes, -1) : null;
   const siguiente = mes < sumaMes(hoyMes, MESES_CAL) ? sumaMes(mes, 1) : null;
+  // El día de antes y el de después (B8): de hoy al último día del calendario.
+  const masDia = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  const ultimoDia = (() => { const [yy, mm] = sumaMes(hoyMes, MESES_CAL).split('-').map(Number); return `${yy}-${dos(mm)}-${dos(new Date(Date.UTC(yy, mm, 0)).getUTCDate())}`; })();
+  const diaAnt = masDia(dia, -1) >= hoy ? masDia(dia, -1) : null;
+  const diaSig = masDia(dia, 1) <= ultimoDia ? masDia(dia, 1) : null;
 
   const celdas = [];
   for (let i = 0; i < hueco; i++) celdas.push('<span class="cal-dia vacio-dia" aria-hidden="true"></span>');
@@ -939,7 +944,14 @@ function calendarioHtml({ items, lang, S, link, mes, dia, hoy, delDiaParte = nul
     </section>
     <section class="cal-lista" id="dia" aria-labelledby="diaTitulo">
       <div class="cal-lista-cab">
-        <h2 id="diaTitulo">${esc(rel(dia) ? `${rel(dia)} · ${largo(dia)}` : largo(dia).charAt(0).toUpperCase() + largo(dia).slice(1))}</h2>
+        ${KMES.diaCab({
+    id: 'diaTitulo',
+    titulo: rel(dia) ? `${rel(dia)} · ${largo(dia)}` : largo(dia).charAt(0).toUpperCase() + largo(dia).slice(1),
+    ant: diaAnt ? { href: `${link({ dia: diaAnt, mes: diaAnt.slice(0, 7) })}#dia` } : null,
+    sig: diaSig ? { href: `${link({ dia: diaSig, mes: diaSig.slice(0, 7) })}#dia` } : null,
+    textos: { ant: S.prevDay, sig: S.nextDay },
+    iconos: { ant: ic('izq', 22), sig: ic('der', 22) },
+  })}
         <span class="muted cal-n"${nDia ? '' : ' hidden'}>${nDia ? esc(S.dayPlans(nDia)) : ''}</span>
         ${nDia > 1 ? orden : ''}
       </div>
