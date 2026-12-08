@@ -4542,5 +4542,8 @@ KL_DIC('eu', {
   "Si reservan para varios, se pregunta por cada uno (tallas, menús…).": "Hainbatentzat erreserbatzen badute, bakoitzari galdetzen zaio (neurriak, menuak…).",
   "Persona {n}": "{n}. pertsona",
   "1 persona ha respondido": "Pertsona batek erantzun du",
-  "{n} personas han respondido": "{n} pertsonak erantzun dute"
+  "{n} personas han respondido": "{n} pertsonak erantzun dute",
+  "Sin conexión: 1 toque sin enviar. Se manda solo en cuanto vuelva la red, aunque salgas de aquí.": "Konexiorik gabe: ukitu 1 bidali gabe. Sarea itzultzean berez bidaliko da, hemendik irten arren.",
+  "Sin conexión: {n} toques sin enviar. Se mandan solos en cuanto vuelva la red, aunque salgas de aquí.": "Konexiorik gabe: {n} ukitu bidali gabe. Sarea itzultzean berez bidaliko dira, hemendik irten arren.",
+  "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Konexiorik gabe: {hora}etako zerrenda da. Norbait sartzen uzteko, eskaneatu bere QRa."
 });

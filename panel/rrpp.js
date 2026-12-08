@@ -698,14 +698,33 @@ function rrppEnlaceHtml(l) {
 async function rrppPuerta(caja, alValidar) {
   if (!caja) return;
   let primera;
-  try { primera = rrppOk(await rpc('door_list', { p_business: BIZ.id, p_query: null })); } catch { caja.innerHTML = ''; return; }
+  // Sin red, la última copia guardada (A63), con su hora y sin «Validar».
+  let copia = null;
+  try {
+    primera = rrppOk(await rpc('door_list', { p_business: BIZ.id, p_query: null }));
+    rrppGuardaCopia(BIZ.id, primera?.items || []);
+  } catch (e) {
+    copia = rrppSinRed(e) ? rrppCopia(BIZ.id) : null;
+    if (!copia) { caja.innerHTML = ''; return; }
+    primera = { items: copia.items };
+  }
   if (!caja.isConnected) return;
   if (!(primera?.items || []).length) { caja.innerHTML = ''; return; }
   caja.innerHTML = `<div class="card" style="margin-top:18px"><h2>${esc(bi('Buscar en las listas de esta noche', "Search tonight's lists"))}</h2>
     <div class="toolbar"><input id="rrppBusca" class="grow" type="search" autocomplete="off"
       placeholder="${esc(bi('Nombre de la persona o del RRPP', "Person's or promoter's name"))}" aria-label="${esc(bi('Buscar en las listas de esta noche', "Search tonight's lists"))}"></div>
+    <p class="rrpp-copia muted" id="rrppCopia" role="status" hidden></p>
     <div id="rrppPuertaLista"></div></div>`;
   let items = primera.items;
+  const avisoCopia = () => {
+    const p = $('#rrppCopia', caja);
+    if (!p) return;
+    p.hidden = !copia;
+    if (copia) {
+      const hora = new Date(copia.t).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit', timeZone: TZ });
+      p.textContent = I18N.t('Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.').replace('{hora}', hora);
+    }
+  };
   const pinta = () => {
     const lugar = $('#rrppPuertaLista', caja);
     if (!lugar) return;
@@ -716,7 +735,7 @@ async function rrppPuerta(caja, alValidar) {
         { h: bi('Publicación', 'Publication'), r: (x) => `${esc(x.offer_title || '')}${x.promoter_offer ? ` <span class="tag rrpp-tag">${esc(bi('Oferta de RRPP', 'Promoter offer'))}</span>` : ''}` },
         { h: bi('Plazas', 'Places'), num: true, r: (x) => fmtNum(x.seats || 1) },
         { h: bi('Estado', 'Status'), r: (x) => rrppEstadoCodigo(x.status, x.validated_at) },
-        { h: '', r: (x) => (x.status === 'pending' ? `<div class="actions"><button class="btn sm tinta" type="button" data-rrpp-valida="${esc(x.id)}">${esc(bi('Validar', 'Validate'))}</button></div>` : '') },
+        { h: '', r: (x) => (x.status === 'pending' && !copia ? `<div class="actions"><button class="btn sm tinta" type="button" data-rrpp-valida="${esc(x.id)}">${esc(bi('Validar', 'Validate'))}</button></div>` : '') },
       ],
       rows: items,
       empty: bi('Nadie con ese nombre en las listas de esta noche', "Nobody with that name on tonight's lists"),
@@ -744,12 +763,42 @@ async function rrppPuerta(caja, alValidar) {
       const r = rrppOk(await rpc('door_list', { p_business: BIZ.id, p_query: q || null }));
       if (n !== pedida) return; // ya hay otra búsqueda más nueva
       items = r.items || [];
-      pinta();
-    } catch (e) { toast(rrppError(e), true); }
+      if (!q) rrppGuardaCopia(BIZ.id, items);
+      copia = null;
+    } catch (e) {
+      if (n !== pedida) return;
+      const c = rrppSinRed(e) ? rrppCopia(BIZ.id) : null;
+      if (!c) { toast(rrppError(e), true); return; }
+      // Sin red: se busca en la copia, aquí mismo (nombre o RRPP).
+      copia = c;
+      const qq = rrppPliega(q);
+      items = c.items.filter((x) => !qq || rrppPliega(x.name).includes(qq) || rrppPliega(x.promoter_name).includes(qq));
+    }
+    avisoCopia();
+    pinta();
   };
   $('#rrppBusca', caja).addEventListener('input', () => { clearTimeout(reloj); reloj = setTimeout(busca, 300); });
+  avisoCopia();
   pinta();
 }
+
+// La última lista entera de cada local, en el navegador (revisión 3-12, A63):
+// en un sótano sin cobertura, la puerta aún puede buscar a alguien por su
+// nombre. Lo de hace más de 18 h ya no es de esta noche.
+const RRPP_COPIA_EDAD_MS = 18 * 3600 * 1000;
+const rrppClaveCopia = (biz) => `klendar.puerta.${biz}`;
+function rrppGuardaCopia(biz, items) {
+  try { localStorage.setItem(rrppClaveCopia(biz), JSON.stringify({ t: Date.now(), items })); } catch { /* sin almacenamiento */ }
+}
+function rrppCopia(biz) {
+  try {
+    const c = JSON.parse(localStorage.getItem(rrppClaveCopia(biz)) || 'null');
+    return c && Array.isArray(c.items) && Date.now() - Number(c.t) < RRPP_COPIA_EDAD_MS ? c : null;
+  } catch { return null; }
+}
+const rrppSinRed = (e) => !navigator.onLine
+  || /fetch|network|NetworkError|Load failed|conexión|connection|timed out|timeout/i.test(`${e?.clave || ''} ${e?.message || ''}`);
+const rrppPliega = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 // ── El formulario de publicación: «Solo con el enlace de un RRPP» ───────────
 /** Lo que el formulario necesita: los RRPP del negocio (para «Solo

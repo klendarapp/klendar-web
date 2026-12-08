@@ -4542,5 +4542,8 @@ KL_DIC('fr', {
   "Si reservan para varios, se pregunta por cada uno (tallas, menús…).": "S'ils réservent pour plusieurs, la question est posée pour chacun (tailles, menus…).",
   "Persona {n}": "Personne {n}",
   "1 persona ha respondido": "1 personne a répondu",
-  "{n} personas han respondido": "{n} personnes ont répondu"
+  "{n} personas han respondido": "{n} personnes ont répondu",
+  "Sin conexión: 1 toque sin enviar. Se manda solo en cuanto vuelva la red, aunque salgas de aquí.": "Hors ligne : 1 appui pas encore envoyé. Il partira tout seul au retour du réseau, même si tu quittes cet écran.",
+  "Sin conexión: {n} toques sin enviar. Se mandan solos en cuanto vuelva la red, aunque salgas de aquí.": "Hors ligne : {n} appuis pas encore envoyés. Ils partiront tout seuls au retour du réseau, même si tu quittes cet écran.",
+  "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Hors ligne : c’est la liste de {hora}. Pour laisser entrer quelqu’un, scanne son QR code."
 });

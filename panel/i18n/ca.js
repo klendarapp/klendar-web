@@ -4542,5 +4542,8 @@ KL_DIC('ca', {
   "Si reservan para varios, se pregunta por cada uno (tallas, menús…).": "Si reserven per a diverses persones, es pregunta per a cadascuna (talles, menús…).",
   "Persona {n}": "Persona {n}",
   "1 persona ha respondido": "1 persona ha respost",
-  "{n} personas han respondido": "{n} persones han respost"
+  "{n} personas han respondido": "{n} persones han respost",
+  "Sin conexión: 1 toque sin enviar. Se manda solo en cuanto vuelva la red, aunque salgas de aquí.": "Sense connexió: 1 toc sense enviar. S’enviarà sol quan torni la xarxa, encara que surtis d’aquí.",
+  "Sin conexión: {n} toques sin enviar. Se mandan solos en cuanto vuelva la red, aunque salgas de aquí.": "Sense connexió: {n} tocs sense enviar. S’enviaran sols quan torni la xarxa, encara que surtis d’aquí.",
+  "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Sense connexió: és la llista de les {hora}. Per deixar passar algú, escaneja el seu QR."
 });

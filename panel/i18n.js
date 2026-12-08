@@ -2243,4 +2243,8 @@ const I18N = makeI18N({
   "Persona {n}": "Person {n}",
   "1 persona ha respondido": "1 person has answered",
   "{n} personas han respondido": "{n} people have answered",
+  // revisión 3-12, Media tanda 4
+  "Sin conexión: 1 toque sin enviar. Se manda solo en cuanto vuelva la red, aunque salgas de aquí.": "Offline: 1 tap not sent yet. It’ll go by itself when you’re back online, even if you leave this screen.",
+  "Sin conexión: {n} toques sin enviar. Se mandan solos en cuanto vuelva la red, aunque salgas de aquí.": "Offline: {n} taps not sent yet. They’ll go by themselves when you’re back online, even if you leave this screen.",
+  "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Offline: this is the list from {hora}. To let someone in, scan their QR code.",
 });

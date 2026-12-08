@@ -177,7 +177,9 @@ try {
           ok(await sinLado(p) <= 1, `${t} oferta: abierto, sin desplazamiento de lado`);
         }
         if (ruta === 'momento') {
-          ok(await p.locator('.dz:has([name=max_people]) .dz-sin input').isChecked(), `${t} momento: de serie «Sin tope»`);
+          // Desde la revisión 3-12 (A50), de serie 1 persona, no «Sin tope».
+          ok(!(await p.locator('.dz:has([name=max_people]) .dz-sin input').isChecked()), `${t} momento: de serie no es «Sin tope»`);
+          ok(await valor(p, 'max_people') === '1', `${t} momento: de serie, 1 persona`);
         }
       }
       ok(!errores.length, `${t} ${ruta}: sin errores (${errores.join(' | ')})`);

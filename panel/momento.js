@@ -117,7 +117,7 @@ PAGES.momento = async (v) => {
           <div class="momento-recientes">${o.recent_gifts.map((g) => `<button type="button" class="pill" data-reciente="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : ''}
       </div>
       ${Deslizador.html({
-    name: 'max_people', etiqueta: I18N.t('¿Para cuántas personas?'), valor: null, min: 1, max: 20,
+    name: 'max_people', etiqueta: I18N.t('¿Para cuántas personas?'), valor: 1, min: 1, max: 20,
     texto: (n) => I18N.t(momentoParaN(n)),
     sin: { etiqueta: I18N.t('Sin tope de personas'), valor: I18N.t('Sin tope'), defecto: 10 },
   })}

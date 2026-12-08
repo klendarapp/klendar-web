@@ -53,6 +53,109 @@ const afdNivel = (l) => (l && window.KlendarMarcas ? window.KlendarMarcas.nivel(
 const afdUuid = () => (crypto.randomUUID ? crypto.randomUUID()
   : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
 
+// ── Lo que la puerta aún no ha mandado (revisión 3-12, A51) ─────────────────
+// Antes vivía en la pantalla: si se salía sin red, los +1 y −1 sin enviar se
+// perdían sin avisar y la cifra quedaba mal. Ahora se guardan en el navegador
+// (por local, `localStorage`) y se mandan solos en cuanto vuelve la red, con
+// la puerta abierta o no (y al volver a abrir el panel). Lo de hace más de 6 h
+// ya no es de esta noche: se tira. Igual que la app (`CapacityOutbox`).
+const AFD_BANDEJA = 'klendar.aforo.pendiente';
+const AFD_EDAD_MS = 6 * 3600 * 1000;
+const afdCola = (() => {
+  let m = {};
+  try { m = JSON.parse(localStorage.getItem(AFD_BANDEJA) || '{}') || {}; } catch { m = {}; }
+  for (const [k, x] of Object.entries(m)) {
+    const falta = x ? (x.vuelo ? Number(x.vuelo.d) || 0 : 0) + (Number(x.pend) || 0) : 0;
+    if (!falta || !(Date.now() - (Number(x.t) || 0) < AFD_EDAD_MS)) delete m[k];
+  }
+  return m;
+})();
+const afdGuardaCola = () => {
+  for (const [k, x] of Object.entries(afdCola)) if (!x.vuelo && !x.pend) delete afdCola[k];
+  try {
+    if (Object.keys(afdCola).length) localStorage.setItem(AFD_BANDEJA, JSON.stringify(afdCola));
+    else localStorage.removeItem(AFD_BANDEJA);
+  } catch { /* sin almacenamiento: como antes, solo en memoria */ }
+};
+/** Cuántos toques de `biz` faltan por llegar a la base. */
+const afdFaltan = (biz) => {
+  const x = afdCola[biz];
+  return x ? (x.vuelo ? x.vuelo.d : 0) + x.pend : 0;
+};
+/** Un toque más de `biz` (cuenta al momento; sale agrupado). */
+const afdSuma = (biz, d) => {
+  const x = afdCola[biz] || (afdCola[biz] = { vuelo: null, pend: 0, t: Date.now() });
+  x.pend += d;
+  afdGuardaCola();
+};
+/** «Poner a 0»: lo que no había salido ya no cuenta. */
+const afdVacia = (biz) => { delete afdCola[biz]; afdGuardaCola(); };
+/** La puerta abierta de cada local escucha aquí: `{ st }` (lo que dice la
+ * base), `{ sinRed }` o `{ error }` (rechazado: esos toques se tiran). */
+const afdOyentes = {};
+const afdAvisa = (biz, ev) => { const f = afdOyentes[biz]; if (f) f(ev); };
+const afdEnviando = new Set();
+/** Sin sesión todavía (al abrir el panel) no es un «no»: se reintenta. */
+const afdEsperable = (err) => !err.code || /not_authenticated|JWT/i.test(String(err.message || ''));
+/** Manda lo pendiente de `biz`, de 50 en 50 como mucho, con su `p_op` (un
+ * reintento con el mismo no cuenta dos veces). Sin red, insiste solo (de 2 s,
+ * doblando, hasta 10 s). */
+async function afdManda(biz) {
+  if (afdEnviando.has(biz)) return;
+  afdEnviando.add(biz);
+  let espera = 2000;
+  try {
+    for (;;) {
+      const x = afdCola[biz];
+      if (!x) break;
+      if (!x.vuelo) {
+        if (!x.pend) break;
+        const d = Math.max(-50, Math.min(50, x.pend));
+        x.pend -= d;
+        x.vuelo = { op: afdUuid(), d };
+        afdGuardaCola();
+      }
+      const { op, d } = x.vuelo;
+      let res;
+      try { res = await sb.rpc('capacity_bump', { p_business: biz, p_delta: d, p_op: op }); } catch (e) { res = { error: { message: String(e?.message || e) } }; }
+      const err = res?.error;
+      if (err && afdEsperable(err)) {
+        afdAvisa(biz, { sinRed: true });
+        await new Promise((r) => { setTimeout(r, espera); });
+        espera = Math.min(espera * 2, 10000);
+        continue;
+      }
+      espera = 2000;
+      if (err) {
+        // La base lo ha rechazado (apagado, demasiado rápido…): se tira.
+        afdVacia(biz);
+        afdAvisa(biz, { error: err });
+        break;
+      }
+      const y = afdCola[biz];
+      if (y && y.vuelo && y.vuelo.op === op) { y.vuelo = null; if (y.pend) y.t = Date.now(); }
+      afdGuardaCola();
+      afdAvisa(biz, { st: res.data });
+    }
+  } finally { afdEnviando.delete(biz); }
+}
+/** Todo lo pendiente, de todos los locales: al volver la red y, mientras
+ * quede algo, cada minuto (también sin la puerta abierta). */
+const afdMandaTodo = () => {
+  if (typeof BIZ === 'undefined' || !BIZ) return; // el panel aún no ha entrado
+  Object.keys(afdCola).forEach((biz) => { afdManda(biz); });
+};
+window.addEventListener('online', afdMandaTodo);
+setInterval(() => { if (Object.keys(afdCola).length) afdMandaTodo(); }, 60000);
+setTimeout(afdMandaTodo, 3000);
+
+/** «Sin conexión: 6 sin enviar…» debajo de los botones. */
+const afdSinRedTxt = (n) => (n > 0
+  ? (n === 1
+    ? bi('Sin conexión: 1 toque sin enviar. Se manda solo en cuanto vuelva la red, aunque salgas de aquí.', 'Offline: 1 tap not sent yet. It’ll go by itself when you’re back online, even if you leave this screen.')
+    : bi('Sin conexión: {n} toques sin enviar. Se mandan solos en cuanto vuelva la red, aunque salgas de aquí.', 'Offline: {n} taps not sent yet. They’ll go by themselves when you’re back online, even if you leave this screen.').replace('{n}', fmtNum(n)))
+  : bi('Sin conexión: lo mandamos en cuanto vuelva.', 'No connection: we’ll send it as soon as it’s back.'));
+
 /** Por qué no ha ido, dicho para el negocio. */
 function afdError(msg) {
   const m = String(msg || '');
@@ -151,15 +254,19 @@ PAGES.aforo = async (v, param) => {
   // Sin enseñarlo en la ficha, no hace falta.
   if (st.show_public !== false && typeof pintaAforo === 'function') pintaAforo($('#afdSitio', v), null, { enPuerta: true });
 
-  // Lo que aún no ha confirmado la base: lo que está en camino y lo tocado
-  // mientras tanto.
-  let vuelo = null; // { op, d }
-  let pend = 0;
+  // Lo que aún no ha confirmado la base (lo que está en camino y lo tocado
+  // mientras tanto) está en la bandeja del local (`afdCola`, A51): sobrevive
+  // a salir de aquí y a cerrar la pestaña.
+  const biz = BIZ.id;
   let tAgrupa = null;
-  let tReintento = null;
-  let espera = 2000;
   const ultimo = { '1': 0, '-1': 0 };
-  const visto = () => (Number(st.people) || 0) + (vuelo ? vuelo.d : 0) + pend;
+  const visto = () => (Number(st.people) || 0) + afdFaltan(biz);
+  const red = () => {
+    const n = afdFaltan(biz);
+    const p = $('#afdRed', v);
+    if (!p) return;
+    p.textContent = afdSinRedTxt(n);
+  };
 
   const pinta = () => {
     const n = Math.max(0, visto());
@@ -220,56 +327,32 @@ PAGES.aforo = async (v, param) => {
 
   const refresca = async (forzar = false) => {
     if (!v.isConnected) return;
-    if (!forzar && (vuelo || pend)) return;
+    if (!forzar && afdFaltan(biz)) return;
     try {
       const nuevo = await rpc('capacity_status', { p_business: BIZ.id });
       if (!v.isConnected || !nuevo) return;
       if (!nuevo.enabled) { route(); return; }
-      if (!forzar && (vuelo || pend)) return;
+      if (!forzar && afdFaltan(biz)) return;
       st = nuevo;
       pinta();
     } catch { /* sin red: lo de antes; el siguiente sondeo lo vuelve a intentar */ }
   };
 
-  const manda = async () => {
-    clearTimeout(tAgrupa); tAgrupa = null;
-    if (vuelo || !v.isConnected) return;
-    if (!pend) return;
-    const d = Math.max(-50, Math.min(50, pend));
-    pend -= d;
-    vuelo = { op: afdUuid(), d };
-    envia();
-  };
-  const envia = async () => {
-    if (!vuelo || !v.isConnected) return;
-    const { op, d } = vuelo;
-    let res;
-    try { res = await sb.rpc('capacity_bump', { p_business: BIZ.id, p_delta: d, p_op: op }); } catch (e) { res = { error: { message: String(e?.message || e) } }; }
-    if (!v.isConnected) return;
-    const err = res?.error;
-    // Sin respuesta de la base (red): el mismo toque, con el mismo `p_op`.
-    if (err && !err.code) {
-      $('#afdRed', v).hidden = false;
-      clearTimeout(tReintento);
-      tReintento = setTimeout(envia, espera);
-      espera = Math.min(espera * 2, 10000);
-      return;
-    }
+  // Lo que cuenta la bandeja de este local, mientras se ve la puerta.
+  afdOyentes[biz] = (ev) => {
+    if (!v.isConnected) { if (afdOyentes[biz]) delete afdOyentes[biz]; return; }
+    if (ev.sinRed) { $('#afdRed', v).hidden = false; red(); return; }
     $('#afdRed', v).hidden = true;
-    espera = 2000;
-    vuelo = null;
-    if (err) {
-      // La base lo ha rechazado (apagado, demasiado rápido…): se descarta.
-      pend = 0;
-      toast(afdError(err.message), true);
-      if (String(err.message).includes('capacity_disabled')) { route(); return; }
-      await refresca(true);
+    if (ev.error) {
+      toast(afdError(ev.error.message), true);
+      if (String(ev.error.message).includes('capacity_disabled')) { route(); return; }
+      refresca(true);
       return;
     }
-    if (res.data) st = res.data;
+    if (ev.st) st = ev.st;
     pinta();
-    if (pend) manda();
   };
+  const manda = () => { clearTimeout(tAgrupa); tAgrupa = null; afdManda(biz); };
 
   $$('.afd-btn', v).forEach((b) => {
     b.addEventListener('click', () => {
@@ -279,10 +362,11 @@ PAGES.aforo = async (v, param) => {
       if (ahora - ultimo[b.dataset.d] < AFD_DOBLE_MS) return;
       ultimo[b.dataset.d] = ahora;
       if (d < 0 && visto() <= 0) return;
-      pend += d;
+      afdSuma(biz, d);
       pinta();
+      if (!$('#afdRed', v).hidden) red();
       if (navigator.vibrate) { try { navigator.vibrate(15); } catch { /* sin vibración */ } }
-      if (!vuelo) { clearTimeout(tAgrupa); tAgrupa = setTimeout(manda, AFD_AGRUPA_MS); }
+      if (!afdEnviando.has(biz)) { clearTimeout(tAgrupa); tAgrupa = setTimeout(manda, AFD_AGRUPA_MS); }
     });
   });
 
@@ -292,17 +376,18 @@ PAGES.aforo = async (v, param) => {
       { submit: bi('Poner a 0', 'Set to 0') });
     if (!si || !v.isConnected) return;
     clearTimeout(tAgrupa); tAgrupa = null;
-    pend = 0;
+    afdVacia(biz);
     try {
       const nuevo = await rpc('capacity_reset', { p_business: BIZ.id });
       if (nuevo) st = nuevo;
-      vuelo = null;
       pinta();
       toast(bi('Aforo a 0', 'Capacity set to 0'));
     } catch (e) { toast(afdError(e.clave || e.message), true); }
   };
 
   pinta();
+  // Lo que quedó sin enviar la última vez (aquí o en otra pantalla): sale ya.
+  if (afdFaltan(biz)) afdManda(biz);
   // Varios del equipo a la vez: cada 4 s mientras se ve; con la pestaña
   // escondida, nada; al volver, al momento.
   const sondeo = setInterval(() => {
