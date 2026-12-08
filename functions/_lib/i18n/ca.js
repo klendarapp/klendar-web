@@ -695,6 +695,7 @@ export default {
   "Reservar plaza ya cuenta como que vas.": "Reservar plaça ja compta com que hi vas.",
   "Reseñas": "Ressenyes",
   "Restablecer": "Restableix",
+  "Resultados de cualquier distancia": "Resultats de qualsevol distància",
   "Resumen (SHA-256)": "Resum (SHA-256)",
   "Retirada": "Retirada",
   "Retirada por Klendar": "Retirada per Klendar",

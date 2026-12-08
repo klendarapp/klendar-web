@@ -432,7 +432,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   try { var ce = document.getElementById('klCelda'); if (ce) CELDA = JSON.parse(ce.textContent || 'null'); } catch (e) { CELDA = null; }
   var KCe = window.KlendarCelda;
   var exacta = Boolean(CELDA && aqui && KCe && KCe.de(aqui.lat, aqui.lng) === CELDA.c);
-  var RADIO = exacta ? Number(CELDA.km) * 1000 : Infinity;
+  // Una búsqueda (`todo`) es de cualquier distancia: se ordena con tu punto,
+  // pero no se quita nada (grupo 6 a, Iván, 3-12).
+  var RADIO = exacta && !CELDA.todo ? Number(CELDA.km) * 1000 : Infinity;
   var RESULTADO = '.tj, .sitio-fila';
   /** ¿Es un resultado de la lista y queda más lejos de lo elegido? (En el
    * mapa manda lo que se ve; «Quizá te interese» es de más lejos a propósito.) */

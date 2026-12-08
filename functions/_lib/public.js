@@ -403,7 +403,7 @@ ${siteFooter(lang)}
 ${conTarjetas || conAmigos ? `<script src="/assets/celda.js?v=1" defer></script>
 ` : ''}${conAmigos ? `<script src="/assets/amigos.js?v=20261202web8" defer data-lang="${en ? 'en' : 'es'}"></script>
 ` : ''}${conVisor ? `<script src="/assets/tarjeta.js?v=20261203sincodigo" defer></script>
-` : ''}${conTarjetas ? `<script src="/assets/tarjetas.js?v=20261202web8" defer></script>
+` : ''}${conTarjetas ? `<script src="/assets/tarjetas.js?v=20261208lupa" defer></script>
 ` : ''}${/class="detail[" ]/.test(body) ? `<script src="/assets/barra.js?v=5" defer></script>
 ` : ''}${/^\/(o|b|coleccion|sorteo)\//.test(rutaEnEspanol(path)) && !/^\/sorteo\/[^/]+\/./.test(rutaEnEspanol(path)) ? desdeHistorias() : ''}${contador ? CONTADOR : ''}
 </body></html>`;

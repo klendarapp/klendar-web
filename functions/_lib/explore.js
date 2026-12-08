@@ -141,6 +141,8 @@ const T = (en) => trObj(en, {
       sortBy: 'Ordenar por', sortNearest: 'Más cerca', sortSoonest: 'Empieza antes', sortNewest: 'Lo más nuevo',
       type: 'Tipo', categories: 'Categorías', reset: 'Restablecer', distHint: 'Vale con «Cerca de ti».',
       bizSection: 'Sitios', offersSection: 'Ofertas y eventos', allPlaces: 'Ver todos los sitios',
+      // La lupa no mira la zona (grupo 6 a, Iván, 3-12): encima de lo encontrado.
+      anyDistance: 'Resultados de cualquier distancia',
       feedKeys: 'Desliza, usa la rueda o ↑ ↓ para pasar.', feedPos: (i, n) => `${i} de ${n}`,
       prevItem: 'Anterior', nextItem: 'Siguiente', seeMore: 'Ver más',
       // «Lo ya visto, al final» (/assets/vistos.js).
@@ -291,6 +293,7 @@ const T = (en) => trObj(en, {
       sortBy: 'Sort by', sortNearest: 'Nearest', sortSoonest: 'Starts soonest', sortNewest: 'Newest',
       type: 'Type', categories: 'Categories', reset: 'Reset', distHint: 'Applies with “Near you”.',
       bizSection: 'Places', offersSection: 'Offers and events', allPlaces: 'See all places',
+      anyDistance: 'Results from any distance',
       // El feed de Descubre.
       feedKeys: 'Swipe, scroll or use ↑ ↓ to move on.', feedPos: (i, n) => `${i} of ${n}`,
       prevItem: 'Previous', nextItem: 'Next', seeMore: 'See more',
@@ -424,6 +427,10 @@ async function conPrecios(lista) {
 }
 
 /** Tarjeta de negocio, para «Tipo: Negocios». */
+/** Una fila de `search_all` (un negocio) para `bizCard`: su nombre, su foto
+ * y su línea («Bar · Málaga»), como en la lupa de la app. */
+const sitioDeLupa = (r) => ({ id: r.id, slug: r.id, name: r.title, logo_url: r.image, linea: r.subtitle || '' });
+
 const bizCard = (b, lang, S) => {
   const en = enDe(lang);
   const nombre = nombreEn(en, b.names) || '';
@@ -432,7 +439,7 @@ const bizCard = (b, lang, S) => {
     ${b.logo_url ? `<img src="${esc(b.logo_url)}" alt="" width="64" height="64" loading="lazy" decoding="async">` : `<span class="ph" aria-hidden="true">${esc((b.name || '·').charAt(0).toUpperCase())}</span>`}
     <span class="ncard-body">
       <b>${esc(b.name)}</b>
-      <span class="muted">${esc(nombre)}${precio ? ` · <span aria-label="${esc(KM.t(lang).priceA11y + KM.significado(Number(b.price_level), lang))}">${precio}</span>` : ''}${b.address ? ` · ${esc(b.address)}` : ''}</span>
+      <span class="muted">${b.linea != null ? esc(b.linea) : `${esc(nombre)}${precio ? ` · <span aria-label="${esc(KM.t(lang).priceA11y + KM.significado(Number(b.price_level), lang))}">${precio}</span>` : ''}${b.address ? ` · ${esc(b.address)}` : ''}`}</span>
       ${b.organizer ? `<span class="muted">${esc(KA.t(lang).organises)}</span>` : ''}
       ${b.live ? `<span class="tag">${esc(S.live(b.live))}</span>` : ''}
     </span>
@@ -1477,6 +1484,11 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   const sort = e.sort === 'rated' && valoradosYa !== true ? '' : e.sort;
   const mapa = !negocios && e.vista === 'map';
   const calendario = !negocios && e.vista === 'calendar';
+  // Una búsqueda (la lupa, «Buscar en Sitios»), en lista: a cualquier
+  // distancia, como la de la app (`search_all`; Iván, 3-12, grupo 6 a). La
+  // zona (tu celda, la ciudad) solo ordena por cercanía; no quita nada. El
+  // mapa y el calendario con algo escrito siguen en su zona.
+  const busqueda = !descubre && Boolean(q) && !mapa && !calendario && !sitiosMapa;
   // «Lo ya visto, al final» (Iván, 2026-10-28): en Descubre y en la lista de
   // Explorar (las dos van en el orden elegido, como Descubre en la app), no
   // en una búsqueda. Lo hace el navegador (/assets/vistos.js) con lo que
@@ -1493,7 +1505,8 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   // 2026-11-03). Si no se sabe su punto, los negocios de ese municipio.
   const argsSitios = (centro) => ({
     p_lat: cerca ? lat : centro?.lat ?? null, p_lng: cerca ? lng : centro?.lng ?? null,
-    p_radius_m: cerca ? radioM : centro ? centro.radius_m || RADIO_CIUDAD_M : null, p_city: cerca || centro ? null : city || null,
+    p_radius_m: busqueda ? null : cerca ? radioM : centro ? centro.radius_m || RADIO_CIUDAD_M : null,
+    p_city: busqueda || cerca || centro ? null : city || null,
     // Una categoría por su slug; varias, por sus ids (`public_places` las
     // pide así).
     p_category: catsSel.length === 1 ? cat : null, p_q: q || null, p_open_now: abierto,
@@ -1546,8 +1559,9 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
           ...(e.momento ? [KMO.trait(e.momento)] : [])] } : {}),
     // «Más cerca» sin saber dónde (ni tu posición ni una ciudad): se pide la
     // ubicación (`sinDondeCerca`) y mientras, por hora.
-    sort: ordenBase === 'nearest' && !cerca && !centroCiudad ? 'soonest' : ordenBase,
-    ...(cerca ? { radius_m: radioM } : centroCiudad ? { radius_m: centroCiudad.radius_m || RADIO_CIUDAD_M } : {}),
+    sort: ordenBase === 'nearest' && !cerca && !centroCiudad ? 'soonest'
+      : busqueda && recomendado && (cerca || centroCiudad) ? 'nearest' : ordenBase,
+    ...(busqueda ? {} : cerca ? { radius_m: radioM } : centroCiudad ? { radius_m: centroCiudad.radius_m || RADIO_CIUDAD_M } : {}),
     // Varias categorías (`cats`, migración 20261246100000); una sola va en
     // `p_category`, como siempre.
     ...(catsSel.length > 1 ? { cats: catsSel } : {}),
@@ -1562,7 +1576,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
     || traits.length || traitsMarcas(e).length || antesCierre || menuDia || comerAhora || e.momento || tiempoOff || gustos.length);
 
   const argsExplore = {
-    p_city: cerca || centroCiudad ? null : city || null, p_category: catsSel.length === 1 ? cat : null, p_kind: pKind, p_q: q || null,
+    p_city: busqueda || cerca || centroCiudad ? null : city || null, p_category: catsSel.length === 1 ? cat : null, p_kind: pKind, p_q: q || null,
     p_filters: filtros, p_lat: cerca ? lat : centroCiudad?.lat ?? null, p_lng: cerca ? lng : centroCiudad?.lng ?? null,
   };
   // «Ver N resultados»: la hoja pregunta cuántas saldrían con lo que lleva
@@ -1573,7 +1587,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   if (url.searchParams.get('contar') === '1') {
     const conPuntos = (r) => {
       const total = typeof r?.total === 'number' ? r.total : null;
-      if (!enCelda || total == null) return { total };
+      if (!enCelda || busqueda || total == null) return { total };
       const l = (r.items || []).filter((o) => Number.isFinite(Number(o?.lat)) && Number.isFinite(Number(o?.lng)));
       return l.length === total ? { total, pts: l.map((o) => [Number(Number(o.lat).toFixed(4)), Number(Number(o.lng).toFixed(4))]) } : { total };
     };
@@ -1634,7 +1648,10 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
     rpcAll('public_categories', { p_city: cerca ? null : city || null }),
     rpcAll('public_collections', { p_city: cerca ? null : city || null }),
     conNegociosArriba
-      ? rpc('public_businesses', { p_city: cerca ? null : city || null, p_category: cat || null, p_q: q, p_limit: 4, p_offset: 0, p_open_now: abierto }, H).catch(() => null)
+      ? rpcAll('search_all', {
+        p_q: q, p_lat: cerca ? lat : centroCiudad?.lat ?? null, p_lng: cerca ? lng : centroCiudad?.lng ?? null,
+        p_limit: 30, p_lang: en ? (en === true ? 'en' : en) : 'es', p_only_places: true,
+      }, H).then((l) => ({ total: l.length, items: l.slice(0, 4).map(sitioDeLupa) })).catch(() => null)
       : null,
     tiempoP,
     // Todas las categorías, en el orden de la app, con su grupo si la base lo
@@ -2523,9 +2540,9 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   const N9 = 99999;
   const celdaJson = enCelda ? `
 <script type="application/json" id="klCelda">${jsonEnScript({
-    c: e.celda, km,
+    c: e.celda, km, ...(busqueda ? { todo: true } : {}),
     vista: descubre ? 'feed' : negocios ? (sitiosMapa ? 'map' : 'places') : mapa ? 'map' : calendario ? 'calendar' : 'list',
-    orden: (negocios ? sort !== 'rated' : calendario ? sort === 'nearest' : ordenBase === 'nearest') ? 'nearest' : '',
+    orden: (negocios ? sort !== 'rated' : calendario ? sort === 'nearest' : filtros.sort === 'nearest') ? 'nearest' : '',
     ...(calendario && items.length < 240 ? {
       pts: items.filter((o) => Number.isFinite(Number(o.lat)) && Number.isFinite(Number(o.lng)))
         .map((o) => [Number(Number(o.lat).toFixed(4)), Number(Number(o.lng).toFixed(4)), diaDe(o), o.kind === 'flash_offer' ? 1 : 0]),
@@ -2673,6 +2690,7 @@ ${GRUPOS_CSS}` : ''}`;
   ${avisoCerca}
   ${avisoEdad}
   ${resumenN}
+  ${busqueda && (items.length || (sitios?.items || []).length) ? `<p class="resumen-orden" data-cualquier-distancia>${esc(S.anyDistance)}</p>` : ''}
   ${guiaHtml}
   ${resultados}
   ${vacio ? '' : lineaAvisame}

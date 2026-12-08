@@ -695,6 +695,7 @@ export default {
   "Reservar plaza ya cuenta como que vas.": "Plaza erreserbatzeak joango zarela esan nahi du jada.",
   "Reseñas": "Iritziak",
   "Restablecer": "Berrezarri",
+  "Resultados de cualquier distancia": "Edozein distantziatako emaitzak",
   "Resumen (SHA-256)": "Laburpena (SHA-256)",
   "Retirada": "Kenduta",
   "Retirada por Klendar": "Klendarrek kenduta",

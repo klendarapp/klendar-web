@@ -695,6 +695,7 @@ export default {
   "Reservar plaza ya cuenta como que vas.": "Einen Platz zu reservieren zählt schon als Zusage.",
   "Reseñas": "Bewertungen",
   "Restablecer": "Zurücksetzen",
+  "Resultados de cualquier distancia": "Ergebnisse aus jeder Entfernung",
   "Resumen (SHA-256)": "Hash (SHA-256)",
   "Retirada": "Zurückgezogen",
   "Retirada por Klendar": "Von Klendar entfernt",

@@ -199,6 +199,14 @@ function respuestas(D) {
     public_places: (a) => pagina(filtra(D.NEGOCIOS, a), a, 24),
     map_places: (a) => filtra(D.NEGOCIOS, a),
     public_businesses: (a) => pagina(filtra(D.NEGOCIOS, a, { conDistancia: false }), a, 4),
+    // La lupa (`search_all`), como la base: en cualquier parte (sin zona) y,
+    // con un punto, lo más cerca primero. Aquí solo los sitios (`p_only_places`).
+    search_all: (a) => filtra(D.NEGOCIOS, { p_q: a.p_q })
+      .map((b) => ({
+        kind: 'business', id: b.id, title: b.name, subtitle: [b.names?.es, b.city].filter(Boolean).join(' · '), image: b.logo_url,
+        business_id: b.id, distance_m: a.p_lat != null && a.p_lng != null ? Math.round(metros(Number(a.p_lat), Number(a.p_lng), b.lat, b.lng)) : null,
+      }))
+      .sort((x, y) => (x.distance_m ?? 1e12) - (y.distance_m ?? 1e12)).slice(0, Number(a.p_limit) || 30),
     // Como la base: `{ city, slug, n }`, las que tienen algo publicado, de más a menos.
     public_cities: () => D.CIUDADES.map((c) => ({ city: c.name, slug: c.id, n: D.PLANES.filter((o) => o.city === c.name).length }))
       .filter((c) => c.n > 0).sort((x, y) => y.n - x.n),
