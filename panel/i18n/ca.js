@@ -4545,5 +4545,10 @@ KL_DIC('ca', {
   "{n} personas han respondido": "{n} persones han respost",
   "Sin conexión: 1 toque sin enviar. Se manda solo en cuanto vuelva la red, aunque salgas de aquí.": "Sense connexió: 1 toc sense enviar. S’enviarà sol quan torni la xarxa, encara que surtis d’aquí.",
   "Sin conexión: {n} toques sin enviar. Se mandan solos en cuanto vuelva la red, aunque salgas de aquí.": "Sense connexió: {n} tocs sense enviar. S’enviaran sols quan torni la xarxa, encara que surtis d’aquí.",
-  "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Sense connexió: és la llista de les {hora}. Per deixar passar algú, escaneja el seu QR."
+  "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Sense connexió: és la llista de les {hora}. Per deixar passar algú, escaneja el seu QR.",
+  "Hoy tienes «Cerrado por hoy»: no se verá hasta que abras.": "Avui tens «Tancat per avui»: no es veurà fins que obris.",
+  "Ese día tienes cerrado: no se verá.": "Aquell dia tens tancat: no es veurà.",
+  "Estás cerrado hasta nuevo aviso: no se verá hasta que abras.": "Estàs tancat fins a nou avís: no es veurà fins que obris.",
+  "Mientras tu negocio esté rechazado no se puede publicar: nadie lo vería.": "Mentre el teu negoci estigui rebutjat no es pot publicar: ningú no ho veuria.",
+  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "El teu horari no té hores avui: es publica igualment, però la fitxa diu «Tancat»."
 });

@@ -4546,5 +4546,10 @@ KL_DIC('de', {
   "{n} personas han respondido": "{n} Personen haben geantwortet",
   "Sin conexión: 1 toque sin enviar. Se manda solo en cuanto vuelva la red, aunque salgas de aquí.": "Offline: 1 Tipp noch nicht gesendet. Er geht von selbst raus, sobald du wieder online bist, auch wenn du diese Seite verlässt.",
   "Sin conexión: {n} toques sin enviar. Se mandan solos en cuanto vuelva la red, aunque salgas de aquí.": "Offline: {n} Tipps noch nicht gesendet. Sie gehen von selbst raus, sobald du wieder online bist, auch wenn du diese Seite verlässt.",
-  "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Offline: Das ist die Liste von {hora}. Um jemanden reinzulassen, scanne seinen QR-Code."
+  "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Offline: Das ist die Liste von {hora}. Um jemanden reinzulassen, scanne seinen QR-Code.",
+  "Hoy tienes «Cerrado por hoy»: no se verá hasta que abras.": "Du hast „Heute geschlossen“ eingestellt: Es ist erst sichtbar, wenn du wieder öffnest.",
+  "Ese día tienes cerrado: no se verá.": "An dem Tag hast du geschlossen: Es ist nicht sichtbar.",
+  "Estás cerrado hasta nuevo aviso: no se verá hasta que abras.": "Du hast bis auf Weiteres geschlossen: Es ist erst sichtbar, wenn du wieder öffnest.",
+  "Mientras tu negocio esté rechazado no se puede publicar: nadie lo vería.": "Solange dein Geschäft abgelehnt ist, kannst du nichts veröffentlichen: Niemand würde es sehen.",
+  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "Deine Öffnungszeiten haben für heute nichts: Es wird trotzdem veröffentlicht, aber dein Profil zeigt „Geschlossen“."
 });

@@ -560,6 +560,8 @@ a.cal-dia { text-decoration: none; }
    transparencia, que el número se siga leyendo (AA). */
 .calendario .cal-dia.pasado { opacity: 1; color: var(--ink-2); }
 .calendario .cal-dia.pasado.sel { color: var(--surface); }
+/* «Días cerrados» (revisión 3-12, A74): tachados. */
+.calendario .cal-dia.cerrado { text-decoration: line-through; text-decoration-thickness: 2px; }
 .cal-item { display: grid; gap: 4px; }
 .cal-item-estado { margin: 0 0 0 12px; }
 .cal-item-estado:empty { display: none; }

@@ -2247,4 +2247,11 @@ const I18N = makeI18N({
   "Sin conexión: 1 toque sin enviar. Se manda solo en cuanto vuelva la red, aunque salgas de aquí.": "Offline: 1 tap not sent yet. It’ll go by itself when you’re back online, even if you leave this screen.",
   "Sin conexión: {n} toques sin enviar. Se mandan solos en cuanto vuelva la red, aunque salgas de aquí.": "Offline: {n} taps not sent yet. They’ll go by themselves when you’re back online, even if you leave this screen.",
   "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Offline: this is the list from {hora}. To let someone in, scan their QR code.",
+  // Revisión 3-12, Media tanda 5 (A73, A74, A77)
+  "Hoy tienes «Cerrado por hoy»: no se verá hasta que abras.": "You’re set to “Closed for today”: it won’t show until you open.",
+  "Ese día tienes cerrado: no se verá.": "You’re closed that day: it won’t show.",
+  "Estás cerrado hasta nuevo aviso: no se verá hasta que abras.": "You’re closed until further notice: it won’t show until you open.",
+  "Mientras tu negocio esté rechazado no se puede publicar: nadie lo vería.": "While your business is rejected you can’t post: nobody would see it.",
+  // Revisión 3-12, Media tanda 5 (A75)
+  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "Your opening hours have nothing for today: it’s posted anyway, but your page says “Closed”.",
 });

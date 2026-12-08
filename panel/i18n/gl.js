@@ -4545,5 +4545,10 @@ KL_DIC('gl', {
   "{n} personas han respondido": "{n} persoas responderon",
   "Sin conexión: 1 toque sin enviar. Se manda solo en cuanto vuelva la red, aunque salgas de aquí.": "Sen conexión: 1 toque sen enviar. Enviarase só ao volver a rede, aínda que saias de aquí.",
   "Sin conexión: {n} toques sin enviar. Se mandan solos en cuanto vuelva la red, aunque salgas de aquí.": "Sen conexión: {n} toques sen enviar. Enviaranse sós ao volver a rede, aínda que saias de aquí.",
-  "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Sen conexión: é a lista das {hora}. Para deixar pasar a alguén, escanea o seu QR."
+  "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Sen conexión: é a lista das {hora}. Para deixar pasar a alguén, escanea o seu QR.",
+  "Hoy tienes «Cerrado por hoy»: no se verá hasta que abras.": "Hoxe tes «Pechado por hoxe»: non se verá ata que abras.",
+  "Ese día tienes cerrado: no se verá.": "Ese día tes pechado: non se verá.",
+  "Estás cerrado hasta nuevo aviso: no se verá hasta que abras.": "Estás pechado ata novo aviso: non se verá ata que abras.",
+  "Mientras tu negocio esté rechazado no se puede publicar: nadie lo vería.": "Mentres o teu negocio estea rexeitado non se pode publicar: ninguén o vería.",
+  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "O teu horario non ten horas hoxe: publícase igual, pero a ficha di «Pechado»."
 });

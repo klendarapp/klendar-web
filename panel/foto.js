@@ -73,7 +73,8 @@ window.KFotoRellena = (() => {
     r.onerror = () => ko(new ErrorFoto('bad_image'));
     r.readAsDataURL(blob);
   });
-  const leer = async (tipo, file) => {
+  /** Lo que contesta `photo-fill` entero: `read` y, con varias cosas en el cartel (revisión 3-12, A72), `events`. */
+  const leerTodo = async (tipo, file) => {
     if (navigator.onLine === false) throw new ErrorFoto('offline');
     const image = await aB64(file);
     let res;
@@ -82,8 +83,9 @@ window.KFotoRellena = (() => {
     } catch { throw new ErrorFoto('offline'); }
     if (res.error) throw new ErrorFoto(res.error.name === 'FunctionsFetchError' ? 'offline' : 'failed');
     if (!res.data?.ok || !res.data.read) throw new ErrorFoto(res.data?.why || 'failed');
-    return res.data.read;
+    return res.data;
   };
+  const leer = async (tipo, file) => (await leerTodo(tipo, file)).read;
 
   const dinero = (c) => (c / 100).toFixed(2).replace('.', ',');
   const DUDA = () => t('Míralo bien: no se leía del todo.');
@@ -147,9 +149,19 @@ window.KFotoRellena = (() => {
       caja.setAttribute('aria-busy', 'true');
       try {
         const file = await reducir(original, TAM_OFERTA);
-        const r = await leer('offer', file);
+        const d = await leerTodo('offer', file);
         if (!caja.isConnected) return;
-        rellena(caja, api, r, { foto: file, alDeshacer: opciones.alDeshacer || (() => pintaTarjeta()) });
+        const alDeshacer = opciones.alDeshacer || (() => pintaTarjeta());
+        // Un cartel con varias cosas (el programa del mes): la lista de «Rellenar desde un enlace» y de ahí uno a
+        // uno, cada uno con la foto para usarla como imagen. Sin elegir ninguno, la tarjeta otra vez.
+        if (d.events?.length > 1 && window.KEnlaceRellena?.varios) {
+          const r = d.read;
+          if (!await KEnlaceRellena.varios(caja, api, { events: d.events, injection: !!r.injection }, 'foto', { foto: file, alDeshacer })) {
+            if (caja.isConnected) pintaTarjeta(true);
+          }
+          return;
+        }
+        rellena(caja, api, d.read, { foto: file, alDeshacer });
       } catch (e) {
         if (!caja.isConnected) return;
         // Lo escrito no se ha tocado.

@@ -4545,5 +4545,10 @@ KL_DIC('eu', {
   "{n} personas han respondido": "{n} pertsonak erantzun dute",
   "Sin conexión: 1 toque sin enviar. Se manda solo en cuanto vuelva la red, aunque salgas de aquí.": "Konexiorik gabe: ukitu 1 bidali gabe. Sarea itzultzean berez bidaliko da, hemendik irten arren.",
   "Sin conexión: {n} toques sin enviar. Se mandan solos en cuanto vuelva la red, aunque salgas de aquí.": "Konexiorik gabe: {n} ukitu bidali gabe. Sarea itzultzean berez bidaliko dira, hemendik irten arren.",
-  "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Konexiorik gabe: {hora}etako zerrenda da. Norbait sartzen uzteko, eskaneatu bere QRa."
+  "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Konexiorik gabe: {hora}etako zerrenda da. Norbait sartzen uzteko, eskaneatu bere QRa.",
+  "Hoy tienes «Cerrado por hoy»: no se verá hasta que abras.": "Gaur «Gaur itxita» duzu: ez da ikusiko ireki arte.",
+  "Ese día tienes cerrado: no se verá.": "Egun horretan itxita duzu: ez da ikusiko.",
+  "Estás cerrado hasta nuevo aviso: no se verá hasta que abras.": "Itxita zaude abisu berria arte: ez da ikusiko ireki arte.",
+  "Mientras tu negocio esté rechazado no se puede publicar: nadie lo vería.": "Zure negozioa baztertuta dagoen bitartean ezin da argitaratu: inork ez luke ikusiko.",
+  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "Zure ordutegiak ez du ordurik gaur: argitaratu egingo da hala ere, baina fitxan «Itxita» agertuko da."
 });

@@ -53,6 +53,29 @@ const primeraFoto = (lista) => (lista || []).find((u) => !esVideo(u)) || null;
 
 const gestiona = () => ['owner', 'manager'].includes(BIZ?.role);
 const pausado = () => !!BIZ?.paused_until && new Date(BIZ.paused_until) > new Date();
+/** Por qué no se ve lo de un día (revisión 3-12, A73 y A74; como `closedWhyOn`
+ * de la app): 'indefinido' (cerrado hasta nuevo aviso), 'cierre' (un día de
+ * «Días cerrados», de `business_closures`) u 'hoy' («Cerrado por hoy»).
+ * `dia`: AAAA-MM-DD en la zona del local. */
+const cerradoEl = (dia, cierres) => {
+  const hasta = BIZ?.paused_until ? new Date(BIZ.paused_until) : null;
+  if (hasta && hasta.getUTCFullYear() >= 9000) return 'indefinido';
+  if (dia && (cierres || []).some((c) => c.starts_on <= dia && dia <= c.ends_on)) return 'cierre';
+  if (hasta && hasta > new Date() && dia === KZ.hoy(TZ)) return 'hoy';
+  return null;
+};
+const TXT_CERRADO = {
+  hoy: 'Hoy tienes «Cerrado por hoy»: no se verá hasta que abras.',
+  cierre: 'Ese día tienes cerrado: no se verá.',
+  indefinido: 'Estás cerrado hasta nuevo aviso: no se verá hasta que abras.',
+};
+/** La línea «no se verá» (formulario y calendario), o nada. */
+const lineaCerrado = (porque) => (porque
+  ? `<p class="linea-pendiente linea-cerrado" role="status"><span><b>${esc(I18N.t(TXT_CERRADO[porque]))}</b></span></p>` : '');
+/** Los «Días cerrados» que quedan; sin red, ninguno. */
+const cierresDe = () => rpc('business_closures', { p_business: BIZ.id }).then((l) => l || [], () => []);
+/** Hoy en «Días cerrados» (lo pone Hoy al cargar): «Oculta: estás cerrado». */
+let CIERRE_HOY = false;
 // ── Bloqueado (sin pagar) o en pausa por cierre ─────────────────────────────
 // `my_subscription(...).billing` (migración 20261222100000): `blocked` = el
 // negocio está parado, por no pagar (`hold` 'unpaid' | 'ended') o por la
@@ -2370,7 +2393,7 @@ PAGES.hoy = async (v) => {
     && (!ent || BIZ.verification_status === 'verified');
   const sinLocal = esOrganizador() || ent;
   const conFicha = candidato && !sinLocal && BIZ.verification_status === 'verified';
-  const [hoy, sub, cerradoDeVerdad, condiciones, cuentas, ficha] = await Promise.all([
+  const [hoy, sub, cerradoDeVerdad, condiciones, cuentas, ficha, cierres] = await Promise.all([
     // Si falla, lo demás sale igual y su parte dice el error.
     rpc('business_today', { p_business: BIZ.id }).catch((e) => ({ error: e })),
     rpc('my_subscription', { p_business: BIZ.id }).catch(() => null),
@@ -2381,7 +2404,10 @@ PAGES.hoy = async (v) => {
     conFicha ? rpc('my_business_offer_counts', { p_business: BIZ.id }).catch(() => null) : null,
     conFicha ? sb.from('businesses').select('logo_url, cover_image_url, gallery, opening_hours, menu_url, menu_images, created_at, category_id').eq('id', BIZ.id).maybeSingle()
       .then((r) => r.data || {}, () => ({})) : {},
+    // Hoy en «Días cerrados»: lo de «Para hoy» no se ve (revisión 3-12, A73).
+    cierresDe(),
   ]);
+  CIERRE_HOY = cerradoEl(KZ.hoy(TZ), cierres) === 'cierre';
   if (sub) SUB = sinCobroEntidad(sub);
   // Se acaba de bloquear (o de pausar desde otro sitio): a lo que se puede hacer.
   if (bloqueado()) { renderNav('hoy'); return pintaParado(v); }
@@ -2671,17 +2697,23 @@ async function publicarCrea(v) {
   ].filter(Boolean).join(' · ') || (n('total') ? `${I18N.t('Terminadas')} ${n('terminada')}` : bi('Aún no has publicado nada', 'You haven’t published anything yet'));
   const fila = (href, icono, tit, sub, extra = '') => `<a class="pub-fila${extra}" href="${href}">${ms(icono)}<span class="pub-fila-txt"><b>${esc(tit)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${ms('chevron_right')}</a>`;
   const ultimos = (borradores || []).filter((o) => o.status === 'draft').slice(0, 3);
+  // Rechazado: lo publicado no lo vería nadie. Arriba, el aviso de Hoy (motivo,
+  // soporte y «Pedir otra revisión») y sin crear (revisión 3-12, A77; como la app).
+  const rechazado = BIZ.verification_status === 'rejected';
   v.innerHTML = `
     <div class="page-head"><h1>${esc(bi('Publicar', 'Publish'))}</h1></div>
     ${BIZ.verification_status === 'pending' ? lineaVerificacion() : ''}
-    ${BIZ.entity?.pending || !fotoSt?.available ? '' : fila('/panel/publicaciones/nueva-flash?foto=1', 'photo_camera', bi('Hazle una foto a tu pizarra o cartel', 'Take a photo of your chalkboard or poster'), bi('Lo preparamos por ti: oferta o evento. Tú lo revisas y publicas.', 'We get it ready for you: an offer or an event. You check it and publish.'), ' pub-fila-foto')}
-    ${crear}
+    ${rechazado ? `<div id="pubRechazado">${avisoVerificacion()}<p class="muted crear-bloqueado">${esc(I18N.t('Mientras tu negocio esté rechazado no se puede publicar: nadie lo vería.'))}</p></div>` : ''}
+    ${rechazado || BIZ.entity?.pending || !fotoSt?.available ? '' : fila('/panel/publicaciones/nueva-flash?foto=1', 'photo_camera', bi('Hazle una foto a tu pizarra o cartel', 'Take a photo of your chalkboard or poster'), bi('Lo preparamos por ti: oferta o evento. Tú lo revisas y publicas.', 'We get it ready for you: an offer or an event. You check it and publish.'), ' pub-fila-foto')}
+    ${rechazado ? '' : crear}
     <div id="ideasIA" class="publicar-ideas"></div>
     ${fila('/panel/publicaciones', 'campaign', bi('Tus publicaciones', 'Your publications'), resumen)}
     ${ultimos.length ? `<h2 class="pub-borr-tit">${esc(bi('Seguir con un borrador', 'Continue a draft'))}</h2>
       ${ultimos.map((o) => fila(`/panel/publicaciones/${esc(o.id)}`, o.kind === 'flash_offer' ? 'local_offer' : 'event', o.title || '—', fmtDate(o.created_at))).join('')}` : ''}`;
   I18N.translate(v);
   herrCrearActiva(v);
+  const revision = $('#otra-revision', v);
+  if (revision) revision.onclick = () => pideOtraRevision(revision);
   // «Ideas para esta semana» (como la pestaña Publicar de la app).
   if (window.KAyudas && BIZ.verification_status !== 'rejected') KAyudas.tarjeta($('#ideasIA', v));
 }
@@ -3019,7 +3051,7 @@ const FILTROS_PUB = [
 ];
 /** Cerrado (por hoy o hasta nuevo aviso): una activa no la ve nadie. Como
  * «Oculta: estás cerrado» en «Para hoy» de la app. */
-const etiquetaOculta = (o) => (pausado() && sePuedePausar(o)
+const etiquetaOculta = (o) => ((pausado() || CIERRE_HOY) && sePuedePausar(o)
   ? ` <span class="tag" translate="no">${esc(I18N.t('Oculta: estás cerrado'))}</span>` : '');
 const etiquetaEstado = (o) => {
   const [nombre, cls] = ESTADOS_PUB[estadoPub(o)];
@@ -3557,9 +3589,11 @@ async function offerForm(v, id, kindDefault, desde = null) {
   let subiendo = false;
   let programada = id && o.status === 'draft' && o.publish_at ? o.publish_at : null;
 
-  const titulo = () => (kind === 'future_event'
+  const tituloSolo = () => (kind === 'future_event'
     ? (id ? I18N.t('Editar evento') : desde?.rrpp ? bi('Nuevo evento para RRPP', 'New event for promoters') : I18N.t('Nuevo evento'))
     : (id ? I18N.t('Editar oferta') : desde?.rrpp ? bi('Nueva oferta para RRPP', 'New offer for promoters') : I18N.t('Nueva oferta')));
+  // Con varios locales, en cuál (revisión 3-12, A76): «Nueva oferta · Bar Centro».
+  const titulo = () => (BIZZES.length > 1 && BIZ?.name ? `${tituloSolo()} · ${BIZ.name}` : tituloSolo());
   // Una elección en píldoras (radio): la marcada en tinta, como en la app.
   const elige = (name, opciones, actual, etiqueta) => `<div class="elige" role="radiogroup" aria-label="${esc(etiqueta)}">${opciones.map(([val, txt]) =>
     `<label><input type="radio" name="${name}" value="${esc(val)}" ${String(actual ?? '') === String(val) ? 'checked' : ''}><span>${esc(txt)}</span></label>`).join('')}</div>`;
@@ -3691,6 +3725,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
           <button type="button" role="menuitem" id="borraTpl">Borrar plantillas…</button>
         </div></details></div>
     <p class="tipo-linea"${entidadPub ? ' hidden' : ''}><span id="tipoPregunta"></span> <button type="button" class="linkbtn" id="cambiaTipo"></button></p>
+    <div id="lineaCerrado"></div>
     <div class="pub-editor">
     <form class="pub-form${entidadPub ? ' es-entidad' : ''}" id="form" novalidate>
       <input type="hidden" name="kind" value="${kind}">
@@ -4091,6 +4126,21 @@ async function offerForm(v, id, kindDefault, desde = null) {
   };
   $$('[name=repite], [name=rep_dias]', v).forEach((x) => x.addEventListener('change', syncRepite));
   campo('start').addEventListener('change', syncRepite);
+  // Ese día está cerrado: no se verá (revisión 3-12, A73 y A74). Una oferta sin
+  // hora, hoy; un evento sin fecha, nada.
+  const cierresForm = cierresDe();
+  const pintaCerrado = async () => {
+    const cierres = await cierresForm;
+    const caja = $('#lineaCerrado', v);
+    if (!caja) return;
+    const ini = campo('start').value;
+    const dia = ini ? KZ.dia(fromLocalInput(ini), TZ) : (kind === 'flash_offer' ? KZ.hoy(TZ) : null);
+    caja.innerHTML = dia ? lineaCerrado(cerradoEl(dia, cierres)) : '';
+  };
+  campo('start').addEventListener('change', pintaCerrado);
+  campo('start').addEventListener('input', pintaCerrado);
+  $('#cambiaTipo', v)?.addEventListener('click', () => setTimeout(pintaCerrado, 0));
+  pintaCerrado();
   // A70 (revisión del 3-12; como la app): al mover el inicio, el fin se mueve
   // con él (la misma duración); un fin antes del inicio el mismo día (un
   // 22:00–02:00) pasa al día siguiente, y se dice.
@@ -5603,7 +5653,8 @@ PAGES.calendario = async (v, param) => {
     if (!siguientes.has(d)) siguientes.set(d, await rpc('my_business_offer_next_day', { p_business: BIZ.id, p_after: d }).catch(() => null));
     return siguientes.get(d);
   };
-  await Promise.all([cargaMes(mes), portadaNegocio()]);
+  // «Días cerrados» (revisión 3-12, A74): tachados en el mes y, en el día elegido, «no se verá».
+  const [, , cierres] = await Promise.all([cargaMes(mes), portadaNegocio(), cierresDe()]);
   const loc = LOC();
   const largo = (iso) => KZ.fmt(`${iso}T12:00:00Z`, 'UTC', loc, { weekday: 'long', day: 'numeric', month: 'long' });
   const mayus = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -5631,8 +5682,9 @@ PAGES.calendario = async (v, param) => {
       const ev = lista.some((o) => o.kind !== 'flash_offer');
       const fl = lista.some((o) => o.kind === 'flash_offer');
       const puntos = lista.length ? `<span class="cal-puntos" aria-hidden="true">${ev ? '<i class="pe"></i>' : ''}${fl ? '<i class="pf"></i>' : ''}</span>` : '';
-      const cls = `cal-dia${iso === hoy ? ' hoy' : ''}${iso === dia ? ' sel' : ''}${iso < hoy ? ' pasado' : ''}`;
-      const etiqueta = `${largo(iso)}: ${lista.length ? cuantas(lista.length) : bi('nada', 'nothing')}`;
+      const cerrado = cerradoEl(iso, cierres) === 'cierre';
+      const cls = `cal-dia${iso === hoy ? ' hoy' : ''}${iso === dia ? ' sel' : ''}${iso < hoy ? ' pasado' : ''}${cerrado ? ' cerrado' : ''}`;
+      const etiqueta = `${largo(iso)}${cerrado ? `, ${I18N.t('Cerrado').toLowerCase()}` : ''}: ${lista.length ? cuantas(lista.length) : bi('nada', 'nothing')}`;
       celdas.push(`<a class="${cls}" href="/panel/calendario/${iso}" data-dia="${iso}" aria-label="${esc(etiqueta)}"${iso === dia ? ' aria-current="date"' : ''}>${d}${puntos}</a>`);
     }
     const delDia = porDia.get(dia) || [];
@@ -5640,7 +5692,8 @@ PAGES.calendario = async (v, param) => {
     // «Publicar este día»: «¿Qué quieres publicar?» con ese día ya puesto
     // (Iván, 30-11; antes, solo «Oferta este día» y «Evento este día»). Las
     // mismas reglas de qué sale que en Publicar (`herrCrearHtml`).
-    const crear = gestiona() ? `<div class="actions cal-crear">
+    // Rechazado: no se publica (A77). Ese día cerrado: la línea, encima (A74).
+    const crear = gestiona() && BIZ.verification_status !== 'rejected' ? `${lineaCerrado(cerradoEl(dia, cierres))}<div class="actions cal-crear">
         <button type="button" class="btn sm" id="calPublicar" aria-haspopup="dialog">${icono('mas')}${esc(I18N.t('Publicar este día'))}</button></div>` : '';
     // La cabecera del mes, la misma en toda la web (/assets/mes-selector.js):
     // ‹ el mes ▾ (Hoy) ›. El título abre «Cambiar de mes» (cualquier mes y
@@ -5738,6 +5791,16 @@ PAGES['antes-de-cerrar'] = async (v) => {
     <div class="page-head"><h1>Antes de cerrar</h1></div>
     <p class="muted" style="margin:-6px 0 14px">${esc(bi('Lo que te ha sobrado hoy, con lo de la última vez ya puesto. Se paga en el local.',
       'What you have left today, with last time’s details already filled in. People pay at the venue.'))}</p>
+    ${s.closed_today && s.can_publish ? `<div class="card" id="antesCerrado">
+      <b>${esc(bi('Hoy tu local sale cerrado en Klendar. ¿Abres hoy?', 'Today your place shows as closed on Klendar. Are you open today?'))}</b>
+      <p class="hint" style="margin:4px 0 10px">${esc(s.closed_today === 'closure'
+    ? bi('Hoy está en «Días cerrados»: mientras siga así, no se ve nada de tu local.', 'Today is in “Closed days”: while it stays that way, nothing from your place is shown.')
+    : bi('Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».', 'Your opening hours have nothing for today: it’s posted anyway, but your page says “Closed”.'))}</p>
+      <div class="acciones-fila" style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn" href="${s.closed_today === 'closure' ? '/panel/cerrados' : '/panel/ficha/horario'}">${esc(bi('Sí, abro hoy', 'Yes, I’m open today'))}</a>
+        <button class="btn" type="button" id="antesSigue">${esc(bi('Seguir igualmente', 'Continue anyway'))}</button>
+      </div>
+    </div>` : ''}
     ${s.live ? `<div class="scan-result warn">${icono('info')}${esc(bi(`Ya tienes una publicada: ${quedanTxt(s.live.seats_left ?? 0).toLowerCase()}, hasta las ${hora(s.live.until)}.`,
       `You already have one live: ${quedanTxt(s.live.seats_left ?? 0)}, until ${hora(s.live.until)}.`))}</div>` : ''}
     <div class="card antes">
@@ -5769,6 +5832,9 @@ PAGES['antes-de-cerrar'] = async (v) => {
       : bi('Apagado. Te avisamos a la hora que elijas.', 'Off. We’ll remind you at the time you choose.');
   };
   pintaRec();
+  // «Seguir igualmente»: fuera el aviso de cerrado (revisión 3-12, A75; como el Menú del día).
+  const sigue = $('#antesSigue', v);
+  if (sigue) sigue.onclick = () => { $('#antesCerrado', v).hidden = true; };
   $$('[data-bolsas]', v).forEach((b) => {
     b.onclick = () => {
       bolsas = Math.max(1, Math.min(500, bolsas + Number(b.dataset.bolsas)));

@@ -88,7 +88,7 @@ window.KEnlaceRellena = (() => {
 
   // ── Varios eventos: la lista y la cola ──────────────────────────────────
   // Solo en memoria: lo elegido se abre uno a uno en el formulario. Nada se guarda ni se publica sin pulsar en cada uno.
-  let cola = null; // { origen, items, total }
+  let cola = null; // { origen, foto, items, total }
 
   const fecha = (r) => {
     if (!r.start) return t('Sin fecha: la pones tú');
@@ -142,7 +142,7 @@ window.KEnlaceRellena = (() => {
       const r = cola.items[0];
       const pos = cola.total - cola.items.length + 1;
       KFotoRellena.rellena(caja, api, r, {
-        origen: cola.origen, traeImagen: cola.origen === 'enlace' ? traeImagen : null,
+        origen: cola.origen, traeImagen: cola.origen === 'enlace' ? traeImagen : null, foto: cola.foto || undefined,
         paso: I18N.t(`Evento ${pos} de ${cola.total}`), alSaltar: cola.items.length > 1 ? salta : null,
         alDeshacer: () => { caja.innerHTML = ''; },
       });
@@ -220,15 +220,7 @@ window.KEnlaceRellena = (() => {
         KFotoRellena.rellena(caja, api, { ...leido.events[0], injection: leido.injection }, opciones);
         return;
       }
-      const elegidos = await lista(leido);
-      if (!elegidos?.length || !caja.isConnected) return;
-      cola = { origen, items: elegidos.map((x) => ({ ...x, injection: leido.injection })), total: elegidos.length };
-      const pos = 1;
-      KFotoRellena.rellena(caja, api, cola.items[0], {
-        ...opciones,
-        paso: cola.total > 1 ? I18N.t(`Evento ${pos} de ${cola.total}`) : null,
-        alSaltar: cola.total > 1 ? salta : null,
-      });
+      await varios(caja, api, leido, origen, opciones);
     };
 
     // «No hemos podido leer este enlace; prueba con una captura».
@@ -249,8 +241,28 @@ window.KEnlaceRellena = (() => {
     pinta();
   };
 
+  /**
+   * Varios leídos (de un enlace, un texto o una foto con el programa del mes; revisión 3-12, A72): la lista con
+   * casillas y, con lo elegido, el primero en el formulario. `opciones.foto`: la foto, para usarla como imagen en cada
+   * uno. Devuelve false si no se elige ninguno.
+   */
+  const varios = async (caja, api, leido, origen, opciones = {}) => {
+    const elegidos = await lista(leido);
+    if (!elegidos?.length || !caja.isConnected) return false;
+    cola = { origen, foto: opciones.foto || null, items: elegidos.map((x) => ({ ...x, injection: leido.injection })), total: elegidos.length };
+    const pos = 1;
+    KFotoRellena.rellena(caja, api, cola.items[0], {
+      ...opciones,
+      origen,
+      traeImagen: origen === 'enlace' ? traeImagen : null,
+      paso: cola.total > 1 ? I18N.t(`Evento ${pos} de ${cola.total}`) : null,
+      alSaltar: cola.total > 1 ? salta : null,
+    });
+    return true;
+  };
+
   /** Lo que queda de una agenda (para no salir sin avisar). */
   const pendientes = () => (cola ? cola.items.length - 1 : 0);
 
-  return { estado, oferta, siguiente, pendientes };
+  return { estado, oferta, siguiente, pendientes, varios };
 })();
