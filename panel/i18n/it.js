@@ -4526,5 +4526,15 @@ KL_DIC('it', {
   "−25 % en piercing": "−25% sui piercing",
   "−25 % en repostería": "−25% sulla pasticceria",
   "−30 % en el primer mes": "−30 % il primo mese",
-  "−30 % en la primera cuota": "−30% sulla prima quota"
+  "−30 % en la primera cuota": "−30% sulla prima quota",
+  "Ya se ha descontado de este bono dos veces en el último minuto. Espera un momento o usa «Descontar varios».": "Da questo carnet si è già scalato due volte nell’ultimo minuto. Aspetta un attimo o usa «Scalane diversi».",
+  "No le quedan tantos usos en este bono.": "In questo carnet non restano così tanti utilizzi.",
+  "Es para mayores de 18 y, según su fecha de nacimiento, esta persona no lo es (o no la ha puesto en Klendar).": "È per maggiori di 18 anni e, secondo la sua data di nascita, questa persona non lo è (o non l’ha indicata in Klendar).",
+  "Descontar varios": "Scalane diversi",
+  "¿Cuántos usos descuentas?": "Quanti utilizzi scali?",
+  "Para un bono que comparten varios: se descuentan todos de una vez.": "Per un carnet condiviso da più persone: si scalano tutti in una volta.",
+  "Descontar 1 uso": "Scala 1 utilizzo",
+  "Descontar {n} usos": "Scala {n} utilizzi",
+  "{n} usos descontados. Queda 1 de {total}.": "{n} utilizzi scalati. Ne resta 1 su {total}.",
+  "{n} usos descontados. Quedan {quedan} de {total}.": "{n} utilizzi scalati. Ne restano {quedan} su {total}."
 });

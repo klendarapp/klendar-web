@@ -143,7 +143,7 @@ PAGES.momento = async (v) => {
     const boton = $('button[type=submit]', form);
     boton.disabled = true;
     try {
-      const s = await rpc('spot_give_start', {
+      const args = {
         p_business: BIZ.id,
         p_kind: k,
         p_card: k === 'stamps' ? form.elements.card.value : null,
@@ -152,7 +152,8 @@ PAGES.momento = async (v) => {
         p_gift: k === 'gift' ? gift : null,
         // Vacío = sin tope (null, como la app).
         p_max_people: form.elements.max_people.value ? Number(form.elements.max_people.value) : null,
-      });
+      };
+      const s = await momentoEmpieza(args, await momentoDonde());
       if (s?.ok === false) { toast(momentoError(s.error), true); boton.disabled = false; return; }
       momentoQr(v, s);
     } catch (err) {
@@ -161,6 +162,41 @@ PAGES.momento = async (v) => {
     }
   };
 };
+
+/**
+ * Dónde se abre el QR (A42), solo si el navegador ya tenía permiso de
+ * ubicación (nunca se pide aquí): así vale también lejos del local, en una
+ * feria. Sin permiso, sin GPS o tardando más de 2 s, null.
+ */
+async function momentoDonde() {
+  try {
+    const p = await navigator.permissions?.query({ name: 'geolocation' });
+    if (p?.state !== 'granted' || !navigator.geolocation) return null;
+    return await new Promise((ok) => {
+      const fin = setTimeout(() => ok(null), 2500);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => { clearTimeout(fin); ok({ p_lat: pos.coords.latitude, p_lng: pos.coords.longitude, p_accuracy: pos.coords.accuracy }); },
+        () => { clearTimeout(fin); ok(null); },
+        { timeout: 2000, maximumAge: 60000 },
+      );
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** `spot_give_start` con dónde se abre; contra una base sin eso (migración
+ *  20261297900000 de la app), otra vez sin él. */
+async function momentoEmpieza(args, donde) {
+  if (donde) {
+    try {
+      return await rpc('spot_give_start', { ...args, ...donde });
+    } catch (e) {
+      if (!/Could not find the function|PGRST202/i.test(String(e?.clave || ''))) throw e;
+    }
+  }
+  return rpc('spot_give_start', args);
+}
 
 /** El QR abierto: lo que se da, el QR que cambia y quién lo ha recibido. */
 function momentoQr(v, s) {

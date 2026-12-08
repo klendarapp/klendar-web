@@ -1595,4 +1595,6 @@ const APP_EN = {
   "Que mis reseñas no pasen por una IA": "Keep my reviews away from AI",
   "El negocio puede pedir a una IA (Claude, de Anthropic, EE. UU. y otros países) un borrador para contestarte. Se envía el texto de tu reseña, sin tu nombre. Actívalo si prefieres que no.": "A business can ask an AI (Claude, from Anthropic, US and other countries) for a draft reply to you. The text of your review is sent, without your name. Turn this on if you’d rather not.",
   "El negocio puede usar una IA para prepararte una respuesta: se envía el texto de tu reseña, sin tu nombre. Puedes evitarlo en Ajustes.": "The business can use an AI to prepare a reply to you: the text of your review is sent, without your name. You can prevent this in Settings.",
+  // Arreglos 1, Media tanda 3a (A45)
+  "Este premio es para mayores de 18: según tu fecha de nacimiento, aún no puedes pedirlo.": "This reward is for over-18s: going by your date of birth, you can’t claim it yet.",
 };

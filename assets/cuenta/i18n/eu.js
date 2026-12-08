@@ -2534,5 +2534,6 @@ KL_DIC('eu', {
   "Último aviso: hay una plaza libre y te la guardamos hasta las {hora}.": "Azken abisua: plaza libre bat dago, eta zuretzat gordeko dugu {hora} arte.",
   "Último aviso: hay una plaza libre y tienes hasta las {hora} para cogerla.": "Azken abisua: plaza bat libre dago, eta {hora} arte duzu hartzeko.",
   "Últimos 30 días:": "Azken 30 egunak:",
-  "Úsalos solo para avisar de este encargo. Se dejan de ver 7 días después de la recogida.": "Erabili enkargu honi buruz abisatzeko bakarrik. Jaso eta 7 egunera ez dira gehiago ikusten."
+  "Úsalos solo para avisar de este encargo. Se dejan de ver 7 días después de la recogida.": "Erabili enkargu honi buruz abisatzeko bakarrik. Jaso eta 7 egunera ez dira gehiago ikusten.",
+  "Este premio es para mayores de 18: según tu fecha de nacimiento, aún no puedes pedirlo.": "Sari hau 18 urtetik gorakoentzat da: zure jaiotze-dataren arabera, oraindik ezin duzu eskatu."
 });

@@ -2534,5 +2534,6 @@ KL_DIC('fr', {
   "Último aviso: hay una plaza libre y te la guardamos hasta las {hora}.": "Dernière alerte : une place est libre et on te la garde jusqu’à {hora}.",
   "Último aviso: hay una plaza libre y tienes hasta las {hora} para cogerla.": "Dernier rappel : une place s’est libérée et tu as jusqu’à {hora} pour la prendre.",
   "Últimos 30 días:": "30 derniers jours :",
-  "Úsalos solo para avisar de este encargo. Se dejan de ver 7 días después de la recogida.": "Utilise-les seulement pour prévenir au sujet de cette commande. Ils ne s’affichent plus 7 jours après le retrait."
+  "Úsalos solo para avisar de este encargo. Se dejan de ver 7 días después de la recogida.": "Utilise-les seulement pour prévenir au sujet de cette commande. Ils ne s’affichent plus 7 jours après le retrait.",
+  "Este premio es para mayores de 18: según tu fecha de nacimiento, aún no puedes pedirlo.": "Cette récompense est réservée aux plus de 18 ans : d’après ta date de naissance, tu ne peux pas encore la demander."
 });

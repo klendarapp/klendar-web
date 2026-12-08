@@ -4036,7 +4036,12 @@ RUTAS.tarjetas = async (_partes, params = new URLSearchParams()) => {
   }
 
   $$('[data-premio]').forEach((b) => { b.onclick = () => ocupado(b, async () => {
-    const r = await llamar('claim_stamp_reward', { p_card: b.dataset.premio });
+    // A45: un premio con alcohol, solo a mayores de 18 (la base dice `adults_only`).
+    const r = await llamar('claim_stamp_reward', { p_card: b.dataset.premio }).catch((e) => {
+      throw e?.clave === 'adults_only'
+        ? Object.assign(new Error(t('Este premio es para mayores de 18: según tu fecha de nacimiento, aún no puedes pedirlo.')), { clave: e.clave })
+        : e;
+    });
     const qr = window.qrcode(0, 'M');
     qr.addData(`https://klendar.app/r/${r.code}`);
     qr.make();

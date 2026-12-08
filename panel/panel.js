@@ -6937,6 +6937,8 @@ const ERR_SELLOS = {
   no_stamps: 'No tiene sellos que quitar.',
   unknown_person: 'Solo se pueden poner sellos a quien ya ha canjeado algo en tu negocio.',
   bad_amount: 'De 1 a 20 sellos cada vez.',
+  // A45: un premio con alcohol, solo a mayores de 18.
+  adults_only: 'Es para mayores de 18 y, según su fecha de nacimiento, esta persona no lo es (o no la ha puesto en Klendar).',
 };
 const errSellos = (code) => I18N.t(ERR_SELLOS[code] || friendly(code));
 

@@ -2225,4 +2225,15 @@ const I18N = makeI18N({
   "En revisión: la miramos pronto y sale en cuanto esté.": "In review: we’ll look at it soon and it goes live as soon as it’s done.",
   "El {day}": "On {day}",
   "Del {from} al {to}": "{from} to {to}",
+  // Arreglos 1, Media tanda 3a (A44, A45)
+  "Ya se ha descontado de este bono dos veces en el último minuto. Espera un momento o usa «Descontar varios».": "This pass was already used twice in the last minute. Wait a moment or use “Use several”.",
+  "No le quedan tantos usos en este bono.": "This pass doesn’t have that many uses left.",
+  "Es para mayores de 18 y, según su fecha de nacimiento, esta persona no lo es (o no la ha puesto en Klendar).": "It’s for over-18s and, going by their date of birth, this person isn’t (or hasn’t added it in Klendar).",
+  "Descontar varios": "Use several",
+  "¿Cuántos usos descuentas?": "How many uses?",
+  "Para un bono que comparten varios: se descuentan todos de una vez.": "For a pass shared by several people: they’re all deducted at once.",
+  "Descontar 1 uso": "Deduct 1 use",
+  "Descontar {n} usos": "Deduct {n} uses",
+  "{n} usos descontados. Queda 1 de {total}.": "{n} uses recorded. 1 of {total} left.",
+  "{n} usos descontados. Quedan {quedan} de {total}.": "{n} uses recorded. {quedan} of {total} left.",
 });

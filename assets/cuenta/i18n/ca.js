@@ -2534,5 +2534,6 @@ KL_DIC('ca', {
   "Último aviso: hay una plaza libre y te la guardamos hasta las {hora}.": "Últim avís: hi ha una plaça lliure i te la guardem fins a les {hora}.",
   "Último aviso: hay una plaza libre y tienes hasta las {hora} para cogerla.": "Últim avís: hi ha una plaça lliure i tens fins a les {hora} per agafar-la.",
   "Últimos 30 días:": "Últims 30 dies:",
-  "Úsalos solo para avisar de este encargo. Se dejan de ver 7 días después de la recogida.": "Fes-los servir només per avisar d’aquest encàrrec. Es deixen de veure 7 dies després de la recollida."
+  "Úsalos solo para avisar de este encargo. Se dejan de ver 7 días después de la recogida.": "Fes-los servir només per avisar d’aquest encàrrec. Es deixen de veure 7 dies després de la recollida.",
+  "Este premio es para mayores de 18: según tu fecha de nacimiento, aún no puedes pedirlo.": "Aquest premi és per a majors de 18 anys: segons la teva data de naixement, encara no el pots demanar."
 });

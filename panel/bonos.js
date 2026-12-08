@@ -24,7 +24,9 @@ const BONO_ERR = {
   own_qr: 'Es tu propio QR: no puedes cargarte ni usar un bono a ti mismo.',
   pass_used_up: 'No le quedan usos.',
   pass_expired: 'Este bono ha caducado.',
-  too_fast: 'Ya se han descontado dos usos de este bono en el último minuto. Espera un momento.',
+  too_fast: 'Ya se ha descontado de este bono dos veces en el último minuto. Espera un momento o usa «Descontar varios».',
+  not_enough_uses: 'No le quedan tantos usos en este bono.',
+  adults_only: 'Es para mayores de 18 y, según su fecha de nacimiento, esta persona no lo es (o no la ha puesto en Klendar).',
   scan_expired: 'Han pasado más de 10 minutos: vuelve a escanear su QR.',
   pass_type_paused: 'Ese bono está en pausa: no se vende.',
   pass_type_not_found: 'Ese bono ya no está.',
@@ -47,6 +49,28 @@ async function bonoRpc(fn, args) {
   const r = await rpc(fn, args);
   if (r && r.ok === false) throw Object.assign(new Error(bonoError(r.error)), { clave: r.error });
   return r;
+}
+
+/** «Descontar 3 usos» (el botón del cuadro, al cambiar el número). */
+const bonoDescontarN = (n) => I18N.t(n === 1 ? 'Descontar 1 uso' : 'Descontar {n} usos').replace('{n}', n);
+/** «3 usos descontados. Quedan 7 de 10.» */
+const bonoVariosHecho = (n, quedan, total) => I18N.t(quedan === 1 ? '{n} usos descontados. Queda 1 de {total}.' : '{n} usos descontados. Quedan {quedan} de {total}.')
+  .replace('{n}', n).replace('{quedan}', quedan).replace('{total}', total);
+/** «¿Cuántos usos descuentas?» con − 2 +, de 2 a `max`. El número elegido o null. */
+async function bonoCuantos(max) {
+  const espera = modal({
+    title: I18N.t('¿Cuántos usos descuentas?'),
+    intro: esc(I18N.t('Para un bono que comparten varios: se descuentan todos de una vez.')),
+    fields: [{ type: 'contador', name: 'n', label: I18N.t('¿Cuántos usos descuentas?'), value: 2, min: 2, max }],
+    submit: bonoDescontarN(2),
+  });
+  const d = $('#modal');
+  const h = $('input[name=n]', d);
+  const boton = $('button[type=submit]', d);
+  if (h && boton) h.addEventListener('change', () => { boton.textContent = bonoDescontarN(Number(h.value)); });
+  const r = await espera;
+  const n = Number(r?.n);
+  return n >= 2 ? n : null;
 }
 
 /** Vibrar solo si ya se ha tocado la página (si no, el navegador lo bloquea
@@ -349,6 +373,7 @@ function bonoPintaCliente(caja) {
         ${ultimo ? `<p class="muted">${esc(bi(`Último uso: ${fmtDate(ultimo.at)}`, `Last used: ${fmtDate(ultimo.at)}`))}</p>` : ''}
         ${p.terms ? `<p class="muted">${esc(p.terms)}</p>` : ''}
         ${p.state === 'active' ? `<button class="btn primary grande" type="button" data-usa="${esc(p.id)}">${ms('check')}${esc(I18N.t('Descontar un uso'))}</button>` : ''}
+        ${p.state === 'active' && s.multi_use && p.uses_left >= 2 ? `<button class="btn grande" type="button" data-usa-varios="${esc(p.id)}" data-quedan="${esc(p.uses_left)}">${esc(I18N.t('Descontar varios'))}</button>` : ''}
         ${deshazUso ? `<button class="btn ghost" type="button" data-deshaz-uso="${esc(deshazUso.id)}">${esc(bi(`Deshacer el uso de las ${fmtHora(deshazUso.at)}`, `Undo the use at ${fmtHora(deshazUso.at)}`))}</button>`
       : p.sale_undo_until && new Date(p.sale_undo_until) > new Date() ? `<button class="btn ghost" type="button" data-deshaz-venta="${esc(p.id)}">${esc(I18N.t('Deshacer la venta'))}</button>` : ''}
         ${p.sold_by ? `<p class="muted">${esc(bi(`Vendido por ${p.sold_by} el ${bonoFecha(p.sold_at)}`, `Sold by ${p.sold_by} on ${bonoFecha(p.sold_at)}`))}</p>` : ''}
@@ -386,6 +411,22 @@ function bonoPintaCliente(caja) {
         bonoVibra(120);
         BONO_CLIENTE.scan = r;
         toast(bi(`Uso descontado. ${r.uses_left === 1 ? 'Queda 1' : `Quedan ${r.uses_left}`} de ${r.uses_total}.`, `Use recorded. ${r.uses_left} of ${r.uses_total} left.`));
+        bonoPintaCliente(caja);
+      } catch (e) { b.disabled = false; toast(e.message, true); }
+    };
+  });
+  // «Descontar varios» (A44): un bono que comparten varios, todos de una vez
+  // (`use_pass` con `p_count`; solo con `multi_use`, una base que lo sabe).
+  $$('[data-usa-varios]', caja).forEach((b) => {
+    b.onclick = async () => {
+      const n = await bonoCuantos(Math.min(20, Number(b.dataset.quedan) || 2));
+      if (!n) return;
+      b.disabled = true;
+      try {
+        const r = await bonoRpc('use_pass', { p_pass: b.dataset.usaVarios, p_scan: s.scan_id, p_count: n });
+        bonoVibra(120);
+        BONO_CLIENTE.scan = r;
+        toast(bonoVariosHecho(r.count || n, r.uses_left, r.uses_total));
         bonoPintaCliente(caja);
       } catch (e) { b.disabled = false; toast(e.message, true); }
     };

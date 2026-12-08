@@ -4527,5 +4527,15 @@ KL_DIC('de', {
   "−25 % en piercing": "−25 % auf Piercings",
   "−25 % en repostería": "−25 % auf Kuchen",
   "−30 % en el primer mes": "−30 % im ersten Monat",
-  "−30 % en la primera cuota": "−30 % auf den ersten Monatsbeitrag"
+  "−30 % en la primera cuota": "−30 % auf den ersten Monatsbeitrag",
+  "Ya se ha descontado de este bono dos veces en el último minuto. Espera un momento o usa «Descontar varios».": "Von dieser Mehrfachkarte wurde in der letzten Minute schon zweimal abgezogen. Warte einen Moment oder nimm „Mehrere abziehen“.",
+  "No le quedan tantos usos en este bono.": "Auf dieser Mehrfachkarte sind nicht mehr so viele Nutzungen übrig.",
+  "Es para mayores de 18 y, según su fecha de nacimiento, esta persona no lo es (o no la ha puesto en Klendar).": "Das ist ab 18 und laut Geburtsdatum ist diese Person es nicht (oder hat es in Klendar nicht angegeben).",
+  "Descontar varios": "Mehrere abziehen",
+  "¿Cuántos usos descuentas?": "Wie viele Nutzungen ziehst du ab?",
+  "Para un bono que comparten varios: se descuentan todos de una vez.": "Für eine Mehrfachkarte, die mehrere teilen: alle werden auf einmal abgezogen.",
+  "Descontar 1 uso": "1 Nutzung abziehen",
+  "Descontar {n} usos": "{n} Nutzungen abziehen",
+  "{n} usos descontados. Queda 1 de {total}.": "{n} Nutzungen abgezogen. Noch 1 von {total}.",
+  "{n} usos descontados. Quedan {quedan} de {total}.": "{n} Nutzungen abgezogen. Noch {quedan} von {total}."
 });

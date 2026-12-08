@@ -4526,5 +4526,15 @@ KL_DIC('eu', {
   "−25 % en piercing": "−% 25 piercingetan",
   "−25 % en repostería": "−% 25 gozogintzan",
   "−30 % en el primer mes": "−% 30 lehen hilabetean",
-  "−30 % en la primera cuota": "−% 30 lehen kuotan"
+  "−30 % en la primera cuota": "−% 30 lehen kuotan",
+  "Ya se ha descontado de este bono dos veces en el último minuto. Espera un momento o usa «Descontar varios».": "Bonu honetatik bi aldiz deskontatu da azken minutuan. Itxaron pixka bat edo erabili «Deskontatu hainbat».",
+  "No le quedan tantos usos en este bono.": "Bonu honetan ez zaizkio hainbeste erabilera geratzen.",
+  "Es para mayores de 18 y, según su fecha de nacimiento, esta persona no lo es (o no la ha puesto en Klendar).": "18 urtetik gorakoentzat da eta, jaiotze-dataren arabera, pertsona hau ez da (edo ez du Klendarren jarri).",
+  "Descontar varios": "Deskontatu hainbat",
+  "¿Cuántos usos descuentas?": "Zenbat erabilera deskontatzen dituzu?",
+  "Para un bono que comparten varios: se descuentan todos de una vez.": "Hainbatek partekatzen duten bonu baterako: denak batera deskontatzen dira.",
+  "Descontar 1 uso": "Deskontatu erabilera 1",
+  "Descontar {n} usos": "Deskontatu {n} erabilera",
+  "{n} usos descontados. Queda 1 de {total}.": "{n} erabilera deskontatu dira. 1 / {total} geratzen da.",
+  "{n} usos descontados. Quedan {quedan} de {total}.": "{n} erabilera deskontatu dira. {quedan} / {total} geratzen dira."
 });

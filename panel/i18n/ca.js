@@ -4526,5 +4526,15 @@ KL_DIC('ca', {
   "−25 % en piercing": "−25 % en pírcings",
   "−25 % en repostería": "−25 % en rebosteria",
   "−30 % en el primer mes": "−30 % el primer mes",
-  "−30 % en la primera cuota": "−30 % en la primera quota"
+  "−30 % en la primera cuota": "−30 % en la primera quota",
+  "Ya se ha descontado de este bono dos veces en el último minuto. Espera un momento o usa «Descontar varios».": "Ja s'ha descomptat d'aquest bo dues vegades en l'últim minut. Espera un moment o fes servir «Descompta'n diversos».",
+  "No le quedan tantos usos en este bono.": "No li queden tants usos en aquest bo.",
+  "Es para mayores de 18 y, según su fecha de nacimiento, esta persona no lo es (o no la ha puesto en Klendar).": "És per a majors de 18 anys i, segons la seva data de naixement, aquesta persona no ho és (o no l'ha posada a Klendar).",
+  "Descontar varios": "Descompta'n diversos",
+  "¿Cuántos usos descuentas?": "Quants usos descomptes?",
+  "Para un bono que comparten varios: se descuentan todos de una vez.": "Per a un bo que comparteixen diverses persones: es descompten tots alhora.",
+  "Descontar 1 uso": "Descompta 1 ús",
+  "Descontar {n} usos": "Descompta {n} usos",
+  "{n} usos descontados. Queda 1 de {total}.": "{n} usos descomptats. Queda 1 de {total}.",
+  "{n} usos descontados. Quedan {quedan} de {total}.": "{n} usos descomptats. Queden {quedan} de {total}."
 });
