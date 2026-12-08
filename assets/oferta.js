@@ -27,6 +27,29 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     tic();
   })();
 
+  // A1: el botón cambia solo a la hora de empezar («Aún no disponible» →
+  // «Conseguir el código») y de acabar («Terminada»), como la app. También si
+  // la página venía de la caché con el estado de antes.
+  (function () {
+    var aun = document.getElementById('cta-aun'), cod = document.getElementById('cta-codigo');
+    var el = aun || cod; if (!el || !el.dataset.fin) return;
+    var ini = Date.parse(el.dataset.ini) || 0, fin = Date.parse(el.dataset.fin);
+    function tic() {
+      var n = Date.now();
+      if (n < ini) { setTimeout(tic, Math.max(1000, Math.min(36e5, ini - n + 50))); return; }
+      if (n < fin) {
+        if (aun) { aun.remove(); aun = null; if (cod) { cod.hidden = false; cod.setAttribute('data-principal', 'codigo'); } }
+        setTimeout(tic, Math.max(1000, Math.min(36e5, fin - n + 50))); return;
+      }
+      var off = document.createElement('span');
+      off.className = 'pill accent big'; off.setAttribute('aria-disabled', 'true'); off.style.opacity = '.55';
+      off.id = 'cta-terminada'; off.textContent = D.over || '';
+      if (aun) aun.replaceWith(off); else if (cod) cod.replaceWith(off);
+      if (aun && cod) cod.remove();
+    }
+    tic();
+  })();
+
   // La apertura de las reservas: la cuenta atrás con menos de 24 h y, al
   // llegar la hora, «Reservar plaza» en lugar de «Avísame».
   if (D.abren === '1') (function () {

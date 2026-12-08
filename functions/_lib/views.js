@@ -655,6 +655,8 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
         // Fuera del horario de su lista, la oferta de RRPP no se puede
         // conseguir: «Esta lista abre…» y el botón apagado, como la app.
         const listaCerrada = prom && prom.closed && prom.counts;
+        // La ventana del código, para que el botón cambie solo (A1).
+        const ventanaCta = flash && o.redeem_end_at ? ` data-ini="${esc(o.redeem_start_at || '')}" data-fin="${esc(o.redeem_end_at)}"` : '';
         const apagado = (txt) => `<span class="pill accent big" aria-disabled="true" style="opacity:.55">${txt}</span>`;
         // `data-principal`: si ya tienes el código vivo, /assets/amigos.js lo
         // cambia por «Ver mi código»; en la lista de espera, por «Salir…».
@@ -662,7 +664,10 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
         // evento sin código, agotado, sigue con sus entradas o «Voy»).
         const principal = soldOut && conCodigo ? `<a class="pill accent big" data-principal="espera" href="${cuenta(lang, `espera/${id}`)}">${S.wait}</a>
           <p class="note" id="espera-nota" data-n="${Number(o.waitlist_count) || 0}">${esc(Number(o.waitlist_count) > 0 ? S.waitCount(Number(o.waitlist_count)) : S.waitHint)}</p>`
-          : noEmpezada ? apagado(S.notYet)
+          // A1: aún no empieza; a su hora, /assets/oferta.js enseña
+          // «Conseguir el código» (`#cta-codigo`) sin recargar.
+          : noEmpezada ? `<span class="pill accent big" id="cta-aun" aria-disabled="true" style="opacity:.55"${ventanaCta}>${S.notYet}</span>
+          <a class="pill accent big" id="cta-codigo" hidden href="${cuenta(lang, `${(o.max_seats || 1) > 1 ? 'reservar' : 'codigo'}/${id}${rpQ}`)}">${S.code}</a>`
           // Las reservas aún no han abierto: cuándo y «Avísame» (con sesión,
           // /assets/amigos.js lo cambia por «Ya te aviso»). Al llegar la hora,
           // el navegador enseña «Reservar plaza» (la página va en caché).
@@ -673,7 +678,8 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
           : listaCerrada && conCodigo ? apagado(flash ? S.code : S.reserve)
           // Si deja coger varias plazas, «¿Para cuántos?» antes (`/cuenta/reservar`,
           // que con una sola va directa al código), como la app.
-          : flash && !sinCodigo ? `<a class="pill accent big" data-principal="codigo" href="${cuenta(lang, `${(o.max_seats || 1) > 1 ? 'reservar' : 'codigo'}/${id}${rpQ}`)}">${S.code}</a>`
+          // A1: al acabar, /assets/oferta.js lo cambia por «Terminada».
+          : flash && !sinCodigo ? `<a class="pill accent big" data-principal="codigo" id="cta-codigo"${ventanaCta} href="${cuenta(lang, `${(o.max_seats || 1) > 1 ? 'reservar' : 'codigo'}/${id}${rpQ}`)}">${S.code}</a>`
             : !flash && o.reservations_enabled ? `<a class="pill accent big" data-principal="codigo" href="${cuenta(lang, `reservar/${id}${rpQ}`)}">${S.reserve}</a>`
               : entradas ? (() => {
                 // Como la app: «Entradas en DICE» si es una plataforma conocida;
@@ -790,7 +796,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   // 30 minutos, `offer_views_dedupe`): assets/oferta.js, sin <script> en línea
   // (CSP de scripts, RUNBOOK §4zzz-csp); lo de cada ficha, en la etiqueta.
   const sp = supabasePublic();
-  const fichaJs = `<script src="/assets/oferta.js?v=20261126revweb" defer data-lang="${en ? 'en' : 'es'}" data-over="${esc(S.over)}" data-abre-en="${esc(S.opensIn)}"${porAbrir ? ' data-abren="1"' : ''} data-url="${esc(sp.url)}" data-key="${esc(sp.key)}" data-oferta="${esc(o.id)}"></script>`;
+  const fichaJs = `<script src="/assets/oferta.js?v=20261208a1" defer data-lang="${en ? 'en' : 'es'}" data-over="${esc(S.over)}" data-abre-en="${esc(S.opensIn)}"${porAbrir ? ' data-abren="1"' : ''} data-url="${esc(sp.url)}" data-key="${esc(sp.key)}" data-oferta="${esc(o.id)}"></script>`;
 
   if (privada) {
     const res = html(publicPage({

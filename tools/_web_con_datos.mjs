@@ -186,7 +186,7 @@ function filtra(lista, a = {}, { conDistancia = true } = {}) {
 }
 
 /** Las respuestas de serie (lo que una prueba no cambia). */
-function respuestas(D) {
+export function respuestas(D) {
   const pagina = (l, a, def = 24) => {
     const n = Number(a.p_limit) || def;
     const d = Number(a.p_offset) || 0;

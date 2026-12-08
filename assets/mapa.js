@@ -500,7 +500,7 @@
       abreHoja(m, caja, [s.lng, s.lat]);
     }
 
-    capa(m, {
+    const c = capa(m, {
       // En Planes, el icono del tipo de plan (nunca un logo): que se sepa de
       // un vistazo que son planes y no sitios.
       cara: (s) => {
@@ -513,7 +513,9 @@
       varios: abreSitio,
       etiqueta: (s, n) => `${principal(s).sn || principal(s).b}, ${T.planes(n)}`,
       burbuja: (n) => `${T.planes(n)}. ${T.acercar}`,
-    }).poner(puntos);
+    });
+    c.poner(puntos);
+    return c;
   }
 
   // ── La cámara, la misma en Planes y en Sitios ─────────────────────────
@@ -649,8 +651,35 @@
         m.fitBounds(b, { padding: 48, maxZoom: 15, duration: 0 });
       } else if (!puntos.length && !antes) encuadra(m, vista);
       camara.sigue(m, zona);
-      planes(m, puntos, T);
+      const pinta = planes(m, puntos, T);
+      recargaAlMover(m, caja.dataset.recarga, pinta);
     } catch { falla(); }
+  }
+
+  /** A9: al mover el mapa (después de cargar, cuando se para), lo que hay
+   * alrededor del centro nuevo (`?puntos=1`, los 60 más cerca a la media
+   * diagonal de lo que se ve), como la app y el mapa de Sitios. Si falla, se
+   * queda lo que había. */
+  function recargaAlMover(m, recarga, c) {
+    if (!recarga || !c) return;
+    let espera = 0;
+    let pedido = 0;
+    const carga = async () => {
+      const n = ++pedido;
+      const centro = m.getCenter();
+      const ne = m.getBounds().getNorthEast();
+      const r = Math.round(metros(centro.lat, centro.lng, ne.lat, ne.lng));
+      try {
+        const res = await fetch(`${recarga}&mlat=${centro.lat.toFixed(4)}&mlng=${centro.lng.toFixed(4)}&mr=${r}`, { headers: { accept: 'application/json' } });
+        if (n !== pedido || !res.ok) return;
+        const d = await res.json();
+        if (n !== pedido || !Array.isArray(d?.puntos)) return;
+        c.poner(d.puntos);
+        document.dispatchEvent(new CustomEvent('klendar-mapa-recargado', { detail: { n: d.puntos.length } }));
+      } catch { /* sin red: lo de antes */ }
+    };
+    const empieza = () => m.on('moveend', () => { clearTimeout(espera); espera = setTimeout(carga, 400); });
+    if (m.loaded()) empieza(); else m.once('load', empieza);
   }
 
   KA.planes = planes;
@@ -659,6 +688,7 @@
   KA.iconoMapa = iconoMapa;
   KA.abreHoja = abreHoja;
   KA.mapaPlanes = mapaPlanes;
+  KA.recargaAlMover = recargaAlMover;
   if (document.getElementById('mapaPuntos')) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mapaPlanes);
     else mapaPlanes();

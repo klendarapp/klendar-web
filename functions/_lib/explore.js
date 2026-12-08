@@ -522,9 +522,11 @@ function cuandoEnMapa(o, lang) {
  * sitio, un marcador con «N planes» que abre su lista; los sitios cercanos,
  * una burbuja con el total que se acerca hasta separarlos. Si Mapbox no carga
  * (sin token, sin red), se dice: debajo está la lista con lo mismo. */
-const mapaHtml = (items, lang, S, zona = '', vista = null) => {
+/** Los puntos del mapa de Planes: lo que lee `assets/mapa.js` (`#mapaPuntos`
+ * y, al mover el mapa, `?puntos=1`). */
+function puntosMapa(items, lang) {
   const en = enDe(lang);
-  const puntos = items.filter((o) => Number.isFinite(o.lat) && Number.isFinite(o.lng)).map((o) => ({
+  return items.filter((o) => Number.isFinite(o.lat) && Number.isFinite(o.lng)).map((o) => ({
     id: o.id, t: o.title, b: o.business_name, lat: o.lat, lng: o.lng, k: o.kind === 'flash_offer' ? 'f' : 'e',
     u: `${rx(en, '', '/en')}/o/${o.id}`,
     // Para la lista de un sitio: cuándo (y el orden), el logo y su nombre
@@ -542,13 +544,18 @@ const mapaHtml = (items, lang, S, zona = '', vista = null) => {
     // ahora?» y «Ver el sitio».
     ...(o.venue_address ? {} : { n: o.business_id, bu: `${rx(en, '', '/en')}/b/${o.business_id}` }),
   }));
+}
+
+const mapaHtml = (items, lang, S, zona = '', vista = null, recarga = '') => {
+  const en = enDe(lang);
+  const puntos = puntosMapa(items, lang);
   const { hasta, ...textos } = trObj(en, MAPA_T.es, MAPA_T.en);
-  return `<div id="mapa" class="mapa-explorar" role="region" aria-label="${esc(S.mapView)}" data-no="${esc(S.mapNo)}" data-zona="${esc(zona)}"${vista ? ` data-vista="${esc(JSON.stringify(vista))}"` : ''} data-textos="${esc(JSON.stringify(textos))}"></div>
+  return `<div id="mapa" class="mapa-explorar" role="region" aria-label="${esc(S.mapView)}" data-no="${esc(S.mapNo)}" data-zona="${esc(zona)}"${vista ? ` data-vista="${esc(JSON.stringify(vista))}"` : ''}${recarga ? ` data-recarga="${esc(recarga)}"` : ''} data-textos="${esc(JSON.stringify(textos))}"></div>
   <p class="ambiente-leyenda" id="ambiente-leyenda" hidden></p>
   ${sitioAhoraScripts(lang).replace(/ defer/g, '')}
   <script type="application/json" id="mapaPuntos">${jsonEnScript(puntos)}</script>
   <script src="/assets/iconos-mapa.js?v=2"></script>
-  <script src="/assets/mapa.js?v=11"></script>`;
+  <script src="/assets/mapa.js?v=12a9"></script>`;
 };
 
 /** La distancia de «Cerca de mí»: una barra de 1 a 100 km (12-11-2026; antes,
@@ -581,9 +588,11 @@ const pedirHref = (lang, nombre = '') => `${enlaceCuenta(lang, `pedir-local${nom
  * correo con doble confirmación. Sin JavaScript, el botón lleva a «Tu
  * cuenta» (`/cuenta/avisame`), que lo hace al entrar. No se enseña «Quizá te
  * interese» (sería de otra ciudad) ni el aviso del modo viaje. */
-const sinKlendarHtml = ({ S, lang, lat, lng, cobertura, link }) => {
+const sinKlendarHtml = ({ S, lang, lat, lng, cobertura, link, zonaFija = '' }) => {
   const en = enDe(lang);
-  const zona = cobertura?.status === 'coming' && cobertura.city_name ? String(cobertura.city_name) : '';
+  // Con un municipio elegido (A2), su nombre; si no, la ciudad que viene.
+  const zona = zonaFija ? String(zonaFija)
+    : cobertura?.status === 'coming' && cobertura.city_name ? String(cobertura.city_name) : '';
   const sp = supabasePublic();
   const pos = { lat: posUrl(lat), lng: posUrl(lng) };
   const app = `${enlaceCuenta(en ? 'en' : 'es', `avisame?${new URLSearchParams({ ...pos, ...(zona ? { zona } : {}) })}`)}`;
@@ -591,7 +600,7 @@ const sinKlendarHtml = ({ S, lang, lat, lng, cobertura, link }) => {
   return `${AVISAME_CSS}<section class="vacio avisame" aria-labelledby="finTitulo" data-avisame data-lat="${esc(pos.lat)}" data-lng="${esc(pos.lng)}" data-zona="${esc(zona)}">
     <span class="vacio-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="${IC.lugar}"/></svg></span>
     <h2 id="finTitulo" tabindex="-1" data-avisame-titulo>${esc(zona ? S.notHereIn(zona) : S.notHere)}</h2>
-    <p data-avisame-texto>${esc(zona ? S.notHereComing(zona) : S.notHereBody)}</p>
+    <p data-avisame-texto>${esc(cobertura?.status === 'coming' && zona ? S.notHereComing(zona) : S.notHereBody)}</p>
     <div class="vacio-botones" data-avisame-botones>
       <a class="pill accent" href="${esc(app)}" data-avisame-si>${esc(S.notifyArrive)}</a>
       <a class="pill" href="${esc(`${link({ cerca: false, city: '' })}#barra`)}" data-elige-ciudad>${esc(S.pickCity)}</a>
@@ -833,8 +842,10 @@ function diasDeCuando(when, hoy) {
   if (when === 'today') return [hoy];
   if (when === 'tomorrow') return [KZ.hoy('Europe/Madrid', 1)];
   if (when === 'next10') return [...Array(11)].map((_, i) => KZ.hoy('Europe/Madrid', i));
-  // «Esta noche»: hoy (de madrugada, la noche sigue siendo la de hoy).
-  if (when === 'tonight') return [hoy];
+  // «Esta noche» (de 20:00 a 6:00): hoy y mañana, como la app (`whenDays`):
+  // la fiesta de la 1:00 sale en mañana (A6; antes solo hoy, y se perdía). De
+  // madrugada (antes de las 6:00) queda solo la noche que sigue: hoy.
+  if (when === 'tonight') return KZ.partes(Date.now(), 'Europe/Madrid').h < 6 ? [hoy] : [hoy, KZ.hoy('Europe/Madrid', 1)];
   // «Este finde»: de viernes a domingo (empezado el finde, desde hoy).
   if (when === 'weekend') {
     const dow = (new Date(`${hoy}T12:00:00Z`).getUTCDay() + 6) % 7 + 1; // lunes = 1
@@ -844,6 +855,40 @@ function diasDeCuando(when, hoy) {
   // «Próximas 2 horas»: hoy y, si pasa de medianoche, mañana.
   const fin = KZ.dia(new Date(Date.now() + 2 * 3600e3).toISOString(), 'Europe/Madrid');
   return fin > hoy ? [hoy, fin] : [hoy];
+}
+/** Lo que pide el calendario (A8): lo que lleva cada día con la cuenta de la
+ * base (`days` de `public_explore`, sin tope: antes, como mucho 240
+ * publicaciones, y en una ciudad grande los meses siguientes salían sin
+ * puntos) y, con la celda (que afina en el navegador con tu punto), también
+ * las publicaciones. Contra una base sin `days`, como antes: las 240. */
+async function calendarioDatos(args, hoy, H, conItems) {
+  const [y, m] = sumaMes(hoy.slice(0, 7), MESES_CAL).split('-').map(Number);
+  const ultimo = `${y}-${dos(m)}-${dos(new Date(Date.UTC(y, m, 0)).getUTCDate())}`;
+  const r = await rpc('public_explore', { ...args, p_filters: { ...(args.p_filters || {}), days_from: hoy, days_to: ultimo }, p_limit: 1, p_offset: 0 }, H).catch(() => null);
+  const dias = Array.isArray(r?.days) ? r.days : null;
+  if (dias && !conItems) return { items: [], total: Number(r.total) || 0, dias };
+  const items = await todas(args, 240, H);
+  return { items, total: dias ? Number(r.total) || items.length : items.length, dias };
+}
+/** El día siguiente de «AAAA-MM-DD». */
+const diaMas = (iso, n = 1) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+/** Los días (AAAA-MM-DD, en la hora de su negocio) en que sale una
+ * publicación en el calendario (A7): de su día de empiezo (o hoy, si ya
+ * empezó) al de su fin: un evento con hora de fin, hasta ella (un festival
+ * de viernes a domingo, una fiesta de 22:00 a 03:00); sin ella, su día; una
+ * oferta, hasta que acaba. El fin justo a medianoche no cuenta el día
+ * siguiente. Como `agenda_days` en la app y `public_explore` con `day` y
+ * `days_from` (migración 20261297700000). Como mucho 400 días. */
+function diasDe(o, hoy) {
+  const tz = KZ.de(o);
+  let d = KZ.dia(o.starts_at || o.event_at || o.redeem_start_at, tz);
+  if (d < hoy) d = hoy;
+  const finIso = o.kind === 'flash_offer' ? o.redeem_end_at : o.event_end_at;
+  const finMs = finIso ? Date.parse(finIso) : NaN;
+  const ult = Number.isFinite(finMs) ? KZ.dia(new Date(finMs - 1).toISOString(), tz) : d;
+  const out = [d];
+  for (let x = diaMas(d); x <= ult && out.length < 400; x = diaMas(x)) out.push(x);
+  return out;
 }
 /** «2026-10» + n meses. */
 const sumaMes = (ym, n) => {
@@ -855,20 +900,32 @@ const sumaMes = (ym, n) => {
 /** La vista Calendario: el mes con los días marcados y, debajo (al lado en
  * el escritorio), lo de ese día. Como la agenda de Explorar en la app. Los
  * días son enlaces: va sin JavaScript y cada día se puede compartir. */
-function calendarioHtml({ items, lang, S, link, mes, dia, hoy, delDiaParte = null, totalDia = null, cuando = null, quitarFiltros = '', orden = '', mesVacio = '', enCelda = false }) {
+function calendarioHtml({ items, dias = null, lang, S, link, mes, dia, hoy, delDiaParte = null, totalDia = null, cuando = null, quitarFiltros = '', orden = '', mesVacio = '', enCelda = false }) {
   const en = enDe(lang);
   const loc = tx(en, 'es-ES', 'en-GB');
-  // Cada publicación, en el día de su negocio; lo que empezó antes y sigue en
-  // marcha (una oferta de anoche), hoy.
+  // Cada publicación, en el día de su negocio y en todos los que dura (A7);
+  // lo que empezó antes y sigue en marcha (una oferta de anoche), desde hoy.
   const porDia = new Map();
   for (const o of items) {
-    const tz = KZ.de(o);
-    let d = KZ.dia(o.starts_at || o.event_at || o.redeem_start_at, tz);
-    if (d < hoy) d = hoy;
-    if (!porDia.has(d)) porDia.set(d, []);
-    porDia.get(d).push(o);
+    for (const d of diasDe(o, hoy)) {
+      if (!porDia.has(d)) porDia.set(d, []);
+      porDia.get(d).push(o);
+    }
   }
   for (const l of porDia.values()) l.sort((a, b) => String(a.starts_at).localeCompare(String(b.starts_at)));
+  // Lo que lleva cada día (los puntos): de la base, sin tope (A8, `days`
+  // de `public_explore`); sin ella, de las publicaciones que han llegado.
+  const cuentaDia = new Map();
+  if (Array.isArray(dias)) {
+    for (const x of dias) {
+      const n = (Number(x?.events) || 0) + (Number(x?.flash) || 0);
+      if (x?.day && n) cuentaDia.set(String(x.day).slice(0, 10), { n, ev: Number(x.events) > 0, fl: Number(x.flash) > 0 });
+    }
+  } else {
+    for (const [d, l] of porDia) {
+      cuentaDia.set(d, { n: l.length, ev: l.some((o) => o.kind !== 'flash_offer'), fl: l.some((o) => o.kind === 'flash_offer') });
+    }
+  }
   const [y, m] = mes.split('-').map(Number);
   const diasMes = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const hueco = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // lunes = 0
@@ -891,13 +948,11 @@ function calendarioHtml({ items, lang, S, link, mes, dia, hoy, delDiaParte = nul
     const iso = `${mes}-${dos(d)}`;
     // Con «¿Cuándo?», solo llevan punto los días que cuentan.
     const fuera = Boolean(cuando) && !cuando.dias.includes(iso);
-    const lista = fuera ? [] : porDia.get(iso) || [];
+    const c = (!fuera && cuentaDia.get(iso)) || { n: 0, ev: false, fl: false };
     const pasado = iso < hoy;
-    const ev = lista.some((o) => o.kind !== 'flash_offer');
-    const fl = lista.some((o) => o.kind === 'flash_offer');
-    const puntos = lista.length ? `<span class="cal-puntos" aria-hidden="true">${ev ? '<i class="pe"></i>' : ''}${fl ? '<i class="pf"></i>' : ''}</span>` : '';
+    const puntos = c.n ? `<span class="cal-puntos" aria-hidden="true">${c.ev ? '<i class="pe"></i>' : ''}${c.fl ? '<i class="pf"></i>' : ''}</span>` : '';
     const cls = `cal-dia${iso === hoy ? ' hoy' : ''}${iso === dia ? ' sel' : ''}${pasado ? ' pasado' : ''}${fuera && !pasado ? ' fuera' : ''}`;
-    const etiqueta = S.dayLabel(largo(iso), lista.length);
+    const etiqueta = S.dayLabel(largo(iso), c.n);
     celdas.push(pasado
       ? `<span class="${cls}" aria-hidden="true">${d}</span>`
       : `<a class="${cls}" href="${esc(link({ dia: iso, mes }))}#dia" aria-label="${esc(etiqueta)}" data-dia="${iso}" data-largo="${esc(largo(iso))}"${iso === dia ? ' aria-current="date"' : ''}>${d}${puntos}</a>`);
@@ -907,7 +962,7 @@ function calendarioHtml({ items, lang, S, link, mes, dia, hoy, delDiaParte = nul
   const diaFuera = Boolean(cuando) && !cuando.dias.includes(dia);
   const delDia = diaFuera ? [] : delDiaParte || porDia.get(dia) || [];
   const nDia = diaFuera ? 0 : Number.isFinite(totalDia) ? totalDia : delDia.length;
-  const proximo = delDia.length ? null : [...porDia.keys()].sort()
+  const proximo = delDia.length ? null : [...cuentaDia.keys()].sort()
     .find((k) => k > dia && (!cuando || cuando.dias.includes(k)));
   // La cabecera del mes, la misma en toda la web (/assets/mes-selector.js):
   // ‹ el mes ▾ (Hoy) ›. El título abre «Cambiar de mes» (de este mes a 12
@@ -929,8 +984,8 @@ function calendarioHtml({ items, lang, S, link, mes, dia, hoy, delDiaParte = nul
   // El mes entero sin nada (de hoy en adelante; si han llegado todas): no
   // es «este día», es que aquí no hay nada. El vacío de Descubre
   // (`mesVacio`), como la app, y el siguiente día con planes si lo hay.
-  const mesSinNada = Boolean(mesVacio) && !diaFuera && !delDia.length && items.length < 240
-    && ![...porDia.keys()].some((k) => k.startsWith(`${mes}-`) && k >= hoy && (!cuando || cuando.dias.includes(k)));
+  const mesSinNada = Boolean(mesVacio) && !diaFuera && !delDia.length && (Array.isArray(dias) || items.length < 240)
+    && ![...cuentaDia.keys()].some((k) => k.startsWith(`${mes}-`) && k >= hoy && (!cuando || cuando.dias.includes(k)));
   const vacioDia = mesSinNada
     ? `${mesVacio}${proximo ? `<p class="cal-proximo"><a href="${esc(link({ dia: proximo, mes: proximo.slice(0, 7) }))}#dia">${esc(S.nextWith(rel(proximo) || largo(proximo)))} →</a></p>` : ''}`
     : diaFuera
@@ -1607,6 +1662,24 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
     }));
   }
 
+  // A9: el mapa de Planes, al moverlo (assets/mapa.js, `data-recarga`): lo
+  // que hay alrededor del centro nuevo (los 60 más cerca, a la media diagonal
+  // de lo que se ve, como mucho 50 km), con los mismos filtros. Solo los puntos.
+  if (url.searchParams.get('puntos') === '1' && mapa) {
+    const mlat = Number(url.searchParams.get('mlat'));
+    const mlng = Number(url.searchParams.get('mlng'));
+    const mr = Math.round(Math.min(50000, Math.max(300, Number(url.searchParams.get('mr')) || 5000)));
+    const r = Number.isFinite(mlat) && Number.isFinite(mlng) && Math.abs(mlat) <= 90 && Math.abs(mlng) <= 180
+      ? await rpc('public_explore', {
+        ...argsExplore, p_city: null, p_lat: mlat, p_lng: mlng,
+        p_filters: { ...filtros, radius_m: mr, sort: 'nearest' }, p_limit: 60, p_offset: 0,
+      }, H).catch(() => null)
+      : null;
+    return variaCon(new Response(JSON.stringify({ puntos: r ? puntosMapa(r.items || [], lang) : null }), {
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cachePublica('public, max-age=60, s-maxage=120'), vary: 'Cookie', 'x-robots-tag': 'noindex' },
+    }));
+  }
+
   // Con una búsqueda, arriba los negocios que encajan (como la búsqueda de la
   // app: «Negocios» y «Ofertas y eventos»).
   const conNegociosArriba = !descubre && !negocios && !mapa && !calendario && Boolean(q) && page === 1;
@@ -1639,7 +1712,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
       // salidas en vez de un error.
       }, H).catch(() => ({ items: [], total: 0 }))
       : calendario
-        ? todas(argsExplore, 240, H).then((items) => ({ items, total: items.length }))
+        ? calendarioDatos(argsExplore, hoy, H, enCelda)
         : tiempoP.then((w) => rpc('public_explore', {
           ...argsExplore, p_filters: w ? { ...filtros, weather: w } : filtros,
           p_limit: mapa ? 60 : POR_PAGINA, p_offset: mapa ? 0 : (page - 1) * POR_PAGINA,
@@ -1713,7 +1786,8 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   if (calendario && !dia) {
     if (hoy.startsWith(mes)) dia = hoy;
     else {
-      const conAlgo = items.map((o) => KZ.dia(o.starts_at, KZ.de(o))).filter((d) => d.startsWith(mes)).sort();
+      const conAlgo = (Array.isArray(res?.dias) ? res.dias.map((x) => String(x.day).slice(0, 10)) : items.flatMap((o) => diasDe(o, hoy)))
+        .filter((d) => d.startsWith(mes)).sort();
       dia = conAlgo[0] || `${mes}-01`;
     }
   }
@@ -1749,15 +1823,21 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   // posición de verdad, como la app (`isRealLocation`): con la aproximada
   // por la conexión (`e.aprox`) ni se pregunta ni se le pide nada a Mapbox
   // (revisión del 3-11-2026, 1.4 y 4.3).
+  // A2: también con un municipio elegido a mano (no la visita de «Más planes
+  // en…»), desde su punto y con su nombre: quien prueba en su pueblo sin dar
+  // la ubicación (como la app, `isChosenPlace`).
+  const muniCob = vacio && !cerca && !negocios && municipio && !enVisita(e)
+    && Number.isFinite(Number(municipio.lat)) && Number.isFinite(Number(municipio.lng)) ? municipio : null;
   const cobertura = vacio && cerca && !e.aprox && !negocios
-    ? await rpc('klendar_coverage', { p_lat: lat, p_lng: lng }).catch(() => null) : null;
+    ? await rpc('klendar_coverage', { p_lat: lat, p_lng: lng }).catch(() => null)
+    : muniCob ? await rpc('klendar_coverage', { p_lat: Number(muniCob.lat), p_lng: Number(muniCob.lng) }).catch(() => null) : null;
   const sinKlendar = Boolean(cobertura?.status) && cobertura.status !== 'live';
   // «Cerca de ti» (también la aproximada por la conexión) y nada, ni en la
   // lista ni en el calendario: ¿hay algo a 25 km? Si no, «Ampliar a 10 km»
   // no sirve de nada: la salida es «Ver todas las ciudades» (P5 de la
   // revisión del 5-11-2026).
   const RADIO_MAX = RADIO_COBERTURA_KM;
-  const nadaCerca = (vacio || (calendario && items.length === 0)) && cerca && !negocios && !q && !sinKlendar && km < RADIO_MAX
+  const nadaCerca = (vacio || (calendario && total === 0)) && cerca && !negocios && !q && !sinKlendar && km < RADIO_MAX
     ? await rpc('public_explore', { ...argsExplore, p_filters: { ...filtros, radius_m: RADIO_MAX * 1000 + margen }, p_limit: 1, p_offset: 0 }, H)
       .then((r) => !(r?.items || []).length).catch(() => false)
     : false;
@@ -2470,7 +2550,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
         ${ic('campana', 22)}<span><b>${esc(S.alertWord(palabra))}</b><small>${esc(S.alertWordHint)}</small></span></a>
     </div>
     <script src="/assets/palabras.js?v=20261207alertas" defer data-lang="${en ? 'en' : 'es'}" data-url="${esc(supabasePublic().url)}" data-key="${esc(supabasePublic().key)}"></script>` : '';
-  const final = sinKlendar ? sinKlendarHtml({ S, lang, lat, lng, cobertura, link })
+  const final = sinKlendar ? sinKlendarHtml({ S, lang, lat: muniCob ? Number(muniCob.lat) : lat, lng: muniCob ? Number(muniCob.lng) : lng, cobertura, link, zonaFija: muniCob?.name || '' })
     : alFinal || vacio ? finalHtml({
       S, en, lang, cerca, km, city, cityName: e.cityName || '', filtros: conFiltros, link, page, sugerencias, vacio, alertaHref, nadaCerca,
       // Con una búsqueda sin nada: «Quitar filtros» solo si hay otros filtros
@@ -2536,7 +2616,6 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   // poner con tu punto el radio, el orden y los números (assets/celda.js).
   // En el calendario, cada publicación del mes con su día (si han llegado
   // todas): los puntos y el «N planes» de cada día.
-  const diaDe = (o) => { const d = KZ.dia(o.starts_at || o.event_at || o.redeem_start_at, KZ.de(o)); return d < hoy ? hoy : d; };
   const N9 = 99999;
   const celdaJson = enCelda ? `
 <script type="application/json" id="klCelda">${jsonEnScript({
@@ -2544,8 +2623,9 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
     vista: descubre ? 'feed' : negocios ? (sitiosMapa ? 'map' : 'places') : mapa ? 'map' : calendario ? 'calendar' : 'list',
     orden: (negocios ? sort !== 'rated' : calendario ? sort === 'nearest' : filtros.sort === 'nearest') ? 'nearest' : '',
     ...(calendario && items.length < 240 ? {
+      // Un punto por cada día en que sale (A7).
       pts: items.filter((o) => Number.isFinite(Number(o.lat)) && Number.isFinite(Number(o.lng)))
-        .map((o) => [Number(Number(o.lat).toFixed(4)), Number(Number(o.lng).toFixed(4)), diaDe(o), o.kind === 'flash_offer' ? 1 : 0]),
+        .flatMap((o) => diasDe(o, hoy).map((d) => [Number(Number(o.lat).toFixed(4)), Number(Number(o.lng).toFixed(4)), d, o.kind === 'flash_offer' ? 1 : 0])),
       t: {
         lab0: S.dayLabel('{d}', 0), lab1: S.dayLabel('{d}', 1), labN: S.dayLabel('{d}', N9).replace(String(N9), '{n}'),
         dia0: S.dayPlans(0), dia1: S.dayPlans(1), diaN: S.dayPlans(N9).replace(String(N9), '{n}'),
@@ -2642,7 +2722,7 @@ ${GRUPOS_CSS}` : ''}`;
       preciosLocal: [], carnes: [], solo: false, solidario: false, entidad: false, antesCierre: false, menuDia: false, musica: [], comerAhora: false, momento: '',
     }) : '';
     resultados = calendarioHtml({
-      items, lang, S, link, mes, dia, hoy,
+      items, dias: Array.isArray(res?.dias) ? res.dias : null, lang, S, link, mes, dia, hoy,
       delDiaParte: diaParte ? diaParte.items || [] : null, totalDia: diaParte ? Number(diaParte.total) || 0 : null,
       cuando: diasCuando ? { dias: diasCuando, etiqueta: { now: S.now, today: S.today, tonight: S.tonight, tomorrow: S.tomorrow, weekend: S.weekend, next10: S.next10 }[when], quitar: link({ when: '' }) } : null,
       orden: ordenCal,
@@ -2656,7 +2736,7 @@ ${GRUPOS_CSS}` : ''}`;
       }),
     });
   } else if (mapa) {
-    resultados = `${ambienteHtml(e, lang, link)}${mapaHtml(items, lang, S, zonaDelMapa(e), zonaMapa)}${items.length ? `<h2 class="fin-h">${esc(S.onMap(items.length))}</h2>${rejilla(items, lang, { galeria: true })}` : ''}`;
+    resultados = `${ambienteHtml(e, lang, link)}${mapaHtml(items, lang, S, zonaDelMapa(e), zonaMapa, `${url.pathname}${url.search}${url.search ? '&' : '?'}puntos=1`)}${items.length ? `<h2 class="fin-h">${esc(S.onMap(items.length))}</h2>${rejilla(items, lang, { galeria: true })}` : ''}`;
   } else {
     const negArriba = (sitios?.items || []);
     // El orden de la búsqueda de la app: partidos, artistas, Sitios, Ofertas y
