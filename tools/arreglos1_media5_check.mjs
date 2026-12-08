@@ -237,6 +237,8 @@ try {
     ok(/Ese día tienes cerrado: no se verá\./.test(await p.locator('#calDia').innerText()), 'A74: encima de «Publicar este día», «no se verá»');
     await p.click(`.cal-dia[data-dia="${diaMadrid(4)}"]`);
     await p.waitForFunction((d) => location.pathname.endsWith(d), diaMadrid(4));
+    // La dirección cambia antes de pintar el día: se espera a que se pinte.
+    await p.waitForFunction(() => !/no se verá/.test(document.querySelector('#calDia')?.innerText || ''), null, { timeout: 5000 }).catch(() => {});
     ok(!/no se verá/.test(await p.locator('#calDia').innerText()), 'A74: otro día, sin la línea');
     ok(!errores.length, `A74 sin errores (${errores.join(' | ')})`);
     await ctx.close();
