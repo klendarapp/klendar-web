@@ -98,7 +98,9 @@ ok('3. las respuestas las da la base (todo el equipo)', panel.includes("rpc('off
 ok('3. el resumen y la respuesta en cada fila', panel.includes('KP.resumen(q, (respuestasP.summary || []).find((x) => x.id === q.id), respuestasP.reservations, trP)')
   && panel.includes('${respuestasDe(a)}'));
 ok('3. la nota de los 7 días', panel.includes('Usa las respuestas solo para este evento. Se borran 7 días después.'));
-ok('3. una columna por pregunta en el CSV', panel.includes('...(preguntas || []).map((q) => [(a) => {'));
+// Una columna por pregunta; con «Una respuesta por persona» (revisión 3-12,
+// A38), lo de cada persona en la misma celda («M / L», `KP.juntas`).
+ok('3. una columna por pregunta en el CSV', panel.includes('...(preguntas || []).map((q) => [(a) => KP.juntas(preguntas, respuestasP.answers?.[a.id], trP)[q.id]'));
 
 // 4. «Tu cuenta»
 ok('4. antes de reservar, solo en eventos con reserva y sin código vivo',
@@ -107,7 +109,7 @@ ok('4. «¿Para cuántos?» en la misma pantalla y no se repite con el teléfono
   cuenta.includes('encima: plazasP, qs: bq.questions') && cuenta.includes('tope > 1 && plazasElegidas == null'));
 ok('4. se mandan en cuanto la reserva existe', cuenta.includes('aplicaRespuestas(id, tomaRespuestas(id))')
   && modulo.includes("llamar('set_booking_answers', { p_offer: offerId, p_answers: answers, p_consents: pendientes.consents || [] })")
-  && cuenta.includes('guardaRespuestas(id, answers, consents);'));
+  && cuenta.includes('guardaRespuestas(id, answers, consents, people);')); // con lo de cada persona (A38)
 ok('4. «Tus respuestas» en el código y la ruta para cambiarlas', cuenta.includes('id="tusRespuestas"')
   && modulo.includes('RUTAS.respuestas = async ([id]) =>') && modulo.includes('href="/cuenta/respuestas/${esc(offerId)}"'));
 ok('4. «No escribas datos de salud.» bajo las libres', modulo.includes("t('No escribas datos de salud.')"));
