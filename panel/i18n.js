@@ -2236,4 +2236,11 @@ const I18N = makeI18N({
   "Descontar {n} usos": "Deduct {n} uses",
   "{n} usos descontados. Queda 1 de {total}.": "{n} uses recorded. 1 of {total} left.",
   "{n} usos descontados. Quedan {quedan} de {total}.": "{n} uses recorded. {quedan} of {total} left.",
+  // Revisión 3-12, Media tanda 3b (A38)
+  "Una respuesta por persona": "One answer per person",
+  "Las de salud, no: cada persona da su consentimiento.": "Not for health questions: each person gives their own consent.",
+  "Si reservan para varios, se pregunta por cada uno (tallas, menús…).": "If they book for several people, it's asked for each one (sizes, menus…).",
+  "Persona {n}": "Person {n}",
+  "1 persona ha respondido": "1 person has answered",
+  "{n} personas han respondido": "{n} people have answered",
 });

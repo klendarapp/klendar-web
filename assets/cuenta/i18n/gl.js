@@ -2535,5 +2535,15 @@ KL_DIC('gl', {
   "Último aviso: hay una plaza libre y tienes hasta las {hora} para cogerla.": "Último aviso: hai unha praza libre e tes ata as {hora} para collela.",
   "Últimos 30 días:": "Últimos 30 días:",
   "Úsalos solo para avisar de este encargo. Se dejan de ver 7 días después de la recogida.": "Úsaos só para avisar desta encarga. Deixan de verse 7 días despois da recollida.",
-  "Este premio es para mayores de 18: según tu fecha de nacimiento, aún no puedes pedirlo.": "Este premio é para maiores de 18 anos: segundo a túa data de nacemento, aínda non o podes pedir."
+  "Este premio es para mayores de 18: según tu fecha de nacimiento, aún no puedes pedirlo.": "Este premio é para maiores de 18 anos: segundo a túa data de nacemento, aínda non o podes pedir.",
+  "Una plaza menos": "Unha praza menos",
+  "¿Una plaza menos?": "Unha praza menos?",
+  "La reserva se queda en 1 plaza y la que sueltas pasa a quien espera. No se puede deshacer.": "A reserva queda en 1 praza e a que soltas pasa a quen agarda. Non se pode desfacer.",
+  "La reserva se queda en {n} plazas y la que sueltas pasa a quien espera. No se puede deshacer.": "A reserva queda en {n} prazas e a que soltas pasa a quen agarda. Non se pode desfacer.",
+  "Quitar una plaza": "Quitar unha praza",
+  "Hecho: ahora es para 1": "Feito: agora é para 1",
+  "Hecho: ahora sois {n}": "Feito: agora sodes {n}",
+  "Es la última plaza: para anularla, «Ya no voy».": "É a última praza: para anulala, «Xa non vou».",
+  "Te avisamos solo cuando haya sitio para todos.": "Avisámoste só cando haxa sitio para todos.",
+  "Persona {n}": "Persoa {n}"
 });

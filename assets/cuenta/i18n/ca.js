@@ -2535,5 +2535,15 @@ KL_DIC('ca', {
   "Último aviso: hay una plaza libre y tienes hasta las {hora} para cogerla.": "Últim avís: hi ha una plaça lliure i tens fins a les {hora} per agafar-la.",
   "Últimos 30 días:": "Últims 30 dies:",
   "Úsalos solo para avisar de este encargo. Se dejan de ver 7 días después de la recogida.": "Fes-los servir només per avisar d’aquest encàrrec. Es deixen de veure 7 dies després de la recollida.",
-  "Este premio es para mayores de 18: según tu fecha de nacimiento, aún no puedes pedirlo.": "Aquest premi és per a majors de 18 anys: segons la teva data de naixement, encara no el pots demanar."
+  "Este premio es para mayores de 18: según tu fecha de nacimiento, aún no puedes pedirlo.": "Aquest premi és per a majors de 18 anys: segons la teva data de naixement, encara no el pots demanar.",
+  "Una plaza menos": "Una plaça menys",
+  "¿Una plaza menos?": "Una plaça menys?",
+  "La reserva se queda en 1 plaza y la que sueltas pasa a quien espera. No se puede deshacer.": "La reserva es queda en 1 plaça i la que deixes passa a qui espera. No es pot desfer.",
+  "La reserva se queda en {n} plazas y la que sueltas pasa a quien espera. No se puede deshacer.": "La reserva es queda en {n} places i la que deixes passa a qui espera. No es pot desfer.",
+  "Quitar una plaza": "Treure una plaça",
+  "Hecho: ahora es para 1": "Fet: ara és per a 1",
+  "Hecho: ahora sois {n}": "Fet: ara sou {n}",
+  "Es la última plaza: para anularla, «Ya no voy».": "És l'última plaça: per anul·lar-la, «Ja no hi vaig».",
+  "Te avisamos solo cuando haya sitio para todos.": "T'avisem només quan hi hagi lloc per a tothom.",
+  "Persona {n}": "Persona {n}"
 });

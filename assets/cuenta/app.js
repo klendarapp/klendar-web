@@ -2262,12 +2262,14 @@ async function reservaJunta(id, plazas, rp) {
   const pendR = typeof miraRespuestas === 'function' ? miraRespuestas(id) : null;
   const pendC = typeof miraContacto === 'function' ? miraContacto(id) : null;
   // Sin respuestas ni teléfono que mandar, la reserva de siempre (como la app).
-  const hay = (pendR?.answers && Object.keys(pendR.answers).length) || pendC?.shown;
+  // Las de cada persona de más (A38) van en `_p`.
+  const conGente = pendR?.answers ? { ...pendR.answers, ...(pendR.people?.length ? { _p: pendR.people } : {}) } : null;
+  const hay = (conGente && Object.keys(conGente).length) || pendC?.shown;
   if (!hay) return { ...(await llamar('start_redemption', { p_offer_id: id, p_seats: plazas, p_rp: rp || null })), junta: false };
   try {
     const r = await llamar('start_booking', {
       p_offer_id: id, p_seats: plazas, p_rp: rp || null,
-      p_answers: pendR?.answers && Object.keys(pendR.answers).length ? pendR.answers : null,
+      p_answers: conGente && Object.keys(conGente).length ? conGente : null,
       p_consents: pendR?.consents || [],
       p_contact_shown: !!pendC?.shown, p_phone: pendC?.shown ? pendC.phone || null : null,
     });
@@ -3516,6 +3518,7 @@ RUTAS.codigo = async ([id], params, crudo) => {
         : t('Enseña este código en el local para que lo escaneen. Si no pueden escanearlo, que escriban el código de debajo. Solo vale una vez.'))}</p>
       ${primerCodigo() ? `<p class="primer-codigo">${ic('storefront')} ${esc(t('Enséñalo en el local para que te lo validen. Lo tienes en Tus códigos.'))}</p>` : ''}
       <div class="tus-respuestas" id="tusRespuestas" hidden></div>
+      ${largo && (tk.offer_kind ?? 'future_event') === 'future_event' && (tk.seats || 1) > 1 ? `<p id="unaMenosCaja" hidden><button class="pill" id="una-menos" type="button">${esc(t('Una plaza menos'))}</button></p>` : ''}
       ${largo && (tk.offer_kind ?? 'future_event') === 'future_event' ? `<p><button class="pill" id="anular" type="button">${esc(t('Ya no voy: anular la reserva'))}</button></p>` : ''}
       ${(tk.offer_kind ?? 'future_event') !== 'future_event' ? `<p><button class="pill" id="ya-no" type="button">${esc(t('Ya no lo quiero'))}</button></p>` : ''}
       </div>
@@ -3529,6 +3532,35 @@ RUTAS.codigo = async ([id], params, crudo) => {
     // Como se ve (mayúsculas y de cuatro en cuatro), como la app: «Validar»
     // del panel lo acepta así.
     try { await navigator.clipboard.writeText(codigoLegible(tk.code)); toast(t('Código copiado')); } catch { toast(t('No se ha podido copiar'), true); }
+  });
+  // «Una plaza menos» (revisión 3-12, A36): de 4 falla uno y no hay que
+  // anular y volver a reservar; la plaza pasa a la lista de espera. Solo con
+  // la base que lo tiene (migración 20261298000000 de la app).
+  if ($('#unaMenosCaja')) {
+    puedeQuitarPlaza().then((si) => { const c = $('#unaMenosCaja'); if (c) c.hidden = !si; });
+  }
+  $('#una-menos')?.addEventListener('click', async (ev) => {
+    const boton = ev.currentTarget;
+    if (boton.disabled) return;
+    const quedan = (tk.seats || 1) - 1;
+    if (!(await confirma({
+      titulo: t('¿Una plaza menos?'),
+      texto: quedan === 1 ? t('La reserva se queda en 1 plaza y la que sueltas pasa a quien espera. No se puede deshacer.')
+        : t('La reserva se queda en {n} plazas y la que sueltas pasa a quien espera. No se puede deshacer.').replace('{n}', quedan),
+      aceptar: t('Quitar una plaza'),
+      cancelar: t('Mantenerla'),
+    }))) return;
+    boton.disabled = true;
+    try {
+      const r = await llamar('drop_redemption_seat', { p_code: tk.code });
+      toast(r.seats === 1 ? t('Hecho: ahora es para 1') : t('Hecho: ahora sois {n}').replace('{n}', r.seats));
+      // El mismo código, con las plazas de ahora.
+      navegar();
+    } catch (e) {
+      toast(e.clave === 'last_seat' ? t('Es la última plaza: para anularla, «Ya no voy».')
+        : e.clave === 'not_pending' ? t('Esta reserva ya no se podía anular (se usó o ha caducado).') : e.message, true);
+      if (boton.isConnected) boton.disabled = false;
+    }
   });
   // «Ya no voy»: las plazas quedan libres y la lista de espera se entera.
   $('#anular')?.addEventListener('click', async (ev) => {
@@ -3724,12 +3756,13 @@ RUTAS.reservar = async ([id], params) => {
         ${Array.from({ length: tope }, (_, i) => i + 1).map((n) => `<label class="check"><input type="radio" name="plazas" value="${n}"${n === 1 ? ' checked' : ''}>
           <span>${n === 1 ? esc(t('Solo yo')) : `${n} ${esc(t('personas'))}`}</span></label>`).join('')}
         <small class="muted">${esc(t('El código vale por todas las plazas: lo enseñas una vez en la puerta.'))}</small></fieldset>` : '';
-    const { answers, consents, form } = await pantallaPreguntas({
+    const { answers, consents, people, form } = await pantallaPreguntas({
       titulo: t('Unas preguntas de {negocio}').replace('{negocio}', o.business_name || ''), encima: plazasP, qs: bq.questions,
+      personas: tope,
       negocio: o.business_name, boton: t('Reservar plaza'), volver: `${pre}/o/${encodeURIComponent(id)}${conRp}`,
       crumbs: `<p class="crumbs"><a href="${pre}/o/${esc(id)}${conRp}">${esc(o.title)}</a></p>`,
     });
-    guardaRespuestas(id, answers, consents);
+    guardaRespuestas(id, answers, consents, people);
     plazasElegidas = Math.max(1, Number(new FormData(form).get('plazas')) || 1);
   }
   const me = !yaTiene && o.kind === 'future_event' && o.reservations_enabled ? await miContacto() : { enabled: false };
@@ -3814,6 +3847,53 @@ RUTAS.avisame = async ([id], params, crudo) => {
   });
 };
 
+/** ¿Tiene la base «Una plaza menos»? (A36). Se pregunta una vez con un código
+ * vacío, que no toca nada (`not_found`); sin la función, no sale el botón. */
+let quitarPlazaP = null;
+function puedeQuitarPlaza() {
+  quitarPlazaP ??= llamar('drop_redemption_seat', { p_code: '' })
+    .then(() => true, (e) => !/Could not find the function|PGRST202/i.test(`${e.clave || ''} ${e.message || ''}`));
+  return quitarPlazaP;
+}
+
+/** Apuntarse a la lista de espera diciendo cuántos son (A37: solo se avisa
+ * cuando caben todos). Con una base sin `join_waitlist`, como antes. */
+async function apuntaEspera(id, grupo) {
+  try {
+    return await llamar('join_waitlist', { p_offer: id, p_party: grupo });
+  } catch (e) {
+    if (!/Could not find the function|PGRST202/i.test(`${e.clave || ''} ${e.message || ''}`)) throw e;
+    return llamar('toggle_waitlist', { p_offer: id });
+  }
+}
+
+/** «¿Cuántos sois?» antes de apuntarse a la lista de espera (A37), de 1 a las
+ * plazas por código. null si cancela (el enlace vuelve a la publicación). */
+function cuantosSois(id, o) {
+  const tope = Math.max(1, Math.min(Number(o?.max_seats) || 1, 20));
+  if (tope <= 1) return Promise.resolve(1);
+  return new Promise((sigue) => {
+    pinta(`
+      ${o ? `<p class="crumbs"><a href="${pre}/o/${esc(id)}">${esc(o.title)}</a></p>` : ''}
+      <h1>${esc(t('¿Cuántos sois?'))}</h1>
+      <p class="muted">${esc(t('Te avisamos solo cuando haya sitio para todos.'))}</p>
+      <form class="formu" id="f-cuantos" novalidate>
+        <fieldset class="plazas"><legend>${esc(t('¿Cuántos sois?'))}</legend>
+        ${Array.from({ length: tope }, (_, i) => i + 1).map((n) => `<label class="check"><input type="radio" name="grupo" value="${n}"${n === 1 ? ' checked' : ''}>
+          <span>${n === 1 ? esc(t('Solo yo')) : `${n} ${esc(t('personas'))}`}</span></label>`).join('')}
+        </fieldset>
+        <p class="acciones">
+          <button class="pill accent" id="g-cuantos">${esc(t('Apuntarme a la lista de espera'))}</button>
+          <a class="pill" href="${pre}/o/${esc(id)}">${esc(t('Cancelar'))}</a>
+        </p>
+      </form>`);
+    $('#f-cuantos').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      sigue(Math.max(1, Number(new FormData(ev.currentTarget).get('grupo')) || 1));
+    });
+  });
+}
+
 // ── Lista de espera de algo agotado ───────────────────────────────────────
 RUTAS.espera = async ([id], params, crudo) => {
   if (!exigeSesion(`espera/${id}`)) return;
@@ -3849,11 +3929,14 @@ RUTAS.espera = async ([id], params, crudo) => {
   // Al apuntarse, con `app_config.contact_details`: el teléfono por si hay
   // cambios (como la app). Cancelar vuelve a la publicación sin apuntarse.
   let contacto = null;
+  let grupo = 1;
   if (!quitar && !['waiting', 'notified'].includes(antes?.state)) {
+    const fila = await llamar('offer_detail', { p_id: id, p_rp: null }).catch(() => null);
+    const o = Array.isArray(fila) ? fila[0] : fila;
+    // «¿Cuántos sois?» (A37): un grupo de 4 no recibe el aviso de 1 plaza.
+    grupo = await cuantosSois(id, o);
     const me = await miContacto();
     if (me.enabled) {
-      const fila = await llamar('offer_detail', { p_id: id, p_rp: null }).catch(() => null);
-      const o = Array.isArray(fila) ? fila[0] : fila;
       ({ r: contacto } = await pantallaContacto({
         titulo: t('Por si hay algún cambio'), perfil: me.phone, kind: 'waitlist', negocio: o?.business_name || '',
         boton: t('Apuntarme a la lista de espera'), volver: `${pre}/o/${encodeURIComponent(id)}`,
@@ -3862,7 +3945,7 @@ RUTAS.espera = async ([id], params, crudo) => {
     }
   }
   const { puesto: dentro, yaEstaba } = await ponOQuita('offer_waitlist', 'offer_id', id, quitar,
-    () => llamar('toggle_waitlist', { p_offer: id }));
+    () => (quitar ? llamar('toggle_waitlist', { p_offer: id }) : apuntaEspera(id, grupo)));
   if (dentro && !yaEstaba) await aplicaContacto('waitlist', id, contacto);
   const hora = antes?.notified_until
     ? new Date(antes.notified_until).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : '';

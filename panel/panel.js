@@ -6772,7 +6772,10 @@ PAGES.asistentes = async (v, offerId) => {
   const respuestasDe = (a) => {
     const r = preguntas && respuestasP.answers ? respuestasP.answers[a.id] : null;
     if (!r) return '';
-    return preguntas.filter((q) => r[q.id]).map((q) => `<span class="sub respuestas-fila">${esc(KP.etiqueta(q, trP))} <b>${esc(KP.textoRespuesta(q, r[q.id], trP))}</b></span>`).join('');
+    // Las de cada persona de más (A38): «Persona 2 · ¿Talla? L».
+    const gente = (Array.isArray(r._p) ? r._p : []).flatMap((p, i) => preguntas.filter((q) => p && p[q.id])
+      .map((q) => `<span class="sub respuestas-fila">${esc(trP('Persona {n}').replace('{n}', i + 2))} · ${esc(q.text)} <b>${esc(KP.textoRespuesta(q, p[q.id], trP))}</b></span>`));
+    return preguntas.filter((q) => r[q.id]).map((q) => `<span class="sub respuestas-fila">${esc(KP.etiqueta(q, trP))} <b>${esc(KP.textoRespuesta(q, r[q.id], trP))}</b></span>`).join('') + gente.join('');
   };
   const list = [...primera];
   let hayMas = primera.length >= POR;
@@ -6902,10 +6905,9 @@ PAGES.asistentes = async (v, offerId) => {
     [(a) => (a.promoter_off_offer ? bi('sí', 'yes') : ''), bi('fuera de su oferta', 'outside their offer')],
     // Preguntas al reservar: una columna por pregunta (las de salud,
     // marcadas: se borran al día siguiente del evento).
-    ...(preguntas || []).map((q) => [(a) => {
-      const r = respuestasP.answers?.[a.id]?.[q.id];
-      return r ? KP.textoRespuesta(q, r, trP) : '';
-    }, q.health ? `${q.text} (${bi('dato de salud', 'health data')})` : q.text]),
+    // «Por persona» (A38): lo de cada uno en la misma celda («M / L / S»).
+    ...(preguntas || []).map((q) => [(a) => KP.juntas(preguntas, respuestasP.answers?.[a.id], trP)[q.id] || '',
+      q.health ? `${q.text} (${bi('dato de salud', 'health data')})` : q.text]),
   ]);
   };
   render();

@@ -20,6 +20,9 @@
 //   · Asistentes (panel): el resumen por pregunta («Sí 12 · No 3», «Suma 5 ·
 //     Media 2,5»…) y la respuesta en cada fila; el CSV, una columna por
 //     pregunta. Las de salud, marcadas.
+//   · «Una respuesta por persona» (revisión 3-12, A38; migración
+//     20261298000000 de la app): con varias plazas, esas preguntas se repiten
+//     para la persona 2 en adelante (van en `answers._p`); nunca las de salud.
 //
 // Lo de aquí arriba (KlPreguntas) no toca la página ni sabe nada de
 // «oferta»: recibe preguntas y respuestas (sirve igual para otras reservas,
@@ -86,8 +89,11 @@ const KlPreguntas = (() => {
       id: q.id, text: limpiaTxt(q.text), type: q.type, required: !!q.required && !health, health,
       options: conOpciones(q.type) ? (q.options || []).map(limpiaTxt).filter(Boolean) : [],
       ...(q.type === 'number' ? { min: entero(q.min), max: entero(q.max) } : {}),
+      ...(q.per_person && !health ? { per_person: true } : {}),
     };
   });
+  /** Las que se repiten por persona (A38): nunca las de salud. */
+  const porPersona = (qs) => (qs || []).filter((q) => q.per_person && !q.health);
   /** Un id que no tiene ninguna («q1», «q2»…). */
   const idNuevo = (qs) => {
     const usados = new Set((qs || []).map((q) => q.id));
@@ -95,7 +101,8 @@ const KlPreguntas = (() => {
   };
   /** Igual salvo «Obligatoria» (con respuestas, es lo único que cambia). */
   const igual = (a, b) => a.id === b.id && limpiaTxt(a.text) === limpiaTxt(b.text) && a.type === b.type
-    && !!a.health === !!b.health && entero(a.min) === entero(b.min) && entero(a.max) === entero(b.max)
+    && !!a.health === !!b.health && !!a.per_person === !!b.per_person
+    && entero(a.min) === entero(b.min) && entero(a.max) === entero(b.max)
     && (!conOpciones(a.type) || (a.options || []).map(limpiaTxt).join('\n') === (b.options || []).map(limpiaTxt).join('\n'));
 
   /** «Elegir varias»: las elegidas, separadas por un salto de línea, en el
@@ -146,6 +153,11 @@ const KlPreguntas = (() => {
     if (q.type === 'date' && Array.isArray(s?.counts) && s.counts.length) {
       return s.counts.map((x) => `${fecha(x.value)} (${x.count})`).join(' · ');
     }
+    // «Por persona» (A38): cuenta personas, no reservas.
+    if (q.per_person) {
+      const n = s?.answered ?? 0;
+      return n === 1 ? tr('1 persona ha respondido') : tr('{n} personas han respondido').replace('{n}', n);
+    }
     return respondido();
   };
   /** Qué le pasa a una respuesta, o null si vale (como
@@ -190,9 +202,24 @@ const KlPreguntas = (() => {
     }
     return { ok: true, answers, consents };
   };
+  /** Lo de una reserva en una línea por pregunta (CSV): en las «por persona»,
+   * lo de cada uno separado por « / » (A38). */
+  const juntas = (qs, ans, tr) => {
+    const gente = Array.isArray(ans?._p) ? ans._p : [];
+    const out = {};
+    for (const q of qs || []) {
+      const todas = [ans || {}, ...(q.per_person ? gente : [])];
+      if (q.per_person && gente.some((p) => p && p[q.id])) {
+        out[q.id] = todas.map((p) => (p && p[q.id] ? textoRespuesta(q, p[q.id], tr) : '–')).join(' / ');
+      } else if (ans && ans[q.id]) {
+        out[q.id] = textoRespuesta(q, ans[q.id], tr);
+      }
+    }
+    return out;
+  };
   return {
     MAX, MAX_OPC, TIPOS, valida, paraGuardar, idNuevo, igual, opciones, textoRespuesta, resumen, respuestas,
-    problema, rango, etiqueta, varias, juntaVarias, norm, palabrasSalud, detectaSalud, conOpciones,
+    problema, rango, etiqueta, varias, juntaVarias, norm, palabrasSalud, detectaSalud, conOpciones, porPersona, juntas,
   };
 })();
 if (typeof module !== 'undefined') module.exports = KlPreguntas;
@@ -200,9 +227,9 @@ if (typeof module !== 'undefined') module.exports = KlPreguntas;
 // ── «Tu cuenta»: contestar ─────────────────────────────────────────────────
 /** Los campos de unas preguntas (con lo ya contestado en `ans` y los
  * consentimientos ya dados en `cons`). */
-function camposPreguntas(qs, ans = {}, cons = [], negocio = '') {
+function camposPreguntas(qs, ans = {}, cons = [], negocio = '', pref = '') {
   return (qs || []).map((q, i) => {
-    const id = `bq-${i}`;
+    const id = `bq-${pref}${i}`;
     const v = ans[q.id] || '';
     const abierta = !q.health || (cons.includes(q.id) && v);
     const off = abierta ? '' : 'disabled';
@@ -230,6 +257,32 @@ function camposPreguntas(qs, ans = {}, cons = [], negocio = '') {
   }).join('');
 }
 
+/** A38: las preguntas «Una respuesta por persona» de la persona 2 en adelante,
+ * una caja por persona hasta `max` (con lo ya contestado en `gente`). Se ven
+ * las de las plazas elegidas (`enlazaPersonas`). */
+function camposPersonas(qs, max, gente = [], negocio = '') {
+  const cada = KlPreguntas.porPersona(qs);
+  if (!cada.length || max < 2) return '';
+  return Array.from({ length: max - 1 }, (_, i) => i + 2).map((n) => `<fieldset class="persona" data-p="${n}">
+      <legend>${esc(t('Persona {n}').replace('{n}', n))}</legend>
+      ${camposPreguntas(cada, gente[n - 2] || {}, [], negocio, `p${n}-`)}</fieldset>`).join('');
+}
+
+/** Enseña las cajas de las personas que van (las de «¿Para cuántos?» o
+ * `fijas`); las demás, ocultas y sin contar. */
+function enlazaPersonas(form, fijas = null) {
+  const pon = () => {
+    const n = fijas ?? Math.max(1, Number(new FormData(form).get('plazas')) || 1);
+    form.querySelectorAll('fieldset.persona').forEach((fs) => {
+      const fuera = Number(fs.dataset.p) > n;
+      fs.hidden = fuera;
+      fs.disabled = fuera;
+    });
+  };
+  form.addEventListener('change', (ev) => { if (ev.target.name === 'plazas') pon(); });
+  pon();
+}
+
 /** La casilla del consentimiento abre o cierra los campos de su pregunta
  * (al cerrarla, la respuesta se borra). */
 function enlazaConsentimientos(form) {
@@ -254,25 +307,46 @@ const ERR_PREGUNTA = {
   answer_too_long: 'Cada respuesta, como mucho 200 letras.',
 };
 
-/** Lee el formulario: { answers, consents }, o null (y dice cuál falla). */
+/** El valor de una pregunta dentro de `raiz` (sin entrar en las cajas de las
+ * personas de más, si `raiz` es el formulario). */
+function valorEn(raiz, q) {
+  const cajas = [...raiz.querySelectorAll(`[data-q="${CSS.escape(q.id)}"]`)]
+    .filter((c) => raiz.matches('fieldset.persona') || !c.closest('fieldset.persona'));
+  return cajas[0] || null;
+}
+
+/** Lee el formulario: { answers, consents, people }, o null (y dice cuál
+ * falla). `people`: las de la persona 2 en adelante que van (A38). */
 function leePreguntas(form, qs) {
   const consentidas = new Set([...form.querySelectorAll('input[data-consent]:checked')].map((x) => x.dataset.consent));
-  const r = KlPreguntas.respuestas(qs, (q) => {
-    const caja = form.querySelector(`[data-q="${CSS.escape(q.id)}"]`);
-    if (!caja) return '';
-    if (q.type === 'multi') {
-      return [...caja.querySelectorAll('input[type="checkbox"]:not([data-consent]):checked')].map((x) => x.value).join('\n');
-    }
-    const marcado = caja.querySelector('input[type="radio"]:checked');
-    return marcado ? marcado.value : (caja.querySelector('input:not([type="radio"]):not([type="checkbox"])')?.value || '');
-  }, consentidas);
+  const r = KlPreguntas.respuestas(qs, (q) => leeCaja(valorEn(form, q), q), consentidas);
   form.querySelectorAll('.pregunta .err').forEach((e) => { e.textContent = ''; });
-  if (r.ok) return { answers: r.answers, consents: r.consents };
-  const caja = form.querySelector(`[data-q="${CSS.escape(r.falta)}"]`);
-  const err = caja && caja.querySelector('.err');
-  if (err) err.textContent = t(ERR_PREGUNTA[r.error] || 'Revisa esta respuesta.');
-  caja?.querySelector('input:not([disabled])')?.focus();
-  return null;
+  const falla = (raiz, rr) => {
+    const caja = valorEn(raiz, { id: rr.falta });
+    const err = caja && caja.querySelector('.err');
+    if (err) err.textContent = t(ERR_PREGUNTA[rr.error] || 'Revisa esta respuesta.');
+    caja?.querySelector('input:not([disabled])')?.focus();
+    return null;
+  };
+  if (!r.ok) return falla(form, r);
+  const people = [];
+  const cada = KlPreguntas.porPersona(qs);
+  for (const fs of form.querySelectorAll('fieldset.persona:not([hidden])')) {
+    const rp = KlPreguntas.respuestas(cada, (q) => leeCaja(valorEn(fs, q), q));
+    if (!rp.ok) return falla(fs, rp);
+    people.push(rp.answers);
+  }
+  return { answers: r.answers, consents: r.consents, people };
+}
+
+/** Lo marcado o escrito en la caja de una pregunta. */
+function leeCaja(caja, q) {
+  if (!caja) return '';
+  if (q.type === 'multi') {
+    return [...caja.querySelectorAll('input[type="checkbox"]:not([data-consent]):checked')].map((x) => x.value).join('\n');
+  }
+  const marcado = caja.querySelector('input[type="radio"]:checked');
+  return marcado ? marcado.value : (caja.querySelector('input:not([type="radio"]):not([type="checkbox"])')?.value || '');
 }
 
 /** `booking_questions_for`: { enabled, questions, mine }. Sin red, apagado. */
@@ -286,10 +360,10 @@ async function preguntasDe(offerId) {
 /** Lo contestado antes de ir a la pantalla del código (sessionStorage, 3 h;
  * antes 15 min). Va con la reserva (`start_booking`, revisión 3-12 A34). */
 const PREGUNTAS_PENDIENTES = 'klendar.preguntas';
-function guardaRespuestas(offerId, answers, consents = []) {
+function guardaRespuestas(offerId, answers, consents = [], people = []) {
   try {
     if (!answers) sessionStorage.removeItem(PREGUNTAS_PENDIENTES);
-    else sessionStorage.setItem(PREGUNTAS_PENDIENTES, JSON.stringify({ o: offerId, a: answers, c: consents, t: Date.now() }));
+    else sessionStorage.setItem(PREGUNTAS_PENDIENTES, JSON.stringify({ o: offerId, a: answers, c: consents, p: people, t: Date.now() }));
   } catch { /* sin almacenamiento: se contestan luego desde el código */ }
 }
 function tomaRespuestas(offerId) {
@@ -301,7 +375,7 @@ function tomaRespuestas(offerId) {
 function miraRespuestas(offerId) {
   try {
     const m = JSON.parse(sessionStorage.getItem(PREGUNTAS_PENDIENTES) || 'null');
-    return m && m.o === offerId && Date.now() - m.t < 3 * 60 * 60 * 1000 ? { answers: m.a, consents: m.c || [] } : null;
+    return m && m.o === offerId && Date.now() - m.t < 3 * 60 * 60 * 1000 ? { answers: m.a, consents: m.c || [], people: m.p || [] } : null;
   } catch { return null; }
 }
 /** Lo contestado que no llegó al negocio aunque la reserva sí (A34): el
@@ -319,7 +393,8 @@ function quitaFaltan(offerId) {
 /** Con una base sin `start_booking`: en cuanto la reserva existe. Si falla,
  * la reserva sigue y el código dice «Faltan tus respuestas». */
 async function aplicaRespuestas(offerId, pendientes) {
-  const answers = pendientes && pendientes.answers;
+  const gente = (pendientes && pendientes.people) || [];
+  const answers = pendientes && pendientes.answers && { ...pendientes.answers, ...(gente.length ? { _p: gente } : {}) };
   if (!answers || !Object.keys(answers).length) return;
   try {
     const r = await llamar('set_booking_answers', { p_offer: offerId, p_answers: answers, p_consents: pendientes.consents || [] });
@@ -334,7 +409,7 @@ async function aplicaRespuestas(offerId, pendientes) {
  * `encima`: lo que va antes (p. ej. «¿Para cuántos?»). Devuelve
  * { answers, consents, form } al pulsar el botón; Cancelar vuelve a
  * `volver`. */
-function pantallaPreguntas({ titulo, encima = '', qs, ans = {}, cons = [], negocio, boton, volver, crumbs = '' }) {
+function pantallaPreguntas({ titulo, encima = '', qs, ans = {}, cons = [], negocio, boton, volver, crumbs = '', personas = 1, fijas = null }) {
   return new Promise((sigue) => {
     pinta(`
       ${crumbs}
@@ -343,16 +418,18 @@ function pantallaPreguntas({ titulo, encima = '', qs, ans = {}, cons = [], negoc
       <form class="formu" id="f-preguntas" novalidate>
         ${encima}
         ${camposPreguntas(qs, ans, cons, negocio)}
+        ${camposPersonas(qs, personas, Array.isArray(ans._p) ? ans._p : [], negocio)}
         <p class="acciones">
           <button class="pill accent" id="g-preguntas">${esc(boton)}</button>
           <a class="pill" href="${esc(volver)}">${esc(t('Cancelar'))}</a>
         </p>
       </form>`);
     enlazaConsentimientos($('#f-preguntas'));
+    enlazaPersonas($('#f-preguntas'), fijas);
     $('#f-preguntas').addEventListener('submit', (ev) => {
       ev.preventDefault();
       const r = leePreguntas(ev.currentTarget, qs);
-      if (r) sigue({ answers: r.answers, consents: r.consents, form: ev.currentTarget });
+      if (r) sigue({ answers: r.answers, consents: r.consents, people: r.people, form: ev.currentTarget });
     });
     if (typeof I18N !== 'undefined') I18N.translate(view);
   });
@@ -374,8 +451,11 @@ async function pintaTusRespuestas(offerId, antes) {
   if (dichas.length) quitaFaltan(offerId);
   // Reservó con respuestas que no llegaron al negocio (A34).
   const faltan = !dichas.length && !!faltanDe(offerId);
+  // Las de cada persona de más (A38): «Persona 2 · ¿Talla?».
+  const gente = (Array.isArray(r._p) ? r._p : []).flatMap((p, i) => qs.filter((q) => p && p[q.id])
+    .map((q) => `<dt>${esc(t('Persona {n}').replace('{n}', i + 2))} · ${esc(q.text)}</dt><dd>${esc(KlPreguntas.textoRespuesta(q, p[q.id], t))}</dd>`));
   caja.innerHTML = `<h2>${esc(t(faltan ? 'Faltan tus respuestas' : 'Tus respuestas'))}</h2>
-    ${dichas.length ? `<dl>${dichas.map((q) => `<dt>${esc(KlPreguntas.etiqueta(q, t))}</dt><dd>${esc(KlPreguntas.textoRespuesta(q, r[q.id], t))}</dd>`).join('')}</dl>`
+    ${dichas.length ? `<dl>${dichas.map((q) => `<dt>${esc(KlPreguntas.etiqueta(q, t))}</dt><dd>${esc(KlPreguntas.textoRespuesta(q, r[q.id], t))}</dd>`).join('')}${gente.join('')}</dl>`
     : `<p class="muted">${esc(t(faltan ? 'Tu reserva está hecha, pero tus respuestas no han llegado al negocio. Revísalas y mándalas.' : 'Aún no has respondido a las preguntas del negocio.'))}</p>`}
     <p>${info.mine.editable ? `<a class="pill${faltan ? ' accent' : ''}" href="/cuenta/respuestas/${esc(offerId)}">${esc(faltan ? t('Mandar mis respuestas') : dichas.length ? t('Cambiar respuestas') : t('Responder'))}</a>` : ''}
     ${salud ? `<button type="button" class="pill" id="retiraConsentimiento">${esc(t('Retirar mi consentimiento'))}</button>` : ''}</p>`;
@@ -420,12 +500,15 @@ RUTAS.respuestas = async ([id]) => {
     cons = faltan.consents || [];
   }
   for (;;) {
-    const { answers, consents } = await pantallaPreguntas({
+    const plazas = Math.max(1, Number(info.mine.seats) || 1);
+    const { answers, consents, people } = await pantallaPreguntas({
       titulo: t('Tus respuestas'), qs: info.questions, ans: info.mine.answers || {}, cons,
+      personas: plazas, fijas: plazas,
       negocio: o.business_name, boton: t('Guardar'), volver,
       crumbs: `<p class="crumbs"><a href="${esc(volver)}">${esc(o.title || t('Tu código'))}</a></p>`,
     });
-    const r = await llamar('set_booking_answers', { p_offer: id, p_answers: answers, p_consents: consents })
+    const conGente = { ...answers, ...(people.length ? { _p: people } : {}) };
+    const r = await llamar('set_booking_answers', { p_offer: id, p_answers: conGente, p_consents: consents })
       .catch((e) => ({ ok: false, error: e.clave || 'x' }));
     if (r && r.ok) {
       quitaFaltan(id);
@@ -434,7 +517,7 @@ RUTAS.respuestas = async ([id]) => {
       return;
     }
     toast(t(ERR_RESPUESTAS[r?.error] || 'No se han podido guardar tus respuestas. Inténtalo de nuevo.'), true);
-    info.mine.answers = answers;
+    info.mine.answers = { ...answers, _p: people };
     cons = consents;
   }
 };

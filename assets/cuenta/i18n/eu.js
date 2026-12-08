@@ -2535,5 +2535,15 @@ KL_DIC('eu', {
   "Último aviso: hay una plaza libre y tienes hasta las {hora} para cogerla.": "Azken abisua: plaza bat libre dago, eta {hora} arte duzu hartzeko.",
   "Últimos 30 días:": "Azken 30 egunak:",
   "Úsalos solo para avisar de este encargo. Se dejan de ver 7 días después de la recogida.": "Erabili enkargu honi buruz abisatzeko bakarrik. Jaso eta 7 egunera ez dira gehiago ikusten.",
-  "Este premio es para mayores de 18: según tu fecha de nacimiento, aún no puedes pedirlo.": "Sari hau 18 urtetik gorakoentzat da: zure jaiotze-dataren arabera, oraindik ezin duzu eskatu."
+  "Este premio es para mayores de 18: según tu fecha de nacimiento, aún no puedes pedirlo.": "Sari hau 18 urtetik gorakoentzat da: zure jaiotze-dataren arabera, oraindik ezin duzu eskatu.",
+  "Una plaza menos": "Plaza bat gutxiago",
+  "¿Una plaza menos?": "Plaza bat gutxiago?",
+  "La reserva se queda en 1 plaza y la que sueltas pasa a quien espera. No se puede deshacer.": "Erreserba plaza 1ean geratzen da eta askatzen duzuna itxaroten ari denarentzat da. Ezin da desegin.",
+  "La reserva se queda en {n} plazas y la que sueltas pasa a quien espera. No se puede deshacer.": "Erreserba {n} plazatan geratzen da eta askatzen duzuna itxaroten ari denarentzat da. Ezin da desegin.",
+  "Quitar una plaza": "Plaza bat kendu",
+  "Hecho: ahora es para 1": "Eginda: orain 1entzat da",
+  "Hecho: ahora sois {n}": "Eginda: orain {n} zarete",
+  "Es la última plaza: para anularla, «Ya no voy».": "Azken plaza da: bertan behera uzteko, «Ez naiz joango».",
+  "Te avisamos solo cuando haya sitio para todos.": "Guztientzako lekua dagoenean bakarrik abisatuko dizugu.",
+  "Persona {n}": "{n}. pertsona"
 });

@@ -4536,5 +4536,11 @@ KL_DIC('eu', {
   "Descontar 1 uso": "Deskontatu erabilera 1",
   "Descontar {n} usos": "Deskontatu {n} erabilera",
   "{n} usos descontados. Queda 1 de {total}.": "{n} erabilera deskontatu dira. 1 / {total} geratzen da.",
-  "{n} usos descontados. Quedan {quedan} de {total}.": "{n} erabilera deskontatu dira. {quedan} / {total} geratzen dira."
+  "{n} usos descontados. Quedan {quedan} de {total}.": "{n} erabilera deskontatu dira. {quedan} / {total} geratzen dira.",
+  "Una respuesta por persona": "Erantzun bat pertsonako",
+  "Las de salud, no: cada persona da su consentimiento.": "Osasunekoak ez: pertsona bakoitzak ematen du bere baimena.",
+  "Si reservan para varios, se pregunta por cada uno (tallas, menús…).": "Hainbatentzat erreserbatzen badute, bakoitzari galdetzen zaio (neurriak, menuak…).",
+  "Persona {n}": "{n}. pertsona",
+  "1 persona ha respondido": "Pertsona batek erantzun du",
+  "{n} personas han respondido": "{n} pertsonak erantzun dute"
 });

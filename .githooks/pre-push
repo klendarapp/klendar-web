@@ -97,6 +97,8 @@ if [ -n "$PW" ]; then
   PW="$PW" node tools/arreglos1_media2_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/arreglos1_media2_check.mjs (node tools/arreglos1_media2_check.mjs para ver qué); no se sube."; exit 1; }
   # Media, tanda 3a: «Dar en el momento» donde se abre (A42), «Descontar varios» (A44) y bonos con alcohol (A45) (unos 15 s).
   PW="$PW" node tools/arreglos1_media3a_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/arreglos1_media3a_check.mjs (node tools/arreglos1_media3a_check.mjs para ver qué); no se sube."; exit 1; }
+  # Media, tanda 3b: «Una plaza menos» (A36), «¿Cuántos sois?» en la lista de espera (A37) y una respuesta por persona (A38), con y sin la migración (unos 15 s).
+  PW="$PW" node tools/arreglos1_media3b_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/arreglos1_media3b_check.mjs (node tools/arreglos1_media3b_check.mjs para ver qué); no se sube."; exit 1; }
   # «Tu código» en ventanas bajas o apaisadas (§4zzz-codigoancho de la app): a 1280x720, 1024x820, 2560x1440 y el móvil tumbado, el QR a un lado y los textos al otro, todo a la vista; en el móvil, una columna; con el zoom al 200 %, nada se sale de lado (unos 20 s).
   PW="$PW" node tools/codigo_ancho_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/codigo_ancho_check.mjs (node tools/codigo_ancho_check.mjs para ver qué); no se sube."; exit 1; }
   # Tamaños coherentes (§4zzz-coherencia1-3): el panel, la web pública y «Tu cuenta» y el admin; los bloques comparten los bordes, nada se sale de su tarjeta, los filtros de borde a borde y los campos con la misma letra, de 360 a 1.920, en Chromium y WebKit (unos 4 min).

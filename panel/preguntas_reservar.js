@@ -36,6 +36,15 @@ function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = []
     if (s) q.required = false;
     r.checked = !!q.required;
     r.disabled = s;
+    // «Una respuesta por persona» (A38): nunca en las de salud (el
+    // consentimiento es de cada uno); con respuestas, no cambia.
+    const pp = fs.querySelector('[data-p="per_person"]');
+    if (s) q.per_person = false;
+    pp.checked = !!q.per_person;
+    pp.disabled = s || fija;
+    fs.querySelector('.persona-ayuda').textContent = s
+      ? tr('Las de salud, no: cada persona da su consentimiento.')
+      : tr('Si reservan para varios, se pregunta por cada uno (tallas, menús…).');
   };
   const pinta = () => {
     caja.innerHTML = `
@@ -54,6 +63,7 @@ function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = []
               <label class="f"><span>${esc(tr('Máximo (opcional)'))}</span><input data-p="max" type="number" step="1" inputmode="numeric" value="${esc(q.max ?? '')}" ${fija ? 'disabled' : ''}></label></div>` : ''}
             <label class="check"><input type="checkbox" data-p="health"> <span>${esc(tr('Es sobre salud (alergias, intolerancias…)'))}<br><small class="muted salud-ayuda"></small></span></label>
             <label class="check"><input type="checkbox" data-p="required"> <span>${esc(tr('Obligatoria'))}</span></label>
+            <label class="check"><input type="checkbox" data-p="per_person"> <span>${esc(tr('Una respuesta por persona'))}<br><small class="muted persona-ayuda"></small></span></label>
             ${fija ? '' : `<button type="button" class="btn sm ghost" data-p="quitar">${esc(tr('Quitar la pregunta'))}</button>`}
           </fieldset>`;
         }).join('')}
@@ -93,6 +103,7 @@ function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = []
     const q = lista[i];
     if (p === 'type') { q.type = ev.target.value; pinta(); }
     if (p === 'required') q.required = ev.target.checked;
+    if (p === 'per_person') q.per_person = ev.target.checked;
     if (p === 'health') { q.health = ev.target.checked; marcas(fs, q, i < bloqueadas); }
   });
   caja.addEventListener('click', (ev) => {

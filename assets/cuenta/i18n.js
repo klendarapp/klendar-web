@@ -1597,4 +1597,15 @@ const APP_EN = {
   "El negocio puede usar una IA para prepararte una respuesta: se envía el texto de tu reseña, sin tu nombre. Puedes evitarlo en Ajustes.": "The business can use an AI to prepare a reply to you: the text of your review is sent, without your name. You can prevent this in Settings.",
   // Arreglos 1, Media tanda 3a (A45)
   "Este premio es para mayores de 18: según tu fecha de nacimiento, aún no puedes pedirlo.": "This reward is for over-18s: going by your date of birth, you can’t claim it yet.",
+  // Revisión 3-12, Media tanda 3b (A36, A37, A38)
+  "Una plaza menos": "One seat fewer",
+  "¿Una plaza menos?": "One seat fewer?",
+  "La reserva se queda en 1 plaza y la que sueltas pasa a quien espera. No se puede deshacer.": "Your booking stays at 1 seat and the one you free goes to whoever is waiting. This can't be undone.",
+  "La reserva se queda en {n} plazas y la que sueltas pasa a quien espera. No se puede deshacer.": "Your booking stays at {n} seats and the one you free goes to whoever is waiting. This can't be undone.",
+  "Quitar una plaza": "Remove a seat",
+  "Hecho: ahora es para 1": "Done: it's now for 1",
+  "Hecho: ahora sois {n}": "Done: it's now for {n}",
+  "Es la última plaza: para anularla, «Ya no voy».": "It's the last seat: to cancel it, use “Can't make it”.",
+  "Te avisamos solo cuando haya sitio para todos.": "We'll only let you know when there's room for everyone.",
+  "Persona {n}": "Person {n}",
 };

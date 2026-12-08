@@ -2535,5 +2535,15 @@ KL_DIC('fr', {
   "Último aviso: hay una plaza libre y tienes hasta las {hora} para cogerla.": "Dernier rappel : une place s’est libérée et tu as jusqu’à {hora} pour la prendre.",
   "Últimos 30 días:": "30 derniers jours :",
   "Úsalos solo para avisar de este encargo. Se dejan de ver 7 días después de la recogida.": "Utilise-les seulement pour prévenir au sujet de cette commande. Ils ne s’affichent plus 7 jours après le retrait.",
-  "Este premio es para mayores de 18: según tu fecha de nacimiento, aún no puedes pedirlo.": "Cette récompense est réservée aux plus de 18 ans : d’après ta date de naissance, tu ne peux pas encore la demander."
+  "Este premio es para mayores de 18: según tu fecha de nacimiento, aún no puedes pedirlo.": "Cette récompense est réservée aux plus de 18 ans : d’après ta date de naissance, tu ne peux pas encore la demander.",
+  "Una plaza menos": "Une place de moins",
+  "¿Una plaza menos?": "Une place de moins ?",
+  "La reserva se queda en 1 plaza y la que sueltas pasa a quien espera. No se puede deshacer.": "La réservation passe à 1 place et celle que tu libères va à qui attend. Impossible d’annuler.",
+  "La reserva se queda en {n} plazas y la que sueltas pasa a quien espera. No se puede deshacer.": "La réservation passe à {n} places et celle que tu libères va à qui attend. Impossible d’annuler.",
+  "Quitar una plaza": "Retirer une place",
+  "Hecho: ahora es para 1": "C’est fait : c’est pour 1 personne",
+  "Hecho: ahora sois {n}": "C’est fait : vous êtes {n}",
+  "Es la última plaza: para anularla, «Ya no voy».": "C’est la dernière place : pour l’annuler, « Je n’y vais plus ».",
+  "Te avisamos solo cuando haya sitio para todos.": "On te prévient seulement quand il y a de la place pour tout le monde.",
+  "Persona {n}": "Personne {n}"
 });

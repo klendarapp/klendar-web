@@ -4536,5 +4536,11 @@ KL_DIC('fr', {
   "Descontar 1 uso": "Décompter 1 utilisation",
   "Descontar {n} usos": "Décompter {n} utilisations",
   "{n} usos descontados. Queda 1 de {total}.": "{n} utilisations décomptées. Il en reste 1 sur {total}.",
-  "{n} usos descontados. Quedan {quedan} de {total}.": "{n} utilisations décomptées. Il en reste {quedan} sur {total}."
+  "{n} usos descontados. Quedan {quedan} de {total}.": "{n} utilisations décomptées. Il en reste {quedan} sur {total}.",
+  "Una respuesta por persona": "Une réponse par personne",
+  "Las de salud, no: cada persona da su consentimiento.": "Pas pour la santé : chaque personne donne son propre consentement.",
+  "Si reservan para varios, se pregunta por cada uno (tallas, menús…).": "S'ils réservent pour plusieurs, la question est posée pour chacun (tailles, menus…).",
+  "Persona {n}": "Personne {n}",
+  "1 persona ha respondido": "1 personne a répondu",
+  "{n} personas han respondido": "{n} personnes ont répondu"
 });
