@@ -3889,6 +3889,8 @@ function cuantosSois(id, o) {
       </form>`);
     $('#f-cuantos').addEventListener('submit', (ev) => {
       ev.preventDefault();
+      // Una vez: lo de después (apuntarse) va con su propio botón ocupado.
+      $('#g-cuantos').disabled = true;
       sigue(Math.max(1, Number(new FormData(ev.currentTarget).get('grupo')) || 1));
     });
   });
