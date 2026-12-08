@@ -76,6 +76,20 @@ const CSS = `<style>
 
 const WIFI_IC = '<svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>';
 
+/** Lo de «Hoy aquí» del QR de mesa (como `todayOffers` de la app): lo que
+ * empieza hoy en la hora del local y lo ya empezado (A17: de madrugada, la
+ * fiesta que empezó a las 23:00). `business_offers` solo da lo que aún no ha
+ * terminado (`offer_is_live`: su hora de fin o el cierre del local), así que
+ * lo empezado está en marcha. */
+export function deHoyMesa(offers, tz, ahora = Date.now()) {
+  const hoy = KZ.dia(new Date(ahora).toISOString(), tz);
+  return (offers || []).filter((o) => {
+    const ini = o.kind === 'flash_offer' ? o.redeem_start_at : o.event_at;
+    if (!ini) return false;
+    return KZ.dia(ini, tz) === hoy || Date.parse(ini) <= ahora;
+  });
+}
+
 /** La página del QR de mesa. */
 export async function tableQrPage(token, lang) {
   // Sin foto: el icono de la categoría de cada publicación (§4zzz-sinfoto).
@@ -120,14 +134,10 @@ export async function tableQrPage(token, lang) {
   ]);
   const tipoCarta = cartaDeCategoria(cat);
   S = { ...S, menu: textoCarta('titulo', tipoCarta, lang), noWifi: textoCarta('sinWifi', tipoCarta, lang) };
-  // Lo de hoy: lo que se puede canjear ya o empieza hoy, y los eventos de hoy.
-  const hoy = KZ.hoy(tz);
-  const ahora = Date.now();
-  const deHoy = offers.filter((o) => {
-    const ini = o.kind === 'flash_offer' ? o.redeem_start_at : o.event_at;
-    if (!ini) return false;
-    return KZ.dia(ini, tz) === hoy || (o.kind === 'flash_offer' && Date.parse(ini) <= ahora);
-  });
+  // Lo de hoy (`deHoyMesa`): lo que se puede canjear ya o empieza hoy (en la
+  // hora del local), los eventos de hoy y los que están en marcha (A17: de
+  // madrugada, la fiesta que empezó a las 23:00).
+  const deHoy = deHoyMesa(offers, tz);
 
   const w = info.wifi;
   const wifiHtml = w ? `<section class="mesa-wifi" aria-labelledby="mesa-wifi">

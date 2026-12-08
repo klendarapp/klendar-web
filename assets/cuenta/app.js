@@ -181,6 +181,13 @@ const fecha = (iso, opts = { weekday: 'short', day: 'numeric', month: 'short', h
   if (KZ) return KZ.fmt(iso, tz, LOC, opts);
   try { return new Intl.DateTimeFormat(LOC, { timeZone: 'Europe/Madrid', ...opts }).format(new Date(iso)); } catch { return ''; }
 };
+/** Cuándo es el evento de una reserva, encima del QR: «Vie 5 dic · 23:00»
+ * (revisión 3-12, A30; antes solo «Vale hasta el…», y dos reservas no se
+ * distinguían). '' sin fecha (una oferta). */
+const cuandoReserva = (iso, tz) => {
+  const s = iso ? fecha(iso, undefined, tz) : '';
+  return s ? s.charAt(0).toLocaleUpperCase(LOC) + s.slice(1) : '';
+};
 /** Zona de cada negocio, por id. Las listas de «Tu cuenta» no traen
  * coordenadas, pero `businesses.time_zone` se puede leer: una consulta por
  * lista y lo que ya se sabe no se vuelve a pedir. Devuelve `fila → zona`. */
@@ -2810,6 +2817,7 @@ function pintaCodigoGuardado(g) {
       <p class="aviso-inv">${esc(t('Sin conexión: este es tu código guardado. Vale igual en el local.'))}</p>
       <p class="muted">${esc(g.business_name || '')}</p>
       <h1>${esc(g.offer_title || '')}</h1>
+      ${cuandoReserva(g.event_at, g.tz || undefined) ? `<p class="tk-cuando"><b>${esc(cuandoReserva(g.event_at, g.tz || undefined))}</b></p>` : ''}
       ${(g.seats || 1) > 1 ? `<p class="muted"><b>${g.seats} ${esc(t('plazas'))}</b></p>` : ''}
       ${benef ? `<p><span class="tag grande">${esc(benef)}</span></p>` : ''}
       </div>
@@ -3294,6 +3302,51 @@ function primerCodigo() {
   } catch { return false; }
 }
 
+/** Los años cumplidos el día `dia` (AAAA-MM-DD) de quien nació el `nac`. */
+function edadEn(nac, dia) {
+  const [a, m, d] = String(nac).slice(0, 10).split('-').map(Number);
+  const [A, M, D] = String(dia).slice(0, 10).split('-').map(Number);
+  return A - a - (M < m || (M === m && D < d) ? 1 : 0);
+}
+/** La edad de «Para ir» (+16, +21, +25…) y la tuya el día del plan (revisión
+ * 3-12, A15; como `ageBeforeCode` de la app): si no llega, un aviso suave con
+ * «Seguir igualmente». No se para a nadie (el local mira el DNI) y al negocio
+ * no se le dice nada. Sin la edad del plan o sin la tuya, o si falla algo,
+ * sigue. false si se vuelve. */
+async function avisoEdad(id, rp, volver) {
+  let need = null;
+  let nac = null;
+  let dia = null;
+  try {
+    const [m, fila, p] = await Promise.all([
+      llamar('offer_marks', { p_offer: id }).catch(() => null),
+      llamar('offer_detail', { p_id: id, p_rp: rp || null }).catch(() => null),
+      YO?.id ? sb.from('profiles').select('birth_date').eq('id', YO.id).maybeSingle().then((r) => r.data, () => null) : null,
+    ]);
+    const o = Array.isArray(fila) ? fila[0] : fila;
+    need = window.KlendarMarcas?.edadDe(o?.adults_only, m?.min_age) ?? null;
+    nac = p?.birth_date || null;
+    // El día del evento en Madrid (como la app, en la hora del móvil); una
+    // oferta, hoy.
+    const cuando = (o?.kind === 'future_event' && o?.event_at) ? new Date(o.event_at) : new Date();
+    dia = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(cuando);
+  } catch { return true; }
+  if (!need || !nac || !dia || edadEn(nac, dia) >= need) return true;
+  return new Promise((sigue) => {
+    pinta(`
+      <div class="ticket" id="avisoEdad">
+        <h1>${esc(t('Es para mayores de {n}').replace('{n}', need))}</h1>
+        <p class="muted">${esc(t('Según tu fecha de nacimiento, ese día aún no tendrás {n} años: en la puerta pueden pedirte el DNI y no dejarte entrar.').replace('{n}', need))}</p>
+        <p class="acciones">
+          <button type="button" class="pill accent" id="edadSigue">${esc(t('Seguir igualmente'))}</button>
+          <a class="pill" href="${esc(volver)}">${esc(t('Cancelar'))}</a>
+        </p>
+      </div>`);
+    I18N.translate(view);
+    $('#edadSigue').addEventListener('click', () => sigue(true), { once: true });
+  });
+}
+
 RUTAS.codigo = async ([id], params, crudo) => {
   // `?rp=` se queda en la ruta si antes hay que entrar o crear la cuenta.
   if (!exigeSesion(`codigo/${id}${params.toString() ? `?${params}` : ''}`)) return;
@@ -3314,6 +3367,8 @@ RUTAS.codigo = async ([id], params, crudo) => {
     texto: `${plazas > 1 ? `${EN ? `For ${plazas} people. The code is valid for all the places.` : `Para ${plazas} personas. El código vale por todas las plazas.`} ` : ''}${t('Has llegado desde un enlace. Consíguelo solo si vas a usarlo: si hay plazas, quedan reservadas a tu nombre.')}`,
     boton: t('Conseguir el código'), volver: `${pre}/o/${encodeURIComponent(id)}${conRp}`,
   }))) return;
+  // «Para ir» +16/+21/+25 y tu edad no llega ese día: un aviso antes (A15).
+  if (!guardado && !(await avisoEdad(id, rp, `${pre}/o/${encodeURIComponent(id)}${conRp}`))) return;
   // La zona del negocio, para «vale hasta el…» y la hora del canje.
   let tk;
   let tz;
@@ -3429,6 +3484,7 @@ RUTAS.codigo = async ([id], params, crudo) => {
       <div class="tk-cabeza">
       <p class="muted">${esc(tk.business_name || '')}</p>
       <h1>${esc(tk.offer_title || '')}</h1>
+      ${tk.offer_kind !== 'flash_offer' && cuandoReserva(tk.event_at, tz) ? `<p class="tk-cuando"><b>${esc(cuandoReserva(tk.event_at, tz))}</b></p>` : ''}
       ${tk.promoter_name ? `<p class="muted">${esc(EN ? `${tk.promoter_name}'s list` : `Lista de ${tk.promoter_name}`)}</p>` : ''}
       ${(tk.seats || 1) > 1 ? `<p class="muted"><b>${tk.seats} ${esc(t('plazas'))}</b></p>` : ''}
       ${benef ? `<p><span class="tag grande">${esc(benef)}</span></p>` : ''}

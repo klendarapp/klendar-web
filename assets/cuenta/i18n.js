@@ -2,6 +2,15 @@
 'use strict';
 
 const APP_EN = {
+  // «¿Descartar la reseña?» (revisión 3-12, A18)
+  "¿Descartar la reseña?": "Discard your review?",
+  "Se perderá lo que has escrito, la puntuación y las fotos.": "What you’ve written, your rating and your photos will be lost.",
+  "Descartar": "Discard",
+  "Seguir editando": "Keep editing",
+  // «Para ir» +16/+21/+25: aviso antes del código (revisión 3-12, A15)
+  "Es para mayores de {n}": "It’s for ages {n}+",
+  "Según tu fecha de nacimiento, ese día aún no tendrás {n} años: en la puerta pueden pedirte el DNI y no dejarte entrar.": "Going by your date of birth, you won’t be {n} yet on that day: they may ask for ID at the door and not let you in.",
+  "Seguir igualmente": "Continue anyway",
   // Varios códigos a la vez (revisión 3-12, B10 y A28)
   "Código anterior": "Previous code",
   "Código siguiente": "Next code",

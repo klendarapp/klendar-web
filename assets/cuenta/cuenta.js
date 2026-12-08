@@ -1681,8 +1681,19 @@ async function anadePalabra(palabra) {
     const r = await llamar('add_alert_word', { p_word: palabra });
     if (r?.ok === false) { toast(errorPalabra(r.error), true); return false; }
     const w = r?.word || palabra;
-    toast(r?.already ? (EN ? `You already get alerts for “${w}”` : `Ya te avisamos de «${w}»`)
-      : (EN ? `We’ll let you know if there’s something for “${w}” nearby` : `Te avisaremos si hay algo de «${w}» cerca`));
+    if (r?.already) { toast(EN ? `You already get alerts for “${w}”` : `Ya te avisamos de «${w}»`); return true; }
+    // A10: dónde vale. Sin saber dónde avisarte (ni «Ofertas cerca de ti», ni
+    // tu ciudad, ni dónde estuviste), no se promete nada: se dice y se manda a
+    // elegir tu ciudad. Con tu ciudad, cuál.
+    const area = (await llamar('my_alert_words', {}).catch(() => null))?.area;
+    if (area?.how === 'none') {
+      toast(EN ? `Saved “${w}”, but we don’t know where to alert you yet: choose your town in Your interests.`
+        : `Guardada «${w}», pero aún no sabemos dónde avisarte: elige tu ciudad en Tus gustos.`, true);
+    } else if (area?.how === 'city' && area.city) {
+      toast(EN ? `We’ll let you know if there’s something for “${w}” in ${area.city}` : `Te avisaremos si hay algo de «${w}» en ${area.city}`);
+    } else {
+      toast(EN ? `We’ll let you know if there’s something for “${w}” nearby` : `Te avisaremos si hay algo de «${w}» cerca`);
+    }
     return true;
   } catch (e) { toast(e.message, true); return false; }
 }
@@ -2218,6 +2229,35 @@ RUTAS.opinar = async ([id], params) => {
   ['#mElige', '#mFoto', '#mVideo'].forEach((s) => { $(s).addEventListener('change', (e) => alElegir(e.target)); });
   pintaMedios();
 
+  // A18: con algo escrito, elegido o puntuado sin publicar, cerrar o recargar
+  // la página pregunta antes (en la app, «¿Descartar la reseña?»).
+  const antes = { texto: f.texto.value.trim(), nota: f.nota.value, n: medios.length };
+  let publicada = false;
+  const sinPublicar = () => !publicada && (f.texto.value.trim() !== antes.texto || f.nota.value !== antes.nota || medios.length !== antes.n);
+  const alIrseResena = (e) => { if (sinPublicar()) { e.preventDefault(); e.returnValue = ''; } };
+  addEventListener('beforeunload', alIrseResena);
+  alSalir(() => removeEventListener('beforeunload', alIrseResena));
+  // Y un enlace de dentro de la web (la cabecera, «Volver»…): «¿Descartar la
+  // reseña?» antes de irse, como la hoja de la app.
+  const alPulsarResena = async (ev) => {
+    if (!sinPublicar() || ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    const a = ev.target instanceof Element ? ev.target.closest('a[href]') : null;
+    if (!a || f.contains(a) || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (!(await confirma({
+      titulo: t('¿Descartar la reseña?'),
+      texto: t('Se perderá lo que has escrito, la puntuación y las fotos.'),
+      aceptar: t('Descartar'),
+      cancelar: t('Seguir editando'),
+      peligro: true,
+    }))) return;
+    publicada = true; // ya no pregunta más
+    a.click();
+  };
+  document.addEventListener('click', alPulsarResena, true);
+  alSalir(() => document.removeEventListener('click', alPulsarResena, true));
+
   f.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const nota = Number(f.nota.value);
@@ -2240,6 +2280,7 @@ RUTAS.opinar = async ([id], params) => {
         }),
       });
       medios.forEach((m) => { if (m.local) URL.revokeObjectURL(m.local); });
+      publicada = true;
       // Con lenguaje ofensivo queda en revisión: hasta entonces solo la ves tú.
       const enRevision = res && typeof res === 'object' && 'in_review' in res ? Boolean(res.in_review)
         : (await tabla(sb.from('reviews').select('moderation_status')

@@ -26,6 +26,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
 
   var T = KLW.o(en, {
     added: function (w) { return 'Te avisaremos si hay algo de «' + w + '» cerca'; },
+    addedIn: function (w, c) { return 'Te avisaremos si hay algo de «' + w + '» en ' + c; },
+    addedNone: function (w) { return 'Guardada «' + w + '», pero aún no sabemos dónde avisarte: elige tu ciudad en Tus gustos.'; },
     already: function (w) { return 'Ya te avisamos de «' + w + '»'; },
     too_short: 'Escribe al menos 3 letras.', too_long: 'Como mucho 40 caracteres.',
     too_common: 'Esa palabra es demasiado común: prueba con otra más concreta.',
@@ -33,6 +35,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     oops: 'Algo no ha ido bien. Si vuelve a pasar, escríbenos a info@klendar.app.',
   }, {
     added: function (w) { return 'We’ll let you know if there’s something for “' + w + '” nearby'; },
+    addedIn: function (w, c) { return 'We’ll let you know if there’s something for “' + w + '” in ' + c; },
+    addedNone: function (w) { return 'Saved “' + w + '”, but we don’t know where to alert you yet: choose your town in Your interests.'; },
     already: function (w) { return 'You already get alerts for “' + w + '”'; },
     too_short: 'Type at least 3 letters.', too_long: '40 characters at most.',
     too_common: 'That word is too common: try a more specific one.',
@@ -129,7 +133,15 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
               if (r2.error || !d) { toast(T.oops, true); return; }
               if (d.ok === false) { toast(T[d.error] || T.oops, true); return; }
               yaLaTiene();
-              toast(d.already ? T.already(d.word || palabra) : T.added(d.word || palabra));
+              var w = d.word || palabra;
+              if (d.already) { toast(T.already(w)); return; }
+              // A10: dónde vale (como «Tu cuenta» y la app).
+              return sb.rpc('my_alert_words', {}).then(function (r3) {
+                var ar = r3 && r3.data && r3.data.area;
+                if (ar && ar.how === 'none') toast(T.addedNone(w), true);
+                else if (ar && ar.how === 'city' && ar.city) toast(T.addedIn(w, ar.city));
+                else toast(T.added(w));
+              }, function () { toast(T.added(w)); });
             }).catch(function () { toast(T.oops, true); })
               .then(function () { caja.removeAttribute('aria-busy'); });
           });

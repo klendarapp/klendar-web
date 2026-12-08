@@ -81,9 +81,10 @@ const listoCartelMalo = () => pinta(pantallaVacia({
   botones: `<a class="pill accent" href="${I18N.web('/descubre', '/en/discover')}">${esc(t('Ver qué hay cerca'))}</a>`,
 }));
 
-/** «Mientras esperas»: favoritos y lo de hoy del local (como mucho tres:
- * `business_offers_page` con el día de hoy en la hora del local). Si falla
- * algo, lo que se pueda. */
+/** «Mientras esperas»: favoritos y lo de hoy del local (como mucho tres): lo
+ * que empieza hoy en la hora del local y lo ya empezado, que sigue en marcha
+ * (A17: de madrugada, la fiesta de las 23:00; como `todayOffers` de la app y
+ * el QR de mesa). Si falla algo, lo que se pueda. */
 async function listoMientras(b) {
   const zona = await zonasDe([{ business_id: b.id }]).catch(() => null);
   const tz = (zona && zona({ business_id: b.id })) || 'Europe/Madrid';
@@ -91,9 +92,14 @@ async function listoMientras(b) {
   const [fav, ofertas] = await Promise.all([
     YO ? sb.from('favorites').select('business_id').eq('business_id', b.id).eq('user_id', YO.id).limit(1)
       .then((r) => Array.isArray(r.data) && r.data.length > 0, () => false) : false,
-    llamar('business_offers_page', { p_id: b.id, p_day: hoy, p_limit: 3 }).catch(() => []),
+    llamar('business_offers_page', { p_id: b.id, p_limit: 50 }).catch(() => []),
   ]);
-  const lista = (Array.isArray(ofertas) ? ofertas : []).slice(0, 3);
+  const ahora = Date.now();
+  const diaDe = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(iso));
+  const lista = (Array.isArray(ofertas) ? ofertas : []).filter((o) => {
+    const ini = o.kind === 'flash_offer' ? o.redeem_start_at : o.event_at;
+    return !!ini && (diaDe(ini) === hoy || Date.parse(ini) <= ahora);
+  }).slice(0, 3);
   return `<section class="listo-mientras" aria-labelledby="listo-mientras-h">
       <h2 id="listo-mientras-h" class="listo-h2">${esc(t('Mientras esperas'))}</h2>
       <button type="button" class="pill${fav ? ' on' : ''}" id="listo-fav" aria-pressed="${fav}">
