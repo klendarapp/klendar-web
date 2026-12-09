@@ -1351,7 +1351,7 @@ const I18N = makeI18N({
   'Lo básico': 'The basics',
   'Dónde está': 'Where it is',
   'Contacto': 'Contact',
-  'Datos fiscales y edad': 'Tax details and age',
+  'Datos fiscales': 'Tax details',
   'Posición en el mapa': 'Position on the map',
   'Precio y lo que incluye': 'Price and what it includes',
   'Cómo se ofrece': 'How it is offered',
