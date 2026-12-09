@@ -2545,5 +2545,8 @@ KL_DIC('fr', {
   "Hecho: ahora sois {n}": "C’est fait : vous êtes {n}",
   "Es la última plaza: para anularla, «Ya no voy».": "C’est la dernière place : pour l’annuler, « Je n’y vais plus ».",
   "Te avisamos solo cuando haya sitio para todos.": "On te prévient seulement quand il y a de la place pour tout le monde.",
-  "Persona {n}": "Personne {n}"
+  "Persona {n}": "Personne {n}",
+  "Dejarás el equipo de {names}.": "Tu quitteras l’équipe de {names}.",
+  "Dejarás de ser RRPP de {names}.": "Tu ne seras plus promoteur de {names}.",
+  "Este enlace no funciona ahora: quien entre por él no cuenta para ti. No lo compartas; pide otro al local.": "Ce lien ne marche pas en ce moment : ceux qui l’utilisent ne comptent pas pour toi. Ne le partage pas ; demande-en un autre à l’établissement."
 });

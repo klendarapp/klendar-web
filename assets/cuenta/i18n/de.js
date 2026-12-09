@@ -2546,5 +2546,8 @@ KL_DIC('de', {
   "Hecho: ahora sois {n}": "Erledigt: jetzt für {n} Personen",
   "Es la última plaza: para anularla, «Ya no voy».": "Das ist der letzte Platz: Zum Stornieren „Ich komme doch nicht“.",
   "Te avisamos solo cuando haya sitio para todos.": "Wir melden uns nur, wenn Platz für alle ist.",
-  "Persona {n}": "Person {n}"
+  "Persona {n}": "Person {n}",
+  "Dejarás el equipo de {names}.": "Du verlässt das Team von {names}.",
+  "Dejarás de ser RRPP de {names}.": "Du bist dann kein Promoter mehr für {names}.",
+  "Este enlace no funciona ahora: quien entre por él no cuenta para ti. No lo compartas; pide otro al local.": "Dieser Link funktioniert gerade nicht: Wer ihn nutzt, zählt nicht für dich. Teile ihn nicht; bitte das Lokal um einen neuen."
 });

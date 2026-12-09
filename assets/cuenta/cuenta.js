@@ -1202,9 +1202,10 @@ RUTAS.ajustes = async ([sub]) => {
     // Lo que sigue vivo y se pierde (reservas, códigos, premios, sellos): se
     // dice antes. Al eliminar, la base anula las reservas y avisa a la lista
     // de espera (correo.js).
-    const vivo = await cuentaVivaLineas();
+    const [vivo, deja] = await Promise.all([cuentaVivaLineas(), cuentaDejaTexto()]);
     if (!(await confirma({
-      ...(vivo.length ? { lista: [`${t('Ahora mismo tienes')}:`, ...vivo], pie: pieVivo(vivo) } : {}),
+      ...(vivo.length ? { lista: [`${t('Ahora mismo tienes')}:`, ...vivo] } : {}),
+      pie: [vivo.length ? pieVivo(vivo) : '', deja].filter(Boolean).join(' '),
       titulo: t('¿Eliminar tu cuenta?'),
       texto: t('Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'),
       aceptar: t('Eliminar'),
@@ -2984,9 +2985,10 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
     $('#salir').onclick = salir;
     $('#borrar').addEventListener('click', async (ev) => {
       const boton = ev.currentTarget;
-      const vivo = await cuentaVivaLineas();
+      const [vivo, deja] = await Promise.all([cuentaVivaLineas(), cuentaDejaTexto()]);
       if (!(await confirma({
-        ...(vivo.length ? { lista: [`${t('Ahora mismo tienes')}:`, ...vivo], pie: pieVivo(vivo) } : {}),
+        ...(vivo.length ? { lista: [`${t('Ahora mismo tienes')}:`, ...vivo] } : {}),
+        pie: [vivo.length ? pieVivo(vivo) : '', deja].filter(Boolean).join(' '),
         titulo: t('¿Eliminar tu cuenta?'),
         texto: t('Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'),
         aceptar: t('Eliminar'),

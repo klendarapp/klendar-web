@@ -128,6 +128,8 @@
 .topbar .lang a, .login .lang a { padding: 5px 10px; color: var(--ink-2); text-decoration: none; }
 .topbar .lang a.on, .login .lang a.on { background: var(--ink); color: var(--surface); }
 .login .lang { margin: 0 auto; }
+/* «Tus listas de RRPP» en el pie del menú (A67). */
+#meRrpp { display: inline-flex; align-items: center; min-height: 44px; }
 .me .lang { display: inline-flex; border: 1px solid var(--glass-border); border-radius: 999px;
   overflow: hidden; font-size: .6875rem; font-weight: 700; margin-top: 8px; width: fit-content; }
 .me .lang a { padding: 4px 9px; color: var(--ink-2); text-decoration: none; }

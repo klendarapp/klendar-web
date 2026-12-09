@@ -4560,5 +4560,12 @@ KL_DIC('it', {
   "Revisa los tramos: se pisan o alguno abre y cierra a la misma hora.": "Controlla le fasce: si sovrappongono o una apre e chiude alla stessa ora.",
   "se repite algo": "qualcosa si ripete",
   "Saldrá sola a las {time} · cada semana": "Uscirà da sola alle {time} · ogni settimana",
-  "Tramo {i}": "Fascia {i}"
+  "Tramo {i}": "Fascia {i}",
+  "Tus listas de RRPP": "Le tue liste PR",
+  "Hace falta tener 18 años": "Bisogna avere 18 anni",
+  "Para dar de alta un negocio hace falta tener 18 años y la fecha de nacimiento en el perfil.": "Per registrare un’attività bisogna avere 18 anni e la data di nascita nel profilo.",
+  "Tienes un alta a medias": "Hai una registrazione a metà",
+  "Guardada el {date}": "Salvata il {date}",
+  "Seguir con tu alta": "Continua la registrazione",
+  "Descartar": "Scarta"
 });

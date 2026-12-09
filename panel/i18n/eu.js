@@ -4560,5 +4560,12 @@ KL_DIC('eu', {
   "Revisa los tramos: se pisan o alguno abre y cierra a la misma hora.": "Berrikusi tarteak: gainjartzen dira edo baten bat ordu berean irekitzen eta ixten da.",
   "se repite algo": "zerbait errepikatzen da",
   "Saldrá sola a las {time} · cada semana": "Berez aterako da {time}(e)tan · astero",
-  "Tramo {i}": "{i}. tartea"
+  "Tramo {i}": "{i}. tartea",
+  "Tus listas de RRPP": "Zure RRPP zerrendak",
+  "Hace falta tener 18 años": "18 urte izan behar dira",
+  "Para dar de alta un negocio hace falta tener 18 años y la fecha de nacimiento en el perfil.": "Negozio bat alta emateko 18 urte izan behar dira eta jaiotze-data profilean.",
+  "Tienes un alta a medias": "Alta bat erdizka duzu",
+  "Guardada el {date}": "Gordeta: {date}",
+  "Seguir con tu alta": "Jarraitu altarekin",
+  "Descartar": "Baztertu"
 });

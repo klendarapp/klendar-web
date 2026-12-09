@@ -2545,5 +2545,8 @@ KL_DIC('eu', {
   "Hecho: ahora sois {n}": "Eginda: orain {n} zarete",
   "Es la última plaza: para anularla, «Ya no voy».": "Azken plaza da: bertan behera uzteko, «Ez naiz joango».",
   "Te avisamos solo cuando haya sitio para todos.": "Guztientzako lekua dagoenean bakarrik abisatuko dizugu.",
-  "Persona {n}": "{n}. pertsona"
+  "Persona {n}": "{n}. pertsona",
+  "Dejarás el equipo de {names}.": "{names}(e)ko taldea utziko duzu.",
+  "Dejarás de ser RRPP de {names}.": "Ez zara gehiago {names}(e)ko RRPP izango.",
+  "Este enlace no funciona ahora: quien entre por él no cuenta para ti. No lo compartas; pide otro al local.": "Esteka honek ez du orain funtzionatzen: haren bidez sartzen dena ez da zuretzat zenbatzen. Ez partekatu; eskatu beste bat lokalari."
 });

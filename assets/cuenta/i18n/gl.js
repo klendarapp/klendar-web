@@ -2545,5 +2545,8 @@ KL_DIC('gl', {
   "Hecho: ahora sois {n}": "Feito: agora sodes {n}",
   "Es la última plaza: para anularla, «Ya no voy».": "É a última praza: para anulala, «Xa non vou».",
   "Te avisamos solo cuando haya sitio para todos.": "Avisámoste só cando haxa sitio para todos.",
-  "Persona {n}": "Persoa {n}"
+  "Persona {n}": "Persoa {n}",
+  "Dejarás el equipo de {names}.": "Deixarás o equipo de {names}.",
+  "Dejarás de ser RRPP de {names}.": "Deixarás de ser RRPP de {names}.",
+  "Este enlace no funciona ahora: quien entre por él no cuenta para ti. No lo compartas; pide otro al local.": "Esta ligazón non funciona agora: quen entre por ela non conta para ti. Non a compartas; pídelle outra ao local."
 });

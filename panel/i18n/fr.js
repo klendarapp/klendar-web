@@ -4560,5 +4560,12 @@ KL_DIC('fr', {
   "Revisa los tramos: se pisan o alguno abre y cierra a la misma hora.": "Vérifie les créneaux : ils se chevauchent ou l’un ouvre et ferme à la même heure.",
   "se repite algo": "quelque chose se répète",
   "Saldrá sola a las {time} · cada semana": "Sortira toute seule à {time} · chaque semaine",
-  "Tramo {i}": "Plage {i}"
+  "Tramo {i}": "Plage {i}",
+  "Tus listas de RRPP": "Tes listes de promoteur",
+  "Hace falta tener 18 años": "Il faut avoir 18 ans",
+  "Para dar de alta un negocio hace falta tener 18 años y la fecha de nacimiento en el perfil.": "Pour inscrire un établissement, il faut avoir 18 ans et ta date de naissance dans ton profil.",
+  "Tienes un alta a medias": "Tu as une inscription en cours",
+  "Guardada el {date}": "Enregistrée le {date}",
+  "Seguir con tu alta": "Reprendre ton inscription",
+  "Descartar": "Abandonner"
 });

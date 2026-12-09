@@ -4561,5 +4561,12 @@ KL_DIC('de', {
   "Revisa los tramos: se pisan o alguno abre y cierra a la misma hora.": "Prüfe die Zeitfenster: Sie überschneiden sich oder eines öffnet und schließt zur selben Zeit.",
   "se repite algo": "etwas wiederholt sich",
   "Saldrá sola a las {time} · cada semana": "Geht von selbst um {time} raus · jede Woche",
-  "Tramo {i}": "Zeitraum {i}"
+  "Tramo {i}": "Zeitraum {i}",
+  "Tus listas de RRPP": "Deine Promoter-Listen",
+  "Hace falta tener 18 años": "Du musst 18 sein",
+  "Para dar de alta un negocio hace falta tener 18 años y la fecha de nacimiento en el perfil.": "Um ein Geschäft anzumelden, musst du 18 sein und dein Geburtsdatum im Profil haben.",
+  "Tienes un alta a medias": "Du hast eine angefangene Anmeldung",
+  "Guardada el {date}": "Gespeichert am {date}",
+  "Seguir con tu alta": "Anmeldung fortsetzen",
+  "Descartar": "Verwerfen"
 });

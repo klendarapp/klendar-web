@@ -1445,6 +1445,12 @@ async function boot() {
     }
   } catch { /* sin red: no se bloquea */ }
   $('#who').textContent = ME.email || ME.phone || '';
+  // «Tus listas de RRPP» también desde el panel (revisión 3-12, A67): el
+  // empleado de un local que es RRPP de otro no la encontraba. Como la app.
+  rpc('my_promoter_roles', {}).then((roles) => {
+    if (!Array.isArray(roles) || !roles.length || $('#meRrpp')) return;
+    $('#logout').insertAdjacentHTML('beforebegin', `<a href="/cuenta/rrpp" id="meRrpp">${esc(I18N.t('Tus listas de RRPP'))}</a>`);
+  }).catch(() => {});
   cabeceraDePanel();
   $('#app').hidden = false;
   // Mientras llegan tus negocios: la aguja, no la zona en blanco.
@@ -1461,11 +1467,12 @@ async function boot() {
   BIZZES = negocios.v;
   // Quien llega del registro de negocio trae ?alta=1: se limpia la dirección.
   if (new URLSearchParams(location.search).has('alta')) {
-    // En `/panel/alta/…` (el QR de la visita) se queda ahí, también si ya
-    // lleva otros locales; sin negocios, al alta (`/panel/alta`).
+    // Siempre al alta (revisión 3-12, A89: con equipo se quedaba en Hoy de
+    // ese local y un empleado no podía dar de alta lo suyo; la app ya abría
+    // el alta). En `/panel/alta/…`, ahí mismo.
     const q = new URLSearchParams(location.search);
     q.delete('alta');
-    const camino = currentRoute()[0] === 'alta' || BIZZES.length ? location.pathname : '/panel/alta';
+    const camino = currentRoute()[0] === 'alta' ? location.pathname : '/panel/alta';
     history.replaceState(null, '', `${camino}${q.toString() ? `?${q}` : ''}`);
   }
   if (!BIZZES.length) return noBusiness();
@@ -1954,6 +1961,7 @@ async function puedeSalir() {
   // Se vuelve a la pantalla de antes sin pintarla otra vez y se pregunta.
   history.replaceState(null, '', RUTA_ANTES || '/panel');
   if (!(await confirmaSalir())) return false;
+  GUARDA.alSalir?.();
   GUARDA = null;
   RUTA_ANTES = destino;
   history.replaceState(null, '', destino);

@@ -2266,4 +2266,11 @@ const I18N = makeI18N({
   "Saldrá sola a las {time} · cada semana": "Goes out by itself at {time} · every week",
   // revisión 3-12, Media tanda 6
   "Tramo {i}": "Time slot {i}",
+  "Tus listas de RRPP": "Your promoter lists",
+  "Hace falta tener 18 años": "You need to be 18",
+  "Para dar de alta un negocio hace falta tener 18 años y la fecha de nacimiento en el perfil.": "To register a business you need to be 18 and have your date of birth in your profile.",
+  "Tienes un alta a medias": "You have a registration in progress",
+  "Guardada el {date}": "Saved on {date}",
+  "Seguir con tu alta": "Continue your registration",
+  "Descartar": "Discard",
 });

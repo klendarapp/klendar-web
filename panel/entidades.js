@@ -248,7 +248,16 @@ function entElegir(v) {
   const otro = BIZZES.length > 0;
   const op = (href, icon, titulo, frase) => `<a class="crear-op" href="${href}">${icono(icon)}
     <span><b>${esc(I18N.t(titulo))}</b><small>${esc(I18N.t(frase))}</small></span>${ms('chevron_right')}</a>`;
+  // El alta a medias (A88): arriba, «Seguir con tu alta» o «Descartar».
+  const b = ALTA || ALTA_ENT ? null : altaBorrador();
+  const nombre = b ? String((b.tipo === 'entidad' ? b.datos?.official_name : b.datos?.name) || '').trim() : '';
+  const cuando = b ? new Intl.DateTimeFormat(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(b.at)) : '';
   v.innerHTML = `
+    ${b ? `<section class="card alta-borrador" id="altaBorrador" aria-labelledby="altaBorradorT">
+      <h2 id="altaBorradorT">${esc(I18N.t('Tienes un alta a medias'))}</h2>
+      <p class="muted">${esc([nombre, I18N.t('Guardada el {date}').replace('{date}', cuando)].filter(Boolean).join(' · '))}</p>
+      <p class="acciones"><button type="button" class="btn primary" data-alta-seguir>${esc(I18N.t('Seguir con tu alta'))}</button>
+        <button type="button" class="btn ghost" data-alta-descartar>${esc(I18N.t('Descartar'))}</button></p></section>` : ''}
     <div class="page-head"><h1>¿Qué vas a dar de alta?</h1></div>
     <p class="muted" style="max-width:640px">Elige lo que eres: el alta cambia para pedirte solo lo que hace falta.</p>
     ${otro ? '' : `<p class="muted" style="max-width:640px">${esc(I18N.t('¿Te han invitado al equipo de un negocio? Entonces no hace falta: entra con el mismo correo con el que te invitaron y aparecerá solo.'))}</p>`}
@@ -257,6 +266,17 @@ function entElegir(v) {
       ${op('/panel/alta/eventos', 'event', 'Organizo eventos o actividades', 'Fiestas, conciertos, festivales, mercadillos, promotoras, DJ o artistas, food trucks, clases o rutas… sin local fijo.')}
       ${op('/panel/alta/entidad/1', 'entidad', 'Un ayuntamiento, asociación u ONG', 'Ayuntamiento, junta de distrito, asociación vecinal o de comerciantes, club deportivo, ONG u otra entidad sin ánimo de lucro. Publicáis eventos y campañas; antes comprobamos quiénes sois.')}
     </div>`;
+  if (!b) return;
+  $('[data-alta-seguir]', v).onclick = () => {
+    if (b.tipo === 'entidad') {
+      ALTA_ENT = { ...entAltaNueva(), ...b.datos };
+      go(`/panel/alta/entidad/${b.paso || 1}`);
+    } else {
+      ALTA = { ...altaNueva(), ...b.datos, elegido: true };
+      go(`/panel/alta/${b.paso || 1}`);
+    }
+  };
+  $('[data-alta-descartar]', v).onclick = () => { altaBorrador(null); entElegir(v); I18N.translate(v); $('h1', v)?.focus?.(); };
 }
 
 // ── El alta de una entidad (`/panel/alta/entidad/1…3`) ────────────────────────────
@@ -282,31 +302,42 @@ function entMayorDeEdad(fecha, hoy = new Date()) {
   return new Date(+m[1], +m[2] - 1, +m[3]) <= limite;
 }
 
+/** ¿Ya se ha mirado que tiene 18 años? (una vez por visita). */
+let ALTA_EDAD_OK = false;
+const ALTA_EDAD_NEGOCIO = 'Para dar de alta un negocio hace falta tener 18 años y la fecha de nacimiento en el perfil.';
+/** Los 18 años al empezar el alta de un negocio, un organizador o una
+ * entidad (revisión 3-12, A87; antes, solo la entidad: un menor rellenaba
+ * todo el negocio y fallaba al enviar). Si no llega, lo dice en [v] y da
+ * false. La base lo vuelve a mirar al enviar (`adult_required`). Sin red,
+ * sigue (lo dirá la base, como antes). Como la app (`_adultFor`). */
+async function altaEdadOk(v, entidad) {
+  if (ALTA_EDAD_OK || !ME?.id) return true;
+  let r = null;
+  try { r = await sb.from('profiles').select('birth_date').eq('id', ME.id).maybeSingle(); } catch { /* sin red */ }
+  if (!r || r.error) return true;
+  const fecha = r.data?.birth_date;
+  if (entMayorDeEdad(fecha)) { ALTA_EDAD_OK = true; return true; }
+  v.innerHTML = `<section class="vacio" aria-labelledby="entEdadT">
+    <h1 id="entEdadT">${esc(I18N.t(entidad ? 'Dar de alta una entidad' : 'Hace falta tener 18 años'))}</h1>
+    <p>${esc(I18N.t(entidad ? ENT_ERRORES.adult_required : ALTA_EDAD_NEGOCIO))}</p>
+    <div class="vacio-botones">${fecha ? '' : `<a class="btn primary" href="${APP_URL}/cuenta/perfil">${esc(I18N.t('Poner mi fecha de nacimiento'))}</a>`}
+      <a class="btn" href="/panel/alta">${esc(I18N.t('Atrás'))}</a></div></section>`;
+  return false;
+}
+
 async function entAlta(v, param) {
-  if (!ALTA_ENT) ALTA_ENT = entAltaNueva();
+  // Al recargar a medias: lo guardado en el navegador (A88).
+  if (!ALTA_ENT) {
+    const b = altaBorrador();
+    ALTA_ENT = b?.tipo === 'entidad' ? { ...entAltaNueva(), ...b.datos } : entAltaNueva();
+  }
   const A = ALTA_ENT;
   const paso = Math.min(3, Math.max(1, parseInt(param, 10) || 1));
   for (let n = 1; n < paso; n++) if (entPasoIncompleto(n)) { go(`/panel/alta/entidad/${n}`); return; }
   // Los 18 años, al empezar: antes se sabía al enviar, después de rellenarlo
-  // todo y subir el documento (§4zzz-propent). La base lo vuelve a mirar al
-  // enviar (`adult_required`). Sin red, sigue (lo dirá la base, como antes).
-  if (!A.edadOk && ME?.id) {
-    let r = null;
-    try { r = await sb.from('profiles').select('birth_date').eq('id', ME.id).maybeSingle(); } catch { /* sin red */ }
-    if (r && !r.error) {
-      const fecha = r.data?.birth_date;
-      if (!entMayorDeEdad(fecha)) {
-        v.innerHTML = `<section class="vacio" aria-labelledby="entEdadT">
-          <h1 id="entEdadT">Dar de alta una entidad</h1>
-          <p>${esc(I18N.t(ENT_ERRORES.adult_required))}</p>
-          <div class="vacio-botones">${fecha ? '' : `<a class="btn primary" href="${APP_URL}/cuenta/perfil">${esc(I18N.t('Poner mi fecha de nacimiento'))}</a>`}
-            <a class="btn" href="/panel/alta">Atrás</a></div></section>`;
-        I18N.translate(v);
-        return;
-      }
-      A.edadOk = true;
-    }
-  }
+  // todo y subir el documento (§4zzz-propent). Ahora, para los tres (A87).
+  if (!(await altaEdadOk(v, true))) return;
+  altaGuardaBorrador();
 
   const cuerpo = {
     1: () => `<div class="help full">Comprobamos que representas a la entidad antes de hacerla pública (normalmente en 24–48 h); hasta entonces no se puede publicar. Hace falta tener 18 años. Las entidades no pagan cuota, nunca.</div>
@@ -362,6 +393,7 @@ async function entAlta(v, param) {
       const id = r.business_id;
       const punto = A.punto;
       ALTA_ENT = null;
+      altaBorrador(null);
       GUARDA = null;
       BIZZES = await rpc('my_businesses');
       BIZ = BIZZES.find((b) => b.id === id) || BIZZES[0];
@@ -384,6 +416,8 @@ async function entAlta(v, param) {
   GUARDA = {
     sucia: () => !!ALTA_ENT && JSON.stringify({ ...ALTA_ENT, punto: null }) !== JSON.stringify(entAltaNueva()),
     dentro: (h) => h.startsWith('/panel/alta'),
+    // «Salir sin guardar»: lo guardado en el navegador, fuera (A88).
+    alSalir: () => altaBorrador(null),
   };
 }
 

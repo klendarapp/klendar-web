@@ -122,6 +122,9 @@ async function rrppErrorCodigo(e, id, rp) {
   return true;
 }
 
+/** El aviso de un enlace que no funciona (A86; como la app, `rrppLinkDead`). */
+const RRPP_NO_VA_ES = 'Este enlace no funciona ahora: quien entre por él no cuenta para ti. No lo compartas; pide otro al local.';
+
 // ── En la portada: «Tus listas de RRPP» (solo si tienes alguna) ──────────────
 function rrppPortadaHtml(roles) {
   if (!Array.isArray(roles) || !roles.length) return '';
@@ -171,6 +174,11 @@ RUTAS.rrpp = async ([id], params) => {
   const principal = enlaces.find((l) => l.state === 'ok') || enlaces[0] || null;
   const otros = enlaces.filter((l) => l !== principal);
   const url = principal ? rrppEnlace(principal.code) : '';
+  // ¿Funciona? En pausa, caducado o retirado (o tú en pausa), no: el QR
+  // atenuado, un aviso y sin «Compartir» ni «Copiar» (revisión 3-12, A86;
+  // antes se repartían con solo una línea gris). Fuera de horario, sí.
+  const vale = (l) => !!l && d.status !== 'paused' && !['paused', 'expired', 'inactive'].includes(l.state);
+  const funciona = vale(principal);
   // Cuándo funciona su lista: su horario o el del local (y, cerrada, cuándo abre).
   const horario = [
     t('Cuándo funciona la lista'),
@@ -189,19 +197,20 @@ RUTAS.rrpp = async ([id], params) => {
     <section class="bloque">
       <h2>${esc(t('Tu enlace'))}</h2>
       ${principal ? `<div class="enlace-amigo">
-        <div class="qr" id="rrpp-qr" role="img" aria-label="${esc(t('QR del enlace de RRPP'))}"></div>
-        <p><button type="button" class="enlace-txt" id="rrpp-copiar-url">${ic('link')} <span>${esc(url.replace(/^https?:\/\//, ''))}</span></button></p>
+        <div class="qr${funciona ? '' : ' caducado'}" id="rrpp-qr" role="img" aria-label="${esc(funciona ? t('QR del enlace de RRPP') : t(RRPP_NO_VA_ES))}"></div>
+        ${funciona ? `<p><button type="button" class="enlace-txt" id="rrpp-copiar-url">${ic('link')} <span>${esc(url.replace(/^https?:\/\//, ''))}</span></button></p>`
+          : `<p class="muted">${esc(url.replace(/^https?:\/\//, ''))}</p>`}
         ${otros.length ? '' : `<p class="muted">${esc([principal.label, rrppEstadoEnlace(principal)].filter(Boolean).join(' · '))}</p>`}
-        <div class="acciones enlace-acc">
+        ${funciona ? `<div class="acciones enlace-acc">
           <button type="button" class="pill accent" id="rrpp-compartir">${ic('share')} ${esc(t('Compartir enlace'))}</button>
           <button type="button" class="pill" id="rrpp-copiar">${ic('content_copy')} ${esc(t('Copiar enlace'))}</button>
-        </div>
+        </div>` : `<p class="aviso-error" id="rrpp-no-va">${ic('link_off')} ${esc(t(RRPP_NO_VA_ES))}</p>`}
         <p class="muted rrpp-horario">${horario.map((x) => esc(x)).join('<br>')}</p>
       </div>
       ${otros.length ? `<div class="lista rrpp-otros">${[principal, ...otros].map((l) => `
         <div class="fila">${ic('link')}
           <span class="fila-t"><b>${esc(l.label || l.code)}</b><small>${esc([rrppEnlace(l.code).replace(/^https?:\/\//, ''), rrppEstadoEnlace(l)].filter(Boolean).join(' · '))}</small></span>
-          <button type="button" class="icono-btn" data-rrpp-copia="${esc(rrppEnlace(l.code))}" aria-label="${esc(t('Copiar enlace'))}" title="${esc(t('Copiar enlace'))}">${ic('content_copy')}</button>
+          ${vale(l) ? `<button type="button" class="icono-btn" data-rrpp-copia="${esc(rrppEnlace(l.code))}" aria-label="${esc(t('Copiar enlace'))}" title="${esc(t('Copiar enlace'))}">${ic('content_copy')}</button>` : ''}
         </div>`).join('')}</div>` : ''}`
         : `<p class="muted">${esc(t('Ahora mismo no tienes ningún enlace: pídeselo al negocio.'))}</p>`}
     </section>
@@ -275,13 +284,17 @@ RUTAS.rrpp = async ([id], params) => {
     qr.addData(url);
     qr.make();
     $('#rrpp-qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  }
+  {
     const copia = async (texto) => {
       try { await navigator.clipboard.writeText(texto); toast(t('Enlace copiado')); } catch { toast(t('No se ha podido copiar'), true); }
     };
-    $('#rrpp-copiar').onclick = () => copia(url);
-    $('#rrpp-copiar-url').onclick = () => copia(url);
     const local = b.name || 'Klendar';
-    $('#rrpp-compartir').onclick = () => compartirOCopiar(EN ? `Join my list at ${local}: ${url}` : `Apúntate a mi lista en ${local}: ${url}`, url);
+    if (funciona) {
+      $('#rrpp-copiar').onclick = () => copia(url);
+      $('#rrpp-copiar-url').onclick = () => copia(url);
+      $('#rrpp-compartir').onclick = () => compartirOCopiar(EN ? `Join my list at ${local}: ${url}` : `Apúntate a mi lista en ${local}: ${url}`, url);
+    }
     $$('[data-rrpp-copia]').forEach((x) => { x.onclick = () => copia(x.dataset.rrppCopia); });
   }
 

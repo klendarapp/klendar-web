@@ -220,6 +220,25 @@ const PIE_BONOS = 'Los usos que te quedan de tus bonos también se pierden.';
 /** El pie de la lista: el de siempre y, con bonos, el de los bonos. */
 const pieVivo = (vivo) => [t(PIE_VIVO), vivo.bonos ? t(PIE_BONOS) : ''].filter(Boolean).join(' ');
 
+/** Lo que se deja al eliminar la cuenta (revisión 3-12, A85): «Dejarás el
+ * equipo de X.» y «Dejarás de ser RRPP de Y.» ('' si nada). Antes solo se
+ * frenaba al propietario. Como la app (`leavingText`). */
+async function cuentaDejaTexto() {
+  const [negocios, roles] = await Promise.all([
+    llamar('my_businesses', {}).catch(() => []),
+    llamar('my_promoter_roles', {}).catch(() => []),
+  ]);
+  const y = (xs) => {
+    try { return new Intl.ListFormat(LOC, { type: 'conjunction' }).format(xs); } catch { return xs.join(', '); }
+  };
+  const equipos = (Array.isArray(negocios) ? negocios : []).map((b) => b.name).filter(Boolean);
+  const rrpp = (Array.isArray(roles) ? roles : []).map((r) => r.business_name).filter(Boolean);
+  return [
+    equipos.length ? t('Dejarás el equipo de {names}.').replace('{names}', y(equipos)) : '',
+    rrpp.length ? t('Dejarás de ser RRPP de {names}.').replace('{names}', y(rrpp)) : '',
+  ].filter(Boolean).join(' ');
+}
+
 /** Lo que se pierde al eliminar la cuenta, en líneas (vacío si nada). */
 async function cuentaVivaLineas() {
   let v = null;

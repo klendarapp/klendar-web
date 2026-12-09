@@ -1016,6 +1016,48 @@ const altaNueva = () => ({
   fotos: { logo: '', portada: '', galeria: [] },
 });
 const altaConAlgo = () => !!ALTA && JSON.stringify(ALTA) !== JSON.stringify(altaNueva());
+
+/** El alta a medias en el navegador (revisión 3-12, A88): si se recarga o
+ * se cierra la pestaña no se pierde lo escrito. Por cuenta y 30 días; se
+ * borra al enviar el alta, al descartarla y con «Salir sin guardar». Las
+ * fotos ya están subidas (se guardan sus direcciones); el documento de una
+ * entidad, no (hay que volver a subirlo). Como la app (`RegisterDraftStore`).
+ * Sin [guardar], lo lee; con null, lo borra. */
+const ALTA_BORRADOR_DIAS = 30;
+function altaBorrador(guardar) {
+  if (!ME?.id) return null;
+  const k = `klendar.altaBorrador.${ME.id}`;
+  try {
+    if (guardar === undefined) {
+      const b = JSON.parse(localStorage.getItem(k) || 'null');
+      return b && b.at && Date.now() - b.at <= ALTA_BORRADOR_DIAS * 864e5 && b.datos ? b : null;
+    }
+    localStorage.setItem(k, JSON.stringify(guardar));
+  } catch { /* sin almacenamiento: como antes */ }
+  return null;
+}
+/** Guarda lo que haya del alta que se está haciendo y por qué paso va. */
+function altaGuardaBorrador() {
+  const ruta = currentRoute();
+  if (ruta[0] !== 'alta') return;
+  if (ruta[1] === 'entidad') {
+    if (!ALTA_ENT || JSON.stringify({ ...ALTA_ENT, punto: null }) === JSON.stringify(entAltaNueva())) return;
+    const { proof_path: _p, proof_name: _n, declaration: _d, terms: _t, ...datos } = ALTA_ENT;
+    altaBorrador({ at: Date.now(), tipo: 'entidad', paso: ruta[2] || '1', datos });
+  } else if (altaConAlgo()) {
+    altaBorrador({ at: Date.now(), tipo: ALTA.sin_local ? 'eventos' : 'local', paso: /^[123]$/.test(ruta[1] || '') ? ruta[1] : '1', datos: { ...ALTA, terms: false } });
+  }
+}
+// Al escribir (un momento después), al irse de la pestaña y al recargar.
+{
+  let t = null;
+  const luego = () => { if (currentRoute()[0] !== 'alta') return; clearTimeout(t); t = setTimeout(altaGuardaBorrador, 600); };
+  document.addEventListener('input', luego, true);
+  document.addEventListener('change', luego, true);
+  document.addEventListener('click', luego, true);
+  addEventListener('pagehide', altaGuardaBorrador);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) altaGuardaBorrador(); });
+}
 const PASOS_ALTA = ['Lo básico', 'Dónde y cuándo', 'Contacto y fotos'];
 
 /** Lo que le falta a un paso ya rellenado (para no saltarse ninguno por la
@@ -1046,12 +1088,19 @@ PAGES.alta = async (v, param) => {
     param = '1';
     cambiaDireccion('/panel/alta/1');
   }
+  // Los 18 años, al empezar (A87; antes, solo la entidad).
+  if (!(await altaEdadOk(v, false))) return;
   const cats = CATS.length ? CATS
     : ((await sb.from('categories').select('*').order('position', { ascending: true })).data || []);
-  if (!ALTA) ALTA = altaNueva();
+  // Al recargar a medias: lo guardado en el navegador (A88).
+  if (!ALTA) {
+    const b = altaBorrador();
+    ALTA = b && b.tipo !== 'entidad' ? { ...altaNueva(), ...b.datos, elegido: true } : altaNueva();
+  }
   let paso = Math.min(3, Math.max(1, parseInt(param, 10) || 1));
   // A un paso solo se llega con los de antes hechos.
   for (let n = 1; n < paso; n++) if (pasoAltaIncompleto(n)) { go(`/panel/alta/${n}`); return; }
+  altaGuardaBorrador();
   const otro = BIZZES.length > 0;
   const A = ALTA;
   // Las otras categorías, si la base ya las tiene (sus categorías traen
@@ -1224,6 +1273,7 @@ PAGES.alta = async (v, param) => {
       }
       const punto = A.punto;
       ALTA = null;
+      altaBorrador(null);
       GUARDA = null;
       BIZZES = await rpc('my_businesses');
       BIZ = BIZZES.find((b) => b.id === id) || BIZZES[0];
@@ -1250,5 +1300,6 @@ PAGES.alta = async (v, param) => {
   }
 
   pinta();
-  GUARDA = { sucia: altaConAlgo, dentro: (h) => h.startsWith('/panel/alta') };
+  // «Salir sin guardar»: lo guardado en el navegador, fuera (A88).
+  GUARDA = { sucia: altaConAlgo, dentro: (h) => h.startsWith('/panel/alta'), alSalir: () => altaBorrador(null) };
 };

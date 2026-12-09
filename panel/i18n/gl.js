@@ -4560,5 +4560,12 @@ KL_DIC('gl', {
   "Revisa los tramos: se pisan o alguno abre y cierra a la misma hora.": "Revisa os tramos: píllanse ou algún abre e pecha á mesma hora.",
   "se repite algo": "repítese algo",
   "Saldrá sola a las {time} · cada semana": "Sairá soa ás {time} · cada semana",
-  "Tramo {i}": "Tramo {i}"
+  "Tramo {i}": "Tramo {i}",
+  "Tus listas de RRPP": "As túas listas de RRPP",
+  "Hace falta tener 18 años": "Cómpre ter 18 anos",
+  "Para dar de alta un negocio hace falta tener 18 años y la fecha de nacimiento en el perfil.": "Para dar de alta un negocio cómpre ter 18 anos e a data de nacemento no perfil.",
+  "Tienes un alta a medias": "Tes unha alta a medias",
+  "Guardada el {date}": "Gardada o {date}",
+  "Seguir con tu alta": "Seguir coa túa alta",
+  "Descartar": "Descartar"
 });

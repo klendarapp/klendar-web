@@ -1608,4 +1608,7 @@ const APP_EN = {
   "Es la última plaza: para anularla, «Ya no voy».": "It’s the last place: to cancel it, use “Can’t make it”.",
   "Te avisamos solo cuando haya sitio para todos.": "We’ll only let you know when there’s room for everyone.",
   "Persona {n}": "Person {n}",
+  "Dejarás el equipo de {names}.": "You’ll leave the team at {names}.",
+  "Dejarás de ser RRPP de {names}.": "You’ll stop being a promoter for {names}.",
+  "Este enlace no funciona ahora: quien entre por él no cuenta para ti. No lo compartas; pide otro al local.": "This link doesn’t work right now: people who use it won’t count for you. Don’t share it; ask the venue for another one.",
 };

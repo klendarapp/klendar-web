@@ -2545,5 +2545,8 @@ KL_DIC('ca', {
   "Hecho: ahora sois {n}": "Fet: ara sou {n}",
   "Es la última plaza: para anularla, «Ya no voy».": "És l'última plaça: per anul·lar-la, «Ja no hi vaig».",
   "Te avisamos solo cuando haya sitio para todos.": "T'avisem només quan hi hagi lloc per a tothom.",
-  "Persona {n}": "Persona {n}"
+  "Persona {n}": "Persona {n}",
+  "Dejarás el equipo de {names}.": "Deixaràs l’equip de {names}.",
+  "Dejarás de ser RRPP de {names}.": "Deixaràs de ser RRPP de {names}.",
+  "Este enlace no funciona ahora: quien entre por él no cuenta para ti. No lo compartas; pide otro al local.": "Aquest enllaç no funciona ara: qui hi entri no compta per a tu. No el comparteixis; demana’n un altre al local."
 });
