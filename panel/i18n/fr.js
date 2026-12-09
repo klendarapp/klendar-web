@@ -4585,5 +4585,12 @@ KL_DIC('fr', {
   "¿También en tus otros locales?": "Aussi dans tes autres établissements ?",
   "Se publica igual en los que marques, cada uno con su dirección.": "Elle est publiée à l'identique dans ceux que tu coches, chacun avec son adresse.",
   "No se ha podido publicar en: {names}. Publícala allí desde su panel.": "Impossible de publier dans : {names}. Publie-la là-bas depuis son panneau.",
-  "También publicada en: {names}": "Aussi publiée dans : {names}"
+  "También publicada en: {names}": "Aussi publiée dans : {names}",
+  "Vale desde el día siguiente al canje y se valida en «Validar códigos», como los demás. Uno por visita (dos códigos el mismo día dan uno); tu equipo no los recibe.": "Valable à partir du lendemain de l’utilisation et validé dans « Valider les codes », comme les autres. Un par visite (deux codes le même jour en donnent un) ; ton équipe n’en reçoit pas.",
+  "Una vez al mes. Les llega un aviso (si no lo han apagado) y el código en «Tus códigos».": "Une fois par mois. Ils reçoivent une notification (s’ils ne l’ont pas désactivée) et le code dans « Tes codes ».",
+  "Comprueba que tu comunidad lo permite.": "Vérifie que ta région l’autorise.",
+  "Respetamos las horas de silencio de cada persona y a quien ha apagado estos mensajes.": "Nous respectons les heures de silence de chacun et ceux qui ont désactivé ces messages.",
+  "Otra edad (de 18 a 99)": "Autre âge (de 18 à 99 ans)",
+  "Los {age} años los mira tu equipo en la puerta (el escáner se lo recuerda).": "Les {age} ans, c’est ton équipe qui les vérifie à l’entrée (le scanner le lui rappelle).",
+  "Comprueba la edad en la puerta: +{age}": "Vérifie l’âge à l’entrée : +{age}"
 });

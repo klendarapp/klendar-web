@@ -4585,5 +4585,12 @@ KL_DIC('gl', {
   "¿También en tus otros locales?": "Tamén nos teus outros locais?",
   "Se publica igual en los que marques, cada uno con su dirección.": "Publícase igual nos que marques, cada un co seu enderezo.",
   "No se ha podido publicar en: {names}. Publícala allí desde su panel.": "Non se puido publicar en: {names}. Publícaa alí desde o seu panel.",
-  "También publicada en: {names}": "Tamén publicada en: {names}"
+  "También publicada en: {names}": "Tamén publicada en: {names}",
+  "Vale desde el día siguiente al canje y se valida en «Validar códigos», como los demás. Uno por visita (dos códigos el mismo día dan uno); tu equipo no los recibe.": "Vale desde o día seguinte ao canxe e valídase en «Validar códigos», coma os demais. Un por visita (dous códigos o mesmo día dan un); o teu equipo non os recibe.",
+  "Una vez al mes. Les llega un aviso (si no lo han apagado) y el código en «Tus códigos».": "Unha vez ao mes. Chégalles un aviso (se non o apagaron) e o código en «Os teus códigos».",
+  "Comprueba que tu comunidad lo permite.": "Comproba que a túa comunidade o permite.",
+  "Respetamos las horas de silencio de cada persona y a quien ha apagado estos mensajes.": "Respectamos as horas de silencio de cada persoa e a quen apagou estas mensaxes.",
+  "Otra edad (de 18 a 99)": "Outra idade (de 18 a 99)",
+  "Los {age} años los mira tu equipo en la puerta (el escáner se lo recuerda).": "Os {age} anos míraos o teu equipo na porta (o escáner lémbrallo).",
+  "Comprueba la edad en la puerta: +{age}": "Comproba a idade na porta: +{age}"
 });

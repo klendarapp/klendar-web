@@ -10,7 +10,7 @@
 'use strict';
 
 Object.assign(ERRORES, {
-  too_young: 'Para usar Klendar hay que tener 14 años o más.',
+  too_young: 'Para usar Klendar hay que tener 18 años o más.',
   birth_date_required: 'Pon tu fecha de nacimiento.',
   invalid_birth_date: 'Esa fecha de nacimiento no es válida.',
   birth_date_locked: 'Tu fecha de nacimiento ya está guardada. Para cambiarla, escríbenos a info@klendar.app.',
@@ -192,7 +192,7 @@ function marcaLeidas(ids, alIrse = false) {
 }
 
 /** El botón de una notificación con `data.action`: «Ver mi código» (cambio de
- * fecha, pausa o +18 de algo que tienes reservado: el código, con «Ya no voy»)
+ * fecha o pausa de algo que tienes reservado: el código, con «Ya no voy»)
  * o «Crear a partir de esta» (caducó mientras la revisábamos: al formulario
  * del panel, copiándola, en su negocio). Sin acción conocida, null. */
 function accionAviso(d) {
@@ -3015,7 +3015,7 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
     <div class="ticket" style="text-align:left">
       <h1>${esc(t('Un último paso'))}</h1>
       <p class="muted">${esc(t(pideFecha
-        ? 'Para usar Klendar hay que tener 14 años o más y aceptar los términos. Solo te lo preguntamos una vez.'
+        ? 'Para usar Klendar hay que tener 18 años o más y aceptar los términos. Solo te lo preguntamos una vez.'
         : 'Para seguir usando Klendar, acepta los términos y la política de privacidad. Solo te lo preguntamos una vez.'))}</p>
       <form id="f" class="formu" novalidate>
         ${pideFecha ? `<label>${esc(t('Fecha de nacimiento'))}${campoNacimiento()}</label>` : ''}
@@ -3106,10 +3106,6 @@ RUTAS.invitaciones = async () => {
         const negocio = r?.business_name || (lista || []).find((x) => x.id === id)?.business_name || '';
         const motivo = {
           expired: t('Esta invitación ha caducado.'),
-          min_age_16: EN ? `To join the ${negocio} team you need to be 16 and have your date of birth in your profile.`
-            : `Para entrar en el equipo de ${negocio} hace falta tener 16 años y la fecha de nacimiento en tu perfil.`,
-          adult_required: EN ? `${negocio} is 18+: to join its team you need to be 18 and have your date of birth in your profile.`
-            : `${negocio} es +18: para entrar en su equipo hace falta tener 18 años y la fecha de nacimiento en tu perfil.`,
           account_suspended: t('Tu cuenta está suspendida. Si crees que es un error, escribe a info@klendar.app.'),
         }[r?.error];
         toast(motivo || t('No se ha podido. Vuelve a probar.'), true);

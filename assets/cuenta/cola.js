@@ -26,7 +26,6 @@ const COLA_ERR = {
   queue_not_open: 'Hoy no hay cola virtual.',
   already_used: 'Hoy ya cogiste número en esta cola.',
   team: 'Eres del equipo de este local.',
-  adults_only: 'Solo para mayores de 18 años.',
   bad_code: 'Este cartel ya no funciona.',
   unavailable: 'La cola no está disponible',
   nobody_behind: 'No hay nadie detrás: no hace falta.',
@@ -368,7 +367,6 @@ RUTAS.cola = async ([code]) => {
       <section class="cola-turno">
         <p class="cola-cuantos">${esc(colaEsperando(n))}</p>
         <p class="muted">${esc(colaEspera(q.wait_minutes))}</p>
-        ${b.adults_only ? `<p class="cola-mayores">${esc(t('Solo para mayores de 18 años.'))}</p>` : ''}
         ${YO ? `<form class="formu cola-form" id="f-cola" novalidate>
           <p class="cola-paso-t" id="cola-paso-t">${esc(t('¿Cuántos sois?'))}</p>
           <div class="cola-paso" role="group" aria-labelledby="cola-paso-t">

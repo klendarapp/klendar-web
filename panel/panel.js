@@ -266,8 +266,6 @@ const ERRORS = {
   venue_required: 'Di dónde es: como no tienes local fijo, cada publicación lleva su sitio.',
   // Edad y suspensión (20261028100000).
   adult_required: 'Para esto hace falta tener 18 años y la fecha de nacimiento en el perfil.',
-  min_age_16: 'Para entrar en el equipo de un negocio hace falta tener 16 años.',
-  team_has_minors: 'Hay alguien en el equipo menor de 18 años (o sin fecha de nacimiento en su perfil). Quítalo del equipo antes de marcar el negocio como +18.',
   paused_by_klendar: 'Klendar ha pausado este negocio y no se puede abrir desde aquí. Si tienes dudas, escríbenos a info@klendar.app.',
   account_suspended: 'Tu cuenta está suspendida: no puedes publicar ni cambiar nada del negocio. Si crees que es un error, escribe a info@klendar.app.',
   member_suspended: 'Esa cuenta está suspendida y no puede entrar en un equipo.',
@@ -730,11 +728,11 @@ async function pubsElegidas(estados, ultima = null, limite = POR_PARTE) {
   const uno = estados.length === 1 ? estados[0] : estados.includes('archivada') ? 'cualquiera' : 'todas';
   return conEdadPub(await misPublicaciones(uno, limite, ultima));
 }
-/** La edad de cada publicación de la lista (§4zzz-parair): la lista solo
- * trae el +18 y decía «+18» también con 21 o 25. La `min_age` de cada una y
+/** La edad de cada publicación de la lista (§4zzz-parair): la lista no
+ * trae la edad mínima. La `min_age` de cada una y
  * la del local se piden aparte (la mayor vale, como `para_ir_min_age` en la
  * base) y quedan en `edad_min`. Sin la migración (prod hasta que la lance
- * Iván) la consulta falla y queda el +18 de siempre. */
+ * Iván) la consulta falla y no sale etiqueta. */
 let EDAD_LOCAL = null; // { id, edad } del negocio activo
 async function conEdadPub(filas) {
   const K = globalThis.KlendarMarcas;
@@ -743,21 +741,22 @@ async function conEdadPub(filas) {
     const [{ data: pubs, error }, local] = await Promise.all([
       sb.from('offers').select('id, min_age').in('id', filas.map((o) => o.id)),
       EDAD_LOCAL && EDAD_LOCAL.id === BIZ.id ? EDAD_LOCAL
-        : sb.from('businesses').select('min_age, adults_only').eq('id', BIZ.id).maybeSingle()
-          .then(({ data, error: e }) => (e ? null : (EDAD_LOCAL = { id: BIZ.id, edad: K.edadDe(data?.adults_only, data?.min_age) }))),
+        : sb.from('businesses').select('min_age').eq('id', BIZ.id).maybeSingle()
+          .then(({ data, error: e }) => (e ? null : (EDAD_LOCAL = { id: BIZ.id, edad: K.edadDe(false, data?.min_age) }))),
     ]);
     if (error || !local) return filas;
     const min = new Map((pubs || []).map((x) => [x.id, x.min_age]));
-    filas.forEach((o) => { o.edad_min = K.edadMayor(K.edadDe(o.adults_only, min.get(o.id)), local.edad); });
-  } catch { /* sin la columna o sin red: el +18 de siempre */ }
+    filas.forEach((o) => { o.edad_min = K.edadMayor(K.edadDe(false, min.get(o.id)), local.edad); });
+  } catch { /* sin la columna o sin red: sin etiqueta */ }
   return filas;
 }
 /** La etiqueta de edad de una publicación de la lista («+21», «+16»…). */
 const etiquetaEdadPub = (o) => {
   const K = globalThis.KlendarMarcas;
-  const e = o.edad_min ?? (o.adults_only ? 18 : null);
+  // Edad 18 (9-12): sin +18; solo +21, +25 u «Otra» de más de 18.
+  const e = o.edad_min ?? null;
   if (!e) return '';
-  const txt = K ? K.etiquetaEdad(false, e, I18N.lang) : '+18';
+  const txt = K ? K.etiquetaEdad(false, e, I18N.lang) : `+${e}`;
   const a11y = K ? K.etiquetaEdadA11y(false, e, I18N.lang) : '';
   return ` <span class="tag dim"${a11y ? ` aria-label="${esc(a11y)}"` : ''}>${esc(txt)}</span>`;
 };
@@ -770,14 +769,14 @@ const toLocalInput = (iso) => KZ.aInput(iso, TZ);
  * ordenador) y se devuelve el instante en ISO. */
 const fromLocalInput = (v) => KZ.deInput(v, TZ);
 
-/** A71: qué decir al publicar algo que no sale tal cual (en revisión o solo
- * para mayores porque menciona alcohol; `offers.moderation_*`), o null. */
+/** A71: qué decir al publicar algo que no sale tal cual (en revisión;
+ * `offers.moderation_*`), o null. El alcohol ya no se marca (Edad 18, 9-12). */
 async function textoRevisionOferta(id) {
   try {
     const { data: o } = await sb.from('offers').select('moderation_status, moderation_flags').eq('id', id).maybeSingle();
     if (!o) return null;
     const marcas = o.moderation_flags || [];
-    if (o.moderation_status !== 'pending') return marcas.includes('alcohol') ? I18N.t('Publicada. Menciona alcohol: solo la verán mayores de edad.') : null;
+    if (o.moderation_status !== 'pending') return null;
     if (marcas.includes('offensive')) return I18N.t('Lo revisamos antes de publicarlo porque puede contener lenguaje ofensivo. Normalmente en menos de 24 h.');
     if (marcas.includes('tobacco') || marcas.includes('gambling')) return I18N.t('Lo revisamos antes de publicarlo porque menciona tabaco o apuestas. Normalmente en menos de 24 h.');
     return I18N.t('En revisión: la miramos pronto y sale en cuanto esté.');
@@ -3133,10 +3132,10 @@ function cifrasRapidas(o) {
  * en el idioma del panel (los ocho; la ficha del QR, en español o inglés). */
 const cartelPubUrl = (id) => `${I18N.web('/cartel', '/en/poster')}/${encodeURIComponent(id)}${['es', 'en'].includes(I18N.lang) ? '' : `?lang=${encodeURIComponent(I18N.lang)}`}`;
 /** Por qué una publicación no tiene cartel ('' si lo tiene): una exclusiva
- * (solo la ven favoritos o clientes) o una +18 (la ficha pide entrar). */
+ * (solo la ven favoritos o clientes). Sin +18 desde Edad 18 (9-12). */
 const cartelNoMotivo = (o) => (!o ? ''
   : o.audience === 'favorites' || o.audience === 'customers' ? I18N.t('Una exclusiva no tiene cartel: solo la ven tus favoritos o tus clientes. Avísales con «Avisar a mis clientes».')
-    : o.adults_only ? I18N.t('Una publicación +18 no tiene cartel: quien la escanee tendría que entrar y decir su edad para verla.') : '');
+    : '');
 /** Las acciones de una publicación (las mismas en las tarjetas y en la lista). */
 function accionesPub(o) {
   // Las mismas opciones y en el mismo orden que el ⋮ de la app (paridad
@@ -3154,7 +3153,7 @@ function accionesPub(o) {
   // Solo se comparte lo que se ve: activa o agotada (una programada, un
   // borrador o una terminada daban «Ya no está»); una oferta de RRPP tampoco
   // (su QR no la abre sin el enlace de un RRPP).
-  // «Imprimir cartel» (§4zzz-cartel): una exclusiva o una +18 no tienen
+  // «Imprimir cartel» (§4zzz-cartel): una exclusiva no tiene
   // (su QR no la enseñaría a quien pasa): el botón sigue y dice por qué.
   const difundir = seComparte(o) && o.audience !== 'promoters'
     ? `<a href="${I18N.web('/historia/o', '/en/story/o')}/${esc(o.id)}" target="_blank" rel="noopener">Compartir en historias</a>
@@ -3216,10 +3215,10 @@ const tablaPublicaciones = (rows) => table({
   empty: 'Ninguna con este filtro.',
 });
 
-/** Antes de un cambio que avisa a quien ya tiene reserva o código (fechas,
- * pausa, +18): la base les manda la notificación al guardar; el negocio lo
+/** Antes de un cambio que avisa a quien ya tiene reserva o código (fechas o
+ * pausa): la base les manda la notificación al guardar; el negocio lo
  * decide sabiéndolo, como con la bajada de precio. `n`: códigos vivos
- * (`offer_pending_codes` / `pending_count`); `motivos`: fechas | pausa | adultos.
+ * (`offer_pending_codes` / `pending_count`); `motivos`: fechas | pausa.
  * Devuelve true si sigue adelante. */
 async function confirmaAvisos(n, evento, motivos, titulo, boton) {
   const quien = evento
@@ -3232,15 +3231,11 @@ async function confirmaAvisos(n, evento, motivos, titulo, boton) {
       "We'll tell them about the new date; their booking is still valid and they can cancel it."),
     pausa: bi('Su reserva sigue valiendo; les avisamos de que está en pausa.',
       "Their booking is still valid; we'll tell them it's paused."),
-    adultos: bi('Las reservas de quien no sea mayor de edad se anulan y se les avisa; al resto, que en la puerta pueden pedirle el DNI.',
-      "Bookings from anyone under 18 are cancelled and they're notified; everyone else is told they may be asked for ID at the door."),
   } : {
     fechas: bi('Les avisamos del cambio de fecha; su código sigue valiendo y lo pueden anular.',
       "We'll tell them about the new date; their code is still valid and they can cancel it."),
     pausa: bi('Su código sigue valiendo; les avisamos de que está en pausa.',
       "Their code is still valid; we'll tell them it's paused."),
-    adultos: bi('Los códigos de quien no sea mayor de edad se anulan y se les avisa; al resto, que en la puerta pueden pedirle el DNI.',
-      "Codes from anyone under 18 are cancelled and they're notified; everyone else is told they may be asked for ID at the door."),
   };
   const html = `<p style="margin:0"><b>${esc(quien)}</b></p>${motivos.map((m) => `<p class="muted" style="margin:0">${esc(QUE[m])}</p>`).join('')}`;
   return (await modal({ title: titulo, html, submit: boton })) !== null;
@@ -3414,7 +3409,7 @@ async function localesDialogo(offerId) {
 }
 
 /** «¿Para niños?» → `offers.for_kids`: null (como el local), true o false.
- * Con +18 nunca true. */
+ * Con edad mínima nunca true. */
 const forKids = (adultos, valor) => (valor === 'no' ? false : valor === 'si' && !adultos ? true : null);
 
 /** Formulario de publicación (nueva o existente). */
@@ -3532,10 +3527,10 @@ async function offerForm(v, id, kindDefault, desde = null) {
   // «Para ir» (migración 20261293100000 de la app; §4zzz-parair): lo de
   // siempre del local y, al editar o al crear otra a partir de una, lo de la
   // publicación. Aparte: sin la migración (prod hasta que la lance Iván) la
-  // consulta falla y el formulario sale como antes (el +18 en «Más
-  // opciones») sin mandar nada de esto.
+  // consulta falla y el formulario sale sin edad mínima y sin mandar nada de
+  // esto.
   const [{ data: localPI, error: errPI }, { data: pubPI }] = await Promise.all([
-    sb.from('businesses').select('dress_code, dress_banned, music_styles, min_age, adults_only').eq('id', BIZ.id).maybeSingle()
+    sb.from('businesses').select('dress_code, dress_banned, music_styles, min_age').eq('id', BIZ.id).maybeSingle()
       .then((r) => r, () => ({ data: null, error: true })),
     origenLugar ? sb.from('offers').select('dress_code, dress_theme, dress_banned, music_styles, min_age, entry_notes').eq('id', origenLugar).maybeSingle()
       .then((r) => r, () => ({ data: null })) : Promise.resolve({ data: null }),
@@ -3581,7 +3576,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     ? (await seriesDeNegocio()).find((s) => s.status === 'active' && (s.offer_ids || []).includes(desde.from)) || null
     : null;
   // Una entidad (ayuntamiento, asociación…): solo eventos gratis, sin
-  // descuento, precio, «Quién la ve», primera visita ni +18 (la base tampoco
+  // descuento, precio, «Quién la ve», primera visita ni edad (la base tampoco
   // lo deja: `entity_events_only`; §4zzz-propent). Lo nuevo que llega como
   // oferta (el calendario, una idea) se abre como evento; lo de antes de
   // ser entidad se edita tal cual.
@@ -3661,14 +3656,14 @@ async function offerForm(v, id, kindDefault, desde = null) {
   // (null) es «Como el local»; sin interruptor, lo suyo empieza vacío.
   const localPara = paraIrOk ? { dress: localPI.dress_code || '', banned: localPI.dress_banned || [], music: localPI.music_styles || [] } : null;
   const localTiene = !!localPara && Boolean(localPara.dress || localPara.banned.length || localPara.music.length);
-  const edadLocal = paraIrOk ? KMp.edadDe(localPI.adults_only, localPI.min_age) : null;
+  const edadLocal = paraIrOk ? KMp.edadDe(false, localPI.min_age) : null;
   const comoLocal0 = o.dress_code == null && o.dress_banned == null && o.music_styles == null;
   const pi0 = {
     dress: o.dress_code ?? (localTiene ? localPara.dress : ''),
     banned: o.dress_banned ?? (localTiene ? localPara.banned : []),
     music: o.music_styles ?? (localTiene ? localPara.music : []),
   };
-  const edad0 = entidadPub ? null : KMp.edadDe(o.adults_only, o.min_age);
+  const edad0 = entidadPub ? null : KMp.edadDe(false, o.min_age);
   const paraIrHtml = !paraIrOk ? '' : bloque('bParaIr', MK.paraIr, `
         <label class="opcion bl-fila" id="piComoRow" hidden><input type="checkbox" name="pi_como_local" ${comoLocal0 ? 'checked' : ''}><span><b>${esc(I18N.t('Como el local'))}</b><br><small class="muted" id="piComoTxt"></small></span></label>
         <div id="piPropio">
@@ -3690,15 +3685,13 @@ async function offerForm(v, id, kindDefault, desde = null) {
           <p class="etq">${esc(MK.minAge)}</p>
           <div class="elige" role="radiogroup" aria-label="${esc(MK.minAge)}">${[['', MK.ageAny, ''], ...KMp.EDADES.map((n) => [String(n), MK.ageBadge(n), MK.ageA11y(n)]), ['otra', I18N.t('Otra…'), '']].map(([val, txt, a11y]) =>
     `<label><input type="radio" name="min_age" value="${val}" ${(val === 'otra' ? edad0 != null && !KMp.EDADES.includes(edad0) : String(edad0 ?? '') === val) ? 'checked' : ''}${a11y ? ` aria-label="${esc(a11y)}"` : ''}><span>${esc(txt)}</span></label>`).join('')}</div>
-          <label class="f" id="edadOtraRow" style="margin-top:10px" ${edad0 != null && !KMp.EDADES.includes(edad0) ? '' : 'hidden'}><span>${esc(I18N.t('Otra edad (de 14 a 99)'))}</span><input name="min_age_otra" type="number" inputmode="numeric" min="14" max="99" step="1" value="${edad0 != null && !KMp.EDADES.includes(edad0) ? edad0 : 30}"></label>
+          <label class="f" id="edadOtraRow" style="margin-top:10px" ${edad0 != null && !KMp.EDADES.includes(edad0) ? '' : 'hidden'}><span>${esc(I18N.t('Otra edad (de 18 a 99)'))}</span><input name="min_age_otra" type="number" inputmode="numeric" min="18" max="99" step="1" value="${edad0 != null && !KMp.EDADES.includes(edad0) ? edad0 : 30}"></label>
           <p class="hint" id="piEdadAyuda"></p>
-          <p class="hint">${esc(I18N.t('Si menciona alcohol, se marca +18 solo y sale al momento.'))}</p>
           ${edadLocal ? `<p class="hint"><b>${esc(MK.ageVenueFloor(edadLocal))}</b></p>` : ''}
         </div>
         <label class="f bl-fila"><span>${esc(MK.notes)} <small>${esc(I18N.t('(opcional)'))}</small></span><input name="entry_notes" maxlength="120" value="${esc(o.entry_notes || '')}" placeholder="${esc(MK.notesHint)}"></label>
         ${ayuda([
-          [MK.minAge, `${MK.ageHint18} ${MK.ageHintDoor}`],
-          [I18N.t('Solo para mayores de 18'), I18N.t('Si el texto menciona bebidas alcohólicas se marca +18 automáticamente: se publica al momento y solo lo ven mayores de edad. La publicidad de tabaco, vapeo o apuestas no está permitida.')],
+          [MK.minAge, MK.ageHintDoor],
           ...(localTiene ? [[I18N.t('Como el local'), MK.venueHint]] : []),
         ])}`);
 
@@ -3811,7 +3804,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
         <div id="alcRow" class="bl-fila">
           <p class="etq">¿Incluye bebidas alcohólicas?</p>
           ${elige('alcohol', [['no', I18N.t('No lleva alcohol')], ['yes', I18N.t('Sí, lleva alcohol')]], disc.alcohol === true ? 'yes' : disc.alcohol === false ? 'no' : '', I18N.t('¿Incluye bebidas alcohólicas?'))}
-          <p class="hint" id="alcAyuda">Solo la verán mayores de 18. Comprueba que tu comunidad lo permite.</p>
+          <p class="hint" id="alcAyuda">Comprueba que tu comunidad lo permite.</p>
         </div>
       </fieldset></div>
       <label class="f solo-negocio" id="precioRow"><span id="precioTxt">Precio <small>(opcional)</small></span><input name="price" inputmode="decimal" value="${o.price_cents == null ? '' : (o.price_cents / 100).toFixed(2).replace('.', ',')}" placeholder="12,00"></label>
@@ -3965,7 +3958,6 @@ async function offerForm(v, id, kindDefault, desde = null) {
         </div>
         <label class="opcion bl-fila"><input type="checkbox" name="solo_friendly" ${o.solo_friendly ? 'checked' : ''}><span><b>${esc(MK.solo)}</b><br><small class="muted">${esc(MK.soloHint)}</small></span></label>
         <label class="opcion bl-fila" id="solidarioRow"><input type="checkbox" name="charity" ${o.charity ? 'checked' : ''}><span><b>${esc(MK.charity)}</b><br><small class="muted">${esc(MK.charityHint)}</small></span></label>
-        ${paraIrOk ? '' : `<label class="opcion bl-fila solo-negocio"><input type="checkbox" name="adults_only" ${o.adults_only ? 'checked' : ''}><span><b>Solo para mayores de 18</b><br><small class="muted">Si menciona alcohol, se marca +18 solo y sale al momento.</small></span></label>`}
         <div class="bl-fila"><p class="etq">Categoría</p><div data-cat-oferta></div></div>
         <div id="descEvento"></div>
         ${guiasHtml()}
@@ -3976,7 +3968,6 @@ async function offerForm(v, id, kindDefault, desde = null) {
           [MK.cardTitle, MK.cardHint],
           [MK.solo, MK.soloHint],
           [MK.charity, MK.charityHint],
-          ...(paraIrOk ? [] : [[I18N.t('Solo para mayores de 18'), I18N.t('Si el texto menciona bebidas alcohólicas se marca +18 automáticamente: se publica al momento y solo lo ven mayores de edad. La publicidad de tabaco, vapeo o apuestas no está permitida.')]]),
         ])}`)}
 
       ${rrppHtml.resumen}
@@ -4356,20 +4347,21 @@ async function offerForm(v, id, kindDefault, desde = null) {
   };
   for (const n of ['start', 'end', 'venue_on']) campo(n).addEventListener('change', () => pintaFinAuto());
 
-  // La edad mínima (con «Para ir»; si no, el +18 de antes): 16, 18, 21 o 25.
-  // 18 o más es +18 (`adults_only`, lo comprueba la base); 16, 21 y 25 los
-  // mira el local en la puerta. Una entidad no tiene edad.
-  const edadOtra = () => Math.min(99, Math.max(14, Math.round(Number(campo('min_age_otra')?.value) || 30)));
-  const edadSel = () => (entidadPub ? null : paraIrOk
-    ? (val('min_age') === 'otra' ? edadOtra() : Number(val('min_age')) || null)
-    : (campo('adults_only')?.checked ? 18 : null));
-  const adultos = () => (edadSel() || 0) >= 18;
-  // Con edad mínima (también +16) no es para niños: la pregunta no se hace.
+  // La edad mínima (con «Para ir»): +21, +25 u «Otra» de 18 a 99 (Edad 18,
+  // 9-12: todas las cuentas son de mayores, así que 18 es lo mismo que
+  // ninguna). La mira el local en la puerta. Sin +18 (`adults_only` siempre
+  // false). Una entidad no tiene edad.
+  const edadOtra = () => Math.min(99, Math.max(18, Math.round(Number(campo('min_age_otra')?.value) || 30)));
+  const edadSel = () => {
+    const e = entidadPub || !paraIrOk ? null : val('min_age') === 'otra' ? edadOtra() : Number(val('min_age')) || null;
+    return e && e > 18 ? e : null;
+  };
+  // Con edad mínima no es para niños: la pregunta no se hace.
   const syncNinos = () => {
     $('#ninosRow', v).hidden = edadSel() != null;
     $('#edadRow', v).hidden = val('for_kids') !== 'si';
   };
-  $$('[name=adults_only], [name=min_age], [name=for_kids]', v).forEach((r) => r.addEventListener('change', syncNinos));
+  $$('[name=min_age], [name=for_kids]', v).forEach((r) => r.addEventListener('change', syncNinos));
   // «Para ir»: el interruptor «Como el local» (con lo del local y en el
   // local), la temática y la ayuda de la edad.
   const conInterruptor = () => paraIrOk && localTiene && !lugar.activo();
@@ -4385,9 +4377,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     $('#piTemaRow', v).hidden = val('pi_dress') !== 'themed';
     const e = edadSel();
     const ay = $('#piEdadAyuda', v);
-    ay.textContent = e === 18 ? MK.ageHint18
-      : e > 18 ? I18N.t('Klendar comprueba que sea mayor de edad; los {n} años los mira tu equipo en la puerta (el escáner se lo recuerda).').replace('{n}', e)
-        : e ? MK.ageHintDoor : '';
+    ay.textContent = e ? I18N.t('Los {age} años los mira tu equipo en la puerta (el escáner se lo recuerda).').replace('{age}', e) : '';
     $('#edadOtraRow', v).hidden = val('min_age') !== 'otra';
     ay.hidden = !e;
   };
@@ -4415,7 +4405,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       dress_theme: dress === 'themed' ? String(campo('dress_theme').value || '').trim() || null : null,
       dress_banned: comoLocal ? null : nul(lista('dress_banned')),
       music_styles: comoLocal ? null : nul(lista('music_styles')),
-      min_age: e && e !== 18 ? e : null,
+      min_age: e || null,
       entry_notes: String(campo('entry_notes').value || '').trim() || null,
     };
   };
@@ -4878,8 +4868,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     ].join(' · ') || I18N.t('Añadir artistas'));
     const mas = [
       ...(isFlash() && estilo.before_closing ? [bi('Antes de cerrar', 'Before closing')] : []),
-      // Con «Para ir», la edad va en su bloque.
-      ...(!paraIrOk && edadR ? ['+18'] : []),
+      // La edad va en el bloque de «Para ir».
       ...(edadR == null && ninos === 'si' ? [bi('apto para niños', 'child-friendly')] : []),
       ...(edadR == null && ninos === 'no' ? [bi('no apto para niños', 'not for children')] : []),
       ...({ indoor: [bi('bajo techo', 'indoor')], outdoor: [bi('al aire libre', 'outdoors')], both: [bi('bajo techo / al aire libre', 'indoor / outdoors')] }[set] || []),
@@ -5001,7 +4990,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     pon('code_ttl_minutes', d.code_ttl_minutes ?? '');
     if (paraIrOk) {
       {
-        const e = KMp.edadDe(d.adults_only, d.min_age);
+        const e = KMp.edadDe(false, d.min_age);
         pon('min_age', e != null && !KMp.EDADES.includes(e) ? 'otra' : String(e ?? ''));
         if (e != null && !KMp.EDADES.includes(e)) pon('min_age_otra', e);
       }
@@ -5014,7 +5003,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       $$('[name=music_styles]', v).forEach((c) => { c.checked = (d.music_styles || []).includes(c.value); });
       pon('entry_notes', d.entry_notes || '');
       syncParaIr();
-    } else campo('adults_only').checked = !!d.adults_only;
+    }
     campo('reservations_enabled').checked = !!d.reservations_enabled;
     pon('named_tickets', d.named_tickets === true ? 'si' : 'no');
     pon('for_kids', d.for_kids === true ? 'si' : d.for_kids === false ? 'no' : '');
@@ -5164,7 +5153,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       max_redemptions: String(f.get('max_redemptions') || '').trim() || null,
       holds_seats: val('holds_seats') !== 'no',
       max_per_user: Number(f.get('max_per_user') || 1),
-      adults_only: adultos(),
+      adults_only: false,
       for_kids: forKids(edadSel() != null, val('for_kids')),
       setting: val('setting') || null,
       ...marcasDe(),
@@ -5427,9 +5416,8 @@ async function offerForm(v, id, kindDefault, desde = null) {
       ...(aperturaOn && !aperturaAbierta ? { reservations_open_at: reservas ? abreF : null } : {}),
       // Solo con el interruptor (sin reserva la base no las toca).
       ...(editorP ? { booking_questions: reservas ? editorP.preguntas() : [] } : {}),
-      // La edad mínima: 18 o más es +18 (con «Para ir», `min_age` lleva 16, 21
-      // o 25; la base pone el +18 con 21 y 25).
-      adults_only: adultos(),
+      // Sin +18 (Edad 18, 9-12): la edad mínima va en `min_age` («Para ir»).
+      adults_only: false,
       // null = como el local. Con edad mínima nunca se marca como apta para niños.
       for_kids: forKids(edadSel() != null, val('for_kids')),
       setting: val('setting') || null,
@@ -5453,8 +5441,8 @@ async function offerForm(v, id, kindDefault, desde = null) {
     };
     // Cambios que la base avisa a quien ya tiene reserva o código (la misma
     // regla que `offers_codes_follow`): cuándo es (alargar el final no
-    // cuenta), pausarla o marcarla +18. Se dice antes de guardar.
-    // Una entidad: gratis, para todo el mundo, sin primera visita ni +18.
+    // cuenta) o pausarla. Se dice antes de guardar.
+    // Una entidad: gratis, para todo el mundo, sin primera visita ni edad.
     if (entidadPub) {
       Object.assign(data, { discount: null, price_cents: null, audience: 'all', first_visit_only: false, adults_only: false, ...(paraIrOk ? { min_age: null } : {}) });
     }
@@ -5469,7 +5457,6 @@ async function offerForm(v, id, kindDefault, desde = null) {
       const motivos = [
         ...(fechas ? ['fechas'] : []),
         ...(data.status === 'draft' && ['active', 'sold_out'].includes(o.status) ? ['pausa'] : []),
-        ...(data.adults_only && !o.adults_only ? ['adultos'] : []),
       ];
       if (motivos.length) {
         let vivos = 0;
@@ -5537,8 +5524,8 @@ async function offerForm(v, id, kindDefault, desde = null) {
       // A76: la misma en los otros locales marcados (sin la serie, la
       // repetición ni los RRPP elegidos, que son de este local).
       const enOtros = tambien.length ? await publicaEnOtros(tambien, data, images) : null;
-      // A71 (revisión del 3-12; como la app): si se queda en revisión o solo
-      // para mayores (menciona alcohol), se dice, no «Publicada» sin más.
+      // A71 (revisión del 3-12; como la app): si se queda en revisión, se
+      // dice, no «Publicada» sin más.
       const revision = !alas && data.status === 'active' ? await textoRevisionOferta(offerId) : null;
       // Publicada sin más que contar: la confirmación con la marca de
       // «hecho» (como la app); si no, el aviso de abajo.
@@ -6448,9 +6435,10 @@ function tarjetaCodigo(r, estado) {
   const KMc = window.KlendarMarcas;
   const docs = KMc && !ajeno && estado !== 'bad' ? KMc.documentos(r.card_requirements, I18N.lang) : '';
   const carne = docs ? `<p class="cod-carne" role="status">${icono('school')}<b>${esc(KMc.t(I18N.lang).cardAsk(docs))}</b></p>` : '';
-  // «Para ir»: con 16, 21 o 25, «Mira el DNI: +21», igual de visible (los
-  // 18 ya los comprueba la base). Sin la migración, `min_age` no llega.
-  const edadPuerta = KMc && !ajeno && estado !== 'bad' && [16, 21, 25].includes(Number(r.min_age)) ? Number(r.min_age) : null;
+  // «Para ir»: con +21, +25 u «Otra» (más de 18), «Comprueba la edad en la
+  // puerta: +21», igual de visible (Edad 18, 9-12). Sin la migración,
+  // `min_age` no llega.
+  const edadPuerta = KMc && !ajeno && estado !== 'bad' && Number(r.min_age) > 18 && Number(r.min_age) <= 99 ? Number(r.min_age) : null;
   const edadP = edadPuerta ? `<p class="cod-carne" role="status">${icono('badge')}<b>${esc(KMc.t(I18N.lang).ageScan(edadPuerta))}</b></p>` : '';
   return `<div class="codigo-card ${estado}">
     <div class="cod-top">${foto}<div class="cod-cab">
@@ -7221,8 +7209,6 @@ const ERR_SELLOS = {
   no_stamps: 'No tiene sellos que quitar.',
   unknown_person: 'Solo se pueden poner sellos a quien ya ha canjeado algo en tu negocio.',
   bad_amount: 'De 1 a 20 sellos cada vez.',
-  // A45: un premio con alcohol, solo a mayores de 18.
-  adults_only: 'Es para mayores de 18 y, según su fecha de nacimiento, esta persona no lo es (o no la ha puesto en Klendar).',
 };
 const errSellos = (code) => I18N.t(ERR_SELLOS[code] || friendly(code));
 
@@ -8477,10 +8463,9 @@ PAGES.novedades = async (v) => {
         ? await sb.from('business_posts').update(fila).eq('id', post.id).select('moderation_status, moderation_flags').single()
         : await sb.from('business_posts').insert({ business_id: BIZ.id, ...fila }).select('moderation_status, moderation_flags').single();
       if (error) throw new Error(error.message);
-      // Lo marcado no se publica hasta revisarlo, con el motivo (como en la app). El
-      // alcohol solo sale al momento, +18.
+      // Lo marcado no se publica hasta revisarlo, con el motivo (como en la app).
       const marcas = guardada?.moderation_flags || [];
-      toast(guardada?.moderation_status !== 'pending' ? (marcas.includes('alcohol') ? 'Publicada. Menciona alcohol: solo la verán mayores de edad.' : 'Hecho')
+      toast(guardada?.moderation_status !== 'pending' ? 'Hecho'
         : marcas.includes('offensive')
           ? 'Lo revisamos antes de publicarlo porque puede contener lenguaje ofensivo. Normalmente en menos de 24 h.'
           // Sin marca (el moderador) o con otra: sin motivo (20261284500040, como la app).
@@ -8620,7 +8605,7 @@ PAGES.equipo = async (v) => {
       <label class="f"><span>Correo</span><input name="email" type="email" autocomplete="off" required></label>
       <label class="f"><span>Rol</span><select name="role"><option value="staff">Empleado</option><option value="manager">Encargado</option></select></label>
       ${quienPuedeQue()}
-      <p class="muted full" style="margin:0">${esc(I18N.t('Le llega una invitación (en la app y por correo) que tiene que aceptar. Si aún no tiene cuenta, la verá al crearla con ese correo. Caduca a los 14 días. Tiene que tener 16 años (18 si tu negocio es +18).'))}</p>
+      <p class="muted full" style="margin:0">${esc(I18N.t('Le llega una invitación (en la app y por correo) que tiene que aceptar. Si aún no tiene cuenta, la verá al crearla con ese correo. Caduca a los 14 días.'))}</p>
       <div class="actions full"><button class="btn primary" type="submit">Añadir</button></div>
     </form></div>` : quienPuedeQue()}`;
   $('#list', v).innerHTML = table({
@@ -8769,7 +8754,7 @@ PAGES.mensajes = async (v) => {
       </select></label>
       <label class="f full" style="grid-template-columns:auto 1fr;align-items:center"><input type="checkbox" name="clientes"><span>Enviarlo también a quien tiene sellos en tus tarjetas</span></label>
       <p class="full" style="margin:0"><b id="recuento"></b></p>
-      <p class="hint full">Respetamos las horas de silencio de cada persona y a quien ha apagado estos mensajes. Si menciona alcohol, solo les llega a mayores de edad.</p>
+      <p class="hint full">Respetamos las horas de silencio de cada persona y a quien ha apagado estos mensajes.</p>
       <div class="full"><button class="btn primary" type="submit" ${info.can_send ? '' : 'disabled'}>Vista previa</button></div>
       <p class="err full" id="msgErr" role="alert"></p>
     </form>
@@ -8787,16 +8772,9 @@ PAGES.mensajes = async (v) => {
     </div>`;
 
   const f = $('#f', v);
-  // Cuántos lo recibirían: solo favoritos o también clientes; si el negocio
-  // es +18 o la publicación enlazada lo es, solo mayores de edad.
-  const cuantos = () => {
-    const o = offers.find((x) => x.id === f.elements.oferta.value);
-    const adultos = !!info.adults_only || !!o?.adults_only;
-    const conClientes = f.elements.clientes.checked;
-    return Number(conClientes
-      ? (adultos ? info.with_customers_adults : info.with_customers)
-      : (adultos ? info.favorites_adults : info.favorites)) || 0;
-  };
+  // Cuántos lo recibirían: solo favoritos o también clientes (todas las
+  // cuentas son de mayores: Edad 18, 9-12).
+  const cuantos = () => Number(f.elements.clientes.checked ? info.with_customers : info.favorites) || 0;
   const pintaRecuento = () => {
     const n = cuantos();
     $('#recuento', v).textContent = n === 0 ? I18N.t('Ahora mismo no le llegaría a nadie.')
@@ -8920,7 +8898,6 @@ PAGES.cumpleanos = async (v) => {
       <label class="f"><span>Cuántos días vale</span><select name="dias" ${ro}>
         ${dias.map((x) => `<option value="${x}" ${Number(d.valid_days) === x ? 'selected' : ''}>${esc(bi(x === 1 ? '1 día' : `${x} días`, x === 1 ? '1 day' : `${x} days`))}</option>`).join('')}</select></label>
       <p class="hint full">Uno al año por persona. Llega a partir de las 9:00 del día de su cumpleaños, en la hora de tu negocio.</p>
-      <p class="hint full" id="alcohol" ${d.adults_only ? '' : 'hidden'}>Menciona alcohol: solo lo recibirán mayores de edad.</p>
       ${edita ? '<div class="full"><button class="btn primary" type="submit">Guardar</button></div>' : ''}
       <p class="err full" id="regaloErr" role="alert"></p>
     </form>`,
@@ -8939,7 +8916,6 @@ PAGES.cumpleanos = async (v) => {
       p_business: BIZ.id, p_enabled: activo, p_gift: regalo || null, p_valid_days: Number(f.elements.dias.value),
     }).catch((x) => ({ ok: false, error: x.message }));
     if (!r?.ok) { err.textContent = I18N.t(ERR_REGALO[r?.error] || friendly(r?.error)); return; }
-    $('#alcohol', v).hidden = !r.adults_only;
     // Con lenguaje ofensivo espera revisión y sigue el anterior.
     if (r.status === 'review') {
       $('#regaloRevision', v).innerHTML = revisionRegalo(regalo, d.gift);

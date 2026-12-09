@@ -26,7 +26,6 @@ const BONO_ERR = {
   pass_expired: 'Este bono ha caducado.',
   too_fast: 'Ya se ha descontado de este bono dos veces en el último minuto. Espera un momento o usa «Descontar varios».',
   not_enough_uses: 'No le quedan tantos usos en este bono.',
-  adults_only: 'Es para mayores de 18 y, según su fecha de nacimiento, esta persona no lo es (o no la ha puesto en Klendar).',
   scan_expired: 'Han pasado más de 10 minutos: vuelve a escanear su QR.',
   pass_type_paused: 'Ese bono está en pausa: no se vende.',
   pass_type_not_found: 'Ese bono ya no está.',

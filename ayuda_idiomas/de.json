@@ -209,8 +209,8 @@
   },
   "regalo-cumpleanos": {
    "q": "Gibt es ein Geburtstagsgeschenk?",
-   "a": "Ja, wenn ein Geschäft in deinen Favoriten eins anbietet: An deinem Geburtstag bekommst du ab 9:00 eine Mitteilung und einen Geschenkcode, den du unter Deine Codes → „Geschenke und Gutscheine“ findest und im Lokal zeigst. Eins pro Jahr und Geschäft, gültig so viele Tage, wie das Geschäft festlegt. Dafür muss dein Geburtsdatum im Profil stehen und das Geschäft schon vor diesem Tag in deinen Favoriten sein. Schaltest du „Geburtstagsgeschenk“ unter Einstellungen → Mitteilungen aus, bekommst du es nicht. Erwähnt das Geschenk Alkohol, gilt es nur für Volljährige.",
-   "v": "8e063ee089"
+   "a": "Ja, wenn ein Geschäft in deinen Favoriten eins anbietet: An deinem Geburtstag bekommst du ab 9:00 eine Mitteilung und einen Geschenkcode, den du unter Deine Codes → „Geschenke und Gutscheine“ findest und im Lokal zeigst. Eins pro Jahr und Geschäft, gültig so viele Tage, wie das Geschäft festlegt. Dafür muss dein Geburtsdatum im Profil stehen und das Geschäft schon vor diesem Tag in deinen Favoriten sein. Schaltest du „Geburtstagsgeschenk“ unter Einstellungen → Mitteilungen aus, bekommst du es nicht.",
+   "v": "43e82f8bcd"
   },
   "alta-negocio": {
    "q": "Ich habe ein Geschäft: Wie trage ich es ein?",
@@ -336,8 +336,8 @@
   },
   "cupon-proxima-visita": {
    "q": "Was ist der Gutschein für den nächsten Besuch?",
-   "a": "Eine kleine Aufmerksamkeit, damit die Leute wiederkommen: Du schaltest ihn unter Mein Geschäft → „Gutschein für den nächsten Besuch“ ein (auch im <a href=\"/panel\">Web-Dashboard</a>), und jedes Mal, wenn du eine Einlösung prüfst, bekommt die Person einen Gutschein für ihren nächsten Besuch: einen Rabatt (5 bis 50 %) oder ein Geschenk. Er gilt ab dem nächsten Tag so viele Tage, wie du wählst, und wird wie die anderen unter „Codes prüfen“ geprüft. Einer pro Besuch (zwei Codes am selben Tag ergeben einen) und höchstens 1 bis 4 pro Monat und Person, wie du willst. Dein Team bekommt keine, und erwähnt er Alkohol, bekommen ihn nur Volljährige.",
-   "v": "19bdeabf30"
+   "a": "Eine kleine Aufmerksamkeit, damit die Leute wiederkommen: Du schaltest ihn unter Mein Geschäft → „Gutschein für den nächsten Besuch“ ein (auch im <a href=\"/panel\">Web-Dashboard</a>), und jedes Mal, wenn du eine Einlösung prüfst, bekommt die Person einen Gutschein für ihren nächsten Besuch: einen Rabatt (5 bis 50 %) oder ein Geschenk. Er gilt ab dem nächsten Tag so viele Tage, wie du wählst, und wird wie die anderen unter „Codes prüfen“ geprüft. Einer pro Besuch (zwei Codes am selben Tag ergeben einen) und höchstens 1 bis 4 pro Monat und Person, wie du willst. Dein Team bekommt keine.",
+   "v": "be33c63b7b"
   },
   "primera-visita": {
    "q": "Kann ich ein Angebot nur für Neukunden machen?",
@@ -346,8 +346,8 @@
   },
   "cumpleanos-negocio": {
    "q": "Kann ich ein Geburtstagsgeschenk machen?",
-   "a": "Ja, unter Mein Geschäft → „Geburtstagsgeschenk“ (auch im <a href=\"/panel\">Web-Dashboard</a>): Schalte „Geburtstagsgeschenk anbieten“ ein und schreib, was du schenkst und wie viele Tage es gilt. Am Geburtstag bekommen alle, die dich in ihren Favoriten haben, ab 9:00 (Uhrzeit deines Geschäfts) eine Mitteilung und einen Geschenkcode, den du wie jeden anderen prüfst. Eins pro Jahr und Person, und dein Team bekommt keins. Es darf nichts mit Tabak oder Glücksspiel sein, und erwähnt es Alkohol, bekommen es nur Volljährige. Dort siehst du auch, wie viele Personen es im Jahr erreichen kann und wie viele eingelöst wurden. Ändern können es Inhaber oder Leitung.",
-   "v": "a5d806b390"
+   "a": "Ja, unter Mein Geschäft → „Geburtstagsgeschenk“ (auch im <a href=\"/panel\">Web-Dashboard</a>): Schalte „Geburtstagsgeschenk anbieten“ ein und schreib, was du schenkst und wie viele Tage es gilt. Am Geburtstag bekommen alle, die dich in ihren Favoriten haben, ab 9:00 (Uhrzeit deines Geschäfts) eine Mitteilung und einen Geschenkcode, den du wie jeden anderen prüfst. Eins pro Jahr und Person, und dein Team bekommt keins. Es darf nichts mit Tabak oder Glücksspiel sein. Dort siehst du auch, wie viele Personen es im Jahr erreichen kann und wie viele eingelöst wurden. Ändern können es Inhaber oder Leitung.",
+   "v": "4ebfb01899"
   },
   "varios-locales": {
    "q": "Kann ich mit einem Konto mehrere Lokale führen?",

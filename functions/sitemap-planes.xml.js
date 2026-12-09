@@ -6,12 +6,12 @@ import { RESPALDO, sitemapVacio, urlPar, urlset } from './_lib/sitemap.js';
 // Iván, 18-11: «que los eventos salgan en Google»). Antes no había: Google
 // solo las encontraba por los enlaces de las agendas.
 //
-// Solo lo que la ficha deja indexar: vivo (sin terminar), sin +18, para todo
+// Solo lo que la ficha deja indexar: vivo (sin terminar), para todo
 // el mundo (ni exclusivas ni de RRPP) y de un negocio que se puede ver (ni el
 // de revisión de las tiendas ni una «Agenda pública de…»). Lo da la base de
 // una vez (`public_sitemap_offers`, migración 20261285900000 de la app). Sin
 // ella (prod antes de su migración), la tabla `offers` tal y como la deja leer
-// sin cuenta (activas, aprobadas, sin +18, para todos y de negocios
+// sin cuenta (activas, aprobadas, para todos y de negocios
 // verificados) y aquí se quita lo terminado.
 //
 // Cambia a menudo: 1 h en el navegador y 1 h en el borde (y 1 día de reserva
@@ -35,7 +35,7 @@ async function desdeLaTabla() {
   const filas = [];
   for (let desde = 0; desde < MAXIMO; desde += POR_PAGINA) {
     const pagina = await rows('offers', 'select=id,kind,updated_at,redeem_end_at,event_at,event_end_at'
-      + '&status=eq.active&moderation_status=eq.approved&audience=eq.all&adults_only=eq.false'
+      + '&status=eq.active&moderation_status=eq.approved&audience=eq.all'
       + `&order=updated_at.desc,id.asc&offset=${desde}&limit=${POR_PAGINA}`);
     filas.push(...pagina);
     if (pagina.length < POR_PAGINA) break;

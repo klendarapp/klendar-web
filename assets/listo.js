@@ -49,7 +49,6 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       usedBody: 'Ese pedido ya se recogió o se cerró. Si es tuyo, pregunta en el mostrador.',
       venue: 'Ver el local',
       explore: 'Ver qué hay cerca',
-      adults: 'Solo para mayores de 18 años.',
     },
     en: {
       kicker: 'Ready alert',
@@ -72,7 +71,6 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       usedBody: 'That order has already been picked up or closed. If it’s yours, ask at the counter.',
       venue: 'See the venue',
       explore: "See what's nearby",
-      adults: 'Over-18s only.',
     },
   };
 
@@ -139,7 +137,6 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
           ${verLocal('')}
         </div>
         <p class="muted cola-ayuda">${esc(S.hint)}</p>
-        ${b.adults_only ? `<p class="muted cola-ayuda">${esc(S.adults)}</p>` : ''}
       </section>`;
   }
 

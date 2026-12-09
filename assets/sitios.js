@@ -409,10 +409,11 @@
         try {
           const r = await fetch(`${d.url}/rest/v1/rpc/map_places`, {
             method: 'POST',
-            headers: { apikey: d.key, 'Content-Type': 'application/json' },
+            // Edad 18 (9-12): todo es para mayores; como el servidor (page.js `MAYOR`).
+            headers: { apikey: d.key, 'Content-Type': 'application/json', 'x-klendar-18': '1' },
             body: JSON.stringify({
               p_min_lat: b.getSouth(), p_min_lng: b.getWest(), p_max_lat: b.getNorth(), p_max_lng: b.getEast(),
-              ...(d.filtros || {}), p_hide_adults: true,
+              ...(d.filtros || {}),
             }),
           });
           if (n !== pedido) return;

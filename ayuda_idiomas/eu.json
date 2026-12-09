@@ -209,8 +209,8 @@
   },
   "regalo-cumpleanos": {
    "q": "Ba al dago urtebetetze-oparirik?",
-   "a": "Gogokoetan duzun negozio batek eskaintzen badu, bai: zure urtebetetze egunean, 9:00etatik aurrera, abisu bat eta opari-kode bat iristen zaizkizu; Zure kodeak → «Opariak eta kupoiak» atalean dituzu, eta lokalean erakusten duzu. Bat urtean negozio bakoitzeko, eta negozioak esaten dituen egunetan balio du. Zure jaiotze-data profilean eta negozioa gogokoetan izan behar dituzu egun hori baino lehenagotik. Ezarpenak → Jakinarazpenak atalean «Urtebetetze-oparia» itzaltzen baduzu, ez zaizu iristen. Opariak alkohola aipatzen badu, adinez nagusientzat bakarrik da.",
-   "v": "8e063ee089"
+   "a": "Gogokoetan duzun negozio batek eskaintzen badu, bai: zure urtebetetze egunean, 9:00etatik aurrera, abisu bat eta opari-kode bat iristen zaizkizu; Zure kodeak → «Opariak eta kupoiak» atalean dituzu, eta lokalean erakusten duzu. Bat urtean negozio bakoitzeko, eta negozioak esaten dituen egunetan balio du. Zure jaiotze-data profilean eta negozioa gogokoetan izan behar dituzu egun hori baino lehenagotik. Ezarpenak → Jakinarazpenak atalean «Urtebetetze-oparia» itzaltzen baduzu, ez zaizu iristen.",
+   "v": "43e82f8bcd"
   },
   "alta-negocio": {
    "q": "Negozio bat naiz: nola erregistratzen naiz?",
@@ -336,8 +336,8 @@
   },
   "cupon-proxima-visita": {
    "q": "Zer da hurrengo bisitarako kupoia?",
-   "a": "Itzul daitezen xehetasun bat: Nire negozioa → «Hurrengo bisitarako kupoia» atalean aktibatzen duzu (baita <a href=\"/panel\">web-panelean</a> ere) eta, truke bat balidatzen duzun bakoitzean, pertsona horrek kupoi bat jasotzen du hurrengo bisitarako: deskontu bat (% 5etik % 50era) edo opari bat. Hurrengo egunetik aurrera balio du, aukeratzen dituzun egunetan, eta «Balidatu kodeak» atalean balidatzen da, besteak bezala. Bat bisita bakoitzeko (egun bereko bi kodek bat ematen dute) eta gehienez 1etik 4ra hilean pertsona bakoitzeko, zuk aukeratzen duzuna. Zure taldeak ez ditu jasotzen eta, alkohola aipatzen badu, adinez nagusiek bakarrik jasotzen dute.",
-   "v": "19bdeabf30"
+   "a": "Itzul daitezen xehetasun bat: Nire negozioa → «Hurrengo bisitarako kupoia» atalean aktibatzen duzu (baita <a href=\"/panel\">web-panelean</a> ere) eta, truke bat balidatzen duzun bakoitzean, pertsona horrek kupoi bat jasotzen du hurrengo bisitarako: deskontu bat (% 5etik % 50era) edo opari bat. Hurrengo egunetik aurrera balio du, aukeratzen dituzun egunetan, eta «Balidatu kodeak» atalean balidatzen da, besteak bezala. Bat bisita bakoitzeko (egun bereko bi kodek bat ematen dute) eta gehienez 1etik 4ra hilean pertsona bakoitzeko, zuk aukeratzen duzuna. Zure taldeak ez ditu jasotzen.",
+   "v": "be33c63b7b"
   },
   "primera-visita": {
    "q": "Bezero berrientzat bakarrik den eskaintza bat egin dezaket?",
@@ -346,8 +346,8 @@
   },
   "cumpleanos-negocio": {
    "q": "Urtebetetze-opari bat egin dezaket?",
-   "a": "Bai, Nire negozioa → «Urtebetetze-oparia» atalean (baita <a href=\"/panel\">web-panelean</a> ere): aktibatu «Eman urtebetetze-oparia» eta idatzi zer oparitzen duzun eta zenbat egunetan balio duen. Gogokoetan zaituenari, haren urtebetetze egunean, 9:00etatik aurrera (zure negozioaren orduan), abisu bat eta opari-kode bat iristen zaizkio, beste edozein bezala balidatzen duzuna. Bat urtean pertsona bakoitzeko, eta zure taldeak ez du jasotzen. Ezin da tabakoa edo apustuak izan eta, alkohola aipatzen badu, adinez nagusiek bakarrik jasotzen dute. Han ikusten duzu urtean zenbat pertsonarengana irits daitekeen eta zenbat trukatu diren. Jabeak edo arduradun batek aldatzen du.",
-   "v": "a5d806b390"
+   "a": "Bai, Nire negozioa → «Urtebetetze-oparia» atalean (baita <a href=\"/panel\">web-panelean</a> ere): aktibatu «Eman urtebetetze-oparia» eta idatzi zer oparitzen duzun eta zenbat egunetan balio duen. Gogokoetan zaituenari, haren urtebetetze egunean, 9:00etatik aurrera (zure negozioaren orduan), abisu bat eta opari-kode bat iristen zaizkio, beste edozein bezala balidatzen duzuna. Bat urtean pertsona bakoitzeko, eta zure taldeak ez du jasotzen. Ezin da tabakoa edo apustuak izan. Han ikusten duzu urtean zenbat pertsonarengana irits daitekeen eta zenbat trukatu diren. Jabeak edo arduradun batek aldatzen du.",
+   "v": "4ebfb01899"
   },
   "varios-locales": {
    "q": "Hainbat lokal eraman ditzaket kontu bakarrarekin?",

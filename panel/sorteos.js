@@ -285,8 +285,6 @@ async function sorteoForm(v, d, g) {
         <small class="muted">${esc(bi('De 1 hora a 90 días desde ahora.', 'From 1 hour to 90 days from now.'))}</small></label>
       <label class="opcion"><input type="checkbox" name="fav"${g ? (g.requires_favorite ? ' checked' : '') : ' checked'}><span><b>${esc(bi('Requisito: tener tu negocio en favoritos', 'Requirement: have your business in their favourites'))}</b><br>
         <small class="muted">${esc(bi('Es lo único que se puede pedir: participar es gratis y sin compra.', "It's the only thing you can ask for: entering is free, no purchase needed."))}</small></span></label>
-      <label class="opcion"><input type="checkbox" name="adults"${g?.adults_only ? ' checked' : ''}><span><b>${esc(bi('Solo mayores de 18', '18+ only'))}</b><br>
-        <small class="muted">${esc(bi('Si el premio lleva alcohol. Si lo detectamos, lo marcamos nosotros.', "If the prize includes alcohol. If we spot it, we'll mark it ourselves."))}</small></span></label>
       ${Deslizador.html({
     name: 'claim', etiqueta: bi('Plazo para aceptar el premio', 'Time to accept the prize'), valor: Math.min(30, Math.max(3, Number(g?.claim_days || 7))), min: 3, max: 30,
     texto: (n) => bi(`${n} días`, `${n} days`),
@@ -343,12 +341,11 @@ async function sorteoForm(v, d, g) {
       const r = await sorteoRpc('save_giveaway', {
         p_business: BIZ.id, p_id: g?.id || null, p_prize: prize, p_description: f.desc.value.trim() || null,
         p_value_cents: cents, p_winners: Number(f.winners.value), p_ends_at: ends,
-        p_requires_favorite: f.fav.checked, p_adults_only: f.adults.checked, p_terms: f.terms.value.trim() || null,
+        p_requires_favorite: f.fav.checked, p_adults_only: false, p_terms: f.terms.value.trim() || null,
         p_claim_days: claim, p_organizer_name: org, p_organizer_tax_id: nif, p_accept_obligations: f.ok.checked,
       });
       GUARDA = null;
       toast(g ? bi('Cambios guardados', 'Changes saved') : bi('Sorteo publicado', 'Giveaway published'));
-      if (r.adults_only && !f.adults.checked) toast(bi('Lo hemos marcado como solo para mayores de 18.', "We've marked it as 18+ only."));
       go(`/panel/sorteos/${r.id}`);
     } catch (e2) { err.textContent = e2.message; }
   };

@@ -2291,4 +2291,8 @@ const I18N = makeI18N({
   "Se publica igual en los que marques, cada uno con su dirección.": "It's published the same in the ones you tick, each with its own address.",
   "No se ha podido publicar en: {names}. Publícala allí desde su panel.": "Couldn't publish in: {names}. Publish it there from its panel.",
   "También publicada en: {names}": "Also published in: {names}",
+  "Comprueba que tu comunidad lo permite.": "Check that your region allows it.",
+  "Respetamos las horas de silencio de cada persona y a quien ha apagado estos mensajes.": "We respect everyone's quiet hours and anyone who has turned these messages off.",
+  "Otra edad (de 18 a 99)": "Another age (18 to 99)",
+  "Los {age} años los mira tu equipo en la puerta (el escáner se lo recuerda).": "Your team checks the {age} at the door (the scanner reminds them).",
 });

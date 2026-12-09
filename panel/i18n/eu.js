@@ -4585,5 +4585,12 @@ KL_DIC('eu', {
   "¿También en tus otros locales?": "Zure beste lokaletan ere bai?",
   "Se publica igual en los que marques, cada uno con su dirección.": "Markatzen dituzunetan berdin argitaratzen da, bakoitza bere helbidearekin.",
   "No se ha podido publicar en: {names}. Publícala allí desde su panel.": "Ezin izan da hemen argitaratu: {names}. Argitaratu bertan bere paneletik.",
-  "También publicada en: {names}": "Hemen ere argitaratua: {names}"
+  "También publicada en: {names}": "Hemen ere argitaratua: {names}",
+  "Vale desde el día siguiente al canje y se valida en «Validar códigos», como los demás. Uno por visita (dos códigos el mismo día dan uno); tu equipo no los recibe.": "Trukearen biharamunetik aurrera balio du, eta «Balidatu kodeak» atalean balidatzen da, besteak bezala. Bat bisita bakoitzeko (egun berean bi kodek bat ematen dute); zure taldeak ez ditu jasotzen.",
+  "Una vez al mes. Les llega un aviso (si no lo han apagado) y el código en «Tus códigos».": "Hilean behin. Abisu bat iristen zaie (itzali ez badute), eta kodea «Zure kodeak» atalean.",
+  "Comprueba que tu comunidad lo permite.": "Egiaztatu zure erkidegoak baimentzen duela.",
+  "Respetamos las horas de silencio de cada persona y a quien ha apagado estos mensajes.": "Pertsona bakoitzaren isiltasun-orduak errespetatzen ditugu, baita mezu hauek itzali dituztenak ere.",
+  "Otra edad (de 18 a 99)": "Beste adin bat (18tik 99ra)",
+  "Los {age} años los mira tu equipo en la puerta (el escáner se lo recuerda).": "{age} urteak zure taldeak begiratzen ditu atean (eskanerrak gogorarazten dio).",
+  "Comprueba la edad en la puerta: +{age}": "Egiaztatu adina atean: +{age}"
 });

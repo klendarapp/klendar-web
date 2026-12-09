@@ -220,14 +220,16 @@ for (const [nombre, w, h, lateral] of [['escritorio', 1440, 900, true], ['tablet
   ok(await p.$eval('#nav a.nav[aria-current]', (a) => a.getAttribute('href')) === '/panel/negocio', 'Publicaciones: de la sección Negocio');
   ok((await p.$$eval('#filtroArch button', (es) => es.map((b) => b.textContent))).every((x) => !/^Tod[ao]s?\b/.test(x)), 'Publicaciones: chips sin «Todas»');
   // «Imprimir cartel» (§4zzz-cartel): a la página de la web, en otra pestaña;
-  // una exclusiva o una +18, sin enlace (el botón dice por qué).
+  // una exclusiva, sin enlace (el botón dice por qué).
   const acc = await p.evaluate(() => {
     const base = { id: '0ff00000-0000-4000-8000-0000000c0a01', kind: 'flash_offer', status: 'active', moderation_status: 'approved', audience: 'all',
       redeem_start_at: new Date(Date.now() - 36e5).toISOString(), redeem_end_at: new Date(Date.now() + 36e5).toISOString() };
     return [accionesPub(base), accionesPub({ ...base, audience: 'favorites' }), accionesPub({ ...base, adults_only: true }), accionesPub({ ...base, audience: 'promoters' })];
   });
   ok(/<a href="\/cartel\/0ff00000-0000-4000-8000-0000000c0a01" target="_blank"[^>]*>Imprimir cartel/.test(acc[0]) && !/Cartel para imprimir/.test(acc[0]), 'Publicar: «Imprimir cartel» lleva al cartel de la web');
-  ok(/data-act="cartel-no"[^>]*>Imprimir cartel/.test(acc[1]) && /data-act="cartel-no"/.test(acc[2]), 'Publicar: exclusiva y +18, el botón sin enlace (dice por qué)');
+  ok(/data-act="cartel-no"[^>]*>Imprimir cartel/.test(acc[1]), 'Publicar: una exclusiva, el botón sin enlace (dice por qué)');
+  // Edad 18 (9-12): ya no hay +18; una que lo era tiene su cartel.
+  ok(!/data-act="cartel-no"/.test(acc[2]) && /href="\/cartel\//.test(acc[2]), 'Publicar: lo que era +18, con su cartel (Edad 18)');
   ok(!/Imprimir cartel/.test(acc[3]), 'Publicar: una de RRPP, sin cartel');
   // En la lista de verdad: «Más ▾» de la primera, con «Imprimir cartel».
   const mas = p.locator('details.mas').first();

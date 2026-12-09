@@ -29,8 +29,6 @@ function rrppOk(r) {
 const RRPP_ERRORES = {
   self: () => bi('Ese correo es el tuyo.', "That's your own email."),
   already_promoter: () => bi('Esa persona ya es RRPP de tu negocio.', 'That person is already one of your promoters.'),
-  adult_required: () => bi('Tu negocio es +18 y esa persona no tiene 18 años (o no tiene la fecha de nacimiento en su perfil).',
-    'Your business is 18+ and that person is under 18 (or has no date of birth in their profile).'),
   label_too_long: () => bi('El nombre del enlace cabe en 40 caracteres.', 'The link name can be up to 40 characters.'),
   expires_in_past: () => bi('La caducidad tiene que ser una fecha futura.', 'The expiry has to be a future date.'),
   not_active: () => bi('Esa persona ya no es RRPP de tu negocio.', 'That person is no longer one of your promoters.'),

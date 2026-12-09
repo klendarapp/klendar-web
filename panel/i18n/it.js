@@ -4585,5 +4585,12 @@ KL_DIC('it', {
   "¿También en tus otros locales?": "Anche negli altri tuoi locali?",
   "Se publica igual en los que marques, cada uno con su dirección.": "Si pubblica uguale in quelli che selezioni, ognuno con il suo indirizzo.",
   "No se ha podido publicar en: {names}. Publícala allí desde su panel.": "Non è stato possibile pubblicare in: {names}. Pubblicala lì dal suo pannello.",
-  "También publicada en: {names}": "Pubblicata anche in: {names}"
+  "También publicada en: {names}": "Pubblicata anche in: {names}",
+  "Vale desde el día siguiente al canje y se valida en «Validar códigos», como los demás. Uno por visita (dos códigos el mismo día dan uno); tu equipo no los recibe.": "Vale dal giorno dopo il riscatto e si convalida in «Convalida codici», come gli altri. Uno per visita (due codici nello stesso giorno ne danno uno); il tuo team non li riceve.",
+  "Una vez al mes. Les llega un aviso (si no lo han apagado) y el código en «Tus códigos».": "Una volta al mese. Ricevono un avviso (se non l’hanno disattivato) e il codice in «I tuoi codici».",
+  "Comprueba que tu comunidad lo permite.": "Verifica che la tua regione lo consenta.",
+  "Respetamos las horas de silencio de cada persona y a quien ha apagado estos mensajes.": "Rispettiamo le ore di silenzio di ognuno e chi ha disattivato questi messaggi.",
+  "Otra edad (de 18 a 99)": "Altra età (da 18 a 99)",
+  "Los {age} años los mira tu equipo en la puerta (el escáner se lo recuerda).": "I {age} anni li controlla il tuo staff all’ingresso (lo scanner glielo ricorda).",
+  "Comprueba la edad en la puerta: +{age}": "Controlla l'età all'ingresso: +{age}"
 });

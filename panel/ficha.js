@@ -38,12 +38,13 @@ const PARTES_FICHA = [
   ['que-pedir', 'Qué pedir aquí'],
   ['local', 'Cómo es tu local'],
   ['klendar', 'Datos para Klendar'],
-  ['mayores', 'Solo para mayores de 18'],
+  ['mayores', 'Edad mínima'],
 ];
-// Con «Para ir» (migración 20261293100000 de la app), el +18 del negocio es
-// su «Edad mínima» (16, 18, 21 o 25). Sin la migración, como antes.
+// Con «Para ir» (migración 20261293100000 de la app), la «Edad mínima» del
+// local: +21 o +25 (Edad 18, 9-12: sin +18, todas las cuentas son de
+// mayores). Sin «Para ir», esa parte no sale.
 let PARA_IR_FICHA = false;
-const tituloParte = (k) => (k === 'mayores' && PARA_IR_FICHA ? 'Edad mínima' : (PARTES_FICHA.find((p) => p[0] === k) || [])[1])
+const tituloParte = (k) => (PARTES_FICHA.find((p) => p[0] === k) || [])[1]
   || (k === 'datos' ? 'Descargar los datos del negocio' : 'Tu ficha');
 
 // ── Horario ─────────────────────────────────────────────────────────────────
@@ -411,24 +412,21 @@ const htmlKlendar = (d) => `
   <p class="muted full" style="margin:0">Lo usamos para comprobar que el negocio es tuyo. No sale en tu ficha ni lo ve nadie fuera de Klendar.</p>
   <label class="f"><span>NIF / CIF</span><input name="tax_id" maxlength="20" placeholder="B12345678" value="${esc(d.tax_id || '')}"></label>`;
 
-const htmlMayores = (d) => (d.para_ir ? htmlEdadLocal(d) : `
-  <label class="f full casilla"><input type="checkbox" name="adults_only" ${d.adults_only ? 'checked' : ''}>
-    <span>Solo para mayores de 18 <small class="muted">Si lo que publicas menciona alcohol, se marca +18 solo y sale al momento. La publicidad de tabaco, vapeo o apuestas no está permitida. En un negocio +18, todo el equipo tiene que ser mayor de edad.</small></span></label>`);
+const htmlMayores = (d) => (d.para_ir ? htmlEdadLocal(d) : '');
 
 /** «Edad mínima» del local (con «Para ir»): la de todas sus publicaciones
- * (cada una la puede subir, no bajar). 18 o más es +18 (lo comprueba la base);
- * 16, 21 y 25, el local en la puerta. */
+ * (cada una la puede subir, no bajar). +21 o +25: la mira el local en la
+ * puerta (Edad 18, 9-12). */
 const htmlEdadLocal = (d) => {
   const M = KlendarMarcas.t(I18N.lang);
-  const e = KlendarMarcas.edadDe(d.adults_only, d.para_ir.min_age);
+  const e = KlendarMarcas.edadDe(false, d.para_ir.min_age);
   return `
   <div class="full"><p class="f-tit">${esc(M.minAge)}</p>
     <div class="sitio-ops" role="radiogroup" aria-label="${esc(M.minAge)}">
       ${[['', M.ageAny, ''], ...KlendarMarcas.EDADES.map((n) => [String(n), M.ageBadge(n), M.ageA11y(n)])].map(([val, txt, a11y]) =>
     `<label class="sitio-op"><input type="radio" name="min_age" value="${val}" ${String(e ?? '') === val ? 'checked' : ''}><span${a11y ? ` aria-label="${esc(a11y)}"` : ''}>${esc(txt)}</span></label>`).join('')}
     </div>
-    <p class="muted" style="margin:6px 0 0" data-edad-ayuda></p>
-    <p class="muted" style="margin:6px 0 0">Si lo que publicas menciona alcohol, se marca +18 solo y sale al momento. La publicidad de tabaco, vapeo o apuestas no está permitida. En un negocio +18, todo el equipo tiene que ser mayor de edad.</p></div>`;
+    <p class="muted" style="margin:6px 0 0" data-edad-ayuda></p></div>`;
 };
 
 /** «Cómo es tu local» › «Para ir»: vestimenta (sin «Temática», que es de
@@ -714,6 +712,8 @@ PAGES.ficha = async (v, parte) => {
   // El NIF/CIF (en un autónomo, su DNI): solo el propietario (20261284500020), como la app.
   if (parte === 'klendar' && BIZ.role !== 'owner') { go('/panel/ficha'); return; }
   if (parte === 'datos' && !esPropietario()) { go('/panel/ficha'); return; }
+  // La edad mínima, solo con «Para ir» (sin +18 desde Edad 18, 9-12).
+  if (parte === 'mayores' && !PARA_IR_FICHA) { go('/panel/ficha'); return; }
   // Un organizador sin local fijo no tiene horario ni «Cómo es tu local».
   if (esOrganizador() && ['horario', 'local', 'que-pedir'].includes(parte)) { go('/panel/ficha'); return; }
   const { b, cats, carta } = await datosFicha();
@@ -765,8 +765,8 @@ function indiceFicha(v, b, cats, carta) {
     local: sitioNombres.length ? [...sitioNombres.slice(0, 3), sitioNombres.length > 3 ? `+${sitioNombres.length - 3}` : ''].filter(Boolean).join(', ') : I18N.t('Sin marcar'),
     klendar: !b.tax_known || b.tax_id ? I18N.t('NIF/CIF · no lo ve la gente') : I18N.t('Falta el NIF/CIF'),
     mayores: b.para_ir
-      ? (KlendarMarcas.edadDe(b.adults_only, b.para_ir.min_age) ? KlendarMarcas.t(I18N.lang).ageBadge(KlendarMarcas.edadDe(b.adults_only, b.para_ir.min_age)) : KlendarMarcas.t(I18N.lang).ageAny)
-      : b.adults_only ? I18N.t('Sí') : I18N.t('No'),
+      ? (KlendarMarcas.edadDe(false, b.para_ir.min_age) ? KlendarMarcas.t(I18N.lang).ageBadge(KlendarMarcas.edadDe(false, b.para_ir.min_age)) : KlendarMarcas.t(I18N.lang).ageAny)
+      : '',
     'que-pedir': une(b.highlights.map((h) => h.title).filter(Boolean), 'Nada todavía'),
   };
   const sinCategoria = !b.category_id;
@@ -785,7 +785,7 @@ function indiceFicha(v, b, cats, carta) {
     <p class="muted" style="margin:0 0 10px">Toca un apartado para cambiarlo. Cada uno se guarda por separado.</p>
     <nav class="card indice" aria-label="${esc(I18N.t('Apartados de la ficha'))}">
       ${PARTES_FICHA.filter(([k]) => !((esOrganizador() || esEntidad()) && ['horario', 'local', 'que-pedir'].includes(k)))
-    .filter(([k]) => k !== 'klendar' || BIZ.role === 'owner').filter(([k]) => k !== 'carta' || conCarta)
+    .filter(([k]) => k !== 'klendar' || BIZ.role === 'owner').filter(([k]) => k !== 'mayores' || PARA_IR_FICHA).filter(([k]) => k !== 'carta' || conCarta)
     .map(([k, titulo]) => fila(k, k === 'carta' ? CARTA_TITULO[TIPOS_CARTA.indexOf(tipoCarta())] : tituloParte(k) || titulo, resumen[k], { mal: (k === 'basico' && sinCategoria) || (k === 'donde' && sinDireccion) })).join('')}
       ${fila('entidad', 'Cuenta de entidad', BIZ.entity?.kind ? entSello(BIZ.entity.kind)
         : BIZ.entity?.application?.status === 'pending' ? I18N.t('Pendiente de comprobar') : I18N.t('Ayuntamiento, asociación u ONG: pídela'))}
@@ -868,10 +868,10 @@ async function parteFicha(v, parte, b, cats) {
         ...(b.para_ir ? { para_ir: { dress: x.pi_dress || null, banned: $$('[name=pi_banned]:checked', v).map((c) => c.value).sort(),
           music: $$('[name=pi_music]:checked', v).map((c) => c.value).sort() } } : {}) }),
       klendar: () => ({ tax_id: String(x.tax_id || '').trim() }),
-      // Con «Para ir», la edad mínima: 18 o más es +18 y `min_age` lleva 16, 21 o 25.
+      // Con «Para ir», la edad mínima (+21 o +25); sin +18 (Edad 18, 9-12).
       mayores: () => (b.para_ir
-        ? (() => { const e = Number(x.min_age) || null; return { adults_only: (e || 0) >= 18, min_age: [16, 21, 25].includes(e) ? e : null }; })()
-        : { adults_only: !!f().elements.adults_only.checked }),
+        ? (() => { const e = Number(x.min_age) || null; return { adults_only: false, min_age: e > 18 && e <= 99 ? e : null }; })()
+        : { adults_only: false }),
     }[parte]();
   };
 
@@ -920,7 +920,7 @@ async function parteFicha(v, parte, b, cats) {
       const ayudaEdad = () => {
         const e = Number(new FormData(f()).get('min_age')) || null;
         const el = $('[data-edad-ayuda]', v);
-        el.textContent = e === 18 ? M.ageHint18 : e ? M.ageHintDoor : '';
+        el.textContent = e ? M.ageHintDoor : '';
         el.hidden = !e;
       };
       f().addEventListener('change', ayudaEdad);
@@ -1088,8 +1088,6 @@ PAGES.alta = async (v, param) => {
     param = '1';
     cambiaDireccion('/panel/alta/1');
   }
-  // Los 18 años, al empezar (A87; antes, solo la entidad).
-  if (!(await altaEdadOk(v, false))) return;
   const cats = CATS.length ? CATS
     : ((await sb.from('categories').select('*').order('position', { ascending: true })).data || []);
   // Al recargar a medias: lo guardado en el navegador (A88).
@@ -1122,7 +1120,6 @@ PAGES.alta = async (v, param) => {
     3: () => `<div class="full"><h2 class="alta-sub">Contacto y redes</h2></div>${htmlContacto(A)}
       ${ME?.email ? `<p class="full" data-mi-correo${A.contact_email.trim() ? ' hidden' : ''} style="margin:-4px 0 0"><button class="btn sm ghost" type="button" data-usar-correo><span>Usar el de tu cuenta <span translate="no">(${esc(ME.email)})</span></span></button></p>` : ''}
       <div class="full"><h2 class="alta-sub">Datos para Klendar</h2></div>${htmlKlendar(A)}
-      ${htmlMayores(A)}
       <label class="f full casilla"><input type="checkbox" name="terms" ${A.terms ? 'checked' : ''}>
         <span>Acepto las <a href="${APP_URL}/negocios" target="_blank" rel="noopener">condiciones para negocios</a> *</span></label>
       <div class="full"><h2 class="alta-sub">Fotos</h2><p class="muted" style="margin:0">Opcional: lo puedes completar después desde Tu ficha.</p></div>
@@ -1136,7 +1133,6 @@ PAGES.alta = async (v, param) => {
     for (const k of ['name', 'description', 'address', 'city', 'phone', 'website', 'contact_email', 'instagram', 'tiktok', 'facebook', 'tax_id']) {
       if (f.elements[k]) A[k] = String(x[k] || '');
     }
-    if (f.elements.adults_only) A.adults_only = f.elements.adults_only.checked;
     if (f.elements.terms) A.terms = f.elements.terms.checked;
     if (f.elements.no_fixed_venue) A.sin_local = f.elements.no_fixed_venue.checked;
     if (paso === 2) {
@@ -1246,7 +1242,7 @@ PAGES.alta = async (v, param) => {
         p_website: A.website.trim() || null,
         p_tax_id: A.tax_id.trim() || null,
         p_contact_email: A.contact_email.trim() || null,
-        p_adults_only: A.adults_only,
+        p_adults_only: false, // Edad 18 (9-12): sin +18
         // Lo que se haya subido en el alta va de una vez (como la app).
         ...(A.fotos.logo ? { p_logo_url: A.fotos.logo } : {}),
         ...(A.fotos.portada ? { p_cover_image_url: A.fotos.portada } : {}),

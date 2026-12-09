@@ -56,7 +56,6 @@ const ENCARGO_ERR = {
   not_found: 'Ahora no se puede encargar aquí.',
   off: 'Ahora no se puede encargar aquí.',
   allergens_missing: 'Ahora no se puede encargar aquí.',
-  adults_only: 'Solo para mayores de 18 años.',
   team_member: 'Eres del equipo: no puedes encargar en tu negocio.',
   too_many: 'Ya tienes muchos encargos aquí por recoger.',
   bad_phone: 'Revisa el teléfono: solo números y espacios.',

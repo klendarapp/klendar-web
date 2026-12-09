@@ -50,7 +50,6 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       badBody: 'Puede que el local lo haya cambiado. Pide el nuevo en la puerta.',
       venue: 'Ver el local',
       explore: 'Ver qué hay cerca',
-      adults: 'Solo para mayores de 18 años.',
     },
     en: {
       kicker: 'Virtual queue',
@@ -74,7 +73,6 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       badBody: 'The venue may have changed it. Ask for the new one at the door.',
       venue: 'See the venue',
       explore: "See what's nearby",
-      adults: 'Over-18s only.',
     },
   };
 
@@ -151,7 +149,6 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       <section class="cola-estado">
         <p class="cola-cuantos">${esc(S.waiting(n))}</p>
         ${espera}
-        ${b.adults_only ? `<p class="cola-mayores">${esc(S.adults)}</p>` : ''}
         <div class="vacio-botones">
           <a class="pill accent" href="${esc(entrar(lang, code))}" rel="nofollow">${esc(S.login)}</a>
           ${verLocal('')}

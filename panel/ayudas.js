@@ -129,7 +129,7 @@ window.KAyudas = (() => {
       const igual = estaIgual(puesto);
       if (igual.cat) api.categoria(s.category_id);
       if (igual.solo) api.campo('solo_friendly').checked = s.tags.solo;
-      if (igual.kids && !(api.conEdad ? api.conEdad() : api.campo('adults_only')?.checked)) api.pon('for_kids', s.tags.kids ? 'si' : '');
+      if (igual.kids && !(api.conEdad && api.conEdad())) api.pon('for_kids', s.tags.kids ? 'si' : '');
       if (igual.setting) api.pon('setting', s.tags.setting ?? '');
       if (igual.charity) api.campo('charity').checked = s.tags.charity;
       if (igual.cards) api.ponCards(s.tags.cards);

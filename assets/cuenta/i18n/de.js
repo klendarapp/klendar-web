@@ -2563,5 +2563,9 @@ KL_DIC('de', {
   "Ya tengo plaza para ti": "Ich hab schon einen Platz für dich",
   "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te queda 1.": "Sein „Bin dabei“ nimmt einen deiner Plätze und ihr kommt mit deinem Code rein. Noch 1 frei.",
   "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te quedan {n}.": "Sein „Bin dabei“ nimmt einen deiner Plätze und ihr kommt mit deinem Code rein. Noch {n} frei.",
-  "El negocio retira esta tarjeta: ya no da sellos. Pide y usa tu premio antes del {date}.": "Das Geschäft zieht diese Karte zurück: Sie gibt keine Stempel mehr. Hol und nutze deine Prämie vor dem {date}."
+  "El negocio retira esta tarjeta: ya no da sellos. Pide y usa tu premio antes del {date}.": "Das Geschäft zieht diese Karte zurück: Sie gibt keine Stempel mehr. Hol und nutze deine Prämie vor dem {date}.",
+  "Necesitas tener al menos 18 años para usar Klendar": "Du musst mindestens 18 Jahre alt sein, um Klendar zu nutzen",
+  "Para usar Klendar hay que tener 18 años o más.": "Um Klendar zu nutzen, musst du mindestens 18 Jahre alt sein.",
+  "Para usar Klendar hay que tener 18 años o más y aceptar los términos. Solo te lo preguntamos una vez.": "Um Klendar zu nutzen, musst du mindestens 18 Jahre alt sein und die Nutzungsbedingungen akzeptieren. Wir fragen nur einmal.",
+  "Comprueba la edad en la puerta: +{age}": "Alter am Eingang prüfen: {age}+"
 });

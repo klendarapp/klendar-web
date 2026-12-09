@@ -2562,5 +2562,9 @@ KL_DIC('ca', {
   "Ya tengo plaza para ti": "Ja tinc plaça per a tu",
   "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te queda 1.": "El seu «Hi vaig» ocupa una de les teves places i entreu amb el teu codi. Te'n queda 1.",
   "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te quedan {n}.": "El seu «Hi vaig» ocupa una de les teves places i entreu amb el teu codi. Te'n queden {n}.",
-  "El negocio retira esta tarjeta: ya no da sellos. Pide y usa tu premio antes del {date}.": "El negoci retira aquesta targeta: ja no dona segells. Demana i fes servir el premi abans del {date}."
+  "El negocio retira esta tarjeta: ya no da sellos. Pide y usa tu premio antes del {date}.": "El negoci retira aquesta targeta: ja no dona segells. Demana i fes servir el premi abans del {date}.",
+  "Necesitas tener al menos 18 años para usar Klendar": "Has de tenir com a mínim 18 anys per fer servir Klendar",
+  "Para usar Klendar hay que tener 18 años o más.": "Per fer servir Klendar has de tenir 18 anys o més.",
+  "Para usar Klendar hay que tener 18 años o más y aceptar los términos. Solo te lo preguntamos una vez.": "Per fer servir Klendar has de tenir 18 anys o més i acceptar els termes. Només t'ho preguntem una vegada.",
+  "Comprueba la edad en la puerta: +{age}": "Comprova l'edat a la porta: +{age}"
 });

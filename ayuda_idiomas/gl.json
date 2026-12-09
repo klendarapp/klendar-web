@@ -209,8 +209,8 @@
   },
   "regalo-cumpleanos": {
    "q": "Hai agasallo de aniversario?",
-   "a": "Se un negocio que tes en favoritos o ofrece, si: o día do teu aniversario, a partir das 9:00, chégache un aviso e un código de agasallo, que tes en Os teus códigos → «Agasallos e cupóns» e ensinas no local. Un ao ano por negocio, e vale os días que diga o negocio. Fai falta ter a túa data de nacemento no perfil e o negocio en favoritos desde antes dese día. Se apagas «Agasallo de aniversario» en Axustes → Notificacións, non che chega. Se o agasallo menciona alcohol, só é para maiores de idade.",
-   "v": "8e063ee089"
+   "a": "Se un negocio que tes en favoritos o ofrece, si: o día do teu aniversario, a partir das 9:00, chégache un aviso e un código de agasallo, que tes en Os teus códigos → «Agasallos e cupóns» e ensinas no local. Un ao ano por negocio, e vale os días que diga o negocio. Fai falta ter a túa data de nacemento no perfil e o negocio en favoritos desde antes dese día. Se apagas «Agasallo de aniversario» en Axustes → Notificacións, non che chega.",
+   "v": "43e82f8bcd"
   },
   "alta-negocio": {
    "q": "Son un negocio, como me dou de alta?",
@@ -336,8 +336,8 @@
   },
   "cupon-proxima-visita": {
    "q": "Que é o cupón para a próxima visita?",
-   "a": "Un detalle para que volvan: actívalo en O meu negocio → «Cupón para a próxima visita» (tamén no <a href=\"/panel\">panel web</a>) e, cada vez que validas un canxe, esa persoa recibe un cupón para a súa próxima visita: un desconto (do 5 ao 50 %) ou un agasallo. Vale desde o día seguinte durante os días que escollas e valídase en «Validar códigos», coma os demais. Un por visita (dous códigos o mesmo día dan un) e como moito de 1 a 4 ao mes por persoa, o que escollas. O teu equipo non os recibe e, se menciona alcohol, só o reciben maiores de idade.",
-   "v": "19bdeabf30"
+   "a": "Un detalle para que volvan: actívalo en O meu negocio → «Cupón para a próxima visita» (tamén no <a href=\"/panel\">panel web</a>) e, cada vez que validas un canxe, esa persoa recibe un cupón para a súa próxima visita: un desconto (do 5 ao 50 %) ou un agasallo. Vale desde o día seguinte durante os días que escollas e valídase en «Validar códigos», coma os demais. Un por visita (dous códigos o mesmo día dan un) e como moito de 1 a 4 ao mes por persoa, o que escollas. O teu equipo non os recibe.",
+   "v": "be33c63b7b"
   },
   "primera-visita": {
    "q": "Podo facer unha oferta só para clientes novos?",
@@ -346,8 +346,8 @@
   },
   "cumpleanos-negocio": {
    "q": "Podo facer un agasallo de aniversario?",
-   "a": "Si, en O meu negocio → «Agasallo de aniversario» (tamén no <a href=\"/panel\">panel web</a>): activa «Dar un agasallo de aniversario» e escribe que agasallas e cantos días vale. O día do seu aniversario, a partir das 9:00 na hora do teu negocio, a quen te ten en favoritos chégalle un aviso e un código de agasallo, que validas como calquera outro. Un ao ano por persoa, e o teu equipo non o recibe. Non pode ser tabaco nin apostas e, se menciona alcohol, só o reciben maiores de idade. Aí ves a cantas persoas pode chegar no ano e cantos se canxearon. Cámbiao o propietario ou un encargado.",
-   "v": "a5d806b390"
+   "a": "Si, en O meu negocio → «Agasallo de aniversario» (tamén no <a href=\"/panel\">panel web</a>): activa «Dar un agasallo de aniversario» e escribe que agasallas e cantos días vale. O día do seu aniversario, a partir das 9:00 na hora do teu negocio, a quen te ten en favoritos chégalle un aviso e un código de agasallo, que validas como calquera outro. Un ao ano por persoa, e o teu equipo non o recibe. Non pode ser tabaco nin apostas. Aí ves a cantas persoas pode chegar no ano e cantos se canxearon. Cámbiao o propietario ou un encargado.",
+   "v": "4ebfb01899"
   },
   "varios-locales": {
    "q": "Podo levar varios locais cunha conta?",

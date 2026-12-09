@@ -3,7 +3,8 @@
 //
 //   A23  Planes (lista y calendario) con los encargos vivos, las listas de
 //        espera (con la plaza guardada) y los grupos aceptados;
-//   A91  «Edad» en los Ajustes sin sesión: «Soy menor» se puede cambiar;
+//   A91  desde Edad 18 (Iván, 9-12-2026) los Ajustes sin sesión ya no tienen
+//        «Edad» (Klendar es solo para mayores): no sale nunca;
 //   A95  la tele sin red más de 10 minutos quita «¿Hay sitio?» y las plazas;
 //   A97  «Compartir en historias» avisa si acaba en menos de una hora.
 //
@@ -181,16 +182,8 @@ try {
     const errores = [];
     p.on('pageerror', (e) => errores.push(e.message));
     await p.goto(`${BASE}/cuenta/idioma`, { waitUntil: 'networkidle' });
-    await p.waitForSelector('#edadSinSesion');
-    ok(await p.getAttribute('[data-edad-v="0"]', 'aria-pressed') === 'true', 'A91: dice «Soy menor» (lo contestado)');
-    await p.click('[data-edad-v="1"]');
-    await p.waitForFunction(() => document.querySelector('[data-edad-v="1"]')?.getAttribute('aria-pressed') === 'true');
-    const galleta = (await ctx.cookies()).find((c) => c.name === 'klendar_18');
-    ok(galleta?.value === '1', `A91: «Tengo 18 años o más» lo cambia (${galleta?.value})`);
-    await ctx.clearCookies();
-    await p.goto(`${BASE}/cuenta/idioma`, { waitUntil: 'networkidle' });
     await p.waitForTimeout(300);
-    ok(await p.locator('#edadSinSesion').count() === 0, 'A91: sin haber contestado, no sale');
+    ok(await p.locator('#edadSinSesion').count() === 0, 'A91: sin «Edad» en los Ajustes, aunque contestara «No» (Edad 18)');
     ok(!errores.length, `A91 sin errores (${errores.join(' | ')})`);
     await ctx.close();
   }

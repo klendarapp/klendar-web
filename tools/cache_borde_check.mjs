@@ -89,7 +89,6 @@ const DE_SERIE = 'public, max-age=60, s-maxage=300';
   pintadas = 0;
   await visita(ruta, { pagina: html('<p>ficha</p>', DE_SERIE) });
   for (const [nombre, cab] of [
-    ['la cookie de la edad', { cookie: 'otra=1; klendar_18=1' }],
     ['la sesión de la ficha', { 'x-klendar-sesion': 'a.b.c' }],
     ['Authorization', { authorization: 'Bearer a.b.c' }],
   ]) {
@@ -98,6 +97,10 @@ const DE_SERIE = 'public, max-age=60, s-maxage=300';
     ok(r.estado === 'BYPASS' && r.cuerpo === '<p>suya</p>' && pintadas === antes + 1, `2. con ${nombre}: se pinta para él (BYPASS)`, r.estado);
   }
   const otra = await visita(ruta, { cabeceras: { cookie: '_ga=1' } , pagina: html('<p>x</p>', DE_SERIE) });
+  // Edad 18 (Iván, 9-12-2026): la cookie de la edad ya no cuenta; la página
+  // es la misma para todos (la pregunta la hace assets/edad.js).
+  const conEdadFicha = await visita(ruta, { cabeceras: { cookie: 'otra=1; klendar_18=1' }, pagina: html('<p>suya</p>', DE_SERIE) });
+  ok(conEdadFicha.estado === 'HIT' && conEdadFicha.cuerpo === '<p>ficha</p>', '2. con la cookie de la edad: de la caché, como todos (Edad 18)', conEdadFicha.estado);
   ok(otra.estado === 'HIT' && otra.cuerpo === '<p>ficha</p>', '2. otra cookie cualquiera no cambia la página: de la caché', otra.estado);
   const casos = [
     ['privada', html('a', 'private, max-age=0')],
@@ -122,7 +125,7 @@ const DE_SERIE = 'public, max-age=60, s-maxage=300';
   ok(cuenta.estado === null, '2. /cuenta ni pasa por la caché', cuenta.estado);
 }
 
-// 3. Vary: Cookie (Explorar y Descubre) sí: la cookie de la edad se mira antes.
+// 3. Vary: Cookie (de antes, en Explorar y Descubre) no impide guardarla.
 {
   pintadas = 0;
   const p = html('<p>agenda</p>', 'public, max-age=120, s-maxage=600', 200, { vary: 'Cookie' });
@@ -188,17 +191,14 @@ const DE_SERIE = 'public, max-age=60, s-maxage=300';
   ok(guia.estado === 'BYPASS', '5. una guía sin municipio, con zona: su página', guia.estado);
   const guiaMuni = await visita('/guia/navidad/malaga', { cf: ES, pagina: p });
   ok(guiaMuni.estado === 'MISS', '5. una guía de un municipio: a la caché', guiaMuni.estado);
-  // La cookie de la edad en Descubre y Explorar: su respuesta en la clave.
+  // Edad 18 (Iván, 9-12-2026): en Descubre y Explorar la cookie de la edad
+  // tampoco cuenta: la misma página, de la caché, conteste lo que conteste.
   pintadas = 0;
-  const conEdad = (txt) => html(txt, 'private, max-age=0', 200, { vary: 'Cookie', 'x-klendar-borde': 's-maxage=180' });
-  const e1 = await visita('/explorar?ciudad=malaga', { cabeceras: { cookie: 'klendar_18=1' }, pagina: conEdad('<p>con +18</p>') });
-  const e2 = await visita('/explorar?ciudad=malaga', { cabeceras: { cookie: '_ga=2; klendar_18=1' }, pagina: conEdad('<p>x</p>') });
-  const e0 = await visita('/explorar?ciudad=malaga', { cabeceras: { cookie: 'klendar_18=0' }, pagina: conEdad('<p>sin +18</p>') });
-  const sinC = await visita('/explorar?ciudad=malaga', { pagina: p });
-  ok(e1.estado === 'MISS' && e2.estado === 'HIT' && e2.cuerpo === '<p>con +18</p>', '5. «18 o más»: de la caché para quien contestó lo mismo', `${e1.estado} ${e2.estado}`);
-  ok(e0.estado === 'MISS' && e0.cuerpo === '<p>sin +18</p>' && sinC.cuerpo !== '<p>con +18</p>', '5. …y nunca a quien contestó otra cosa o nada', `${e0.estado} ${sinC.cuerpo}`);
-  const raro = await visita('/explorar?ciudad=malaga', { cabeceras: { cookie: 'klendar_18=7' }, pagina: conEdad('<p>raro</p>') });
-  ok(raro.estado === 'BYPASS', '5. una cookie de la edad rara: se pinta para ella', raro.estado);
+  const e1 = await visita('/explorar?ciudad=malaga', { cabeceras: { cookie: 'klendar_18=1' }, pagina: html('<p>todos</p>', 'public, max-age=60, s-maxage=180') });
+  const e0 = await visita('/explorar?ciudad=malaga', { cabeceras: { cookie: 'klendar_18=0' }, pagina: html('<p>x</p>', 'public, max-age=60, s-maxage=180') });
+  const sinC = await visita('/explorar?ciudad=malaga', { pagina: html('<p>y</p>', 'public, max-age=60, s-maxage=180') });
+  ok(e1.estado === 'MISS' && e0.estado === 'HIT' && sinC.estado === 'HIT' && e0.cuerpo === '<p>todos</p>' && sinC.cuerpo === '<p>todos</p>' && pintadas === 1,
+    '5. con «18 o más», con «No» o sin contestar: la misma página de la caché (Edad 18)', `${e1.estado} ${e0.estado} ${sinC.estado}`);
   // 3 min frescas y 2 más servidas viejas (5 como mucho).
   pintadas = 0;
   await visita('/explorar?celda=ezjmg', { pagina: p });
@@ -211,8 +211,9 @@ const DE_SERIE = 'public, max-age=60, s-maxage=300';
   ok(['HIT', 'MISS'].includes(nueva.estado), '5. …y nada de más de 5 min', nueva.estado);
 }
 
-// 6. La página de Explorar de verdad: pública sin zona; con zona o edad,
-//    privada para el navegador y con su `x-klendar-borde`.
+// 6. La página de Explorar de verdad: pública sin zona (y con la cookie de
+//    la edad, que ya no cuenta); con zona, privada para el navegador y con
+//    su `x-klendar-borde`.
 {
   const realFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response('[]', { headers: { 'content-type': 'application/json' } });
@@ -226,7 +227,7 @@ const DE_SERIE = 'public, max-age=60, s-maxage=300';
   ok(/private/.test(conZona.headers.get('cache-control')) && /connecting-ip/i.test(conZona.headers.get('vary') || '') && conZona.headers.get('x-klendar-borde') === 's-maxage=180',
     '6. con la zona de la conexión: privada para el navegador y a la caché del borde con su celda', `${conZona.headers.get('cache-control')} ${conZona.headers.get('x-klendar-borde')}`);
   const edad = await explorePage(new URL('https://klendar.app/explorar?ciudad=madrid'), 'es', 'explorar', new Request('https://klendar.app/explorar', { headers: { cookie: 'klendar_18=1' } }));
-  ok(/private/.test(edad.headers.get('cache-control')) && edad.headers.get('x-klendar-borde') === 's-maxage=180', '6. con la cookie de la edad: privada y con su `x-klendar-borde`', edad.headers.get('cache-control'));
+  ok(/public/.test(edad.headers.get('cache-control')) && !edad.headers.has('x-klendar-borde'), '6. con la cookie de la edad: pública, como sin ella (Edad 18)', edad.headers.get('cache-control'));
   const celda = await explorePage(new URL('https://klendar.app/explorar?celda=ezjmg'), 'es', 'explorar', req);
   ok(/public/.test(celda.headers.get('cache-control')) && !celda.headers.has('x-klendar-borde'), '6. con la celda en la dirección: pública (la zona de la conexión no cuenta)', celda.headers.get('cache-control'));
   const vieja = await explorePage(new URL('https://klendar.app/explorar?lat=40.41712&lng=-3.70391&km=3'), 'es', 'explorar', req);

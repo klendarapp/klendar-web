@@ -7,7 +7,7 @@
  * - /panel/encargos-cosas: «Lo que se encarga» y su formulario (foto, nombre,
  *   descripción, precio orientativo, alérgenos —obligatorios en comida—,
  *   opciones, antelación, días y franjas o fechas, máximo por día, plazo
- *   para anular, +18; pausar y quitar). Propietario y encargado.
+ *   para anular; pausar y quitar). Propietario y encargado.
  * - En Negocio › En el local, su baldosa (panel/negocio.js).
  *
  * Va después de panel.js y usa lo suyo (`PAGES`, `rpc`, `BIZ`, `esc`, `bi`,
@@ -233,7 +233,6 @@ function encFormulario(caja, d, i, hecho) {
     name: 'cancel', etiqueta: bi('Plazo para anular', 'Cancellation deadline'), valor: Math.min(168, Math.max(0, Number(i?.cancel_hours ?? 24))),
     min: 0, max: 168, pasos: ENC_ANULAR, sufijo: 'h', texto: (h) => horas(h, false),
   })}
-    <label><input type="checkbox" name="adults" ${i?.adults_only ? 'checked' : ''}> ${esc(bi('Solo mayores de 18', 'Over-18s only'))}</label>
     <div class="foot"><button type="submit" class="btn primary principal">${esc(i ? bi('Guardar', 'Save') : bi('Crear', 'Create'))}</button></div></form>`;
   const f = $('#encF', caja);
   const modo = () => { const w = f.elements.mode.value === 'week'; $('#encSemana', caja).hidden = !w; $('#encFechas', caja).hidden = w; };
@@ -268,7 +267,7 @@ function encFormulario(caja, d, i, hecho) {
     const p = {
       name: fe.name.value, description: fe.description.value, photo_url: foto, price_from_cents: Number.isFinite(precio) ? precio : -1,
       options: opciones, lead_hours: Deslizador.valor(f, 'lead') ?? 24, schedule, daily_max: Deslizador.valor(f, 'max'),
-      cancel_hours: Deslizador.valor(f, 'cancel') ?? 24, adults_only: fe.adults.checked,
+      cancel_hours: Deslizador.valor(f, 'cancel') ?? 24, adults_only: false, // Edad 18 (9-12): sin +18
       allergens: [...f.querySelectorAll('[name="al"]:checked')].map((c) => c.value), allergens_none: fe.al_none.checked,
     };
     try {

@@ -323,6 +323,56 @@ export const hreflangs = (path, lang, es) => [
 // og:url. `consulta` (`?rp=…`) se queda al cambiar de idioma; `consultas`
 // ({es, en}), cuando cada idioma lo escribe a su manera (los filtros de
 // Descubre y Explorar: `?cuando=finde` ↔ `?when=weekend`).
+/**
+ * Edad 18 en todo (Iván, 9-12-2026; RUNBOOK §4zzz-edad18): Klendar es solo
+ * para mayores de 18. Sin cuenta, una vez: «¿Tienes 18 años o más?» (una
+ * línea arriba, sin tapar nada); con «No», «Klendar es para mayores de 18»
+ * tapa la página, con la ayuda, los textos legales y «¿Te has equivocado?»
+ * (la fecha de nacimiento entera: con 18 o más, entra; la fecha no se guarda
+ * ni se envía). La respuesta, en la cookie `klendar_18` de este navegador;
+ * con sesión, nada. Sale oculto y lo decide /assets/edad.js: la página es la
+ * misma para todos (caché) y los buscadores la leen entera.
+ */
+function puertaEdadHtml(en) {
+  const S = trObj(en, {
+    q: '¿Tienes 18 años o más?', si: 'Tengo 18 años o más', no: 'No',
+    t: 'Klendar es para mayores de 18', b: 'Cuando los cumplas, aquí te esperamos.',
+    ayuda: 'Ayuda', terminos: 'Términos de uso', privacidad: 'Privacidad', aviso: 'Aviso legal',
+    error: '¿Te has equivocado?', fecha: 'Escribe tu fecha de nacimiento. Si tienes 18 años o más, entras.',
+    nacimiento: 'Fecha de nacimiento', entrar: 'Continuar', joven: 'Necesitas tener al menos 18 años para usar Klendar', falta: 'Revisa la fecha',
+  }, {
+    q: 'Are you 18 or over?', si: 'I’m 18 or over', no: 'No',
+    t: 'Klendar is for over-18s', b: 'When you turn 18, we’ll be here waiting for you.',
+    ayuda: 'Help', terminos: 'Terms of use', privacidad: 'Privacy policy', aviso: 'Legal notice',
+    error: 'Made a mistake?', fecha: 'Enter your date of birth. If you’re 18 or over, you’re in.',
+    nacimiento: 'Date of birth', entrar: 'Continue', joven: 'You need to be at least 18 to use Klendar', falta: 'Check the date',
+  });
+  return `<div class="cerca-aviso edad-aviso" data-edad hidden><strong>${esc(S.q)}</strong>
+    <button type="button" class="pill ink" data-edad-si>${esc(S.si)}</button>
+    <button type="button" class="pill" data-edad-no>${esc(S.no)}</button></div>
+  <section class="edad-fuera" data-edad-fuera hidden role="dialog" aria-modal="true" aria-labelledby="edad-fuera-t">
+    <div class="edad-fuera-caja">
+      <h2 id="edad-fuera-t">${esc(S.t)}</h2>
+      <p>${esc(S.b)}</p>
+      <ul class="edad-fuera-enlaces">
+        <li><a href="${rx(en, '/preguntas', '/en/faq')}">${esc(S.ayuda)}</a></li>
+        <li><a href="${rx(en, '/terminos', '/en/terms')}">${esc(S.terminos)}</a></li>
+        <li><a href="${rx(en, '/privacidad', '/en/privacy')}">${esc(S.privacidad)}</a></li>
+        <li><a href="${rx(en, '/aviso-legal', '/en/legal-notice')}">${esc(S.aviso)}</a></li>
+      </ul>
+      <button type="button" class="pill" data-edad-error>${esc(S.error)}</button>
+      <form data-edad-fecha hidden novalidate>
+        <p>${esc(S.fecha)}</p>
+        <label class="f"><span>${esc(S.nacimiento)}</span><input type="date" name="nacimiento" required autocomplete="bday"></label>
+        <p class="error" data-edad-joven hidden role="alert">${esc(S.joven)}</p>
+        <p class="error" data-edad-falta hidden role="alert">${esc(S.falta)}</p>
+        <button type="submit" class="pill ink">${esc(S.entrar)}</button>
+      </form>
+    </div>
+  </section>
+  <script src="/assets/edad.js?v=4" defer></script>`;
+}
+
 export function publicPage({ lang: pedido, path, title, description, head = '', body, image, contador = true, actual = '', bodyClass = '', privada = false, consulta = '', consultas = null }) {
   // Solo los idiomas con páginas públicas (`IDIOMAS_PUBLICOS`); lo demás, en español.
   const lang = normal(pedido);
@@ -398,7 +448,7 @@ ${cabeza}
 </head>
 <body${bodyClass ? ` class="${esc(bodyClass)}"` : ''}>
 ${siteHeader(lang, esc(es + (consultas ? consultas.es : consulta)), esc(enPath + (consultas ? consultas.en : consulta)), actual)}
-<main class="pub wrap" id="contenido">${body}</main>
+<main class="pub wrap" id="contenido">${privada ? '' : puertaEdadHtml(en)}${body}</main>
 ${siteFooter(lang)}
 ${conTarjetas || conAmigos ? `<script src="/assets/celda.js?v=1" defer></script>
 ` : ''}${conAmigos ? `<script src="/assets/amigos.js?v=20261209a25" defer data-lang="${en ? 'en' : 'es'}"></script>

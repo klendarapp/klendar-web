@@ -21,7 +21,7 @@ import { esc, rpcAll } from './page.js';
 
 /** Los umbrales (Iván, 18-11). Se cambian aquí y valen para páginas y sitemaps. */
 export const UMBRALES = {
-  // Planes publicados (ofertas y eventos vivos, sin +18 ni exclusivas) para
+  // Planes publicados (ofertas y eventos vivos, sin exclusivas) para
   // que se indexen las páginas de un municipio: hoy, la semana, con niños y
   // cada categoría.
   municipio: 3,

@@ -1,5 +1,5 @@
 {
- "version": "6589b8793add",
+ "version": "9536c2ddcf0b",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -294,7 +294,7 @@
     "q": "¿Hay regalo de cumpleaños?",
     "a": [
      {
-      "t": "Si un negocio que tienes en favoritos lo ofrece, sí: el día de tu cumpleaños, a partir de las 9:00, te llega un aviso y un código de regalo, que tienes en Tus códigos → «Regalos y cupones» y enseñas en el local. Uno al año por negocio, y vale los días que diga el negocio. Hace falta tener tu fecha de nacimiento en el perfil y el negocio en favoritos desde antes de ese día. Si apagas «Regalo de cumpleaños» en Ajustes → Notificaciones, no te llega. Si el regalo menciona alcohol, solo es para mayores de edad."
+      "t": "Si un negocio que tienes en favoritos lo ofrece, sí: el día de tu cumpleaños, a partir de las 9:00, te llega un aviso y un código de regalo, que tienes en Tus códigos → «Regalos y cupones» y enseñas en el local. Uno al año por negocio, y vale los días que diga el negocio. Hace falta tener tu fecha de nacimiento en el perfil y el negocio en favoritos desde antes de ese día. Si apagas «Regalo de cumpleaños» en Ajustes → Notificaciones, no te llega."
      }
     ]
    },
@@ -711,7 +711,7 @@
     "q": "¿Qué es el cupón para la próxima visita?",
     "a": [
      {
-      "t": "Un detalle para que vuelvan: lo activas en Mi negocio → «Cupón para la próxima visita» (también en el panel web) y, cada vez que validas un canje, esa persona recibe un cupón para su próxima visita: un descuento (del 5 al 50 %) o un regalo. Vale desde el día siguiente durante los días que elijas y se valida en «Validar códigos», como los demás. Uno por visita (dos códigos el mismo día dan uno) y como mucho de 1 a 4 al mes por persona, lo que elijas. Tu equipo no los recibe y, si menciona alcohol, solo lo reciben mayores de edad."
+      "t": "Un detalle para que vuelvan: lo activas en Mi negocio → «Cupón para la próxima visita» (también en el panel web) y, cada vez que validas un canje, esa persona recibe un cupón para su próxima visita: un descuento (del 5 al 50 %) o un regalo. Vale desde el día siguiente durante los días que elijas y se valida en «Validar códigos», como los demás. Uno por visita (dos códigos el mismo día dan uno) y como mucho de 1 a 4 al mes por persona, lo que elijas. Tu equipo no los recibe."
      }
     ]
    },
@@ -731,7 +731,7 @@
     "q": "¿Puedo hacer un regalo de cumpleaños?",
     "a": [
      {
-      "t": "Sí, en Mi negocio → «Regalo de cumpleaños» (también en el panel web): activa «Dar un regalo de cumpleaños» y escribe qué regalas y cuántos días vale. El día de su cumpleaños, a partir de las 9:00 en la hora de tu negocio, a quien te tiene en favoritos le llega un aviso y un código de regalo, que validas como cualquier otro. Uno al año por persona, y tu equipo no lo recibe. No puede ser tabaco ni apuestas y, si menciona alcohol, solo lo reciben mayores de edad. Ahí ves a cuántas personas puede llegar en el año y cuántos se han canjeado. Lo cambia el propietario o un encargado."
+      "t": "Sí, en Mi negocio → «Regalo de cumpleaños» (también en el panel web): activa «Dar un regalo de cumpleaños» y escribe qué regalas y cuántos días vale. El día de su cumpleaños, a partir de las 9:00 en la hora de tu negocio, a quien te tiene en favoritos le llega un aviso y un código de regalo, que validas como cualquier otro. Uno al año por persona, y tu equipo no lo recibe. No puede ser tabaco ni apuestas. Ahí ves a cuántas personas puede llegar en el año y cuántos se han canjeado. Lo cambia el propietario o un encargado."
      }
     ]
    },
@@ -1076,7 +1076,7 @@
     "q": "Is there a birthday gift?",
     "a": [
      {
-      "t": "If a business in your favourites offers one, yes: on your birthday, from 9:00, you get an alert and a gift code, which you'll find in Your codes → “Gifts and coupons” and show at the venue. One a year per business, valid for the days the business chooses. You need your date of birth in your profile and the business in your favourites since before that day. If you turn off “Birthday gift” in Settings → Notifications, you won't get it. If the gift mentions alcohol, it's only for adults."
+      "t": "If a business in your favourites offers one, yes: on your birthday, from 9:00, you get an alert and a gift code, which you'll find in Your codes → “Gifts and coupons” and show at the venue. One a year per business, valid for the days the business chooses. You need your date of birth in your profile and the business in your favourites since before that day. If you turn off “Birthday gift” in Settings → Notifications, you won't get it."
      }
     ]
    },
@@ -1493,7 +1493,7 @@
     "q": "What is the coupon for the next visit?",
     "a": [
      {
-      "t": "A little something to bring people back: turn it on in My business → “Coupon for the next visit” (also on the web dashboard) and, every time you validate a redemption, that person gets a coupon for their next visit: a discount (5 to 50%) or a gift. It's valid from the next day for the number of days you choose, and you validate it in “Validate codes”, like the others. One per visit (two codes on the same day give one) and at most 1 to 4 a month per person, as you choose. Your team doesn't get them and, if it mentions alcohol, only adults get it."
+      "t": "A little something to bring people back: turn it on in My business → “Coupon for the next visit” (also on the web dashboard) and, every time you validate a redemption, that person gets a coupon for their next visit: a discount (5 to 50%) or a gift. It's valid from the next day for the number of days you choose, and you validate it in “Validate codes”, like the others. One per visit (two codes on the same day give one) and at most 1 to 4 a month per person, as you choose. Your team doesn't get them."
      }
     ]
    },
@@ -1513,7 +1513,7 @@
     "q": "Can I give a birthday gift?",
     "a": [
      {
-      "t": "Yes, in My business → “Birthday gift” (also on the web dashboard): turn on “Give a birthday gift” and write what you're giving and how many days it's valid. On their birthday, from 9:00 your business's time, people who have you in their favourites get an alert and a gift code, which you validate like any other. One a year per person, and your team doesn't get it. It can't be tobacco or gambling and, if it mentions alcohol, only adults get it. There you can see how many people it can reach in the year and how many have been redeemed. The owner or a manager can change it."
+      "t": "Yes, in My business → “Birthday gift” (also on the web dashboard): turn on “Give a birthday gift” and write what you're giving and how many days it's valid. On their birthday, from 9:00 your business's time, people who have you in their favourites get an alert and a gift code, which you validate like any other. One a year per person, and your team doesn't get it. It can't be tobacco or gambling. There you can see how many people it can reach in the year and how many have been redeemed. The owner or a manager can change it."
      }
     ]
    },
@@ -1858,7 +1858,7 @@
     "q": "Hi ha regal d'aniversari?",
     "a": [
      {
-      "t": "Si un negoci que tens als preferits l'ofereix, sí: el dia del teu aniversari, a partir de les 9:00, t'arriba un avís i un codi de regal, que tens a Els teus codis → «Regals i cupons» i ensenyes al local. Un a l'any per negoci, i val els dies que digui el negoci. Cal tenir la teva data de naixement al perfil i el negoci als preferits des d'abans d'aquell dia. Si desactives «Regal d'aniversari» a Configuració → Notificacions, no t'arriba. Si el regal esmenta alcohol, només és per a majors d'edat."
+      "t": "Si un negoci que tens als preferits l'ofereix, sí: el dia del teu aniversari, a partir de les 9:00, t'arriba un avís i un codi de regal, que tens a Els teus codis → «Regals i cupons» i ensenyes al local. Un a l'any per negoci, i val els dies que digui el negoci. Cal tenir la teva data de naixement al perfil i el negoci als preferits des d'abans d'aquell dia. Si desactives «Regal d'aniversari» a Configuració → Notificacions, no t'arriba."
      }
     ]
    },
@@ -2275,7 +2275,7 @@
     "q": "Què és el cupó per a la propera visita?",
     "a": [
      {
-      "t": "Un detall perquè tornin: l'actives a El meu negoci → «Cupó per a la propera visita» (també al tauler web) i, cada vegada que valides un bescanvi, aquella persona rep un cupó per a la seva propera visita: un descompte (del 5 al 50 %) o un regal. Val des de l'endemà durant els dies que triïs i es valida a «Valida codis», com els altres. Un per visita (dos codis el mateix dia en donen un) i com a màxim d'1 a 4 al mes per persona, el que triïs. El teu equip no en rep i, si esmenta alcohol, només el reben majors d'edat."
+      "t": "Un detall perquè tornin: l'actives a El meu negoci → «Cupó per a la propera visita» (també al tauler web) i, cada vegada que valides un bescanvi, aquella persona rep un cupó per a la seva propera visita: un descompte (del 5 al 50 %) o un regal. Val des de l'endemà durant els dies que triïs i es valida a «Valida codis», com els altres. Un per visita (dos codis el mateix dia en donen un) i com a màxim d'1 a 4 al mes per persona, el que triïs. El teu equip no en rep."
      }
     ]
    },
@@ -2295,7 +2295,7 @@
     "q": "Puc fer un regal d'aniversari?",
     "a": [
      {
-      "t": "Sí, a El meu negoci → «Regal d'aniversari» (també al tauler web): activa «Fes un regal d'aniversari» i escriu què regales i quants dies val. El dia del seu aniversari, a partir de les 9:00 a l'hora del teu negoci, a qui et té als preferits li arriba un avís i un codi de regal, que valides com qualsevol altre. Un a l'any per persona, i el teu equip no el rep. No pot ser tabac ni apostes i, si esmenta alcohol, només el reben majors d'edat. Allà veus a quantes persones pot arribar durant l'any i quants se n'han bescanviat. El canvia el propietari o un encarregat."
+      "t": "Sí, a El meu negoci → «Regal d'aniversari» (també al tauler web): activa «Fes un regal d'aniversari» i escriu què regales i quants dies val. El dia del seu aniversari, a partir de les 9:00 a l'hora del teu negoci, a qui et té als preferits li arriba un avís i un codi de regal, que valides com qualsevol altre. Un a l'any per persona, i el teu equip no el rep. No pot ser tabac ni apostes. Allà veus a quantes persones pot arribar durant l'any i quants se n'han bescanviat. El canvia el propietari o un encarregat."
      }
     ]
    },
@@ -2640,7 +2640,7 @@
     "q": "Hai agasallo de aniversario?",
     "a": [
      {
-      "t": "Se un negocio que tes en favoritos o ofrece, si: o día do teu aniversario, a partir das 9:00, chégache un aviso e un código de agasallo, que tes en Os teus códigos → «Agasallos e cupóns» e ensinas no local. Un ao ano por negocio, e vale os días que diga o negocio. Fai falta ter a túa data de nacemento no perfil e o negocio en favoritos desde antes dese día. Se apagas «Agasallo de aniversario» en Axustes → Notificacións, non che chega. Se o agasallo menciona alcohol, só é para maiores de idade."
+      "t": "Se un negocio que tes en favoritos o ofrece, si: o día do teu aniversario, a partir das 9:00, chégache un aviso e un código de agasallo, que tes en Os teus códigos → «Agasallos e cupóns» e ensinas no local. Un ao ano por negocio, e vale os días que diga o negocio. Fai falta ter a túa data de nacemento no perfil e o negocio en favoritos desde antes dese día. Se apagas «Agasallo de aniversario» en Axustes → Notificacións, non che chega."
      }
     ]
    },
@@ -3057,7 +3057,7 @@
     "q": "Que é o cupón para a próxima visita?",
     "a": [
      {
-      "t": "Un detalle para que volvan: actívalo en O meu negocio → «Cupón para a próxima visita» (tamén no panel web) e, cada vez que validas un canxe, esa persoa recibe un cupón para a súa próxima visita: un desconto (do 5 ao 50 %) ou un agasallo. Vale desde o día seguinte durante os días que escollas e valídase en «Validar códigos», coma os demais. Un por visita (dous códigos o mesmo día dan un) e como moito de 1 a 4 ao mes por persoa, o que escollas. O teu equipo non os recibe e, se menciona alcohol, só o reciben maiores de idade."
+      "t": "Un detalle para que volvan: actívalo en O meu negocio → «Cupón para a próxima visita» (tamén no panel web) e, cada vez que validas un canxe, esa persoa recibe un cupón para a súa próxima visita: un desconto (do 5 ao 50 %) ou un agasallo. Vale desde o día seguinte durante os días que escollas e valídase en «Validar códigos», coma os demais. Un por visita (dous códigos o mesmo día dan un) e como moito de 1 a 4 ao mes por persoa, o que escollas. O teu equipo non os recibe."
      }
     ]
    },
@@ -3077,7 +3077,7 @@
     "q": "Podo facer un agasallo de aniversario?",
     "a": [
      {
-      "t": "Si, en O meu negocio → «Agasallo de aniversario» (tamén no panel web): activa «Dar un agasallo de aniversario» e escribe que agasallas e cantos días vale. O día do seu aniversario, a partir das 9:00 na hora do teu negocio, a quen te ten en favoritos chégalle un aviso e un código de agasallo, que validas como calquera outro. Un ao ano por persoa, e o teu equipo non o recibe. Non pode ser tabaco nin apostas e, se menciona alcohol, só o reciben maiores de idade. Aí ves a cantas persoas pode chegar no ano e cantos se canxearon. Cámbiao o propietario ou un encargado."
+      "t": "Si, en O meu negocio → «Agasallo de aniversario» (tamén no panel web): activa «Dar un agasallo de aniversario» e escribe que agasallas e cantos días vale. O día do seu aniversario, a partir das 9:00 na hora do teu negocio, a quen te ten en favoritos chégalle un aviso e un código de agasallo, que validas como calquera outro. Un ao ano por persoa, e o teu equipo non o recibe. Non pode ser tabaco nin apostas. Aí ves a cantas persoas pode chegar no ano e cantos se canxearon. Cámbiao o propietario ou un encargado."
      }
     ]
    },
@@ -3422,7 +3422,7 @@
     "q": "Ba al dago urtebetetze-oparirik?",
     "a": [
      {
-      "t": "Gogokoetan duzun negozio batek eskaintzen badu, bai: zure urtebetetze egunean, 9:00etatik aurrera, abisu bat eta opari-kode bat iristen zaizkizu; Zure kodeak → «Opariak eta kupoiak» atalean dituzu, eta lokalean erakusten duzu. Bat urtean negozio bakoitzeko, eta negozioak esaten dituen egunetan balio du. Zure jaiotze-data profilean eta negozioa gogokoetan izan behar dituzu egun hori baino lehenagotik. Ezarpenak → Jakinarazpenak atalean «Urtebetetze-oparia» itzaltzen baduzu, ez zaizu iristen. Opariak alkohola aipatzen badu, adinez nagusientzat bakarrik da."
+      "t": "Gogokoetan duzun negozio batek eskaintzen badu, bai: zure urtebetetze egunean, 9:00etatik aurrera, abisu bat eta opari-kode bat iristen zaizkizu; Zure kodeak → «Opariak eta kupoiak» atalean dituzu, eta lokalean erakusten duzu. Bat urtean negozio bakoitzeko, eta negozioak esaten dituen egunetan balio du. Zure jaiotze-data profilean eta negozioa gogokoetan izan behar dituzu egun hori baino lehenagotik. Ezarpenak → Jakinarazpenak atalean «Urtebetetze-oparia» itzaltzen baduzu, ez zaizu iristen."
      }
     ]
    },
@@ -3839,7 +3839,7 @@
     "q": "Zer da hurrengo bisitarako kupoia?",
     "a": [
      {
-      "t": "Itzul daitezen xehetasun bat: Nire negozioa → «Hurrengo bisitarako kupoia» atalean aktibatzen duzu (baita web-panelean ere) eta, truke bat balidatzen duzun bakoitzean, pertsona horrek kupoi bat jasotzen du hurrengo bisitarako: deskontu bat (% 5etik % 50era) edo opari bat. Hurrengo egunetik aurrera balio du, aukeratzen dituzun egunetan, eta «Balidatu kodeak» atalean balidatzen da, besteak bezala. Bat bisita bakoitzeko (egun bereko bi kodek bat ematen dute) eta gehienez 1etik 4ra hilean pertsona bakoitzeko, zuk aukeratzen duzuna. Zure taldeak ez ditu jasotzen eta, alkohola aipatzen badu, adinez nagusiek bakarrik jasotzen dute."
+      "t": "Itzul daitezen xehetasun bat: Nire negozioa → «Hurrengo bisitarako kupoia» atalean aktibatzen duzu (baita web-panelean ere) eta, truke bat balidatzen duzun bakoitzean, pertsona horrek kupoi bat jasotzen du hurrengo bisitarako: deskontu bat (% 5etik % 50era) edo opari bat. Hurrengo egunetik aurrera balio du, aukeratzen dituzun egunetan, eta «Balidatu kodeak» atalean balidatzen da, besteak bezala. Bat bisita bakoitzeko (egun bereko bi kodek bat ematen dute) eta gehienez 1etik 4ra hilean pertsona bakoitzeko, zuk aukeratzen duzuna. Zure taldeak ez ditu jasotzen."
      }
     ]
    },
@@ -3859,7 +3859,7 @@
     "q": "Urtebetetze-opari bat egin dezaket?",
     "a": [
      {
-      "t": "Bai, Nire negozioa → «Urtebetetze-oparia» atalean (baita web-panelean ere): aktibatu «Eman urtebetetze-oparia» eta idatzi zer oparitzen duzun eta zenbat egunetan balio duen. Gogokoetan zaituenari, haren urtebetetze egunean, 9:00etatik aurrera (zure negozioaren orduan), abisu bat eta opari-kode bat iristen zaizkio, beste edozein bezala balidatzen duzuna. Bat urtean pertsona bakoitzeko, eta zure taldeak ez du jasotzen. Ezin da tabakoa edo apustuak izan eta, alkohola aipatzen badu, adinez nagusiek bakarrik jasotzen dute. Han ikusten duzu urtean zenbat pertsonarengana irits daitekeen eta zenbat trukatu diren. Jabeak edo arduradun batek aldatzen du."
+      "t": "Bai, Nire negozioa → «Urtebetetze-oparia» atalean (baita web-panelean ere): aktibatu «Eman urtebetetze-oparia» eta idatzi zer oparitzen duzun eta zenbat egunetan balio duen. Gogokoetan zaituenari, haren urtebetetze egunean, 9:00etatik aurrera (zure negozioaren orduan), abisu bat eta opari-kode bat iristen zaizkio, beste edozein bezala balidatzen duzuna. Bat urtean pertsona bakoitzeko, eta zure taldeak ez du jasotzen. Ezin da tabakoa edo apustuak izan. Han ikusten duzu urtean zenbat pertsonarengana irits daitekeen eta zenbat trukatu diren. Jabeak edo arduradun batek aldatzen du."
      }
     ]
    },
@@ -4204,7 +4204,7 @@
     "q": "Y a-t-il un cadeau d’anniversaire ?",
     "a": [
      {
-      "t": "Si un établissement que tu as en favoris en propose un, oui : le jour de ton anniversaire, à partir de 9 h, tu reçois une alerte et un code cadeau, que tu trouves dans Tes codes → « Cadeaux et coupons » et que tu montres sur place. Un par an et par établissement, valable le nombre de jours fixé par l’établissement. Il faut que ta date de naissance soit dans ton profil et que l’établissement soit dans tes favoris avant ce jour-là. Si tu désactives « Cadeau d’anniversaire » dans Réglages → Notifications, tu ne le reçois pas. Si le cadeau mentionne de l’alcool, il est réservé aux personnes majeures."
+      "t": "Si un établissement que tu as en favoris en propose un, oui : le jour de ton anniversaire, à partir de 9 h, tu reçois une alerte et un code cadeau, que tu trouves dans Tes codes → « Cadeaux et coupons » et que tu montres sur place. Un par an et par établissement, valable le nombre de jours fixé par l’établissement. Il faut que ta date de naissance soit dans ton profil et que l’établissement soit dans tes favoris avant ce jour-là. Si tu désactives « Cadeau d’anniversaire » dans Réglages → Notifications, tu ne le reçois pas."
      }
     ]
    },
@@ -4621,7 +4621,7 @@
     "q": "Qu’est-ce que le coupon pour la prochaine visite ?",
     "a": [
      {
-      "t": "Une attention pour qu’ils reviennent : tu l’actives dans Mon établissement → « Coupon pour la prochaine visite » (aussi sur le tableau de bord web) et, chaque fois que tu valides une utilisation, la personne reçoit un coupon pour sa prochaine visite : une réduction (de 5 à 50 %) ou un cadeau. Il est valable dès le lendemain pendant le nombre de jours que tu choisis et se valide dans « Valider les codes », comme les autres. Un par visite (deux codes le même jour en donnent un seul) et de 1 à 4 par mois et par personne au maximum, selon ton choix. Ton équipe n’en reçoit pas et, s’il mentionne de l’alcool, seules les personnes majeures le reçoivent."
+      "t": "Une attention pour qu’ils reviennent : tu l’actives dans Mon établissement → « Coupon pour la prochaine visite » (aussi sur le tableau de bord web) et, chaque fois que tu valides une utilisation, la personne reçoit un coupon pour sa prochaine visite : une réduction (de 5 à 50 %) ou un cadeau. Il est valable dès le lendemain pendant le nombre de jours que tu choisis et se valide dans « Valider les codes », comme les autres. Un par visite (deux codes le même jour en donnent un seul) et de 1 à 4 par mois et par personne au maximum, selon ton choix. Ton équipe n’en reçoit pas."
      }
     ]
    },
@@ -4641,7 +4641,7 @@
     "q": "Je peux offrir un cadeau d’anniversaire ?",
     "a": [
      {
-      "t": "Oui, dans Mon établissement → « Cadeau d’anniversaire » (aussi sur le tableau de bord web) : active « Offrir un cadeau d’anniversaire » et indique ce que tu offres et combien de jours il est valable. Le jour de leur anniversaire, à partir de 9 h à l’heure de ton établissement, les personnes qui t’ont en favoris reçoivent une alerte et un code cadeau, que tu valides comme n’importe quel autre. Un par an et par personne, et ton équipe ne le reçoit pas. Ça ne peut être ni du tabac ni des paris et, s’il mentionne de l’alcool, seules les personnes majeures le reçoivent. Tu y vois combien de personnes il peut toucher dans l’année et combien ont été utilisés. C’est le propriétaire ou un responsable qui le modifie."
+      "t": "Oui, dans Mon établissement → « Cadeau d’anniversaire » (aussi sur le tableau de bord web) : active « Offrir un cadeau d’anniversaire » et indique ce que tu offres et combien de jours il est valable. Le jour de leur anniversaire, à partir de 9 h à l’heure de ton établissement, les personnes qui t’ont en favoris reçoivent une alerte et un code cadeau, que tu valides comme n’importe quel autre. Un par an et par personne, et ton équipe ne le reçoit pas. Ça ne peut être ni du tabac ni des paris. Tu y vois combien de personnes il peut toucher dans l’année et combien ont été utilisés. C’est le propriétaire ou un responsable qui le modifie."
      }
     ]
    },
@@ -4986,7 +4986,7 @@
     "q": "Gibt es ein Geburtstagsgeschenk?",
     "a": [
      {
-      "t": "Ja, wenn ein Geschäft in deinen Favoriten eins anbietet: An deinem Geburtstag bekommst du ab 9:00 eine Mitteilung und einen Geschenkcode, den du unter Deine Codes → „Geschenke und Gutscheine“ findest und im Lokal zeigst. Eins pro Jahr und Geschäft, gültig so viele Tage, wie das Geschäft festlegt. Dafür muss dein Geburtsdatum im Profil stehen und das Geschäft schon vor diesem Tag in deinen Favoriten sein. Schaltest du „Geburtstagsgeschenk“ unter Einstellungen → Mitteilungen aus, bekommst du es nicht. Erwähnt das Geschenk Alkohol, gilt es nur für Volljährige."
+      "t": "Ja, wenn ein Geschäft in deinen Favoriten eins anbietet: An deinem Geburtstag bekommst du ab 9:00 eine Mitteilung und einen Geschenkcode, den du unter Deine Codes → „Geschenke und Gutscheine“ findest und im Lokal zeigst. Eins pro Jahr und Geschäft, gültig so viele Tage, wie das Geschäft festlegt. Dafür muss dein Geburtsdatum im Profil stehen und das Geschäft schon vor diesem Tag in deinen Favoriten sein. Schaltest du „Geburtstagsgeschenk“ unter Einstellungen → Mitteilungen aus, bekommst du es nicht."
      }
     ]
    },
@@ -5403,7 +5403,7 @@
     "q": "Was ist der Gutschein für den nächsten Besuch?",
     "a": [
      {
-      "t": "Eine kleine Aufmerksamkeit, damit die Leute wiederkommen: Du schaltest ihn unter Mein Geschäft → „Gutschein für den nächsten Besuch“ ein (auch im Web-Dashboard), und jedes Mal, wenn du eine Einlösung prüfst, bekommt die Person einen Gutschein für ihren nächsten Besuch: einen Rabatt (5 bis 50 %) oder ein Geschenk. Er gilt ab dem nächsten Tag so viele Tage, wie du wählst, und wird wie die anderen unter „Codes prüfen“ geprüft. Einer pro Besuch (zwei Codes am selben Tag ergeben einen) und höchstens 1 bis 4 pro Monat und Person, wie du willst. Dein Team bekommt keine, und erwähnt er Alkohol, bekommen ihn nur Volljährige."
+      "t": "Eine kleine Aufmerksamkeit, damit die Leute wiederkommen: Du schaltest ihn unter Mein Geschäft → „Gutschein für den nächsten Besuch“ ein (auch im Web-Dashboard), und jedes Mal, wenn du eine Einlösung prüfst, bekommt die Person einen Gutschein für ihren nächsten Besuch: einen Rabatt (5 bis 50 %) oder ein Geschenk. Er gilt ab dem nächsten Tag so viele Tage, wie du wählst, und wird wie die anderen unter „Codes prüfen“ geprüft. Einer pro Besuch (zwei Codes am selben Tag ergeben einen) und höchstens 1 bis 4 pro Monat und Person, wie du willst. Dein Team bekommt keine."
      }
     ]
    },
@@ -5423,7 +5423,7 @@
     "q": "Kann ich ein Geburtstagsgeschenk machen?",
     "a": [
      {
-      "t": "Ja, unter Mein Geschäft → „Geburtstagsgeschenk“ (auch im Web-Dashboard): Schalte „Geburtstagsgeschenk anbieten“ ein und schreib, was du schenkst und wie viele Tage es gilt. Am Geburtstag bekommen alle, die dich in ihren Favoriten haben, ab 9:00 (Uhrzeit deines Geschäfts) eine Mitteilung und einen Geschenkcode, den du wie jeden anderen prüfst. Eins pro Jahr und Person, und dein Team bekommt keins. Es darf nichts mit Tabak oder Glücksspiel sein, und erwähnt es Alkohol, bekommen es nur Volljährige. Dort siehst du auch, wie viele Personen es im Jahr erreichen kann und wie viele eingelöst wurden. Ändern können es Inhaber oder Leitung."
+      "t": "Ja, unter Mein Geschäft → „Geburtstagsgeschenk“ (auch im Web-Dashboard): Schalte „Geburtstagsgeschenk anbieten“ ein und schreib, was du schenkst und wie viele Tage es gilt. Am Geburtstag bekommen alle, die dich in ihren Favoriten haben, ab 9:00 (Uhrzeit deines Geschäfts) eine Mitteilung und einen Geschenkcode, den du wie jeden anderen prüfst. Eins pro Jahr und Person, und dein Team bekommt keins. Es darf nichts mit Tabak oder Glücksspiel sein. Dort siehst du auch, wie viele Personen es im Jahr erreichen kann und wie viele eingelöst wurden. Ändern können es Inhaber oder Leitung."
      }
     ]
    },
@@ -5768,7 +5768,7 @@
     "q": "C’è un regalo di compleanno?",
     "a": [
      {
-      "t": "Se un’attività che hai tra i preferiti lo offre, sì: il giorno del tuo compleanno, dalle 9:00, ti arrivano un avviso e un codice regalo, che trovi in I tuoi codici → «Regali e coupon» e mostri nel locale. Uno all’anno per attività, e vale per i giorni indicati dall’attività. Devi avere la tua data di nascita nel profilo e l’attività tra i preferiti già prima di quel giorno. Se disattivi «Regalo di compleanno» in Impostazioni → Notifiche, non ti arriva. Se il regalo menziona alcolici, è solo per maggiorenni."
+      "t": "Se un’attività che hai tra i preferiti lo offre, sì: il giorno del tuo compleanno, dalle 9:00, ti arrivano un avviso e un codice regalo, che trovi in I tuoi codici → «Regali e coupon» e mostri nel locale. Uno all’anno per attività, e vale per i giorni indicati dall’attività. Devi avere la tua data di nascita nel profilo e l’attività tra i preferiti già prima di quel giorno. Se disattivi «Regalo di compleanno» in Impostazioni → Notifiche, non ti arriva."
      }
     ]
    },
@@ -6185,7 +6185,7 @@
     "q": "Cos’è il coupon per la prossima visita?",
     "a": [
      {
-      "t": "Un pensiero per farli tornare: lo attivi in La mia attività → «Coupon per la prossima visita» (anche nel pannello web) e, ogni volta che convalidi un riscatto, quella persona riceve un coupon per la sua prossima visita: uno sconto (dal 5 al 50 %) o un regalo. Vale dal giorno dopo per i giorni che scegli e si convalida in «Convalida codici», come gli altri. Uno per visita (due codici nello stesso giorno ne danno uno) e al massimo da 1 a 4 al mese per persona, come preferisci. Il tuo team non li riceve e, se menziona alcolici, lo ricevono solo i maggiorenni."
+      "t": "Un pensiero per farli tornare: lo attivi in La mia attività → «Coupon per la prossima visita» (anche nel pannello web) e, ogni volta che convalidi un riscatto, quella persona riceve un coupon per la sua prossima visita: uno sconto (dal 5 al 50 %) o un regalo. Vale dal giorno dopo per i giorni che scegli e si convalida in «Convalida codici», come gli altri. Uno per visita (due codici nello stesso giorno ne danno uno) e al massimo da 1 a 4 al mese per persona, come preferisci. Il tuo team non li riceve."
      }
     ]
    },
@@ -6205,7 +6205,7 @@
     "q": "Posso fare un regalo di compleanno?",
     "a": [
      {
-      "t": "Sì, in La mia attività → «Regalo di compleanno» (anche nel pannello web): attiva «Fai un regalo di compleanno» e scrivi cosa regali e per quanti giorni vale. Il giorno del compleanno, dalle 9:00 nell’ora della tua attività, a chi ti ha tra i preferiti arrivano un avviso e un codice regalo, che convalidi come qualsiasi altro. Uno all’anno per persona, e il tuo team non lo riceve. Non può essere tabacco né scommesse e, se menziona alcolici, lo ricevono solo i maggiorenni. Lì vedi quante persone può raggiungere nell’anno e quanti ne sono stati riscattati. Lo modifica il titolare o un responsabile."
+      "t": "Sì, in La mia attività → «Regalo di compleanno» (anche nel pannello web): attiva «Fai un regalo di compleanno» e scrivi cosa regali e per quanti giorni vale. Il giorno del compleanno, dalle 9:00 nell’ora della tua attività, a chi ti ha tra i preferiti arrivano un avviso e un codice regalo, che convalidi come qualsiasi altro. Uno all’anno per persona, e il tuo team non lo riceve. Non può essere tabacco né scommesse. Lì vedi quante persone può raggiungere nell’anno e quanti ne sono stati riscattati. Lo modifica il titolare o un responsabile."
      }
     ]
    },

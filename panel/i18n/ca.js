@@ -4585,5 +4585,12 @@ KL_DIC('ca', {
   "¿También en tus otros locales?": "També als teus altres locals?",
   "Se publica igual en los que marques, cada uno con su dirección.": "Es publica igual als que marquis, cadascun amb la seva adreça.",
   "No se ha podido publicar en: {names}. Publícala allí desde su panel.": "No s'ha pogut publicar a: {names}. Publica-la allà des del seu panell.",
-  "También publicada en: {names}": "També publicada a: {names}"
+  "También publicada en: {names}": "També publicada a: {names}",
+  "Vale desde el día siguiente al canje y se valida en «Validar códigos», como los demás. Uno por visita (dos códigos el mismo día dan uno); tu equipo no los recibe.": "Val des de l'endemà del bescanvi i es valida a «Valida codis», com els altres. Un per visita (dos codis el mateix dia en donen un); el teu equip no en rep.",
+  "Una vez al mes. Les llega un aviso (si no lo han apagado) y el código en «Tus códigos».": "Un cop al mes. Els arriba un avís (si no l'han apagat) i el codi a «Els teus codis».",
+  "Comprueba que tu comunidad lo permite.": "Comprova que la teva comunitat ho permet.",
+  "Respetamos las horas de silencio de cada persona y a quien ha apagado estos mensajes.": "Respectem les hores de silenci de cada persona i qui ha desactivat aquests missatges.",
+  "Otra edad (de 18 a 99)": "Una altra edat (de 18 a 99)",
+  "Los {age} años los mira tu equipo en la puerta (el escáner se lo recuerda).": "Els {age} anys els mira el teu equip a la porta (l’escàner li ho recorda).",
+  "Comprueba la edad en la puerta: +{age}": "Comprova l'edat a la porta: +{age}"
 });

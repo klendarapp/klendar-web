@@ -209,8 +209,8 @@
   },
   "regalo-cumpleanos": {
    "q": "Y a-t-il un cadeau d’anniversaire ?",
-   "a": "Si un établissement que tu as en favoris en propose un, oui : le jour de ton anniversaire, à partir de 9 h, tu reçois une alerte et un code cadeau, que tu trouves dans Tes codes → « Cadeaux et coupons » et que tu montres sur place. Un par an et par établissement, valable le nombre de jours fixé par l’établissement. Il faut que ta date de naissance soit dans ton profil et que l’établissement soit dans tes favoris avant ce jour-là. Si tu désactives « Cadeau d’anniversaire » dans Réglages → Notifications, tu ne le reçois pas. Si le cadeau mentionne de l’alcool, il est réservé aux personnes majeures.",
-   "v": "8e063ee089"
+   "a": "Si un établissement que tu as en favoris en propose un, oui : le jour de ton anniversaire, à partir de 9 h, tu reçois une alerte et un code cadeau, que tu trouves dans Tes codes → « Cadeaux et coupons » et que tu montres sur place. Un par an et par établissement, valable le nombre de jours fixé par l’établissement. Il faut que ta date de naissance soit dans ton profil et que l’établissement soit dans tes favoris avant ce jour-là. Si tu désactives « Cadeau d’anniversaire » dans Réglages → Notifications, tu ne le reçois pas.",
+   "v": "43e82f8bcd"
   },
   "alta-negocio": {
    "q": "J’ai un établissement, comment m’inscrire ?",
@@ -336,8 +336,8 @@
   },
   "cupon-proxima-visita": {
    "q": "Qu’est-ce que le coupon pour la prochaine visite ?",
-   "a": "Une attention pour qu’ils reviennent : tu l’actives dans Mon établissement → « Coupon pour la prochaine visite » (aussi sur le <a href=\"/panel\">tableau de bord web</a>) et, chaque fois que tu valides une utilisation, la personne reçoit un coupon pour sa prochaine visite : une réduction (de 5 à 50 %) ou un cadeau. Il est valable dès le lendemain pendant le nombre de jours que tu choisis et se valide dans « Valider les codes », comme les autres. Un par visite (deux codes le même jour en donnent un seul) et de 1 à 4 par mois et par personne au maximum, selon ton choix. Ton équipe n’en reçoit pas et, s’il mentionne de l’alcool, seules les personnes majeures le reçoivent.",
-   "v": "19bdeabf30"
+   "a": "Une attention pour qu’ils reviennent : tu l’actives dans Mon établissement → « Coupon pour la prochaine visite » (aussi sur le <a href=\"/panel\">tableau de bord web</a>) et, chaque fois que tu valides une utilisation, la personne reçoit un coupon pour sa prochaine visite : une réduction (de 5 à 50 %) ou un cadeau. Il est valable dès le lendemain pendant le nombre de jours que tu choisis et se valide dans « Valider les codes », comme les autres. Un par visite (deux codes le même jour en donnent un seul) et de 1 à 4 par mois et par personne au maximum, selon ton choix. Ton équipe n’en reçoit pas.",
+   "v": "be33c63b7b"
   },
   "primera-visita": {
    "q": "Je peux faire une offre réservée aux nouveaux clients ?",
@@ -346,8 +346,8 @@
   },
   "cumpleanos-negocio": {
    "q": "Je peux offrir un cadeau d’anniversaire ?",
-   "a": "Oui, dans Mon établissement → « Cadeau d’anniversaire » (aussi sur le <a href=\"/panel\">tableau de bord web</a>) : active « Offrir un cadeau d’anniversaire » et indique ce que tu offres et combien de jours il est valable. Le jour de leur anniversaire, à partir de 9 h à l’heure de ton établissement, les personnes qui t’ont en favoris reçoivent une alerte et un code cadeau, que tu valides comme n’importe quel autre. Un par an et par personne, et ton équipe ne le reçoit pas. Ça ne peut être ni du tabac ni des paris et, s’il mentionne de l’alcool, seules les personnes majeures le reçoivent. Tu y vois combien de personnes il peut toucher dans l’année et combien ont été utilisés. C’est le propriétaire ou un responsable qui le modifie.",
-   "v": "a5d806b390"
+   "a": "Oui, dans Mon établissement → « Cadeau d’anniversaire » (aussi sur le <a href=\"/panel\">tableau de bord web</a>) : active « Offrir un cadeau d’anniversaire » et indique ce que tu offres et combien de jours il est valable. Le jour de leur anniversaire, à partir de 9 h à l’heure de ton établissement, les personnes qui t’ont en favoris reçoivent une alerte et un code cadeau, que tu valides comme n’importe quel autre. Un par an et par personne, et ton équipe ne le reçoit pas. Ça ne peut être ni du tabac ni des paris. Tu y vois combien de personnes il peut toucher dans l’année et combien ont été utilisés. C’est le propriétaire ou un responsable qui le modifie.",
+   "v": "4ebfb01899"
   },
   "varios-locales": {
    "q": "Je peux gérer plusieurs établissements avec un seul compte ?",

@@ -209,8 +209,8 @@
   },
   "regalo-cumpleanos": {
    "q": "C’è un regalo di compleanno?",
-   "a": "Se un’attività che hai tra i preferiti lo offre, sì: il giorno del tuo compleanno, dalle 9:00, ti arrivano un avviso e un codice regalo, che trovi in I tuoi codici → «Regali e coupon» e mostri nel locale. Uno all’anno per attività, e vale per i giorni indicati dall’attività. Devi avere la tua data di nascita nel profilo e l’attività tra i preferiti già prima di quel giorno. Se disattivi «Regalo di compleanno» in Impostazioni → Notifiche, non ti arriva. Se il regalo menziona alcolici, è solo per maggiorenni.",
-   "v": "8e063ee089"
+   "a": "Se un’attività che hai tra i preferiti lo offre, sì: il giorno del tuo compleanno, dalle 9:00, ti arrivano un avviso e un codice regalo, che trovi in I tuoi codici → «Regali e coupon» e mostri nel locale. Uno all’anno per attività, e vale per i giorni indicati dall’attività. Devi avere la tua data di nascita nel profilo e l’attività tra i preferiti già prima di quel giorno. Se disattivi «Regalo di compleanno» in Impostazioni → Notifiche, non ti arriva.",
+   "v": "43e82f8bcd"
   },
   "alta-negocio": {
    "q": "Ho un’attività, come mi registro?",
@@ -336,8 +336,8 @@
   },
   "cupon-proxima-visita": {
    "q": "Cos’è il coupon per la prossima visita?",
-   "a": "Un pensiero per farli tornare: lo attivi in La mia attività → «Coupon per la prossima visita» (anche nel <a href=\"/panel\">pannello web</a>) e, ogni volta che convalidi un riscatto, quella persona riceve un coupon per la sua prossima visita: uno sconto (dal 5 al 50 %) o un regalo. Vale dal giorno dopo per i giorni che scegli e si convalida in «Convalida codici», come gli altri. Uno per visita (due codici nello stesso giorno ne danno uno) e al massimo da 1 a 4 al mese per persona, come preferisci. Il tuo team non li riceve e, se menziona alcolici, lo ricevono solo i maggiorenni.",
-   "v": "19bdeabf30"
+   "a": "Un pensiero per farli tornare: lo attivi in La mia attività → «Coupon per la prossima visita» (anche nel <a href=\"/panel\">pannello web</a>) e, ogni volta che convalidi un riscatto, quella persona riceve un coupon per la sua prossima visita: uno sconto (dal 5 al 50 %) o un regalo. Vale dal giorno dopo per i giorni che scegli e si convalida in «Convalida codici», come gli altri. Uno per visita (due codici nello stesso giorno ne danno uno) e al massimo da 1 a 4 al mese per persona, come preferisci. Il tuo team non li riceve.",
+   "v": "be33c63b7b"
   },
   "primera-visita": {
    "q": "Posso fare un’offerta solo per i nuovi clienti?",
@@ -346,8 +346,8 @@
   },
   "cumpleanos-negocio": {
    "q": "Posso fare un regalo di compleanno?",
-   "a": "Sì, in La mia attività → «Regalo di compleanno» (anche nel <a href=\"/panel\">pannello web</a>): attiva «Fai un regalo di compleanno» e scrivi cosa regali e per quanti giorni vale. Il giorno del compleanno, dalle 9:00 nell’ora della tua attività, a chi ti ha tra i preferiti arrivano un avviso e un codice regalo, che convalidi come qualsiasi altro. Uno all’anno per persona, e il tuo team non lo riceve. Non può essere tabacco né scommesse e, se menziona alcolici, lo ricevono solo i maggiorenni. Lì vedi quante persone può raggiungere nell’anno e quanti ne sono stati riscattati. Lo modifica il titolare o un responsabile.",
-   "v": "a5d806b390"
+   "a": "Sì, in La mia attività → «Regalo di compleanno» (anche nel <a href=\"/panel\">pannello web</a>): attiva «Fai un regalo di compleanno» e scrivi cosa regali e per quanti giorni vale. Il giorno del compleanno, dalle 9:00 nell’ora della tua attività, a chi ti ha tra i preferiti arrivano un avviso e un codice regalo, che convalidi come qualsiasi altro. Uno all’anno per persona, e il tuo team non lo riceve. Non può essere tabacco né scommesse. Lì vedi quante persone può raggiungere nell’anno e quanti ne sono stati riscattati. Lo modifica il titolare o un responsabile.",
+   "v": "4ebfb01899"
   },
   "varios-locales": {
    "q": "Posso gestire più locali con un solo account?",

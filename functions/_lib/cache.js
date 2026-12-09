@@ -19,17 +19,19 @@
 //  - 404 de lo que no existe: 2 min, sin reserva (frena a los robots que
 //    prueban ids). Redirecciones 301/308 públicas: hasta 1 h.
 //  - Nunca: lo privado o `no-store`, con `Set-Cookie`, 5xx, 302, POST, ni
-//    nada pedido con sesión (`Authorization`, `x-klendar-sesion`) o con la
-//    cookie de la edad (`klendar_18`): esas se pintan siempre. Tampoco una
+//    nada pedido con sesión (`Authorization`, `x-klendar-sesion`): esas se
+//    pintan siempre. La cookie de la edad (`klendar_18`) ya no cuenta: desde
+//    Edad 18 (Iván, 9-12-2026) la página es la misma para todos y la
+//    pregunta la hace el navegador (assets/edad.js). Tampoco una
 //    guía que se pinta con la zona aproximada de la conexión de quien pide
 //    (`conexion.js`; la página es suya).
 //  - Descubre y Explorar (Iván, 23-11; RUNBOOK §4zzz-explorar): 3 min y 2 más
 //    servidas viejas. «Cerca de mí» va como la celda de 5 km en la dirección
 //    (assets/celda.js), así que ya es una clave como otra. Con la zona de la
-//    conexión o la cookie de la edad, la página dice `private` al navegador
+//    conexión, la página dice `private` al navegador
 //    y `x-klendar-borde: s-maxage=N` a esta caché, que la guarda con la celda
-//    de esa zona (`celdaDeConexion`, la misma que usa la página) y la
-//    respuesta a la edad («0» o «1») en la clave. Nada más de quien mira: ni
+//    de esa zona (`celdaDeConexion`, la misma que usa la página) en la
+//    clave. Nada más de quien mira: ni
 //    su IP, ni su punto, ni su sesión.
 //  - La clave: la dirección entera (ruta, idioma —va en la ruta, `/en/…`— y
 //    consulta) más `VERSION` (y lo de arriba en Descubre y Explorar). Para
@@ -80,8 +82,6 @@ const RECARGA_MIN = 30;
 const GUIA_SIN_SITIO = re('(guia|guide)\/[^/]+$');
 const OFERTA = re('o\/');
 const EXPLORA_O_DESCUBRE = re('(explorar|explore|descubre|discover)$');
-/** La respuesta a «¿Tienes 18 años o más?» de la cookie («0», «1») o null. */
-const edadDe = (request) => ((/(?:^|;\s*)klendar_18=([01])(?![0-9])/.exec(request.headers.get('cookie') || '') || [])[1] || null);
 
 // Lo que añaden los enlaces de Google (`srsltid`), Facebook e Instagram
 // (`fbclid`, `igshid`), las campañas (`utm_*`) y compañía: ninguna página lo
@@ -99,15 +99,12 @@ export function sinRastreo(url) {
   return u;
 }
 
-/** ¿Se puede mirar la caché para esta petición? ([url]: en Descubre y
- * Explorar la cookie de la edad no lo impide: va en la clave.) */
+/** ¿Se puede mirar la caché para esta petición? (La cookie de la edad no
+ * cuenta: Edad 18.) [url] se queda por quien ya lo pasa. */
 export function peticionGuardable(request, url = null) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return false;
   const h = request.headers;
   if (h.has('authorization') || h.has('x-klendar-sesion')) return false;
-  if (/(?:^|;\s*)klendar_18=/.test(h.get('cookie') || '')) {
-    return Boolean(url && EXPLORA_O_DESCUBRE.test(url.pathname) && edadDe(request));
-  }
   return true;
 }
 
@@ -123,8 +120,8 @@ export function conZonaPropia(url, request) {
 
 /** Lo que, además de la dirección, cambia la página de Descubre y Explorar:
  * la celda de la zona de la conexión (sin celda, ciudad ni «Todas» en la
- * dirección) y la respuesta a la edad. Va en la clave; nada más de quien
- * mira. Fuera de esas dos páginas, nada. */
+ * dirección). Va en la clave; nada más de quien mira. Fuera de esas dos
+ * páginas, nada. */
 export function extraDeClave(url, request) {
   if (!EXPLORA_O_DESCUBRE.test(url.pathname)) return {};
   const extra = {};
@@ -132,8 +129,6 @@ export function extraDeClave(url, request) {
     const c = celdaDeConexion(request);
     if (c) extra.zona = c;
   }
-  const edad = edadDe(request);
-  if (edad) extra.edad = edad;
   return extra;
 }
 
@@ -145,7 +140,7 @@ const conPuntoEnUrl = (qs) => Boolean(celdaDeUrl(qs));
 export function tiempos(pathname, res) {
   if (![200, 404, 301, 308].includes(res.status) || res.headers.has('set-cookie')) return null;
   // `x-klendar-borde: s-maxage=N` (Descubre y Explorar con la zona de la
-  // conexión o la cookie de la edad): privada para el navegador, pero esta
+  // conexión): privada para el navegador, pero esta
   // caché la guarda con eso en la clave (`extraDeClave`). Solo en esas dos.
   const borde = EXPLORA_O_DESCUBRE.test(pathname) ? (res.headers.get('x-klendar-borde') || '').toLowerCase() : '';
   const vary = (res.headers.get('vary') || '').toLowerCase().split(',').map((v) => v.trim()).filter(Boolean);

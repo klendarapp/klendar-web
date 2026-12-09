@@ -37,8 +37,12 @@ const PARA_IR = {
   const es = KM.paraIrLineas(PARA_IR, 'es').map((l) => l.texto);
   ok(JSON.stringify(es) === JSON.stringify(['Vestimenta: temática (Años 80)', 'No se permite: chanclas, gorras', 'Música: Pop, Rock', 'Edad mínima: 21 años', 'Trae el DNI']),
     'líneas en español, en su orden y la lista en minúscula', JSON.stringify(es));
+  // Edad 18 (Iván, 9-12-2026): 18 es lo mismo que ninguna (todas las
+  // cuentas son de mayores): sin línea de edad.
   const en = KM.paraIrLineas({ ...PARA_IR, dress: 'elegant', min_age: 18 }, 'en');
-  ok(en[0].texto === 'Dress code: Smart' && en[3].texto === 'Minimum age: 18' && en[3].nota === 'Klendar checks it with your date of birth.', 'inglés y la nota del 18', JSON.stringify(en));
+  ok(en[0].texto === 'Dress code: Smart' && !en.some((l) => l.id === 'age'), 'inglés, y con 18 sin línea de edad', JSON.stringify(en));
+  const en25 = KM.paraIrLineas({ ...PARA_IR, dress: 'elegant', min_age: 25 }, 'en');
+  ok(en25[3].texto === 'Minimum age: 25' && en25[3].nota === 'The venue checks it, not Klendar. Bring ID.', 'inglés con 25: lo comprueba el local', JSON.stringify(en25));
   ok(KM.paraIrLineas(PARA_IR, 'es')[3].nota === 'Lo comprueba el local, no Klendar. Lleva el DNI.', '21: lo comprueba el local');
   globalThis.KL_TABLA = (t) => t;
   ok(KM.paraIrLineas({ dress_banned: ['caps'], music: [], dress: null, min_age: null }, 'de')[0].texto === 'No se permite: Gorras', 'en alemán la lista no va en minúscula');
@@ -47,12 +51,14 @@ const PARA_IR = {
   ok(KM.paraIrLineas({ music: [], dress: null, dress_banned: [], min_age: null, entry_notes: null }, 'es').length === 0, 'con todo vacío, nada');
   ok(KM.paraIrResumen({ dress: 'elegant', music: ['rock', 'pop', 'jazz'], age: 21 }, 'es') === 'Elegante · Pop +2 · +21', 'resumen del bloque', KM.paraIrResumen({ dress: 'elegant', music: ['rock', 'pop', 'jazz'], age: 21 }, 'es'));
   ok(KM.paraIrResumen({ dress: 'smart', music: [], age: 25 }, 'en') === 'Smart casual · 25+', 'resumen en inglés');
-  ok(KM.edadDe(true, null) === 18 && KM.edadDe(true, 21) === 21 && KM.edadDe(false, 16) === 16 && KM.edadDe(false, null) === null, 'la edad con el +18 (una sola cosa)');
-  // La etiqueta común (la misma que `MinAge.label` en la app): +18 solo con
-  // 18; con 21 o 25 la de verdad, con 16 «+16» (Iván, 30-11).
+  // Edad 18: el +18 de antes (`adults_only`) ya no cuenta, ni 18 o menos.
+  ok(KM.edadDe(true, null) === null && KM.edadDe(true, 21) === 21 && KM.edadDe(false, 16) === null && KM.edadDe(false, 18) === null
+    && KM.edadDe(false, 30) === 30 && KM.edadDe(false, null) === null, 'la edad: solo más de 18 (+21, +25, «Otra»)');
+  // La etiqueta común (la misma que `MinAge.label` en la app): sin «+18» ni
+  // «+16»; con 21, 25 u «Otra» la de verdad.
   const et = (a, m, l = 'es') => KM.etiquetaEdad(a, m, l);
-  ok(et(true, null) === '+18' && et(true, 21) === '+21' && et(true, 25) === '+25' && et(false, 16) === '+16' && et(false, 18) === '+18' && et(false, null) === '',
-    'la etiqueta de edad común', JSON.stringify([et(true, null), et(true, 21), et(false, 16), et(false, null)]));
+  ok(et(true, null) === '' && et(true, 21) === '+21' && et(true, 25) === '+25' && et(false, 16) === '' && et(false, 18) === '' && et(false, 30) === '+30' && et(false, null) === '',
+    'la etiqueta de edad común', JSON.stringify([et(true, null), et(true, 21), et(false, 16), et(false, 18), et(false, 30), et(false, null)]));
   ok(et(true, 21, 'en') === '21+' && KM.etiquetaEdadA11y(true, 25, 'es') === '25 años o más', 'en inglés «21+» y lo que lee el lector');
   ok(KM.edadMayor(18, 21) === 21 && KM.edadMayor(null, 16) === 16 && KM.edadMayor(null, null) === null, 'la mayor entre la publicación y el local');
   ok(KM.t('es').ageBring(21) === 'Lleva el DNI: +21' && KM.t('en').ageBring(25) === 'Bring ID: 25+', '«Tu código»: «Lleva el DNI: +21»');
@@ -132,7 +138,7 @@ await conWeb({
   ok(h.includes('Before you go') && h.includes('Minimum age: 21') && h.includes('Not allowed: flip-flops, caps'), 'la ficha en inglés');
   ({ r, h } = await pagina(`/b/${negocio.slug}`));
   ok(r.status === 200 && /<h2 id="para-ir">Para ir<\/h2>/.test(h) && h.includes('Vestimenta: Arreglado') && h.includes('Música: Techno y electrónica')
-    && h.includes('Edad mínima: 18 años') && h.includes('Klendar lo comprueba con tu fecha de nacimiento.'), 'la ficha del negocio con lo de siempre del local');
+    && !h.includes('Edad mínima: 18 años') && !h.includes('Klendar lo comprueba con tu fecha de nacimiento.'), 'la ficha del negocio con lo de siempre del local (con 18, sin edad: Edad 18)');
 });
 
 console.log(fallos ? `\n${fallos} fallo(s)` : '\ntodo bien');

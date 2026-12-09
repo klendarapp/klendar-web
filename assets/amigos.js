@@ -226,18 +226,16 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
           // con las mismas opciones): sin leer nada de la dirección.
           var sb = window.klendarSb || (window.klendarSb = window.supabase.createClient(env.url, env.key,
             { auth: { flowType: 'pkce', detectSessionInUrl: false } }));
-          // Si la sesión se cierra (en otra pestaña, o caduca), la cookie de
-          // la edad que puso la cuenta se va con ella (RF22).
+          // Si la sesión se cierra (en otra pestaña, o caduca), lo de la
+          // persona en este navegador se olvida (Iván, 2-12). La cookie de
+          // la edad (`klendar_18`) se queda: quien tenía cuenta tiene 18.
           sb.auth.onAuthStateChange(function (ev) {
             if (ev === 'SIGNED_OUT') {
-              document.cookie = 'klendar_18=; Max-Age=0; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
-              // Y lo demás de la persona en este navegador (Iván, 2-12).
               if (window.KL_YO && window.KL_YO.olvida) window.KL_YO.olvida();
             }
           });
           return sb.auth.getSession().then(function (r) {
             if (!r.data || !r.data.session) return;
-            edadDeCuenta(sb);
             if (ficha) social(sb);
             if (tarjetas.length) enTarjetas(sb);
             if (tarjetas.length || document.getElementById('feed')) misEstados(sb);
@@ -254,22 +252,6 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
         });
     })
     .catch(function () { /* sin red: la página, sin lo de amigos */ });
-
-  // ── Contenido +18 con sesión: manda la cuenta ───────────────────────────
-  // Con cuenta, lo +18 lo decide la fecha de nacimiento (la base,
-  // `viewer_sees_adults()`), no lo que se contestó en este navegador. La
-  // página se pinta en el servidor con la cookie `klendar_18`: aquí se pone
-  // la de la cuenta y, si era otra, se vuelve a pedir la página una vez.
-  function edadDeCuenta(sb) {
-    sb.rpc('viewer_sees_adults').then(function (res) {
-      if (!res || res.error || typeof res.data !== 'boolean') return;
-      var v = res.data ? '1' : '0';
-      var antes = (document.cookie.match(/(?:^|;\s*)klendar_18=([01])/) || [])[1] || null;
-      if (antes === v) return;
-      document.cookie = 'klendar_18=' + v + '; Max-Age=31536000; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
-      if (document.getElementById('barra')) location.reload();
-    }, function () { /* sin red: lo que hubiera */ });
-  }
 
   // ── El equipo del negocio, en su propia ficha ───────────────────────────
   // Como la app: no guarda, no añade a favoritos ni denuncia lo suyo; lo
@@ -452,7 +434,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   // `friends_plans_feed`: solo publicaciones vivas a las que va algún amigo,
   // con la privacidad de cada uno decidida en la base. Mismos filtros de la
   // dirección (tipo, cuándo, precio, descuento, abierto, orden, cerca de mí;
-  // ciudad y búsqueda, aquí); +18 nunca, como el resto de la web pública.
+  // ciudad y búsqueda, aquí).
   // En el mapa, el calendario y «Negocios» no sale.
   var GRUPO = '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>';
 
@@ -627,7 +609,6 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       p_max_price_cents: /^(gratis|free)$/.test(precio) ? 0 : /^\d{1,3}$/.test(precio) ? Number(precio) * 100 : null,
       p_discount_only: de('descuento', 'discount') === '1',
       p_open_now: de('abierto', 'open') === '1',
-      p_hide_adults: true,
       // «Recomendado» (de serie, sin escribir) es lo más nuevo por debajo.
       p_sort: /^(cerca|nearest)$/.test(orden) ? 'nearest' : /^(pronto|soonest)$/.test(orden) ? 'soonest' : 'newest',
       p_from: v[0] ? v[0].toISOString() : null,

@@ -229,9 +229,8 @@ PAGES.cupon = async (v) => {
         ${dias.map((x) => `<option value="${x}" ${Number(c.valid_days || 30) === x ? 'selected' : ''}>${esc(fielDias(x))}</option>`).join('')}</select></label>
       <label class="f"><span>${esc(bi('Como mucho, cupones al mes por persona', 'Maximum coupons per person per month'))}</span><select name="tope" ${ro}>
         ${[1, 2, 3, 4].map((x) => `<option value="${x}" ${Number(c.monthly_cap || 2) === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
-      <p class="hint full">${esc(bi('Vale desde el día siguiente al canje y se valida en «Validar códigos», como los demás. Uno por visita (dos códigos el mismo día dan uno); tu equipo no los recibe. Si menciona alcohol, solo lo reciben mayores de edad.',
-    "It's valid from the day after the redemption and you validate it in “Validate codes”, like the others. One per visit (two codes on the same day get one); your team doesn't get them. If it mentions alcohol, only adults get it."))}</p>
-      <p class="hint full" id="alcohol" ${c.adults_only ? '' : 'hidden'}>${esc(bi('Menciona alcohol: solo lo recibirán mayores de edad.', 'It mentions alcohol: only adults will get it.'))}</p>
+      <p class="hint full">${esc(bi('Vale desde el día siguiente al canje y se valida en «Validar códigos», como los demás. Uno por visita (dos códigos el mismo día dan uno); tu equipo no los recibe.',
+    "It's valid from the day after the redemption and you validate it in “Validate codes”, like the others. One per visit (two codes on the same day get one); your team doesn't get them."))}</p>
       ${edita ? `<div class="full"><button class="btn primary" type="submit">${esc(bi('Guardar', 'Save'))}</button></div>` : ''}
       <p class="err full" id="cupErr" role="alert"></p>
     </form>`,
@@ -258,7 +257,6 @@ PAGES.cupon = async (v) => {
         p_terms: f.elements.cond.value.trim() || null,
         p_valid_days: Number(f.elements.dias.value), p_monthly_cap: Number(f.elements.tope.value),
       });
-      $('#alcohol', v).hidden = !r.adults_only;
       // Su estado, al día (como la app al volver a pedirlo).
       const linea = $('.qv-estado-linea', v);
       if (linea) linea.innerHTML = qvEtiqueta(activo ? 'live' : 'paused');
@@ -307,7 +305,7 @@ PAGES.habituales = async (v) => {
         <label class="f full"><span>${esc(bi('Tu mensaje (opcional)', 'Your message (optional)'))}</span><input name="msg" maxlength="200" placeholder="${esc(bi('Por ejemplo: Gracias por venir tanto este mes', 'For example: Thanks for coming so often this month'))}" autocomplete="off"></label>
         <label class="f"><span>${esc(bi('Cuántos días vale', "How many days it's valid"))}</span><select name="dias">
           ${[7, 15, 30, 60].map((x) => `<option value="${x}" ${x === 30 ? 'selected' : ''}>${esc(fielDias(x))}</option>`).join('')}</select></label>
-        <p class="hint full">${esc(bi('Una vez al mes. Les llega un aviso (si no lo han apagado) y el código en «Tus códigos». Si menciona alcohol, solo a mayores de edad.', "Once a month. They get a notification (unless they've turned it off) and the code in “Your codes”. If it mentions alcohol, only adults get it."))}</p>
+        <p class="hint full">${esc(bi('Una vez al mes. Les llega un aviso (si no lo han apagado) y el código en «Tus códigos».', "Once a month. They get a notification (unless they've turned it off) and the code in “Your codes”."))}</p>
         <div class="full"><button class="btn primary" type="submit" id="mandar"></button></div>
         <p class="err full" id="gErr" role="alert"></p>`}
       </form>`}
@@ -349,10 +347,7 @@ PAGES.habituales = async (v) => {
         p_business: BIZ.id, p_gift: regalo, p_message: gf.elements.msg.value.trim() || null,
         p_valid_days: Number(gf.elements.dias.value), p_users: users,
       });
-      const menores = r.skipped_minors || 0;
-      toast([bi(r.sent === 1 ? 'Regalo mandado a 1 persona.' : `Regalo mandado a ${r.sent} personas.`, r.sent === 1 ? 'Gift sent to 1 person.' : `Gift sent to ${r.sent} people.`),
-        menores ? bi(menores === 1 ? '1 menor de edad no lo recibe (menciona alcohol).' : `${menores} menores de edad no lo reciben (menciona alcohol).`,
-          menores === 1 ? "1 minor won't get it (it mentions alcohol)." : `${menores} minors won't get it (it mentions alcohol).`) : ''].filter(Boolean).join(' '));
+      toast(bi(r.sent === 1 ? 'Regalo mandado a 1 persona.' : `Regalo mandado a ${r.sent} personas.`, r.sent === 1 ? 'Gift sent to 1 person.' : `Gift sent to ${r.sent} people.`));
       PAGES.habituales(v);
     } catch (x) { err.textContent = x.message; }
   };

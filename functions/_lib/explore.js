@@ -18,7 +18,7 @@
 import { enDe, nombreEn, rx, trObj, tx } from './traduce.js';
 import { categoriasSinFoto } from './sinfoto.js';
 import { enlaceCuenta } from './cuenta.js';
-import { ARRANQUE, cabeceraEdad, compilaAlArrancar, edadDeclarada, esc, html, musicaDisponible, preguntaEdadEncendida, rows, rpc, rpcAll, supabasePublic, vistosEncendido, jsonEnScript } from './page.js';
+import { ARRANQUE, compilaAlArrancar, esc, html, musicaDisponible, rows, rpc, rpcAll, supabasePublic, vistosEncendido, jsonEnScript } from './page.js';
 import KZ from '../../assets/zona.js';
 import KCe from '../../assets/celda.js';
 import { celdaDeConexion, zonaDeConexion } from './conexion.js';
@@ -83,7 +83,6 @@ const T = (en) => trObj(en, {
       discount: 'Solo con descuento', openNow: 'Abierto ahora', soonest: 'Más pronto', newest: 'Novedades',
       nearOn: 'Cerca de ti', approx: 'Ubicación aproximada', nearNo: 'No hemos podido saber dónde estás. Permítelo en el navegador y vuelve a probar.',
       where: 'Dónde', useLoc: 'Usar mi ubicación', useLocHint: 'Lo más cercano a donde estás ahora', nearPrompt: 'Mira lo que hay cerca de ti', nearOn: 'Activar', nearNeedsWhere: 'Para ver lo más cerca primero, dinos dónde estás.',
-      ageQ: '¿Tienes 18 años o más?', ageYes: 'Tengo 18 años o más', ageNo: 'Soy menor', ageHidden: (n) => (n === 1 ? 'Hay 1 resultado solo para mayores de 18.' : `Hay ${n} resultados solo para mayores de 18.`),
       view: 'Ver en', listView: 'Lista', mapView: 'Mapa', calView: 'Calendario', distance: 'Distancia',
       seeMap: 'Ver en el mapa', seeCal: 'Ver el calendario', seeList: 'Ver en lista',
       filters: 'Filtros', filtersN: (n) => (n === 1 ? 'Filtros, 1 puesto' : `Filtros, ${n} puestos`), showResults: 'Ver resultados', close: 'Cerrar',
@@ -229,7 +228,6 @@ const T = (en) => trObj(en, {
       discount: 'Discounts only', openNow: 'Open now', soonest: 'Soonest', newest: 'Newest',
       nearOn: 'Near you', approx: 'Approximate location', nearNo: "We couldn't get your location. Allow it in your browser and try again.",
       where: 'Where', useLoc: 'Use my location', useLocHint: "What's closest to where you are now", nearPrompt: 'See what’s near you', nearOn: 'Turn on', nearNeedsWhere: 'To see what’s closest first, tell us where you are.',
-      ageQ: 'Are you 18 or over?', ageYes: 'I’m 18 or over', ageNo: 'I’m under 18', ageHidden: (n) => (n === 1 ? '1 result is for over-18s only.' : `${n} results are for over-18s only.`),
       view: 'View', listView: 'List', mapView: 'Map', calView: 'Calendar', distance: 'Distance',
       // El botón de vista de Explorar (`exploreSeeMap`, `exploreSeeCalendar`, `exploreSeeList` de la app).
       seeMap: 'See on the map', seeCal: 'See the calendar', seeList: 'See as a list',
@@ -1055,7 +1053,7 @@ function calendarioHtml({ items, dias = null, lang, S, link, mes, dia, hoy, delD
 //          (solo con Recomendado). En el calendario, «Por hora» / «Más cerca»
 //          en la cabecera del día; en Sitios, «Más cerca» / «Mejor valorados»
 //          en la cabecera de la lista; en el mapa, ninguno.
-// («Ocultar contenido +18» no está: la web pública nunca enseña +18.)
+// (Sin «Ocultar contenido +18»: desde Edad 18, 9-12, no hay +18.)
 //
 // Todo va en la URL. Las dos páginas leen las claves de los dos idiomas
 // (`?ciudad=` y `?city=`), así un enlace sirve aunque se cambie de idioma.
@@ -1422,13 +1420,6 @@ function resumenFiltros(e, S) {
  * Lista, Mapa o Calendario) o 'descubre' (el feed a pantalla completa, una
  * publicación por pantalla, como la pestaña 1 de la app).
  */
-/** Las páginas que cambian con la cookie de la edad (`klendar_18`): que
- * ninguna caché sirva a uno lo que se pintó para otro. */
-function conCookie(res) {
-  res.headers.set('vary', 'Cookie');
-  return res;
-}
-
 /** Ubicación aproximada por la conexión: ver `_lib/conexion.js`. */
 export { zonaDeConexion };
 
@@ -1462,11 +1453,10 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   if (url === ARRANQUE) return null; // compilaAlArrancar (page.js)
   const en = enDe(lang);
   const S = T(en);
-  // Contenido +18 (Iván, 2026-10-27): lo contestado en este navegador a
-  // «¿Tienes 18 años o más?» (con sesión, lo pone la cuenta: amigos.js). La
-  // base solo enseña +18 con «18 o más» (o con la pregunta apagada).
-  const edad = edadDeclarada(request);
-  const H = cabeceraEdad(edad);
+  // Edad 18 (Iván, 9-12-2026): ya no hay +18 ni pregunta aquí (la hace
+  // assets/edad.js en todas las páginas); la base recibe siempre «18 o más»
+  // (page.js `MAYOR`), así que la página es la misma para todos.
+  const H = null;
   const descubre = modo === 'descubre';
   const base = descubre ? discoverBase(lang) : exploreBase(lang);
   // «Sorteos» solo con el interruptor encendido (se pide a la vez que lo demás).
@@ -1498,14 +1488,13 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   const aprox = celdaZona ? KCe.centro(celdaZona) : null;
   if (aprox) { e.lat = aprox.lat; e.lng = aprox.lng; e.cerca = true; e.aprox = true; e.celda = celdaZona; }
   // Sin zona de la conexión (robots, fuera de España, sin dato) sale «Todas
-  // las ciudades», igual para todos. Con la zona o con la cookie de la edad,
-  // privada para el navegador (y para cualquier caché de por medio), pero la
-  // caché del borde la guarda igual (`x-klendar-borde`) con la celda de la
-  // conexión y la edad en su clave: nada de quien mira, ni su IP, ni su punto.
-  const cachePublica = (publica) => (aprox || edad ? 'private, max-age=0' : publica);
+  // las ciudades», igual para todos. Con la zona, privada para el navegador
+  // (y para cualquier caché de por medio), pero la caché del borde la guarda
+  // igual (`x-klendar-borde`) con la celda de la conexión en su clave: nada de quien mira, ni su IP, ni su punto.
+  const cachePublica = (publica) => (aprox ? 'private, max-age=0' : publica);
   const variaCon = (res) => {
     if (aprox) res.headers.set('vary', 'Cookie, CF-Connecting-IP');
-    if (aprox || edad) res.headers.set('x-klendar-borde', `s-maxage=${BORDE_S}`);
+    if (aprox) res.headers.set('x-klendar-borde', `s-maxage=${BORDE_S}`);
     return res;
   };
   const { q, city, cat, kind, price, when, soloDescuento, abierto, cerca, lat, lng, km, page, traits, tiempoOff, gustos, antesCierre, menuDia, comerAhora } = e;
@@ -1567,7 +1556,6 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
     // pide así).
     p_category: catsSel.length === 1 ? cat : null, p_q: q || null, p_open_now: abierto,
     ...(catsSel.length > 1 ? { p_categories: e.catIds || [] } : {}),
-    // +18: lo decide la base con la cabecera (`viewer_sees_adults()`).
     p_traits: traitsSitio.length ? traitsSitio : null,
     // «Mejor valorados» (migración 20261246100000); «Más cerca» es lo de siempre.
     ...(sort === 'rated' ? { p_sort: 'rated' } : {}),
@@ -1755,21 +1743,6 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   // Las tarjetas de negocio llevan su rango de precio.
   await conPrecios([...(sitios?.items || [])]);
   const total = res?.total || 0;
-  // «¿Tienes 18 años o más?» (Iván, 2026-10-27): sin contestar y con la
-  // pregunta encendida, solo donde de verdad hay algo +18 que no se ve (lo
-  // menos molesto: una línea, sin tapar nada, y nada si no hace falta).
-  // También en el calendario (Iván, 2026-11-04), que es lo primero que se
-  // ve en Explorar: la misma regla con la cuenta entera de lo que mira (el
-  // calendario trae como mucho 240, así que se cuentan los dos lados igual).
-  const cuenta18 = (H18) => rpc('public_explore', { ...argsExplore, p_limit: 1, p_offset: 0 }, H18).then((r) => Number(r?.total) || 0);
-  const ocultos18 = !edad && page === 1 && !mapa && !sitiosMapa && (await preguntaEdadEncendida())
-    ? await (negocios
-      ? rpc('public_places', { ...argsSitios(centroCiudad), p_limit: 1, p_offset: 0 }, cabeceraEdad('1')).then((r) => (Number(r?.total) || 0) - total)
-      : calendario
-        ? Promise.all([cuenta18(cabeceraEdad('1')), cuenta18(H)]).then(([con, sin]) => con - sin)
-        : cuenta18(cabeceraEdad('1')).then((n) => n - total))
-      .then((n) => Math.max(0, n)).catch(() => 0)
-    : 0;
   let paginas = mapa || calendario || sitiosMapa ? 1 : Math.max(1, Math.min(50, Math.ceil(total / POR_PAGINA)));
 
   // El mes y el día del calendario, dentro de lo que se puede mirar (este mes
@@ -2488,25 +2461,13 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
     : `<p class="hoja-nota">${esc(S.picksNone)}</p>`) : '';
 
   // En Explorar, sin ubicación ni ciudad: «Mira primero lo que tienes más cerca».
-  // Un solo aviso a la vez (Iván, 2026-10-28): con la pregunta de la edad, la
-  // ubicación espera (`data-tras-edad`, oculta) y sale al contestar «Soy
-  // menor»; con «18 o más» la página vuelve a cargarse y ya sale sola.
-  const trasEdad = ocultos18 ? ' data-tras-edad hidden' : '';
   // La franja de la ubicación (ver `invitaCerca`): sin «Cerca de ti» de
   // verdad (la zona aproximada de la conexión sí), ciudad, «Todas las
   // ciudades» ni la visita de «Más planes en …», en la primera página.
   const avisoUbic = (!cerca || e.aprox) && !city && !e.todas && !enVisita(e) && page === 1;
   const avisoCerca = sinDondeCerca
-    ? `<p class="cerca-aviso" data-cerca-falta${trasEdad}>${ic('cerca', 18)}<span>${esc(S.nearNeedsWhere)}</span>
+    ? `<p class="cerca-aviso" data-cerca-falta>${ic('cerca', 18)}<span>${esc(S.nearNeedsWhere)}</span>
         <button type="button" class="pill ink" data-cerca data-mas="${esc(`${K.sort}=${enIdioma('nearest', en)}`)}" data-err="${esc(S.nearNo)}">${esc(S.useLoc)}</button></p>`
-    : '';
-  // La pregunta de la edad (ver `ocultos18`): se guarda en una cookie de un
-  // año (`klendar_18`) y, con «18 o más», se vuelve a pedir la página.
-  const avisoEdad = ocultos18
-    ? `<div class="cerca-aviso edad-aviso" data-edad><span>${esc(S.ageHidden(ocultos18))} <strong>${esc(S.ageQ)}</strong></span>
-        <button type="button" class="pill ink" data-edad-si>${esc(S.ageYes)}</button>
-        <button type="button" class="pill" data-edad-no>${esc(S.ageNo)}</button></div>
-  <script src="/assets/edad.js?v=2" defer></script>`
     : '';
   // «Mira lo que hay cerca de ti · Activar» con su × (Iván, 25-11; RUNBOOK
   // §4zzz-ubicacion-web2): la franja de la app (`LocationBannerNotice`), en
@@ -2634,7 +2595,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
       },
     } : {}),
   })}</script>` : '';
-  const head = `${guardaFiltros({ ...e, vista, avisoUbic: avisoUbic ? (ocultos18 ? 2 : 1) : 0 }, lang, base, !descubre)}${vistosJs}${celdaJson}
+  const head = `${guardaFiltros({ ...e, vista, avisoUbic: avisoUbic ? 1 : 0 }, lang, base, !descubre)}${vistosJs}${celdaJson}
 <noscript><style>[data-cerca],[data-cerca-aviso]{display:none!important}</style></noscript>
 ${filtrado ? '<meta name="robots" content="noindex, follow">' : jsonLd}${descubre ? '' : `
 ${PARTIDOS_CSS}
@@ -2674,15 +2635,13 @@ ${GRUPOS_CSS}` : ''}`;
   <script src="/assets/avisos.js?v=4" defer></script>`
     : '';
   if (descubre) {
-    return variaCon(conCookie(html(publicPage({
+    return variaCon(html(publicPage({
       lang,
       path: `${base}`,
       title: S.disc,
       description: S.discLead,
       image: portada(items),
-      // En Descubre, la pregunta de la edad al final (nada encima de la
-      // publicación, salvo la fila y un aviso).
-      body: feedHtml({ S, en, lang, items, page, paginas, link, barra: `${barra}${hojaBuscar}${hojaSelecciones}`, final: `${avisoCerca}${avisoEdad}${final}`, vacio, resumenN, masFormas, avisos, vistos: conVistos }),
+      body: feedHtml({ S, en, lang, items, page, paginas, link, barra: `${barra}${hojaBuscar}${hojaSelecciones}`, final: `${avisoCerca}${final}`, vacio, resumenN, masFormas, avisos, vistos: conVistos }),
       actual: 'descubre',
       consultas: consultasIdioma,
       bodyClass: vacio ? 'pagina-descubre' : 'pagina-descubre pagina-feed',
@@ -2690,7 +2649,7 @@ ${GRUPOS_CSS}` : ''}`;
       // Con «Cerca de mí» la dirección lleva tu posición (?lat=&lng=): esa
       // página no pasa por el contador de visitas.
       contador: !cerca,
-    }), 200, cachePublica(`public, max-age=60, s-maxage=${BORDE_S}`))));
+    }), 200, cachePublica(`public, max-age=60, s-maxage=${BORDE_S}`)));
   }
 
   // ── Resultados de Explorar ──
@@ -2770,7 +2729,6 @@ ${GRUPOS_CSS}` : ''}`;
   ${hojaBuscar}
   ${invitaCerca}
   ${avisoCerca}
-  ${avisoEdad}
   ${resumenN}
   ${busqueda && (items.length || (sitios?.items || []).length) ? `<p class="resumen-orden" data-cualquier-distancia>${esc(S.anyDistance)}</p>` : ''}
   ${guiaHtml}
@@ -2789,7 +2747,7 @@ ${SITIOS_SCRIPTS}` : ''}`;
 
   // Una búsqueda concreta no aporta nada al índice de Google; la página
   // limpia sí.
-  return variaCon(conCookie(html(publicPage({
+  return variaCon(html(publicPage({
     lang,
     path: `${base}`,
     title: S.exp,
@@ -2801,7 +2759,7 @@ ${SITIOS_SCRIPTS}` : ''}`;
     bodyClass: 'pagina-explorar',
     head,
     contador: !cerca,
-  }), 200, cachePublica(`public, max-age=60, s-maxage=${BORDE_S}`))));
+  }), 200, cachePublica(`public, max-age=60, s-maxage=${BORDE_S}`)));
 }
 
 /**
@@ -3037,7 +2995,7 @@ export async function kidsPage(rawCity, lang) {
     // Los sitios de la ciudad que el negocio marca como aptos para niños (o con
     // zona infantil). Son un extra: si no llegan, la página sale igual.
     negociosPublicos(`select=id,slug,name,city&${filtroSitio}`
-      + '&amenities=ov.%7Bkids,play_area%7D&is_active=eq.true&adults_only=eq.false'
+      + '&amenities=ov.%7Bkids,play_area%7D&is_active=eq.true'
       + '&closed_indefinitely_at=is.null&closed_permanently_at=is.null&order=name.asc&limit=24').catch(() => []),
     lugarSeo(raw),
   ]);

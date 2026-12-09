@@ -293,38 +293,6 @@ function entPasoIncompleto(n) {
   return false;
 }
 
-/** ¿Tiene 18 años con esa fecha (`AAAA-MM-DD`)? Como `user_age_ok(…, 18)`
- * de la base: sin fecha, no. */
-function entMayorDeEdad(fecha, hoy = new Date()) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(fecha || ''));
-  if (!m) return false;
-  const limite = new Date(hoy.getFullYear() - 18, hoy.getMonth(), hoy.getDate());
-  return new Date(+m[1], +m[2] - 1, +m[3]) <= limite;
-}
-
-/** ¿Ya se ha mirado que tiene 18 años? (una vez por visita). */
-let ALTA_EDAD_OK = false;
-const ALTA_EDAD_NEGOCIO = 'Para dar de alta un negocio hace falta tener 18 años y la fecha de nacimiento en el perfil.';
-/** Los 18 años al empezar el alta de un negocio, un organizador o una
- * entidad (revisión 3-12, A87; antes, solo la entidad: un menor rellenaba
- * todo el negocio y fallaba al enviar). Si no llega, lo dice en [v] y da
- * false. La base lo vuelve a mirar al enviar (`adult_required`). Sin red,
- * sigue (lo dirá la base, como antes). Como la app (`_adultFor`). */
-async function altaEdadOk(v, entidad) {
-  if (ALTA_EDAD_OK || !ME?.id) return true;
-  let r = null;
-  try { r = await sb.from('profiles').select('birth_date').eq('id', ME.id).maybeSingle(); } catch { /* sin red */ }
-  if (!r || r.error) return true;
-  const fecha = r.data?.birth_date;
-  if (entMayorDeEdad(fecha)) { ALTA_EDAD_OK = true; return true; }
-  v.innerHTML = `<section class="vacio" aria-labelledby="entEdadT">
-    <h1 id="entEdadT">${esc(I18N.t(entidad ? 'Dar de alta una entidad' : 'Hace falta tener 18 años'))}</h1>
-    <p>${esc(I18N.t(entidad ? ENT_ERRORES.adult_required : ALTA_EDAD_NEGOCIO))}</p>
-    <div class="vacio-botones">${fecha ? '' : `<a class="btn primary" href="${APP_URL}/cuenta/perfil">${esc(I18N.t('Poner mi fecha de nacimiento'))}</a>`}
-      <a class="btn" href="/panel/alta">${esc(I18N.t('Atrás'))}</a></div></section>`;
-  return false;
-}
-
 async function entAlta(v, param) {
   // Al recargar a medias: lo guardado en el navegador (A88).
   if (!ALTA_ENT) {
@@ -334,9 +302,6 @@ async function entAlta(v, param) {
   const A = ALTA_ENT;
   const paso = Math.min(3, Math.max(1, parseInt(param, 10) || 1));
   for (let n = 1; n < paso; n++) if (entPasoIncompleto(n)) { go(`/panel/alta/entidad/${n}`); return; }
-  // Los 18 años, al empezar: antes se sabía al enviar, después de rellenarlo
-  // todo y subir el documento (§4zzz-propent). Ahora, para los tres (A87).
-  if (!(await altaEdadOk(v, true))) return;
   altaGuardaBorrador();
 
   const cuerpo = {

@@ -175,8 +175,10 @@ async function postRpc(fn, args, extra) {
   const ms = msDeMemo(fn, args, extra);
   const texto = await conMemo(fn, JSON.stringify(args ?? {}), ms, () => fetchBase(fn, `${CFG.url}/rest/v1/rpc/${fn}`, {
     method: 'POST',
-    // `extra`: p. ej. «18 o más» (`x-klendar-18`, ver `cabeceraEdad`).
-    headers: { apikey: CFG.key, 'Content-Type': 'application/json', ...(extra || {}) },
+    // Siempre «18 o más» (`x-klendar-18`): desde Edad 18 (Iván, 9-12) quien
+    // ve la web es mayor de edad (la pregunta, en assets/edad.js). Para una
+    // base sin la migración 20261298700000; con ella, da igual.
+    headers: { apikey: CFG.key, 'Content-Type': 'application/json', ...MAYOR, ...(extra || {}) },
     body: JSON.stringify(args),
   }));
   return JSON.parse(texto);
@@ -198,7 +200,7 @@ export async function rpcAll(fn, args, extra = null) {
 export async function rows(table, query) {
   const ms = msDeMemo(`tabla:${table}`, null, null);
   const texto = await conMemo(`tabla:${table}`, query, ms, () => fetchBase(table, `${CFG.url}/rest/v1/${table}?${query}`, {
-    headers: { apikey: CFG.key },
+    headers: { apikey: CFG.key, ...MAYOR },
   }));
   const data = JSON.parse(texto);
   return Array.isArray(data) ? data : [];
@@ -273,32 +275,14 @@ ${CONTADOR}
 }
 
 /**
- * Contenido +18 sin cuenta (Iván, 2026-10-27; GLOSARIO «Contenido para
- * mayores»): lo que se contestó a «¿Tienes 18 años o más?» en este navegador
- * (cookie `klendar_18`: '1' o '0'; con sesión, la pone la cuenta). null si
- * no se ha contestado.
+ * Edad 18 en todo (Iván, 9-12-2026): Klendar es solo para mayores de 18. La
+ * pregunta «¿Tienes 18 años o más?» la hace el navegador (assets/edad.js,
+ * cookie `klendar_18`) y con «No» tapa la página; el servidor pinta siempre
+ * como mayor de edad (la misma página para todos, que se puede guardar en la
+ * caché). `MAYOR` va en cada consulta a la base: sin la migración de Edad 18
+ * (prod), `viewer_sees_adults()` sigue mirando esta cabecera.
  */
-export function edadDeclarada(request) {
-  const m = /(?:^|;\s*)klendar_18=([01])(?![0-9])/.exec(request?.headers?.get('cookie') || '');
-  return m ? m[1] : null;
-}
-
-/** La cabecera que lee la base (`viewer_sees_adults()`) con «18 o más». */
-export const cabeceraEdad = (edad) => (edad === '1' ? { 'x-klendar-18': '1' } : null);
-
-/** El interruptor de la pregunta (`app_config.adults_gate`); 60 s en memoria.
- * Sin respuesta de la base, encendido. */
-let PUERTA = { valor: true, hasta: 0 };
-export async function preguntaEdadEncendida() {
-  if (Date.now() < PUERTA.hasta) return PUERTA.valor;
-  let valor = PUERTA.valor;
-  try {
-    const r = await rows('app_config', 'select=value&key=eq.adults_gate');
-    valor = !(Array.isArray(r) && r[0] && r[0].value && r[0].value.enabled === false);
-  } catch { /* lo último que se supo */ }
-  PUERTA = { valor, hasta: Date.now() + 60_000 };
-  return valor;
-}
+const MAYOR = { 'x-klendar-18': '1' };
 
 /** «Lo ya visto, al final» (Iván, 2026-10-28; `app_config.seen_last`,
  * `{"from": "2026-11-…T00:00:00+01:00"}`): encendido desde esa fecha, como

@@ -209,8 +209,8 @@
   },
   "regalo-cumpleanos": {
    "q": "Hi ha regal d'aniversari?",
-   "a": "Si un negoci que tens als preferits l'ofereix, sí: el dia del teu aniversari, a partir de les 9:00, t'arriba un avís i un codi de regal, que tens a Els teus codis → «Regals i cupons» i ensenyes al local. Un a l'any per negoci, i val els dies que digui el negoci. Cal tenir la teva data de naixement al perfil i el negoci als preferits des d'abans d'aquell dia. Si desactives «Regal d'aniversari» a Configuració → Notificacions, no t'arriba. Si el regal esmenta alcohol, només és per a majors d'edat.",
-   "v": "8e063ee089"
+   "a": "Si un negoci que tens als preferits l'ofereix, sí: el dia del teu aniversari, a partir de les 9:00, t'arriba un avís i un codi de regal, que tens a Els teus codis → «Regals i cupons» i ensenyes al local. Un a l'any per negoci, i val els dies que digui el negoci. Cal tenir la teva data de naixement al perfil i el negoci als preferits des d'abans d'aquell dia. Si desactives «Regal d'aniversari» a Configuració → Notificacions, no t'arriba.",
+   "v": "43e82f8bcd"
   },
   "alta-negocio": {
    "q": "Soc un negoci, com em dono d'alta?",
@@ -336,8 +336,8 @@
   },
   "cupon-proxima-visita": {
    "q": "Què és el cupó per a la propera visita?",
-   "a": "Un detall perquè tornin: l'actives a El meu negoci → «Cupó per a la propera visita» (també al <a href=\"/panel\">tauler web</a>) i, cada vegada que valides un bescanvi, aquella persona rep un cupó per a la seva propera visita: un descompte (del 5 al 50 %) o un regal. Val des de l'endemà durant els dies que triïs i es valida a «Valida codis», com els altres. Un per visita (dos codis el mateix dia en donen un) i com a màxim d'1 a 4 al mes per persona, el que triïs. El teu equip no en rep i, si esmenta alcohol, només el reben majors d'edat.",
-   "v": "19bdeabf30"
+   "a": "Un detall perquè tornin: l'actives a El meu negoci → «Cupó per a la propera visita» (també al <a href=\"/panel\">tauler web</a>) i, cada vegada que valides un bescanvi, aquella persona rep un cupó per a la seva propera visita: un descompte (del 5 al 50 %) o un regal. Val des de l'endemà durant els dies que triïs i es valida a «Valida codis», com els altres. Un per visita (dos codis el mateix dia en donen un) i com a màxim d'1 a 4 al mes per persona, el que triïs. El teu equip no en rep.",
+   "v": "be33c63b7b"
   },
   "primera-visita": {
    "q": "Puc fer una oferta només per a clients nous?",
@@ -346,8 +346,8 @@
   },
   "cumpleanos-negocio": {
    "q": "Puc fer un regal d'aniversari?",
-   "a": "Sí, a El meu negoci → «Regal d'aniversari» (també al <a href=\"/panel\">tauler web</a>): activa «Fes un regal d'aniversari» i escriu què regales i quants dies val. El dia del seu aniversari, a partir de les 9:00 a l'hora del teu negoci, a qui et té als preferits li arriba un avís i un codi de regal, que valides com qualsevol altre. Un a l'any per persona, i el teu equip no el rep. No pot ser tabac ni apostes i, si esmenta alcohol, només el reben majors d'edat. Allà veus a quantes persones pot arribar durant l'any i quants se n'han bescanviat. El canvia el propietari o un encarregat.",
-   "v": "a5d806b390"
+   "a": "Sí, a El meu negoci → «Regal d'aniversari» (també al <a href=\"/panel\">tauler web</a>): activa «Fes un regal d'aniversari» i escriu què regales i quants dies val. El dia del seu aniversari, a partir de les 9:00 a l'hora del teu negoci, a qui et té als preferits li arriba un avís i un codi de regal, que valides com qualsevol altre. Un a l'any per persona, i el teu equip no el rep. No pot ser tabac ni apostes. Allà veus a quantes persones pot arribar durant l'any i quants se n'han bescanviat. El canvia el propietari o un encarregat.",
+   "v": "4ebfb01899"
   },
   "varios-locales": {
    "q": "Puc portar diversos locals amb un sol compte?",

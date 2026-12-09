@@ -350,10 +350,6 @@ function rrppEnganchaInvitaciones(lista, repinta) {
       const motivo = {
         expired: t('Esta invitación ha caducado.'),
         not_found: t('Esta invitación ha caducado.'),
-        min_age_16: EN ? `To be a promoter for ${negocio} you need to be 16 and have your date of birth in your profile.`
-          : `Para ser RRPP de ${negocio} hace falta tener 16 años y la fecha de nacimiento en tu perfil.`,
-        adult_required: EN ? `${negocio} is 18+: to be its promoter you need to be 18 and have your date of birth in your profile.`
-          : `${negocio} es +18: para ser su RRPP hace falta tener 18 años y la fecha de nacimiento en tu perfil.`,
         account_suspended: t('Tu cuenta está suspendida y no puede publicar ni canjear. Si crees que es un error, escribe a info@klendar.app.'),
       }[e.clave];
       toast(motivo || e.message, true);

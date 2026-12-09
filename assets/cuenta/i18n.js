@@ -1625,4 +1625,6 @@ const APP_EN = {
   "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te queda 1.": "Their “I'm going” takes one of your places and you go in with your code. 1 left.",
   "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te quedan {n}.": "Their “I'm going” takes one of your places and you go in with your code. {n} left.",
   "El negocio retira esta tarjeta: ya no da sellos. Pide y usa tu premio antes del {date}.": "The business is retiring this card: it no longer gives stamps. Claim and use your reward before {date}.",
+  "Para usar Klendar hay que tener 18 años o más.": "You need to be 18 or older to use Klendar.",
+  "Para usar Klendar hay que tener 18 años o más y aceptar los términos. Solo te lo preguntamos una vez.": "To use Klendar you need to be 18 or older and accept the terms. We only ask once.",
 };

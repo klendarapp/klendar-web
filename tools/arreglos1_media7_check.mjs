@@ -6,7 +6,8 @@
 //   A85  eliminar la cuenta dice el equipo y las listas de RRPP que deja;
 //   A86  un enlace de RRPP caducado o en pausa: QR atenuado, aviso y sin
 //        «Compartir» (fuera de horario, sí);
-//   A87  un menor no empieza el alta de un local;
+//   A87  desde Edad 18 (Iván, 9-12-2026) ya no se mira la edad al empezar
+//        el alta (todas las cuentas tienen 18): el formulario, sin más;
 //   A88  el alta a medias se guarda, sigue al recargar y «Seguir con tu
 //        alta» / «Descartar»;
 //   A89  /panel?alta=1 con negocio abre el alta.
@@ -189,13 +190,12 @@ try {
     await ctx.close();
   }
 
-  // ── A87: los 18 años al empezar el alta de un local ─────────────────────
+  // ── A87 (Edad 18): el alta de un local empieza sin mirar la edad ──────
   {
-    const { ctx, p, errores } = await contexto(nav, { nacimiento: '2015-01-01' });
+    const { ctx, p, errores } = await contexto(nav, { nacimiento: null });
     await p.goto(`${BASE}/panel/alta/local`, { waitUntil: 'networkidle' });
-    await p.waitForSelector('#entEdadT');
-    ok(/Hace falta tener 18 años/.test(await p.locator('#entEdadT').innerText()), 'A87: un menor no empieza el alta de un local');
-    ok(await p.locator('[name=name]').count() === 0, 'A87: sin el formulario');
+    await p.waitForSelector('[name=name]');
+    ok(await p.locator('#entEdadT').count() === 0, 'A87: sin «Hace falta tener 18 años» (Edad 18)');
     ok(!errores.length, `A87 sin errores (${errores.join(' | ')})`);
     await ctx.close();
   }

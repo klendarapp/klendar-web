@@ -209,7 +209,6 @@ function momentoQr(v, s) {
     <div class="card momento-qr">
       <p class="muted">${esc(`${s.business?.name || BIZ.name} te da:`)}</p>
       <h2 class="momento-que">${esc(momentoQue(s))}</h2>
-      ${s.adults_only ? `<p><b>${esc(I18N.t('Solo para mayores de 18'))}</b></p>` : ''}
       <div class="momento-caja" id="momentoCaja" role="img" aria-label="QR"></div>
       <p class="muted" id="momentoCambia" aria-hidden="true"></p>
       <p class="muted" id="momentoAyuda">Escanéalo con la app de Klendar o con la cámara del móvil</p>

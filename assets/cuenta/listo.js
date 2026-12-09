@@ -28,7 +28,6 @@ const LISTO_ERR = {
   orders_paused: 'Ahora no se pueden pedir avisos aquí',
   orders_ended: 'Los avisos han terminado por hoy',
   team: 'Eres del equipo de este local.',
-  adults_only: 'Solo para mayores de 18 años.',
   bad_code: 'Este código ya no vale',
 };
 /** Por qué no deja apuntarse un código (`reason` de la base). */
@@ -247,7 +246,6 @@ RUTAS.listo = async ([code]) => {
     : `<a class="pill accent" href="/cuenta/entrar?siguiente=${encodeURIComponent(`listo/${codigo}`)}">${esc(t('Entrar para que te avisemos'))}</a>`}
         </div>
         <p class="muted cola-ayuda">${esc(t('Es el número que te dicen en el mostrador.'))}</p>
-        ${b.adults_only ? `<p class="muted cola-ayuda">${esc(t('Solo para mayores de 18 años.'))}</p>` : ''}
       </section>`);
     $('#listo-pedir')?.addEventListener('click', (ev) => pedir(ev.currentTarget));
   };

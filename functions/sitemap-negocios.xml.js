@@ -7,7 +7,7 @@ import { sorteosAbiertos } from './_lib/sorteos.js';
 // los sorteos abiertos (/sorteo/<id> y /en/giveaway/<id>).
 //
 // Solo los negocios que cualquiera puede ver (activos y verificados: lo que
-// deja leer la base sin cuenta) y ninguno +18, ni el de revisión de las
+// deja leer la base sin cuenta), ni el de revisión de las
 // tiendas, ni cerrado o parado por el cobro, cuyas fichas van con noindex. Tampoco las cuentas de sistema «Agenda pública
 // de…» (`entity_kind = 'public_agenda'`), que se quitaron el 12-11-2026
 // (migración 20261276100000 de la app): hasta que esa migración llegue a prod,
@@ -32,7 +32,7 @@ export async function onRequestGet(ctx) {
     const filas = [];
     for (let desde = 0; desde < MAXIMO; desde += POR_PAGINA) {
       const pagina = await negociosPublicos('select=slug,updated_at'
-        + '&is_active=eq.true&verification_status=eq.verified&adults_only=eq.false'
+        + '&is_active=eq.true&verification_status=eq.verified'
         + '&or=(entity_kind.is.null,entity_kind.neq.public_agenda)'
         + '&closed_indefinitely_at=is.null&closed_permanently_at=is.null'
         + `&order=created_at.asc,id.asc&offset=${desde}&limit=${POR_PAGINA}`);

@@ -297,7 +297,6 @@ const ERRORES = {
   offer_not_active: 'Esta oferta ya no está activa.',
   not_started: 'Esta oferta todavía no ha empezado.',
   outside_window: 'Esta oferta ya ha terminado.',
-  adults_only: 'Esta oferta es solo para mayores de 18 años.',
   already_redeemed: 'Ya has canjeado esta oferta.',
   // Del equipo del negocio: sus códigos no se validan allí (revisión de códigos, 15-11).
   team_member: 'Eres del equipo de este negocio: tus códigos no se pueden validar aquí.',
@@ -396,12 +395,6 @@ async function sesion() {
 }
 /** «Cerrar sesión» pulsado aquí (lo de después lo pinta él). */
 let SALIENDO = false;
-/** Borra la cookie `klendar_18` (la respuesta a «¿Tienes 18 años o más?»). */
-function borraCookieEdad() {
-  try {
-    document.cookie = `klendar_18=; Max-Age=0; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
-  } catch { /* sin cookies */ }
-}
 sb.auth.onAuthStateChange((ev, s) => {
   const antes = YO?.id || null;
   YO = s?.user || null;
@@ -455,7 +448,6 @@ sb.auth.onAuthStateChange((ev, s) => {
     // La cookie de la edad la pone la cuenta mientras hay sesión: al salir,
     // fuera, para que en este navegador no siga valiendo la de la cuenta
     // (política de cookies, RF22).
-    borraCookieEdad();
     // Sin pulsar «Cerrar sesión» (caducó, o se salió en otra pestaña): lo
     // pintado era de la persona; se vuelve al principio, sin cuenta.
     if (!SALIENDO) vuelve('');
@@ -595,7 +587,7 @@ async function botonGoogle(siguiente, destino = '/cuenta') {
 
 // ── Un último paso: términos y edad ───────────────────────────────────────
 // Quien entra con Google no pasa por el alta: sin esto no constaba que
-// aceptase los términos ni sabíamos si tiene 14 años. Se pregunta una vez.
+// aceptase los términos ni sabíamos si tiene 18 años. Se pregunta una vez.
 // Y si aceptó una versión anterior a la vigente, se le vuelve a pedir
 // («Hemos actualizado los términos y la privacidad»).
 // La versión vigente la decide la base (`app_config.terms`, `my_consents`
@@ -1010,36 +1002,7 @@ function ajustesSinSesion() {
       ${KL_IDIOMAS.map((l) => `<a class="fila" href="/cuenta/idioma?lang=${l}" lang="${l}" data-lang="${l}" translate="no"${l === ahora ? ' aria-current="true"' : ''}>
         <span class="fila-t"><b>${KL_NOMBRE_IDIOMA[l]}</b></span>${l === ahora ? `<span class="estado">${esc(t('Elegido'))}</span>` : ''}</a>`).join('')}
     </div>
-    ${edadSinSesionHtml()}
     <p class="nota-cal">${esc(t('Para lo demás (notificaciones, privacidad, tu cuenta…), entra en Klendar.'))}</p>`);
-  view.querySelectorAll('[data-edad-v]').forEach((b) => b.addEventListener('click', () => {
-    ponEdadSinSesion(b.dataset.edadV);
-    ajustesSinSesion();
-    view.querySelector(`[data-edad-v="${b.dataset.edadV}"]`)?.focus();
-  }));
-}
-
-// «Edad» sin sesión (revisión del 3-12, A91): lo contestado a «¿Tienes 18
-// años o más?» (la cookie `klendar_18` de un año, assets/edad.js) se puede
-// cambiar; antes, quien tocaba «Soy menor» por error se quedaba sin ver lo +18
-// un año. Solo si ya se ha contestado, como la app.
-const edadSinSesion = () => (document.cookie.match(/(?:^|;\s*)klendar_18=([01])/) || [])[1] || null;
-function ponEdadSinSesion(v) {
-  try {
-    document.cookie = `klendar_18=${v === '1' ? '1' : '0'}; Max-Age=31536000; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
-  } catch { /* sin cookies */ }
-}
-function edadSinSesionHtml() {
-  const v = edadSinSesion();
-  if (!v) return '';
-  const op = (val, txt) => `<button type="button" class="fila" data-edad-v="${val}" aria-pressed="${v === val}">
-      <span class="fila-t"><b>${esc(txt)}</b></span>${v === val ? `<span class="estado">${esc(t('Elegido'))}</span>` : ''}</button>`;
-  return `<h2 class="seccion-t">${esc(t('Edad'))}</h2>
-    <div class="lista" id="edadSinSesion" role="group" aria-label="${esc(t('Edad'))}">
-      ${op('1', t('Tengo 18 años o más'))}
-      ${op('0', t('Soy menor'))}
-    </div>
-    <p class="nota-cal">${esc(t('Con «Soy menor» no ves lo que es solo para mayores de 18. Se guarda en este navegador.'))}</p>`;
 }
 
 // La misma disposición que la pestaña Cuenta de la app: quién eres arriba,
@@ -1274,14 +1237,14 @@ const VALIDA = {
   correo: (v) => (!String(v).trim() ? t('Obligatorio')
     : CORREO_OK.test(String(v).trim()) ? null : t('Ese correo no parece válido')),
   clave: (v) => (!v ? t('Obligatorio') : v.length < 8 ? t('Mínimo 8 caracteres') : null),
-  // 14 años (LOPDGDD art. 7), como AuthForm.birthDate.
-  // Como el selector de la app: de hace 110 años a hoy (y 14 como mínimo).
+  // 18 años (Edad 18, Iván 9-12), como AuthForm.birthDate. La base también
+  // lo mira (`too_young`). Como el selector de la app: de hace 110 años a hoy.
   // `texto` es lo escrito en campoNacimiento (15/03/1980).
   nacimiento: (texto) => {
     if (!String(texto).trim()) return t('Obligatorio');
     const v = isoDeFecha(texto);
     if (!v || v < `${new Date().getFullYear() - 110}-01-01` || v > hoyISO()) return t('Revisa la fecha');
-    return edadDe(v) < 14 ? (EN ? 'You need to be at least 14 to use Klendar' : 'Necesitas tener al menos 14 años para usar Klendar') : null;
+    return edadDe(v) < 18 ? (EN ? 'You need to be at least 18 to use Klendar' : 'Necesitas tener al menos 18 años para usar Klendar') : null;
   },
   terminos: (v) => (v ? null : t('Tienes que aceptar los términos y la política de privacidad.')),
 };
@@ -1983,7 +1946,7 @@ function pantallaConfirma({ email, destino, recienEnviado, titulo, texto, alConf
 }
 
 // ── Registrarse ───────────────────────────────────────────────────────────
-// Lo mismo que pide la app: nombre, fecha de nacimiento (14 años o más),
+// Lo mismo que pide la app: nombre, fecha de nacimiento (18 años o más),
 // términos y, aparte, si quiere novedades.
 RUTAS.registro = async (_p, params) => {
   const siguiente = params.get('siguiente') || '';
@@ -3482,7 +3445,7 @@ async function avisoEdad(id, rp, volver) {
       YO?.id ? sb.from('profiles').select('birth_date').eq('id', YO.id).maybeSingle().then((r) => r.data, () => null) : null,
     ]);
     const o = Array.isArray(fila) ? fila[0] : fila;
-    need = window.KlendarMarcas?.edadDe(o?.adults_only, m?.min_age) ?? null;
+    need = window.KlendarMarcas?.edadDe(false, m?.min_age) ?? null;
     nac = p?.birth_date || null;
     // El día del evento en Madrid (como la app, en la hora del móvil); una
     // oferta, hoy.
@@ -4292,12 +4255,7 @@ RUTAS.tarjetas = async (_partes, params = new URLSearchParams()) => {
   }
 
   $$('[data-premio]').forEach((b) => { b.onclick = () => ocupado(b, async () => {
-    // A45: un premio con alcohol, solo a mayores de 18 (la base dice `adults_only`).
-    const r = await llamar('claim_stamp_reward', { p_card: b.dataset.premio }).catch((e) => {
-      throw e?.clave === 'adults_only'
-        ? Object.assign(new Error(t('Este premio es para mayores de 18: según tu fecha de nacimiento, aún no puedes pedirlo.')), { clave: e.clave })
-        : e;
-    });
+    const r = await llamar('claim_stamp_reward', { p_card: b.dataset.premio });
     const qr = window.qrcode(0, 'M');
     qr.addData(`https://klendar.app/r/${r.code}`);
     qr.make();

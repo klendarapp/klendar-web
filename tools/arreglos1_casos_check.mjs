@@ -2,9 +2,9 @@
 // (RUNBOOK de la app, «Grupo 5, primera mitad»; tool/arreglos1_casos_smoke.py
 // prueba la base):
 //
-//   A14  Una publicación +18 a quien es menor: «Solo para mayores de 18»,
-//        no «ya no está» (`offer_adults_gate` con sesión; sin sesión, la
-//        pregunta de la edad y, con «Soy menor», lo mismo).
+//   A14  Desde Edad 18 (Iván, 9-12-2026) no hay +18: la ficha es la misma
+//        para todos y, sin cuenta, assets/edad.js pregunta «¿Tienes 18 años
+//        o más?» (con «No», «Klendar es para mayores de 18» tapa la página).
 //   A21  Un evento pasa al acabar (`moment` de `my_saved_offers`), no al
 //        empezar.
 //   A34  Reservar y mandar respuestas y teléfono de una vez (`start_booking`;
@@ -165,18 +165,18 @@ const edadJs = lee('assets/edad.js');
   }
 }
 
-// A14 — la ficha +18 pintada por las Functions.
+// A14 — Edad 18: la ficha de lo que era +18, la misma para todos.
 {
   const mas18 = PLANES.find((p) => p.adults_only);
-  ok('A14. hay una publicación +18 en los datos de mentira', !!mas18);
+  ok('A14. hay una publicación que era +18 en los datos de mentira', !!mas18);
   const NO_EXISTE = 'a9000000-0000-4000-8000-000000009999';
-  ok('A14. «Soy menor» en la pregunta enseña lo de detrás (sin salir a otra página)', /\[data-tras-edad\]/.test(edadJs));
+  ok('A14. assets/edad.js tapa la página con «No» y deja corregirlo con la fecha', /\[data-edad-fuera\]/.test(edadJs) && /data-edad-fecha/.test(edadJs) && /< 18/.test(edadJs));
   let web = null;
   try {
     web = await webConDatos({
       puerto: 8931,
       rpc: {
-        // Como la base: lo +18 solo con «18 o más» (`x-klendar-18`) o con sesión de mayor.
+        // Como la base de antes: lo +18 solo con «18 o más» (`x-klendar-18`).
         offer_detail: (a, req) => {
           const o = PLANES.find((x) => x.id === a.p_id);
           const mayor = req?.headers?.['x-klendar-18'] === '1';
@@ -187,21 +187,15 @@ const edadJs = lee('assets/edad.js');
     });
     const pide = async (ruta, cab = {}) => {
       const r = await fetch(`${web.BASE}${ruta}`, { headers: cab, redirect: 'manual' });
-      return { status: r.status, txt: await r.text(), cc: r.headers.get('cache-control') || '', robots: r.headers.get('x-robots-tag') || '' };
+      return { status: r.status, txt: await r.text(), cc: r.headers.get('cache-control') || '' };
     };
+    for (const [nombre, cab] of [['sin contestar', {}], ['con «No»', { cookie: 'klendar_18=0' }], ['con «18 o más»', { cookie: 'klendar_18=1' }], ['con sesión', { 'x-klendar-sesion': 'a.b.c' }]]) {
+      const r = await pide(`/o/${mas18.id}`, cab);
+      ok(`A14. ${nombre}: la ficha (la base recibe siempre «18 o más»)`, r.status === 200 && r.txt.includes(mas18.title) && !/data-solo-mayores/.test(r.txt), `${r.status}`);
+    }
     const sin = await pide(`/o/${mas18.id}`);
-    ok('A14. sin contestar la edad: la pregunta', sin.status === 200 && /data-edad/.test(sin.txt), `${sin.status}`);
-    ok('A14. …con «Solo para mayores de 18» escondido detrás (para «Soy menor»)', /data-solo-mayores data-tras-edad hidden/.test(sin.txt) && !/data-edad-salir/.test(sin.txt));
-    const menor = await pide(`/o/${mas18.id}`, { cookie: 'klendar_18=0' });
-    ok('A14. con «Soy menor»: «Solo para mayores de 18», no «ya no está»', menor.status === 200 && /Solo para mayores de 18/.test(menor.txt) && /data-solo-mayores(?! data-tras-edad)/.test(menor.txt), `${menor.status}`);
-    ok('A14. …fuera de los buscadores y sin caché', /noindex/.test(menor.txt) && /no-store/.test(menor.cc));
-    const menorEn = await pide(`/en/o/${mas18.id}`, { cookie: 'klendar_18=0' });
-    ok('A14. …en inglés', /Over-18s only/.test(menorEn.txt));
-    const mayor = await pide(`/o/${mas18.id}`, { cookie: 'klendar_18=1' });
-    ok('A14. con «18 o más»: la ficha', mayor.status === 200 && mayor.txt.includes(mas18.title) && !/data-solo-mayores/.test(mayor.txt), `${mayor.status}`);
-    const cuentaMenor = await pide(`/o/${mas18.id}`, { 'x-klendar-sesion': 'a.b.c' });
-    ok('A14. con una cuenta de menor: «Solo para mayores de 18»', cuentaMenor.status === 200 && /Solo para mayores de 18/.test(cuentaMenor.txt) && !/data-tras-edad hidden/.test(cuentaMenor.txt) && /no-store/.test(cuentaMenor.cc), `${cuentaMenor.status}`);
-    ok('A14. …preguntando a `offer_adults_gate` con su sesión', web.llamadas.some((l) => l.fn === 'offer_adults_gate' && l.args.p_id === mas18.id));
+    ok('A14. la pregunta y la pantalla de «No», ocultas hasta que decida assets/edad.js', /data-edad hidden/.test(sin.txt) && /data-edad-fuera hidden/.test(sin.txt) && /\/assets\/edad\.js/.test(sin.txt));
+    ok('A14. nadie pregunta ya a `offer_adults_gate`', !web.llamadas.some((l) => l.fn === 'offer_adults_gate'));
     const nada = await pide(`/o/${NO_EXISTE}`, { 'x-klendar-sesion': 'a.b.c' });
     ok('A14. lo que de verdad ya no está, sigue en «ya no está»', nada.status === 404 && !/Solo para mayores/.test(nada.txt), `${nada.status}`);
   } catch (e) {

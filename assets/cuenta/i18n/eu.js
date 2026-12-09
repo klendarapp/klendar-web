@@ -2562,5 +2562,9 @@ KL_DIC('eu', {
   "Ya tengo plaza para ti": "Badut plaza bat zuretzat",
   "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te queda 1.": "Bere «Banoa»-k zure plazetako bat hartzen du eta zure kodearekin sartzen zarete. 1 geratzen zaizu.",
   "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te quedan {n}.": "Bere «Banoa»-k zure plazetako bat hartzen du eta zure kodearekin sartzen zarete. {n} geratzen zaizkizu.",
-  "El negocio retira esta tarjeta: ya no da sellos. Pide y usa tu premio antes del {date}.": "Negozioak txartel hau kentzen du: ez du zigilurik ematen. Eskatu eta erabili saria {date} baino lehen."
+  "El negocio retira esta tarjeta: ya no da sellos. Pide y usa tu premio antes del {date}.": "Negozioak txartel hau kentzen du: ez du zigilurik ematen. Eskatu eta erabili saria {date} baino lehen.",
+  "Necesitas tener al menos 18 años para usar Klendar": "Gutxienez 18 urte izan behar dituzu Klendar erabiltzeko",
+  "Para usar Klendar hay que tener 18 años o más.": "Klendar erabiltzeko 18 urte edo gehiago izan behar dituzu.",
+  "Para usar Klendar hay que tener 18 años o más y aceptar los términos. Solo te lo preguntamos una vez.": "Klendar erabiltzeko, 18 urte edo gehiago izan behar dituzu eta baldintzak onartu. Behin bakarrik galdetuko dizugu.",
+  "Comprueba la edad en la puerta: +{age}": "Egiaztatu adina atean: +{age}"
 });

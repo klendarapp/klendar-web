@@ -11,7 +11,7 @@
 import { enDe, nombreEn, rx, trObj, tx } from './traduce.js';
 import { categoriasSinFoto } from './sinfoto.js';
 import { enlaceCuenta } from './cuenta.js';
-import { ARRANQUE, cabeceraEdad, compilaAlArrancar, edadDeclarada, esc, fmtWhen, html, isUuid, preguntaEdadEncendida, rpc, rpcAll, rows, supabasePublic, jsonEnScript } from './page.js';
+import { ARRANQUE, compilaAlArrancar, esc, fmtWhen, html, isUuid, rpc, rpcAll, rows, supabasePublic, jsonEnScript } from './page.js';
 import KZ from '../../assets/zona.js';
 import { decodeSeg,
   agendaBase, BASE, benefit, bizPath, breadcrumbLd, cityLinks, citySeg, datosDeNegocios, discoverBase, exploreBase,
@@ -265,43 +265,24 @@ function traducir(lang, ...pedir) {
 }
 
 /**
- * La ficha de una publicación. Si es +18 (Iván, 2026-10-27): con «18 o más»
- * en este navegador (cookie `klendar_18`) o con sesión de mayor, se ve; sin
- * contestar, «¿Tienes 18 años o más?» en su lugar (`puertaEdad`); con «Soy
- * menor», la de siempre de «ya no está».
+ * La ficha de una publicación. Sin +18 desde Edad 18 (Iván, 9-12-2026):
+ * quien ve la web es mayor de edad (la pregunta la hace assets/edad.js y el
+ * servidor pinta siempre como mayor; page.js `MAYOR`).
  */
 export async function offerPage(id, lang, rpRaw = '', request = null) {
-  const edad = edadDeclarada(request);
   // Con la sesión de quien la pide (`/assets/ficha-con-codigo.js`, desde el
   // «ya no está»): quien tiene código o reserva la ve aunque esté en pausa o
   // el local cerrado hoy (migración 20261282800000 de la app). Solo para él:
   // sin caché y fuera de los buscadores.
   const sesion = sesionDeFicha(request);
   if (sesion) {
-    let res = await fichaOferta(id, lang, rpRaw, { ...(cabeceraEdad(edad) || {}), Authorization: `Bearer ${sesion}` }, true);
-    // A14: una cuenta de menor y una publicación +18 (`offer_adults_gate`,
-    // migración 20261297500000 de la app): «Solo para mayores de 18».
-    if (res.status === 404 && isUuid(id)) {
-      const solo = await rpc('offer_adults_gate', { p_id: id, p_rp: KR.codigoValido(rpRaw) || null }, { Authorization: `Bearer ${sesion}` }).catch(() => null);
-      if (solo === true) res = soloMayores(lang, `${pre(lang)}/o/${id}`);
-    }
+    const res = await fichaOferta(id, lang, rpRaw, { Authorization: `Bearer ${sesion}` }, true);
     res.headers.set('cache-control', 'private, no-store');
     res.headers.set('vary', 'x-klendar-sesion, Cookie');
     res.headers.set('x-robots-tag', 'noindex');
     return res;
   }
-  const res = await fichaOferta(id, lang, rpRaw, cabeceraEdad(edad));
-  // A14: +18 y sin «18 o más» en este navegador. Sin contestar, la pregunta;
-  // con «Soy menor», «Solo para mayores de 18» (antes, «ya no está»).
-  if (res.status === 404 && edad !== '1' && isUuid(id) && (await preguntaEdadEncendida())) {
-    const o18 = await rpc('offer_detail', { p_id: id, p_rp: KR.codigoValido(rpRaw) || null }, cabeceraEdad('1')).catch(() => null);
-    if (o18?.adults_only) return edad ? soloMayores(lang, `${pre(lang)}/o/${id}`) : puertaEdad(lang, `${pre(lang)}/o/${id}`);
-  }
-  if (edad) {
-    res.headers.set('vary', 'Cookie');
-    res.headers.set('cache-control', 'private, max-age=0');
-  }
-  return res;
+  return fichaOferta(id, lang, rpRaw, null);
 }
 
 /** El token de la sesión que manda `/assets/ficha-con-codigo.js`
@@ -315,57 +296,6 @@ export function sesionDeFicha(request) {
  * vuelve a pedir con ella (quien tiene código o reserva sí la ve). */
 const fichaConCodigo = (id) => `<span hidden data-ficha-codigo="${esc(id)}"></span>
 <script src="/assets/ficha-con-codigo.js?v=1" defer></script>`;
-
-/** «Solo para mayores de 18» (A14): una publicación +18 abierta por un menor
- * (con «Soy menor» o una cuenta de menor), en vez de «ya no está». Como la
- * app (`OfferGoneView`). Con `oculto`, escondido tras la pregunta de la edad
- * (`[data-tras-edad]`: «Soy menor» lo enseña). */
-function bloqueSoloMayores(lang, oculto = false) {
-  const en = enDe(lang);
-  const S = trObj(en, { t: 'Solo para mayores de 18', b: 'Este plan es solo para mayores de 18. Seguro que hay otra cosa para ti cerca.', exp: 'Ver qué hay ahora', agenda: 'Agenda local' },
-    { t: 'Over-18s only', b: 'This plan is for over-18s only. There is probably something else for you nearby.', exp: "See what's on now", agenda: "What's on" });
-  return `<section class="vacio" data-solo-mayores${oculto ? ' data-tras-edad hidden' : ''}>
-    <h1>${esc(S.t)}</h1>
-    <p>${esc(S.b)}</p>
-    <div class="vacio-botones"><a class="pill accent" href="${exploreBase(lang)}">${esc(S.exp)}</a>
-      <a class="pill" href="${agendaBase(lang)}">${esc(S.agenda)}</a></div>
-  </section>`;
-}
-
-function soloMayores(lang, path) {
-  const en = enDe(lang);
-  const t = trObj(en, { t: 'Solo para mayores de 18' }, { t: 'Over-18s only' }).t;
-  const r = html(publicPage({
-    lang, path, body: `
-  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a></p>
-  ${bloqueSoloMayores(lang)}`,
-    title: t, description: t, head: '<meta name="robots" content="noindex">',
-  }), 200, 'no-store');
-  r.headers.set('vary', 'Cookie');
-  return r;
-}
-
-/** «¿Tienes 18 años o más?» en lugar de una ficha +18 (sin indexar). Con
- * «Soy menor», «Solo para mayores de 18» ahí mismo (A14; antes, a Explorar). */
-function puertaEdad(lang, path) {
-  const en = enDe(lang);
-  const S = trObj(en, { t: '¿Tienes 18 años o más?', b: 'Este plan es solo para mayores de 18. Solo te lo preguntamos esta vez y la respuesta se queda en este navegador.', si: 'Tengo 18 años o más', no: 'Soy menor' }, { t: 'Are you 18 or over?', b: 'This plan is for over-18s only. We only ask once, and your answer stays in this browser.', si: 'I’m 18 or over', no: 'I’m under 18' });
-  const body = `
-  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a></p>
-  <section class="vacio" data-edad>
-    <h1>${esc(S.t)}</h1>
-    <p>${esc(S.b)}</p>
-    <div class="vacio-botones"><button type="button" class="pill ink" data-edad-si>${esc(S.si)}</button>
-      <button type="button" class="pill" data-edad-no>${esc(S.no)}</button></div>
-  </section>
-  ${bloqueSoloMayores(lang, true)}
-  <script src="/assets/edad.js?v=2" defer></script>`;
-  const r = html(publicPage({
-    lang, path, body, title: S.t, description: S.b, head: '<meta name="robots" content="noindex">',
-  }), 200, 'no-store');
-  r.headers.set('vary', 'Cookie');
-  return r;
-}
 
 async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   if (id === ARRANQUE) return null; // compilaAlArrancar (page.js)
@@ -545,7 +475,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
     o.is_boosted ? `<span class="badge">${S.boostedBadge}</span>` : '',
     antesDeCerrar ? `<span class="badge">${S.beforeClosing}</span>` : '',
     o.is_trending ? `<span class="badge">${S.hot}</span>` : '',
-    // La edad (+18, o la de «Para ir»: «+21», «+16»): la pone abajo, con
+    // La edad (la de «Para ir»: «+21», «+25»): la pone abajo, con
     // las marcas (`KM.etiquetaEdad`, la misma que la app y el panel).
     '<!--edad-->',
     deRrpp ? `<span class="badge">${tx(en, 'Oferta de RRPP', 'Promoter offer')}</span>` : '',
@@ -572,10 +502,10 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   // Las marcas de la publicación (las mismas que la app).
   const M = KM.t(lang);
   const marcas = (await marcasP) || {};
-  const edadTxt = KM.etiquetaEdad(o.adults_only, marcas.min_age, lang);
+  const edadTxt = KM.etiquetaEdad(false, marcas.min_age, lang);
   // `data-edad-marca`, no `data-edad`: ese es la pregunta «¿Tienes 18 años o más?» (assets/edad.js la busca).
   const badgesEdad = badges.replace('<!--edad-->', edadTxt
-    ? `<span class="badge" data-edad-marca aria-label="${esc(KM.etiquetaEdadA11y(o.adults_only, marcas.min_age, lang))}">${esc(edadTxt)}</span>` : '');
+    ? `<span class="badge" data-edad-marca aria-label="${esc(KM.etiquetaEdadA11y(false, marcas.min_age, lang))}">${esc(edadTxt)}</span>` : '');
   const sellosMarca = [
     marcas.charity ? `<span class="badge" title="${esc(M.charityHint)}">${esc(M.charity)}</span>` : '',
     marcas.solo ? `<span class="badge">${esc(M.solo)}</span>` : '',
@@ -785,9 +715,9 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
     '@context': 'https://schema.org',
     '@graph': [principalLd, breadcrumbLd([['Klendar', rx(en, '/', '/en')], [o.business_name, bHref], [o.title, path]])],
   };
-  // Terminada, en pausa, +18 o importada: no es para los buscadores, aunque
+  // Terminada, en pausa o importada: no es para los buscadores, aunque
   // la ficha se siga abriendo con el enlace (y no sale en el sitemap).
-  const indexable = !(o.adults_only || fuente || over || enPausa);
+  const indexable = !(fuente || over || enPausa);
 
   // La cuenta atrás («Quedan 1 h 31 min», calculada en el navegador: la página
   // va en caché), la apertura de las reservas (al llegar la hora, «Reservar
@@ -906,7 +836,7 @@ function lockedOfferPage(o, lang, path, bHref, rpQ = '') {
   <div class="detail ficha${o.business_cover ? '' : ' sin-media'}">
     ${o.business_cover ? carrusel([o.business_cover], { titulo: n, forma: 'negocio', lang }) : ''}
     <div class="d-head">
-      <div class="badges"><span class="badge">${esc(S.kind)}</span>${KM.etiquetaEdad(o.adults_only, o.min_age, lang) ? `<span class="badge">${esc(KM.etiquetaEdad(o.adults_only, o.min_age, lang))}</span>` : ''}</div>
+      <div class="badges"><span class="badge">${esc(S.kind)}</span>${KM.etiquetaEdad(false, o.min_age, lang) ? `<span class="badge">${esc(KM.etiquetaEdad(false, o.min_age, lang))}</span>` : ''}</div>
       <h1>${esc(S.title)}</h1>
       <p class="muted">${esc(n)}${where ? ` · ${esc(where)}` : ''}</p>
       <p>${esc(S.text)}</p>
@@ -1742,7 +1672,7 @@ ${traducir(lang, `business:${b.id}`, '')}${ver === 'preguntas' ? `\n${PREGUNTAS_
   return deRevision(html(publicPage({
     lang, path, body: body + MENU_JS + COMPARTIR_JS, title: conCiudad ? `${b.name} · ${b.city}` : b.name, description, image: b.cover || b.logo,
     consulta: pagina > 1 ? `?p=${pagina}` : '', privada: esDeRevision,
-    head: `<meta name="robots" content="${esDeRevision ? 'noindex, nofollow' : b.adults_only || conVisita || b.closed_indefinitely || parado ? 'noindex' : pagina > 1 ? 'noindex, follow' : 'index, follow'}">
+    head: `<meta name="robots" content="${esDeRevision ? 'noindex, nofollow' : conVisita || b.closed_indefinitely || parado ? 'noindex' : pagina > 1 ? 'noindex, follow' : 'index, follow'}">
 ${esDeRevision ? '' : ldScript(jsonLd)}${cuentaToques ? `
 <script src="/assets/enlaces.js?v=3" defer data-url="${esc(supabasePublic().url)}" data-key="${esc(supabasePublic().key)}" data-biz="${esc(b.id)}"></script>` : ''}${horario ? '\n<script src="/assets/zona.js?v=2" defer></script>\n<script src="/assets/horario.js?v=20261202web8" defer></script>\n<script src="/assets/cerrado.js?v=1" defer></script>' : ''}${conVisita ? `\n${conVisita}` : ''}${crowdOn ? `\n${sitioAhoraScripts(lang)}` : ''}${colaFicha ? `\n<script src="/assets/cola-ficha.js?v=1" defer data-url="${esc(supabasePublic().url)}" data-key="${esc(supabasePublic().key)}"></script>` : ''}${parado ? '' : `\n<script src="/assets/encargo-ficha.js?v=1" defer data-url="${esc(supabasePublic().url)}" data-key="${esc(supabasePublic().key)}"></script>`}
 ${traducir(lang, `business:${b.id}`, carta.length ? `menu:${b.id}` : '')}${conPreguntas ? `

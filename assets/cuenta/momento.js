@@ -28,7 +28,6 @@ const MOMENTO_ERR = {
   daily_limit: 'Hoy ya has recibido 5 cosas en este negocio. Vuelve otro día.',
   team: 'Eres del equipo de este negocio: no puedes recibirlo.',
   no_pass: 'No tienes este bono con usos en este negocio.',
-  adults_only: 'Es solo para mayores de 18. Si lo eres, pon tu fecha de nacimiento en Ajustes.',
   business_blocked: 'Este negocio ahora no puede dar esto.',
   card_gone: 'Esa tarjeta de sellos ya no está activa.',
   business_inactive: 'Este negocio no está activo.',
@@ -114,7 +113,6 @@ RUTAS.momento = async ([token]) => {
       <p class="muted">${esc(`${d.business?.name || ''} te da:`)}</p>
       <h1>${esc(momentoQue(d))}</h1>
       ${lleva ? `<p class="muted">${esc(lleva)}</p>` : ''}
-      ${d.adults_only ? `<p><b>${esc(t('Solo para mayores de 18'))}</b></p>` : ''}
       <p><button class="pill accent grande" id="momento-acepta" type="button">${esc(t('Aceptar'))}</button></p>
       <p><a class="link" href="/cuenta/codigos">${esc(t('Ahora no'))}</a></p>
       <p class="muted nota">${esc(t('Lo da y lo cumple el negocio.'))}</p>

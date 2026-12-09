@@ -7,7 +7,8 @@
 //        (PGRST202), otra vez sin él; sin permiso, nunca se pide;
 //   A44  el QR de cliente: «Descontar varios» (solo con `multi_use` y dos usos
 //        o más) pregunta cuántos y llama a `use_pass` con `p_count`;
-//   A45  `adults_only` al cargar un bono o pedir un premio: su texto.
+//   A45  Desde Edad 18 (Iván, 9-12-2026) no hay bonos ni premios +18: si una
+//        base de antes aún dice `adults_only`, nada de «mayores de 18».
 //
 //   PW=<ruta a playwright> node tools/arreglos1_media3a_check.mjs
 import { playwright, REF, SUPA, realtimeMudo, servidorSeguro } from './_supabase_simulado.mjs';
@@ -193,7 +194,8 @@ try {
     ok(!errores.length, `A44 (base de antes) sin errores (${errores.join(' | ')})`);
     await ctx.close();
   }
-  // A45 — un bono con alcohol a un menor: su texto.
+  // A45 — Edad 18: ya no hay «Es para mayores de 18…» (la base de antes aún
+  // podría decir `adults_only`: sale el error general, sin hablar de edad).
   {
     const { ctx, p, errores } = await contexto(nav, { rpc: { pass_scan: scan({ multi_use: true }), sell_pass: { ok: false, error: 'adults_only' } } });
     await escanea(p);
@@ -204,9 +206,9 @@ try {
     // Tras elegir el bono, «¿Seguro?» (si lo pregunta).
     const seguro = p.locator('#modal[open] button[type=submit]');
     await seguro.click({ timeout: 3000 }).catch(() => null);
-    await p.waitForFunction(() => /mayores de 18/.test(document.querySelector('#toasts')?.textContent || ''), null, { timeout: 8000 })
-      .then(() => ok(true, 'A45: «Es para mayores de 18…» al cargar un bono con alcohol a un menor'),
-        async () => ok(false, `A45: el texto al cargar el bono («${await p.locator('#toasts').textContent().catch(() => '')}»)`));
+    await p.waitForTimeout(1500);
+    const texto = await p.locator('body').textContent().catch(() => '');
+    ok(!/mayores de 18/.test(texto || ''), 'A45: sin «Es para mayores de 18…» al cargar un bono (Edad 18)');
     ok(!errores.length, `A45 (bono) sin errores (${errores.join(' | ')})`);
     await ctx.close();
   }

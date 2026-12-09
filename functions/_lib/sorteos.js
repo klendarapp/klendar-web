@@ -280,7 +280,6 @@ export async function sorteoPage(rawId, url, lang) {
     S.endsOn(KS.cuando(g.ends_at, lang, tz, true)),
     S.entrants(Number(g.entries) || 0),
     g.requires_favorite ? S.requirement(b.name || '') : '',
-    g.adults_only ? S.adults : '',
   ].filter(Boolean);
   const denunciar = `${cuentaBase(lang, `denunciar/business/${encodeURIComponent(b.id || '')}?detalle=${encodeURIComponent(S.reportDetail(g.prize))}`)}`;
   const drawn = g.status === 'drawn';
@@ -309,7 +308,7 @@ export async function sorteoPage(rawId, url, lang) {
   <div class="detail ficha sorteo${https(b.cover_image_url) ? '' : ' sin-media'}" data-equipo-biz="${esc(b.id || '')}" data-ref-negocio="${esc(b.id || '')}">
     ${https(b.cover_image_url) ? carrusel([b.cover_image_url], { titulo: b.name, forma: 'negocio', lang }) : ''}
     <div class="d-head">
-      <div class="d-top"><div class="badges"><span class="badge">${esc(S.eyebrow)}</span>${g.adults_only ? `<span class="badge">${esc(S.adults)}</span>` : ''}</div>
+      <div class="d-top"><div class="badges"><span class="badge">${esc(S.eyebrow)}</span></div>
       ${masMenu([`<a class="mas-peligro" data-solo-publico href="${esc(denunciar)}" rel="nofollow">${esc(S.report)}</a>`], lang)}</div>
       <h1>${esc(g.prize)}</h1>
       <a class="ficha-negocio" href="${esc(bHref)}">${logo}
@@ -345,7 +344,7 @@ export async function sorteoPage(rawId, url, lang) {
     body: body + MENU_JS,
     actual: 'explorar',
     head: `${GRUPOS_CSS}
-${g.status === 'active' && !g.adults_only ? ldScript({ '@context': 'https://schema.org', ...breadcrumbLd(migas) }) : '<meta name="robots" content="noindex, follow">'}
+${g.status === 'active' ? ldScript({ '@context': 'https://schema.org', ...breadcrumbLd(migas) }) : '<meta name="robots" content="noindex, follow">'}
 ${sorteoScript(lang)}`,
   }), 200, 'public, max-age=60, s-maxage=120');
 }
@@ -391,10 +390,10 @@ export function sorteosEnFicha(lista, lang) {
       <svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></a>`).join('')}</div>`;
 }
 
-/** Para el sitemap: los sorteos abiertos (todos; los +18 no). */
+/** Para el sitemap: los sorteos abiertos (todos; sin +18 desde Edad 18). */
 export async function sorteosAbiertos() {
   if (!(await sorteosEncendidos())) return [];
   const l = await rpcAll('giveaways_near', { p_lat: null, p_lng: null, p_radius_m: null, p_city: null, p_limit: 200 });
-  return l.filter((g) => isUuid(g.id) && !g.adults_only);
+  return l.filter((g) => isUuid(g.id));
 }
 

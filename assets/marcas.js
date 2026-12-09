@@ -68,10 +68,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       musicOpt: { live: 'En directo', commercial: 'Comercial y remember', reggaeton: 'Reguetón y urbano', latin: 'Latina y salsa', pop: 'Pop', rock: 'Rock', indie: 'Indie', techno: 'Techno y electrónica', house: 'House', hiphop: 'Hip hop y rap', flamenco: 'Flamenco', jazz: 'Jazz y blues', classical: 'Clásica' },
       minAge: 'Edad mínima', ageAny: 'Cualquier edad', ageBadge: (age) => `+${age}`, ageA11y: (age) => `${age} años o más`,
       ageLine: (age) => `Edad mínima: ${age} años`,
-      ageVenueNote: 'Lo comprueba el local, no Klendar. Lleva el DNI.', ageKlendarNote: 'Klendar lo comprueba con tu fecha de nacimiento.',
-      ageHint18: 'Klendar lo comprueba con la fecha de nacimiento: sin 18 años no se consigue el código.',
+      ageVenueNote: 'Lo comprueba el local, no Klendar. Lleva el DNI.',
       ageHintDoor: 'Klendar no lo comprueba: lo mira tu equipo en la puerta (el escáner se lo recuerda).',
-      ageVenueFloor: (age) => `Tu local es +${age}: vale para todas tus publicaciones.`, ageScan: (age) => `Mira el DNI: +${age}`, ageBring: (age) => `Lleva el DNI: +${age}`,
+      ageVenueFloor: (age) => `Tu local es +${age}: vale para todas tus publicaciones.`, ageScan: (age) => `Comprueba la edad en la puerta: +${age}`, ageBring: (age) => `Lleva el DNI: +${age}`,
       notes: 'Otros requisitos', notesHint: 'Se reserva el derecho de admisión, trae el DNI…',
       emptySummary: 'Vestimenta, música y edad', atVenue: (summary) => `En tu local: ${summary}`,
       venueHint: 'Lo de siempre de tu local. Cada publicación lo lleva, salvo que lo cambies en ella o sea en otro sitio.',
@@ -121,10 +120,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       musicOpt: { live: 'Live', commercial: 'Chart hits and throwbacks', reggaeton: 'Reggaeton and urban', latin: 'Latin and salsa', pop: 'Pop', rock: 'Rock', indie: 'Indie', techno: 'Techno and electronic', house: 'House', hiphop: 'Hip hop and rap', flamenco: 'Flamenco', jazz: 'Jazz and blues', classical: 'Classical' },
       minAge: 'Minimum age', ageAny: 'All ages', ageBadge: (age) => `${age}+`, ageA11y: (age) => `${age} or over`,
       ageLine: (age) => `Minimum age: ${age}`,
-      ageVenueNote: 'The venue checks it, not Klendar. Bring ID.', ageKlendarNote: 'Klendar checks it with your date of birth.',
-      ageHint18: 'Klendar checks it with the date of birth: under-18s can’t get the code.',
+      ageVenueNote: 'The venue checks it, not Klendar. Bring ID.',
       ageHintDoor: 'Klendar doesn’t check it: your team does at the door (the scanner reminds them).',
-      ageVenueFloor: (age) => `Your venue is ${age}+: it applies to all your publications.`, ageScan: (age) => `Check ID: ${age}+`, ageBring: (age) => `Bring ID: ${age}+`,
+      ageVenueFloor: (age) => `Your venue is ${age}+: it applies to all your publications.`, ageScan: (age) => `Check age at the door: ${age}+`, ageBring: (age) => `Bring ID: ${age}+`,
       notes: 'Other requirements', notesHint: 'Right of admission reserved, bring ID…',
       emptySummary: 'Dress code, music and age', atVenue: (summary) => `At your venue: ${summary}`,
       venueHint: 'What usually applies at your venue. Each publication uses it unless you change it there or it’s somewhere else.',
@@ -236,7 +234,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   const VESTIMENTA = ['casual', 'smart', 'elegant', 'themed'];
   const PROHIBIDO = ['flip_flops', 'sportswear', 'trainers', 'caps', 'shorts', 'sleeveless', 'football_shirts'];
   const MUSICA = ['live', 'commercial', 'reggaeton', 'latin', 'pop', 'rock', 'indie', 'techno', 'house', 'hiphop', 'flamenco', 'jazz', 'classical'];
-  const EDADES = [16, 18, 21, 25];
+  // Edad 18 (Iván, 9-12-2026): +21, +25 u «Otra» (de 18 a 99; 18 = ninguna).
+  const EDADES = [21, 25];
   // Iconos de Material (checkroom, block, music_note, badge, info), 24 × 24.
   const IC_PARA_IR = {
     dress: 'M21.6 18.2 13 11.75v-.91c1.65-.49 2.8-2.17 2.43-4.05-.26-1.31-1.3-2.4-2.61-2.7C10.54 3.57 8.5 5.3 8.5 7.5h2c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5c0 .84-.69 1.52-1.53 1.5-.54-.01-.97.45-.97.99v1.76L2.4 18.2c-.77.58-.36 1.8.6 1.8h18c.96 0 1.37-1.22.6-1.8zM6 18l6-4.5 6 4.5H6z',
@@ -251,19 +250,19 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   /** Los estilos de música de una lista o de unos `traits` (`music_pop`), en su orden. */
   const musicas = (lista) => MUSICA.filter((m) => (lista || []).includes(m) || (lista || []).includes(`music_${m}`));
   const prohibidos = (lista) => PROHIBIDO.filter((m) => (lista || []).includes(m));
-  /** La edad de una fila con su +18 y su `min_age` (como `min_age_of` en la base). */
-  // De 14 a 99 (16, 18, 21, 25 u «Otra»; migración 20261295500000 de la app):
-  // la suya si pasa de 18; si no, 18 con el +18; si no, la suya o nada.
-  const edadValida = (e) => Number.isInteger(e) && e >= 14 && e <= 99;
+  /** La edad de una fila (como `min_age_of` en la base): de 19 a 99 o nada.
+   * Desde Edad 18 (Iván, 9-12-2026) ya no hay +18 (todas las cuentas son de
+   * mayores): `adultos` (el `adults_only` de antes) no cuenta, ni las edades
+   * de 18 o menos de antes. Se deja el parámetro para no tocar las llamadas. */
+  const edadValida = (e) => Number.isInteger(e) && e > 18 && e <= 99;
+  // eslint-disable-next-line no-unused-vars
   const edadDe = (adultos, min) => {
     const m = Number(min);
-    if (edadValida(m) && m > 18) return m;
-    if (adultos || m === 18) return 18;
     return edadValida(m) ? m : null;
   };
   /** La mayor de dos edades (la de la publicación y la del local), o null. */
   const edadMayor = (a, b) => (a && b ? Math.max(a, b) : a || b || null);
-  /** La etiqueta de edad común («+18», «+21», «+25», «+16»; '' sin edad):
+  /** La etiqueta de edad común («+21», «+25»…; '' sin edad):
    * la misma en tarjetas, fichas, listas del panel y códigos (en la app,
    * `MinAge.label`). `min`: la `min_age` de la columna o la que ya vale
    * (`offer_marks`, `business_para_ir`); sin la migración, solo el +18. */
@@ -292,7 +291,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     const mu = musicas(m.music);
     if (mu.length) out.push({ id: 'music', texto: x.musicLine(mu.map((k) => x.musicOpt[k]).join(', ')) });
     const e = Number(m.min_age);
-    if (edadValida(e)) out.push({ id: 'age', texto: x.ageLine(e), nota: e === 18 ? x.ageKlendarNote : x.ageVenueNote });
+    if (edadValida(e)) out.push({ id: 'age', texto: x.ageLine(e), nota: x.ageVenueNote });
     const n = String(m.entry_notes || '').trim();
     if (n) out.push({ id: 'notes', texto: n, propio: true });
     return out;

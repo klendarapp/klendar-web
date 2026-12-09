@@ -49,7 +49,6 @@ const CANJEAR = {
   offer_not_active: 'Esta oferta ya no está activa.',
   not_started: 'Esta oferta todavía no ha empezado.',
   outside_window: 'Esta oferta ya ha terminado.',
-  adults_only: 'Esta oferta es solo para mayores de 18 años.',
   already_redeemed: 'Ya has canjeado esta oferta.',
   sold_out: 'Se ha agotado: no quedan plazas.',
   not_enough_seats: 'Ya no quedan tantas plazas. Prueba con menos.',
