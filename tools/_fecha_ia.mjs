@@ -109,20 +109,34 @@ export const PORLOCAL = fpl[1] === 'None' ? null : (() => {
     en: `${Number(fpl[4])} ${MESES_EN[Number(fpl[3]) - 1]} ${fpl[2]}`,
   };
 })();
-const NEGOCIOS = PORLOCAL ? { ...PORLOCAL } : ENTIDAD ? { ...ENTIDAD } : OFERTA ? { ...OFERTA } : PREGUNTAS ? { ...PREGUNTAS } : ENCARGOS ? { ...ENCARGOS } : CONTACTO ? { ...CONTACTO, version: CONTACTO.iso } : null;
-const PRIV = OFERTA || PREGUNTAS || ENCARGOS;
-const TERM = OFERTA || ENCARGOS;
+// Textos legales de diciembre (legal_eipd1.py, EIPD1_DESDE: Edad 18, PA-17 y PA-04): los términos, la privacidad, las
+// cookies, las condiciones para negocios (una versión, la del día) y las normas.
+const fe1 = fs.readFileSync(new URL('../legal_eipd1.py', import.meta.url), 'utf8').match(/^EIPD1_DESDE = (None|'(\d{4})-(\d{2})-(\d{2})')/m);
+if (!fe1) throw new Error('_fecha_ia.mjs: no encuentro EIPD1_DESDE en legal_eipd1.py');
+export const EIPD1 = fe1[1] === 'None' ? null : (() => {
+  const iso = `${fe1[2]}-${fe1[3]}-${fe1[4]}`;
+  return {
+    iso,
+    version: iso,
+    es: `${Number(fe1[4])} de ${MESES_ES[Number(fe1[3]) - 1]} de ${fe1[2]}`,
+    en: `${Number(fe1[4])} ${MESES_EN[Number(fe1[3]) - 1]} ${fe1[2]}`,
+  };
+})();
+const NEGOCIOS = EIPD1 ? { ...EIPD1 } : PORLOCAL ? { ...PORLOCAL } : ENTIDAD ? { ...ENTIDAD } : OFERTA ? { ...OFERTA } : PREGUNTAS ? { ...PREGUNTAS } : ENCARGOS ? { ...ENCARGOS } : CONTACTO ? { ...CONTACTO, version: CONTACTO.iso } : null;
+const PRIV = EIPD1 || OFERTA || PREGUNTAS || ENCARGOS;
+const TERM = EIPD1 || OFERTA || ENCARGOS;
 export const POSTERIOR = {
   // Sin `version`: la cabecera de la privacidad dice la de los términos (VERSION), que no cambia.
   '/privacidad': PRIV ? { es: PRIV.es, en: PRIV.en } : CONTACTO || { es: '13 de noviembre de 2026', en: '13 November 2026' },
   '/en/privacy': PRIV ? { es: PRIV.es, en: PRIV.en } : CONTACTO || { es: '13 de noviembre de 2026', en: '13 November 2026' },
   ...(NEGOCIOS ? { '/negocios': NEGOCIOS, '/en/business-terms': NEGOCIOS } : {}),
   ...(TERM ? { '/terminos': { es: TERM.es, en: TERM.en }, '/en/terms': { es: TERM.es, en: TERM.en } } : {}),
+  ...(EIPD1 ? { '/cookies': { es: EIPD1.es, en: EIPD1.en }, '/en/cookies': { es: EIPD1.es, en: EIPD1.en }, '/normas': { es: EIPD1.es, en: EIPD1.en }, '/en/community-guidelines': { es: EIPD1.es, en: EIPD1.en } } : {}),
   ...(OFERTA ? { '/aviso-legal': { es: OFERTA.es, en: OFERTA.en }, '/en/legal-notice': { es: OFERTA.es, en: OFERTA.en } } : {}),
 };
 
 // La versión de las condiciones para negocios que dice la cabecera de /negocios (la más nueva).
-export const VERSION_NEGOCIOS = PORLOCAL?.version || ENTIDAD?.version || OFERTA?.version || PREGUNTAS?.version || ENCARGOS?.version || CONTACTO?.iso || IA?.iso || '2026-11-05';
+export const VERSION_NEGOCIOS = EIPD1?.version || PORLOCAL?.version || ENTIDAD?.version || OFERTA?.version || PREGUNTAS?.version || ENCARGOS?.version || CONTACTO?.iso || IA?.iso || '2026-11-05';
 
 export function fechaLegal(ruta, cabecera) {
   const p = POSTERIOR[ruta];
@@ -143,3 +157,7 @@ export function fechaLegal(ruta, cabecera) {
 // Lo que los textos de IA sustituyen (p. ej. «la hace Google Translate»): con IA_DESDE puesto, esa
 // comprobación de antes no se espera (una expresión que siempre casa); lo nuevo lo mira legal_ia_check.mjs.
 export const soloSinIA = (re) => (IA ? /(?:)/ : re);
+
+// Lo que los textos de diciembre sustituyen (Edad 18, PA-17 y PA-04): con EIPD1_DESDE puesto, esa comprobación de antes
+// no se espera; lo nuevo lo mira legal_eipd1_check.mjs.
+export const soloSinEIPD1 = (re) => (EIPD1 ? /(?:)/ : re);

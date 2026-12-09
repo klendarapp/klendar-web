@@ -261,7 +261,7 @@ const ERRORS = {
   questions_locked: 'Ya hay respuestas: las preguntas que había no se pueden cambiar ni quitar. Puedes añadir otras al final.',
   bad_questions: 'Revisa las preguntas: cada una necesita un texto de 3 a 120 letras; las de elegir, de 2 a 12 opciones distintas, y las de número, un mínimo que no pase del máximo.',
   // EIPD PA-04: el contrato de encargo para las de salud (20261298800030).
-  health_dpa_required: 'Para preguntar por salud, acepta antes el contrato de encargo de tratamiento.',
+  health_dpa_required: 'Para preguntar por salud, acepta antes el Encargo de tratamiento.',
   // Organizador sin local fijo (20261205100001).
   offers_at_venue: 'Antes, pasa a «en otro sitio» o retira lo que tienes publicado en el local.',
   address_required: 'Escribe la dirección del local.',
@@ -5290,8 +5290,8 @@ async function offerForm(v, id, kindDefault, desde = null) {
     if (dpaP) {
       if (!dpaP.puede || !editorP.dpaMarcada()) {
         fallo($('#preguntasRow', v), I18N.t(dpaP.puede
-          ? 'Para preguntar por salud, acepta antes el contrato de encargo de tratamiento.'
-          : 'Para preguntar por salud, el propietario del negocio tiene que aceptar antes el contrato de encargo de tratamiento.'));
+          ? 'Para preguntar por salud, acepta antes el Encargo de tratamiento.'
+          : 'Para preguntar por salud, el propietario del negocio tiene que aceptar antes el Encargo de tratamiento.'));
         return;
       }
       try {

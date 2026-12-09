@@ -32,8 +32,8 @@ const cortoEn = (x) => `${x.getUTCDate()} ${MES_EN[x.getUTCMonth()].slice(0, 3)}
 const pub = new Date(Date.UTC(a, m - 1, d));
 // En las condiciones para negocios van encima las líneas de «Cuentas de entidad» y «Cada local paga lo suyo» del mismo
 // día (legal_entidad.py, legal_porlocal.py).
-const HES = (t) => new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,2}?${OFERTA.es}: ${t}`);
-const HEN = (t) => new RegExp(`Change history\\s+(?:.+\\n\\s*){0,2}?${OFERTA.en}: ${t}`);
+const HES = (t) => new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,11}?${OFERTA.es}: ${t}`);
+const HEN = (t) => new RegExp(`Change history\\s+(?:.+\\n\\s*){0,11}?${OFERTA.en}: ${t}`);
 
 // [ruta, cabecera, lo que tiene que salir, lo que ya no sale]
 const PAGINAS = [

@@ -22,7 +22,7 @@
 //   SUPABASE_BLOQUEADO=1 PORT=8871 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_rf_check.mjs
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { fechaLegal } from './_fecha_ia.mjs';
+import { fechaLegal, soloSinEIPD1 } from './_fecha_ia.mjs';
 
 const { chromium, webkit } = playwright();
 
@@ -37,7 +37,7 @@ const PAGINAS = [
     /klendar\.filtros\s+Descubre y Explorar \(almacenamiento local\)[\s\S]*?Hasta que los cambies o pulses «Quitar filtros»; ¿Cuándo\? se quita a las 6:00 y tu posición deja de usarse a las 6 horas\s+Preferencia elegida por ti/,
     /klendar\.explorar\s+Explorar \(almacenamiento local\)\s+La última vista que elegiste en Explorar \(Planes o Sitios; lista, mapa o calendario\), para abrirlo ahí la próxima vez\s+Hasta que la cambies\s+Preferencia elegida por ti/,
     /klendar\.trazo\s+Todo klendar\.app \(almacenamiento de sesión\)\s+Que la animación del logo \(el símbolo que se dibuja\) salga solo en la primera página que abres, no en cada una\s+Hasta cerrar la pestaña\s+Técnica/,
-    /según tu fecha de nacimiento\s+1 año, o hasta que cierres sesión\s+Preferencia elegida por ti/,
+    soloSinEIPD1(/según tu fecha de nacimiento\s+1 año, o hasta que cierres sesión\s+Preferencia elegida por ti/),
     /comprueba que la vuelta de Google llega al mismo navegador/,
     /La única excepción es la librería de los mapas \(Mapbox GL JS\), que tu navegador descarga de api\.mapbox\.com solo cuando abres un mapa\./,
     /Mapbox: los mapas de Explorar, del panel y de «Pedir un local», y la librería que los dibuja\./,
@@ -48,7 +48,7 @@ const PAGINAS = [
     /klendar\.filtros\s+Discover and Explore \(local storage\)[\s\S]*?Until you change them or tap “Clear filters”; “When\?” is cleared at 6:00 and your position stops being used after 6 hours\s+Preference you chose/,
     /klendar\.explorar\s+Explore \(local storage\)\s+The last view you chose in Explore \(Plans or Places; list, map or calendar\), so it opens there next time\s+Until you change it\s+Preference you chose/,
     /klendar\.trazo\s+All of klendar\.app \(session storage\)\s+So the logo animation \(the symbol drawing itself\) only plays on the first page you open, not on every one\s+Until you close the tab\s+Technical/,
-    /from your date of birth\s+1 year, or until you log out\s+Preference you chose/,
+    soloSinEIPD1(/from your date of birth\s+1 year, or until you log out\s+Preference you chose/),
     /checks that the return from Google reaches the same browser/,
     /The only exception is the map library \(Mapbox GL JS\), which your browser downloads from api\.mapbox\.com only when you open a map\./,
     /When you log out, your session, the copy of your codes, your interests, the dashboard data and the klendar_18 cookie are deleted\./,

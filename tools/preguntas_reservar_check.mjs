@@ -208,13 +208,13 @@ ok('10. PA-04: sin la migración o apagado, nada (el estado se pide con catch y 
   && editor.includes("if (!dpaPend || !lista.some(esSalud)) { c.innerHTML = ''; return; }"));
 ok('10. PA-04: la casilla solo al propietario; al encargado, que la acepte él',
   editor.includes('c.innerHTML = dpa.can_accept === true')
-  && editor.includes("tr('Para preguntar por salud, el propietario del negocio tiene que aceptar antes el contrato de encargo de tratamiento.')"));
+  && editor.includes("tr('Para preguntar por salud, el propietario del negocio tiene que aceptar antes el Encargo de tratamiento.')"));
 ok('10. PA-04: al guardar, sin marcarla no se guarda; marcada, se acepta antes',
   panel.includes('if (!dpaP.puede || !editorP.dpaMarcada()) {')
   && panel.includes("await rpc('accept_health_dpa', { p_business: BIZ.id, p_version: dpaP.version });")
-  && panel.includes("health_dpa_required: 'Para preguntar por salud, acepta antes el contrato de encargo de tratamiento.'"));
-ok('10. PA-04: en inglés', enPanel.includes('"Leer el contrato": "Read the agreement"')
-  && enPanel.includes('"He leído y acepto el contrato de encargo de tratamiento para los datos de salud": '));
+  && panel.includes("health_dpa_required: 'Para preguntar por salud, acepta antes el Encargo de tratamiento.'"));
+ok('10. PA-04: el texto aprobado (Iván, 9-12), también en inglés', enPanel.includes('"Encargo de tratamiento": "Data processing agreement"')
+  && enPanel.includes('"Acepto el Encargo de tratamiento para las respuestas de salud.": '));
 
 // 11. EIPD parte 2 (10-12-2026; migraciones 20261298900000 y 010 de la app)
 {

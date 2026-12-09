@@ -45,13 +45,13 @@ const PAGINAS = [
     new RegExp(`3 bis\\. Cuentas de entidad[\\s\\S]+?todo lo demás\\.\\s+${esc(ES)}\\s+3 ter\\. Bonos`),
     new RegExp(`Lo de un Negocio que ya paga y pasa a tener cuenta de entidad \\(apartado 3 bis\\), publicado el mismo día, también se aplica desde el ${esc(AP_ES)}\\.`),
     new RegExp(`${V}\\s+${corto(pub)}\\s+${corto(aplica)}`),
-    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,1}?${ENTIDAD.es}: Cuentas de entidad \\(apartado 3 bis\\): si un Negocio que ya paga[^\\n]+Se aplica desde el ${esc(AP_ES)}, 15 días después de publicarlo y avisar\\.`),
+    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,4}?${ENTIDAD.es}: Cuentas de entidad \\(apartado 3 bis\\): si un Negocio que ya paga[^\\n]+Se aplica desde el ${esc(AP_ES)}, 15 días después de publicarlo y avisar\\.`),
   ], ES],
   ['/en/business-terms', fechaLegal('/en/business-terms', `Last updated: ${ENTIDAD.en} · Version ${ENTIDAD.version}`), [
     new RegExp(`3a\\. Organisation accounts[\\s\\S]+?everything else for free\\.\\s+${esc(EN)}\\s+3b\\. Passes`),
     new RegExp(`What happens when a Business that already pays gets an organisation account \\(section 3a\\), published the same day, also applies from ${esc(AP_EN)}\\.`),
     new RegExp(`${V}\\s+${cortoEn(pub)}\\s+${cortoEn(aplica)}`),
-    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,1}?${ENTIDAD.en}: Organisation accounts \\(section 3a\\): if a Business that already pays[^\\n]+It applies from ${esc(AP_EN)}, 15 days after publishing it and notifying you\\.`),
+    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,4}?${ENTIDAD.en}: Organisation accounts \\(section 3a\\): if a Business that already pays[^\\n]+It applies from ${esc(AP_EN)}, 15 days after publishing it and notifying you\\.`),
   ], EN],
 ];
 // Las demás no lo dicen (ni cambian de fecha por esto).

@@ -2310,8 +2310,8 @@ const I18N = makeI18N({
   "Cuenta borrada": "Deleted account",
   "Tú": "You",
   "Ver en Klendar": "See in Klendar",
-  "He leído y acepto el contrato de encargo de tratamiento para los datos de salud": "I have read and accept the data processing agreement for health data",
-  "Leer el contrato": "Read the agreement",
-  "Para preguntar por salud, el propietario del negocio tiene que aceptar antes el contrato de encargo de tratamiento.": "To ask about health, the business owner must first accept the data processing agreement.",
-  "Para preguntar por salud, acepta antes el contrato de encargo de tratamiento.": "To ask about health, first accept the data processing agreement.",
+  "Acepto el Encargo de tratamiento para las respuestas de salud.": "I accept the Data processing agreement for health answers.",
+  "Encargo de tratamiento": "Data processing agreement",
+  "Para preguntar por salud, el propietario del negocio tiene que aceptar antes el Encargo de tratamiento.": "To ask about health, the business owner must first accept the Data processing agreement.",
+  "Para preguntar por salud, acepta antes el Encargo de tratamiento.": "To ask about health, first accept the Data processing agreement.",
 });

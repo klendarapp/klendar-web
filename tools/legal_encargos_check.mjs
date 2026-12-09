@@ -29,7 +29,7 @@ const PAGINAS = [
     /te apuntas a su lista de espera, coges número en su cola o le haces un encargo, tu correo y el teléfono que decidas darle en ese momento \(opcional\)/,
     /deja de verlo 7 días después del evento o del día de recogida del encargo \(en la cola, al acabar el día\)\./,
     // Encima van las dos líneas del 16-11 de después («Avísame» y «Si el negocio puede ver tu contacto»).
-    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,4}?${ENCARGOS.es}: Encargos: fila nueva`),
+    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,13}?${ENCARGOS.es}: Encargos: fila nueva`),
   ], [/Con el contacto activado, ve/]],
   ['/en/privacy', fechaLegal('/en/privacy', `Last updated: ${ENCARGOS.en} · Version 2026-09-29`), [
     /Pre-orders\s+If you place a pre-order, we keep what you've ordered \(product, quantity and options\)[^\n]+Please don't put any health details in the note[^\n]+\s+Getting your pre-order to the business[^\n]+\s+Performance of the service \(art\. 6\(1\)\(b\) GDPR\)\s+The note and the phone number are deleted 7 days after the pick-up day/,
@@ -37,27 +37,27 @@ const PAGINAS = [
     /join their waiting list, get a number in their queue or place a pre-order with them, your email/,
     /stops seeing them 7 days after the event or the pre-order's pick-up day \(in the queue, at the end of the day\)\./,
     /What the business sees: your display name, what you ordered and your note\. If the business can see your contact details, it also sees your email and that phone number, only to let you know about that pre-order/,
-    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,4}?${ENCARGOS.en}: Pre-orders: new row`),
+    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,13}?${ENCARGOS.en}: Pre-orders: new row`),
   ], [/With contact details turned on, it/]],
   ['/terminos', fechaLegal('/terminos', `Última actualización: ${ENCARGOS.es} · Versión 2026-09-29`), [
     /3 octies\. Encargos\s+Algunos negocios te dejan encargarles productos desde Klendar[^\n]+Al encargar, el contrato es con el negocio; Klendar no cobra ni responde del pedido\. El precio es orientativo y pagas en el local al recoger\.[^\n]+no escribas datos de salud en la nota\. Puedes anular hasta el plazo que fije el negocio; si no vas a recoger, anúlalo\.\s+4\. Reseñas/,
-    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,1}?${ENCARGOS.es}: Encargos \\(apartado 3 octies nuevo\\)`),
+    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,2}?${ENCARGOS.es}: Encargos \\(apartado 3 octies nuevo\\)`),
   ], []],
   ['/en/terms', fechaLegal('/en/terms', `Last updated: ${ENCARGOS.en} · Version 2026-09-29`), [
     /3g\. Pre-orders\s+Some businesses let you pre-order products[^\n]+your contract is with the business; Klendar doesn't take payment and isn't responsible for the order\.[^\n]+please cancel\.\s+4\. Reviews/,
-    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,1}?${ENCARGOS.en}: Pre-orders \\(new section 3g\\)`),
+    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,2}?${ENCARGOS.en}: Pre-orders \\(new section 3g\\)`),
   ], []],
   ['/negocios', fechaLegal('/negocios', `Última actualización: ${ENCARGOS.es} · Versión ${VERSION_NEGOCIOS}`), [
     /3 terdecies\. Encargos\s+Si activas Encargos, tus clientes pueden encargarte productos desde Klendar para recogerlos y pagarlos en tu local\. El encargo es un acuerdo directo entre tu negocio y el cliente\. Klendar solo transmite el encargo y sus avisos: no cobra ni recibe pagos, no es parte del contrato y no responde de la preparación, calidad, precio, entrega ni anulación\. El precio en Klendar es orientativo y el final lo fijas tú\.[^\n]+14 alérgenos[^\n]+Usarás los datos de contacto del cliente solo para gestionar ese encargo\.\s+(?:3 quaterdecies\.|4\. Prueba)/,
     /«Encargos» \(apartado 3 terdecies\)[^.]+ se aplica desde el 1 de diciembre de 2026\./,
     new RegExp(`${V}\\s+16-11-2026\\s+1-12-2026`),
-    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,4}?${ENCARGOS.es}: Apartado 3 terdecies nuevo, «Encargos»[^\\n]+Se aplica desde el 1 de diciembre de 2026`),
+    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,7}?${ENCARGOS.es}: Apartado 3 terdecies nuevo, «Encargos»[^\\n]+Se aplica desde el 1 de diciembre de 2026`),
   ], []],
   ['/en/business-terms', fechaLegal('/en/business-terms', `Last updated: ${ENCARGOS.en} · Version ${VERSION_NEGOCIOS}`), [
     /3l\. Pre-orders\s+If you turn on Pre-orders[^\n]+isn't a party to the contract[^\n]+14 allergens[^\n]+only to handle that pre-order\.\s+(?:3m\.|4\. Free trial)/,
     /“Pre-orders” \(section 3l\)[^.]+ applies from 1 December 2026\./,
     new RegExp(`${V}\\s+16 Nov 2026\\s+1 Dec 2026`),
-    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,4}?${ENCARGOS.en}: New section 3l, “Pre-orders”`),
+    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,7}?${ENCARGOS.en}: New section 3l, “Pre-orders”`),
   ], []],
 ];
 

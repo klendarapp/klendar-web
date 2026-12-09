@@ -19,6 +19,7 @@ import legal_oferta
 import legal_entidad
 import legal_idiomas
 import legal_porlocal
+import legal_eipd1
 
 # ════════════════════════════════════════════════════════════════════════════
 # DATOS DEL TITULAR — el único sitio que se toca cuando cambia quién está
@@ -1479,6 +1480,19 @@ for _slug, _cuando, _es, _en in legal_porlocal.cambios():
     _apunta(_slug, _cuando, _es, _en, primero=True)
 VERSIONES_NEGOCIOS[:0] = [v for v in legal_porlocal.versiones_negocios() if v[0] not in {x[0] for x in VERSIONES_NEGOCIOS}]
 
+# ════════════════════════════════════════════════════════════════════════════
+# TEXTOS LEGALES DE DICIEMBRE (Iván, 9-12): Edad 18 en todo, un solo interruptor
+# de amigos (EIPD PA-17) y el encargo de tratamiento de las respuestas de salud
+# (EIPD PA-04, con su anexo al final de las condiciones), en legal_eipd1.py,
+# con la fecha del día que se publiquen (EIPD1_DESDE): sus líneas en el
+# historial de los términos, la privacidad, las cookies, las condiciones y las
+# normas, «Última actualización» y dos versiones nuevas de las condiciones (la
+# de la edad se aplica ese día; la del encargo, 15 días después).
+# ════════════════════════════════════════════════════════════════════════════
+for _slug, _cuando, _es, _en in reversed(legal_eipd1.cambios()):
+    _apunta(_slug, _cuando, _es, _en, primero=True)
+VERSIONES_NEGOCIOS[:0] = [v for v in legal_eipd1.versiones_negocios() if v[0] not in {x[0] for x in VERSIONES_NEGOCIOS}]
+
 # Datos de EJEMPLO para la vista previa (--vista-previa). Claramente falsos:
 # el script se niega a publicar nada que los contenga.
 EJEMPLO_SL = dict(TITULAR_DATOS,
@@ -2834,6 +2848,7 @@ def textos(D, resaltar=False):
     legal_entidad.aplicar(ES, EN, E)
     # Cada local paga lo suyo (legal_porlocal.py), si tiene fecha: detrás de la entidad.
     legal_porlocal.aplicar(ES, EN, E)
+    legal_eipd1.aplicar(ES, EN, E)
     return ES, EN
 
 
