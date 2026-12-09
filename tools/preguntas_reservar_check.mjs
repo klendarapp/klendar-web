@@ -23,6 +23,8 @@
 //      fecha, con su resumen.
 //   9. EIPD (20261298800000): la salud fuera del CSV, oculta al rol de
 //      empleado y quién la ha visto (solo el propietario).
+//  10. EIPD PA-04 (20261298800030): la casilla del contrato de encargo para
+//      una de salud nueva, solo si la base dice que hace falta (hoy apagado).
 //
 //   node tools/preguntas_reservar_check.mjs
 import { readFileSync } from 'node:fs';
@@ -91,7 +93,7 @@ ok('2. con respuestas: no se apaga, no se quitan ni se cambian', editor.includes
 ok('2. hasta 20', editor.includes('lista.length < KP.MAX') && KP.MAX === 20);
 ok('2. se valida antes de mandar y los errores de la base, en su sitio', panel.includes('!editorP.valida()')
   && /questions_locked: '[^']+'/.test(panel) && /bad_questions: '[^']+'/.test(panel)
-  && panel.includes("/questions_locked|bad_questions/.test(msg)"));
+  && panel.includes("/questions_locked|bad_questions|health_dpa_required/.test(msg)"));
 ok('2. en inglés', enPanel.includes('"Preguntas al reservar": "Booking questions"')
   && enPanel.includes('"Elegir una opción": "Pick an option"'));
 
@@ -196,6 +198,21 @@ ok('9. sin la migración, como antes (sin health_hidden ni health_views no cambi
   panel.includes('const saludOculta = !!(preguntas && respuestasP.health_hidden'));
 ok('9. en inglés', enPanel.includes('"Respuesta de salud: consúltala con el rol de encargado.": "Health answer: ask someone with the Manager role."')
   && enPanel.includes('"Ver en Klendar": "See in Klendar"'));
+
+// 10. EIPD PA-04 (9-12-2026; migraciones 20261298800030/31 de la app)
+ok('10. PA-04: sin la migración o apagado, nada (el estado se pide con catch y sin required no hay casilla)',
+  panel.includes("rpc('health_dpa_status', { p_business: BIZ.id }).catch(() => null)")
+  && editor.includes('const dpaPend = !!(dpa && dpa.required === true && dpa.accepted !== true && dpa.version);')
+  && editor.includes("if (!dpaPend || !lista.some(esSalud)) { c.innerHTML = ''; return; }"));
+ok('10. PA-04: la casilla solo al propietario; al encargado, que la acepte él',
+  editor.includes('c.innerHTML = dpa.can_accept === true')
+  && editor.includes("tr('Para preguntar por salud, el propietario del negocio tiene que aceptar antes el contrato de encargo de tratamiento.')"));
+ok('10. PA-04: al guardar, sin marcarla no se guarda; marcada, se acepta antes',
+  panel.includes('if (!dpaP.puede || !editorP.dpaMarcada()) {')
+  && panel.includes("await rpc('accept_health_dpa', { p_business: BIZ.id, p_version: dpaP.version });")
+  && panel.includes("health_dpa_required: 'Para preguntar por salud, acepta antes el contrato de encargo de tratamiento.'"));
+ok('10. PA-04: en inglés', enPanel.includes('"Leer el contrato": "Read the agreement"')
+  && enPanel.includes('"He leído y acepto el contrato de encargo de tratamiento para los datos de salud": '));
 
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo bien.');
 process.exit(fallos ? 1 : 0);

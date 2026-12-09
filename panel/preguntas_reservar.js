@@ -9,9 +9,12 @@
 /** Pinta y enlaza el bloque en `caja`. `inicial`: las preguntas guardadas;
  * `bloqueadas`: cuántas de las primeras ya tienen respuestas; `n`: cuántas
  * reservas han respondido; `salud`: la lista de palabras de salud de la base
- * ([{t, m}], `booking_health_terms()`); `tr`: la traducción. Devuelve
- * { activas(), preguntas(), valida() }. */
-function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = [], tr = (s) => s }) {
+ * ([{t, m}], `booking_health_terms()`); `tr`: la traducción. `dpa`: el
+ * contrato de encargo para las de salud (EIPD PA-04, `health_dpa_status()`;
+ * apagado o sin la migración, nada) y `saludAntes`: los id de las de salud
+ * ya guardadas (no lo piden). Devuelve { activas(), preguntas(), valida(),
+ * dpaPendiente(), dpaMarcada() }. */
+function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = [], tr = (s) => s, dpa = null, saludAntes = [] }) {
   const KP = KlPreguntas;
   let encendido = inicial.length > 0;
   const lista = inicial.map((q) => ({ ...q, options: [...(q.options || [])] }));
@@ -21,6 +24,19 @@ function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = []
   };
   const detectada = (q) => KP.detectaSalud(q, salud);
   const esSalud = (q) => !!q.health || detectada(q);
+  // EIPD PA-04: con el contrato de encargo pendiente y alguna de salud, la
+  // casilla (o, si no es el propietario, que lo acepte él). Apagado, nada.
+  const dpaPend = !!(dpa && dpa.required === true && dpa.accepted !== true && dpa.version);
+  let dpaOk = false;
+  const haySaludNueva = () => encendido && lista.some((q) => esSalud(q) && !saludAntes.includes(q.id));
+  const pintaDpa = () => {
+    const c = caja.querySelector('.dpa-caja');
+    if (!c) return;
+    if (!dpaPend || !lista.some(esSalud)) { c.innerHTML = ''; return; }
+    c.innerHTML = dpa.can_accept === true
+      ? `<label class="check"><input type="checkbox" data-p="dpa" ${dpaOk ? 'checked' : ''}> <span>${esc(tr('He leído y acepto el contrato de encargo de tratamiento para los datos de salud'))}${dpa.url ? `<br><a href="${esc(dpa.url)}" target="_blank" rel="noopener">${esc(tr('Leer el contrato'))}</a>` : ''}</span></label>`
+      : `<p class="hint">${esc(tr('Para preguntar por salud, el propietario del negocio tiene que aceptar antes el contrato de encargo de tratamiento.'))}</p>`;
+  };
   // La marca de salud y «Obligatoria» de una pregunta, sin repintar (no se
   // pierde el foco al escribir).
   const marcas = (fs, q, fija) => {
@@ -71,11 +87,13 @@ function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = []
         ${bloqueadas ? `<p class="hint">${esc(n === 1
     ? tr('Ya ha respondido 1 reserva: las preguntas que hay no se pueden cambiar ni quitar. Puedes añadir otras al final.')
     : tr('Ya han respondido {n} reservas: las preguntas que hay no se pueden cambiar ni quitar. Puedes añadir otras al final.').replace('{n}', n))}</p>` : ''}
-        <p class="hint aviso-salud">${esc(tr('Pregunta solo lo que necesites para preparar el evento.'))}</p>` : ''}`;
+        <p class="hint aviso-salud">${esc(tr('Pregunta solo lo que necesites para preparar el evento.'))}</p>
+        <div class="dpa-caja"></div>` : ''}`;
     caja.querySelectorAll('fieldset.pregunta').forEach((fs) => {
       const i = Number(fs.dataset.i);
       marcas(fs, lista[i], i < bloqueadas);
     });
+    pintaDpa();
   };
   const nueva = () => lista.push({ id: KP.idNuevo(lista), text: '', type: 'text', required: false, health: false, options: [] });
   caja.addEventListener('input', (ev) => {
@@ -87,10 +105,11 @@ function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = []
     if (p === 'text') q.text = ev.target.value;
     if (p === 'options') q.options = KP.opciones(ev.target.value);
     if (p === 'min' || p === 'max') q[p] = ev.target.value === '' ? null : ev.target.value;
-    if (p === 'text' || p === 'options') marcas(fs, q, i < bloqueadas);
+    if (p === 'text' || p === 'options') { marcas(fs, q, i < bloqueadas); pintaDpa(); }
   });
   caja.addEventListener('change', (ev) => {
     const p = ev.target.dataset.p;
+    if (p === 'dpa') { dpaOk = ev.target.checked; return; }
     if (p === 'on') {
       encendido = ev.target.checked;
       if (encendido && !lista.length) nueva();
@@ -104,7 +123,7 @@ function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = []
     if (p === 'type') { q.type = ev.target.value; pinta(); }
     if (p === 'required') q.required = ev.target.checked;
     if (p === 'per_person') q.per_person = ev.target.checked;
-    if (p === 'health') { q.health = ev.target.checked; marcas(fs, q, i < bloqueadas); }
+    if (p === 'health') { q.health = ev.target.checked; marcas(fs, q, i < bloqueadas); pintaDpa(); }
   });
   caja.addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-p]');
@@ -118,5 +137,9 @@ function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = []
     activas: () => encendido && lista.length > 0,
     preguntas: () => (encendido ? KP.paraGuardar(lista, salud) : []),
     valida: () => !encendido || lista.every(KP.valida),
+    // EIPD PA-04: hay que aceptar el encargo antes de guardar (null: no
+    // hace falta; si no, si quien mira puede y si ha marcado la casilla).
+    dpaPendiente: () => (dpaPend && haySaludNueva() ? { puede: dpa.can_accept === true, version: dpa.version } : null),
+    dpaMarcada: () => dpaOk,
   };
 }

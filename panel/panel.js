@@ -260,6 +260,8 @@ const ERRORS = {
   // Preguntas al reservar (20261284300000).
   questions_locked: 'Ya hay respuestas: las preguntas que había no se pueden cambiar ni quitar. Puedes añadir otras al final.',
   bad_questions: 'Revisa las preguntas: cada una necesita un texto de 3 a 120 letras; las de elegir, de 2 a 12 opciones distintas, y las de número, un mínimo que no pase del máximo.',
+  // EIPD PA-04: el contrato de encargo para las de salud (20261298800030).
+  health_dpa_required: 'Para preguntar por salud, acepta antes el contrato de encargo de tratamiento.',
   // Organizador sin local fijo (20261205100001).
   offers_at_venue: 'Antes, pasa a «en otro sitio» o retira lo que tienes publicado en el local.',
   address_required: 'Escribe la dirección del local.',
@@ -3542,11 +3544,14 @@ async function offerForm(v, id, kindDefault, desde = null) {
   // no se copia. Si falla, como apagado (ni sale ni se manda).
   // Lo de abajo no depende de nada de lo anterior: se pide a la vez (antes,
   // uno detrás de otro, el formulario tardaba en abrir un viaje por cada uno).
-  const [aperturaR, preguntasR, datosRrpp, artistasIni] = await Promise.all([
+  const [aperturaR, preguntasR, datosRrpp, artistasIni, dpaR] = await Promise.all([
     rpc('reservation_opening_info', { p_offer: id || null }).catch(() => null),
     rpc('booking_questions_for', { p_offer: origenLugar || null }).catch(() => null),
     rrppFormularioCarga(origenLugar, o),
     artistasDe(origenLugar),
+    // EIPD PA-04: el contrato de encargo para las de salud. Sin la migración
+    // (la web va contra prod) o apagado, nada.
+    rpc('health_dpa_status', { p_business: BIZ.id }).catch(() => null),
   ]);
   const apertura = aperturaR || {};
   const aperturaOn = apertura.enabled === true;
@@ -4031,6 +4036,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     ? editorPreguntas($('#preguntasRow', v), {
       inicial: preguntasInfo.questions || [], bloqueadas: preguntasFijas,
       n: Number(preguntasInfo.answers) || 0, salud: saludTerminos, tr: (x) => I18N.t(x),
+      dpa: dpaR, saludAntes: id ? (preguntasInfo.questions || []).filter((q) => q.health).map((q) => q.id) : [],
     })
     : null;
 
@@ -5277,6 +5283,20 @@ async function offerForm(v, id, kindDefault, desde = null) {
     if (editorP && !flash && campo('reservations_enabled').checked && !editorP.valida()) {
       fallo($('#preguntasRow', v), I18N.t('Revisa las preguntas: cada una necesita un texto de 3 a 120 letras; las de elegir, de 2 a 12 opciones distintas, y las de número, un mínimo que no pase del máximo.')); return;
     }
+    // EIPD PA-04: una de salud nueva pide el contrato de encargo aceptado
+    // (solo con `app_config.health_dpa` encendido), como la app.
+    const dpaP = editorP && !flash && campo('reservations_enabled').checked ? editorP.dpaPendiente() : null;
+    if (dpaP) {
+      if (!dpaP.puede || !editorP.dpaMarcada()) {
+        fallo($('#preguntasRow', v), I18N.t(dpaP.puede
+          ? 'Para preguntar por salud, acepta antes el contrato de encargo de tratamiento.'
+          : 'Para preguntar por salud, el propietario del negocio tiene que aceptar antes el contrato de encargo de tratamiento.'));
+        return;
+      }
+      try {
+        await rpc('accept_health_dpa', { p_business: BIZ.id, p_version: dpaP.version });
+      } catch (e) { fallo($('#preguntasRow', v), I18N.t(friendly(e.message || ''))); return; }
+    }
     const dType = val('discount_type');
     if (dType === 'other' && String(f.get('discount_value') || '').trim().length > 24) {
       fallo(campo('discount_value'), I18N.t('El descuento «Otro» cabe en 24 caracteres («2ª unidad −50 %»).')); return;
@@ -5562,7 +5582,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
         fallo(campo('venue_address'), SAp().venueRequired);
       } else if (/opening_(in_past|after_event|has_reservations|already_open)/.test(msg) && campo('reservations_open_at')) {
         fallo(campo('reservations_open_at'), I18N.t(friendly(msg)));
-      } else if (/questions_locked|bad_questions/.test(msg) && $('#preguntasRow', v)) {
+      } else if (/questions_locked|bad_questions|health_dpa_required/.test(msg) && $('#preguntasRow', v)) {
         fallo($('#preguntasRow', v), I18N.t(friendly(msg)));
       } else {
         $('#formErr').textContent = I18N.t(friendly(msg));
