@@ -2330,6 +2330,16 @@ const vistasPlanes = (cal) => `<nav class="vistas pl-vistas" aria-label="${esc(t
 const dosCifras = (n) => String(n).padStart(2, '0');
 /** El día (AAAA-MM-DD) de una fecha, en la hora de este navegador (como la app). */
 const diaLocal = (d) => `${d.getFullYear()}-${dosCifras(d.getMonth() + 1)}-${dosCifras(d.getDate())}`;
+// El día va de 6:00 a 6:00 (revisión del 3-12, A6+A22; como la app y la
+// base): la fiesta de la 1:00 del sábado es del viernes; lo de las 00:00
+// justas («todo el día»), de su día. `diaNocheFin`: el fin justo a las 6:00
+// no cuenta el día siguiente.
+const diaNoche = (d) => {
+  const x = new Date(d);
+  if (!x.getHours() && !x.getMinutes() && !x.getSeconds() && !x.getMilliseconds()) return diaLocal(x);
+  return diaLocal(new Date(x.getFullYear(), x.getMonth(), x.getDate(), x.getHours() - 6, x.getMinutes()));
+};
+const diaNocheFin = (d) => diaNoche(new Date(new Date(d).getTime() - 1));
 const mesMas = (ym, n) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${dosCifras(d.getMonth() + 1)}`; };
 
 /** Planes en calendario (como la app): puntos en los días con eventos
@@ -2373,7 +2383,8 @@ const filaGrupoPlan = (g) => `<a class="ocard grupo-pet" href="/cuenta/grupos/${
     </span>${ic('chevron_right')}</a>`;
 
 function planesCalendario({ saved, reds, zona, params, extras = planesExtras() }) {
-  const hoy = diaLocal(new Date());
+  // De madrugada, «Hoy» aún es ayer (A6+A22).
+  const hoy = diaNoche(new Date(Date.now() - 1));
   const hoyMes = hoy.slice(0, 7);
   const min = mesMas(hoyMes, -12);
   const max = mesMas(hoyMes, 12);
@@ -2384,19 +2395,20 @@ function planesCalendario({ saved, reds, zona, params, extras = planesExtras() }
   const porDia = new Map();
   const pon = (d, tipo, html) => { if (!porDia.has(d)) porDia.set(d, { ev: 0, fl: 0, filas: [] }); const x = porDia.get(d); x[tipo] += 1; if (html) x.filas.push(html); };
   for (const r of reds.filter((x) => x.status === 'validated')) {
-    pon(diaLocal(new Date(r.validated_at || r.created_at)), 'fl', filaCanje(r, zona(r)));
+    pon(diaNoche(r.validated_at || r.created_at), 'fl', filaCanje(r, zona(r)));
   }
   // Un código activo cuenta el día de su oferta: el del evento, o hoy si es
   // de una oferta (se pide mientras dura). Antes ese día no se marcaba.
   const ya = Date.now();
   for (const r of reds.filter((x) => x.status === 'pending' && new Date(x.expires_at).getTime() > ya)) {
-    pon(diaLocal(new Date(r.event_at || r.created_at)), 'fl', filaCanje(r, zona(r)));
+    pon(diaNoche(r.event_at || r.created_at), 'fl', filaCanje(r, zona(r)));
   }
   for (const o of saved) {
-    if (o.kind === 'future_event' && o.event_at) { pon(diaLocal(new Date(o.event_at)), 'ev', tarjeta(o, zona(o))); continue; }
+    if (o.kind === 'future_event' && o.event_at) { pon(diaNoche(o.event_at), 'ev', tarjeta(o, zona(o))); continue; }
     if (!o.redeem_start_at || !o.redeem_end_at) continue;
-    const d = new Date(o.redeem_start_at);
-    const fin = diaLocal(new Date(o.redeem_end_at));
+    const [y0, m0, d0] = diaNoche(o.redeem_start_at).split('-').map(Number);
+    const d = new Date(y0, m0 - 1, d0, 12);
+    const fin = diaNocheFin(o.redeem_end_at);
     for (let i = 0; i < 31 && diaLocal(d) <= fin; i++) {
       pon(diaLocal(d), 'fl', tarjeta(o, zona(o)));
       d.setDate(d.getDate() + 1);
@@ -2405,7 +2417,7 @@ function planesCalendario({ saved, reds, zona, params, extras = planesExtras() }
   // Encargos, listas de espera y grupos (A23): un punto el día que toca.
   for (const p of extras.encargos) pon(String(p.pickup_day).slice(0, 10), 'ev', filaEncargoPlan(p));
   for (const w of extras.esperas) {
-    if (esperaCuando(w)) pon(diaLocal(new Date(esperaCuando(w))), 'ev', filaEsperaPlan(w, zona(w)));
+    if (esperaCuando(w)) pon(diaNoche(esperaCuando(w)), 'ev', filaEsperaPlan(w, zona(w)));
   }
   for (const g of extras.grupos) pon(String(g.event_date).slice(0, 10), 'ev', filaGrupoPlan(g));
   const [y, m] = mes.split('-').map(Number);

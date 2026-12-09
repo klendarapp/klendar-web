@@ -6,8 +6,9 @@
 //       (/assets/oferta.js), sin recargar;
 //   A2  con un municipio elegido a mano (sin Klendar), «Klendar aún no ha
 //       llegado a Teruel», no el vacío de siempre;
-//   A6  «Esta noche» en el calendario: hoy y mañana (la fiesta de la 1:00
-//       sale en mañana), como la app; de madrugada, solo hoy;
+//   A6  «Esta noche» en el calendario: solo hoy (desde la tanda 9, A6+A22, el
+//       día va de 6:00 a 6:00 y la fiesta de la 1:00 ya es de esta noche;
+//       de madrugada, «hoy» es el de antes), como la app;
 //   A7  lo de varios días lleva punto en todos sus días;
 //   A8  los puntos del calendario, de `days` (sin tope de 240) si la base lo
 //       da; si no, como antes.
@@ -81,14 +82,13 @@ try {
     ok('A2: en Madrid (con Klendar) no lo dice', !mad.html.includes('aún no ha llegado'));
   }
 
-  // A6. «Esta noche» en el calendario.
+  // A6. «Esta noche» en el calendario: un día, el de la noche (tanda 9).
   {
     const { html } = await pide('/explorar?ciudad=malaga&cuando=esta-noche');
-    const madrugada = KZ.partes(Date.now(), 'Europe/Madrid').h < 6;
-    const manana = celda(html, dia(1));
-    ok(`A6: «Esta noche» marca hoy${madrugada ? ' (de madrugada, solo hoy)' : ' y mañana'}`,
-      !celda(html, hoy).includes(' fuera') && (madrugada ? manana.includes(' fuera') || !manana : !manana.includes(' fuera')), manana.slice(0, 120));
-    ok('A6: pasado mañana, fuera', !celda(html, dia(2)) || celda(html, dia(2)).includes(' fuera'));
+    const noche = KZ.hoyNoche('Europe/Madrid');
+    const despues = celda(html, KZ.hoyNoche('Europe/Madrid', 1));
+    ok('A6: «Esta noche» marca su día (el de 6:00 a 6:00)', !celda(html, noche).includes(' fuera'), celda(html, noche).slice(0, 120));
+    ok('A6: el día siguiente, fuera (la fiesta de la 1:00 ya es de esta noche)', !despues || despues.includes(' fuera'), despues.slice(0, 120));
   }
 
   // A7. El festival, en sus tres días (sin `days`: de las publicaciones).

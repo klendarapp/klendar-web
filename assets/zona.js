@@ -120,6 +120,35 @@
     return new Date(Date.UTC(p.y, p.m - 1, p.d + dias)).toISOString().slice(0, 10);
   }
 
+  // El día va de 6:00 a 6:00 (revisión del 3-12, A6+A22; Iván, 8-12): la
+  // fiesta de la 1:00 del sábado es del viernes. Como `night_day` y
+  // `when_window` en la base (migración 20261298500000) y `nightDay` en la
+  // app (lib/core/utils/night_day.dart).
+  const INICIO_DIA = 6;
+
+  /** «AAAA-MM-DD» del día de ese instante con el corte a las 6:00. Lo que
+   * empieza justo a las 00:00 («todo el día»: una entidad sin hora, una
+   * oferta de día entero) se queda en su día. */
+  function diaNoche(inst, tz) {
+    const t = new Date(inst).getTime();
+    const p = partes(t, tz);
+    if (p.h === 0 && p.min === 0 && p.s === 0 && t % 1000 === 0) return `${p.y}-${dos(p.m)}-${dos(p.d)}`;
+    if (p.h >= INICIO_DIA) return `${p.y}-${dos(p.m)}-${dos(p.d)}`;
+    return new Date(Date.UTC(p.y, p.m - 1, p.d - 1)).toISOString().slice(0, 10);
+  }
+
+  /** El día en que acaba algo que termina en ese instante: el fin justo a
+   * las 6:00 (o a las 00:00) no cuenta el día siguiente. */
+  const diaNocheFin = (inst, tz) => diaNoche(new Date(inst).getTime() - 1, tz);
+
+  /** «Hoy» (o dentro de `dias`) con el día de 6:00 a 6:00: de madrugada,
+   * aún es ayer. */
+  function hoyNoche(tz, dias = 0) {
+    const p = partes(Date.now(), tz);
+    const base = p.h < INICIO_DIA ? -1 : 0;
+    return new Date(Date.UTC(p.y, p.m - 1, p.d + base + dias)).toISOString().slice(0, 10);
+  }
+
   /** Dentro de `dias` días, a esa hora del reloj de la zona. */
   function enDias(tz, dias, h, min = 0) {
     const [y, m, d] = hoy(tz, dias).split('-').map(Number);
@@ -171,6 +200,7 @@
   const KlendarZona = {
     MADRID, CANARIAS, valida, porCoordenadas, de, comun, zona,
     partes, instante, dia, hoy, enDias, diaSemana, aInput, deInput, fmt,
+    INICIO_DIA, diaNoche, diaNocheFin, hoyNoche,
   };
   globalThis.KlendarZona = KlendarZona;
   if (typeof module === 'object' && module && module.exports) module.exports = KlendarZona;

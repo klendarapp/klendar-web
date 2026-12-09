@@ -839,21 +839,20 @@ const MES_V = '20261207dia';
  * `whenDays`). */
 function diasDeCuando(when, hoy) {
   if (!when) return null;
-  if (when === 'today') return [hoy];
-  if (when === 'tomorrow') return [KZ.hoy('Europe/Madrid', 1)];
-  if (when === 'next10') return [...Array(11)].map((_, i) => KZ.hoy('Europe/Madrid', i));
-  // «Esta noche» (de 20:00 a 6:00): hoy y mañana, como la app (`whenDays`):
-  // la fiesta de la 1:00 sale en mañana (A6; antes solo hoy, y se perdía). De
-  // madrugada (antes de las 6:00) queda solo la noche que sigue: hoy.
-  if (when === 'tonight') return KZ.partes(Date.now(), 'Europe/Madrid').h < 6 ? [hoy] : [hoy, KZ.hoy('Europe/Madrid', 1)];
+  // El día va de 6:00 a 6:00 (A6+A22): `hoy` ya es el de la noche
+  // (`KZ.hoyNoche`), y «Esta noche» es solo hoy (la fiesta de la 1:00 es de
+  // esta noche), como la app (`whenDays`).
+  if (when === 'today' || when === 'tonight') return [hoy];
+  if (when === 'tomorrow') return [KZ.hoyNoche('Europe/Madrid', 1)];
+  if (when === 'next10') return [...Array(11)].map((_, i) => KZ.hoyNoche('Europe/Madrid', i));
   // «Este finde»: de viernes a domingo (empezado el finde, desde hoy).
   if (when === 'weekend') {
     const dow = (new Date(`${hoy}T12:00:00Z`).getUTCDay() + 6) % 7 + 1; // lunes = 1
     const desde = dow >= 5 ? 0 : 5 - dow;
-    return [...Array(8 - dow - desde)].map((_, i) => KZ.hoy('Europe/Madrid', desde + i));
+    return [...Array(8 - dow - desde)].map((_, i) => KZ.hoyNoche('Europe/Madrid', desde + i));
   }
-  // «Próximas 2 horas»: hoy y, si pasa de medianoche, mañana.
-  const fin = KZ.dia(new Date(Date.now() + 2 * 3600e3).toISOString(), 'Europe/Madrid');
+  // «Próximas 2 horas»: hoy y, si pasa de las 6:00, el día que empieza.
+  const fin = KZ.diaNocheFin(Date.now() + 2 * 3600e3, 'Europe/Madrid');
   return fin > hoy ? [hoy, fin] : [hoy];
 }
 /** Lo que pide el calendario (A8): lo que lleva cada día con la cuenta de la
@@ -881,11 +880,13 @@ const diaMas = (iso, n = 1) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 864
  * `days_from` (migración 20261297700000). Como mucho 400 días. */
 function diasDe(o, hoy) {
   const tz = KZ.de(o);
-  let d = KZ.dia(o.starts_at || o.event_at || o.redeem_start_at, tz);
+  // El día va de 6:00 a 6:00 (A6+A22): la fiesta de 22:00 a 3:00 es solo de
+  // su noche, y la de la 1:00 del sábado, del viernes.
+  let d = KZ.diaNoche(o.starts_at || o.event_at || o.redeem_start_at, tz);
   if (d < hoy) d = hoy;
   const finIso = o.kind === 'flash_offer' ? o.redeem_end_at : o.event_end_at;
   const finMs = finIso ? Date.parse(finIso) : NaN;
-  const ult = Number.isFinite(finMs) ? KZ.dia(new Date(finMs - 1).toISOString(), tz) : d;
+  const ult = Number.isFinite(finMs) ? KZ.diaNocheFin(finMs, tz) : d;
   const out = [d];
   for (let x = diaMas(d); x <= ult && out.length < 400; x = diaMas(x)) out.push(x);
   return out;
@@ -932,7 +933,7 @@ function calendarioHtml({ items, dias = null, lang, S, link, mes, dia, hoy, delD
   const mesTitulo = KZ.fmt(`${mes}-15T12:00:00Z`, 'UTC', loc, { month: 'long', year: 'numeric' });
   const semana = [...Array(7)].map((_, i) => KZ.fmt(`2026-10-${dos(5 + i)}T12:00:00Z`, 'UTC', loc, { weekday: 'short' }).replace('.', ''));
   const largo = (iso) => KZ.fmt(`${iso}T12:00:00Z`, 'UTC', loc, { weekday: 'long', day: 'numeric', month: 'long' });
-  const rel = (iso) => (iso === hoy ? S.todayRel : iso === KZ.hoy('Europe/Madrid', 1) ? S.tomorrowRel : '');
+  const rel = (iso) => (iso === hoy ? S.todayRel : iso === KZ.hoyNoche('Europe/Madrid', 1) ? S.tomorrowRel : '');
   const hoyMes = hoy.slice(0, 7);
   const anterior = mes > hoyMes ? sumaMes(mes, -1) : null;
   const siguiente = mes < sumaMes(hoyMes, MESES_CAL) ? sumaMes(mes, 1) : null;
@@ -1591,8 +1592,9 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   if (municipio) e.cityName = municipio.name;
   const centroCiudad = municipio || (city && !cerca ? centroDe(await ciudadesP) : null);
   // El calendario: qué mes y qué día (en la hora de Madrid; cada publicación
-  // va en el día de su negocio).
-  const hoy = KZ.hoy('Europe/Madrid');
+  // va en el día de su negocio). El día va de 6:00 a 6:00 (A6+A22): de
+  // madrugada, «Hoy» aún es ayer.
+  const hoy = KZ.hoyNoche('Europe/Madrid');
   const mesPedido = e.mes;
   const diaPedido = e.dia;
   // Lo que se le pide a la base. El orden: el elegido o «Recomendado» (la

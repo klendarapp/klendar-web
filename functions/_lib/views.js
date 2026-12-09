@@ -1815,11 +1815,13 @@ export async function agendaPage(rawCity, lang) {
   // Agrupado por día: una agenda se lee por días, no por relevancia. Lo que
   // empezó antes y sigue en marcha (una oferta de anoche que dura
   // hasta hoy) va en «Hoy», no bajo un día que ya pasó.
-  const hoy = KZ.hoy(tzCiudad);
-  const manana = KZ.hoy(tzCiudad, 1);
+  // El día va de 6:00 a 6:00 (A6+A22): la fiesta de la 1:00 va en la noche
+  // de antes, y de madrugada «Hoy» aún es ayer.
+  const hoy = KZ.hoyNoche(tzCiudad);
+  const manana = KZ.hoyNoche(tzCiudad, 1);
   const days = new Map();
   for (const o of offers) {
-    const dia = KZ.dia(o.starts_at, tzCiudad);
+    const dia = KZ.diaNoche(o.starts_at, tzCiudad);
     const key = dia < hoy ? hoy : dia;
     if (!days.has(key)) days.set(key, []);
     days.get(key).push(o);

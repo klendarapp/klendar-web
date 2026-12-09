@@ -452,7 +452,10 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
 
   function ventana(cuando) {
     var ahora = new Date();
-    var dia = function (mas) { return new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + mas); };
+    // El día va de 6:00 a 6:00 (A6+A22; como `when_window` en la base): de
+    // madrugada sigue siendo ayer, y cada día acaba a las 6:00 del siguiente.
+    var base = ahora.getHours() < 6 ? -1 : 0;
+    var dia = function (mas) { return new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + base + mas, 6); };
     switch (cuando) {
       case 'ahora': case 'now': return [ahora, new Date(ahora.getTime() + 2 * 3600e3)];
       // «Hoy», «Esta noche», «Este finde» y «Próximos 10 días» cuentan lo
@@ -465,12 +468,10 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       // «Esta noche»: de las 20:00 a las 6:00; de madrugada, la noche de
       // antes. «Este finde»: de viernes a domingo.
       case 'esta-noche': case 'tonight': {
-        var n = ahora.getHours() < 6 ? -1 : 0;
-        return [new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + n, 20),
-          new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + n + 1, 6)];
+        return [new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + base, 20), dia(1)];
       }
       case 'finde': case 'weekend': {
-        var dow = (ahora.getDay() + 6) % 7 + 1;
+        var dow = (dia(0).getDay() + 6) % 7 + 1;
         return [dia(5 - dow), dia(8 - dow)];
       }
       default: return [null, null];
