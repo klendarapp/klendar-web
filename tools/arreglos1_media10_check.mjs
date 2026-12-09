@@ -89,7 +89,8 @@ const constante = (src, nombre) => {
   ok(/if \(va && conCodigo && !conPlaza\)/.test(ficha) && /if \(r && r\.place\) \{ toast\(T\.goingPlace\); return null; \}/.test(ficha),
     'A25: su «Voy» ocupa la plaza y no le manda a reservar');
   ok(/e\.clave === 'needs_code'\) \{\s*toast\(T\.placeGone\);/.test(ficha), 'A25: si la plaza ya no está, a reservar la suya');
-  ok(/amigos\.js\?v=20261209a25/.test(lee('functions/_lib/public.js')), 'A25: amigos.js con `?v=` nuevo');
+  // El `?v=` de A25 (20261209a25) o uno posterior (Edad 18, 9-12: 20261209edad18).
+  ok(/amigos\.js\?v=20261209(a25|edad18)/.test(lee('functions/_lib/public.js')), 'A25: amigos.js con `?v=` nuevo');
   const en = lee('assets/cuenta/i18n.js');
   ok(en.includes(JSON.stringify('Ya tengo plaza para ti')), 'A25: «Ya tengo plaza para ti» en inglés');
 }
