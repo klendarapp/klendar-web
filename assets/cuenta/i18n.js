@@ -1611,4 +1611,12 @@ const APP_EN = {
   "Dejarás el equipo de {names}.": "You’ll leave the team at {names}.",
   "Dejarás de ser RRPP de {names}.": "You’ll stop being a promoter for {names}.",
   "Este enlace no funciona ahora: quien entre por él no cuenta para ti. No lo compartas; pide otro al local.": "This link doesn’t work right now: people who use it won’t count for you. Don’t share it; ask the venue for another one.",
+  "Edad": "Age",
+  "Tengo 18 años o más": "I’m 18 or over",
+  "Soy menor": "I’m under 18",
+  "Con «Soy menor» no ves lo que es solo para mayores de 18. Se guarda en este navegador.": "With “I’m under 18” you don’t see what’s only for over-18s. It’s saved in this browser.",
+  "Listas de espera": "Waiting lists",
+  "Tus grupos": "Your groups",
+  "Te hemos avisado de una plaza libre y te la guardamos hasta las {time}. Si no la coges, vuelves a la lista.": "We’ve told you a place is free and we’re holding it for you until {time}. If you don’t take it, you go back on the list.",
+  "Estás en la lista de espera, con {n} personas en total": "You’re on the waiting list, {n} people in total",
 };

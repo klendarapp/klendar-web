@@ -21,6 +21,7 @@ export default {
   "Abierto ahora, para ahora, precio del local, terraza…": "Aberto agora, para agora, prezo do local, terraza…",
   "Abren en ": "Abren en ",
   "Abrir en la app": "Abrir na app",
+  "Acaba en menos de una hora: quizá no llegue a verse a tiempo.": "Remata en menos dunha hora: quizais non se chegue a ver a tempo.",
   "Accesible en silla de ruedas": "Accesible en cadeira de rodas",
   "Aceptada": "Aceptada",
   "Aceptadas": "Aceptadas",

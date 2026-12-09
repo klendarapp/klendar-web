@@ -96,6 +96,15 @@
     return txt.charAt(0).toUpperCase() + txt.slice(1);
   }
 
+  // ── «Acaba en menos de una hora» (revisión del 3-12, A97) ─────────────────
+  // La historia dura 24 h: si la publicación acaba antes de 1 h, se avisa.
+  function acabaPronto(fin, ahoraMs) {
+    const f = Date.parse(fin || '');
+    return f > ahoraMs && f - ahoraMs < 3600e3;
+  }
+  const pronto = document.getElementById('historia-pronto');
+  if (pronto && acabaPronto(D.ends, Date.now())) pronto.hidden = false;
+
   // ── Cargar fotos (con CORS: si no, el canvas no se puede guardar) ─────────
   const esVideo = (u) => /\.(mp4|mov|webm)(\?|#|$)/i.test(u || '');
   function foto(url) {

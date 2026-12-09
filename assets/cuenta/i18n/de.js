@@ -2549,5 +2549,13 @@ KL_DIC('de', {
   "Persona {n}": "Person {n}",
   "Dejarás el equipo de {names}.": "Du verlässt das Team von {names}.",
   "Dejarás de ser RRPP de {names}.": "Du bist dann kein Promoter mehr für {names}.",
-  "Este enlace no funciona ahora: quien entre por él no cuenta para ti. No lo compartas; pide otro al local.": "Dieser Link funktioniert gerade nicht: Wer ihn nutzt, zählt nicht für dich. Teile ihn nicht; bitte das Lokal um einen neuen."
+  "Este enlace no funciona ahora: quien entre por él no cuenta para ti. No lo compartas; pide otro al local.": "Dieser Link funktioniert gerade nicht: Wer ihn nutzt, zählt nicht für dich. Teile ihn nicht; bitte das Lokal um einen neuen.",
+  "Edad": "Alter",
+  "Tengo 18 años o más": "Ich bin 18 oder älter",
+  "Soy menor": "Ich bin unter 18",
+  "Con «Soy menor» no ves lo que es solo para mayores de 18. Se guarda en este navegador.": "Mit „Ich bin unter 18“ siehst du nichts, was nur ab 18 ist. Das wird in diesem Browser gespeichert.",
+  "Listas de espera": "Wartelisten",
+  "Tus grupos": "Deine Gruppen",
+  "Te hemos avisado de una plaza libre y te la guardamos hasta las {time}. Si no la coges, vuelves a la lista.": "Wir haben dir Bescheid gegeben, dass ein Platz frei ist, und halten ihn bis {time} Uhr für dich. Wenn du ihn nicht nimmst, kommst du zurück auf die Liste.",
+  "Estás en la lista de espera, con {n} personas en total": "Du stehst auf der Warteliste, insgesamt {n} Personen"
 });

@@ -1010,7 +1010,36 @@ function ajustesSinSesion() {
       ${KL_IDIOMAS.map((l) => `<a class="fila" href="/cuenta/idioma?lang=${l}" lang="${l}" data-lang="${l}" translate="no"${l === ahora ? ' aria-current="true"' : ''}>
         <span class="fila-t"><b>${KL_NOMBRE_IDIOMA[l]}</b></span>${l === ahora ? `<span class="estado">${esc(t('Elegido'))}</span>` : ''}</a>`).join('')}
     </div>
+    ${edadSinSesionHtml()}
     <p class="nota-cal">${esc(t('Para lo demás (notificaciones, privacidad, tu cuenta…), entra en Klendar.'))}</p>`);
+  view.querySelectorAll('[data-edad-v]').forEach((b) => b.addEventListener('click', () => {
+    ponEdadSinSesion(b.dataset.edadV);
+    ajustesSinSesion();
+    view.querySelector(`[data-edad-v="${b.dataset.edadV}"]`)?.focus();
+  }));
+}
+
+// «Edad» sin sesión (revisión del 3-12, A91): lo contestado a «¿Tienes 18
+// años o más?» (la cookie `klendar_18` de un año, assets/edad.js) se puede
+// cambiar; antes, quien tocaba «Soy menor» por error se quedaba sin ver lo +18
+// un año. Solo si ya se ha contestado, como la app.
+const edadSinSesion = () => (document.cookie.match(/(?:^|;\s*)klendar_18=([01])/) || [])[1] || null;
+function ponEdadSinSesion(v) {
+  try {
+    document.cookie = `klendar_18=${v === '1' ? '1' : '0'}; Max-Age=31536000; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+  } catch { /* sin cookies */ }
+}
+function edadSinSesionHtml() {
+  const v = edadSinSesion();
+  if (!v) return '';
+  const op = (val, txt) => `<button type="button" class="fila" data-edad-v="${val}" aria-pressed="${v === val}">
+      <span class="fila-t"><b>${esc(txt)}</b></span>${v === val ? `<span class="estado">${esc(t('Elegido'))}</span>` : ''}</button>`;
+  return `<h2 class="seccion-t">${esc(t('Edad'))}</h2>
+    <div class="lista" id="edadSinSesion" role="group" aria-label="${esc(t('Edad'))}">
+      ${op('1', t('Tengo 18 años o más'))}
+      ${op('0', t('Soy menor'))}
+    </div>
+    <p class="nota-cal">${esc(t('Con «Soy menor» no ves lo que es solo para mayores de 18. Se guarda en este navegador.'))}</p>`;
 }
 
 // La misma disposición que la pestaña Cuenta de la app: quién eres arriba,
@@ -2306,7 +2335,44 @@ const mesMas = (ym, n) => { const [y, m] = ym.split('-').map(Number); const d = 
 /** Planes en calendario (como la app): puntos en los días con eventos
  * guardados (tinta) y con ofertas, códigos activos o canjes (coral); debajo,
  * lo de ese día. Del mes de hace un año al de dentro de un año. */
-function planesCalendario({ saved, reds, zona, params }) {
+// ── Encargos, listas de espera y grupos en Planes (revisión del 3-12, A23) ──
+// Como la app (`PlansExtras`): los encargos vivos, las listas de espera en las
+// que estás (con la plaza que se te guarda; `my_waitlists`, sin la migración
+// 20261298400000 no sale ninguna) y los grupos aceptados de hoy en adelante.
+function planesExtras(encargos, esperas, grupos) {
+  const hoy = diaLocal(new Date());
+  return {
+    encargos: (Array.isArray(encargos) ? encargos : []).filter((x) => encargoVivo(x))
+      .sort((a, b) => String(a.pickup_day).localeCompare(String(b.pickup_day))),
+    esperas: Array.isArray(esperas) ? esperas : [],
+    grupos: (Array.isArray(grupos) ? grupos : []).filter((g) => g.status === 'accepted' && String(g.event_date || '').slice(0, 10) >= hoy)
+      .sort((a, b) => String(a.event_date).localeCompare(String(b.event_date))),
+  };
+}
+const esperaCuando = (w) => (w.kind === 'future_event' ? w.event_at : (w.redeem_start_at || w.redeem_end_at));
+const filaEncargoPlan = (p) => `<a class="ocard" href="${pre}/cuenta/encargo/${esc(p.id)}" data-plan-encargo="${esc(p.id)}">
+    <span class="ocard-body"><b>${esc(encargoQue(p))}</b>
+      <span class="muted">${esc(p.business_name)} · ${esc(encargoDia(p.pickup_day))} · ${esc(p.slot_start)}–${esc(p.slot_end)}</span>
+      <span class="ocard-meta"><span class="tag">${esc(encargoEstado(p.status))}</span></span></span>${ic('qr_code_2')}</a>`;
+function filaEsperaPlan(w, tz) {
+  const hora = w.state === 'notified' && w.notified_until
+    ? fecha(w.notified_until, { hour: '2-digit', minute: '2-digit' }, tz) : '';
+  const estado = hora
+    ? t('Te hemos avisado de una plaza libre y te la guardamos hasta las {time}. Si no la coges, vuelves a la lista.').replace('{time}', hora)
+    : (Number(w.party) > 1 ? t('Estás en la lista de espera, con {n} personas en total').replace('{n}', w.party) : t('Estás en la lista de espera'));
+  return `<a class="ocard" href="${pre}/o/${esc(w.offer_id)}" data-plan-espera="${esc(w.offer_id)}">
+    <span class="ocard-body"><b>${esc(w.title)}</b>
+      <span class="muted">${esc(w.business_name || '')}${esperaCuando(w) ? ` · ${esc(fecha(esperaCuando(w), undefined, tz))}` : ''}</span>
+      <span class="ocard-meta"><span class="tag${hora ? '' : ' off'}">${esc(estado)}</span></span></span>${ic(hora ? 'event_available' : 'hourglass_empty')}</a>`;
+}
+const filaGrupoPlan = (g) => `<a class="ocard grupo-pet" href="/cuenta/grupos/${esc(g.id)}" data-plan-grupo="${esc(g.id)}">
+    <span class="ph">${grupoIc(24)}</span>
+    <span class="ocard-body"><b>${esc(KGr.linea(g, grupoLang()))}</b>
+      <span class="muted">${esc((g.targets || []).filter((x) => x.status === 'accepted').map((x) => x.business?.name).filter(Boolean).join(', '))}</span>
+      <span class="ocard-meta"><span class="tag">${esc(GS().status.accepted || 'accepted')}</span></span>
+    </span>${ic('chevron_right')}</a>`;
+
+function planesCalendario({ saved, reds, zona, params, extras = planesExtras() }) {
   const hoy = diaLocal(new Date());
   const hoyMes = hoy.slice(0, 7);
   const min = mesMas(hoyMes, -12);
@@ -2336,6 +2402,12 @@ function planesCalendario({ saved, reds, zona, params }) {
       d.setDate(d.getDate() + 1);
     }
   }
+  // Encargos, listas de espera y grupos (A23): un punto el día que toca.
+  for (const p of extras.encargos) pon(String(p.pickup_day).slice(0, 10), 'ev', filaEncargoPlan(p));
+  for (const w of extras.esperas) {
+    if (esperaCuando(w)) pon(diaLocal(new Date(esperaCuando(w))), 'ev', filaEsperaPlan(w, zona(w)));
+  }
+  for (const g of extras.grupos) pon(String(g.event_date).slice(0, 10), 'ev', filaGrupoPlan(g));
   const [y, m] = mes.split('-').map(Number);
   const diasMes = new Date(y, m, 0).getDate();
   const hueco = (new Date(y, m - 1, 1).getDay() + 6) % 7; // lunes = 0
@@ -2397,7 +2469,7 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
   const enCalendario = params.get('vista') === 'calendario';
   // Las mismas dos funciones que la app. Si fallan los canjes, se enseña lo
   // guardado igualmente (la app hace lo mismo).
-  const [guardados, guardadosPasados, canjes, series, turnos, pedidosListo] = await Promise.all([
+  const [guardados, guardadosPasados, canjes, series, turnos, pedidosListo, , encargos, esperas, grupos] = await Promise.all([
     llamar('my_saved_offers', { p_when: 'upcoming' }),
     pasadosParte(null).catch(() => []),
     llamar('my_redemptions', {}).catch(() => []),
@@ -2407,13 +2479,18 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
     // El pedido que se prepara (Te aviso cuando esté listo, assets/cuenta/listo.js).
     llamar('my_orders', {}).catch(() => []),
     catsSinFoto(),
+    // Encargos, listas de espera y grupos (A23), como la app.
+    llamar('my_preorders', { p_limit: 100, p_offset: 0 }).catch(() => []),
+    llamar('my_waitlists', {}).catch(() => []),
+    llamar('my_group_requests', {}).catch(() => []),
   ]);
+  const extras = planesExtras(encargos, esperas, grupos);
   // Tu turno en una cola y tu pedido, cada uno con su título (como la app),
   // debajo de «Sigues N series».
   // La zona de todos los negocios de la pantalla, en una sola consulta
   // (antes, una para los turnos y otra para lo demás, una detrás de otra).
   const zonaP = zonasDe([...(guardados || []), ...(guardadosPasados || []), ...(canjes || []),
-    ...(Array.isArray(turnos) ? turnos : []).map((x) => ({ business_id: x?.business?.id }))]);
+    ...(Array.isArray(turnos) ? turnos : []).map((x) => ({ business_id: x?.business?.id })), ...extras.esperas]);
   const colaHtml = await colaTarjetasHtml(turnos);
   const listoHtml = listoTarjetasHtml(pedidosListo);
   const turnoHtml = (colaHtml ? `<h2 class="seccion-t">${esc(t('Cola virtual'))}</h2>${colaHtml}` : '')
@@ -2440,14 +2517,15 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
   const cabecera = `<p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
     <div class="pl-titulo"><h1>${esc(t('Tus planes'))}</h1>${vistasPlanes(enCalendario)}</div>`;
   if (enCalendario) {
-    pinta(`${cabecera}${planesCalendario({ saved: [...saved, ...savedPast], reds, zona, params })}`);
+    pinta(`${cabecera}${planesCalendario({ saved: [...saved, ...savedPast], reds, zona, params, extras })}`);
     window.KL_MES.monta(view.querySelector('[data-mes-cab]'));
     // Tras ‹ › con el teclado, el foco en la misma flecha (B8).
     window.KL_MES.diaFoco();
     return;
   }
   // Vacío de verdad: sin un turno ni un pedido a la vista (como la app).
-  if (!enCurso.length && !proximos.length && !pasados.length && !turnoHtml) {
+  if (!enCurso.length && !proximos.length && !pasados.length && !turnoHtml
+    && !extras.encargos.length && !extras.esperas.length && !extras.grupos.length) {
     pinta(`
       ${cabecera}
       ${pantallaVacia({
@@ -2464,6 +2542,9 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
     ${cabecera}
     ${filaSeries}
     ${turnoHtml}
+    ${bloque(EN ? 'Your pre-orders' : t('Tus encargos'), extras.encargos.map(filaEncargoPlan))}
+    ${bloque(t('Listas de espera'), extras.esperas.map((w) => filaEsperaPlan(w, zona(w))))}
+    ${bloque(t('Tus grupos'), extras.grupos.map(filaGrupoPlan))}
     ${bloque(t('Para usar ahora'), enCurso.map((r) => filaCanje(r, zona(r))), '', `<a href="/cuenta/codigos">${esc(t('Ver todos'))}</a>`)}
     ${bloque(t('Próximos'), proximos.map((o) => tarjeta(o, zona(o))))}
     ${bloque(t('Pasados'), pasados.map((p) => p.html), ' pasado')}

@@ -117,6 +117,16 @@
 
   // La hora del servidor manda (la de la tele puede ir mal).
   var desfase = 0;
+  // Revisión del 3-12, A95: sin red más de 10 minutos, «¿Hay sitio?» y las
+  // plazas se quitan (pueden haber cambiado mucho); lo demás sigue a la vista.
+  // `ultimaBuena`: cuándo llegó lo último de la base (también lo guardado).
+  var SIN_RED_MAX = 10 * 60 * 1000;
+  var ultimaBuena = 0;
+  function sinDatos(ultima, ahoraMs) { return ultima > 0 && ahoraMs - ultima > SIN_RED_MAX; }
+  function revisaViejo() {
+    document.documentElement.classList.toggle('sin-datos', sinDatos(ultimaBuena, Date.now()));
+  }
+  setInterval(revisaViejo, 30 * 1000);
   function ahora() { return Date.now() + desfase; }
 
   function rpc(fn, cuerpo) {
@@ -343,7 +353,11 @@
     }
     var ultimo = null;
     try { ultimo = JSON.parse(lee(ULTIMO) || 'null'); } catch (e) { ultimo = null; }
-    if (ultimo && ultimo.ok) aplica(ultimo);
+    if (ultimo && ultimo.ok) {
+      ultimaBuena = Number(ultimo.guardado) || Date.parse(ultimo.now) || 0;
+      revisaViejo();
+      aplica(ultimo);
+    }
     actualiza();
     clearInterval(relojFeed);
     relojFeed = setInterval(actualiza, CADA_FEED);
@@ -365,6 +379,8 @@
       if (!r || !r.ok) { red(false); return; }
       desfase = Date.parse(r.now) - Date.now();
       if (!isFinite(desfase)) desfase = 0;
+      ultimaBuena = Date.now();
+      r.guardado = ultimaBuena;
       guarda(ULTIMO, JSON.stringify(r));
       red(true);
       aplica(r);
@@ -372,7 +388,7 @@
   }
   var llaveEnMemoria = null;
 
-  function red(bien) { var r = $('#red'); if (r) r.hidden = bien; }
+  function red(bien) { var r = $('#red'); if (r) r.hidden = bien; revisaViejo(); }
 
   // Lo que queda por enseñar: lo vivo (sin lo que ya ha caducado aunque la
   // base aún no lo sepa porque no hay red) y, al final de cada vuelta, la
@@ -578,7 +594,7 @@
       + (precio ? '<span class="precio">' + esc(precio) + '</span>' : '')
       + (tachado ? '<s class="antes">' + esc(tachado) + '</s>' : '')
       + (e.plantilla === 'poster' && !flash ? '' : '<span class="chip cuando' + (c.urgente ? ' urgente' : '') + '" data-cuando>' + esc(c.texto) + '</span>')
-      + (plazas ? '<span class="chip">' + esc(plazas) + '</span>' : '')
+      + (plazas ? '<span class="chip plazas">' + esc(plazas) + '</span>' : '')
       + '</p>'
       + '</div>'
       + '</section>';
@@ -694,6 +710,6 @@
 
   // Para las pruebas automáticas: estado sin tocar nada.
   window.KlendarTele = {
-    estado: function () { return { estado: estado, actual: actualId, n: LISTA.length, offline: !!($('#red') && !$('#red').hidden) }; },
+    estado: function () { return { estado: estado, actual: actualId, n: LISTA.length, offline: !!($('#red') && !$('#red').hidden), sinDatos: document.documentElement.classList.contains('sin-datos') }; },
   };
 })();

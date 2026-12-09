@@ -60,6 +60,8 @@ const T = {
     leadWa: 'La misma imagen vertical de 1080 × 1920, con un QR que lleva aquí, para tu estado de WhatsApp.',
     downloadWa: 'Descargar para tu estado',
     howWa: 'En WhatsApp: «Novedades» → «Añadir estado» → elige esta imagen. Pega en el texto el enlace («Copiar enlace»).',
+    // Revisión del 3-12, A97: acaba en menos de 1 h y la historia dura 24 h.
+    soon: 'Acaba en menos de una hora: quizá no llegue a verse a tiempo.',
   },
   en: {
     title: 'Share to stories',
@@ -80,6 +82,7 @@ const T = {
     leadWa: 'The same 1080 × 1920 portrait image, with a QR code that brings people here, for your WhatsApp status.',
     downloadWa: 'Download for your status',
     howWa: 'In WhatsApp: “Updates” → “Add status” → pick this image. Paste the link (“Copy link”) in the text.',
+    soon: 'It ends in less than an hour: people may not see it in time.',
   },
 };
 
@@ -138,6 +141,9 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
       // A96; como la app, `storyWhen`).
       start: flash ? o.redeem_start_at : o.event_at,
       end: flash ? o.redeem_end_at : o.event_end_at || null,
+      // Cuándo acaba (A97): con menos de 1 h, el aviso (en el navegador, con
+      // su hora: la página se puede servir de la caché).
+      ends: flash ? o.redeem_end_at : o.event_end_at || o.event_at || null,
       tz: zonaDe(o),
       path: `/o/${o.id}`,
     };
@@ -256,6 +262,7 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
       <noscript><p class="historia-estado">${esc(S.noscript)}</p></noscript>
     </figure>
     <div class="historia-acciones">
+      <p class="historia-pronto" id="historia-pronto" role="status" hidden>${esc(S.soon)}</p>
       <button type="button" class="pill accent big" id="historia-compartir" hidden disabled>${esc(S.share)}</button>
       <a class="pill accent big" id="historia-descargar" download="${esc(archivo)}" href="#" aria-disabled="true">${esc(wa ? S.downloadWa : S.download)}</a>
       <button type="button" class="pill" id="historia-copiar">${esc(S.copy)}</button>
@@ -267,7 +274,7 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
   <script type="application/json" id="historia-datos">${jsonEnScript(datos)}</script>
   <script src="/assets/zona.js?v=2" defer></script>
   <script src="/assets/vendor/qrcode.js?v=1" defer></script>
-  <script src="/assets/historia.js?v=3" defer></script>`;
+  <script src="/assets/historia.js?v=4" defer></script>`;
 
   const estilo = `<meta name="robots" content="noindex, follow">
 <style>
@@ -285,6 +292,7 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
     background: rgba(10,10,10,.72); font-weight: 600; }
   .historia-estado:empty { display: none; }
   .historia-acciones { display: grid; gap: 10px; justify-items: start; max-width: 420px; }
+  .historia-pronto { margin: 0; padding: 10px 14px; border-radius: 12px; font-weight: 700; background: rgba(255,77,109,.12); }
   .historia-acciones .pill { justify-content: center; }
   .historia-acciones .big { min-width: 260px; }
   #historia-descargar[aria-disabled="true"] { opacity: .55; pointer-events: none; }

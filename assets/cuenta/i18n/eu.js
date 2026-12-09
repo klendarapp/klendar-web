@@ -2548,5 +2548,13 @@ KL_DIC('eu', {
   "Persona {n}": "{n}. pertsona",
   "Dejarás el equipo de {names}.": "{names}(e)ko taldea utziko duzu.",
   "Dejarás de ser RRPP de {names}.": "Ez zara gehiago {names}(e)ko RRPP izango.",
-  "Este enlace no funciona ahora: quien entre por él no cuenta para ti. No lo compartas; pide otro al local.": "Esteka honek ez du orain funtzionatzen: haren bidez sartzen dena ez da zuretzat zenbatzen. Ez partekatu; eskatu beste bat lokalari."
+  "Este enlace no funciona ahora: quien entre por él no cuenta para ti. No lo compartas; pide otro al local.": "Esteka honek ez du orain funtzionatzen: haren bidez sartzen dena ez da zuretzat zenbatzen. Ez partekatu; eskatu beste bat lokalari.",
+  "Edad": "Adina",
+  "Tengo 18 años o más": "18 urte edo gehiago ditut",
+  "Soy menor": "Adingabea naiz",
+  "Con «Soy menor» no ves lo que es solo para mayores de 18. Se guarda en este navegador.": "«Adingabea naiz» aukeratuta, ez duzu 18 urtetik gorakoentzako dena ikusten. Nabigatzaile honetan gordetzen da.",
+  "Listas de espera": "Itxaron-zerrendak",
+  "Tus grupos": "Zure taldeak",
+  "Te hemos avisado de una plaza libre y te la guardamos hasta las {time}. Si no la coges, vuelves a la lista.": "Leku libre baten berri eman dizugu eta {time}ak arte gordeko dizugu. Hartzen ez baduzu, zerrendara itzuliko zara.",
+  "Estás en la lista de espera, con {n} personas en total": "Itxaron-zerrendan zaude, guztira {n} pertsona"
 });

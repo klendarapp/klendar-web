@@ -21,6 +21,7 @@ export default {
   "Abierto ahora, para ahora, precio del local, terraza…": "Orain irekita, oraintxe, lokalaren prezioa, terraza…",
   "Abren en ": "Irekiko dute: ",
   "Abrir en la app": "Ireki aplikazioan",
+  "Acaba en menos de una hora: quizá no llegue a verse a tiempo.": "Ordubete baino lehen amaitzen da: agian ez da garaiz ikusiko.",
   "Accesible en silla de ruedas": "Gurpil-aulkiarekin irisgarria",
   "Aceptada": "Onartuta",
   "Aceptadas": "Onartuak",

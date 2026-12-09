@@ -2548,5 +2548,13 @@ KL_DIC('ca', {
   "Persona {n}": "Persona {n}",
   "Dejarás el equipo de {names}.": "Deixaràs l’equip de {names}.",
   "Dejarás de ser RRPP de {names}.": "Deixaràs de ser RRPP de {names}.",
-  "Este enlace no funciona ahora: quien entre por él no cuenta para ti. No lo compartas; pide otro al local.": "Aquest enllaç no funciona ara: qui hi entri no compta per a tu. No el comparteixis; demana’n un altre al local."
+  "Este enlace no funciona ahora: quien entre por él no cuenta para ti. No lo compartas; pide otro al local.": "Aquest enllaç no funciona ara: qui hi entri no compta per a tu. No el comparteixis; demana’n un altre al local.",
+  "Edad": "Edat",
+  "Tengo 18 años o más": "Tinc 18 anys o més",
+  "Soy menor": "Soc menor",
+  "Con «Soy menor» no ves lo que es solo para mayores de 18. Se guarda en este navegador.": "Amb «Soc menor» no veus el que és només per a majors de 18. Es desa en aquest navegador.",
+  "Listas de espera": "Llistes d’espera",
+  "Tus grupos": "Els teus grups",
+  "Te hemos avisado de una plaza libre y te la guardamos hasta las {time}. Si no la coges, vuelves a la lista.": "T’hem avisat d’una plaça lliure i te la guardem fins a les {time}. Si no l’agafes, tornes a la llista.",
+  "Estás en la lista de espera, con {n} personas en total": "Ets a la llista d’espera, amb {n} persones en total"
 });
