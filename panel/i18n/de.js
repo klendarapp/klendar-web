@@ -4576,5 +4576,15 @@ KL_DIC('de', {
   "Entran {n}": "{n} kommen rein",
   "Apuntado: han entrado {n} de {total}. El resto, con el mismo código.": "Notiert: {n} von {total} sind drin. Der Rest mit demselben Code.",
   "No se ha podido apuntar: el código ya no está recién validado.": "Konnte nicht notiert werden: Der Code ist nicht mehr frisch bestätigt.",
-  "Entran los que faltan: {n} de {total}": "Die Fehlenden kommen rein: {n} von {total}"
+  "Entran los que faltan: {n} de {total}": "Die Fehlenden kommen rein: {n} von {total}",
+  "Retirar la tarjeta": "Karte zurückziehen",
+  "Al retirarla deja de dar sellos, avisamos a quien la lleva y tiene 30 días para pedir y usar su premio. Luego se borra sola.": "Danach gibt sie keine Stempel mehr, wir sagen den Inhabern Bescheid und sie haben 30 Tage, um ihre Prämie zu holen und einzulösen. Dann löscht sie sich von selbst.",
+  "Tarjeta retirada: se borra sola el {date}.": "Karte zurückgezogen: Sie löscht sich am {date} von selbst.",
+  "Se retira el {date}": "Wird am {date} zurückgezogen",
+  "1 persona tiene sellos o un premio sin recoger en esta tarjeta.": "1 Person hat Stempel oder eine nicht abgeholte Prämie auf dieser Karte.",
+  "{n} personas tienen sellos o un premio sin recoger en esta tarjeta.": "{n} Personen haben Stempel oder eine nicht abgeholte Prämie auf dieser Karte.",
+  "¿También en tus otros locales?": "Auch in deinen anderen Lokalen?",
+  "Se publica igual en los que marques, cada uno con su dirección.": "Sie wird in den angehakten genauso veröffentlicht, jeweils mit eigener Adresse.",
+  "No se ha podido publicar en: {names}. Publícala allí desde su panel.": "Konnte nicht veröffentlicht werden in: {names}. Veröffentliche sie dort über das jeweilige Panel.",
+  "También publicada en: {names}": "Auch veröffentlicht in: {names}"
 });

@@ -5477,6 +5477,22 @@ async function offerForm(v, id, kindDefault, desde = null) {
         if (vivos > 0 && !await confirmaAvisos(vivos, evento, motivos, bi('¿Guardar los cambios?', 'Save the changes?'), 'Guardar cambios')) return;
       }
     }
+    // A76 (revisión 3-12): al publicar algo nuevo con varios locales,
+    // «¿También en tus otros locales?», una casilla por local.
+    let tambien = [];
+    if (!id && !creada && data.status === 'active' && !alas && !partido?.id) {
+      const otros = otrosLocales();
+      if (otros.length) {
+        const r = await modal({
+          title: I18N.t('¿También en tus otros locales?'),
+          intro: esc(I18N.t('Se publica igual en los que marques, cada uno con su dirección.')),
+          fields: otros.map((b) => ({ type: 'checkbox', name: `b_${b.id}`, label: b.name, value: false })),
+          submit: I18N.t('Publicar'),
+        });
+        if (!r) return;
+        tambien = otros.filter((b) => r[`b_${b.id}`]);
+      }
+    }
     try {
       // Creada en un intento anterior que falló después (fotos, RRPP, artistas):
       // se reintenta como edición, no se crea otra (como la app).
@@ -5518,6 +5534,9 @@ async function offerForm(v, id, kindDefault, desde = null) {
         const unida = await rpc('set_business_broadcast_offer', { p_business: BIZ.id, p_broadcast: partido.id, p_offer: offerId }).catch((e3) => ({ ok: false, error: e3.message }));
         if (unida?.ok === false) toast(friendly(unida.error), true);
       }
+      // A76: la misma en los otros locales marcados (sin la serie, la
+      // repetición ni los RRPP elegidos, que son de este local).
+      const enOtros = tambien.length ? await publicaEnOtros(tambien, data, images) : null;
       // A71 (revisión del 3-12; como la app): si se queda en revisión o solo
       // para mayores (menciona alcohol), se dice, no «Publicada» sin más.
       const revision = !alas && data.status === 'active' ? await textoRevisionOferta(offerId) : null;
@@ -5529,6 +5548,11 @@ async function offerForm(v, id, kindDefault, desde = null) {
         toast(alas ? bi(`Programada: se publica el ${fmtProgramada(alas)}`, `Scheduled: goes live on ${fmtProgramada(alas)}`)
           : data.status === 'active' ? I18N.t('Cambios guardados')
             : I18N.t('Guardada en borrador'));
+      }
+      if (enOtros?.fallan.length) {
+        toast(I18N.t('No se ha podido publicar en: {names}. Publícala allí desde su panel.').replace('{names}', enOtros.fallan.join(', ')), true);
+      } else if (enOtros?.van.length) {
+        toast(I18N.t('También publicada en: {names}').replace('{names}', enOtros.van.join(', ')));
       }
       // Guías de temporada: lo marcado y, si ya no es para todos, fuera.
       if (!await guias.guarda(offerId)) {
@@ -7230,8 +7254,43 @@ function filtroSellosBase(c, offers = []) {
   }
   return I18N.t('Cuentan todas las publicaciones');
 }
+// Revisión 3-12, A46: la que se retira (ya no sella) dice cuándo se borra.
+const diaRetira = (c) => new Date(c.retire_at).toLocaleDateString(LOC(), { day: 'numeric', month: 'long' });
 const estadoTarjeta = (c) => (c.review ? tag('pending')
+  : c.retire_at ? `<span class="tag dim">${esc(I18N.t('Se retira el {date}').replace('{date}', diaRetira(c)))}</span>`
   : `<span class="tag ${c.is_active ? 'ok' : 'dim'}">${esc(I18N.t(c.is_active ? 'Encendida' : 'Apagada'))}</span>`);
+/** Los otros locales donde se puede publicar lo mismo (A76): los que
+ * gestionas (propietario o encargado), activos, no rechazados ni parados. */
+const otrosLocales = () => BIZZES.filter((b) => b.id !== BIZ?.id && ['owner', 'manager'].includes(b.role)
+  && b.is_active !== false && b.verification_status !== 'rejected' && !b.hold);
+/** La publicación `data` también en `locales`: `{van, fallan}` (nombres). */
+async function publicaEnOtros(locales, data, images) {
+  const van = []; const fallan = [];
+  for (const b of locales) {
+    const copia = { ...data, business_id: b.id };
+    delete copia.series_id;
+    if (copia.promoter_scope === 'some') copia.promoter_scope = 'all';
+    try {
+      const { data: fila, error } = await sb.from('offers').insert(copia).select('id').single();
+      if (error) throw error;
+      if (images.length) {
+        const { error: eF } = await sb.from('offer_images').insert(images.map((url, i) => ({ offer_id: fila.id, url, position: i })));
+        if (eF) throw eF;
+      }
+      van.push(b.name);
+    } catch {
+      fallan.push(b.name);
+    }
+  }
+  return { van, fallan };
+}
+/** ¿Tiene la base «Retirar la tarjeta» (A46)? Sin la migración, PGRST202. */
+let RETIRAR_SELLOS;
+function puedeRetirarSellos() {
+  RETIRAR_SELLOS ??= rpc('retire_stamp_card', { p_card: '00000000-0000-0000-0000-000000000000' })
+    .then(() => true, (e) => !/Could not find the function|PGRST202/i.test(`${e?.clave || ''} ${e?.message || ''}`));
+  return RETIRAR_SELLOS;
+}
 const metaPremio = (c) => bi(`${c.goal} sellos · ${c.reward}`, `${c.goal} stamps · ${c.reward}`);
 const sellosDe = (n, meta) => bi(`${n} de ${meta} sellos`, `${n} of ${meta} stamps`);
 const premiosTxt = (p) => [
@@ -7451,6 +7510,23 @@ async function tarjetaForm(v, id) {
       if (r?.ok) { toast('Tarjeta borrada'); go('/panel/sellos'); return; }
       if (r?.error === 'card_in_use') {
         const n = r.people || 1;
+        // A46: en vez de ponerlas a 0 una a una, «Retirar la tarjeta».
+        if (await puedeRetirarSellos()) {
+          const si = await modal({
+            title: I18N.t('Retirar la tarjeta'),
+            intro: esc(`${bi(`${n === 1 ? '1 persona tiene' : `${n} personas tienen`} sellos o un premio sin recoger en esta tarjeta.`,
+              `${n === 1 ? '1 person has' : `${n} people have`} stamps or an uncollected reward on this card.`)} ${
+              I18N.t('Al retirarla deja de dar sellos, avisamos a quien la lleva y tiene 30 días para pedir y usar su premio. Luego se borra sola.')}`),
+            submit: I18N.t('Retirar la tarjeta'),
+          });
+          if (!si) return;
+          const x = await rpc('retire_stamp_card', { p_card: c.id }).catch((err) => ({ ok: false, error: err.message }));
+          if (!x?.ok) { toast(errSellos(x?.error), true); return; }
+          toast(x.deleted ? I18N.t('Tarjeta borrada')
+            : I18N.t('Tarjeta retirada: se borra sola el {date}.').replace('{date}', diaRetira(x)));
+          go('/panel/sellos');
+          return;
+        }
         await modal({
           title: 'Borrar la tarjeta',
           intro: esc(bi(`${n === 1 ? '1 persona tiene' : `${n} personas tienen`} sellos o un premio sin recoger en esta tarjeta. Apágala, o ponlas a 0 antes de borrarla.`,

@@ -4575,5 +4575,15 @@ KL_DIC('ca', {
   "Entran {n}": "N'entren {n}",
   "Apuntado: han entrado {n} de {total}. El resto, con el mismo código.": "Apuntat: han entrat {n} de {total}. La resta, amb el mateix codi.",
   "No se ha podido apuntar: el código ya no está recién validado.": "No s'ha pogut apuntar: el codi ja no està acabat de validar.",
-  "Entran los que faltan: {n} de {total}": "Entren els que falten: {n} de {total}"
+  "Entran los que faltan: {n} de {total}": "Entren els que falten: {n} de {total}",
+  "Retirar la tarjeta": "Retirar la targeta",
+  "Al retirarla deja de dar sellos, avisamos a quien la lleva y tiene 30 días para pedir y usar su premio. Luego se borra sola.": "En retirar-la deixa de donar segells, avisem qui la porta i té 30 dies per demanar i fer servir el premi. Després s'esborra sola.",
+  "Tarjeta retirada: se borra sola el {date}.": "Targeta retirada: s'esborra sola el {date}.",
+  "Se retira el {date}": "Es retira el {date}",
+  "1 persona tiene sellos o un premio sin recoger en esta tarjeta.": "1 persona té segells o un premi sense recollir en aquesta targeta.",
+  "{n} personas tienen sellos o un premio sin recoger en esta tarjeta.": "{n} persones tenen segells o un premi sense recollir en aquesta targeta.",
+  "¿También en tus otros locales?": "També als teus altres locals?",
+  "Se publica igual en los que marques, cada uno con su dirección.": "Es publica igual als que marquis, cadascun amb la seva adreça.",
+  "No se ha podido publicar en: {names}. Publícala allí desde su panel.": "No s'ha pogut publicar a: {names}. Publica-la allà des del seu panell.",
+  "También publicada en: {names}": "També publicada a: {names}"
 });

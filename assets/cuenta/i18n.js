@@ -1624,4 +1624,5 @@ const APP_EN = {
   "Ya tengo plaza para ti": "I've already got a place for you",
   "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te queda 1.": "Their “I'm going” takes one of your places and you go in with your code. 1 left.",
   "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te quedan {n}.": "Their “I'm going” takes one of your places and you go in with your code. {n} left.",
+  "El negocio retira esta tarjeta: ya no da sellos. Pide y usa tu premio antes del {date}.": "The business is retiring this card: it no longer gives stamps. Claim and use your reward before {date}.",
 };

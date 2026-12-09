@@ -4575,5 +4575,15 @@ KL_DIC('it', {
   "Entran {n}": "Entrano {n}",
   "Apuntado: han entrado {n} de {total}. El resto, con el mismo código.": "Segnato: sono entrati {n} su {total}. Gli altri, con lo stesso codice.",
   "No se ha podido apuntar: el código ya no está recién validado.": "Non è stato possibile segnarlo: il codice non è più appena convalidato.",
-  "Entran los que faltan: {n} de {total}": "Entrano quelli che mancano: {n} su {total}"
+  "Entran los que faltan: {n} de {total}": "Entrano quelli che mancano: {n} su {total}",
+  "Retirar la tarjeta": "Ritira la tessera",
+  "Al retirarla deja de dar sellos, avisamos a quien la lleva y tiene 30 días para pedir y usar su premio. Luego se borra sola.": "Una volta ritirata non dà più timbri, avvisiamo chi ce l'ha e ha 30 giorni per chiedere e usare il premio. Poi si cancella da sola.",
+  "Tarjeta retirada: se borra sola el {date}.": "Tessera ritirata: si cancella da sola il {date}.",
+  "Se retira el {date}": "Si ritira il {date}",
+  "1 persona tiene sellos o un premio sin recoger en esta tarjeta.": "1 persona ha timbri o un premio non ritirato su questa tessera.",
+  "{n} personas tienen sellos o un premio sin recoger en esta tarjeta.": "{n} persone hanno timbri o un premio non ritirato su questa tessera.",
+  "¿También en tus otros locales?": "Anche negli altri tuoi locali?",
+  "Se publica igual en los que marques, cada uno con su dirección.": "Si pubblica uguale in quelli che selezioni, ognuno con il suo indirizzo.",
+  "No se ha podido publicar en: {names}. Publícala allí desde su panel.": "Non è stato possibile pubblicare in: {names}. Pubblicala lì dal suo pannello.",
+  "También publicada en: {names}": "Pubblicata anche in: {names}"
 });

@@ -2562,5 +2562,6 @@ KL_DIC('de', {
   "Han entrado {n} de {total}. El resto entra con este mismo código.": "{n} von {total} sind drin. Der Rest kommt mit demselben Code rein.",
   "Ya tengo plaza para ti": "Ich hab schon einen Platz für dich",
   "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te queda 1.": "Sein „Bin dabei“ nimmt einen deiner Plätze und ihr kommt mit deinem Code rein. Noch 1 frei.",
-  "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te quedan {n}.": "Sein „Bin dabei“ nimmt einen deiner Plätze und ihr kommt mit deinem Code rein. Noch {n} frei."
+  "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te quedan {n}.": "Sein „Bin dabei“ nimmt einen deiner Plätze und ihr kommt mit deinem Code rein. Noch {n} frei.",
+  "El negocio retira esta tarjeta: ya no da sellos. Pide y usa tu premio antes del {date}.": "Das Geschäft zieht diese Karte zurück: Sie gibt keine Stempel mehr. Hol und nutze deine Prämie vor dem {date}."
 });

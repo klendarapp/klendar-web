@@ -4575,5 +4575,15 @@ KL_DIC('eu', {
   "Entran {n}": "{n} sartzen dira",
   "Apuntado: han entrado {n} de {total}. El resto, con el mismo código.": "Idatzita: {total}tik {n} sartu dira. Gainerakoak, kode berarekin.",
   "No se ha podido apuntar: el código ya no está recién validado.": "Ezin izan da idatzi: kodea ez dago jada berriki baliozkotuta.",
-  "Entran los que faltan: {n} de {total}": "Falta direnak sartzen dira: {total}tik {n}"
+  "Entran los que faltan: {n} de {total}": "Falta direnak sartzen dira: {total}tik {n}",
+  "Retirar la tarjeta": "Txartela kendu",
+  "Al retirarla deja de dar sellos, avisamos a quien la lleva y tiene 30 días para pedir y usar su premio. Luego se borra sola.": "Kentzean zigiluak emateari uzten dio, daramanari abisatzen diogu eta 30 egun ditu saria eskatu eta erabiltzeko. Gero bere kabuz ezabatzen da.",
+  "Tarjeta retirada: se borra sola el {date}.": "Txartela kenduta: {date}(e)an ezabatuko da bere kabuz.",
+  "Se retira el {date}": "{date}(e)an kentzen da",
+  "1 persona tiene sellos o un premio sin recoger en esta tarjeta.": "Pertsona batek zigiluak edo jaso gabeko sari bat du txartel honetan.",
+  "{n} personas tienen sellos o un premio sin recoger en esta tarjeta.": "{n} pertsonak zigiluak edo jaso gabeko sari bat dute txartel honetan.",
+  "¿También en tus otros locales?": "Zure beste lokaletan ere bai?",
+  "Se publica igual en los que marques, cada uno con su dirección.": "Markatzen dituzunetan berdin argitaratzen da, bakoitza bere helbidearekin.",
+  "No se ha podido publicar en: {names}. Publícala allí desde su panel.": "Ezin izan da hemen argitaratu: {names}. Argitaratu bertan bere paneletik.",
+  "También publicada en: {names}": "Hemen ere argitaratua: {names}"
 });

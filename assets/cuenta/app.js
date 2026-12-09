@@ -4215,7 +4215,9 @@ function selloHtml(c) {
         ${c.card_goal != null && c.card_goal > c.goal ? `<p class="muted">${esc(EN
           ? `Your goal is ${goal}: the card now asks for ${cardGoal}, but yours stays as it was until you get the reward.`
           : `Tu meta es ${goal}: la tarjeta ha subido a ${cardGoal}, pero a ti te vale la de antes hasta conseguir el premio.`)}</p>` : ''}
-        ${!c.is_active ? `<p class="muted">${esc(t('En pausa: ahora mismo no se dan sellos nuevos. Los tuyos siguen aquí.'))}</p>` : ''}
+        ${c.retire_at ? `<p class="muted sello-retira">${esc(t('El negocio retira esta tarjeta: ya no da sellos. Pide y usa tu premio antes del {date}.')
+    .replace('{date}', new Date(c.retire_at).toLocaleDateString(LOC, { day: 'numeric', month: 'long' })))}</p>`
+    : !c.is_active ? `<p class="muted">${esc(t('En pausa: ahora mismo no se dan sellos nuevos. Los tuyos siguen aquí.'))}</p>` : ''}
         ${c.pending_code || c.stamps >= c.goal ? `<button class="pill accent" data-premio="${esc(c.id)}" data-reward="${esc(c.reward)}" data-negocio="${esc(c.business_name)}" data-biz="${esc(c.business_id)}">${esc(c.pending_code ? t('Ver el código') : t('Pedir el premio'))}</button>` : ''}
       </div>`;
 }

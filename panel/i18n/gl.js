@@ -4575,5 +4575,15 @@ KL_DIC('gl', {
   "Entran {n}": "Entran {n}",
   "Apuntado: han entrado {n} de {total}. El resto, con el mismo código.": "Anotado: entraron {n} de {total}. O resto, co mesmo código.",
   "No se ha podido apuntar: el código ya no está recién validado.": "Non se puido anotar: o código xa non está recén validado.",
-  "Entran los que faltan: {n} de {total}": "Entran os que faltan: {n} de {total}"
+  "Entran los que faltan: {n} de {total}": "Entran os que faltan: {n} de {total}",
+  "Retirar la tarjeta": "Retirar a tarxeta",
+  "Al retirarla deja de dar sellos, avisamos a quien la lleva y tiene 30 días para pedir y usar su premio. Luego se borra sola.": "Ao retirala deixa de dar selos, avisamos a quen a leva e ten 30 días para pedir e usar o seu premio. Despois bórrase soa.",
+  "Tarjeta retirada: se borra sola el {date}.": "Tarxeta retirada: bórrase soa o {date}.",
+  "Se retira el {date}": "Retírase o {date}",
+  "1 persona tiene sellos o un premio sin recoger en esta tarjeta.": "1 persoa ten selos ou un premio sen recoller nesta tarxeta.",
+  "{n} personas tienen sellos o un premio sin recoger en esta tarjeta.": "{n} persoas teñen selos ou un premio sen recoller nesta tarxeta.",
+  "¿También en tus otros locales?": "Tamén nos teus outros locais?",
+  "Se publica igual en los que marques, cada uno con su dirección.": "Publícase igual nos que marques, cada un co seu enderezo.",
+  "No se ha podido publicar en: {names}. Publícala allí desde su panel.": "Non se puido publicar en: {names}. Publícaa alí desde o seu panel.",
+  "También publicada en: {names}": "Tamén publicada en: {names}"
 });
