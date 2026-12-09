@@ -370,7 +370,7 @@ function puertaEdadHtml(en) {
       </form>
     </div>
   </section>
-  <script src="/assets/edad.js?v=5" defer></script>`;
+  <script src="/assets/edad.js?v=7" defer></script>`;
 }
 
 export function publicPage({ lang: pedido, path, title, description, head = '', body, image, contador = true, actual = '', bodyClass = '', privada = false, consulta = '', consultas = null }) {

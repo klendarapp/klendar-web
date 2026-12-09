@@ -62,29 +62,41 @@
   if (conSesion()) { guarda('1'); return; }
   if (v === '0') tapa();
   else if (pregunta) {
-    // Flota abajo, encima de las pestañas o del botón principal de la ficha
-    // (lo que esté fijo abajo): sale cuando la página ya está pintada y, en
-    // la página, la movería entera (CLS); en Descubre, además, la tapaba la
-    // cabecera fija.
+    // Flota abajo, encima de lo que esté fijo abajo (las pestañas, el botón
+    // principal de la ficha, la franja «Sin conexión a internet»…): sale
+    // cuando la página ya está pintada y, en la página, la movería entera
+    // (CLS); en Descubre, además, la tapaba la cabecera fija.
     pregunta.style.cssText = 'position:fixed;z-index:40;left:12px;right:12px;max-width:560px;margin:0 auto;'
       + 'background:var(--elevated,#fff);color:var(--ink,#111);box-shadow:0 6px 24px rgba(0,0,0,.25)';
-    var coloca = function () {
-      if (pregunta.hidden) return;
+    // Cuánto sube: lo fijo pegado abajo (pestañas, el botón de la ficha) y,
+    // encima, la franja «Sin conexión a internet». Se calcula antes de
+    // enseñarla: si se mide ya a la vista, el navegador la cuenta como un
+    // salto (de su sitio en la página a abajo).
+    var sube = function () {
       var alto = window.innerHeight;
       var abajo = 0;
-      document.querySelectorAll('.tabbar, .barra-accion').forEach(function (b) {
+      document.querySelectorAll('.tabbar, .barra-accion, .sin-red').forEach(function (b) {
         if (b.hidden || getComputedStyle(b).display === 'none') return;
         var r = b.getBoundingClientRect();
-        if (r.height && r.bottom >= alto - 1) abajo = Math.max(abajo, alto - r.top);
+        if (!r.height) return;
+        if (b.classList.contains('sin-red') || r.bottom >= alto - 2) abajo = Math.max(abajo, alto - r.top);
       });
-      pregunta.style.bottom = Math.round(abajo + 12) + 'px';
+      return Math.round(abajo + 12) + 'px';
     };
+    var coloca = function () {
+      if (pregunta.hidden) return;
+      var y = sube();
+      if (pregunta.style.bottom !== y) pregunta.style.bottom = y;
+    };
+    pregunta.style.bottom = sube();
     pregunta.hidden = false;
-    coloca();
     // Después de barra.js, que saca o quita su botón con el mismo scroll.
     var luego = function () { requestAnimationFrame(coloca); };
     window.addEventListener('scroll', luego, { passive: true });
     window.addEventListener('resize', luego);
+    // La franja de sin red sale o se va con la red (después de colocarse).
+    window.addEventListener('offline', function () { setTimeout(coloca, 120); });
+    window.addEventListener('online', function () { setTimeout(coloca, 120); });
   }
 
   var si = pregunta && pregunta.querySelector('[data-edad-si]');
