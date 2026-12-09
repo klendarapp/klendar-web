@@ -7035,17 +7035,37 @@ PAGES.asistentes = async (v, offerId) => {
   const KP = typeof KlPreguntas !== 'undefined' ? KlPreguntas : null;
   const preguntas = KP && respuestasP && (respuestasP.questions || []).length ? respuestasP.questions : null;
   const trP = (x) => I18N.t(x);
+  // EIPD PA-02: con el rol de empleado la base no da nada de las de salud
+  // (ni la respuesta, ni su resumen: `health_hidden`). Sin la migración
+  // 20261298800000, como antes.
+  const SALUD_OCULTA = 'Respuesta de salud: consúltala con el rol de encargado.';
+  const saludOculta = !!(preguntas && respuestasP.health_hidden && preguntas.some((q) => q.health));
+  const resumenDe = (q) => {
+    const s = (respuestasP.summary || []).find((x) => x.id === q.id);
+    return s && s.hidden ? I18N.t(SALUD_OCULTA) : KP.resumen(q, s, respuestasP.reservations, trP);
+  };
+  // EIPD PA-03: quién ha abierto las de salud (solo le llega al propietario).
+  const quienVio = (w) => {
+    const rol = w.role === 'owner' ? 'Propietario' : w.role === 'manager' ? 'Encargado' : null;
+    if (!rol) return I18N.t('Administración de Klendar (solo para moderar)');
+    const nombre = w.me ? I18N.t('Tú') : w.deleted ? I18N.t('Cuenta borrada') : (w.name || '');
+    return nombre ? `${nombre} (${I18N.t(rol)})` : I18N.t(rol);
+  };
+  const vistas = Array.isArray(respuestasP?.health_views) ? respuestasP.health_views.slice(0, 10) : [];
+  const vistasHtml = !vistas.length ? '' : `<h3 class="vistas-salud">${esc(I18N.t('Han visto las respuestas de salud'))}</h3>
+      <ul class="muted vistas-salud">${vistas.map((w) => `<li>${esc(quienVio(w))} · ${esc(fmtDate(w.at))}</li>`).join('')}</ul>`;
   const respuestasHtml = !preguntas ? '' : `
     <div class="card resumen-preguntas"><h2>${esc(I18N.t('Respuestas'))}</h2><dl>
-      ${preguntas.map((q) => `<dt>${esc(KP.etiqueta(q, trP))}</dt><dd class="muted">${esc(KP.resumen(q, (respuestasP.summary || []).find((x) => x.id === q.id), respuestasP.reservations, trP))}</dd>`).join('')}
-    </dl></div>`;
+      ${preguntas.map((q) => `<dt>${esc(KP.etiqueta(q, trP))}</dt><dd class="muted">${esc(resumenDe(q))}</dd>`).join('')}
+    </dl>${vistasHtml}</div>`;
   const respuestasDe = (a) => {
     const r = preguntas && respuestasP.answers ? respuestasP.answers[a.id] : null;
     if (!r) return '';
     // Las de cada persona de más (A38): «Persona 2 · ¿Talla? L».
     const gente = (Array.isArray(r._p) ? r._p : []).flatMap((p, i) => preguntas.filter((q) => p && p[q.id])
       .map((q) => `<span class="sub respuestas-fila">${esc(trP('Persona {n}').replace('{n}', i + 2))} · ${esc(q.text)} <b>${esc(KP.textoRespuesta(q, p[q.id], trP))}</b></span>`));
-    return preguntas.filter((q) => r[q.id]).map((q) => `<span class="sub respuestas-fila">${esc(KP.etiqueta(q, trP))} <b>${esc(KP.textoRespuesta(q, r[q.id], trP))}</b></span>`).join('') + gente.join('');
+    return preguntas.filter((q) => r[q.id]).map((q) => `<span class="sub respuestas-fila">${esc(KP.etiqueta(q, trP))} <b>${esc(KP.textoRespuesta(q, r[q.id], trP))}</b></span>`).join('') + gente.join('')
+      + (saludOculta ? `<span class="sub respuestas-fila muted">${esc(I18N.t(SALUD_OCULTA))}</span>` : '');
   };
   const list = [...primera];
   let hayMas = primera.length >= POR;
@@ -7174,9 +7194,11 @@ PAGES.asistentes = async (v, offerId) => {
     ['promoter_name', bi('lista de RRPP', 'promoter list')],
     [(a) => (a.promoter_off_offer ? bi('sí', 'yes') : ''), bi('fuera de su oferta', 'outside their offer')],
     // Preguntas al reservar: una columna por pregunta (las de salud,
-    // marcadas: se borran al día siguiente del evento).
+    // marcadas y SIN la respuesta: «Ver en Klendar» en todas las filas,
+    // también si no respondió; EIPD PA-01).
     // «Por persona» (A38): lo de cada uno en la misma celda («M / L / S»).
-    ...(preguntas || []).map((q) => [(a) => KP.juntas(preguntas, respuestasP.answers?.[a.id], trP)[q.id] || '',
+    ...(preguntas || []).map((q) => [(a) => (q.health ? I18N.t('Ver en Klendar')
+      : KP.juntas(preguntas, respuestasP.answers?.[a.id], trP)[q.id] || ''),
       q.health ? `${q.text} (${bi('dato de salud', 'health data')})` : q.text]),
   ]);
   };

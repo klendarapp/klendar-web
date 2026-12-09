@@ -2295,4 +2295,11 @@ const I18N = makeI18N({
   "Respetamos las horas de silencio de cada persona y a quien ha apagado estos mensajes.": "We respect everyone's quiet hours and anyone who has turned these messages off.",
   "Otra edad (de 18 a 99)": "Another age (18 to 99)",
   "Los {age} años los mira tu equipo en la puerta (el escáner se lo recuerda).": "Your team checks the {age} at the door (the scanner reminds them).",
+  // EIPD PA-01/02/03 (9-12): la salud, solo propietario y encargado
+  "Respuesta de salud: consúltala con el rol de encargado.": "Health answer: ask someone with the Manager role.",
+  "Han visto las respuestas de salud": "Who has seen the health answers",
+  "Administración de Klendar (solo para moderar)": "Klendar administration (moderation only)",
+  "Cuenta borrada": "Deleted account",
+  "Tú": "You",
+  "Ver en Klendar": "See in Klendar",
 });

@@ -21,6 +21,8 @@
 //      respuesta, y lo puede retirar; marcadas en Asistentes y el CSV.
 //   7. Tipos y tope (20261284350010): hasta 20; varias, número (mín./máx.) y
 //      fecha, con su resumen.
+//   9. EIPD (20261298800000): la salud fuera del CSV, oculta al rol de
+//      empleado y quién la ha visto (solo el propietario).
 //
 //   node tools/preguntas_reservar_check.mjs
 import { readFileSync } from 'node:fs';
@@ -95,12 +97,16 @@ ok('2. en inglés', enPanel.includes('"Preguntas al reservar": "Booking question
 
 // 3. Asistentes
 ok('3. las respuestas las da la base (todo el equipo)', panel.includes("rpc('offer_booking_answers', { p_offer: offerId }).catch(() => null)"));
-ok('3. el resumen y la respuesta en cada fila', panel.includes('KP.resumen(q, (respuestasP.summary || []).find((x) => x.id === q.id), respuestasP.reservations, trP)')
+// El resumen pasa por `resumenDe` desde la EIPD (PA-02: el de salud, oculto
+// al rol de empleado); la comprobación sigue la llamada nueva.
+ok('3. el resumen y la respuesta en cada fila', panel.includes('KP.resumen(q, s, respuestasP.reservations, trP)')
+  && panel.includes('<dd class="muted">${esc(resumenDe(q))}</dd>')
   && panel.includes('${respuestasDe(a)}'));
 ok('3. la nota de los 7 días', panel.includes('Usa las respuestas solo para este evento. Se borran 7 días después.'));
 // Una columna por pregunta; con «Una respuesta por persona» (revisión 3-12,
 // A38), lo de cada persona en la misma celda («M / L», `KP.juntas`).
-ok('3. una columna por pregunta en el CSV', panel.includes('...(preguntas || []).map((q) => [(a) => KP.juntas(preguntas, respuestasP.answers?.[a.id], trP)[q.id]'));
+// Desde la EIPD (PA-01) la columna de una de salud no lleva la respuesta.
+ok('3. una columna por pregunta en el CSV', panel.includes(': KP.juntas(preguntas, respuestasP.answers?.[a.id], trP)[q.id]'));
 
 // 4. «Tu cuenta»
 ok('4. antes de reservar, solo en eventos con reserva y sin código vivo',
@@ -174,6 +180,22 @@ ok('7. el resumen de varias, número y fecha',
   && KP.resumen(dia, { counts: [{ value: '2026-12-24', count: 2 }] }, 3, tr).includes('(2)'));
 ok('7. «Tu cuenta»: casillas, número y fecha', modulo.includes("type=\"${multi ? 'checkbox' : 'radio'}\"")
   && modulo.includes('type="number" inputmode="numeric" step="1"') && modulo.includes("'type=\"date\"'"));
+
+// 9. EIPD PA-01/02/03 (9-12-2026; migración 20261298800000 de la app)
+ok('9. PA-01: la de salud NUNCA en el CSV, «Ver en Klendar» en todas las filas',
+  panel.includes("[(a) => (q.health ? I18N.t('Ver en Klendar')"));
+ok('9. PA-02: el rol de empleado no ve la salud (lo dice la base) y lo pone en la fila y el resumen',
+  panel.includes('respuestasP.health_hidden && preguntas.some((q) => q.health)')
+  && panel.includes("s && s.hidden ? I18N.t(SALUD_OCULTA)")
+  && panel.includes("const SALUD_OCULTA = 'Respuesta de salud: consúltala con el rol de encargado.';")
+  && panel.includes('(saludOculta ? `<span class="sub respuestas-fila muted">${esc(I18N.t(SALUD_OCULTA))}</span>`'));
+ok('9. PA-03: quién las ha visto, si la base lo manda (solo al propietario)',
+  panel.includes('Array.isArray(respuestasP?.health_views)') && panel.includes("I18N.t('Han visto las respuestas de salud')")
+  && panel.includes("I18N.t('Administración de Klendar (solo para moderar)')"));
+ok('9. sin la migración, como antes (sin health_hidden ni health_views no cambia nada)',
+  panel.includes('const saludOculta = !!(preguntas && respuestasP.health_hidden'));
+ok('9. en inglés', enPanel.includes('"Respuesta de salud: consúltala con el rol de encargado.": "Health answer: ask someone with the Manager role."')
+  && enPanel.includes('"Ver en Klendar": "See in Klendar"'));
 
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo bien.');
 process.exit(fallos ? 1 : 0);
