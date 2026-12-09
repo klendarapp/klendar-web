@@ -2556,5 +2556,10 @@ KL_DIC('ca', {
   "Listas de espera": "Llistes d’espera",
   "Tus grupos": "Els teus grups",
   "Te hemos avisado de una plaza libre y te la guardamos hasta las {time}. Si no la coges, vuelves a la lista.": "T’hem avisat d’una plaça lliure i te la guardem fins a les {time}. Si no l’agafes, tornes a la llista.",
-  "Estás en la lista de espera, con {n} personas en total": "Ets a la llista d’espera, amb {n} persones en total"
+  "Estás en la lista de espera, con {n} personas en total": "Ets a la llista d’espera, amb {n} persones en total",
+  "Faltan por entrar: {n}": "Falten per entrar: {n}",
+  "Han entrado {n} de {total}. El resto entra con este mismo código.": "Han entrat {n} de {total}. La resta entra amb aquest mateix codi.",
+  "Ya tengo plaza para ti": "Ja tinc plaça per a tu",
+  "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te queda 1.": "El seu «Hi vaig» ocupa una de les teves places i entreu amb el teu codi. Te'n queda 1.",
+  "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te quedan {n}.": "El seu «Hi vaig» ocupa una de les teves places i entreu amb el teu codi. Te'n queden {n}."
 });

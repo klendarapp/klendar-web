@@ -4567,5 +4567,13 @@ KL_DIC('eu', {
   "Tienes un alta a medias": "Alta bat erdizka duzu",
   "Guardada el {date}": "Gordeta: {date}",
   "Seguir con tu alta": "Jarraitu altarekin",
-  "Descartar": "Baztertu"
+  "Descartar": "Baztertu",
+  "Entran menos": "Gutxiago sartzen dira",
+  "¿Cuántos entran ahora?": "Zenbat sartzen dira orain?",
+  "Los demás entran después con este mismo código, sin volver a contar.": "Gainerakoak geroago sartzen dira kode berarekin, berriro zenbatu gabe.",
+  "Entra 1": "1 sartzen da",
+  "Entran {n}": "{n} sartzen dira",
+  "Apuntado: han entrado {n} de {total}. El resto, con el mismo código.": "Idatzita: {total}tik {n} sartu dira. Gainerakoak, kode berarekin.",
+  "No se ha podido apuntar: el código ya no está recién validado.": "Ezin izan da idatzi: kodea ez dago jada berriki baliozkotuta.",
+  "Entran los que faltan: {n} de {total}": "Falta direnak sartzen dira: {total}tik {n}"
 });

@@ -2556,5 +2556,10 @@ KL_DIC('eu', {
   "Listas de espera": "Itxaron-zerrendak",
   "Tus grupos": "Zure taldeak",
   "Te hemos avisado de una plaza libre y te la guardamos hasta las {time}. Si no la coges, vuelves a la lista.": "Leku libre baten berri eman dizugu eta {time}ak arte gordeko dizugu. Hartzen ez baduzu, zerrendara itzuliko zara.",
-  "Estás en la lista de espera, con {n} personas en total": "Itxaron-zerrendan zaude, guztira {n} pertsona"
+  "Estás en la lista de espera, con {n} personas en total": "Itxaron-zerrendan zaude, guztira {n} pertsona",
+  "Faltan por entrar: {n}": "Sartzeko falta dira: {n}",
+  "Han entrado {n} de {total}. El resto entra con este mismo código.": "{total}tik {n} sartu dira. Gainerakoak kode honekin bertarekin sartzen dira.",
+  "Ya tengo plaza para ti": "Badut plaza bat zuretzat",
+  "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te queda 1.": "Bere «Banoa»-k zure plazetako bat hartzen du eta zure kodearekin sartzen zarete. 1 geratzen zaizu.",
+  "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te quedan {n}.": "Bere «Banoa»-k zure plazetako bat hartzen du eta zure kodearekin sartzen zarete. {n} geratzen zaizkizu."
 });

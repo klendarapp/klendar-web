@@ -1619,4 +1619,9 @@ const APP_EN = {
   "Tus grupos": "Your groups",
   "Te hemos avisado de una plaza libre y te la guardamos hasta las {time}. Si no la coges, vuelves a la lista.": "We’ve told you a place is free and we’re holding it for you until {time}. If you don’t take it, you go back on the list.",
   "Estás en la lista de espera, con {n} personas en total": "You’re on the waiting list, {n} people in total",
+  "Faltan por entrar: {n}": "Still to come in: {n}",
+  "Han entrado {n} de {total}. El resto entra con este mismo código.": "{n} of {total} are in. The rest come in with this same code.",
+  "Ya tengo plaza para ti": "I've already got a place for you",
+  "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te queda 1.": "Their “I'm going” takes one of your places and you go in with your code. 1 left.",
+  "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te quedan {n}.": "Their “I'm going” takes one of your places and you go in with your code. {n} left.",
 };

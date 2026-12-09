@@ -2557,5 +2557,10 @@ KL_DIC('de', {
   "Listas de espera": "Wartelisten",
   "Tus grupos": "Deine Gruppen",
   "Te hemos avisado de una plaza libre y te la guardamos hasta las {time}. Si no la coges, vuelves a la lista.": "Wir haben dir Bescheid gegeben, dass ein Platz frei ist, und halten ihn bis {time} Uhr für dich. Wenn du ihn nicht nimmst, kommst du zurück auf die Liste.",
-  "Estás en la lista de espera, con {n} personas en total": "Du stehst auf der Warteliste, insgesamt {n} Personen"
+  "Estás en la lista de espera, con {n} personas en total": "Du stehst auf der Warteliste, insgesamt {n} Personen",
+  "Faltan por entrar: {n}": "Noch nicht drin: {n}",
+  "Han entrado {n} de {total}. El resto entra con este mismo código.": "{n} von {total} sind drin. Der Rest kommt mit demselben Code rein.",
+  "Ya tengo plaza para ti": "Ich hab schon einen Platz für dich",
+  "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te queda 1.": "Sein „Bin dabei“ nimmt einen deiner Plätze und ihr kommt mit deinem Code rein. Noch 1 frei.",
+  "Su «Voy» ocupa una de tus plazas y entráis con tu código. Te quedan {n}.": "Sein „Bin dabei“ nimmt einen deiner Plätze und ihr kommt mit deinem Code rein. Noch {n} frei."
 });

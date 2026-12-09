@@ -2273,4 +2273,12 @@ const I18N = makeI18N({
   "Guardada el {date}": "Saved on {date}",
   "Seguir con tu alta": "Continue your registration",
   "Descartar": "Discard",
+  "Entran menos": "Fewer are coming in",
+  "¿Cuántos entran ahora?": "How many are coming in now?",
+  "Los demás entran después con este mismo código, sin volver a contar.": "The rest come in later with this same code, without counting it again.",
+  "Entra 1": "1 comes in",
+  "Entran {n}": "{n} come in",
+  "Apuntado: han entrado {n} de {total}. El resto, con el mismo código.": "Noted: {n} of {total} are in. The rest use the same code.",
+  "No se ha podido apuntar: el código ya no está recién validado.": "Couldn't note it: the code is no longer freshly validated.",
+  "Entran los que faltan: {n} de {total}": "The rest come in: {n} of {total}",
 });

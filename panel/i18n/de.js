@@ -4568,5 +4568,13 @@ KL_DIC('de', {
   "Tienes un alta a medias": "Du hast eine angefangene Anmeldung",
   "Guardada el {date}": "Gespeichert am {date}",
   "Seguir con tu alta": "Anmeldung fortsetzen",
-  "Descartar": "Verwerfen"
+  "Descartar": "Verwerfen",
+  "Entran menos": "Es kommen weniger rein",
+  "¿Cuántos entran ahora?": "Wie viele kommen jetzt rein?",
+  "Los demás entran después con este mismo código, sin volver a contar.": "Die anderen kommen später mit demselben Code rein, ohne erneut zu zählen.",
+  "Entra 1": "1 kommt rein",
+  "Entran {n}": "{n} kommen rein",
+  "Apuntado: han entrado {n} de {total}. El resto, con el mismo código.": "Notiert: {n} von {total} sind drin. Der Rest mit demselben Code.",
+  "No se ha podido apuntar: el código ya no está recién validado.": "Konnte nicht notiert werden: Der Code ist nicht mehr frisch bestätigt.",
+  "Entran los que faltan: {n} de {total}": "Die Fehlenden kommen rein: {n} von {total}"
 });

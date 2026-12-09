@@ -62,6 +62,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     inv1: function (a) { return a + ' te invita a este plan'; },
     invN: function (a, n) { return a + ' y ' + n + (n === 1 ? ' amigo más' : ' amigos más') + ' te invitan a este plan'; },
     yes: 'Voy', no: 'No puedo', change: 'Cambiar',
+    placeForYou: 'Tiene plaza para ti: entras con su código.',
+    goingPlace: 'Vas con su plaza: entráis con su código.',
+    placeGone: 'Esa plaza ya no está libre: reserva la tuya.',
     saidYes: 'Has dicho que vas', saidNo: 'Has dicho que no puedes',
     doneShare: '¡Hecho! Tus amigos verán que vas. También está en tus planes.',
     doneNoShare: 'Hecho. Está en tus planes.',
@@ -103,6 +106,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     inv1: function (a) { return a + ' has invited you to this plan'; },
     invN: function (a, n) { return a + ' and ' + n + (n === 1 ? ' more friend' : ' more friends') + ' have invited you to this plan'; },
     yes: "I'm going", no: "Can't make it", change: 'Change',
+    placeForYou: "They've got a place for you: you go in with their code.",
+    goingPlace: "You're going with their place: you go in with their code.",
+    placeGone: "That place isn't free any more: book your own.",
     saidYes: "You've said you're going", saidNo: "You've said you can't make it",
     doneShare: "Done! Your friends will see you're going. It's in your plans too.",
     doneNoShare: "Done. It's in your plans.",
@@ -877,7 +883,10 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       var bloquear = de
         ? '<a class="denuncia" rel="nofollow" href="' + esc(cuenta('bloquear/' + de)) + '">' + esc(T.block(nombre(invs[0].from))) + '</a>'
         : '';
+      // «Ya tengo plaza para ti» (revisión 3-12, A25): su «Voy» ocupa la plaza.
+      var conPlaza = invs.some(function (i) { return i.place === true; });
       caja.innerHTML = '<p class="invita-cab">' + pila(quienes) + '<b>' + esc(titulo) + '</b></p>' +
+        (conPlaza ? '<p class="muted invita-plaza">' + esc(T.placeForYou) + '</p>' : '') +
         '<div class="invita-acc">' + botones + '</div>' + bloquear;
       caja.hidden = false;
       var cambiar = caja.querySelector('[data-cambiar]');
@@ -888,22 +897,35 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     }
 
     function contesta(d, va) {
+      var invs = d.invites || [];
+      // Con plaza de quien invitó (A25), «Voy» la ocupa: no hay que reservar.
+      var conPlaza = invs.filter(function (i) { return i.place === true && i.response !== 'declined'; })[0];
       // Con código o reserva, «Voy» es conseguirlo: al tenerlo, la base
       // contesta la invitación y avisa a quien invitó.
-      if (va && conCodigo) {
+      if (va && conCodigo && !conPlaza) {
         location.href = cuenta(conCodigo + '/' + id);
         return;
       }
       var todos = caja.querySelectorAll('button');
       Array.prototype.forEach.call(todos, function (b) { b.disabled = true; });
-      var invs = d.invites || [];
       var trabajo;
       if (va) {
         // Uno basta: «Voy» contesta a todas las invitaciones de esta publicación.
-        var primera = invs.filter(function (i) { return i.response !== 'going'; })[0] || invs[0];
+        var primera = conPlaza || invs.filter(function (i) { return i.response !== 'going'; })[0] || invs[0];
         trabajo = sb.rpc('answer_invite', { p_invite: primera.id, p_going: true }).then(comprueba)
-          .then(function () { return sb.rpc('my_consents'); })
-          .then(function (c) { toast(c && c.data && c.data.share_plans === false ? T.doneNoShare : T.doneShare); });
+          .then(function (r) {
+            if (r && r.place) { toast(T.goingPlace); return null; }
+            return sb.rpc('my_consents')
+              .then(function (c) { toast(c && c.data && c.data.share_plans === false ? T.doneNoShare : T.doneShare); });
+          }, function (e) {
+            // La plaza ya no está: a reservar la suya.
+            if (conPlaza && conCodigo && e && e.clave === 'needs_code') {
+              toast(T.placeGone);
+              location.href = cuenta(conCodigo + '/' + id);
+              return new Promise(function () {});
+            }
+            throw e;
+          });
       } else {
         var cuales = invs.filter(function (i) { return i.response !== 'declined'; });
         trabajo = Promise.all(cuales.map(function (i) {

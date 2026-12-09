@@ -70,7 +70,7 @@ for (const l of ['ca', 'gl', 'eu', 'fr', 'it', 'de']) {
 }
 
 // 5
-ok('5. «Ya no voy» solo en un evento', /largo && \(tk\.offer_kind \?\? 'future_event'\) === 'future_event' \? `<p><button class="pill" id="anular"/.test(app));
+ok('5. «Ya no voy» solo en un evento', /largo && (?:tk\.seats_in == null && )?\(tk\.offer_kind \?\? 'future_event'\) === 'future_event' \? `<p><button class="pill" id="anular"/.test(app));
 
 // 6
 const amigos = readFileSync(new URL('assets/amigos.js', raiz), 'utf8');

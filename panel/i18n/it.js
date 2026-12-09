@@ -4567,5 +4567,13 @@ KL_DIC('it', {
   "Tienes un alta a medias": "Hai una registrazione a metà",
   "Guardada el {date}": "Salvata il {date}",
   "Seguir con tu alta": "Continua la registrazione",
-  "Descartar": "Scarta"
+  "Descartar": "Scarta",
+  "Entran menos": "Ne entrano meno",
+  "¿Cuántos entran ahora?": "Quanti entrano adesso?",
+  "Los demás entran después con este mismo código, sin volver a contar.": "Gli altri entrano dopo con questo stesso codice, senza contarlo di nuovo.",
+  "Entra 1": "Entra 1",
+  "Entran {n}": "Entrano {n}",
+  "Apuntado: han entrado {n} de {total}. El resto, con el mismo código.": "Segnato: sono entrati {n} su {total}. Gli altri, con lo stesso codice.",
+  "No se ha podido apuntar: el código ya no está recién validado.": "Non è stato possibile segnarlo: il codice non è più appena convalidato.",
+  "Entran los que faltan: {n} de {total}": "Entrano quelli che mancano: {n} su {total}"
 });

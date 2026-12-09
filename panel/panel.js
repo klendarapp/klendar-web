@@ -6276,6 +6276,32 @@ async function detalleValidado(r, recarga) {
   await abierto;
   recarga?.();
 }
+/** ¿Tiene la base «Entran menos» (A35, migración 20261298600000 de la app)?
+ * Se pregunta una vez con un código vacío, que no toca nada. */
+let ENTRAR_MENOS = null;
+function puedeEntrarMenos() {
+  ENTRAR_MENOS ??= rpc('redemption_enter_part', { p_code: '', p_in: 1 })
+    .then(() => true, (e) => !/Could not find the function|PGRST202/i.test(`${e?.clave || ''} ${e?.message || ''}`));
+  return ENTRAR_MENOS;
+}
+/** «¿Cuántos entran ahora?»: de 1 a `max` (los que entran menos uno). */
+async function cuantosEntran(max) {
+  const texto = (n) => (n === 1 ? I18N.t('Entra 1') : I18N.t('Entran {n}').replace('{n}', n));
+  const espera = modal({
+    title: I18N.t('¿Cuántos entran ahora?'),
+    intro: esc(I18N.t('Los demás entran después con este mismo código, sin volver a contar.')),
+    fields: [{ type: 'contador', name: 'n', label: I18N.t('¿Cuántos entran ahora?'), value: max, min: 1, max }],
+    submit: texto(max),
+  });
+  const d = $('#modal');
+  const h = $('input[name=n]', d);
+  const boton = $('button[type=submit]', d);
+  if (h && boton) h.addEventListener('change', () => { boton.textContent = texto(Number(h.value)); });
+  const r = await espera;
+  const n = Number(r?.n);
+  return n >= 1 && n <= max ? n : null;
+}
+
 /** Pregunta y deshace. Devuelve true si se ha deshecho. */
 async function deshazValidacion(code) {
   const ok = await confirmDlg(I18N.t('¿Deshacer la validación?'),
@@ -6416,7 +6442,10 @@ function tarjetaCodigo(r, estado) {
       ${antes ? `<p class="cod-antes">${esc(antes)}</p>` : ''}` : ''}
     ${r.price_kept && !ajeno ? `<p class="cod-linea">${ms('lock_clock')}${esc(bi('Se mantiene el precio de cuando lo consiguió: hoy está más caro.',
       'They keep the price from when they got it: it costs more today.'))}</p>` : ''}
-    ${plazas ? `<p class="cod-plazas">${esc(bi(`Entran ${r.seats} personas`, `${r.seats} people come in`))}</p>` : ''}
+    ${plazas ? `<p class="cod-plazas">${esc(r.rest != null
+    // Un grupo por partes (A35): los que faltan, con el mismo código.
+    ? I18N.t('Entran los que faltan: {n} de {total}').replace('{n}', r.rest).replace('{total}', r.seats)
+    : bi(`Entran ${r.seats} personas`, `${r.seats} people come in`))}</p>` : ''}
     ${r.terms && !ajeno ? `<p class="cod-cond">${esc(bi('Condiciones', 'Conditions'))}: ${esc(r.terms)}</p>` : ''}
     ${lineas.map((l) => `<p class="cod-linea">${l}</p>`).join('')}
   </div>`;
@@ -6809,7 +6838,28 @@ PAGES.validar = async (v) => {
       ${estado === 'otrodia' ? `<button class="btn primary grande" id="validaIgual" type="button">${ms('check')}${esc(I18N.t('Validar igualmente'))}</button>` : ''}
       <div id="ticketVal"></div>
       ${estado === 'ok' && (res.kind || 'offer') === 'offer' && res.code_input && sePuedeDeshacer(res)
-    ? `<button class="btn ghost" type="button" id="deshazVal">${esc(I18N.t('Deshacer la validación'))}</button>` : ''}`;
+    ? `<button class="btn ghost" type="button" id="deshazVal">${esc(I18N.t('Deshacer la validación'))}</button>` : ''}
+      ${estado === 'ok' && (res.kind || 'offer') === 'offer' && res.code_input && (res.rest ?? res.seats ?? 1) >= 2
+    ? `<button class="btn ghost" type="button" id="entranMenos" hidden>${esc(I18N.t('Entran menos'))}</button>` : ''}`;
+    // Un grupo que no ha llegado entero (A35): «Entran menos» y el resto
+    // entra después con el mismo código. Solo si la base lo tiene.
+    const menos = $('#entranMenos');
+    if (menos) {
+      puedeEntrarMenos().then((si) => { if (menos.isConnected) menos.hidden = !si; });
+      menos.onclick = async () => {
+        const n = await cuantosEntran((res.rest ?? res.seats) - 1);
+        if (!n) return;
+        menos.disabled = true;
+        const dentro = (res.seats_in || 0) + n;
+        try {
+          const r = await rpc('redemption_enter_part', { p_code: codigoSuelto(res.code_input), p_in: dentro });
+          if (!r?.ok) { toast(I18N.t('No se ha podido apuntar: el código ya no está recién validado.'), true); menos.disabled = false; return; }
+          toast(I18N.t('Apuntado: han entrado {n} de {total}. El resto, con el mismo código.').replace('{n}', dentro).replace('{total}', res.seats));
+          menos.remove();
+          loadRecent();
+        } catch (e) { toast(friendly(e.message), true); menos.disabled = false; }
+      };
+    }
     // Recién validado el código de una publicación: el importe del ticket.
     if (estado === 'ok' && (res.kind || 'offer') === 'offer' && res.code_input) cajaTicket($('#ticketVal'), codigoSuelto(res.code_input));
     // Validado por error: se deshace aquí mismo (10 minutos, una vez).

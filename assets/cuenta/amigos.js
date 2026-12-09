@@ -573,6 +573,9 @@ function pintaInvitar({ id, o, migas, social, amigos, compartirFicha, aviso = ''
     return '';
   };
   const quedan = Math.max(0, social.invites_left ?? 0);
+  // «Ya tengo plaza para ti» (revisión 3-12, A25): con una reserva de varias
+  // plazas, su «Voy» ocupa una (sin la migración, `places_left` no llega).
+  const plazas = Math.max(0, Number(social.places_left) || 0);
   const tope = Math.min(20, quedan);
   const hayQuienVa = (social.friends || []).length > 0;
   pinta(`${migas}
@@ -584,6 +587,10 @@ function pintaInvitar({ id, o, migas, social, amigos, compartirFicha, aviso = ''
     ${aviso ? `<p class="aviso-inv" role="status">${esc(aviso)}</p>` : ''}
     ${quedan ? '' : `<p class="aviso-inv">${esc(t('Ya has mandado 20 invitaciones hoy. Mañana podrás mandar más.'))}</p>`}
     <form id="f-invitar" class="formu" novalidate>
+      ${plazas && quedan ? `<label class="fila inv-plaza"><input type="checkbox" id="con-plaza">
+        <span class="fila-t"><b>${esc(t('Ya tengo plaza para ti'))}</b>
+        <small class="muted">${esc((plazas === 1 ? t('Su «Voy» ocupa una de tus plazas y entráis con tu código. Te queda 1.')
+          : t('Su «Voy» ocupa una de tus plazas y entráis con tu código. Te quedan {n}.')).replace('{n}', plazas))}</small></span></label>` : ''}
       <div class="lista inv-lista">${amigos.map((a) => {
         const estado = estadoDe(a);
         return `<label class="fila inv-fila${estado ? ' hecha' : ''}">
@@ -605,17 +612,25 @@ function pintaInvitar({ id, o, migas, social, amigos, compartirFicha, aviso = ''
   const boton = $('#mandar-inv');
   const textoBoton = (n) => (n === 0 ? t('Invitar a un amigo') : n === 1 ? t('Invitar a 1 amigo')
     : (EN ? `Invite ${n} friends` : `Invitar a ${n} amigos`));
+  const conPlaza = $('#con-plaza');
   const repasa = () => {
     const elegidas = cajas.filter((c) => c.checked).length;
-    // Hasta 20 de una vez y las que queden hoy.
+    // Hasta 20 de una vez y las que queden hoy; con plaza, las plazas libres.
+    const max = conPlaza?.checked ? Math.min(tope, plazas) : tope;
+    if (conPlaza?.checked && elegidas > max) {
+      cajas.filter((c) => c.checked).slice(max).forEach((c) => { c.checked = false; });
+      repasa();
+      return;
+    }
     for (const c of cajas) {
       if (c.closest('.hecha') || !quedan) continue;
-      c.disabled = !c.checked && elegidas >= tope;
+      c.disabled = !c.checked && elegidas >= max;
     }
     boton.disabled = elegidas === 0;
     boton.textContent = textoBoton(elegidas);
   };
   cajas.forEach((c) => c.addEventListener('change', repasa));
+  conPlaza?.addEventListener('change', repasa);
   repasa();
   f.addEventListener('submit', (ev) => {
     ev.preventDefault();
@@ -623,7 +638,8 @@ function pintaInvitar({ id, o, migas, social, amigos, compartirFicha, aviso = ''
     if (!elegidos.length) return;
     ocupado(boton, async () => {
       let r;
-      try { r = await llamar('invite_friends', { p_offer: id, p_friends: elegidos }); } catch (e) {
+      const args = { p_offer: id, p_friends: elegidos, ...(conPlaza?.checked ? { p_place: true } : {}) };
+      try { r = await llamar('invite_friends', args); } catch (e) {
         if (e.clave === 'daily_limit') {
           const social2 = await llamar('offer_friends', { p_offer: id });
           pintaInvitar({ id, o, migas, social: social2, amigos, compartirFicha });

@@ -2777,9 +2777,32 @@ RUTAS.seguir = async ([id], params, crudo) => {
 /** «1 plaza», «3 plazas»: las de la reserva, en la fila de «Tus códigos» (como la app). */
 const plazasTxt = (n) => (n === 1 ? t('1 plaza') : `${n} ${t('plazas')}`);
 
+/** A35: validado, pero aún falta gente del grupo por entrar con el mismo
+ * código (`seats_in`, lo añade `conDentro`; hasta 12 h después de la primera vez). */
+const ENTRA_RESTO_MS = 12 * 3600 * 1000;
+const aMedias = (r, ahora = Date.now()) => r.status === 'validated' && r.seats_in != null
+  && r.seats_in < (r.seats || 1) && !!r.validated_at && new Date(r.validated_at).getTime() + ENTRA_RESTO_MS > ahora;
+/** A los de varias plazas validados hace poco, cuántos han entrado
+ * (`redemptions.seats_in`, migración 20261298600000 de la app). Sin la
+ * columna en la base, la lista tal cual. */
+async function conDentro(lista) {
+  const desde = Date.now() - ENTRA_RESTO_MS;
+  const codigos = (lista || []).filter((r) => r.status === 'validated' && (r.seats || 1) > 1
+    && r.validated_at && new Date(r.validated_at).getTime() > desde).map((r) => r.code);
+  if (!codigos.length) return lista;
+  try {
+    const { data, error } = await sb.from('redemptions').select('code, seats_in').in('code', codigos).not('seats_in', 'is', null);
+    if (error || !data?.length) return lista;
+    const dentro = new Map(data.map((x) => [x.code, x.seats_in]));
+    return lista.map((r) => (dentro.has(r.code) ? { ...r, seats_in: dentro.get(r.code) } : r));
+  } catch { return lista; }
+}
+
 function filaCanje(r, tz, resaltado = false) {
-  const vivo = r.status === 'pending' && new Date(r.expires_at).getTime() > Date.now();
-  const estado = r.status === 'validated' ? t('Canjeado')
+  const parte = aMedias(r);
+  const vivo = (r.status === 'pending' && new Date(r.expires_at).getTime() > Date.now()) || parte;
+  const estado = parte ? t('Faltan por entrar: {n}').replace('{n}', (r.seats || 1) - r.seats_in)
+    : r.status === 'validated' ? t('Canjeado')
     : vivo ? t('Código activo') : r.status === 'cancelled' ? t('Anulado') : t('Caducado');
   const destino = vivo ? `/cuenta/codigo/${esc(r.offer_id)}` : r.status === 'validated' ? `/cuenta/recibo/${esc(r.id)}` : `${pre}/o/${esc(r.offer_id)}`;
   return `
@@ -2789,7 +2812,7 @@ function filaCanje(r, tz, resaltado = false) {
         <span class="muted">${esc(r.business_name)} · ${esc(fecha(r.validated_at || (r.status === 'pending' && r.event_at) || r.created_at, undefined, tz))}</span>
         <span class="ocard-meta"><span class="tag${vivo ? '' : ' off'}">${esc(estado)}</span>
           ${r.event_at || (r.seats || 1) > 1 ? `<span class="muted">${esc(plazasTxt(r.seats || 1))}</span>` : ''}
-          ${r.status === 'validated' ? `<span class="muted">${esc(t('Ver recibo'))} →</span>` : ''}</span>
+          ${r.status === 'validated' && !parte ? `<span class="muted">${esc(t('Ver recibo'))} →</span>` : ''}</span>
       </span></a>`;
 }
 
@@ -3031,7 +3054,7 @@ RUTAS.codigos = async (_partes, params) => {
   // salen igual.
   // Los bonos y «Tu QR de cliente» ya no están aquí: en «Tarjetas y bonos»
   // (`/cuenta/tarjetas`; Iván, 30-11).
-  const [lista, regalos, premios, turnos, dados, pedidosListo, encargos] = await Promise.all([
+  const [listaBase, regalos, premios, turnos, dados, pedidosListo, encargos] = await Promise.all([
     llamar('my_redemptions', { p_limit: CODIGOS_POR_PARTE }),
     misRegalos().catch(() => []),
     // Los premios de las tarjetas de sellos, también aparte.
@@ -3050,6 +3073,8 @@ RUTAS.codigos = async (_partes, params) => {
   ]);
   const quitar = await quitarEnBase();
   const quitarPremios = await quitarPremiosEnBase();
+  // A35: un grupo que ha entrado a medias sigue en «Para usar».
+  const lista = await conDentro(listaBase);
   // Un premio que aún se puede usar no se quita.
   const premioVivo = (p) => p.status === 'pending' && !!p.code;
   // Con los negocios de los turnos: una sola consulta de zonas.
@@ -3067,7 +3092,7 @@ RUTAS.codigos = async (_partes, params) => {
   // Desde una notificación (`/cuenta/codigos?offer=<id>`: cambio de fecha,
   // cancelación…): el código de esa publicación, a la vista y resaltado. El
   // vivo si hay varios; si no, el más reciente (la lista llega ordenada).
-  const vivo = (r) => r.status === 'pending' && new Date(r.expires_at).getTime() > Date.now();
+  const vivo = (r) => (r.status === 'pending' && new Date(r.expires_at).getTime() > Date.now()) || aMedias(r);
   const pedido = params?.get('offer') || '';
   const deLaOferta = (lista || []).filter((r) => r.offer_id === pedido);
   const resaltado = deLaOferta.find((r) => r.status === 'pending' && new Date(r.expires_at).getTime() > Date.now())
@@ -3265,7 +3290,7 @@ RUTAS.regalo = async ([id]) => {
  * tuya, así que la política deja verla) y, por si el canal no llega, un
  * vistazo cada 5 s. Lo mismo que hace la app (watchValidation). Devuelve la
  * función que lo apaga. */
-function vigilaCanje(code, alValidar, tabla = 'redemptions') {
+function vigilaCanje(code, alValidar, tabla = 'redemptions', resto = false) {
   let hecho = false;
   let sondeo = null;
   let canal = null;
@@ -3273,11 +3298,13 @@ function vigilaCanje(code, alValidar, tabla = 'redemptions') {
     clearInterval(sondeo);
     if (canal) sb.removeChannel(canal).catch(() => {});
   };
+  // `resto` (A35): ya estaba validado y faltaba gente: cuando entran los
+  // demás (`seats_in` vuelve a null), con la hora de ahora.
   const avisa = (fila) => {
-    if (hecho || fila?.status !== 'validated') return;
+    if (hecho || fila?.status !== 'validated' || (resto && fila.seats_in != null)) return;
     hecho = true;
     apaga();
-    alValidar(fila.validated_at || new Date().toISOString());
+    alValidar(resto ? new Date().toISOString() : fila.validated_at || new Date().toISOString());
   };
   canal = sb.channel(`redemption:${code}`)
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: tabla, filter: `code=eq.${code}` },
@@ -3285,12 +3312,48 @@ function vigilaCanje(code, alValidar, tabla = 'redemptions') {
     .subscribe();
   const mira = async () => {
     try {
-      const { data } = await sb.from(tabla).select('status, validated_at').eq('code', code).maybeSingle();
+      const { data } = await sb.from(tabla).select(resto ? 'status, validated_at, seats_in' : 'status, validated_at').eq('code', code).maybeSingle();
       avisa(data);
     } catch { /* sin red: se vuelve a mirar en 5 s */ }
   };
   sondeo = setInterval(mira, 5000);
   mira();
+  return apaga;
+}
+
+/** Recién validado un código de varias plazas: si la puerta apunta que han
+ * entrado menos («Entran menos», A35), avisa. Realtime y, por si el canal no
+ * llega, un vistazo cada 10 s, durante 11 minutos (como la app,
+ * `watchPartEntry`). Sin la columna en la base, nada. Devuelve la función
+ * que lo apaga. */
+function vigilaParte(code, alEntrarMenos) {
+  let hecho = false;
+  let sondeo = null;
+  let fin = null;
+  let canal = null;
+  const apaga = () => {
+    clearInterval(sondeo);
+    clearTimeout(fin);
+    if (canal) sb.removeChannel(canal).catch(() => {});
+  };
+  const avisa = (fila) => {
+    if (hecho || fila?.status !== 'validated' || fila.seats_in == null || fila.seats_in >= (fila.seats || 1)) return;
+    hecho = true;
+    apaga();
+    alEntrarMenos(fila.seats_in);
+  };
+  canal = sb.channel(`redemption-part:${code}`)
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'redemptions', filter: `code=eq.${code}` },
+      (payload) => avisa(payload.new))
+    .subscribe();
+  sondeo = setInterval(async () => {
+    try {
+      const { data, error } = await sb.from('redemptions').select('status, seats, seats_in').eq('code', code).maybeSingle();
+      if (error) { apaga(); return; } // una base sin `seats_in`
+      avisa(data);
+    } catch { /* sin red: se vuelve a mirar en 10 s */ }
+  }, 10000);
+  fin = setTimeout(apaga, 11 * 60 * 1000);
   return apaga;
 }
 
@@ -3581,7 +3644,11 @@ RUTAS.codigo = async ([id], params, crudo) => {
       <h1>${esc(tk.offer_title || '')}</h1>
       ${tk.offer_kind !== 'flash_offer' && cuandoReserva(tk.event_at, tz) ? `<p class="tk-cuando"><b>${esc(cuandoReserva(tk.event_at, tz))}</b></p>` : ''}
       ${tk.promoter_name ? `<p class="muted">${esc(EN ? `${tk.promoter_name}'s list` : `Lista de ${tk.promoter_name}`)}</p>` : ''}
-      ${(tk.seats || 1) > 1 ? `<p class="muted"><b>${tk.seats} ${esc(t('plazas'))}</b></p>` : ''}
+      ${tk.seats_in != null
+    // A35: ya ha entrado una parte del grupo; el resto, con este mismo código.
+    ? `<p class="tk-parte" id="parteDentro"><b>${esc(t('Han entrado {n} de {total}. El resto entra con este mismo código.')
+      .replace('{n}', tk.seats_in).replace('{total}', tk.seats || 1))}</b></p>`
+    : (tk.seats || 1) > 1 ? `<p class="muted"><b>${tk.seats} ${esc(t('plazas'))}</b></p>` : ''}
       ${benef ? `<p><span class="tag grande">${esc(benef)}</span></p>` : ''}
       ${tk.price_kept ? `<p class="muted">${esc(t('Mantienes el precio de cuando lo conseguiste.'))}</p>` : ''}
       <p class="nota-carne" id="notaCarne" hidden></p>
@@ -3611,9 +3678,9 @@ RUTAS.codigo = async ([id], params, crudo) => {
         : t('Enseña este código en el local para que lo escaneen. Si no pueden escanearlo, que escriban el código de debajo. Solo vale una vez.'))}</p>
       ${primerCodigo() ? `<p class="primer-codigo">${ic('storefront')} ${esc(t('Enséñalo en el local para que te lo validen. Lo tienes en Tus códigos.'))}</p>` : ''}
       <div class="tus-respuestas" id="tusRespuestas" hidden></div>
-      ${largo && (tk.offer_kind ?? 'future_event') === 'future_event' && (tk.seats || 1) > 1 ? `<p id="unaMenosCaja" hidden><button class="pill" id="una-menos" type="button">${esc(t('Una plaza menos'))}</button></p>` : ''}
-      ${largo && (tk.offer_kind ?? 'future_event') === 'future_event' ? `<p><button class="pill" id="anular" type="button">${esc(t('Ya no voy: anular la reserva'))}</button></p>` : ''}
-      ${(tk.offer_kind ?? 'future_event') !== 'future_event' ? `<p><button class="pill" id="ya-no" type="button">${esc(t('Ya no lo quiero'))}</button></p>` : ''}
+      ${largo && tk.seats_in == null && (tk.offer_kind ?? 'future_event') === 'future_event' && (tk.seats || 1) > 1 ? `<p id="unaMenosCaja" hidden><button class="pill" id="una-menos" type="button">${esc(t('Una plaza menos'))}</button></p>` : ''}
+      ${largo && tk.seats_in == null && (tk.offer_kind ?? 'future_event') === 'future_event' ? `<p><button class="pill" id="anular" type="button">${esc(t('Ya no voy: anular la reserva'))}</button></p>` : ''}
+      ${tk.seats_in == null && (tk.offer_kind ?? 'future_event') !== 'future_event' ? `<p><button class="pill" id="ya-no" type="button">${esc(t('Ya no lo quiero'))}</button></p>` : ''}
       </div>
     </div>`);
   // «Tus respuestas» (preguntas al reservar), en un evento con reserva.
@@ -3720,16 +3787,25 @@ RUTAS.codigo = async ([id], params, crudo) => {
   navCodigos(id);
 
   // En cuanto el negocio lo valida, esta pantalla se entera sola.
+  // Con una parte del grupo dentro (A35), cuando entra el resto.
   alSalir(vigilaCanje(tk.code, (at) => {
     olvidaCodigo(id); // ya está usado: no se enseña sin red
     pintaCanjeado({ titulo: tk.offer_title, negocio: tk.business_name, benef, at, tz, code: tk.code });
+    // Si la puerta apunta que han entrado menos (A35), el código vuelve para
+    // los que faltan.
+    if ((tk.seats || 1) > 1) {
+      alSalir(vigilaParte(tk.code, () => {
+        marcaIntencion(crudo);
+        navegar();
+      }));
+    }
     // Validado por error y deshecho por el negocio: el código vuelve.
     alSalir(vigilaDeshecho(tk.code, () => {
       toast(t('El negocio ha deshecho la validación: tu código vuelve a valer.'));
       marcaIntencion(crudo);
       navegar();
     }));
-  }));
+  }, 'redemptions', tk.seats_in != null));
 
   // La cuenta atrás, o hasta cuándo vale si queda más de una hora. Un código
   // largo (una entrada para el sábado) se mira cada 30 s, como en la app, y

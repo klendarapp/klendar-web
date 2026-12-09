@@ -4567,5 +4567,13 @@ KL_DIC('ca', {
   "Tienes un alta a medias": "Tens una alta a mitges",
   "Guardada el {date}": "Desada el {date}",
   "Seguir con tu alta": "Continua amb la teva alta",
-  "Descartar": "Descarta"
+  "Descartar": "Descarta",
+  "Entran menos": "N'entren menys",
+  "¿Cuántos entran ahora?": "Quants n'entren ara?",
+  "Los demás entran después con este mismo código, sin volver a contar.": "La resta entra després amb aquest mateix codi, sense tornar a comptar.",
+  "Entra 1": "N'entra 1",
+  "Entran {n}": "N'entren {n}",
+  "Apuntado: han entrado {n} de {total}. El resto, con el mismo código.": "Apuntat: han entrat {n} de {total}. La resta, amb el mateix codi.",
+  "No se ha podido apuntar: el código ya no está recién validado.": "No s'ha pogut apuntar: el codi ja no està acabat de validar.",
+  "Entran los que faltan: {n} de {total}": "Entren els que falten: {n} de {total}"
 });
