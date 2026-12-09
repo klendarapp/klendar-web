@@ -179,6 +179,65 @@ const PED_ERR_DIA = {
   not_authorized: 'No tienes permiso para esto.',
 };
 
+/** Los tramos de un día con otro horario (revisión 3-12, A82): hasta tres,
+ * cada uno con «Abre», «Cierra» y su «Quitar»; «+ Tramo» añade otro. Antes,
+ * uno solo. Como la app (`DayHoursDialog`). */
+const PED_MAX_TRAMOS = 3;
+const PED_TRAMOS_MAL = 'Revisa los tramos: se pisan o alguno abre y cierra a la misma hora.';
+function pedTramosHtml(tramos) {
+  const lista = (Array.isArray(tramos) && tramos.length ? tramos : [['10:00', '14:00']]).slice(0, PED_MAX_TRAMOS);
+  return `<div class="ped-tramos" data-tramos>${lista.map((t, i) => pedTramoFila(t, i, lista.length)).join('')}</div>
+    <p><button type="button" class="btn sm ghost" data-mas-tramo ${lista.length >= PED_MAX_TRAMOS ? 'hidden' : ''}>+ ${esc(I18N.t('Tramo'))}</button></p>`;
+}
+function pedTramoFila(t, i, n) {
+  return `<div class="ped-tramo" role="group" aria-label="${esc(bi(`Tramo ${i + 1}`, `Time slot ${i + 1}`))}">
+    <label class="f"><span>${esc(I18N.t('Abre'))}</span><input type="time" data-de value="${esc(t[0] || '')}" required></label>
+    <label class="f"><span>${esc(I18N.t('Cierra'))}</span><input type="time" data-a value="${esc(t[1] || '')}" required></label>
+    <button type="button" class="btn sm ghost" data-quita-tramo ${n > 1 ? '' : 'hidden'}>${esc(I18N.t('Quitar'))}</button></div>`;
+}
+/** Lo que hay escrito en los tramos de [caja]: [[de, a], …]. */
+function pedTramosLee(caja) {
+  return $$('.ped-tramo', caja).map((f) => [$('[data-de]', f).value.slice(0, 5), $('[data-a]', f).value.slice(0, 5)]);
+}
+/** ¿Algún tramo vacío, que abre y cierra a la misma hora o que se pisa con
+ * otro? (uno que cruza la medianoche cuenta hasta las 24:00; como la app). */
+function pedTramosMal(tramos) {
+  const min = (h) => { const [a, b] = String(h || '').split(':').map(Number); return a * 60 + b; };
+  if (!tramos.length || tramos.some((t) => !t[0] || !t[1] || min(t[0]) === min(t[1]))) return true;
+  const s = tramos.map((t) => [min(t[0]), min(t[1]) <= min(t[0]) ? 1440 : min(t[1])]).sort((a, b) => a[0] - b[0]);
+  return s.some((x, i) => i > 0 && x[0] < s[i - 1][1]);
+}
+/** «+ Tramo» y «Quitar» de los tramos de [caja]. */
+function pedTramosMonta(caja) {
+  const zona = $('[data-tramos]', caja);
+  const mas = $('[data-mas-tramo]', caja);
+  if (!zona || !mas) return;
+  const repinta = (foco) => {
+    const lista = pedTramosLee(caja);
+    zona.innerHTML = lista.map((t, i) => pedTramoFila(t, i, lista.length)).join('');
+    mas.hidden = lista.length >= PED_MAX_TRAMOS;
+    I18N.translate(zona);
+    engancha();
+    if (foco === 'ultimo') $$('[data-de]', zona).pop()?.focus();
+    else if (foco === 'mas') (mas.hidden ? $('[data-de]', zona) : mas).focus();
+  };
+  const engancha = () => {
+    $$('[data-quita-tramo]', zona).forEach((b) => { b.onclick = () => { b.closest('.ped-tramo').remove(); repinta('mas'); }; });
+  };
+  mas.onclick = () => {
+    const lista = pedTramosLee(caja);
+    if (lista.length >= PED_MAX_TRAMOS) return;
+    // Un tramo más: empieza 4 h después de donde acaba el último.
+    const fin = lista.length ? lista[lista.length - 1][1] : '10:00';
+    const [h, m] = (fin || '10:00').split(':').map(Number);
+    const de = `${String((h + 4) % 24).padStart(2, '0')}:${String(m || 0).padStart(2, '0')}`;
+    const a = `${String((h + 8) % 24).padStart(2, '0')}:${String(m || 0).padStart(2, '0')}`;
+    zona.insertAdjacentHTML('beforeend', pedTramoFila([de, a], lista.length, lista.length + 1));
+    repinta('ultimo');
+  };
+  engancha();
+}
+
 /** La tarjeta «¿Abres el 1 de noviembre?» con sus tres respuestas. */
 function pedTarjetaFestivo(q, alContestar) {
   const caja = document.createElement('div');
@@ -195,9 +254,8 @@ function pedTarjetaFestivo(q, alContestar) {
       <button type="button" class="btn" data-r="closed">${esc(I18N.t('Cerrado'))}</button>
     </div>
     <form class="form ped-otro" hidden>
-      <label class="f"><span>${esc(I18N.t('Abre'))}</span><input type="time" name="from" required value="${esc((q.usual_hours?.[0] || [])[0] || '10:00')}"></label>
-      <label class="f"><span>${esc(I18N.t('Cierra'))}</span><input type="time" name="to" required value="${esc((q.usual_hours?.[0] || [])[1] || '14:00')}"></label>
-      <div class="full"><button class="btn primary" type="submit">Guardar</button> <span class="err" data-msg></span></div>
+      <div class="full">${pedTramosHtml(q.usual_hours)}</div>
+      <div class="full"><button class="btn primary" type="submit">Guardar</button> <span class="err" role="alert" data-msg></span></div>
     </form>`;
   // Una respuesta cada vez: con doble clic en «Cerrado» se mandaba dos veces
   // (y salía dos veces «¿cancelar los eventos?» o un error).
@@ -224,15 +282,17 @@ function pedTarjetaFestivo(q, alContestar) {
     alContestar();
   };
   $$('[data-r]', caja).forEach((b) => { b.onclick = () => {
-    if (b.dataset.r === 'other') { $('.ped-otro', caja).hidden = false; $('[name=from]', caja).focus(); return; }
+    if (b.dataset.r === 'other') { $('.ped-otro', caja).hidden = false; $('[data-de]', caja)?.focus(); return; }
     responde(b.dataset.r);
   }; });
   $('.ped-otro', caja).onsubmit = (e) => {
     e.preventDefault();
-    const d = Object.fromEntries(new FormData(e.target));
-    if (!d.from || !d.to || d.from === d.to) { $('[data-msg]', caja).textContent = I18N.t(PED_ERR_DIA.invalid_hours); return; }
-    responde('other', [[d.from, d.to]]);
+    const tramos = pedTramosLee(caja);
+    if (pedTramosMal(tramos)) { $('[data-msg]', caja).textContent = I18N.t(PED_TRAMOS_MAL); return; }
+    $('[data-msg]', caja).textContent = '';
+    responde('other', tramos);
   };
+  pedTramosMonta(caja);
   I18N.translate(caja);
   return caja;
 }

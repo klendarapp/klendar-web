@@ -4550,5 +4550,15 @@ KL_DIC('eu', {
   "Ese día tienes cerrado: no se verá.": "Egun horretan itxita duzu: ez da ikusiko.",
   "Estás cerrado hasta nuevo aviso: no se verá hasta que abras.": "Itxita zaude abisu berria arte: ez da ikusiko ireki arte.",
   "Mientras tu negocio esté rechazado no se puede publicar: nadie lo vería.": "Zure negozioa baztertuta dagoen bitartean ezin da argitaratu: inork ez luke ikusiko.",
-  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "Zure ordutegiak ez du ordurik gaur: argitaratu egingo da hala ere, baina fitxan «Itxita» agertuko da."
+  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "Zure ordutegiak ez du ordurik gaur: argitaratu egingo da hala ere, baina fitxan «Itxita» agertuko da.",
+  "Cada vez, de {from} a {to}.": "Aldi bakoitzean, {from}(e)tik {to} arte.",
+  "Publicada. La repetición se ha guardado de 24 horas cada vez: más largas aún no se pueden.": "Argitaratuta. Errepikapena 24 ordukoa gorde da aldi bakoitzean: luzeagoak oraindik ezin dira.",
+  "Publicada, pero faltan estas fechas: {dates}. Ábrela: siguen puestas en «¿Se repite?» para guardarlas otra vez.": "Argitaratuta, baina data hauek falta dira: {dates}. Ireki: «Errepikatzen da?» atalean jarrita daude berriro gordetzeko.",
+  "Esa fecha ya ha pasado.": "Data hori dagoeneko pasatu da.",
+  "Estas fechas no se pudieron crear la última vez. Guarda para crearlas.": "Data hauek ezin izan ziren sortu azken aldian. Gorde sortzeko.",
+  "Dura más de un día y los días marcados se pisan: marca solo el día en que empieza.": "Egun bat baino gehiago irauten du eta markatutako egunak gainjartzen dira: markatu hasten den eguna bakarrik.",
+  "Revisa los tramos: se pisan o alguno abre y cierra a la misma hora.": "Berrikusi tarteak: gainjartzen dira edo baten bat ordu berean irekitzen eta ixten da.",
+  "se repite algo": "zerbait errepikatzen da",
+  "Saldrá sola a las {time} · cada semana": "Berez aterako da {time}(e)tan · astero",
+  "Tramo {i}": "{i}. tartea"
 });

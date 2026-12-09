@@ -4550,5 +4550,15 @@ KL_DIC('fr', {
   "Ese día tienes cerrado: no se verá.": "Tu es fermé ce jour-là : ce ne sera pas visible.",
   "Estás cerrado hasta nuevo aviso: no se verá hasta que abras.": "Tu es fermé jusqu’à nouvel ordre : ce ne sera pas visible avant ta réouverture.",
   "Mientras tu negocio esté rechazado no se puede publicar: nadie lo vería.": "Tant que ton établissement est refusé, tu ne peux pas publier : personne ne le verrait.",
-  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "Tes horaires n’ont rien pour aujourd’hui : c’est publié quand même, mais ta fiche indique « Fermé »."
+  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "Tes horaires n’ont rien pour aujourd’hui : c’est publié quand même, mais ta fiche indique « Fermé ».",
+  "Cada vez, de {from} a {to}.": "À chaque fois, de {from} à {to}.",
+  "Publicada. La repetición se ha guardado de 24 horas cada vez: más largas aún no se pueden.": "Publiée. La répétition a été enregistrée sur 24 heures à chaque fois : plus long n’est pas encore possible.",
+  "Publicada, pero faltan estas fechas: {dates}. Ábrela: siguen puestas en «¿Se repite?» para guardarlas otra vez.": "Publiée, mais il manque ces dates : {dates}. Ouvre-la : elles sont toujours dans « Ça se répète ? » pour les enregistrer à nouveau.",
+  "Esa fecha ya ha pasado.": "Cette date est déjà passée.",
+  "Estas fechas no se pudieron crear la última vez. Guarda para crearlas.": "Ces dates n’ont pas pu être créées la dernière fois. Enregistre pour les créer.",
+  "Dura más de un día y los días marcados se pisan: marca solo el día en que empieza.": "Ça dure plus d’un jour et les jours cochés se chevauchent : coche seulement le jour où ça commence.",
+  "Revisa los tramos: se pisan o alguno abre y cierra a la misma hora.": "Vérifie les créneaux : ils se chevauchent ou l’un ouvre et ferme à la même heure.",
+  "se repite algo": "quelque chose se répète",
+  "Saldrá sola a las {time} · cada semana": "Sortira toute seule à {time} · chaque semaine",
+  "Tramo {i}": "Plage {i}"
 });

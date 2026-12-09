@@ -4550,5 +4550,15 @@ KL_DIC('ca', {
   "Ese día tienes cerrado: no se verá.": "Aquell dia tens tancat: no es veurà.",
   "Estás cerrado hasta nuevo aviso: no se verá hasta que abras.": "Estàs tancat fins a nou avís: no es veurà fins que obris.",
   "Mientras tu negocio esté rechazado no se puede publicar: nadie lo vería.": "Mentre el teu negoci estigui rebutjat no es pot publicar: ningú no ho veuria.",
-  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "El teu horari no té hores avui: es publica igualment, però la fitxa diu «Tancat»."
+  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "El teu horari no té hores avui: es publica igualment, però la fitxa diu «Tancat».",
+  "Cada vez, de {from} a {to}.": "Cada vegada, de {from} a {to}.",
+  "Publicada. La repetición se ha guardado de 24 horas cada vez: más largas aún no se pueden.": "Publicada. La repetició s’ha desat de 24 hores cada vegada: més llargues encara no es poden.",
+  "Publicada, pero faltan estas fechas: {dates}. Ábrela: siguen puestas en «¿Se repite?» para guardarlas otra vez.": "Publicada, però falten aquestes dates: {dates}. Obre-la: continuen posades a «Es repeteix?» per desar-les un altre cop.",
+  "Esa fecha ya ha pasado.": "Aquesta data ja ha passat.",
+  "Estas fechas no se pudieron crear la última vez. Guarda para crearlas.": "Aquestes dates no es van poder crear l’última vegada. Desa per crear-les.",
+  "Dura más de un día y los días marcados se pisan: marca solo el día en que empieza.": "Dura més d’un dia i els dies marcats es trepitgen: marca només el dia que comença.",
+  "Revisa los tramos: se pisan o alguno abre y cierra a la misma hora.": "Revisa els trams: es trepitgen o algun obre i tanca a la mateixa hora.",
+  "se repite algo": "es repeteix alguna cosa",
+  "Saldrá sola a las {time} · cada semana": "Sortirà sola a les {time} · cada setmana",
+  "Tramo {i}": "Tram {i}"
 });

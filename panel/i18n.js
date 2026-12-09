@@ -2254,4 +2254,16 @@ const I18N = makeI18N({
   "Mientras tu negocio esté rechazado no se puede publicar: nadie lo vería.": "While your business is rejected you can’t post: nobody would see it.",
   // Revisión 3-12, Media tanda 5 (A75)
   "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "Your opening hours have nothing for today: it’s posted anyway, but your page says “Closed”.",
+  // revisión 3-12, Media tanda 6
+  "Cada vez, de {from} a {to}.": "Each time, from {from} to {to}.",
+  "Publicada. La repetición se ha guardado de 24 horas cada vez: más largas aún no se pueden.": "Published. The repeat was saved at 24 hours each time: longer ones aren’t possible yet.",
+  "Publicada, pero faltan estas fechas: {dates}. Ábrela: siguen puestas en «¿Se repite?» para guardarlas otra vez.": "Published, but these dates are missing: {dates}. Open it: they’re still in “Does it repeat?” so you can save them again.",
+  "Esa fecha ya ha pasado.": "That date has already passed.",
+  "Estas fechas no se pudieron crear la última vez. Guarda para crearlas.": "These dates couldn’t be created last time. Save to create them.",
+  "Dura más de un día y los días marcados se pisan: marca solo el día en que empieza.": "It lasts more than a day and the days you ticked overlap: tick only the day it starts.",
+  "Revisa los tramos: se pisan o alguno abre y cierra a la misma hora.": "Check the time slots: they overlap or one opens and closes at the same time.",
+  "se repite algo": "something repeats",
+  "Saldrá sola a las {time} · cada semana": "Goes out by itself at {time} · every week",
+  // revisión 3-12, Media tanda 6
+  "Tramo {i}": "Time slot {i}",
 });

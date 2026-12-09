@@ -4550,5 +4550,15 @@ KL_DIC('gl', {
   "Ese día tienes cerrado: no se verá.": "Ese día tes pechado: non se verá.",
   "Estás cerrado hasta nuevo aviso: no se verá hasta que abras.": "Estás pechado ata novo aviso: non se verá ata que abras.",
   "Mientras tu negocio esté rechazado no se puede publicar: nadie lo vería.": "Mentres o teu negocio estea rexeitado non se pode publicar: ninguén o vería.",
-  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "O teu horario non ten horas hoxe: publícase igual, pero a ficha di «Pechado»."
+  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "O teu horario non ten horas hoxe: publícase igual, pero a ficha di «Pechado».",
+  "Cada vez, de {from} a {to}.": "Cada vez, de {from} a {to}.",
+  "Publicada. La repetición se ha guardado de 24 horas cada vez: más largas aún no se pueden.": "Publicada. A repetición gardouse de 24 horas cada vez: máis longas aínda non se poden.",
+  "Publicada, pero faltan estas fechas: {dates}. Ábrela: siguen puestas en «¿Se repite?» para guardarlas otra vez.": "Publicada, pero faltan estas datas: {dates}. Ábrea: seguen postas en «Repítese?» para gardalas outra vez.",
+  "Esa fecha ya ha pasado.": "Esa data xa pasou.",
+  "Estas fechas no se pudieron crear la última vez. Guarda para crearlas.": "Estas datas non se puideron crear a última vez. Garda para crealas.",
+  "Dura más de un día y los días marcados se pisan: marca solo el día en que empieza.": "Dura máis dun día e os días marcados píllanse: marca só o día en que comeza.",
+  "Revisa los tramos: se pisan o alguno abre y cierra a la misma hora.": "Revisa os tramos: píllanse ou algún abre e pecha á mesma hora.",
+  "se repite algo": "repítese algo",
+  "Saldrá sola a las {time} · cada semana": "Sairá soa ás {time} · cada semana",
+  "Tramo {i}": "Tramo {i}"
 });

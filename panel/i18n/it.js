@@ -4550,5 +4550,15 @@ KL_DIC('it', {
   "Ese día tienes cerrado: no se verá.": "Quel giorno sei chiuso: non si vedrà.",
   "Estás cerrado hasta nuevo aviso: no se verá hasta que abras.": "Sei chiuso fino a nuovo avviso: non si vedrà finché non riapri.",
   "Mientras tu negocio esté rechazado no se puede publicar: nadie lo vería.": "Finché la tua attività è rifiutata non puoi pubblicare: nessuno lo vedrebbe.",
-  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "Il tuo orario non ha ore per oggi: si pubblica comunque, ma la scheda dice «Chiuso»."
+  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "Il tuo orario non ha ore per oggi: si pubblica comunque, ma la scheda dice «Chiuso».",
+  "Cada vez, de {from} a {to}.": "Ogni volta, da {from} a {to}.",
+  "Publicada. La repetición se ha guardado de 24 horas cada vez: más largas aún no se pueden.": "Pubblicata. La ripetizione è stata salvata di 24 ore ogni volta: più lunghe non si possono ancora.",
+  "Publicada, pero faltan estas fechas: {dates}. Ábrela: siguen puestas en «¿Se repite?» para guardarlas otra vez.": "Pubblicata, ma mancano queste date: {dates}. Aprila: sono ancora in «Si ripete?» per salvarle di nuovo.",
+  "Esa fecha ya ha pasado.": "Quella data è già passata.",
+  "Estas fechas no se pudieron crear la última vez. Guarda para crearlas.": "Queste date non si sono potute creare l’ultima volta. Salva per crearle.",
+  "Dura más de un día y los días marcados se pisan: marca solo el día en que empieza.": "Dura più di un giorno e i giorni segnati si sovrappongono: segna solo il giorno in cui inizia.",
+  "Revisa los tramos: se pisan o alguno abre y cierra a la misma hora.": "Controlla le fasce: si sovrappongono o una apre e chiude alla stessa ora.",
+  "se repite algo": "qualcosa si ripete",
+  "Saldrá sola a las {time} · cada semana": "Uscirà da sola alle {time} · ogni settimana",
+  "Tramo {i}": "Fascia {i}"
 });

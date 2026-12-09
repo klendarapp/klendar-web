@@ -561,6 +561,11 @@ a.cal-dia { text-decoration: none; }
 .calendario .cal-dia.pasado { opacity: 1; color: var(--ink-2); }
 .calendario .cal-dia.pasado.sel { color: var(--surface); }
 /* «Días cerrados» (revisión 3-12, A74): tachados. */
+/* Las próximas de «Cada semana» en el día elegido (A83): en gris. */
+.cal-previstas { display: grid; gap: 10px; margin-bottom: 10px; }
+.cal-prevista { display: flex; gap: 10px; align-items: center; color: var(--ink-2); text-decoration: none; padding: 12px 14px; min-height: 48px; }
+.cal-prevista span { display: grid; gap: 2px; }
+.cal-prevista b { color: var(--ink-2); font-weight: 600; }
 .calendario .cal-dia.cerrado { text-decoration: line-through; text-decoration-thickness: 2px; }
 .cal-item { display: grid; gap: 4px; }
 .cal-item-estado { margin: 0 0 0 12px; }
@@ -1170,6 +1175,12 @@ details.plegable[open] > summary { margin-bottom: 12px; }
 .ped-tres .btn { justify-content: center; text-align: center; }
 @media (min-width: 720px) { .ped-tres { grid-template-columns: repeat(3, 1fr); } }
 .ped-otro { margin-top: 12px; }
+/* Los tramos de un día con otro horario (revisión 3-12, A82): «Abre», «Cierra»
+   y «Quitar» en una fila; en el móvil estrecho bajan. */
+.ped-tramos { display: grid; gap: 8px; }
+.ped-tramo { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.ped-tramo .f { flex: 1 1 120px; margin: 0; }
+.ped-tramo [data-quita-tramo] { min-height: 44px; }
 /* Listas por partes: «Ver más» al pie (docs/RUNBOOK.md §3g). */
 .ver-mas { display: flex; justify-content: center; margin: 14px 0 0; }
 

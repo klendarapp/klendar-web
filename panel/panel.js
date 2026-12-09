@@ -784,8 +784,37 @@ async function textoRevisionOferta(id) {
   } catch { return null; }
 }
 
+/** «Cada semana» (revisión 3-12, A78): cada vez dura hasta 7 días (antes,
+ * 24 h). Con más de un día, los días marcados se pisan si entre dos (dando la
+ * vuelta a la semana) hay menos que lo que dura. Como la app. */
+const REPITE_MAX_MIN = 7 * 24 * 60;
+function repiteSePisa(dias, min) {
+  if (dias.length < 2 || min <= 1440) return false;
+  const d = [...dias].sort((a, b) => a - b);
+  return d.some((x, i) => ((i + 1 < d.length ? d[i + 1] : d[0] + 7) - x) * 1440 < min);
+}
+
+/** «Otras fechas» que faltan por crear de una publicación (A79), en el
+ * navegador: si algo falla a medias se sabe cuáles y al abrirla salen
+ * puestas. Sin `fechas`, las lee (solo las que no han pasado). */
+function fechasPendientes(offerId, fechas) {
+  const k = `klendar.fechasPendientes.${offerId}`;
+  try {
+    if (fechas === undefined) {
+      const ahora = Date.now();
+      return (JSON.parse(localStorage.getItem(k) || '[]') || []).filter((f) => new Date(fromLocalInput(f)).getTime() > ahora);
+    }
+    if (fechas.length) localStorage.setItem(k, JSON.stringify(fechas));
+    else localStorage.setItem(k, '[]');
+  } catch { /* sin almacenamiento: como antes */ }
+  return [];
+}
+
 // Modal sencillo (mismo patrón que el panel de administración).
-function modal({ title, intro, html = '', fields = [], submit = 'Guardar', danger = false, cancel = 'Cancelar' }) {
+// `enviar` (revisión 3-12, A84): se llama al pulsar con lo escrito; si
+// devuelve un texto, es el error: el cuadro sigue abierto con lo escrito y el
+// error debajo. Sin `enviar`, se cierra al pulsar, como siempre.
+function modal({ title, intro, html = '', fields = [], submit = 'Guardar', danger = false, cancel = 'Cancelar', enviar = null }) {
   return new Promise((resolve) => {
     const d = $('#modal');
     const field = (f) => {
@@ -801,6 +830,7 @@ function modal({ title, intro, html = '', fields = [], submit = 'Guardar', dange
     d.innerHTML = `<form method="dialog"><h2>${esc(title)}</h2>${intro ? `<p class="muted" style="margin:0">${intro}</p>` : ''}
       ${fields.map(field).join('')}
       ${html}
+      ${enviar ? '<p class="err modal-err" role="alert"></p>' : ''}
       <div class="foot">${cancel ? `<button type="button" class="btn ghost" data-cancel>${esc(cancel)}</button>` : ''}<button type="submit" class="btn ${danger ? 'bad' : 'primary'}">${esc(submit)}</button></div></form>`;
     const form = $('form', d);
     // Sin campos es un «¿Seguro?»: en el móvil, en el centro; lo demás sube
@@ -823,7 +853,19 @@ function modal({ title, intro, html = '', fields = [], submit = 'Guardar', dange
       e.preventDefault();
       const fd = new FormData(form); const out = {};
       for (const f of fields) out[f.name] = f.type === 'checkbox' ? form.elements[f.name].checked : (fd.get(f.name) ?? '').toString().trim();
-      close(out);
+      if (!enviar) { close(out); return; }
+      const boton = $('[type=submit]', form);
+      if (boton.disabled) return;
+      const err = $('.modal-err', form);
+      err.textContent = '';
+      boton.disabled = true;
+      boton.setAttribute('aria-busy', 'true');
+      Promise.resolve().then(() => enviar(out)).catch((x) => friendly(x?.message || '')).then((fallo) => {
+        boton.disabled = false;
+        boton.removeAttribute('aria-busy');
+        if (fallo) { err.textContent = fallo; return; }
+        close(out);
+      });
     };
     d.showModal();
   });
@@ -3782,6 +3824,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
           <p class="hint" id="repSemanaAyuda"></p>
         </div>
         <div id="repFechas" class="bl-fila" hidden>
+          <p class="hint" id="repPendientes" hidden>${esc(I18N.t('Estas fechas no se pudieron crear la última vez. Guarda para crearlas.'))}</p>
           <p class="hint" id="repEnSerie" hidden></p>
           <ul class="rep-fechas" id="repLista"></ul>
           <div class="rep-anadir"><label class="f"><span>Otra fecha</span><input type="datetime-local" name="rep_nueva"></label>
@@ -4090,6 +4133,11 @@ async function offerForm(v, id, kindDefault, desde = null) {
     : ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'].map((d) => I18N.t(d));
   const diaDe = (local) => (local ? new Date(`${local.slice(0, 10)}T12:00:00`).getDay() : null);
   const diasMarcados = () => $$('[name=rep_dias]:checked', v).map((c) => Number(c.value)).sort();
+  // Lo que dura cada vez (A78: hasta 7 días; antes, 24 h como mucho).
+  const minRepite = () => {
+    const ini = campo('start').value; const finL = campo('end').value;
+    return finL && ini ? Math.min(REPITE_MAX_MIN, Math.max(15, Math.round((new Date(fromLocalInput(finL)) - new Date(fromLocalInput(ini))) / 6e4))) : 120;
+  };
   const fmtLocal = (local) => KZ.fmt(fromLocalInput(local), TZ, LOC(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const syncRepite = () => {
     const rep = val('repite') || 'no';
@@ -4107,6 +4155,13 @@ async function offerForm(v, id, kindDefault, desde = null) {
     $('#repSemanaAyuda', v).textContent = !dias.length ? I18N.t('Elige al menos un día.')
       : isFlash() ? I18N.t('La primera sale con esta. Después, sola cada {dias} a las {hora}. La gente puede seguirla y le avisamos de cada una.').replace('{dias}', lista).replace('{hora}', hora)
         : I18N.t('Cada {dias} a las {hora}. Cada fecha sale sola una semana antes. La gente puede seguirlo y le avisamos de cada fecha.').replace('{dias}', lista).replace('{hora}', hora);
+    // Más de un día (A78): de cuándo a cuándo va cada vez.
+    const minR = minRepite();
+    if (dias.length && ini && minR > 1440) {
+      const f = (d) => KZ.fmt(d, TZ, LOC(), { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+      const desde = fromLocalInput(ini);
+      $('#repSemanaAyuda', v).textContent += ` ${I18N.t('Cada vez, de {from} a {to}.').replace('{from}', f(desde)).replace('{to}', f(new Date(new Date(desde).getTime() + minR * 6e4).toISOString()))}`;
+    }
     $('#repEnSerie', v).hidden = !serieActual0;
     if (serieActual0) $('#repEnSerie', v).textContent = I18N.t('Ya va con otras fechas («{nombre}»). Las que añadas se suman a ellas.').replace('{nombre}', serieActual0.name);
     const filas = [
@@ -4119,6 +4174,8 @@ async function offerForm(v, id, kindDefault, desde = null) {
   $('#repAnadir', v).onclick = () => {
     const f = campo('rep_nueva').value;
     if (!f) { campo('rep_nueva').focus(); return; }
+    // Una fecha que ya ha pasado no se publica (A79).
+    if (new Date(fromLocalInput(f)) < new Date()) { toast(I18N.t('Esa fecha ya ha pasado.'), true); campo('rep_nueva').focus(); return; }
     if (f !== campo('start').value && !otrasFechas.includes(f)) otrasFechas.push(f);
     otrasFechas.sort();
     pon('rep_nueva', '');
@@ -4171,6 +4228,14 @@ async function offerForm(v, id, kindDefault, desde = null) {
     toast(I18N.t('El fin pasa al día siguiente: {when}.').replace('{when}', cuando));
   });
   syncRepite();
+  // Fechas que no se pudieron crear la última vez (A79): puestas.
+  const pendientes0 = id ? fechasPendientes(id) : [];
+  if (pendientes0.length) {
+    otrasFechas = pendientes0;
+    pon('repite', 'fechas');
+    $('#repPendientes', v).hidden = false;
+    syncRepite();
+  }
   if (id) {
     Promise.all([
       rpc('my_business_series', { p_business: BIZ.id }).catch(() => []),
@@ -4188,6 +4253,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
         serieActual0 = serie;
         pon('repite', 'fechas');
       }
+      if (pendientes0.length) pon('repite', 'fechas');
       syncRepite();
     });
   }
@@ -4208,14 +4274,22 @@ async function offerForm(v, id, kindDefault, desde = null) {
       if (rep === 'semana') {
         const dias = diasMarcados();
         if (!dias.length) return;
-        const finL = campo('end').value;
-        const min = finL && ini ? Math.min(1440, Math.max(15, Math.round((new Date(fromLocalInput(finL)) - new Date(fromLocalInput(ini))) / 6e4))) : 120;
-        await rpc('save_offer_rule', {
-          p_business: BIZ.id, p_offer: offerId, p_weekdays: dias, p_start_time: ini.slice(11, 16), p_duration_min: min,
+        const min = minRepite();
+        const guarda = (m) => rpc('save_offer_rule', {
+          p_business: BIZ.id, p_offer: offerId, p_weekdays: dias, p_start_time: ini.slice(11, 16), p_duration_min: m,
           ...(publicaYa ? {} : { p_wait_draft: true }),
           ...(reglaActual0 ? { p_id: reglaActual0.id } : {}),
           ...(campo('rep_hasta').value ? { p_until: campo('rep_hasta').value } : {}),
         });
+        try {
+          await guarda(min);
+        } catch (e) {
+          // Sin la migración 20261298300000 la base no deja más de 24 h: se
+          // guarda de 24 h y se dice (A78).
+          if (min <= 1440 || !/duration_min_check|23514/.test(String(e.clave || e.message))) throw e;
+          await guarda(1440);
+          toast(I18N.t('Publicada. La repetición se ha guardado de 24 horas cada vez: más largas aún no se pueden.'), true);
+        }
       } else if (rep === 'no' && reglaActual0) {
         await rpc('delete_offer_rule', { p_id: reglaActual0.id });
       } else if (rep === 'fechas' && otrasFechas.length) {
@@ -4223,6 +4297,9 @@ async function offerForm(v, id, kindDefault, desde = null) {
           || (await rpcSerie('set_offer_series', { p_offer: offerId, p_series: null, p_name: String(data.title || '').trim() }))?.series_id;
         const ms = (a, b) => new Date(fromLocalInput(b)) - new Date(fromLocalInput(a));
         const largo = campo('end').value && ini ? ms(ini, campo('end').value) : null;
+        // Las que faltan, en el navegador antes de empezar: si algo falla a
+        // medias, al abrirla salen puestas (A79).
+        fechasPendientes(offerId, otrasFechas);
         for (const f of [...otrasFechas]) {
           const desde = fromLocalInput(f);
           const hasta = largo != null ? new Date(new Date(desde).getTime() + largo).toISOString() : null;
@@ -4234,10 +4311,13 @@ async function offerForm(v, id, kindDefault, desde = null) {
           if (images.length) await sb.from('offer_images').insert(images.map((url, i) => ({ offer_id: fila.id, url, position: i })));
           await artistas.guarda(fila.id, data.kind === 'future_event', false);
           otrasFechas = otrasFechas.filter((x) => x !== f);
+          fechasPendientes(offerId, otrasFechas);
         }
       }
     } catch {
-      toast(rep === 'fechas'
+      toast(rep === 'fechas' && otrasFechas.length
+        ? I18N.t('Publicada, pero faltan estas fechas: {dates}. Ábrela: siguen puestas en «¿Se repite?» para guardarlas otra vez.').replace('{dates}', otrasFechas.map(fmtLocal).join(', '))
+        : rep === 'fechas'
         ? I18N.t('Publicada, pero no se han podido crear todas las otras fechas. Ábrela y añádelas otra vez en «¿Se repite?».')
         : I18N.t('Publicada, pero la repetición no se ha podido crear. Ábrela y elígela otra vez en «¿Se repite?».'), true);
     }
@@ -5257,6 +5337,9 @@ async function offerForm(v, id, kindDefault, desde = null) {
     if (val('repite') === 'semana' && !diasMarcados().length) {
       fallo($('[name=rep_dias]', v), I18N.t('Elige al menos un día.')); return;
     }
+    if (val('repite') === 'semana' && repiteSePisa(diasMarcados(), minRepite())) {
+      fallo($('[name=rep_dias]', v), I18N.t('Dura más de un día y los días marcados se pisan: marca solo el día en que empieza.')); return;
+    }
     if (val('repite') === 'fechas' && !otrasFechas.length && !serieActual0) {
       fallo(campo('rep_nueva'), I18N.t('Añade al menos otra fecha.')); return;
     }
@@ -5624,6 +5707,47 @@ function textoIdea(t, campo) {
 const dosCifras = (n) => String(n).padStart(2, '0');
 const sumaMes = (mes, n) => { const [y, m] = mes.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); return `${d.getUTCFullYear()}-${dosCifras(d.getUTCMonth() + 1)}`; };
 const inicioPub = (o) => (o.kind === 'flash_offer' ? o.redeem_start_at : o.event_at);
+const finPub = (o) => (o.kind === 'flash_offer' ? o.redeem_end_at : o.event_end_at);
+/** Un día ISO más [n] días. */
+const sumaDia = (iso, n) => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10) + n)).toISOString().slice(0, 10);
+/** Los días (en la hora del local) en que está una publicación: del de inicio
+ * al de fin (sin contar un fin a las 00:00 justas), como mucho 62. Sin fin,
+ * el de inicio (revisión 3-12, A83; antes, solo el de inicio). Como la app. */
+function diasPub(o) {
+  const ini = inicioPub(o);
+  if (!ini) return [];
+  const primero = KZ.dia(ini, TZ);
+  const fin = finPub(o);
+  if (!fin || new Date(fin) <= new Date(ini)) return [primero];
+  const ultimo = KZ.dia(new Date(new Date(fin).getTime() - 1).toISOString(), TZ);
+  const out = [];
+  for (let d = primero; d <= ultimo && out.length < 63; d = sumaDia(d, 1)) out.push(d);
+  return out;
+}
+/** Las próximas de «Cada semana» de un mes que aún no están creadas (A83):
+ * las reglas encendidas, sus días, desde ahora y hasta su «Hasta», sin los
+ * días en que ya hay una de su serie. [{ dia, hora, regla }]. Como la app. */
+function previstasMes(mes, reglas, series, porDia) {
+  const [y, m] = mes.split('-').map(Number);
+  const diasMes = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const ahora = Date.now();
+  const out = [];
+  for (const r of reglas || []) {
+    if (r.is_active === false) continue;
+    const serie = (series || []).find((s) => s.id === r.series_id);
+    const ids = new Set(serie?.offer_ids || []);
+    const hora = String(r.start_time || '00:00').slice(0, 5);
+    for (let d = 1; d <= diasMes; d++) {
+      const iso = `${mes}-${dosCifras(d)}`;
+      if (!(r.weekdays || []).includes(new Date(`${iso}T12:00:00Z`).getUTCDay())) continue;
+      if (r.ends_on && iso > r.ends_on) continue;
+      if (new Date(fromLocalInput(`${iso}T${hora}`)).getTime() <= ahora) continue;
+      if ((porDia.get(iso) || []).some((o) => ids.has(o.id) && KZ.dia(inicioPub(o), TZ) === iso)) continue;
+      out.push({ dia: iso, hora, regla: r });
+    }
+  }
+  return out.sort((a, b) => `${a.dia}${a.hora}`.localeCompare(`${b.dia}${b.hora}`));
+}
 
 PAGES.calendario = async (v, param) => {
   const hoy = KZ.hoy(TZ);
@@ -5637,13 +5761,15 @@ PAGES.calendario = async (v, param) => {
     if (meses.has(m)) return;
     const [y, mm] = m.split('-').map(Number);
     const ultimo = new Date(Date.UTC(y, mm, 0)).getUTCDate();
-    const filas = (await rpc('my_business_offers_range', { p_business: BIZ.id, p_from: `${m}-01`, p_to: `${m}-${dosCifras(ultimo)}` })) || [];
+    // Desde 30 días antes: lo que empezó el mes anterior y sigue en este
+    // también sale (A83; la base da hasta 62 días).
+    const filas = (await rpc('my_business_offers_range', { p_business: BIZ.id, p_from: sumaDia(`${m}-01`, -30), p_to: `${m}-${dosCifras(ultimo)}` })) || [];
     meses.add(m);
     for (const o of filas) {
-      if (!inicioPub(o)) continue;
-      const d = KZ.dia(inicioPub(o), TZ);
-      if (!porDia.has(d)) porDia.set(d, []);
-      if (!porDia.get(d).some((x) => x.id === o.id)) porDia.get(d).push(o);
+      for (const d of diasPub(o)) {
+        if (!porDia.has(d)) porDia.set(d, []);
+        if (!porDia.get(d).some((x) => x.id === o.id)) porDia.get(d).push(o);
+      }
     }
     for (const l of porDia.values()) l.sort((a, b) => String(inicioPub(a)).localeCompare(String(inicioPub(b))));
   };
@@ -5654,7 +5780,10 @@ PAGES.calendario = async (v, param) => {
     return siguientes.get(d);
   };
   // «Días cerrados» (revisión 3-12, A74): tachados en el mes y, en el día elegido, «no se verá».
-  const [, , cierres] = await Promise.all([cargaMes(mes), portadaNegocio(), cierresDe()]);
+  // Lo que se repite (A83): sus reglas y series, para las próximas en gris.
+  const [, , cierres, reglasCal, seriesCal] = await Promise.all([cargaMes(mes), portadaNegocio(), cierresDe(),
+    gestiona() ? rpc('my_offer_rules', { p_business: BIZ.id }).catch(() => []) : [],
+    gestiona() ? rpc('my_business_series', { p_business: BIZ.id }).catch(() => []) : []]);
   const loc = LOC();
   const largo = (iso) => KZ.fmt(`${iso}T12:00:00Z`, 'UTC', loc, { weekday: 'long', day: 'numeric', month: 'long' });
   const mayus = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -5675,20 +5804,24 @@ PAGES.calendario = async (v, param) => {
     const hueco = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // lunes = 0
     const titulo = mayus(KZ.fmt(`${mes}-15T12:00:00Z`, 'UTC', loc, { month: 'long', year: 'numeric' }));
     const celdas = [];
+    const previstas = previstasMes(mes, reglasCal, seriesCal, porDia);
+    const diasPrevistos = new Set(previstas.map((p) => p.dia));
     for (let i = 0; i < hueco; i++) celdas.push('<span class="cal-dia vacio-dia" aria-hidden="true"></span>');
     for (let d = 1; d <= diasMes; d++) {
       const iso = `${mes}-${dosCifras(d)}`;
       const lista = porDia.get(iso) || [];
       const ev = lista.some((o) => o.kind !== 'flash_offer');
       const fl = lista.some((o) => o.kind === 'flash_offer');
-      const puntos = lista.length ? `<span class="cal-puntos" aria-hidden="true">${ev ? '<i class="pe"></i>' : ''}${fl ? '<i class="pf"></i>' : ''}</span>` : '';
+      const prev = diasPrevistos.has(iso);
+      const puntos = lista.length || prev ? `<span class="cal-puntos" aria-hidden="true">${ev ? '<i class="pe"></i>' : ''}${fl ? '<i class="pf"></i>' : ''}${prev ? '<i class="pr"></i>' : ''}</span>` : '';
       const cerrado = cerradoEl(iso, cierres) === 'cierre';
       const cls = `cal-dia${iso === hoy ? ' hoy' : ''}${iso === dia ? ' sel' : ''}${iso < hoy ? ' pasado' : ''}${cerrado ? ' cerrado' : ''}`;
-      const etiqueta = `${largo(iso)}${cerrado ? `, ${I18N.t('Cerrado').toLowerCase()}` : ''}: ${lista.length ? cuantas(lista.length) : bi('nada', 'nothing')}`;
+      const etiqueta = `${largo(iso)}${cerrado ? `, ${I18N.t('Cerrado').toLowerCase()}` : ''}: ${lista.length ? cuantas(lista.length) : bi('nada', 'nothing')}${prev ? `, ${I18N.t('se repite algo')}` : ''}`;
       celdas.push(`<a class="${cls}" href="/panel/calendario/${iso}" data-dia="${iso}" aria-label="${esc(etiqueta)}"${iso === dia ? ' aria-current="date"' : ''}>${d}${puntos}</a>`);
     }
     const delDia = porDia.get(dia) || [];
-    const proximo = delDia.length ? null : await siguienteDe(dia);
+    const previstasDia = dia.slice(0, 7) === mes ? previstas.filter((p) => p.dia === dia) : [];
+    const proximo = delDia.length || previstasDia.length ? null : await siguienteDe(dia);
     // «Publicar este día»: «¿Qué quieres publicar?» con ese día ya puesto
     // (Iván, 30-11; antes, solo «Oferta este día» y «Evento este día»). Las
     // mismas reglas de qué sale que en Publicar (`herrCrearHtml`).
@@ -5713,15 +5846,16 @@ PAGES.calendario = async (v, param) => {
           ${semana.map((w) => `<span class="cal-sem" aria-hidden="true">${esc(w)}</span>`).join('')}
           ${celdas.join('')}
         </div>
-        <p class="cal-leyenda"><span><i class="pe"></i>${esc(I18N.t('Eventos'))}</span><span><i class="pf"></i>${esc(I18N.t('Ofertas'))}</span></p>
+        <p class="cal-leyenda"><span><i class="pe"></i>${esc(I18N.t('Eventos'))}</span><span><i class="pf"></i>${esc(I18N.t('Ofertas'))}</span>${previstas.length ? `<span><i class="pr"></i>${esc(I18N.t('Se repite'))}</span>` : ''}</p>
       </section>
       <section class="cal-lista" id="calDia" aria-labelledby="diaTitulo">
         <div class="cal-lista-cab">
           <h2 id="diaTitulo" tabindex="-1">${esc(rel(dia) ? `${rel(dia)} · ${largo(dia)}` : mayus(largo(dia)))}</h2>
           <span class="muted">${esc(cuantas(delDia.length))}</span>
         </div>
-        ${delDia.length
-          ? `<div class="tj-filas">${delDia.map((o) => `<div class="cal-item">${tarjetaPanel(o, { forma: 'fila', h: 'h3', href: hrefPub(o) })}<p class="cal-item-estado">${estadoPub(o) === 'activa' ? '' : etiquetaEstado(o)}</p></div>`).join('')}</div>`
+        ${delDia.length ? `<div class="tj-filas">${delDia.map((o) => `<div class="cal-item">${tarjetaPanel(o, { forma: 'fila', h: 'h3', href: hrefPub(o) })}<p class="cal-item-estado">${estadoPub(o) === 'activa' ? '' : etiquetaEstado(o)}</p></div>`).join('')}</div>` : ''}
+        ${previstasDia.length ? `<div class="cal-previstas">${previstasDia.map((p) => `<a class="card cal-prevista" href="/panel/series">${ms('event_repeat')}<span><b>${esc(p.regla.title || '')}</b><small class="muted">${esc(I18N.t('Saldrá sola a las {time} · cada semana').replace('{time}', p.hora))}</small></span></a>`).join('')}</div>` : ''}
+        ${delDia.length || previstasDia.length ? ''
           : `<p class="muted cal-nada">${esc(I18N.t(dia < hoy ? 'Ese día no tuviste nada publicado.' : 'Aún no tienes nada para ese día.'))}${proximo ? `<br><a href="/panel/calendario/${proximo}" data-dia="${proximo}">${esc(bi(`Lo siguiente: ${rel(proximo) || largo(proximo)}`, `Next up: ${rel(proximo) || largo(proximo)}`))} →</a>` : ''}</p>`}
         ${dia >= hoy ? crear : ''}
       </section>`;
@@ -9060,7 +9194,14 @@ PAGES.resenas = async (v) => {
     ${lista.length ? `<div class="resenas-panel" id="resenasLista">${lista.map(fila).join('')}</div>${hayMas ? botonVerMas('resenas') : ''}`
     : '<div class="card"><p class="muted" style="margin:0">Todavía no tienes reseñas. Llegan cuando la gente canjea y vuelve a contarlo.</p></div>'}`;
 
+  // Si falla al publicar, el cuadro sigue abierto con lo escrito y el error
+  // (revisión 3-12, A84; antes se cerraba y se perdía). Borrar (vacía) va
+  // aparte, con su «¿Seguro?».
+  const errResp = (res) => (res?.error === 'invalid_reply' ? I18N.t('Escribe al menos 2 caracteres.')
+    : res?.error === 'not_authorized' ? I18N.t(ERRORS.not_authorized) : I18N.t('No se ha podido guardar'));
+  let guardado = null;
   const responder = async (r, borrador) => {
+    guardado = null;
     const espera = modal({
       title: 'Responder a la reseña',
       // Un borrador de la IA dice que lo es, y que no se envía sin él.
@@ -9069,6 +9210,15 @@ PAGES.resenas = async (v) => {
         placeholder: 'Gracias por venir. Nos alegra que…' }],
       html: borrador ? '<p class="ia-aviso-borrador" style="margin:0;text-align:end"></p>' : '',
       submit: 'Publicar',
+      enviar: async (o) => {
+        const texto = o.reply.trim();
+        if (!texto || texto === (r.reply || '')) return null;
+        if (texto.length < 2) return I18N.t('Escribe al menos 2 caracteres.');
+        const res = await rpc('reply_to_review', { p_review: r.id, p_reply: texto }).catch((e) => ({ ok: false, error: e.message }));
+        if (!res?.ok) return errResp(res);
+        guardado = res;
+        return null;
+      },
     });
     // «Avisar de esta respuesta» junto al borrador de la IA (política de IA de Play).
     if (borrador) avisoIA($('#modal .ia-aviso-borrador'), 'review_replies', borrador.draft);
@@ -9076,14 +9226,13 @@ PAGES.resenas = async (v) => {
     if (!out) return;
     const texto = out.reply.trim();
     if (texto === (r.reply || '')) return;
-    if (!texto && !(await confirmDlg('Borrar la respuesta', '', { submit: 'Borrar', danger: true }))) return;
-    if (texto && texto.length < 2) { toast('Escribe al menos 2 caracteres.', true); return; }
-    const res = await rpc('reply_to_review', { p_review: r.id, p_reply: texto }).catch((e) => ({ ok: false, error: e.message }));
-    if (!res?.ok) {
-      toast(res?.error === 'invalid_reply' ? 'Escribe al menos 2 caracteres.'
-        : res?.error === 'not_authorized' ? ERRORS.not_authorized : 'No se ha podido guardar', true);
-      return;
+    let res = guardado;
+    if (!texto) {
+      if (!(await confirmDlg('Borrar la respuesta', '', { submit: 'Borrar', danger: true }))) return;
+      res = await rpc('reply_to_review', { p_review: r.id, p_reply: '' }).catch((e) => ({ ok: false, error: e.message }));
+      if (!res?.ok) { toast(errResp(res), true); return; }
     }
+    if (!res?.ok) return;
     toast(res.status === 'review' ? 'Lo revisamos antes de publicarlo porque puede contener lenguaje ofensivo. Normalmente en menos de 24 h.'
       : texto ? 'Respuesta publicada' : 'Respuesta borrada');
     route();
@@ -9183,7 +9332,7 @@ PAGES.cerrados = async (v) => {
       cols: [
         { h: 'Día', r: (d) => `<b class="title">${esc(largo(d.day))}</b>` },
         { h: 'Horario', r: (d) => esc([pedTramos(d.hours), d.holiday].filter(Boolean).join(' · ')) },
-        ...(gestiona() ? [{ h: '', r: (d, i) => `<span class="actions"><button class="btn sm ghost" data-del-dia="${i}">${ms('delete')}Quitar</button></span>` }] : []),
+        ...(gestiona() ? [{ h: '', r: (d, i) => `<span class="actions"><button class="btn sm ghost" data-edit-dia="${i}">${ms('edit')}Editar</button><button class="btn sm ghost" data-del-dia="${i}">${ms('delete')}Quitar</button></span>` }] : []),
       ],
       rows: dias,
     })}</div>` : ''}
@@ -9208,6 +9357,7 @@ PAGES.cerrados = async (v) => {
   $$('[data-del]', v).forEach((b) => { b.onclick = () => {
     quitaFila(b, 'Días cerrados quitados', 'delete_business_closure', lista[+b.dataset.del].id, ERR_CIERRE);
   }; });
+  $$('[data-edit-dia]', v).forEach((b) => { b.onclick = () => cierresOtroHorario(hoy, maxDia, dias[+b.dataset.editDia]).catch((e) => toast(friendly(e.message), true)); });
   $$('[data-del-dia]', v).forEach((b) => { b.onclick = () => {
     quitaFila(b, 'Día con otro horario quitado', 'delete_business_day_hours', dias[+b.dataset.delDia].id, PED_ERR_DIA);
   }; });
@@ -9277,22 +9427,29 @@ async function cierresCerrar(hoy, maxDia) {
   route();
 }
 
-/** «Abrir con otro horario»: un día y a qué hora abre y cierra. */
-async function cierresOtroHorario(hoy, maxDia) {
-  const r = await modal({
+/** «Abrir con otro horario»: un día y sus tramos (hasta tres; revisión 3-12,
+ * A82). Con [dia], «Editar» ese día (antes había que quitarlo y ponerlo). Si
+ * algo no vale o falla al guardar, el cuadro sigue abierto y lo dice. */
+async function cierresOtroHorario(hoy, maxDia, dia = null) {
+  let hecho = false;
+  const espera = modal({
     title: I18N.t('Abrir con otro horario'),
     submit: 'Guardar',
-    fields: [
-      { name: 'day', type: 'date', label: 'Día', required: true, min: hoy, max: maxDia },
-      { name: 'from', type: 'time', label: 'Abre', required: true, value: '10:00' },
-      { name: 'to', type: 'time', label: 'Cierra', required: true, value: '14:00' },
-    ],
+    fields: [{ name: 'day', type: 'date', label: 'Día', required: true, min: hoy, max: maxDia, value: dia?.day || '' }],
+    html: pedTramosHtml(dia?.hours),
+    enviar: async (o) => {
+      if (!o.day || o.day < hoy || o.day > maxDia) return I18N.t('Elige días entre hoy y dentro de un año.');
+      const tramos = pedTramosLee($('#modal'));
+      if (pedTramosMal(tramos)) return I18N.t(PED_TRAMOS_MAL);
+      const res = await rpc('save_business_day_hours', { p_business: BIZ.id, p_day: o.day, p_hours: tramos }).catch(() => null);
+      if (!res?.ok) return I18N.t(PED_ERR_DIA[res?.error] || 'No se ha podido guardar');
+      hecho = true;
+      return null;
+    },
   });
-  if (!r) return;
-  if (!r.day || r.day < hoy || r.day > maxDia) { toast(I18N.t('Elige días entre hoy y dentro de un año.'), true); return; }
-  if (!r.from || !r.to || r.from === r.to) { toast(I18N.t(PED_ERR_DIA.invalid_hours), true); return; }
-  const res = await rpc('save_business_day_hours', { p_business: BIZ.id, p_day: r.day, p_hours: [[r.from, r.to]] }).catch(() => null);
-  if (!res?.ok) { toast(I18N.t(PED_ERR_DIA[res?.error] || 'No se ha podido guardar'), true); return; }
+  pedTramosMonta($('#modal'));
+  I18N.translate($('#modal'));
+  if (!(await espera) || !hecho) return;
   toast('Día con otro horario guardado'); route();
 }
 

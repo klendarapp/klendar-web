@@ -4551,5 +4551,15 @@ KL_DIC('de', {
   "Ese día tienes cerrado: no se verá.": "An dem Tag hast du geschlossen: Es ist nicht sichtbar.",
   "Estás cerrado hasta nuevo aviso: no se verá hasta que abras.": "Du hast bis auf Weiteres geschlossen: Es ist erst sichtbar, wenn du wieder öffnest.",
   "Mientras tu negocio esté rechazado no se puede publicar: nadie lo vería.": "Solange dein Geschäft abgelehnt ist, kannst du nichts veröffentlichen: Niemand würde es sehen.",
-  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "Deine Öffnungszeiten haben für heute nichts: Es wird trotzdem veröffentlicht, aber dein Profil zeigt „Geschlossen“."
+  "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "Deine Öffnungszeiten haben für heute nichts: Es wird trotzdem veröffentlicht, aber dein Profil zeigt „Geschlossen“.",
+  "Cada vez, de {from} a {to}.": "Jedes Mal von {from} bis {to}.",
+  "Publicada. La repetición se ha guardado de 24 horas cada vez: más largas aún no se pueden.": "Veröffentlicht. Die Wiederholung wurde mit 24 Stunden pro Mal gespeichert: Längere gehen noch nicht.",
+  "Publicada, pero faltan estas fechas: {dates}. Ábrela: siguen puestas en «¿Se repite?» para guardarlas otra vez.": "Veröffentlicht, aber diese Termine fehlen: {dates}. Öffne sie: Sie stehen noch unter „Wiederholt es sich?“, um sie erneut zu speichern.",
+  "Esa fecha ya ha pasado.": "Dieser Termin ist schon vorbei.",
+  "Estas fechas no se pudieron crear la última vez. Guarda para crearlas.": "Diese Termine konnten letztes Mal nicht erstellt werden. Speichere, um sie zu erstellen.",
+  "Dura más de un día y los días marcados se pisan: marca solo el día en que empieza.": "Es dauert länger als einen Tag und die markierten Tage überschneiden sich: Markiere nur den Tag, an dem es beginnt.",
+  "Revisa los tramos: se pisan o alguno abre y cierra a la misma hora.": "Prüfe die Zeitfenster: Sie überschneiden sich oder eines öffnet und schließt zur selben Zeit.",
+  "se repite algo": "etwas wiederholt sich",
+  "Saldrá sola a las {time} · cada semana": "Geht von selbst um {time} raus · jede Woche",
+  "Tramo {i}": "Zeitraum {i}"
 });

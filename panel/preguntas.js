@@ -96,19 +96,25 @@ PAGES.preguntas = async (v) => {
   const conecta = () => {
     $$('[data-contestar]', v).forEach((b) => { b.onclick = async () => {
       const q = lista[+b.dataset.contestar];
+      let res = null;
       const out = await modal({
         title: bi('Tu respuesta', 'Your reply'),
         intro: esc(`«${q.question}»`) + '<br>' + esc(bi('Se verá en tu ficha, debajo de la pregunta.', 'It will show on your page, under the question.')),
         fields: [{ name: 'answer', label: bi('Respuesta', 'Reply'), type: 'textarea', value: q.answer || '', maxlength: 1000, rows: 6,
           placeholder: bi('Escribe tu respuesta', 'Write your reply') }],
         submit: bi('Publicar', 'Publish'),
+        // Si falla, el cuadro sigue abierto con lo escrito y el error (revisión 3-12, A84).
+        enviar: async (o) => {
+          const texto = o.answer.trim();
+          if (texto === (q.answer || '')) return null;
+          if (texto.length < 2) return pregError('too_short');
+          const r = await rpc('answer_business_question', { p_id: q.id, p_text: texto }).catch((e) => ({ ok: false, error: e.clave || e.message }));
+          if (!r?.ok) return pregError(r?.error);
+          res = r;
+          return null;
+        },
       });
-      if (!out) return;
-      const texto = out.answer.trim();
-      if (texto === (q.answer || '')) return;
-      if (texto.length < 2) { toast(pregError('too_short'), true); return; }
-      const res = await rpc('answer_business_question', { p_id: q.id, p_text: texto }).catch((e) => ({ ok: false, error: e.clave || e.message }));
-      if (!res?.ok) { toast(pregError(res?.error), true); return; }
+      if (!out || !res) return;
       toast(res.first ? bi('Respuesta publicada', 'Reply published') : bi('Respuesta cambiada', 'Reply updated'));
       route();
     }; });
