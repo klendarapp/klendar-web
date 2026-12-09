@@ -216,10 +216,12 @@ async function lleno(vp, lang) {
     ok(await d.locator('#sin-ubicacion').count() === 1, `${tag} hoja ubicación: «Dejar de compartir» con posición guardada`);
   });
   await hoja(p, vp, '#fila-planes', `${tag} hoja planes`, async (d) => {
-    ok(await d.locator('label.fila-sw #compartir-planes').isChecked() && await d.locator('label.fila-sw #planes-juntos').isChecked(), `${tag} hoja planes: los dos interruptores`);
+    // EIPD PA-17 (Iván, 9-12): un solo interruptor; el de «juntos» ya no sale.
+    ok(await d.locator('label.fila-sw #compartir-planes').isChecked() && await d.locator('#planes-juntos').count() === 0, `${tag} hoja planes: un solo interruptor`);
     await d.locator('label.fila-sw:has(#compartir-planes) .fila-t b').click();
     await p.waitForTimeout(300);
-    ok(await d.locator('#planes-juntos').isDisabled() && !(await d.locator('#planes-juntos').isChecked()), `${tag} hoja planes: sin el primero, el segundo apagado y quieto`);
+    ok(!(await d.locator('#compartir-planes').isChecked()), `${tag} hoja planes: se apaga`);
+    ok(['set_share_plans', 'set_share_plans_together'].every((n) => llamadas.some(([f, x]) => f === n && x.p_value === false)), `${tag} hoja planes: guarda las dos columnas`, JSON.stringify(llamadas.map(([f]) => f)));
     ok((await p.locator('#planes-linea').innerText()) === T.noVa, `${tag} hoja planes: la línea de la fila se pone al día`, await p.locator('#planes-linea').innerText());
   });
   await hoja(p, vp, '#fila-terminos', `${tag} hoja términos`, async (d) => {

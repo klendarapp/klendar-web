@@ -12,6 +12,10 @@
 //  4. Ajustes: Idioma y «Traducir…» se guardan solos (sin «Guardar»); el
 //     perfil (`/cuenta/perfil`) es su propia pantalla.
 //  5. «Avísame si…»: el editor como el de la app.
+//  6. EIPD PA-17 (Iván, 9-12): en Amigos, «Que mis amigos vean mis planes»
+//     con su interruptor (guarda las dos columnas) y, si la base lo pide
+//     (`share_plans_ask`), la pregunta con dos botones iguales [Sí] [No]; sin
+//     eso (prod sin la migración), no se pregunta.
 //
 // Chromium y WebKit, móvil y escritorio. Capturas en OUT.
 //
@@ -399,7 +403,51 @@ async function avisame(nav, nombre, t, vp) {
   await ctx.close();
 }
 
-export const PRUEBAS = { fichaAmigo, rrppPersona, rrppPanel, paginaRp, sorteos, dejarDeSeguir, ajustes, textos, avisame };
+// 6. EIPD PA-17: el interruptor de Amigos y la pregunta, una vez.
+async function amigosPlanes(nav, nombre, t, vp) {
+  for (const pide of [true, false]) {
+    const { ctx, p, estado, errores } = await contexto(nav, vp, CUENTA({
+      my_consents: { terms_accepted_at: '2026-01-01T00:00:00Z', terms_outdated: false, has_display_name: true,
+        share_plans: false, ...(pide ? { share_plans_ask: true } : {}) },
+      my_friends: { friends: [{ id: AMIGO, name: 'Marta', plans: 0, since: '2026-03-01T10:00:00Z' }], limit: 500 },
+      my_friend_link: { code: 'abcdefgh' },
+    }));
+    await p.goto(`${BASE}/cuenta/amigos`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('#amigos-compartir');
+    const caja = p.locator('#amigos-compartir');
+    if (!pide) {
+      await p.waitForTimeout(500);
+      ok(await p.locator('dialog.pregunta-planes').count() === 0, `${nombre}/${t} amigos: sin share_plans_ask no se pregunta`);
+      ok(!(await caja.isChecked()), `${nombre}/${t} amigos: el interruptor, apagado`);
+      if (t === 'movil') await p.screenshot({ path: `${OUT}/web-amigos-interruptor-${nombre}.png`, fullPage: true });
+      await p.locator('label.fila-sw:has(#amigos-compartir) .fila-t b').click();
+      await p.waitForTimeout(700);
+      ok(['set_share_plans', 'set_share_plans_together'].every((n) => estado.llamadas.some(([f, b]) => f === n && b.p_value === true))
+        && await caja.isChecked(), `${nombre}/${t} amigos: el interruptor enciende las dos columnas`);
+      ok(errores.length === 0, `${nombre}/${t} amigos (sin pregunta): sin errores ${errores.join(' | ')}`);
+      await ctx.close();
+      continue;
+    }
+    await p.waitForSelector('dialog.pregunta-planes[open]');
+    if (t === 'movil') await p.screenshot({ path: `${OUT}/web-amigos-pregunta-${nombre}.png` });
+    const b = p.locator('dialog.pregunta-planes[open] .dialogo-botones button');
+    ok(await p.evaluate(() => !document.activeElement?.matches('button')), `${nombre}/${t} amigos pregunta: ningún botón con el foco al abrir`);
+    ok(await b.count() === 2, `${nombre}/${t} amigos pregunta: dos botones`);
+    const [c1, c2] = [await b.nth(0).getAttribute('class'), await b.nth(1).getAttribute('class')];
+    const [r1, r2] = [await b.nth(0).boundingBox(), await b.nth(1).boundingBox()];
+    ok(c1 === c2 && !/accent|peligro/.test(c1) && Math.abs(r1.width - r2.width) < 1 && Math.abs(r1.height - r2.height) < 1,
+      `${nombre}/${t} amigos pregunta: iguales (estilo y tamaño), ninguno destacado`);
+    ok((await b.nth(0).innerText()).trim() === 'Sí' && (await b.nth(1).innerText()).trim() === 'No', `${nombre}/${t} amigos pregunta: [Sí] [No]`);
+    await b.nth(0).click();
+    await p.waitForTimeout(700);
+    ok(estado.llamadas.some(([f, x]) => f === 'answer_share_plans' && x.p_yes === true) && await caja.isChecked(),
+      `${nombre}/${t} amigos pregunta: «Sí» lo apunta y enciende el interruptor`);
+    ok(errores.length === 0, `${nombre}/${t} amigos (pregunta): sin errores ${errores.join(' | ')}`);
+    await ctx.close();
+  }
+}
+
+export const PRUEBAS = { fichaAmigo, amigosPlanes, rrppPersona, rrppPanel, paginaRp, sorteos, dejarDeSeguir, ajustes, textos, avisame };
 const SOLO = process.env.SOLO || '';
 let servidorRp = null;
 let falso = null;

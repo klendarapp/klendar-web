@@ -687,18 +687,21 @@ RUTAS.alerta = async ([id], params, crudo) => {
 // (Tus datos, Personas bloqueadas) en su pantalla; los permisos, filas con su
 // interruptor. Las explicaciones largas, debajo de cada lista.
 
-/** El texto de «Mostrar los planes a los que he ido con cada amigo» según
- * «Que mis amigos vean mis planes» (`comparte`) y el propio interruptor. */
-function textoPlanesJuntos(comparte, encendido) {
-  if (!comparte) return t('Necesita «Que mis amigos vean mis planes»');
-  return encendido
-    ? t('En la ficha de cada amigo: «Habéis ido juntos a N planes». Solo el número, sin decir cuáles ni cuándo. Si uno de los dos lo apaga, no lo ve ninguno')
-    : t('Nadie ve a cuántos planes habéis ido juntos, y tú tampoco lo ves en la ficha de tus amigos');
-}
-/** La línea de «Que mis amigos vean mis planes», encendido o apagado. */
+/** La línea de «Que mis amigos vean mis planes», encendido o apagado. Un
+ * solo interruptor desde el 9-12 (EIPD PA-17): también dice si se ve a
+ * cuántos planes habéis ido juntos. */
 const textoComparte = (comparte) => t(comparte
-  ? 'Tus amigos ven a qué vas («Voy», una plaza reservada o un código): en cada plan, en tu ficha de amigo y, si lo piden, con un aviso'
-  : 'No sales en el «quién va» de tus amigos');
+  ? 'Tus amigos ven a qué vas («Voy», una plaza reservada o un código): en cada plan, en tu ficha de amigo y, si lo piden, con un aviso. Y, en su ficha, a cuántos planes habéis ido juntos'
+  : 'No sales en el «quién va» de tus amigos ni se ve a cuántos planes habéis ido juntos');
+
+/** «Que mis amigos vean mis planes» (EIPD PA-17, Iván 9-12): un solo
+ * interruptor para las dos columnas. Con la migración, `set_share_plans` ya
+ * escribe las dos; la segunda llamada es para una base sin ella (la web va
+ * contra prod) y, si no cambia nada, no apunta nada. */
+async function guardaCompartirPlanes(valor) {
+  await llamar('set_share_plans', { p_value: valor });
+  await llamar('set_share_plans_together', { p_value: valor });
+}
 
 /** Copia de «Traducir siempre automáticamente» para las fichas públicas
  * (`/assets/traducir.js` la lee sin sesión ni peticiones). */
@@ -855,8 +858,7 @@ RUTAS.ajustes = async ([sub]) => {
   const estado = {
     idioma: p.locale || '',
     ubicacion: cons?.location_consent_at || null,
-    comparte: cons?.share_plans !== false,
-    juntos: cons?.share_plans_together !== false,
+    comparte: cons?.share_plans === true,
   };
   const nombreIdioma = (l) => (l ? KL_NOMBRE_IDIOMA[l] : t('El del móvil o el navegador'));
   const lineaUbicacion = () => (estado.ubicacion ? `${t('Compartida desde el')} ${dia(estado.ubicacion)}` : t('No guardamos tu posición'));
@@ -1042,11 +1044,10 @@ RUTAS.ajustes = async ([sub]) => {
     });
   });
 
-  // Planes con amigos: una hoja con sus dos interruptores. «Que mis amigos
-  // vean mis planes» apagado: no sales en el «quién va» de nadie (ni por
-  // «Voy» ni por una plaza o un código). Y sin él tampoco vale «Mostrar los
-  // planes a los que he ido con cada amigo» (sale apagado y quieto, como en
-  // la app).
+  // Planes con amigos: una hoja con un solo interruptor (EIPD PA-17, Iván
+  // 9-12; antes eran dos). «Que mis amigos vean mis planes» apagado: no sales
+  // en el «quién va» de nadie (ni por «Voy» ni por una plaza o un código) ni
+  // se ve a cuántos planes habéis ido juntos. El mismo, en Amigos.
   $('#fila-planes').addEventListener('click', (ev) => {
     abreHojaAjuste({
       clase: 'hoja-planes',
@@ -1054,35 +1055,18 @@ RUTAS.ajustes = async ([sub]) => {
       desde: ev.currentTarget,
       cuerpo: `<div class="lista">
           ${filaInterruptor({ id: 'compartir-planes', icono: ic('group'), titulo: t('Que mis amigos vean mis planes'), encendido: estado.comparte, detalle: textoComparte(estado.comparte), idLinea: 'compartir-planes-texto' })}
-          ${filaInterruptor({ id: 'planes-juntos', icono: ic('bookmark'), titulo: t('Mostrar los planes a los que he ido con cada amigo'), encendido: estado.comparte && estado.juntos, apagado: !estado.comparte, detalle: textoPlanesJuntos(estado.comparte, estado.juntos), idLinea: 'planes-juntos-texto' })}
         </div>`,
       alAbrir: (d) => {
         const caja1 = d.querySelector('#compartir-planes');
-        const caja2 = d.querySelector('#planes-juntos');
-        const pintaJuntos = () => {
-          caja2.checked = estado.comparte && estado.juntos;
-          caja2.disabled = !estado.comparte;
-          d.querySelector('#planes-juntos-texto').textContent = textoPlanesJuntos(estado.comparte, estado.juntos);
-        };
         caja1.addEventListener('change', async () => {
           caja1.disabled = true;
           try {
-            await llamar('set_share_plans', { p_value: caja1.checked });
+            await guardaCompartirPlanes(caja1.checked);
             estado.comparte = caja1.checked;
             d.querySelector('#compartir-planes-texto').textContent = textoComparte(estado.comparte);
             const linea = $('#planes-linea');
             if (linea) linea.textContent = lineaPlanes();
-            pintaJuntos();
           } catch (e) { caja1.checked = !caja1.checked; toast(e.message, true); } finally { caja1.disabled = false; }
-        });
-        // «Habéis ido juntos a N planes» en la ficha de cada amigo: si uno de
-        // los dos lo apaga, no lo ve ninguno.
-        caja2.addEventListener('change', async () => {
-          caja2.disabled = true;
-          try {
-            await llamar('set_share_plans_together', { p_value: caja2.checked });
-            estado.juntos = caja2.checked;
-          } catch (e) { caja2.checked = !caja2.checked; toast(e.message, true); } finally { pintaJuntos(); }
         });
       },
     });

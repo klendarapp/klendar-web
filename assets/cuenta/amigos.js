@@ -63,6 +63,30 @@ async function compartirOCopiar(texto, copia) {
   try { await navigator.clipboard.writeText(copia); toast(t('Enlace copiado')); } catch { toast(t('No se ha podido copiar'), true); }
 }
 
+/** «¿Quieres que tus amigos vean a qué planes vas?» (EIPD PA-17, Iván 9-12):
+ * dos botones iguales (mismo tamaño y estilo, ninguno destacado), como la
+ * app. `true` es «Sí», `false` «No» y `null` que se cerró sin contestar (se
+ * vuelve a preguntar otro día). */
+function preguntaCompartirPlanes() {
+  return new Promise((resolve) => {
+    const d = document.createElement('dialog');
+    d.className = 'dialogo pregunta-planes';
+    d.setAttribute('aria-labelledby', 'pregunta-planes-t');
+    // El foco, en el título: así ningún botón sale marcado (ni destacado).
+    d.innerHTML = `<h2 id="pregunta-planes-t" tabindex="-1" autofocus>${esc(t('¿Quieres que tus amigos vean a qué planes vas?'))}</h2>
+      <p class="muted">${esc(t('Verían a qué vas («Voy», una plaza reservada o un código) y a cuántos planes habéis ido juntos. Lo puedes cambiar cuando quieras en Amigos o en Ajustes.'))}</p>
+      <div class="dialogo-botones">
+        <button type="button" class="pill" value="si">${esc(t('Sí'))}</button>
+        <button type="button" class="pill" value="no">${esc(t('No'))}</button>
+      </div>`;
+    document.body.appendChild(d);
+    let r = null;
+    d.querySelectorAll('button').forEach((b) => { b.onclick = () => { r = b.value === 'si'; d.close(); }; });
+    d.addEventListener('close', () => { d.remove(); resolve(r); });
+    d.showModal();
+  });
+}
+
 // ── Amigos: tu lista primero; tu enlace y tu QR, en «＋ Añadir» ──────────
 // Como la app: la lista arriba (quitar y bloquear, en ⋮ en cada fila); el
 // QR, «Compartir el enlace» y «Copiar», en «Añadir un amigo» (también
@@ -78,7 +102,7 @@ RUTAS.amigos = async ([idAmigo]) => {
   ]);
   const amigos = lista?.friends || [];
   const tope = lista?.limit || 500;
-  const comparte = cons?.share_plans !== false;
+  let comparte = cons?.share_plans === true;
   const dia = (iso) => fecha(iso, { day: 'numeric', month: 'short', year: 'numeric' });
   // El tope («450 de 500») solo cerca de él; antes, la cifra sola (Iván,
   // 11-11: «1 de 500» sobraba). Como la app.
@@ -113,12 +137,40 @@ RUTAS.amigos = async ([idAmigo]) => {
     { texto: t('Bloquear'), attrs: `data-bloquear="${esc(a.id)}" data-nombre="${esc(nombreDeAmigo(a))}"`, peligro: true },
   ], EN ? `More options: ${nombreDeAmigo(a)}` : `Más opciones: ${nombreDeAmigo(a)}`)}
         </div>`).join('')}</div>
-      <p class="muted aviso-planes">${ic(comparte ? 'visibility' : 'visibility_off')}
-        <span>${esc(t(comparte
-          ? 'Tus amigos ven a qué planes vas. Puedes apagarlo en Ajustes → Privacidad y datos.'
-          : 'No compartes tus planes: tus amigos no ven a qué vas. Se cambia en Ajustes → Privacidad y datos.'))}</span></p>
+      <div class="lista aviso-planes">${filaInterruptor({ id: 'amigos-compartir', icono: `<span id="amigos-ojo">${ic(comparte ? 'visibility' : 'visibility_off')}</span>`, titulo: t('Que mis amigos vean mis planes'), encendido: comparte, apagado: !cons, detalle: textoComparte(comparte), idLinea: 'amigos-compartir-texto' })}</div>
     </div>
     <div id="amigos-vacio"${amigos.length ? ' hidden' : ''}>${amigos.length ? '' : vacio()}</div>`);
+
+  // «Que mis amigos vean mis planes», aquí mismo (EIPD PA-17, Iván 9-12): el
+  // ojo, abierto o cerrado, dice cómo está; el mismo, en Ajustes.
+  const pintaComparte = () => {
+    const caja = $('#amigos-compartir');
+    if (!caja) return;
+    caja.checked = comparte;
+    $('#amigos-ojo').innerHTML = ic(comparte ? 'visibility' : 'visibility_off');
+    $('#amigos-compartir-texto').textContent = textoComparte(comparte);
+  };
+  $('#amigos-compartir')?.addEventListener('change', async (ev) => {
+    const caja = ev.currentTarget;
+    caja.disabled = true;
+    try {
+      await guardaCompartirPlanes(caja.checked);
+      comparte = caja.checked;
+    } catch (e) { toast(e.message, true); } finally { caja.disabled = false; pintaComparte(); }
+  });
+  // La pregunta, una vez, al tener el primer amigo (o, si se apagó sin
+  // preguntar, al volver aquí): la base dice cuándo (`share_plans_ask`). Sin
+  // la migración no llega y no se pregunta.
+  if (cons?.share_plans_ask === true && amigos.length) {
+    preguntaCompartirPlanes().then(async (si) => {
+      if (si === null) return;
+      try {
+        await llamar('answer_share_plans', { p_yes: si });
+        comparte = si;
+      } catch (e) { toast(e.message, true); }
+      pintaComparte();
+    });
+  }
 
   let url = enlaceDeAmigo(enlace.code);
   const qrSvg = () => {

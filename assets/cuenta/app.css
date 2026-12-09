@@ -420,8 +420,12 @@ button.codigo.copiar .ms { font-size: 18px; color: var(--ink-2); letter-spacing:
 /* Dos botones de texto largo («Compartir enlace» · «Copiar enlace») no caben
    lado a lado en un móvil: uno debajo de otro, del mismo ancho. */
 @media (max-width: 440px) { .enlace-acc { grid-template-columns: 1fr; } }
-.aviso-planes { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; margin: 14px 4px 0; }
-.aviso-planes .ms { font-size: 20px; }
+/* «Que mis amigos vean mis planes» en Amigos (EIPD PA-17): una fila con su
+   interruptor, como en Ajustes; el ojo se cambia sin repintar la fila. */
+.aviso-planes { margin-top: 14px; }
+#amigos-ojo { display: contents; }
+/* La pregunta de Amigos lleva el foco en el título (ningún botón marcado): sin marco. */
+.pregunta-planes h2:focus { outline: none; }
 .bloque h2.con-cuenta { display: flex; justify-content: space-between; gap: 12px; }
 .bloque h2.con-cuenta span:last-child { font-weight: 600; }
 .amigos-vacio p { margin: 0 0 8px; }
