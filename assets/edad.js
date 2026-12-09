@@ -62,15 +62,29 @@
   if (conSesion()) { guarda('1'); return; }
   if (v === '0') tapa();
   else if (pregunta) {
-    // En Descubre (las tarjetas a pantalla completa, con salto de una en
-    // una) no cabe en la página: flota abajo, encima de las pestañas.
-    if (document.body.classList.contains('pagina-feed')) {
-      var barra = document.querySelector('.tabbar');
-      var abajo = (barra && barra.offsetHeight ? barra.offsetHeight : 0) + 12;
-      pregunta.style.cssText = 'position:fixed;z-index:40;left:12px;right:12px;bottom:' + abajo + 'px;max-width:560px;margin:0 auto;'
-        + 'background:var(--elevated,#fff);color:var(--ink,#111);box-shadow:0 6px 24px rgba(0,0,0,.25)';
-    }
+    // Flota abajo, encima de las pestañas o del botón principal de la ficha
+    // (lo que esté fijo abajo): sale cuando la página ya está pintada y, en
+    // la página, la movería entera (CLS); en Descubre, además, la tapaba la
+    // cabecera fija.
+    pregunta.style.cssText = 'position:fixed;z-index:40;left:12px;right:12px;max-width:560px;margin:0 auto;'
+      + 'background:var(--elevated,#fff);color:var(--ink,#111);box-shadow:0 6px 24px rgba(0,0,0,.25)';
+    var coloca = function () {
+      if (pregunta.hidden) return;
+      var alto = window.innerHeight;
+      var abajo = 0;
+      document.querySelectorAll('.tabbar, .barra-accion').forEach(function (b) {
+        if (b.hidden || getComputedStyle(b).display === 'none') return;
+        var r = b.getBoundingClientRect();
+        if (r.height && r.bottom >= alto - 1) abajo = Math.max(abajo, alto - r.top);
+      });
+      pregunta.style.bottom = Math.round(abajo + 12) + 'px';
+    };
     pregunta.hidden = false;
+    coloca();
+    // Después de barra.js, que saca o quita su botón con el mismo scroll.
+    var luego = function () { requestAnimationFrame(coloca); };
+    window.addEventListener('scroll', luego, { passive: true });
+    window.addEventListener('resize', luego);
   }
 
   var si = pregunta && pregunta.querySelector('[data-edad-si]');

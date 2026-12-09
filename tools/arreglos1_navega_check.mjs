@@ -201,8 +201,8 @@ try {
     // pantalla (abajo está la barra de pestañas).
     await pg.waitForLoadState('load');
     await pg.waitForFunction(() => typeof window.KL_MES?.diaFoco === 'function');
-    // Sin animación: con la línea «¿Tienes 18 años o más?» (Edad 18) la cabecera
-    // queda más abajo y el scroll suave aún no ha llegado al medir.
+    // Sin animación: si la cabecera queda más abajo (como con la línea de la
+    // edad arriba, Edad 18), el scroll suave aún no ha llegado al medir.
     await pg.locator('[data-dia-cab]').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const b = await pg.locator('[data-dia-cab] h2').boundingBox();
     const x0 = b.x + b.width / 2;

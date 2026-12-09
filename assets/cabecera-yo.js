@@ -84,6 +84,9 @@
       DE_SESION.concat(deProyecto ? ['klendar.sorteosWeb', 'klendar.ciudades'] : [])
         .forEach(function (k) { sessionStorage.removeItem(k); });
     } catch (e) { /* sin almacenamiento */ }
+    try {
+      document.cookie = 'klendar_18=; Max-Age=0; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    } catch (e) { /* sin cookies */ }
   }
 
   /** El proyecto de verdad (config.js o la etiqueta de errores.js): borra las

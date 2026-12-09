@@ -226,11 +226,12 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
           // con las mismas opciones): sin leer nada de la dirección.
           var sb = window.klendarSb || (window.klendarSb = window.supabase.createClient(env.url, env.key,
             { auth: { flowType: 'pkce', detectSessionInUrl: false } }));
-          // Si la sesión se cierra (en otra pestaña, o caduca), lo de la
-          // persona en este navegador se olvida (Iván, 2-12). La cookie de
-          // la edad (`klendar_18`) se queda: quien tenía cuenta tiene 18.
+          // Si la sesión se cierra (en otra pestaña, o caduca), la cookie de
+          // la edad se va con ella (política de cookies, RF22).
           sb.auth.onAuthStateChange(function (ev) {
             if (ev === 'SIGNED_OUT') {
+              document.cookie = 'klendar_18=; Max-Age=0; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+              // Y lo demás de la persona en este navegador (Iván, 2-12).
               if (window.KL_YO && window.KL_YO.olvida) window.KL_YO.olvida();
             }
           });

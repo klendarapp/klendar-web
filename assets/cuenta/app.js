@@ -395,6 +395,12 @@ async function sesion() {
 }
 /** «Cerrar sesión» pulsado aquí (lo de después lo pinta él). */
 let SALIENDO = false;
+/** Borra la cookie `klendar_18` (la respuesta a «¿Tienes 18 años o más?»). */
+function borraCookieEdad() {
+  try {
+    document.cookie = `klendar_18=; Max-Age=0; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+  } catch { /* sin cookies */ }
+}
 sb.auth.onAuthStateChange((ev, s) => {
   const antes = YO?.id || null;
   YO = s?.user || null;
@@ -448,6 +454,7 @@ sb.auth.onAuthStateChange((ev, s) => {
     // La cookie de la edad la pone la cuenta mientras hay sesión: al salir,
     // fuera, para que en este navegador no siga valiendo la de la cuenta
     // (política de cookies, RF22).
+    borraCookieEdad();
     // Sin pulsar «Cerrar sesión» (caducó, o se salió en otra pestaña): lo
     // pintado era de la persona; se vuelve al principio, sin cuenta.
     if (!SALIENDO) vuelve('');

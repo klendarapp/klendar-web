@@ -16,8 +16,8 @@
 // (migración 20261260100070_seguir_lo_que_sea); sin sesión, «Seguir a…» lleva
 // a «Tu cuenta» (`/cuenta/sigues?apartado=equipos&seguir=<id>`).
 //
-// La web nunca enseña +18: la base no devuelve los bares +18 a quien mira sin
-// sesión (`broadcast_business_ok`).
+// Desde Edad 18 (9-12-2026) no hay bares +18: todos salen (con prod aún sin
+// la migración, la web pide como mayor, `x-klendar-18`).
 
 import { enDe, rx, trObj, tx } from './traduce.js';
 import { enlaceCuenta } from './cuenta.js';

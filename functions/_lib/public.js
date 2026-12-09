@@ -326,7 +326,7 @@ export const hreflangs = (path, lang, es) => [
 /**
  * Edad 18 en todo (Iván, 9-12-2026; RUNBOOK §4zzz-edad18): Klendar es solo
  * para mayores de 18. Sin cuenta, una vez: «¿Tienes 18 años o más?» (una
- * línea arriba, sin tapar nada); con «No», «Klendar es para mayores de 18»
+ * tarjeta que flota abajo, sin mover la página); con «No», «Klendar es para mayores de 18»
  * tapa la página, con la ayuda, los textos legales y «¿Te has equivocado?»
  * (la fecha de nacimiento entera: con 18 o más, entra; la fecha no se guarda
  * ni se envía). La respuesta, en la cookie `klendar_18` de este navegador;
@@ -370,7 +370,7 @@ function puertaEdadHtml(en) {
       </form>
     </div>
   </section>
-  <script src="/assets/edad.js?v=4" defer></script>`;
+  <script src="/assets/edad.js?v=5" defer></script>`;
 }
 
 export function publicPage({ lang: pedido, path, title, description, head = '', body, image, contador = true, actual = '', bodyClass = '', privada = false, consulta = '', consultas = null }) {

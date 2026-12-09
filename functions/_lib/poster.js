@@ -44,7 +44,7 @@ export const FUENTES = `@font-face { font-family: Manrope; font-style: normal; f
 //
 // Sin cartel (la página lo dice): una exclusiva (para favoritos o clientes:
 // para todo el mundo no tiene sentido) y lo que ya no se ve (terminada,
-// borrador, +18 sin entrar…: `offer_detail` no la da y sale «Esta
+// borrador…: `offer_detail` no la da y sale «Esta
 // publicación ya no está»). La app y el panel tampoco ofrecen el botón ahí.
 
 const TAMANOS = { a4: { w: 210, h: 297, nombre: 'A4' }, a3: { w: 297, h: 420, nombre: 'A3' } };
