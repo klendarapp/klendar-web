@@ -870,6 +870,7 @@ const APP_EN = {
   // EIPD parte 2, D: justificante del bono y caducidad mínima de 3 meses.
   "Lo vende y lo cumple {negocio}": "Sold and honoured by {negocio}",
   "Descargar justificante": "Download receipt",
+  "Bono": "Pass",
   "Justificante de bono · Klendar": "Pass receipt · Klendar",
   "Usos sin gastar: {left} de {total}": "Uses left: {left} of {total}",
   "Referencia": "Reference",

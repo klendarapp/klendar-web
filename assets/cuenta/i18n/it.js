@@ -237,6 +237,7 @@ KL_DIC('it', {
   "Beneficio": "Vantaggio",
   "Benéfico o a favor de una causa del barrio.": "Benefico o a favore di una causa del quartiere.",
   "Bloquear": "Blocca",
+  "Bono": "Carnet",
   "Bono cargado: {name}": "Carnet caricato: {name}",
   "Bono {name} en {business}: te queda 1 uso": "Carnet {name} da {business}: ti resta 1 utilizzo",
   "Bono {name} en {business}: te quedan {n} usos": "Carnet {name} da {business}: ti restano {n} utilizzi",

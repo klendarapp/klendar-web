@@ -238,6 +238,7 @@ KL_DIC('de', {
   "Beneficio": "Vorteil",
   "Benéfico o a favor de una causa del barrio.": "Wohltätig oder für ein Anliegen im Viertel.",
   "Bloquear": "Blockieren",
+  "Bono": "Mehrfachkarte",
   "Bono cargado: {name}": "Mehrfachkarte geladen: {name}",
   "Bono {name} en {business}: te queda 1 uso": "Mehrfachkarte {name} bei {business}: noch 1 Nutzung",
   "Bono {name} en {business}: te quedan {n} usos": "Mehrfachkarte {name} bei {business}: noch {n} Nutzungen",

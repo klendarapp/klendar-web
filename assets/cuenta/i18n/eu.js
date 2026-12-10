@@ -237,6 +237,7 @@ KL_DIC('eu', {
   "Beneficio": "Onura",
   "Benéfico o a favor de una causa del barrio.": "Ongintzakoa edo auzoko kausa baten aldekoa.",
   "Bloquear": "Blokeatu",
+  "Bono": "Bonua",
   "Bono cargado: {name}": "Bonua kargatu da: {name}",
   "Bono {name} en {business}: te queda 1 uso": "{name} bonua {business} negozioan: erabilera 1 geratzen zaizu",
   "Bono {name} en {business}: te quedan {n} usos": "{name} bonua {business} negozioan: {n} erabilera geratzen zaizkizu",
