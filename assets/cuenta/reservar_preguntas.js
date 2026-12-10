@@ -23,6 +23,14 @@
 //   · «Una respuesta por persona» (revisión 3-12, A38; migración
 //     20261298000000 de la app): con varias plazas, esas preguntas se repiten
 //     para la persona 2 en adelante (van en `answers._p`); nunca las de salud.
+//   · EIPD parte 2 (10-12, migraciones 20261298900000 y siguientes de la
+//     app): la de salud se contesta en general para el grupo y sin nombres
+//     (PA-45: casilla nueva, «Solo si quienes vienen contigo están de
+//     acuerdo», el ejemplo y un aviso si parece que lleva nombres); en las
+//     libres que no son de salud, nada de salud (PA-07: se mira aquí con la
+//     misma lista y la base lo vuelve a mirar). La revisión humana de las de
+//     salud (PA-06) la ve el negocio en el panel; quien reserva solo recibe
+//     las aprobadas (lo decide la base).
 //
 // Lo de aquí arriba (KlPreguntas) no toca la página ni sabe nada de
 // «oferta»: recibe preguntas y respuestas (sirve igual para otras reservas,
@@ -58,6 +66,22 @@ const KlPreguntas = (() => {
   const palabrasSalud = (texto, terminos) => {
     const x = norm(texto);
     return x ? (terminos || []).filter((w) => reTermino(w).test(x)).map((w) => w.t) : [];
+  };
+  /** EIPD PA-45: ¿parece que una respuesta de salud lleva nombres? Una
+   * palabra con mayúscula inicial que no empieza frase («2 sin gluten, Ana
+   * con alergia»); las de la lista de salud no cuentan. Solo para avisar. */
+  const tieneNombres = (texto, terminos) => {
+    const x = String(texto ?? '');
+    let inicio = true;
+    let ultimo = 0;
+    for (const m of x.matchAll(/[\p{L}\p{N}]+/gu)) {
+      if (/[.!?:;¡¿\n]/.test(x.slice(ultimo, m.index))) inicio = true;
+      const w = m[0];
+      if (!inicio && w.length >= 3 && /^\p{Lu}\p{Ll}+$/u.test(w) && !palabrasSalud(w, terminos).length) return true;
+      inicio = false;
+      ultimo = m.index + w.length;
+    }
+    return false;
   };
   /** ¿Tiene palabras de salud la pregunta (texto u opciones)? */
   const detectaSalud = (q, terminos) => palabrasSalud(
@@ -185,8 +209,9 @@ const KlPreguntas = (() => {
   /** Las respuestas de un formulario: { ok, answers, consents } o
    * { ok: false, falta, error } (el id de la primera que no vale).
    * `leer(q)`: el valor; `consentidas`: las de salud con la casilla
-   * marcada (sin ella, esa respuesta no cuenta). */
-  const respuestas = (qs, leer, consentidas = new Set()) => {
+   * marcada (sin ella, esa respuesta no cuenta); `terminos`: la lista de
+   * salud (EIPD PA-07: en una libre que no es de salud, `health_in_answer`). */
+  const respuestas = (qs, leer, consentidas = new Set(), terminos = []) => {
     const answers = {};
     const consents = [];
     for (const q of qs || []) {
@@ -194,7 +219,8 @@ const KlPreguntas = (() => {
       let v = abierta ? String(leer(q) ?? '') : '';
       v = q.type === 'multi' ? varias(v).join('\n') : limpiaTxt(v);
       if (q.type === 'text') v = v.slice(0, 200);
-      const p = problema(q, v);
+      const p = problema(q, v)
+        || (!q.health && q.type === 'text' && palabrasSalud(v, terminos).length ? 'health_in_answer' : null);
       if (p) return { ok: false, falta: q.id, error: p };
       if (!v) continue;
       answers[q.id] = v;
@@ -220,6 +246,7 @@ const KlPreguntas = (() => {
   return {
     MAX, MAX_OPC, TIPOS, valida, paraGuardar, idNuevo, igual, opciones, textoRespuesta, resumen, respuestas,
     problema, rango, etiqueta, varias, juntaVarias, norm, palabrasSalud, detectaSalud, conOpciones, porPersona, juntas,
+    tieneNombres,
   };
 })();
 if (typeof module !== 'undefined') module.exports = KlPreguntas;
@@ -234,8 +261,11 @@ function camposPreguntas(qs, ans = {}, cons = [], negocio = '', pref = '') {
     const abierta = !q.health || (cons.includes(q.id) && v);
     const off = abierta ? '' : 'disabled';
     const etq = `${esc(q.text)}${q.required ? ` <small class="muted">(${esc(t('obligatoria'))})</small>` : ''}`;
+    // EIPD PA-05 y PA-45: la casilla y, junto a ella, que sea con el
+    // acuerdo de quienes vienen.
     const casilla = q.health ? `<label class="check consentimiento"><input type="checkbox" data-consent="${esc(q.id)}" ${abierta ? 'checked' : ''}>
-        <span>${esc(t('Acepto que {negocio} vea esta respuesta, que puede ser un dato de salud, solo para preparar este evento. Se borra al día siguiente del evento.').replace('{negocio}', negocio || ''))}</span></label>` : '';
+        <span>${esc(t('Acepto que {negocio} vea esta respuesta de salud, mía o del grupo en general y sin nombres, solo para preparar este evento. Se borra al día siguiente del evento y puedo retirarla antes desde mi código.').replace('{negocio}', negocio || ''))}</span></label>
+        <small class="muted">${esc(t('Solo si quienes vienen contigo están de acuerdo.'))}</small>` : '';
     if (q.type === 'yesno' || q.type === 'choice' || q.type === 'multi') {
       const multi = q.type === 'multi';
       const elegidas = multi ? KlPreguntas.varias(v) : [v];
@@ -250,8 +280,9 @@ function camposPreguntas(qs, ans = {}, cons = [], negocio = '', pref = '') {
       : q.type === 'date' ? 'type="date"' : 'maxlength="200"';
     return `<div class="pregunta" data-q="${esc(q.id)}"><label for="${id}">${etq}</label>
         ${casilla}
-        <input id="${id}" name="${id}" ${tipo} value="${esc(abierta ? v : '')}" placeholder="${esc(r || t('Tu respuesta'))}" ${off}>
-        ${q.type === 'text' && !q.health ? `<small class="muted">${esc(t('No escribas datos de salud.'))}</small>` : ''}
+        <input id="${id}" name="${id}" ${tipo} value="${esc(abierta ? v : '')}" placeholder="${esc(r || (q.health ? t('Por ejemplo: 2 sin gluten, 1 alergia a frutos secos') : t('Tu respuesta')))}" ${off}>
+        ${q.type === 'text' && !q.health ? `<small class="muted">${esc(t('No escribas aquí datos de salud. Si el negocio necesita saberlo, te lo preguntará aparte.'))}</small>` : ''}
+        ${q.type === 'text' && q.health ? `<small class="muted nombres" hidden>${esc(t('No hace falta poner nombres: basta con «2 sin gluten».'))}</small>` : ''}
         ${r ? `<small class="muted">${esc(r)}</small>` : ''}
         <p class="err" role="alert"></p></div>`;
   }).join('');
@@ -283,6 +314,31 @@ function enlazaPersonas(form, fijas = null) {
   pon();
 }
 
+/** La lista de palabras de salud de la base (`booking_health_terms`), una vez
+ * por visita; sin red o sin sesión, vacía (la base lo mira igual). */
+let TERMINOS_SALUD = null;
+async function terminosSalud() {
+  if (TERMINOS_SALUD) return TERMINOS_SALUD;
+  try {
+    const r = await llamar('booking_health_terms', {});
+    if (Array.isArray(r)) TERMINOS_SALUD = r;
+  } catch { /* vacía */ }
+  return TERMINOS_SALUD || [];
+}
+
+/** EIPD PA-45: en las de salud libres, «No hace falta poner nombres» si
+ * parece que los lleva (en alemán no: los nombres comunes van con
+ * mayúscula). */
+function enlazaNombres(form) {
+  const de = (document.documentElement.lang || '').toLowerCase().startsWith('de');
+  form.addEventListener('input', (ev) => {
+    const caja = ev.target.closest('.pregunta');
+    const aviso = caja && caja.querySelector('.nombres');
+    if (!aviso) return;
+    aviso.hidden = de || !KlPreguntas.tieneNombres(ev.target.value, TERMINOS_SALUD || []);
+  });
+}
+
 /** La casilla del consentimiento abre o cierra los campos de su pregunta
  * (al cerrarla, la respuesta se borra). */
 function enlazaConsentimientos(form) {
@@ -305,6 +361,7 @@ const ERR_PREGUNTA = {
   answer_out_of_range: 'Revisa esta respuesta.',
   bad_answers: 'Revisa esta respuesta.',
   answer_too_long: 'Cada respuesta, como mucho 200 letras.',
+  health_in_answer: 'Parece un dato de salud. Quítalo: si el negocio necesita saberlo, te lo preguntará aparte.',
 };
 
 /** El valor de una pregunta dentro de `raiz` (sin entrar en las cajas de las
@@ -319,7 +376,8 @@ function valorEn(raiz, q) {
  * falla). `people`: las de la persona 2 en adelante que van (A38). */
 function leePreguntas(form, qs) {
   const consentidas = new Set([...form.querySelectorAll('input[data-consent]:checked')].map((x) => x.dataset.consent));
-  const r = KlPreguntas.respuestas(qs, (q) => leeCaja(valorEn(form, q), q), consentidas);
+  const terminos = TERMINOS_SALUD || [];
+  const r = KlPreguntas.respuestas(qs, (q) => leeCaja(valorEn(form, q), q), consentidas, terminos);
   form.querySelectorAll('.pregunta .err').forEach((e) => { e.textContent = ''; });
   const falla = (raiz, rr) => {
     const caja = valorEn(raiz, { id: rr.falta });
@@ -332,7 +390,7 @@ function leePreguntas(form, qs) {
   const people = [];
   const cada = KlPreguntas.porPersona(qs);
   for (const fs of form.querySelectorAll('fieldset.persona:not([hidden])')) {
-    const rp = KlPreguntas.respuestas(cada, (q) => leeCaja(valorEn(fs, q), q));
+    const rp = KlPreguntas.respuestas(cada, (q) => leeCaja(valorEn(fs, q), q), new Set(), terminos);
     if (!rp.ok) return falla(fs, rp);
     people.push(rp.answers);
   }
@@ -425,7 +483,9 @@ function pantallaPreguntas({ titulo, encima = '', qs, ans = {}, cons = [], negoc
         </p>
       </form>`);
     enlazaConsentimientos($('#f-preguntas'));
+    enlazaNombres($('#f-preguntas'));
     enlazaPersonas($('#f-preguntas'), fijas);
+    terminosSalud();
     $('#f-preguntas').addEventListener('submit', (ev) => {
       ev.preventDefault();
       const r = leePreguntas(ev.currentTarget, qs);
@@ -475,6 +535,7 @@ const ERR_RESPUESTAS = {
   answer_too_long: 'Cada respuesta, como mucho 200 letras.',
   answer_out_of_range: 'Revisa esta respuesta.',
   health_consent_required: 'Para responder a una pregunta de salud, marca su casilla.',
+  health_in_answer: 'Parece un dato de salud. Quítalo: si el negocio necesita saberlo, te lo preguntará aparte.',
   not_found: 'Tu reserva ya no está en pie: las respuestas ya no se cambian.',
   rate_limited: 'Demasiados cambios seguidos. Prueba dentro de un rato.',
 };

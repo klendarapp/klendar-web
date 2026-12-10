@@ -75,6 +75,14 @@ const APP_EN = {
   "Ver ofertas": "See offers",
   // «Preguntas al reservar» (cuenta, 2026-11-17)
   "Acepto que {negocio} vea esta respuesta, que puede ser un dato de salud, solo para preparar este evento. Se borra al día siguiente del evento.": "I agree that {negocio} may see this answer, which may be health information, only to prepare this event. It’s deleted the day after the event.",
+  // EIPD parte 2 (10-12-2026): salud en grupo, revisión y nada de salud en lo libre.
+  "Acepto que {negocio} vea esta respuesta de salud, mía o del grupo en general y sin nombres, solo para preparar este evento. Se borra al día siguiente del evento y puedo retirarla antes desde mi código.": "I agree that {negocio} may see this health answer, mine or for the group in general and without names, only to prepare this event. It’s deleted the day after the event and I can withdraw it earlier from my code.",
+  "Solo si quienes vienen contigo están de acuerdo.": "Only if the people coming with you agree.",
+  "Por ejemplo: 2 sin gluten, 1 alergia a frutos secos": "For example: 2 gluten-free, 1 nut allergy",
+  "No escribas aquí datos de salud. Si el negocio necesita saberlo, te lo preguntará aparte.": "Don’t write health information here. If the business needs to know, it will ask you separately.",
+  "No hace falta poner nombres: basta con «2 sin gluten».": "No need to write names: “2 gluten-free” is enough.",
+  "Parece un dato de salud. Quítalo: si el negocio necesita saberlo, te lo preguntará aparte.": "This looks like health information. Remove it: if the business needs to know, it will ask you separately.",
+  "Parece un dato de salud. Quítalo de la nota: si tienes una alergia, consulta los alérgenos o pregunta al negocio.": "This looks like health information. Remove it from the note: if you have an allergy, check the allergens or ask the business.",
   "Dato de salud": "Health data",
   "Retirar mi consentimiento": "Withdraw my consent",
   "Consentimiento retirado: hemos borrado tus respuestas de salud.": "Consent withdrawn: we’ve deleted your health answers.",

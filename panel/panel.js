@@ -4037,6 +4037,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       inicial: preguntasInfo.questions || [], bloqueadas: preguntasFijas,
       n: Number(preguntasInfo.answers) || 0, salud: saludTerminos, tr: (x) => I18N.t(x),
       dpa: dpaR, saludAntes: id ? (preguntasInfo.questions || []).filter((q) => q.health).map((q) => q.id) : [],
+      revisa: preguntasInfo.health_review === true,
     })
     : null;
 

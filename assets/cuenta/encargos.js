@@ -61,6 +61,8 @@ const ENCARGO_ERR = {
   bad_phone: 'Revisa el teléfono: solo números y espacios.',
   bad_options: 'Elige una opción de cada.',
   too_late: 'Ya ha pasado el plazo para anularlo. Habla con el negocio.',
+  // EIPD PA-07 (migración 20261298900010 de la app): salud en la nota.
+  health_in_note: 'Parece un dato de salud. Quítalo de la nota: si tienes una alergia, consulta los alérgenos o pregunta al negocio.',
 };
 const encargoError = (e) => (ENCARGO_ERR[e?.clave] ? t(ENCARGO_ERR[e.clave]) : (e?.message || amable('')));
 
@@ -239,6 +241,13 @@ RUTAS.encargar = async ([negocio], params) => {
     $('#encargar')?.addEventListener('click', (ev) => ocupado(ev.currentTarget, async () => {
       if ((i.options || []).some((g) => !st.opts[g.name])) { toast(L('Elige una opción de cada.', 'Choose one of each option.'), true); return; }
       if (!st.day || !st.slot) { toast(L('Elige el día y la franja.', 'Choose the day and time slot.'), true); return; }
+      // EIPD PA-07: nada de salud en la nota (con la lista de la base; la
+      // base lo mira igual).
+      const terminos = typeof terminosSalud === 'function' ? await terminosSalud() : [];
+      if (typeof KlPreguntas !== 'undefined' && KlPreguntas.palabrasSalud(st.nota || '', terminos).length) {
+        toast(t(ENCARGO_ERR.health_in_note), true);
+        return;
+      }
       try {
         const r = await llamar('place_preorder', {
           p_item: i.id, p_quantity: st.qty, p_options: st.opts, p_day: st.day, p_start: st.slot,

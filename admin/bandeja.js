@@ -38,6 +38,7 @@ const BANDEJA_TIPOS = {
   sistema: ['build', 'Sistema y cobros', 'System and payments', 'Sistema', 'System'],
   sugerencia: ['lightbulb', 'Sugerencias', 'Suggestions', 'Sugerencia', 'Suggestion'],
   ia: ['smart_toy', 'Respuestas de la IA', 'AI responses', 'Aviso de una respuesta de la IA', 'AI response report'],
+  salud: ['health_and_safety', 'Preguntas de salud', 'Health questions', 'Pregunta de salud por revisar', 'Health question to review'],
 };
 
 // «Avisar de esta respuesta» (migración 20261281600000 de la app): de qué función y por qué.
@@ -116,7 +117,7 @@ async function cargaBandeja() {
   // sin esa parte y presumir de «Todo al día».
   const fallos = [];
   const ok = (p, que = null) => p.catch((e) => { if (e?.obsoleta) throw e; if (que) fallos.push(que); return null; });
-  const [extra, pv, ents, recl, den, med, cont, ofs, txt, msj, dups, sug, ia] = await Promise.all([
+  const [extra, pv, ents, recl, den, med, cont, ofs, txt, msj, dups, sug, ia, salud] = await Promise.all([
     ok(rpc('admin_inbox_extra')),
     ok(rpc('admin_pending_now', { p_limit: 100 }), 'negocios'),
     ok(rpc('admin_entity_applications', { p_status: 'pending', p_limit: 100, p_offset: 0 }), 'entidades'),
@@ -131,13 +132,15 @@ async function cargaBandeja() {
     ok(rpc('admin_feedback', { p_status: 'new', p_kind: 'all', p_query: null, p_limit: 20, p_offset: 0 }), 'sugerencias'),
     // Sin la migración (prod aún sin ella), null: la bandeja sale igual.
     ok(rpc('admin_ai_reports', { p_status: 'new', p_limit: 50, p_offset: 0 })),
+    // EIPD PA-06 (migración 20261298900000 de la app): sin ella, null.
+    ok(rpc('admin_health_questions', { p_status: 'pending', p_limit: 50, p_offset: 0 })),
   ]);
   // Las fotos retenidas se ven con un enlace firmado de 5 minutos (como en «Filtro automático»).
   // Todas de una vez (una petición; antes, una por foto antes de pintar).
   const cual = (x) => (x.kind === 'video' && x.frames?.length ? [x.frames[0].name, x.frames[0].in_held] : [x.name, x.in_held]);
   await firmaMedios(((med?.rows) || []).map(cual));
   const fotos = await Promise.all(((med?.rows) || []).map((x) => urlMedio(...cual(x)).catch(() => '')));
-  return { extra, pv, ents, recl, den, med, cont, ofs, txt, msj, dups, sug, ia, fotos, fallos: [...new Set(fallos)] };
+  return { extra, pv, ents, recl, den, med, cont, ofs, txt, msj, dups, sug, ia, salud, fotos, fallos: [...new Set(fallos)] };
 }
 
 /** Las tarjetas, de todo lo pedido. `k`: admin_kpis; `ctx`: lo que el Resumen ya tiene (ATT, festivos…). */
@@ -453,6 +456,44 @@ function tarjetasBandeja(d, k, ctx) {
           return false;
         } }] : []),
       ],
+    });
+  }
+
+  // EIPD PA-06: las preguntas de salud de eventos con reserva, antes de que
+  // las vea quien reserva. Se aprueba lo de la lista; lo demás, con el motivo
+  // (le llega al propietario del negocio). Una por negocio y pregunta: vale
+  // para todos sus eventos con la misma.
+  for (const x of d.salud?.rows || []) {
+    const q = x.question || {};
+    const ops = Array.isArray(q.options) && q.options.length ? ` (${q.options.join(' · ')})` : '';
+    const otros = Number(x.offers) > 1 ? (en ? ` · and ${x.offers - 1} more event(s)` : ` · y ${x.offers - 1} evento(s) más`) : '';
+    add({
+      key: `salud:${x.business_id}:${x.fp}`, tipo: 'salud', at: x.at, urg: 1,
+      titulo: `${q.text || '—'}${ops}`,
+      sub: [`${x.business || ''} · ${x.offer_title || ''}${x.event_at ? ` · ${fmtDay(x.event_at)}` : ''}${otros}`],
+      lineas: [bjLinea('dim', bjT(
+        'Sí: alergias e intolerancias alimentarias, accesibilidad o movilidad, lo imprescindible para una actividad física. No: diagnósticos, medicación, salud mental, discapacidad sin relación, embarazo (salvo actividad física que lo justifique), vacunas ni nada que no haga falta.',
+        'Yes: food allergies and intolerances, accessibility or mobility, what’s essential for a physical activity. No: diagnoses, medication, mental health, unrelated disability, pregnancy (unless a physical activity requires it), vaccines or anything not needed.'))],
+      acciones: [
+        { t: en ? 'Approve' : 'Aprobar', fn: async () => {
+          await rpc('admin_review_health_question', { p_business: x.business_id, p_fp: x.fp, p_approve: true, p_reason: null });
+          return true;
+        } },
+        { t: en ? 'Don’t approve…' : 'No aprobar…', cls: 'ghost', fn: async () => {
+          const r = await modal({
+            title: en ? 'Don’t approve this health question' : 'No aprobar esta pregunta de salud',
+            intro: esc(q.text || ''),
+            fields: [{ name: 'reason', type: 'textarea', required: true,
+              label: en ? 'Why (the business owner will read it)' : 'Por qué (lo leerá el propietario del negocio)',
+              value: en ? 'It isn’t needed to prepare the event' : 'No hace falta para preparar el evento' }],
+            submit: en ? 'Don’t approve' : 'No aprobar', danger: true,
+          });
+          if (!r || !r.reason) return false;
+          await rpc('admin_review_health_question', { p_business: x.business_id, p_fp: x.fp, p_approve: false, p_reason: r.reason.slice(0, 300) });
+          return true;
+        } },
+      ],
+      abrir: x.business_id ? `/negocios/${x.business_id}` : null,
     });
   }
 

@@ -3,6 +3,13 @@
 // La lógica común (KlPreguntas) está en assets/cuenta/reservar_preguntas.js,
 // que el panel también carga. No sabe nada de la publicación: recibe y
 // devuelve la lista de preguntas (sirve igual para otras reservas).
+//
+// EIPD parte 2 (PA-06, 10-12): las de salud las revisa una persona de Klendar
+// antes de que las vea quien reserva. La base dice `health_review: true` y
+// manda `review` ('pending', 'approved', 'rejected') y `review_reason` en cada
+// una de salud (sin la migración 20261298900000 no llegan y no se dice nada);
+// aquí se ve en qué está cada una (nueva o cambiada, «En revisión») y la
+// lista de lo que se puede preguntar.
 'use strict';
 
 // ── El panel: el bloque del formulario ─────────────────────────────────────
@@ -12,9 +19,10 @@
  * ([{t, m}], `booking_health_terms()`); `tr`: la traducción. `dpa`: el
  * contrato de encargo para las de salud (EIPD PA-04, `health_dpa_status()`;
  * apagado o sin la migración, nada) y `saludAntes`: los id de las de salud
- * ya guardadas (no lo piden). Devuelve { activas(), preguntas(), valida(),
+ * ya guardadas (no lo piden). `revisa`: la base revisa las de salud (EIPD
+ * PA-06, `health_review`). Devuelve { activas(), preguntas(), valida(),
  * dpaPendiente(), dpaMarcada() }. */
-function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = [], tr = (s) => s, dpa = null, saludAntes = [] }) {
+function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = [], tr = (s) => s, dpa = null, saludAntes = [], revisa = false }) {
   const KP = KlPreguntas;
   let encendido = inicial.length > 0;
   const lista = inicial.map((q) => ({ ...q, options: [...(q.options || [])] }));
@@ -24,6 +32,28 @@ function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = []
   };
   const detectada = (q) => KP.detectaSalud(q, salud);
   const esSalud = (q) => !!q.health || detectada(q);
+  // EIPD PA-06: la revisión de cada una tal como llegó.
+  const antes = new Map(inicial.map((q) => [q.id, q]));
+  const revision = (q) => {
+    const o = antes.get(q.id);
+    if (o && o.review && KP.igual({ ...q, health: esSalud(q) }, o)) return o;
+    return { review: 'pending' };
+  };
+  const textoRevision = (q) => {
+    const r = revision(q);
+    if (r.review === 'approved') return tr('Revisada: quien reserva ya la ve.');
+    if (r.review === 'rejected') {
+      return r.review_reason
+        ? tr('No aprobada: {reason}. Cámbiala o quítala.').replace('{reason}', r.review_reason)
+        : tr('No aprobada: no está en la lista de lo que se puede preguntar. Cámbiala o quítala.');
+    }
+    return tr('En revisión: quien reserva la verá cuando Klendar la apruebe.');
+  };
+  // Lo que se puede preguntar de salud, si hay alguna (PA-06).
+  const pintaLista = () => {
+    const c = caja.querySelector('.salud-lista');
+    if (c) c.hidden = !(revisa && encendido && lista.some(esSalud));
+  };
   // EIPD PA-04: con el contrato de encargo pendiente y alguna de salud, la
   // casilla (o, si no es el propietario, que lo acepte él). Apagado, nada.
   const dpaPend = !!(dpa && dpa.required === true && dpa.accepted !== true && dpa.version);
@@ -61,6 +91,10 @@ function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = []
     fs.querySelector('.persona-ayuda').textContent = s
       ? tr('Las de salud, no: cada persona da su consentimiento.')
       : tr('Si reservan para varios, se pregunta por cada uno (tallas, menús…).');
+    const rv = fs.querySelector('.revision');
+    rv.hidden = !revisa || !s;
+    rv.textContent = revisa && s ? textoRevision(q) : '';
+    pintaLista();
   };
   const pinta = () => {
     caja.innerHTML = `
@@ -78,6 +112,7 @@ function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = []
               <label class="f"><span>${esc(tr('Mínimo (opcional)'))}</span><input data-p="min" type="number" step="1" inputmode="numeric" value="${esc(q.min ?? '')}" ${fija ? 'disabled' : ''}></label>
               <label class="f"><span>${esc(tr('Máximo (opcional)'))}</span><input data-p="max" type="number" step="1" inputmode="numeric" value="${esc(q.max ?? '')}" ${fija ? 'disabled' : ''}></label></div>` : ''}
             <label class="check"><input type="checkbox" data-p="health"> <span>${esc(tr('Es sobre salud (alergias, intolerancias…)'))}<br><small class="muted salud-ayuda"></small></span></label>
+            <p class="hint revision" hidden></p>
             <label class="check"><input type="checkbox" data-p="required"> <span>${esc(tr('Obligatoria'))}</span></label>
             <label class="check"><input type="checkbox" data-p="per_person"> <span>${esc(tr('Una respuesta por persona'))}<br><small class="muted persona-ayuda"></small></span></label>
             ${fija ? '' : `<button type="button" class="btn sm ghost" data-p="quitar">${esc(tr('Quitar la pregunta'))}</button>`}
@@ -88,6 +123,7 @@ function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = []
     ? tr('Ya ha respondido 1 reserva: las preguntas que hay no se pueden cambiar ni quitar. Puedes añadir otras al final.')
     : tr('Ya han respondido {n} reservas: las preguntas que hay no se pueden cambiar ni quitar. Puedes añadir otras al final.').replace('{n}', n))}</p>` : ''}
         <p class="hint aviso-salud">${esc(tr('Pregunta solo lo que necesites para preparar el evento.'))}</p>
+        <p class="hint salud-lista" hidden>${esc(tr('Se puede preguntar: alergias e intolerancias alimentarias, necesidades de accesibilidad o movilidad y lo imprescindible para una actividad física concreta. No: diagnósticos, medicación, salud mental, discapacidad sin relación con el evento, embarazo (salvo que la actividad física lo justifique), vacunas ni nada que no haga falta para preparar el evento. Quien reserva contesta en general para su grupo y sin nombres.'))}</p>
         <div class="dpa-caja"></div>` : ''}`;
     caja.querySelectorAll('fieldset.pregunta').forEach((fs) => {
       const i = Number(fs.dataset.i);

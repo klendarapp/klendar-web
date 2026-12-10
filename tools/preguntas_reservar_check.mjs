@@ -120,9 +120,10 @@ ok('4. se mandan en cuanto la reserva existe', cuenta.includes('aplicaRespuestas
   && cuenta.includes('guardaRespuestas(id, answers, consents, people);')); // con lo de cada persona (A38)
 ok('4. «Tus respuestas» en el código y la ruta para cambiarlas', cuenta.includes('id="tusRespuestas"')
   && modulo.includes('RUTAS.respuestas = async ([id]) =>') && modulo.includes('href="/cuenta/respuestas/${esc(offerId)}"'));
-ok('4. «No escribas datos de salud.» bajo las libres', modulo.includes("t('No escribas datos de salud.')"));
+// EIPD parte 2 (PA-07, 10-12): la frase de debajo es la del plan de acción.
+ok('4. «No escribas aquí datos de salud…» bajo las libres', modulo.includes("t('No escribas aquí datos de salud. Si el negocio necesita saberlo, te lo preguntará aparte.')"));
 ok('4. qué verá el negocio', modulo.includes("t('{negocio} verá tus respuestas solo para organizar este evento.')"));
-ok('4. en inglés', enCuenta.includes('"Tus respuestas": "Your answers"') && enCuenta.includes('"No escribas datos de salud.": "Don’t write health information."'));
+ok('4. en inglés', enCuenta.includes('"Tus respuestas": "Your answers"') && enCuenta.includes('"No escribas aquí datos de salud. Si el negocio necesita saberlo, te lo preguntará aparte.": "Don’t write health information here. If the business needs to know, it will ask you separately."'));
 
 // 5. Admin
 ok('5. el admin ve las preguntas', admin.includes('<dt>Preguntas al reservar</dt>') && admin.includes('· dato de salud'));
@@ -154,7 +155,8 @@ ok('6. el panel: la lista de la base, la marca y «Obligatoria» sin la de salud
   && editor.includes("tr('Es sobre salud (alergias, intolerancias…)')") && editor.includes('h.disabled = fija || det;')
   && editor.includes('r.disabled = s;') && editor.includes('KP.paraGuardar(lista, salud)'));
 ok('6. «Tu cuenta»: la casilla, sin marcar, y retirar el consentimiento',
-  modulo.includes("t('Acepto que {negocio} vea esta respuesta, que puede ser un dato de salud, solo para preparar este evento. Se borra al día siguiente del evento.')")
+  // EIPD parte 2 (PA-05, 10-12): la casilla nueva, del grupo y sin nombres.
+  modulo.includes("t('Acepto que {negocio} vea esta respuesta de salud, mía o del grupo en general y sin nombres, solo para preparar este evento. Se borra al día siguiente del evento y puedo retirarla antes desde mi código.')")
   && modulo.includes('enlazaConsentimientos(') && modulo.includes("llamar('withdraw_booking_consent', { p_offer: offerId })")
   && modulo.includes('p_consents: consents'));
 ok('6. Asistentes y el CSV, marcadas', panel.includes('KP.etiqueta(q, trP)')
@@ -213,6 +215,44 @@ ok('10. PA-04: al guardar, sin marcarla no se guarda; marcada, se acepta antes',
   && panel.includes("health_dpa_required: 'Para preguntar por salud, acepta antes el contrato de encargo de tratamiento.'"));
 ok('10. PA-04: en inglés', enPanel.includes('"Leer el contrato": "Read the agreement"')
   && enPanel.includes('"He leído y acepto el contrato de encargo de tratamiento para los datos de salud": '));
+
+// 11. EIPD parte 2 (10-12-2026; migraciones 20261298900000 y 010 de la app)
+{
+  const nota = { id: 'n1', text: '¿Algo más?', type: 'text' };
+  const salud = { id: 'h1', text: '¿Alguna alergia?', type: 'text', health: true };
+  const leer = (x) => (q) => ({ n1: x, h1: '2 sin gluten' })[q.id] || '';
+  const mal = KP.respuestas([nota], leer('Soy celíaco'), new Set(), terminos);
+  const bien = KP.respuestas([nota, salud], leer('Llegamos tarde'), new Set(['h1']), terminos);
+  ok('11. PA-07: salud en una libre que no es de salud, no (y en la de salud, sí)',
+    !mal.ok && mal.error === 'health_in_answer' && mal.falta === 'n1' && bien.ok && bien.answers.h1 === '2 sin gluten');
+  ok('11. PA-07: el mensaje, en las dos pantallas', modulo.split("health_in_answer: 'Parece un dato de salud. Quítalo: si el negocio necesita saberlo, te lo preguntará aparte.'").length === 3);
+}
+ok('11. PA-45: qué parece un nombre (solo avisa)', !KP.tieneNombres('2 sin gluten', terminos)
+  && !KP.tieneNombres('Celíacos: 2', terminos) && KP.tieneNombres('2 sin gluten, Ana con alergia', terminos)
+  && !KP.tieneNombres('uno es Celíaco', terminos) && KP.tieneNombres('Pablo y Lucía sin gluten', terminos));
+ok('11. PA-45: junto a la casilla, el acuerdo del grupo, el ejemplo y el aviso de nombres',
+  modulo.includes("t('Solo si quienes vienen contigo están de acuerdo.')")
+  && modulo.includes("t('Por ejemplo: 2 sin gluten, 1 alergia a frutos secos')")
+  && modulo.includes("t('No hace falta poner nombres: basta con «2 sin gluten».')") && modulo.includes('enlazaNombres($(\'#f-preguntas\'));'));
+ok('11. PA-06: el panel dice en qué está cada una solo si la base revisa',
+  panel.includes('revisa: preguntasInfo.health_review === true') && editor.includes('rv.hidden = !revisa || !s;')
+  && editor.includes("tr('En revisión: quien reserva la verá cuando Klendar la apruebe.')")
+  && editor.includes("tr('No aprobada: {reason}. Cámbiala o quítala.')"));
+{
+  const encargos = lee('assets/cuenta/encargos.js');
+  ok('11. PA-07: la nota del encargo, sin salud', encargos.includes('KlPreguntas.palabrasSalud(st.nota || \'\', terminos).length')
+    && encargos.includes("health_in_note: 'Parece un dato de salud. Quítalo de la nota: si tienes una alergia, consulta los alérgenos o pregunta al negocio.'"));
+}
+{
+  const bandeja = lee('admin/bandeja.js');
+  ok('11. PA-06: la administración las revisa en la bandeja (sin la migración, nada)',
+    bandeja.includes("ok(rpc('admin_health_questions', { p_status: 'pending', p_limit: 50, p_offset: 0 }))")
+    && bandeja.includes("rpc('admin_review_health_question', { p_business: x.business_id, p_fp: x.fp, p_approve: true, p_reason: null })")
+    && bandeja.includes('p_approve: false, p_reason: r.reason.slice(0, 300)'));
+  ok('11. PA-08 y PA-06: los avisos urgentes nuevos', admin.includes("case 'purge': {") && admin.includes("case 'health_question': {"));
+}
+ok('11. en inglés', enCuenta.includes('"Solo si quienes vienen contigo están de acuerdo.": "Only if the people coming with you agree."')
+  && enPanel.includes('"Revisada: quien reserva ya la ve.": "Reviewed: people booking can see it."'));
 
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo bien.');
 process.exit(fallos ? 1 : 0);

@@ -108,6 +108,12 @@ const I18N = makeI18N({
   "Quien reserva solo responde si da su consentimiento. No puede ser obligatoria y la respuesta se borra al día siguiente del evento.": "People only answer if they give consent. It can’t be required, and the answer is deleted the day after the event.",
   "Tiene palabras de salud: se marca sola. Quien reserva solo responde si da su consentimiento y no puede ser obligatoria.": "It has health words, so it’s marked automatically. People only answer if they give consent, and it can’t be required.",
   "Pregunta solo lo que necesites para preparar el evento.": "Only ask what you need to prepare the event.",
+  // EIPD parte 2 (10-12-2026): salud en grupo, revisión y nada de salud en lo libre.
+  "Revisada: quien reserva ya la ve.": "Reviewed: people booking can see it.",
+  "No aprobada: {reason}. Cámbiala o quítala.": "Not approved: {reason}. Change it or remove it.",
+  "No aprobada: no está en la lista de lo que se puede preguntar. Cámbiala o quítala.": "Not approved: it isn’t on the list of what you can ask. Change it or remove it.",
+  "En revisión: quien reserva la verá cuando Klendar la apruebe.": "Under review: people booking will see it once Klendar approves it.",
+  "Se puede preguntar: alergias e intolerancias alimentarias, necesidades de accesibilidad o movilidad y lo imprescindible para una actividad física concreta. No: diagnósticos, medicación, salud mental, discapacidad sin relación con el evento, embarazo (salvo que la actividad física lo justifique), vacunas ni nada que no haga falta para preparar el evento. Quien reserva contesta en general para su grupo y sin nombres.": "You can ask about: food allergies and intolerances, accessibility or mobility needs, and what’s essential for a specific physical activity. Not: diagnoses, medication, mental health, disability unrelated to the event, pregnancy (unless the physical activity requires it), vaccines or anything not needed to prepare the event. People booking answer in general for their group, without names.",
   "Revisa las preguntas: cada una necesita un texto de 3 a 120 letras; las de elegir, de 2 a 12 opciones distintas, y las de número, un mínimo que no pase del máximo.": "Check the questions: each needs 3 to 120 characters; pick ones, 2 to 12 different options; and number ones, a minimum no higher than the maximum.",
   "Dato de salud": "Health data",
   "dato de salud": "health data",

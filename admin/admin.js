@@ -1920,6 +1920,17 @@ function urgenteTexto(x) {
     // Tope de traducciones del día de un negocio (migración 20261288900000 de la app, §4zzz-segF).
     case 'translation_cap': return [en ? `Translations: “${x.title}” has reached today’s limit` : `Traducciones: «${x.title}» ha llegado a su tope de hoy`,
       x.target_id ? `/negocios/${x.target_id}` : '/negocios', 'translate'];
+    // EIPD PA-08 y PA-06 (migración 20261298900020 de la app): una tarea de
+    // borrado que no va y las preguntas de salud por revisar (en la bandeja).
+    case 'purge': {
+      const job = String(x.key || '').replace(/^purge:/, '') || x.title;
+      return [en ? `Deletion task “${job}” hasn’t run properly in 26 hours` : `La tarea de borrado «${job}» no se ha ejecutado bien en 26 horas`, '/errores', 'delete_forever'];
+    }
+    case 'health_question': {
+      const n = parseInt(x.title, 10) || 1;
+      return [en ? (n === 1 ? '1 health question is waiting for your review' : `${n} health questions are waiting for your review`)
+        : (n === 1 ? '1 pregunta de salud espera tu revisión' : `${n} preguntas de salud esperan tu revisión`), '/', 'health_and_safety'];
+    }
     case 'dispute': return [en ? `Stripe: payment dispute or return${x.livemode === false ? ' (test)' : ''}` : `Stripe: disputa o devolución de un cobro${x.livemode === false ? ' (pruebas)' : ''}`, '/planes', 'gavel'];
     default: return [x.title, '/', 'warning'];
   }
