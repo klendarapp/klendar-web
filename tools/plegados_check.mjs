@@ -126,6 +126,8 @@ for (const [w, h] of [[390, 844], [768, 1024], [1366, 1024]]) {
   ok(await falta(p) === '' && !(await p.locator('.falta-linea').isVisible()), `${w}: con todo, la línea se va (sin ocupar sitio)`);
   // Lo de una fila plegada: el sitio, en «Dónde».
   await p.locator('#bDonde > summary').click();
+  // En el centro: abajo la tapa la barra de publicar (fija) mientras el bloque se abre.
+  await p.locator('[name=venue_on]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await p.locator('[name=venue_on]').check();
   await p.locator('#bDonde > summary').click();
   ok(!(await abiertos(p)).length, `${w}: «Dónde» otra vez plegado`);
@@ -145,6 +147,8 @@ for (const [w, h] of [[390, 844], [1366, 1024]]) {
   const { ctx, p, errores } = await form({ width: w, height: h }, 'nueva-flash');
   await p.locator('[name=title]').fill('Café y tostada');
   await p.locator('#bDonde > summary').click();
+  // En el centro: abajo la tapa la barra de publicar (fija) mientras el bloque se abre.
+  await p.locator('[name=venue_on]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await p.locator('[name=venue_on]').check();
   await p.locator('#bDonde > summary').click();
   await p.locator('#btnPublicar').click();
