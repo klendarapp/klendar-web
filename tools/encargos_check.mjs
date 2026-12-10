@@ -11,6 +11,9 @@
 //   4. El panel: /panel/encargos (acciones de todo el equipo) y /panel/encargos-cosas
 //      con los alérgenos; la tarjeta en «Más herramientas»; la hoja de
 //      cierre con los encargos.
+//   5. Varios productos en un encargo (10-12): las líneas en «Tus encargos»,
+//      el encargo y el panel; el total solo si todo lleva precio; «Añadir otra
+//      cosa» y `p_more` solo con `multi` (la base de antes, como siempre).
 //
 //   node tools/encargos_check.mjs
 import { readFileSync } from 'node:fs';
@@ -69,6 +72,26 @@ ok('4. «Lo que se encarga» con los alérgenos', panel.includes("PAGES['encargo
   && panel.includes("'save_preorder_item'"));
 ok('4. la tarjeta en «Más herramientas»', herr.includes("herrSi(o, 'preorders', 'enabled')") && herr.includes('/panel/encargos'));
 ok('4. la hoja de cierre con los encargos', panelJs.includes("rpc('closure_preorders'") && panelJs.includes("rpc('cancel_closure_preorders'"));
+
+// 5. Varios productos en un encargo (migración 20261299500000 de la app).
+const html2 = new Function('EN', 't', 'esc', 'ic', 'pre', 'LOC', 'seccionQuitable', 'quitable',
+  `${piezas}\n${cuenta.slice(ini, fin)}; return [encargosHtml, encargoLineasHtml, encargoTotal, encargoLineas];`)(
+  false, (x) => x, (s) => String(s), (n) => `<i>${n}</i>`, '', 'es-ES', () => '', (h) => h);
+const multi = { id: 'm', status: 'pending', quantity: 1, item_name: 'Tarta, 2 × Bandeja', business_name: 'Obrador',
+  pickup_day: '2026-12-21', slot_start: '09:00', slot_end: '13:00',
+  lines: [{ item_name: 'Tarta', quantity: 1, price_from_cents: 1800, options: [{ group: 'Tamaño', value: 'Grande' }] },
+    { item_name: 'Bandeja', quantity: 2, price_from_cents: 1200, options: [] }] };
+ok('5. «Tus encargos»: las líneas, no la etiqueta de las versiones de antes', html2[0]([multi], false).includes('Tarta, 2 × Bandeja'));
+ok('5. el encargo: una línea por producto con sus opciones', html2[1](multi).includes('<li><b>Tarta</b> · Tamaño: Grande</li>')
+  && html2[1](multi).includes('<li><b>2 × Bandeja</b></li>'));
+ok('5. el total orientativo, solo si todo lleva precio', html2[2](multi.lines) === 4200
+  && html2[2]([...multi.lines, { item_name: 'Pan', quantity: 1, price_from_cents: null }]) === null);
+ok('5. sin `lines` (base de antes): una línea con lo de arriba', html2[3]({ item_name: 'Ramo', quantity: 2, options: [] }).length === 1
+  && html2[0]([{ ...multi, lines: undefined, item_name: 'Ramo', quantity: 2 }], false).includes('2 × Ramo'));
+ok('5. «Añadir otra cosa» solo con `multi` y lo que encaja (preorder_slot_items)', cuenta.includes('if (!m.multi || !f)')
+  && cuenta.includes("'preorder_slot_items'") && cuenta.includes('Añadir otra cosa'));
+ok('5. `p_more` solo con algo añadido (la base de antes no lo conoce)', cuenta.includes('...(st.extra.length ? { p_more:'));
+ok('5. el panel: una línea por producto', panel.includes('const encLineasHtml') && panel.includes('${encLineasHtml(o)}'));
 
 if (fallos) {
   console.log(`\n${fallos} fallo(s)`);

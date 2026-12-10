@@ -1815,3 +1815,7 @@ dialog.modal { max-height: var(--cuadro-alto); }
 .qr-pub-caja { width: min(420px, 86vw, calc(100svh - 220px)); min-width: 200px; }
 .qr-pub-caja svg { width: 100%; height: auto; display: block; }
 .qr-pub-full h2 { margin: 8px 0 0; font-size: 22px; }
+
+/* Varios productos en un encargo: una línea por producto (encargos.js). */
+.enc-lineas { margin: 4px 0 8px; padding-left: 20px; }
+.enc-lineas li { margin: 2px 0; }

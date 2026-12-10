@@ -11,6 +11,11 @@
  *   «Anular el encargo» hasta el plazo.
  * - En «Tus códigos», «Tus encargos» (`encargosHtml`), con «Quitar de la
  *   lista» en los terminados.
+ * - Varios productos en un encargo (migración 20261299500000 de la app, con
+ *   `multi` en `preorder_menu`): tras el día y la franja, «Añadir otra cosa»
+ *   (`preorder_slot_items`: lo que se puede ese día y en esa franja), el
+ *   resumen con todo y el total orientativo, y un solo `place_preorder` con
+ *   `p_more`. Sin la migración, como antes.
  *
  * Va después de app.js y comparte ámbito: los nombres empiezan por
  * `encargo`.
@@ -82,7 +87,24 @@ const encargoEstado = (s) => {
   return EN ? x[1] : t(x[0]);
 };
 const encargoVivo = (p) => ['pending', 'accepted', 'ready'].includes(p.status);
-const encargoQue = (p) => (p.quantity > 1 ? `${p.quantity} × ${p.item_name}` : p.item_name);
+/** Las líneas de un encargo (varios productos en un encargo, migración
+ * 20261299500000 de la app: `lines`); sin ella, una con lo de arriba. */
+const encargoLineas = (p) => (Array.isArray(p.lines) && p.lines.length ? p.lines
+  : [{ item_name: p.item_name, quantity: p.quantity, options: p.options || [], price_from_cents: p.price_from_cents, currency: p.currency }]);
+const encargoLinea = (l) => (l.quantity > 1 ? `${l.quantity} × ${l.item_name}` : l.item_name);
+/** «2 × Tarta de queso, Bandeja». */
+const encargoQue = (p) => encargoLineas(p).map(encargoLinea).join(', ');
+const encargoOpciones = (o) => (o || []).map((x) => `${x.group}: ${x.value}`).join(' · ');
+/** El total orientativo: solo si todas las líneas llevan precio. */
+const encargoTotal = (lineas) => (lineas.length && lineas.every((l) => l.price_from_cents != null)
+  ? lineas.reduce((s, l) => s + l.price_from_cents * l.quantity, 0) : null);
+/** Con varias líneas, cada una con sus opciones (en una, las opciones solas). */
+const encargoLineasHtml = (p) => {
+  const ls = encargoLineas(p);
+  if (ls.length < 2) return (ls[0]?.options || []).length ? `<p>${esc(encargoOpciones(ls[0].options))}</p>` : '';
+  return `<ul class="enc-lineas">${ls.map((l) => `<li><b>${esc(encargoLinea(l))}</b>${(l.options || []).length
+    ? ` · ${esc(encargoOpciones(l.options))}` : ''}</li>`).join('')}</ul>`;
+};
 const encargoDia = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' });
 const encargoEuros = (c, cur) => (c == null ? '' : (c / 100).toLocaleString(LOC, { style: 'currency', currency: cur || 'EUR' }));
 const encargoPrecio = (c, cur) => (c == null
@@ -112,7 +134,7 @@ RUTAS.encargo = async ([id]) => {
     pinta(pantallaVacia({ icono: 'qr_code_2', titulo: EN ? 'Pre-order not found' : t('No encontramos el encargo'), texto: '' }));
     return;
   }
-  const precio = p.price_from_cents == null ? null : p.price_from_cents * p.quantity;
+  const precio = encargoTotal(encargoLineas(p));
   pinta(`
     <p class="crumbs"><a href="${pre}/cuenta/codigos">${esc(t('Tus códigos'))}</a></p>
     <div class="card codigo-card">
@@ -121,7 +143,7 @@ RUTAS.encargo = async ([id]) => {
       <p><b>${esc(new Date(`${p.pickup_day}T12:00:00`).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }))} · ${esc(p.slot_start)}–${esc(p.slot_end)}</b></p>
       <p><b>${esc(encargoEstado(p.status))}</b></p>
       ${p.status === 'rejected' && p.reject_reason ? `<p>${esc(EN ? `Reason: ${p.reject_reason}` : t('Motivo: {reason}').replace('{reason}', p.reject_reason))}</p>` : ''}
-      ${(p.options || []).length ? `<p>${esc(p.options.map((o) => `${o.group}: ${o.value}`).join(' · '))}</p>` : ''}
+      ${encargoLineasHtml(p)}
       ${encargoVivo(p) ? `<div class="qr" id="qr" role="img" aria-label="${esc(t('Código QR para que el negocio valide tu canje'))}"></div>
       <p class="muted">${esc(EN ? 'Show it when you pick it up.' : t('Enséñalo al recogerlo.'))}</p>
       <p><b>${esc(encargoPaga(p.business_name))}</b> ${esc(encargoPrecio(precio, p.currency))}</p>
@@ -162,10 +184,21 @@ RUTAS.encargar = async ([negocio], params) => {
     return;
   }
   const contacto = m.contact ? await llamar('my_contact', {}).catch(() => null) : null;
-  const st = { item: (m.items.find((i) => i.id === params?.get('item')) || (m.items.length === 1 ? m.items[0] : null)), qty: 1, opts: {}, day: null, slot: null, days: null };
+  // `extra`: lo añadido con «Añadir otra cosa» (varios productos en un
+  // encargo; solo con `m.multi`, que trae la base con la migración
+  // 20261299500000 de la app). `encaja`: lo que se puede encargar ese día y
+  // en esa franja, con lo que queda; `nueva`: lo que se está añadiendo.
+  const st = { item: (m.items.find((i) => i.id === params?.get('item')) || (m.items.length === 1 ? m.items[0] : null)), qty: 1, opts: {}, day: null, slot: null, days: null,
+    extra: [], encaja: null, nueva: null, anadiendo: false };
   const L = (es, en) => (EN ? en : t(es));
 
-  const cargaDias = async () => {
+  /** Lo añadido se quita al cambiar el día, la franja, el producto o cuántos. */
+  const quitaOtras = (avisa = true) => {
+    if (st.extra.length && avisa) toast(L('Lo que habías añadido se ha quitado: vuelve a añadirlo.', 'What you’d added has been removed: add it again.'));
+    st.extra = []; st.encaja = null; st.nueva = null; st.anadiendo = false;
+  };
+  const cargaDias = async (avisa = true) => {
+    quitaOtras(avisa);
     st.days = null; st.day = null; st.slot = null;
     if (!st.item) return;
     try {
@@ -173,36 +206,85 @@ RUTAS.encargar = async ([negocio], params) => {
       st.days = r.days || [];
     } catch { st.days = []; }
   };
+  const franja = () => ((st.days || []).find((d) => d.day === st.day)?.slots || []).find((s) => s.start === st.slot);
+  const cargaEncaja = async () => {
+    const f = franja();
+    if (!m.multi || !f) { st.encaja = null; return; }
+    try {
+      const r = await llamar('preorder_slot_items', { p_business: negocio, p_day: st.day, p_start: f.start, p_end: f.end });
+      st.encaja = Object.fromEntries((r.items || []).map((x) => [x.id, x.left]));
+    } catch { st.encaja = {}; }
+  };
+  /** Cuántas quedan de un producto para este encargo (lo ya puesto, restado). */
+  const quedan = (id) => {
+    if (!st.encaja || !(id in st.encaja)) return 0;
+    const x = m.items.find((i) => i.id === id);
+    const tope = Math.min(20, (x && x.daily_max) || 20);
+    const left = st.encaja[id] == null ? tope : st.encaja[id];
+    const puestas = (st.item && st.item.id === id ? st.qty : 0) + st.extra.filter((e) => e.item.id === id).reduce((s, e) => s + e.qty, 0);
+    return Math.max(0, Math.min(tope, left - puestas));
+  };
+  const lineas = () => [
+    { item_name: st.item.name, quantity: st.qty, price_from_cents: st.item.price_from_cents,
+      options: (st.item.options || []).filter((g) => st.opts[g.name]).map((g) => ({ group: g.name, value: st.opts[g.name] })) },
+    ...st.extra.map((e) => ({ item_name: e.item.name, quantity: e.qty, price_from_cents: e.item.price_from_cents,
+      options: (e.item.options || []).map((g) => ({ group: g.name, value: e.opts[g.name] })) })),
+  ];
+  const tarjeta = (x, activa, attr) => {
+    const al = encargoAlergenosTexto(x);
+    return `<button type="button" class="ocard${activa ? ' activa' : ''}" ${attr}="${esc(x.id)}" aria-pressed="${activa}">
+          <span class="otxt"><b>${esc(x.name)}</b>
+          ${x.description ? `<span class="muted">${esc(x.description)}</span>` : ''}
+          ${x.price_from_cents != null ? `<span>${esc(EN ? `From ${encargoEuros(x.price_from_cents, x.currency)}` : t('Desde {price}').replace('{price}', encargoEuros(x.price_from_cents, x.currency)))}</span>` : ''}
+          ${al ? `<span><b>${esc(L('Alérgenos', 'Allergens'))}:</b> ${esc(al)}</span>` : ''}</span></button>`;
+  };
+  const opcionesHtml = (item, elegidas, attr) => (item.options || []).map((g) => `<h2 class="seccion-t">${esc(g.name)}</h2>
+          <p class="chips">${g.values.map((v) => `<button type="button" class="pill${elegidas[g.name] === v ? ' accent' : ''}" ${attr}="${esc(g.name)}" data-val="${esc(v)}" aria-pressed="${elegidas[g.name] === v}">${esc(v)}</button>`).join(' ')}</p>`).join('');
+  const pasoHtml = (n, max, attr) => `<div class="cola-paso" role="group" aria-label="${esc(L('Cuántos', 'How many'))}">
+          <button type="button" class="cola-paso-b" ${attr}="-1" aria-label="${esc(L('Uno menos', 'One fewer'))}"${n <= 1 ? ' disabled' : ''}>−</button>
+          <output class="cola-paso-v encargo-n" aria-live="polite">${n}</output>
+          <button type="button" class="cola-paso-b" ${attr}="1" aria-label="${esc(L('Uno más', 'One more'))}"${n >= max ? ' disabled' : ''}>+</button></div>`;
+  /** «Añadir otra cosa» (mismo día y franja) y lo ya añadido, con «Quitar». */
+  const otrasHtml = () => {
+    if (!m.multi || !st.encaja || !franja()) return '';
+    const encajan = m.items.filter((x) => quedan(x.id) > 0 || (st.nueva && st.nueva.item.id === x.id));
+    const n = st.nueva;
+    return `${st.extra.length ? `<h2 class="seccion-t">${esc(L('También encargas', 'You’re also ordering'))}</h2>
+        <div class="olist">${st.extra.map((e, k) => {
+    const o = encargoOpciones((e.item.options || []).map((g) => ({ group: g.name, value: e.opts[g.name] })));
+    return `<div class="ocard"><span class="otxt"><b>${esc(encargoLinea({ quantity: e.qty, item_name: e.item.name }))}</b>${o ? `<span class="muted">${esc(o)}</span>` : ''}</span>
+          <button type="button" class="pill" data-quita="${k}" aria-label="${esc(`${L('Quitar', 'Remove')}: ${e.item.name}`)}">${esc(L('Quitar', 'Remove'))}</button></div>`;
+  }).join('')}</div>` : ''}
+      ${st.anadiendo ? `<div class="card">
+        <h2 class="seccion-t">${esc(L('¿Qué más encargas?', 'What else are you ordering?'))}</h2>
+        ${encajan.length ? `<div class="olist">${encajan.map((x) => tarjeta(x, n && n.item.id === x.id, 'data-otra')).join('')}</div>`
+    : `<p class="muted">${esc(L('Ese día y en esa franja no hay nada más para encargar.', 'There’s nothing else to pre-order on that day and time slot.'))}</p>`}
+        ${n ? `<h2 class="seccion-t">${esc(L('Cuántos', 'How many'))}</h2>${pasoHtml(n.qty, Math.max(1, quedan(n.item.id)), 'data-oqty')}${opcionesHtml(n.item, n.opts, 'data-oop')}` : ''}
+        <p><button type="button" class="pill accent" id="otraAnadir"${n ? '' : ' disabled'}>${esc(L('Añadir', 'Add'))}</button>
+          <button type="button" class="pill" id="otraCancelar">${esc(L('Cancelar', 'Cancel'))}</button></p></div>`
+    : st.extra.length < 9 && encajan.length ? `<p><button type="button" class="pill" id="encargoOtra">${esc(L('Añadir otra cosa', 'Add something else'))}</button></p>` : ''}`;
+  };
   const repinta = () => {
     const i = st.item;
-    const precio = i && i.price_from_cents != null ? i.price_from_cents * st.qty : null;
+    const ls = i ? lineas() : [];
+    const precio = encargoTotal(ls);
     const dia = (st.days || []).find((d) => d.day === st.day);
     pinta(`
       <p class="crumbs"><a href="${pre}/b/${esc(negocio)}">${esc(m.business_name)}</a></p>
       <h1>${esc(L('Hacer un encargo', 'Place a pre-order'))}</h1>
       <h2 class="seccion-t">${esc(L('¿Qué encargas?', 'What are you ordering?'))}</h2>
-      <div class="olist">${m.items.map((x) => {
-    const al = encargoAlergenosTexto(x);
-    return `<button type="button" class="ocard${i && i.id === x.id ? ' activa' : ''}" data-item="${esc(x.id)}" aria-pressed="${i && i.id === x.id}">
-          <span class="otxt"><b>${esc(x.name)}</b>
-          ${x.description ? `<span class="muted">${esc(x.description)}</span>` : ''}
-          ${x.price_from_cents != null ? `<span>${esc(EN ? `From ${encargoEuros(x.price_from_cents, x.currency)}` : t('Desde {price}').replace('{price}', encargoEuros(x.price_from_cents, x.currency)))}</span>` : ''}
-          ${al ? `<span><b>${esc(L('Alérgenos', 'Allergens'))}:</b> ${esc(al)}</span>` : ''}</span></button>`;
-  }).join('')}</div>
+      <div class="olist">${m.items.map((x) => tarjeta(x, i && i.id === x.id, 'data-item')).join('')}</div>
       ${i ? `
         <h2 class="seccion-t">${esc(L('Cuántos', 'How many'))}</h2>
-        <div class="cola-paso" role="group" aria-label="${esc(L('Cuántos', 'How many'))}">
-          <button type="button" class="cola-paso-b" data-qty="-1" aria-label="${esc(L('Uno menos', 'One fewer'))}"${st.qty <= 1 ? ' disabled' : ''}>−</button>
-          <output class="cola-paso-v encargo-n" aria-live="polite">${st.qty}</output>
-          <button type="button" class="cola-paso-b" data-qty="1" aria-label="${esc(L('Uno más', 'One more'))}"${st.qty >= Math.min(20, i.daily_max || 20) ? ' disabled' : ''}>+</button></div>
-        ${(i.options || []).map((g) => `<h2 class="seccion-t">${esc(g.name)}</h2>
-          <p class="chips">${g.values.map((v) => `<button type="button" class="pill${st.opts[g.name] === v ? ' accent' : ''}" data-op="${esc(g.name)}" data-val="${esc(v)}" aria-pressed="${st.opts[g.name] === v}">${esc(v)}</button>`).join(' ')}</p>`).join('')}
+        ${pasoHtml(st.qty, Math.min(20, i.daily_max || 20), 'data-qty')}
+        ${opcionesHtml(i, st.opts, 'data-op')}
         <h2 class="seccion-t">${esc(L('Día de recogida', 'Pick-up day'))}</h2>
         ${st.days == null ? '<p class="muted">…</p>' : !st.days.length
     ? `<p class="muted">${esc(L('Ahora no quedan días con hueco. Prueba con menos o más adelante.', 'No days with room right now. Try fewer or later on.'))}</p>`
     : `<p class="chips">${st.days.slice(0, 30).map((d) => `<button type="button" class="pill${d.day === st.day ? ' accent' : ''}" data-dia="${esc(d.day)}" aria-pressed="${d.day === st.day}">${esc(encargoDia(d.day))}</button>`).join(' ')}</p>`}
         ${dia ? `<h2 class="seccion-t">${esc(L('Franja', 'Time slot'))}</h2>
           <p class="chips">${dia.slots.map((s) => `<button type="button" class="pill${st.slot === s.start ? ' accent' : ''}" data-franja="${esc(s.start)}" aria-pressed="${st.slot === s.start}">${esc(s.start)}–${esc(s.end)}</button>`).join(' ')}</p>` : ''}
+        ${otrasHtml()}
         <label class="campo"><span>${esc(L('Nota (opcional)', 'Note (optional)'))}</span>
           <textarea id="encargoNota" maxlength="300" rows="2" placeholder="${esc(L('Ej.: Que ponga «Feliz cumpleaños, Lucía»', 'E.g. Please write “Happy birthday, Lucía”'))}"></textarea></label>
         <p class="muted">${esc(L('No escribas datos de salud. Si tienes una alergia, consulta los alérgenos o contacta con el negocio.', 'Don’t write health information. If you have an allergy, check the allergens or contact the business.'))}</p>
@@ -211,7 +293,8 @@ RUTAS.encargar = async ([negocio], params) => {
           <p class="muted">${esc(EN ? `${m.business_name} will see your email and phone only to let you know about this pre-order. Never for advertising.`
     : t('{name} verá tu correo y tu teléfono solo para avisarte de este encargo. Nunca para publicidad.').replace('{name}', m.business_name))}</p>` : ''}
         <div class="card">
-          <p><b>${esc(st.qty > 1 ? `${st.qty} × ${i.name}` : i.name)}</b></p>
+          <p><b>${esc(ls.map(encargoLinea).join(', '))}</b></p>
+          ${ls.length > 1 ? `<ul class="enc-lineas">${ls.filter((l) => l.options.length).map((l) => `<li>${esc(`${l.item_name} · ${encargoOpciones(l.options)}`)}</li>`).join('')}</ul>` : ''}
           <p><b>${esc(encargoPaga(m.business_name))}</b></p>
           <p>${esc(encargoPrecio(precio, i.currency))}</p>
           <p class="muted">${esc(encargoAviso())}</p>
@@ -230,14 +313,44 @@ RUTAS.encargar = async ([negocio], params) => {
     });
     $$('[data-op]').forEach((b) => { b.onclick = () => { st.opts[b.dataset.op] = b.dataset.val; repinta(); }; });
     $$('[data-dia]').forEach((b) => {
-      b.onclick = () => {
+      b.onclick = async () => {
+        if (b.dataset.dia === st.day) return;
+        quitaOtras();
         st.day = b.dataset.dia;
         const d = st.days.find((x) => x.day === st.day);
         st.slot = d && d.slots.length === 1 ? d.slots[0].start : null;
+        await cargaEncaja(); repinta();
+      };
+    });
+    $$('[data-franja]').forEach((b) => {
+      b.onclick = async () => {
+        if (b.dataset.franja === st.slot) return;
+        quitaOtras();
+        st.slot = b.dataset.franja;
+        await cargaEncaja(); repinta();
+      };
+    });
+    // «Añadir otra cosa».
+    $('#encargoOtra')?.addEventListener('click', () => { st.anadiendo = true; st.nueva = null; repinta(); });
+    $('#otraCancelar')?.addEventListener('click', () => { st.anadiendo = false; st.nueva = null; repinta(); });
+    $$('[data-otra]').forEach((b) => { b.onclick = () => { st.nueva = { item: m.items.find((x) => x.id === b.dataset.otra), qty: 1, opts: {} }; repinta(); }; });
+    $$('[data-oqty]').forEach((b) => {
+      b.onclick = () => {
+        const n = st.nueva;
+        n.qty = Math.max(1, Math.min(Math.max(1, quedan(n.item.id)), n.qty + Number(b.dataset.oqty)));
         repinta();
       };
     });
-    $$('[data-franja]').forEach((b) => { b.onclick = () => { st.slot = b.dataset.franja; repinta(); }; });
+    $$('[data-oop]').forEach((b) => { b.onclick = () => { st.nueva.opts[b.dataset.oop] = b.dataset.val; repinta(); }; });
+    $('#otraAnadir')?.addEventListener('click', () => {
+      const n = st.nueva;
+      if (!n) return;
+      if ((n.item.options || []).some((g) => !n.opts[g.name])) { toast(L('Elige una opción de cada.', 'Choose one of each option.'), true); return; }
+      if (n.qty > quedan(n.item.id)) { toast(t(ENCARGO_ERR.full), true); return; }
+      st.extra.push(n); st.nueva = null; st.anadiendo = false;
+      repinta();
+    });
+    $$('[data-quita]').forEach((b) => { b.onclick = () => { st.extra.splice(Number(b.dataset.quita), 1); repinta(); }; });
     $('#encargar')?.addEventListener('click', (ev) => ocupado(ev.currentTarget, async () => {
       if ((i.options || []).some((g) => !st.opts[g.name])) { toast(L('Elige una opción de cada.', 'Choose one of each option.'), true); return; }
       if (!st.day || !st.slot) { toast(L('Elige el día y la franja.', 'Choose the day and time slot.'), true); return; }
@@ -252,12 +365,17 @@ RUTAS.encargar = async ([negocio], params) => {
         const r = await llamar('place_preorder', {
           p_item: i.id, p_quantity: st.qty, p_options: st.opts, p_day: st.day, p_start: st.slot,
           p_note: (st.nota || '').trim() || null, p_phone: $('#encargoTel')?.value.trim() || null,
+          // Sin nada añadido no va: contra una base sin la migración, como antes.
+          ...(st.extra.length ? { p_more: st.extra.map((e) => ({ item: e.item.id, quantity: e.qty, options: e.opts })) } : {}),
         });
         toast(L('Encargo hecho. Está en «Tus códigos».', 'Pre-order placed. It’s in “Your codes”.'));
         irA(`encargo/${r.id}`);
       } catch (e) {
-        toast(encargoError(e), true);
-        if (['full', 'too_soon', 'closed_day'].includes(e?.clave)) { await cargaDias(); repinta(); }
+        // Una línea de las añadidas: con su nombre delante.
+        const k = e?.datos?.line;
+        const cual = k > 0 && st.extra[k - 1] ? `${st.extra[k - 1].item.name}: ` : '';
+        toast(cual + encargoError(e), true);
+        if (['full', 'too_soon', 'closed_day'].includes(e?.clave)) { await cargaDias(false); repinta(); }
       }
     }));
   };

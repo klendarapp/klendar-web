@@ -66,7 +66,19 @@ const ENC_ESTADO = {
   expired: ['Sin confirmar', 'Not confirmed'],
 };
 const encEstado = (s) => bi(...(ENC_ESTADO[s] || ENC_ESTADO.pending));
-const encQue = (o) => (o.quantity > 1 ? `${o.quantity} × ${o.item_name}` : o.item_name);
+/** Las líneas (varios productos en un encargo, migración 20261299500000 de la
+ * app: `lines`); sin ella, una con lo de arriba. */
+const encLineas = (o) => (Array.isArray(o.lines) && o.lines.length ? o.lines
+  : [{ item_name: o.item_name, quantity: o.quantity, options: o.options || [] }]);
+const encLinea = (l) => (l.quantity > 1 ? `${l.quantity} × ${l.item_name}` : l.item_name);
+const encOpc = (o) => (o || []).map((x) => `${x.group}: ${x.value}`).join(' · ');
+const encQue = (o) => encLineas(o).map(encLinea).join(', ');
+/** Con varias líneas, una por producto con sus opciones; con una, las opciones. */
+const encLineasHtml = (o) => {
+  const ls = encLineas(o);
+  if (ls.length < 2) return (ls[0].options || []).length ? `<p>${esc(encOpc(ls[0].options))}</p>` : '';
+  return `<ul class="enc-lineas">${ls.map((l) => `<li><b>${esc(encLinea(l))}</b>${(l.options || []).length ? ` · ${esc(encOpc(l.options))}` : ''}</li>`).join('')}</ul>`;
+};
 const encDia = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'short' });
 const encVivo = (s) => ['pending', 'accepted', 'ready'].includes(s);
 /** La antelación y el plazo para anular (horas): los pasos del deslizador,
@@ -93,7 +105,7 @@ PAGES.encargos = async (v) => {
     const c = o.contact || {};
     return `<div class="card enc-fila">
       <p><b>${esc(encQue(o))}</b> · ${esc(encEstado(o.status))}</p>
-      ${(o.options || []).length ? `<p>${esc(o.options.map((x) => `${x.group}: ${x.value}`).join(' · '))}</p>` : ''}
+      ${encLineasHtml(o)}
       <p class="muted">${esc(o.slot_start)}–${esc(o.slot_end)} · ${esc(quien)}</p>
       ${o.note ? `<p><i>${esc(bi('Nota:', 'Note:'))} ${esc(o.note)}</i></p>` : ''}
       ${o.status === 'rejected' && o.reject_reason ? `<p class="muted">${esc(o.reject_reason)}</p>` : ''}
