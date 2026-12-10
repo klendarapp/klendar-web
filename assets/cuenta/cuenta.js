@@ -945,6 +945,7 @@ RUTAS.ajustes = async ([sub]) => {
       <!-- Los permisos, cada uno con su interruptor. -->
       <div class="lista" id="permisos-filas">
         ${filaInterruptor({ id: 'marketing', icono: ic('mail'), titulo: t('Comunicaciones comerciales'), encendido: cons?.marketing_consent, detalle: desde(cons?.marketing_consent, cons?.marketing_consent_at, 'No recibes novedades de Klendar por correo') })}
+        ${cons && 'hide_from_regulars' in cons ? filaInterruptor({ id: 'habituales', icono: ic('visibility_off'), titulo: t('No aparecer en las listas de habituales'), encendido: cons.hide_from_regulars === true, detalle: t(cons.hide_from_regulars ? 'No sales en la lista de habituales de ningún negocio' : 'Los negocios a los que más vas pueden verte entre sus 10 habituales del mes, para darte las gracias') }) : ''}
         ${filaInterruptor({ id: 'estadisticas', icono: ic('smartphone'), titulo: t(conErrores ? '¿Nos ayudas a mejorar Klendar? Estadísticas de uso e informes de errores' : 'Estadísticas de uso de la app'), encendido: cons?.analytics_consent, detalle: desde(cons?.analytics_consent, cons?.analytics_consent_at, conErrores ? 'No mandamos estadísticas de uso ni informes de errores' : 'No mandamos estadísticas de cómo usas la app') })}
         ${filaIa('', 'permiso-ia', 'rule', 'Revisar con IA lo que publico', 'Lo analiza Claude, de Anthropic (EE. UU. y otros países). Sin esto, tus fotos pueden tardar más en publicarse.')}
         ${filaIa('-foto', 'permiso-ia-foto', 'visibility', 'Leer mis fotos con IA', 'Para rellenar publicaciones y la carta desde una foto. Las fotos van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar.')}
@@ -1108,6 +1109,17 @@ RUTAS.ajustes = async ([sub]) => {
       toast(caja.checked ? t('Te mandaremos novedades de vez en cuando') : t('No te mandaremos más novedades'));
       const texto = caja.closest('label')?.querySelector('small');
       if (texto) texto.textContent = caja.checked ? `${t('Desde el')} ${dia(new Date().toISOString())}` : t('No recibes novedades de Klendar por correo');
+    } catch (e) { caja.checked = !caja.checked; toast(e.message, true); }
+  });
+  // «No aparecer en las listas de habituales» (EIPD PA-28): solo con la
+  // migración 20261299000020 de la app (sin ella, `my_consents` no la trae y
+  // la fila no sale). Como en la app.
+  $('#habituales')?.addEventListener('change', async (ev) => {
+    const caja = ev.currentTarget;
+    try {
+      await llamar('set_hide_from_regulars', { p_value: caja.checked });
+      const texto = caja.closest('label')?.querySelector('small');
+      if (texto) texto.textContent = t(caja.checked ? 'No sales en la lista de habituales de ningún negocio' : 'Los negocios a los que más vas pueden verte entre sus 10 habituales del mes, para darte las gracias');
     } catch (e) { caja.checked = !caja.checked; toast(e.message, true); }
   });
   // Lo que manda la app a Firebase (la web no usa estadísticas que necesiten

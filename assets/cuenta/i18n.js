@@ -1662,4 +1662,8 @@ const APP_EN = {
   "El negocio retira esta tarjeta: ya no da sellos. Pide y usa tu premio antes del {date}.": "The business is retiring this card: it no longer gives stamps. Claim and use your reward before {date}.",
   "Para usar Klendar hay que tener 18 años o más.": "You need to be 18 or older to use Klendar.",
   "Para usar Klendar hay que tener 18 años o más y aceptar los términos. Solo te lo preguntamos una vez.": "To use Klendar you need to be 18 or older and accept the terms. We only ask once.",
+  "Los negocios a los que más vas pueden verte entre sus 10 habituales del mes, para darte las gracias": "The businesses you go to most can see you among their 10 regulars of the month, to thank you",
+  "No sales en la lista de habituales de ningún negocio": "You don't appear in any business's list of regulars",
+  "No aparecer en las listas de habituales": "Don't appear in lists of regulars",
+  "Te avisamos en el móvil cuando te toque. Te esperan hasta que llegues.": "We'll let you know on your phone when it's your turn. They'll wait for you until you arrive.",
 };
