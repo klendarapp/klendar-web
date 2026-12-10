@@ -362,8 +362,8 @@
   },
   "rellenar-desde": {
    "q": "Argitalpen bat argazki, esteka edo testu batetik bete dezaket?",
-   "a": "Bai. Argitalpen bat sortzean, sakatu «Bete hemendik…» eta aukeratu zure kartelaren argazki bat, zure ekitaldiaren orriaren esteka edo duzun testu bat (WhatsApp bat, adibidez); «Karta» atalean, atera argazkiak zure kartari. Formularioa betetzen da eta, hainbat ekitaldi badaude, zerrenda bat agertzen da banan-banan berrikusteko. IA batek irakurtzen du (Claude, Anthropicena; AEB eta beste herrialde batzuk): berrikusi, oker egon baitaiteke, eta begiratu ondo markatutakoa eta alergenoak. Esteka bat ezin bada irakurri (Instagram edo Facebook, askotan), erabili pantaila-argazki bat. Ez da ezer argitaratzen zu gabe, eta ez da bidaltzen duzuna gordetzen, argazkia edo orriaren irudia irudi gisa erabiltzen baduzu izan ezik. Nahiago ez baduzu, idatzi eskuz: baimenak Ezarpenak atalean kentzen dira.",
-   "v": "ec54888061"
+   "a": "Bai. Argitalpen bat sortzean, sakatu «Bete argazki, esteka edo testu batekin» eta aukeratu zure kartelaren argazki bat, zure ekitaldiaren orriaren esteka edo duzun testu bat (WhatsApp bat, adibidez); «Karta» atalean, atera argazkiak zure kartari. Formularioa betetzen da eta, hainbat ekitaldi badaude, zerrenda bat agertzen da banan-banan berrikusteko. IA batek irakurtzen du (Claude, Anthropicena; AEB eta beste herrialde batzuk): berrikusi, oker egon baitaiteke, eta begiratu ondo markatutakoa eta alergenoak. Esteka bat ezin bada irakurri (Instagram edo Facebook, askotan), erabili pantaila-argazki bat. Ez da ezer argitaratzen zu gabe, eta ez da bidaltzen duzuna gordetzen, argazkia edo orriaren irudia irudi gisa erabiltzen baduzu izan ezik. Nahiago ez baduzu, idatzi eskuz: baimenak Ezarpenak atalean kentzen dira.",
+   "v": "eda80d3433"
   },
   "ayudas-ia": {
    "q": "Zer IA-laguntza daude nire negozioarentzat?",

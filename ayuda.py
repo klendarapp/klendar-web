@@ -149,10 +149,8 @@ PREGUNTAS = [
       'En la ficha de cualquier fecha de la serie pulsa «Sigues la serie» → «Dejar de seguir», o en Cuenta → «Lo que sigues» → «Series». Para no recibir avisos de ninguna serie: Ajustes → Notificaciones → «Series que sigues».',
       'Unfollowing a series',
       'On the page of any date in the series tap “You\'re following the series” → “Unfollow”, or go to Account → “What you follow” → “Series”. To stop notifications for all series: Settings → Notifications → “Series you follow”.',
-      soporte=8,
-      # En Soporte (texto legal), la respuesta de antes hasta su próxima versión.
-      soporte_a_es='En la ficha de cualquier fecha de la serie pulsa «Sigues la serie» → «Dejar de seguir», o en Cuenta → «Series que sigues». Para no recibir avisos de ninguna serie: Ajustes → Notificaciones → «Series que sigues».',
-      soporte_a_en='On the page of any date in the series tap “You\'re following the series” → “Unfollow”, or go to Account → “Series you follow”. To stop notifications for all series: Settings → Notifications → “Series you follow”.'),
+      # En Soporte, la misma respuesta desde el 10-12 (DIC-C1, legal_textos1.py, con su línea en el historial).
+      soporte=8),
     P('traduccion-no-correcta', 'ti',
       'La traducción no es correcta',
       'Pulsa «Ver original»: lo que vale es lo que escribió el negocio. Las traducciones las hace <a href="https://cloud.google.com/translate">Google Translate</a>, solo cuando tocas «Traducir» o si tienes encendido «Traducir siempre automáticamente» (Ajustes). Si la traducción cambia el sentido de una oferta, escríbenos a <a href="mailto:info@klendar.app">info@klendar.app</a>.',

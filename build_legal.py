@@ -21,6 +21,7 @@ import legal_idiomas
 import legal_porlocal
 import legal_eipd1
 import legal_eipd23
+import legal_textos1
 
 # ════════════════════════════════════════════════════════════════════════════
 # DATOS DEL TITULAR — el único sitio que se toca cuando cambia quién está
@@ -1271,7 +1272,8 @@ def historial(slug, lang):
         return ''
     i = 0 if lang == 'es' else 2
     items = ''.join(f'\n  <li><strong>{f[i]}</strong>: {html.escape(f[i + 1], quote=False)}</li>' for f in filas)
-    return f'\n<h2 class="cambios" id="historial">{CAMBIOS_TITULO[lang]}</h2>\n<ul>{items}\n</ul>\n'
+    lista = legal_textos1.historial_plegado(slug, lang, f'<ul>{items}\n</ul>')
+    return f'\n<h2 class="cambios" id="historial">{CAMBIOS_TITULO[lang]}</h2>\n{lista}\n'
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -1502,6 +1504,15 @@ VERSIONES_NEGOCIOS[:0] = [v for v in legal_eipd1.versiones_negocios() if v[0] no
 # en la del mismo día de legal_eipd1.py.
 # ════════════════════════════════════════════════════════════════════════════
 for _slug, _cuando, _es, _en in reversed(legal_eipd23.cambios()):
+    _apunta(_slug, _cuando, _es, _en, primero=True)
+
+# ════════════════════════════════════════════════════════════════════════════
+# TEXTOS PENDIENTES, TANDA 1 (Iván, 10-12, con la revisión independiente), en
+# legal_textos1.py, con la fecha del día que se publiquen (TEXTOS1_DESDE): sus
+# líneas en el historial y «Última actualización». Sin versión nueva de las
+# condiciones (van en la 2026-12-10) ni de los términos (VERSION no cambia).
+# ════════════════════════════════════════════════════════════════════════════
+for _slug, _cuando, _es, _en in reversed(legal_textos1.cambios()):
     _apunta(_slug, _cuando, _es, _en, primero=True)
 
 # Datos de EJEMPLO para la vista previa (--vista-previa). Claramente falsos:
@@ -2861,6 +2872,7 @@ def textos(D, resaltar=False):
     legal_porlocal.aplicar(ES, EN, E)
     legal_eipd1.aplicar(ES, EN, E)
     legal_eipd23.aplicar(ES, EN, E)
+    legal_textos1.aplicar(ES, EN, E)
     return ES, EN
 
 
@@ -2873,7 +2885,7 @@ def render(lang, path, title, desc, body, es_path=None):
     courtesy = COURTESY.format(es=es_path) if lang == 'en' else ''
     slug = (es_path or path).strip('/')
     meta = cabecera(slug, lang)
-    return (head(t, path, f'{title} · Klendar', desc)
+    return (head(t, path, f'{title} · Klendar', desc, extra=legal_textos1.css(body))
             + '<main class="doc" id="contenido">\n<h1>' + title + '</h1>\n'
             + f'<div class="meta">{meta}</div>\n' + courtesy + todo + '\n'
             + body + versiones(slug, lang) + historial(slug, lang) + '\n</main>\n' + footer(t))
@@ -2929,7 +2941,7 @@ def pagina_idioma(slug, title, desc, body, lang):
     aviso = f'<p class="notice">{legal_idiomas.AVISO[lang].format(es=es_path)}</p>\n'
     main = main.replace('</div>\n', '</div>\n' + aviso, 1)
     sin = lambda x: re.sub(r'<span lang="es">(.*?)</span>', r'\1', x)  # noqa: E731
-    html_ = (head(T[lang], ruta, f'{sin(tit)} · Klendar', sin(des))
+    html_ = (head(T[lang], ruta, f'{sin(tit)} · Klendar', sin(des), extra=legal_textos1.css(main))
              + '<main class="doc" id="contenido">\n' + main + '\n</main>\n' + footer(T[lang]))
     return ruta, html_, faltan + f2 + f3
 

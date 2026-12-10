@@ -22,7 +22,7 @@
 //   SUPABASE_BLOQUEADO=1 PORT=8871 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_rf_check.mjs
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { fechaLegal, soloSinEIPD1 } from './_fecha_ia.mjs';
+import { fechaLegal, soloSinEIPD1, soloSinTEXTOS1 } from './_fecha_ia.mjs';
 
 const { chromium, webkit } = playwright();
 
@@ -68,12 +68,12 @@ const PAGINAS = [
   ], [/(past|last) 30 days/]],
   ['/negocios', fechaLegal('/negocios', 'Última actualización: 12 de noviembre de 2026'), [
     /Un cobro por domiciliación que aún se está procesando no bloquea \(hasta 14 días\)\./,
-    /los del 28 de octubre de 2026 \(apartados 2, 4 bis y 7\), desde el 12 de noviembre de 2026, los del 2 de noviembre de 2026 \(apartado 2 bis\), desde el 17 de noviembre de 2026, los del 3 de noviembre de 2026 \(apartados 3, 3 decies y 4\), desde el 18 de noviembre de 2026, y los del 5 de noviembre de 2026 \(apartado 2 bis\), desde el 20 de noviembre de 2026: 15 días/,
+    soloSinTEXTOS1(/los del 28 de octubre de 2026 \(apartados 2, 4 bis y 7\), desde el 12 de noviembre de 2026, los del 2 de noviembre de 2026 \(apartado 2 bis\), desde el 17 de noviembre de 2026, los del 3 de noviembre de 2026 \(apartados 3, 3 decies y 4\), desde el 18 de noviembre de 2026, y los del 5 de noviembre de 2026 \(apartado 2 bis\), desde el 20 de noviembre de 2026: 15 días/),
     /28 de octubre de 2026: Pagos pendientes y bloqueo \(apartado 4 bis\): un cobro por domiciliación que aún se está procesando no bloquea durante 14 días como mucho\. Se aplica desde el 12 de noviembre de 2026\./,
   ], [/se está procesando no bloquea\. /]],
   ['/en/business-terms', fechaLegal('/en/business-terms', 'Last updated: 12 November 2026'), [
     /A direct debit payment still being processed doesn't block \(for up to 14 days\)\./,
-    /those of 28 October 2026 \(sections 2, 4a and 7\) from 12 November 2026, those of 2 November 2026 \(section 2a\) from 17 November 2026, those of 3 November 2026 \(sections 3, 3i and 4\) from 18 November 2026, and those of 5 November 2026 \(section 2a\) from 20 November 2026: 15 days/,
+    soloSinTEXTOS1(/those of 28 October 2026 \(sections 2, 4a and 7\) from 12 November 2026, those of 2 November 2026 \(section 2a\) from 17 November 2026, those of 3 November 2026 \(sections 3, 3i and 4\) from 18 November 2026, and those of 5 November 2026 \(section 2a\) from 20 November 2026: 15 days/),
     /28 October 2026: Outstanding payments and blocking \(section 4a\)[\s\S]*?It applies from 12 November 2026\./,
   ], [/being processed doesn't block\. /]],
 ];
@@ -86,7 +86,7 @@ async function legales(nav, nombre, t, vp) {
   for (const [ruta, fecha, esperas, nunca] of PAGINAS) {
     const r = await p.goto(`${BASE}${ruta}`);
     await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
-    const txt = `${await p.locator('body').innerText()}
+    const txt = `${await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })}
 ${await p.locator('body').textContent()}`.replace(/ /g, ' ');
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
     ok(txt.includes(fecha), `${nombre}/${t} ${ruta}: «${fecha}»`);
@@ -121,7 +121,7 @@ async function cuenta(nav, nombre, t, vp) {
   await p.locator('#google [data-prov="google"]').waitFor({ timeout: 15000 });
   ok(await p.locator('#google [data-prov="google"]').count() === 1, `${nombre}/${t} entrar: «Continuar con Google» sigue`);
   ok(await p.locator('[data-prov="apple"]').count() === 0, `${nombre}/${t} entrar: sin «Continuar con Apple»`);
-  ok(!/Continuar con Apple/.test(await p.locator('body').innerText()), `${nombre}/${t} entrar: sin el texto de Apple`);
+  ok(!/Continuar con Apple/.test(await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })), `${nombre}/${t} entrar: sin el texto de Apple`);
 
   // Cerrar sesión en «Tu cuenta» (sin sesión, Supabase avisa igual de SIGNED_OUT).
   await ctx.addCookies([{ name: 'klendar_18', value: '1', url: BASE }]);

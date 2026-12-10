@@ -362,8 +362,8 @@
   },
   "rellenar-desde": {
    "q": "Podo encher unha publicación desde unha foto, unha ligazón ou un texto?",
-   "a": "Si. Ao crear unha publicación, toca «Encher desde…» e escolle unha foto do teu cartel, a ligazón da páxina do teu evento ou un texto que teñas (un WhatsApp, por exemplo); en «Carta», fai fotos á túa carta. Énchese o formulario e, se hai varios eventos, sae unha lista para revisalos un a un. Leo unha IA (Claude, de Anthropic, EUA e outros países): revísao, porque pode equivocarse, e mira ben o marcado e os alérxenos. Se unha ligazón non se pode ler (Instagram ou Facebook, moitas veces), usa unha captura. Non se publica nada sen ti e non se garda o que mandas, salvo que uses a foto ou a imaxe da páxina como imaxe. Se prefires que non, escribe a man: os permisos quítanse en Axustes.",
-   "v": "ec54888061"
+   "a": "Si. Ao crear unha publicación, toca «Encher cunha foto, unha ligazón ou un texto» e escolle unha foto do teu cartel, a ligazón da páxina do teu evento ou un texto que teñas (un WhatsApp, por exemplo); en «Carta», fai fotos á túa carta. Énchese o formulario e, se hai varios eventos, sae unha lista para revisalos un a un. Leo unha IA (Claude, de Anthropic, EUA e outros países): revísao, porque pode equivocarse, e mira ben o marcado e os alérxenos. Se unha ligazón non se pode ler (Instagram ou Facebook, moitas veces), usa unha captura. Non se publica nada sen ti e non se garda o que mandas, salvo que uses a foto ou a imaxe da páxina como imaxe. Se prefires que non, escribe a man: os permisos quítanse en Axustes.",
+   "v": "eda80d3433"
   },
   "ayudas-ia": {
    "q": "Que axudas de IA hai para o meu negocio?",

@@ -9523,7 +9523,7 @@ PAGES.cerrados = async (v) => {
   const vacio = !lista.length && !dias.length;
   v.innerHTML = `
     <div class="page-head"><h1>Días cerrados</h1></div>
-    ${helpBox('¿Cómo funciona?', '<p>Vacaciones, festivos, obras. Esos días no se ve nada de tu negocio, como con «Cerrado por hoy», y tu ficha dice hasta cuándo cierras. Al acabar, todo vuelve a verse solo.</p><p>Como mucho tres meses seguidos y doce cierres por delante.</p>')}
+    ${helpBox('¿Cómo funciona?', '<p>Vacaciones, festivos, obras. Esos días no sales como abierto ni salen tus ofertas y eventos de esos días (lo de otros días, sí), y tu ficha dice hasta cuándo cierras. Al acabar, todo vuelve a verse solo.</p><p>Como mucho tres meses seguidos y doce cierres por delante.</p>')}
     ${vacio ? vacioEditor({
     // Vacío: el estado vacío común con las dos opciones de «Añadir…» (§4zzz-vacios).
     icono: 'event_busy',
@@ -9591,7 +9591,7 @@ function cierresElige() {
       <span><b>${esc(I18N.t(titulo))}</b><small>${esc(I18N.t(frase))}</small></span>${ms('chevron_right')}</button>`;
     d.innerHTML = `<form method="dialog"><h2>${esc(I18N.t('Días cerrados'))}</h2>
       <div class="crear-ops">
-        ${op('cerrar', 'event_busy', 'Cerrar unos días', 'Vacaciones, obras, un festivo… Esos días no se ve nada de tu negocio.')}
+        ${op('cerrar', 'event_busy', 'Cerrar unos días', 'Vacaciones, obras, un festivo… Esos días no sales como abierto ni salen tus ofertas y eventos de esos días.')}
         ${op('otro', 'event', 'Abrir con otro horario', 'Un día concreto con otro horario: un festivo, Nochebuena…')}
       </div>
       <div class="foot"><button type="button" class="btn ghost" data-cancel>${esc(I18N.t('Cancelar'))}</button></div></form>`;

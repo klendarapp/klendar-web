@@ -18,7 +18,7 @@
 //   SUPABASE_BLOQUEADO=1 PORT=8871 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_es_ts_check.mjs
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { fechaLegal } from './_fecha_ia.mjs';
+import { fechaLegal, soloSinTEXTOS1 } from './_fecha_ia.mjs';
 
 const { chromium, webkit } = playwright();
 
@@ -53,12 +53,12 @@ const PAGINAS = [
   ], [/football-data/i]],
   ['/negocios', fechaLegal('/negocios', 'Última actualización: 12 de noviembre de 2026'), [
     /Si marca que pone un partido o un evento \(«Lo ponemos»\) o pide ponerlos siempre los de un equipo, un deportista o una competición \(«Poner siempre»\), tener los derechos para emitir cada uno en su local \(por ejemplo, la suscripción para hostelería de la plataforma que lo emite\) y ponerlo de verdad; los que marque «Poner siempre» y no vaya a poner, quitarlos\. Klendar no lo comprueba y puede quitar la marca si recibe quejas\./,
-    /los del 3 de noviembre de 2026 \(apartados 3, 3 decies y 4\), desde el 18 de noviembre de 2026, y los del 5 de noviembre de 2026 \(apartado 2 bis\), desde el 20 de noviembre de 2026: 15 días/,
+    soloSinTEXTOS1(/los del 3 de noviembre de 2026 \(apartados 3, 3 decies y 4\), desde el 18 de noviembre de 2026, y los del 5 de noviembre de 2026 \(apartado 2 bis\), desde el 20 de noviembre de 2026: 15 días/),
     /3 de noviembre de 2026: «Poner siempre» \(apartado 3\)[\s\S]*?Se aplica desde el 18 de noviembre de 2026\./,
   ], [/tener los derechos para emitirlo en su local/]],
   ['/en/business-terms', fechaLegal('/en/business-terms', 'Last updated: 12 November 2026'), [
     /If it marks that it's showing a match or an event \(“We're showing it”\) or asks to always show those of a team, an athlete or a competition \(“Always show”\), hold the rights to show each one at its venue \(for example, the hospitality subscription of the platform that broadcasts it\) and really show it; remove those that “Always show” marks and it isn't going to show\. Klendar doesn't check this and may remove the mark if it receives complaints\./,
-    /those of 3 November 2026 \(sections 3, 3i and 4\) from 18 November 2026, and those of 5 November 2026 \(section 2a\) from 20 November 2026: 15 days/,
+    soloSinTEXTOS1(/those of 3 November 2026 \(sections 3, 3i and 4\) from 18 November 2026, and those of 5 November 2026 \(section 2a\) from 20 November 2026: 15 days/),
     /3 November 2026: “Always show” \(section 3\)[\s\S]*?It applies from 18 November 2026\./,
   ], [/hold the rights to show it at its venue/]],
   ['/terminos', fechaLegal('/terminos', 'Última actualización: 12 de noviembre de 2026'), [
@@ -79,7 +79,7 @@ async function legales(nav, nombre, t, vp) {
   for (const [ruta, fecha, esperas, nunca] of PAGINAS) {
     const r = await p.goto(`${BASE}${ruta}`);
     await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
-    const txt = `${await p.locator('body').innerText()}
+    const txt = `${await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })}
 ${await p.locator('body').textContent()}`.replace(/ /g, ' ');
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
     if (fecha) ok(txt.includes(fecha), `${nombre}/${t} ${ruta}: «${fecha}»`);

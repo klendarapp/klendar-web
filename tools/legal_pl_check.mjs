@@ -28,7 +28,7 @@ import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { playwright, REF, SUPA, servidorSeguro } from './_supabase_simulado.mjs';
-import { fechaLegal } from './_fecha_ia.mjs';
+import { fechaLegal, soloSinTEXTOS1 } from './_fecha_ia.mjs';
 
 const { chromium, webkit } = playwright();
 
@@ -122,7 +122,7 @@ const PAGINAS = [
   ['/negocios', fechaLegal('/negocios', 'Última actualización: 12 de noviembre de 2026'), [
     /Preguntas de la gente\. Cualquier persona con cuenta puede preguntarle en su ficha/,
     /Solo ocultará una pregunta con un motivo real de la lista/,
-    /los del 20 de octubre de 2026 \(apartados 2 bis, 3 y 3 undecies\), desde el 4 de noviembre de 2026/,
+    soloSinTEXTOS1(/los del 20 de octubre de 2026 \(apartados 2 bis, 3 y 3 undecies\), desde el 4 de noviembre de 2026/),
     /Preguntas de la gente \(apartado 3\).*Se aplica desde el 4 de noviembre de 2026\./,
   ]],
   ['/en/business-terms', fechaLegal('/en/business-terms', 'Last updated: 12 November 2026'), [
@@ -157,7 +157,7 @@ async function legales(nav, nombre, t, vp) {
   for (const [ruta, fecha, esperas] of PAGINAS) {
     const r = await p.goto(`${BASE}${ruta}`);
     await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
-    const txt = `${await p.locator('body').innerText()}
+    const txt = `${await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })}
 ${await p.locator('body').textContent()}`.replace(/ /g, ' ');
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
     if (fecha) ok(txt.includes(fecha), `${nombre}/${t} ${ruta}: «${fecha}»`);

@@ -362,8 +362,8 @@
   },
   "rellenar-desde": {
    "q": "Kann ich einen Beitrag aus einem Foto, einem Link oder einem Text ausfüllen?",
-   "a": "Ja. Tipp beim Erstellen eines Beitrags auf „Ausfüllen aus…“ und wähl ein Foto deines Plakats, den Link zur Seite deines Events oder einen Text, den du hast (zum Beispiel eine WhatsApp-Nachricht); bei „Speisekarte“ fotografierst du deine Karte. Das Formular füllt sich aus, und sind es mehrere Events, erscheint eine Liste, um sie einzeln zu prüfen. Eine KI liest es (Claude, von Anthropic, USA und andere Länder): Prüf es, denn sie kann sich irren, und achte genau auf das Markierte und auf Allergene. Lässt sich ein Link nicht lesen (oft bei Instagram oder Facebook), nimm einen Screenshot. Nichts wird ohne dich veröffentlicht, und was du schickst, wird nicht gespeichert, außer du verwendest das Foto oder das Bild der Seite als Bild. Willst du das nicht, schreib es selbst: Die Erlaubnis entziehst du in den Einstellungen.",
-   "v": "ec54888061"
+   "a": "Ja. Tipp beim Erstellen eines Beitrags auf „Mit einem Foto, einem Link oder einem Text ausfüllen“ und wähl ein Foto deines Plakats, den Link zur Seite deines Events oder einen Text, den du hast (zum Beispiel eine WhatsApp-Nachricht); bei „Speisekarte“ fotografierst du deine Karte. Das Formular füllt sich aus, und sind es mehrere Events, erscheint eine Liste, um sie einzeln zu prüfen. Eine KI liest es (Claude, von Anthropic, USA und andere Länder): Prüf es, denn sie kann sich irren, und achte genau auf das Markierte und auf Allergene. Lässt sich ein Link nicht lesen (oft bei Instagram oder Facebook), nimm einen Screenshot. Nichts wird ohne dich veröffentlicht, und was du schickst, wird nicht gespeichert, außer du verwendest das Foto oder das Bild der Seite als Bild. Willst du das nicht, schreib es selbst: Die Erlaubnis entziehst du in den Einstellungen.",
+   "v": "eda80d3433"
   },
   "ayudas-ia": {
    "q": "Welche KI-Hilfen gibt es für mein Geschäft?",

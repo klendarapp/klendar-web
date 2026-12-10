@@ -131,9 +131,21 @@ export const EIPD23 = fe23[1] === 'None' ? null : {
   es: `${Number(fe23[4])} de ${MESES_ES[Number(fe23[3]) - 1]} de ${fe23[2]}`,
   en: `${Number(fe23[4])} ${MESES_EN[Number(fe23[3]) - 1]} ${fe23[2]}`,
 };
-const NEGOCIOS = EIPD1 ? { ...EIPD1 } : PORLOCAL ? { ...PORLOCAL } : ENTIDAD ? { ...ENTIDAD } : OFERTA ? { ...OFERTA } : PREGUNTAS ? { ...PREGUNTAS } : ENCARGOS ? { ...ENCARGOS } : CONTACTO ? { ...CONTACTO, version: CONTACTO.iso } : null;
-const PRIV = EIPD23 || EIPD1 || OFERTA || PREGUNTAS || ENCARGOS;
-const TERM = EIPD23 || EIPD1 || OFERTA || ENCARGOS;
+// Textos pendientes, tanda 1 (legal_textos1.py, TEXTOS1_DESDE: privacidad, términos, condiciones para negocios —sin
+// versión nueva: van en la de EIPD1—, aviso legal, normas y soporte).
+const ft1 = fs.readFileSync(new URL('../legal_textos1.py', import.meta.url), 'utf8').match(/^TEXTOS1_DESDE = (None|'(\d{4})-(\d{2})-(\d{2})')/m);
+if (!ft1) throw new Error('_fecha_ia.mjs: no encuentro TEXTOS1_DESDE en legal_textos1.py');
+export const TEXTOS1 = ft1[1] === 'None' ? null : {
+  iso: `${ft1[2]}-${ft1[3]}-${ft1[4]}`,
+  es: `${Number(ft1[4])} de ${MESES_ES[Number(ft1[3]) - 1]} de ${ft1[2]}`,
+  en: `${Number(ft1[4])} ${MESES_EN[Number(ft1[3]) - 1]} ${ft1[2]}`,
+};
+const NEGOCIOS0 = EIPD1 ? { ...EIPD1 } : PORLOCAL ? { ...PORLOCAL } : ENTIDAD ? { ...ENTIDAD } : OFERTA ? { ...OFERTA } : PREGUNTAS ? { ...PREGUNTAS } : ENCARGOS ? { ...ENCARGOS } : CONTACTO ? { ...CONTACTO, version: CONTACTO.iso } : null;
+const NEGOCIOS = TEXTOS1 && NEGOCIOS0 ? { ...NEGOCIOS0, es: TEXTOS1.es, en: TEXTOS1.en } : NEGOCIOS0;
+const PRIV = TEXTOS1 || EIPD23 || EIPD1 || OFERTA || PREGUNTAS || ENCARGOS;
+const TERM = TEXTOS1 || EIPD23 || EIPD1 || OFERTA || ENCARGOS;
+const NORM = TEXTOS1 || EIPD1;
+const AVIS = TEXTOS1 || OFERTA;
 const COOK = EIPD23 || EIPD1;
 export const POSTERIOR = {
   // Sin `version`: la cabecera de la privacidad dice la de los términos (VERSION), que no cambia.
@@ -143,8 +155,9 @@ export const POSTERIOR = {
   ...(TERM ? { '/terminos': { es: TERM.es, en: TERM.en }, '/en/terms': { es: TERM.es, en: TERM.en } } : {}),
   ...(COOK ? { '/cookies': { es: COOK.es, en: COOK.en }, '/en/cookies': { es: COOK.es, en: COOK.en } } : {}),
   ...(EIPD23 ? { '/eliminar-cuenta': { es: EIPD23.es, en: EIPD23.en }, '/en/delete-account': { es: EIPD23.es, en: EIPD23.en } } : {}),
-  ...(EIPD1 ? { '/normas': { es: EIPD1.es, en: EIPD1.en }, '/en/community-guidelines': { es: EIPD1.es, en: EIPD1.en } } : {}),
-  ...(OFERTA ? { '/aviso-legal': { es: OFERTA.es, en: OFERTA.en }, '/en/legal-notice': { es: OFERTA.es, en: OFERTA.en } } : {}),
+  ...(NORM ? { '/normas': { es: NORM.es, en: NORM.en }, '/en/community-guidelines': { es: NORM.es, en: NORM.en } } : {}),
+  ...(AVIS ? { '/aviso-legal': { es: AVIS.es, en: AVIS.en }, '/en/legal-notice': { es: AVIS.es, en: AVIS.en } } : {}),
+  ...(TEXTOS1 ? { '/soporte': { es: TEXTOS1.es, en: TEXTOS1.en }, '/en/support': { es: TEXTOS1.es, en: TEXTOS1.en } } : {}),
 };
 
 // La versión de las condiciones para negocios que dice la cabecera de /negocios (la más nueva).
@@ -177,3 +190,8 @@ export const soloSinEIPD1 = (re) => (EIPD1 ? /(?:)/ : re);
 // Lo que sustituyen los textos de la EIPD, partes 2 y 3: con EIPD23_DESDE puesto, esa comprobación de antes no se espera;
 // lo nuevo lo mira legal_eipd23_check.mjs.
 export const soloSinEIPD23 = (re) => (EIPD23 ? /(?:)/ : re);
+
+// Lo que sustituyen los textos pendientes, tanda 1 (el aviso de fechas de arriba de /negocios, T18; el contacto de quien
+// reserva, EQ-1…): con TEXTOS1_DESDE puesto, esa comprobación de antes no se espera; lo nuevo lo mira
+// legal_textos1_check.mjs.
+export const soloSinTEXTOS1 = (re) => (TEXTOS1 ? /(?:)/ : re);

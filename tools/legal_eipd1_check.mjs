@@ -10,7 +10,7 @@
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_eipd1_check.mjs
 import fs from 'node:fs';
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { EIPD1, EIPD23, fechaLegal } from './_fecha_ia.mjs';
+import { EIPD1, EIPD23, fechaLegal, soloSinTEXTOS1 } from './_fecha_ia.mjs';
 
 if (!EIPD1) {
   console.log('EIPD1_DESDE = None en legal_eipd1.py: no hay textos nuevos que mirar.');
@@ -28,8 +28,8 @@ const [a, m, d] = EIPD1.iso.split('-').map(Number);
 const MES_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const CORTO = `${d}-${m}-${a}`;
 const CORTO_EN = `${d} ${MES_EN[m - 1]} ${a}`;
-const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,${n}}?${EIPD1.es}: ${t}`);
-const HEN = (n, t) => new RegExp(`Change history\\s+(?:.+\\n\\s*){0,${n}}?${EIPD1.en}: ${t}`);
+const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,${n + 6}}?${EIPD1.es}: ${t}`);
+const HEN = (n, t) => new RegExp(`Change history\\s+(?:.+\\n\\s*){0,${n + 6}}?${EIPD1.en}: ${t}`);
 
 // Con los textos de la EIPD, partes 2 y 3 (legal_eipd23.py), el aviso de /negocios nombra también el 3 ter (los bonos):
 // van en la misma versión del día.
@@ -72,13 +72,13 @@ const PAGINAS = [
     HEN(0, ''),
   ], []],
   ['/negocios', fechaLegal('/negocios', `Última actualización: ${EIPD1.es} · Versión ${EIPD1.version}`), [
-    new RegExp(`Los del ${EIPD1.es} \\(apartados 1, 3, ${EIPD23 ? '3 ter, ' : ''}3 quaterdecies, 6 y 7, y el anexo «Encargo de tratamiento»\\) se aplican desde ese mismo día\\. Si no está de acuerdo`),
+    soloSinTEXTOS1(new RegExp(`Los del ${EIPD1.es} \\(apartados 1, 3, ${EIPD23 ? '3 ter, ' : ''}3 quaterdecies, 6 y 7, y el anexo «Encargo de tratamiento»\\) se aplican desde ese mismo día\\. Si no está de acuerdo`)),
     new RegExp(`${V}\\s+${CORTO}\\s+${CORTO}`),
     new RegExp(`Anexo\\. Encargo de tratamiento \\(respuestas a las «Preguntas al reservar»\\)\\s+Versión: ${V}\\s`),
     HES(1, '[^\\n]+Se aplica desde que se publica\\.'),
   ], [/15 días después de publicarlo y avisar[^\n]*Encargo de tratamiento/, new RegExp(`${V}-b`)]],
   ['/en/business-terms', fechaLegal('/en/business-terms', `Last updated: ${EIPD1.en} · Version ${EIPD1.version}`), [
-    new RegExp(`Those of ${EIPD1.en} \\(sections 1, 3, ${EIPD23 ? '3b, ' : ''}3m, 6 and 7, and the annex “Data processing agreement”\\) apply from that same day\\. If the Business does not agree`),
+    soloSinTEXTOS1(new RegExp(`Those of ${EIPD1.en} \\(sections 1, 3, ${EIPD23 ? '3b, ' : ''}3m, 6 and 7, and the annex “Data processing agreement”\\) apply from that same day\\. If the Business does not agree`)),
     new RegExp(`${V}\\s+${CORTO_EN}\\s+${CORTO_EN}`),
     new RegExp(`Annex\\. Data processing agreement \\(answers to “Booking questions”\\)\\s+Version: ${V}\\s`),
     HEN(1, '[^\\n]+It applies from publication\\.'),
@@ -93,7 +93,7 @@ async function legales(nav, nombre, t, vp) {
   for (const [ruta, fecha, esperas, fuera] of PAGINAS) {
     const r = await p.goto(`${BASE}${ruta}`);
     await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; }));
-    const txt = (await p.locator('body').innerText()).replace(/ /g, ' ');
+    const txt = (await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })).replace(/ /g, ' ');
     const vigente = txt.split(/Historial de cambios|Change history/)[0];
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
     ok(txt.includes(fecha), `${nombre}/${t} ${ruta}: «${fecha}»`);

@@ -53,7 +53,7 @@ async function legales(nav, nombre, t, vp) {
   p.on('request', (r) => { if (DE_REDES.test(r.url())) pedidas.push(r.url()); });
   for (const [ruta, esperas] of PAGINAS) {
     const r = await p.goto(`${BASE}${ruta}`, { waitUntil: 'load' });
-    const txt = `${await p.locator('body').innerText()}
+    const txt = `${await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })}
 ${await p.locator('body').textContent()}`.replace(/ /g, ' ');
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
     for (const re of esperas) ok(re.test(txt), `${nombre}/${t} ${ruta}: ${re.source.slice(0, 70)}`);

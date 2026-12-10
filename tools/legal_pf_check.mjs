@@ -21,7 +21,7 @@
 //   SUPABASE_BLOQUEADO=1 PORT=8871 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_pf_check.mjs
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { fechaLegal } from './_fecha_ia.mjs';
+import { fechaLegal, soloSinTEXTOS1 } from './_fecha_ia.mjs';
 
 const { chromium, webkit } = playwright();
 
@@ -40,7 +40,7 @@ const PAGINAS = [
     /En Explorar › Sitios, que enseña negocios y no publicaciones, la persona elige entre «Más cerca» \(de serie[\s\S]*?y «Mejor valorados» \(por la valoración media de sus reseñas/,
     /«Abierto ahora», «Se puede comer ahora» y el momento del día/,
     /La valoración del Negocio solo cuenta en el orden de Sitios cuando la persona elige «Mejor valorados»; la cuota o el número de publicaciones no influyen en el orden\./,
-    /los del 27 de octubre de 2026 \(apartados 2 bis, 3, 3 sexies, 3 septies y 3 duodecies\), desde el 11 de noviembre de 2026, los del 28 de octubre de 2026 \(apartados 2, 4 bis y 7\), desde el 12 de noviembre de 2026, los del 2 de noviembre de 2026 \(apartado 2 bis\), desde el 17 de noviembre de 2026, los del 3 de noviembre de 2026 \(apartados 3, 3 decies y 4\), desde el 18 de noviembre de 2026, y los del 5 de noviembre de 2026 \(apartado 2 bis\), desde el 20 de noviembre de 2026: 15 días/,
+    soloSinTEXTOS1(/los del 27 de octubre de 2026 \(apartados 2 bis, 3, 3 sexies, 3 septies y 3 duodecies\), desde el 11 de noviembre de 2026, los del 28 de octubre de 2026 \(apartados 2, 4 bis y 7\), desde el 12 de noviembre de 2026, los del 2 de noviembre de 2026 \(apartado 2 bis\), desde el 17 de noviembre de 2026, los del 3 de noviembre de 2026 \(apartados 3, 3 decies y 4\), desde el 18 de noviembre de 2026, y los del 5 de noviembre de 2026 \(apartado 2 bis\), desde el 20 de noviembre de 2026: 15 días/),
     /27 de octubre de 2026: Cómo se ordena lo que se ve \(apartado 2 bis\)[\s\S]*?Se aplica desde el 11 de noviembre de 2026\./,
   ], [/La valoración del Negocio, la cuota o el número de publicaciones no influyen/, /con «Más pronto» como si empezara seis horas antes/]],
   ['/en/business-terms', fechaLegal('/en/business-terms', 'Last updated: 12 November 2026'), [
@@ -51,7 +51,7 @@ const PAGINAS = [
     /In Explore › Places, which shows businesses rather than publications, the person chooses between “Nearest” \(by default[\s\S]*?and “Top rated” \(by the average rating of their reviews/,
     /“Open now”, “Food served now” and the time of day/,
     /The Business's rating only counts in the order of Places when the person chooses “Top rated”; its fee or its number of publications don't affect the order\./,
-    /those of 27 October 2026 \(sections 2a, 3, 3e, 3f and 3k\) from 11 November 2026, those of 28 October 2026 \(sections 2, 4a and 7\) from 12 November 2026, those of 2 November 2026 \(section 2a\) from 17 November 2026, those of 3 November 2026 \(sections 3, 3i and 4\) from 18 November 2026, and those of 5 November 2026 \(section 2a\) from 20 November 2026: 15 days/,
+    soloSinTEXTOS1(/those of 27 October 2026 \(sections 2a, 3, 3e, 3f and 3k\) from 11 November 2026, those of 28 October 2026 \(sections 2, 4a and 7\) from 12 November 2026, those of 2 November 2026 \(section 2a\) from 17 November 2026, those of 3 November 2026 \(sections 3, 3i and 4\) from 18 November 2026, and those of 5 November 2026 \(section 2a\) from 20 November 2026: 15 days/),
     /27 October 2026: How what people see is ordered \(section 2a\)[\s\S]*?It applies from 11 November 2026\./,
   ], [/The Business's rating, its fee or its number of publications don't affect the order/, /with “Soonest” as if they started six hours earlier/]],
   ['/privacidad', fechaLegal('/privacidad', 'Última actualización: 12 de noviembre de 2026'), [
@@ -85,7 +85,7 @@ async function legales(nav, nombre, t, vp) {
   for (const [ruta, fecha, esperas, nunca] of PAGINAS) {
     const r = await p.goto(`${BASE}${ruta}`);
     await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
-    const txt = `${await p.locator('body').innerText()}
+    const txt = `${await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })}
 ${await p.locator('body').textContent()}`.replace(/ /g, ' ');
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
     ok(txt.includes(fecha), `${nombre}/${t} ${ruta}: «${fecha}»`);

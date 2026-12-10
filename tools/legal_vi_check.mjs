@@ -19,7 +19,7 @@
 //   SUPABASE_BLOQUEADO=1 PORT=8871 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_vi_check.mjs
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { fechaLegal } from './_fecha_ia.mjs';
+import { fechaLegal, soloSinTEXTOS1 } from './_fecha_ia.mjs';
 
 const { chromium, webkit } = playwright();
 
@@ -34,14 +34,14 @@ const PAGINAS = [
     /\(2\) en Descubre y en la lista de Explorar, lo que la persona aún no ha visto va antes que lo que ya ha visto en ese mismo dispositivo en los últimos 7 días, que sale después, en el mismo orden y tras una separación \(«Ya has visto todo lo nuevo · Esto ya lo viste»\)\./,
     /Una publicación cuenta como vista cuando ha estado al menos 1,5 segundos seguidos en la pantalla[\s\S]*?Lo que ha visto cada persona se guarda solo en su dispositivo y Klendar no lo recibe; no esconde nada ni cambia qué publicaciones se ven; \(3\) el orden que elige la persona en «Ordenar por»\./,
     /\(3\) el orden que elige la persona en «Ordenar por»/,
-    /los del 2 de noviembre de 2026 \(apartado 2 bis\), desde el 17 de noviembre de 2026, los del 3 de noviembre de 2026 \(apartados 3, 3 decies y 4\), desde el 18 de noviembre de 2026, y los del 5 de noviembre de 2026 \(apartado 2 bis\), desde el 20 de noviembre de 2026: 15 días/,
+    soloSinTEXTOS1(/los del 2 de noviembre de 2026 \(apartado 2 bis\), desde el 17 de noviembre de 2026, los del 3 de noviembre de 2026 \(apartados 3, 3 decies y 4\), desde el 18 de noviembre de 2026, y los del 5 de noviembre de 2026 \(apartado 2 bis\), desde el 20 de noviembre de 2026: 15 días/),
     /2 de noviembre de 2026: Cómo se ordena lo que se ve \(apartado 2 bis\)[\s\S]*?Se aplica desde el 17 de noviembre de 2026\./,
   ]],
   ['/en/business-terms', fechaLegal('/en/business-terms', 'Last updated: 12 November 2026'), [
     /\(2\) in Discover and in the Explore list, what the person hasn't seen yet comes before what they have already seen on that same device in the last 7 days/,
     /What each person has seen is stored only on their device and Klendar doesn't receive it; it doesn't hide anything or change which publications are shown; \(3\) the order the person chooses in “Sort by”\./,
     /\(3\) the order the person chooses in “Sort by”/,
-    /those of 2 November 2026 \(section 2a\) from 17 November 2026, those of 3 November 2026 \(sections 3, 3i and 4\) from 18 November 2026, and those of 5 November 2026 \(section 2a\) from 20 November 2026: 15 days/,
+    soloSinTEXTOS1(/those of 2 November 2026 \(section 2a\) from 17 November 2026, those of 3 November 2026 \(sections 3, 3i and 4\) from 18 November 2026, and those of 5 November 2026 \(section 2a\) from 20 November 2026: 15 days/),
     /“Food served now”/,
   ]],
   ['/privacidad', fechaLegal('/privacidad', 'Última actualización: 12 de noviembre de 2026'), [
@@ -72,7 +72,7 @@ async function legales(nav, nombre, t, vp) {
   for (const [ruta, fecha, esperas] of PAGINAS) {
     const r = await p.goto(`${BASE}${ruta}`);
     await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
-    const txt = `${await p.locator('body').innerText()}
+    const txt = `${await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })}
 ${await p.locator('body').textContent()}`.replace(/ /g, ' ');
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
     if (fecha) ok(txt.includes(fecha), `${nombre}/${t} ${ruta}: «${fecha}»`);

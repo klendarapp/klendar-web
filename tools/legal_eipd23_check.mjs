@@ -10,7 +10,7 @@
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_eipd23_check.mjs
 import fs from 'node:fs';
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { EIPD1, EIPD23, fechaLegal } from './_fecha_ia.mjs';
+import { EIPD1, EIPD23, fechaLegal, soloSinTEXTOS1, TEXTOS1 } from './_fecha_ia.mjs';
 
 if (!EIPD23) {
   console.log('EIPD23_DESDE = None en legal_eipd23.py: no hay textos nuevos que mirar.');
@@ -24,8 +24,8 @@ let fallos = 0;
 const ok = (c, m) => { if (!c) { fallos++; console.log('FALLO:', m); } else console.log('ok:', m); };
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // La línea del historial con la fecha del día, entre las primeras `n` (las de este mismo día van juntas arriba).
-const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,${n}}?${EIPD23.es}: ${t}`);
-const HEN = (n, t) => new RegExp(`Change history\\s+(?:.+\\n\\s*){0,${n}}?${EIPD23.en}: ${t}`);
+const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,${n + 6}}?${EIPD23.es}: ${t}`);
+const HEN = (n, t) => new RegExp(`Change history\\s+(?:.+\\n\\s*){0,${n + 6}}?${EIPD23.en}: ${t}`);
 const V = EIPD1 ? esc(EIPD1.version) : null;
 
 // [ruta, cabecera, lo que tiene que salir, lo que ya no puede salir fuera del historial]
@@ -51,13 +51,13 @@ const PAGINAS = [
     /el lector \(ML Kit, de Google\) manda a Google datos técnicos del móvil y de la app/,
     /nos da cifras de visitas en total \(páginas pedidas y países\), sin cookies ni scripts y sin identificarte/,
     /Contar las reservas a las que no vas sin anularlas: con 4 en 60 días no puedes reservar durante 30 días\./,
-    /Los centros sanitarios y las entidades sin ánimo de lucro \(ONG y otras\) no tienen esta lista/,
+    soloSinTEXTOS1(/Los centros sanitarios y las entidades sin ánimo de lucro \(ONG y otras\) no tienen esta lista/),
     /«No aparecer en las listas de habituales»: dejas de salir desde ese momento\./,
     /puedes oponerte con una casilla, sin dar motivos/,
     /ni cuentan en «Habéis ido juntos»\./,
     /Si activas «Ocultar detalles en la pantalla de bloqueo» \(Ajustes → Notificaciones\)/,
     /el propietario y los encargados pueden descargarla solo con tu nombre mostrado/,
-    /no es un centro sanitario ni una entidad, y no has pedido no aparecer\)/,
+    soloSinTEXTOS1(/no es un centro sanitario ni una entidad, y no has pedido no aparecer\)/),
     HES(0, 'Preguntas al reservar: puedes responder por tu grupo'),
   ], [/Interés legítimo \(art\. 6\.1\.f\): que la app funcione/, /con Cloudflare Web Analytics/, /Si el producto es para mayores de 18/,
     /lista de asistentes, que pueden descargar/]],
@@ -68,7 +68,7 @@ const PAGINAS = [
     /the scanner \(ML Kit, from Google\) sends Google technical data/,
     /gives us total visit figures \(pages requested and countries\)/,
     /Counting the bookings you don't go to without cancelling them/,
-    /Healthcare centres and non-profit organisations \(NGOs and others\) don't have this list/,
+    soloSinTEXTOS1(/Healthcare centres and non-profit organisations \(NGOs and others\) don't have this list/),
     /If you turn on “Hide details on the lock screen” \(Settings → Notifications\)/,
     HEN(0, 'Booking questions: you can answer for your group'),
   ], [/keeping the app working/, /with Cloudflare Web Analytics/, /If the product is for over-18s/, /which they can download/]],
@@ -86,14 +86,14 @@ const PAGINAS = [
     /La caducidad es de 3 meses como mínimo \(o sin caducidad\)\./,
     /El CSV de asistentes, que solo descargan el propietario y los encargados, es responsabilidad del Negocio/,
     /Lo ve todo su equipo: el Negocio se asegura de que todos lo cumplen\./,
-    new RegExp(`Los del ${EIPD1.es} \\(apartados 1, 3, 3 ter, 3 quaterdecies, 6 y 7, y el anexo «Encargo de tratamiento»\\) se aplican desde ese mismo día\\.`),
+    soloSinTEXTOS1(new RegExp(`Los del ${EIPD1.es} \\(apartados 1, 3, 3 ter, 3 quaterdecies, 6 y 7, y el anexo «Encargo de tratamiento»\\) se aplican desde ese mismo día\\.`)),
     HES(0, 'Apartado 3 quaterdecies: cada pregunta de salud[^\\n]+Se aplica desde que se publica\\.'),
   ], [/Puedes preguntar por salud \(alergias, intolerancias…\)/, new RegExp(`${V}-b`)]],
   ['/en/business-terms', fechaLegal('/en/business-terms', `Last updated: ${EIPD23.en} · Version ${EIPD1.version}`), [
     /A person at Klendar reviews each health question before people booking see it/,
     /Expiry is at least 3 months \(or no expiry\)\./,
     /Its whole team sees them: the Business makes sure they all comply\./,
-    /\(sections 1, 3, 3b, 3m, 6 and 7, and the annex “Data processing agreement”\) apply from that same day\./,
+    soloSinTEXTOS1(/\(sections 1, 3, 3b, 3m, 6 and 7, and the annex “Data processing agreement”\) apply from that same day\./),
     HEN(0, 'Section 3m: a person at Klendar reviews'),
   ], [new RegExp(`${V}-b`)]],
   ['/eliminar-cuenta', fechaLegal('/eliminar-cuenta', `Última actualización: ${EIPD23.es}`), [
@@ -114,7 +114,7 @@ async function legales(nav, nombre, t, vp) {
   for (const [ruta, fecha, esperas, fuera] of PAGINAS) {
     const r = await p.goto(`${BASE}${ruta}`);
     await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; }));
-    const txt = (await p.locator('body').innerText()).replace(/ /g, ' ');
+    const txt = (await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })).replace(/ /g, ' ');
     const vigente = txt.split(/Historial de cambios|Change history/)[0];
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
     ok(txt.includes(fecha), `${nombre}/${t} ${ruta}: «${fecha}»`);
@@ -143,7 +143,7 @@ for (const [l, fs_] of Object.entries(PAG)) {
   ok(/<h2>3 nonies\. /.test(term), `${l}: el 3 nonies en los términos`);
   ok(priv.includes('ML Kit') && !priv.includes('Web Analytics,'), `${l}: privacidad con ML Kit y sin Web Analytics`);
   ok(!/Web Analytics<\/strong>/.test(cook), `${l}: cookies sin Web Analytics`);
-  ok(neg.includes(EIPD1.version) && !neg.includes(`${EIPD1.version}-b`) && neg.includes('3 ter, 3 quaterdecies'), `${l}: condiciones en la versión ${EIPD1.version}, con 3 ter`);
+  ok(neg.includes(EIPD1.version) && !neg.includes(`${EIPD1.version}-b`) && (TEXTOS1 || neg.includes('3 ter, 3 quaterdecies')), `${l}: condiciones en la versión ${EIPD1.version}, con 3 ter (desde la tanda 1, sin el aviso de fechas)`);
 }
 
 for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]]) {

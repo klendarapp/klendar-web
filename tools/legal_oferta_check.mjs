@@ -7,7 +7,7 @@
 //   SUPABASE_BLOQUEADO=1 PORT=8871 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_oferta_check.mjs
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { OFERTA, fechaLegal } from './_fecha_ia.mjs';
+import { OFERTA, fechaLegal, soloSinTEXTOS1 } from './_fecha_ia.mjs';
 
 if (!OFERTA) {
   console.log('OFERTA_DESDE = None en legal_oferta.py: no hay textos nuevos que mirar.');
@@ -32,8 +32,8 @@ const cortoEn = (x) => `${x.getUTCDate()} ${MES_EN[x.getUTCMonth()].slice(0, 3)}
 const pub = new Date(Date.UTC(a, m - 1, d));
 // En las condiciones para negocios van encima las líneas de «Cuentas de entidad» y «Cada local paga lo suyo» del mismo
 // día (legal_entidad.py, legal_porlocal.py).
-const HES = (t) => new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,23}?${OFERTA.es}: ${t}`);
-const HEN = (t) => new RegExp(`Change history\\s+(?:.+\\n\\s*){0,23}?${OFERTA.en}: ${t}`);
+const HES = (t) => new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,29}?${OFERTA.es}: ${t}`);
+const HEN = (t) => new RegExp(`Change history\\s+(?:.+\\n\\s*){0,29}?${OFERTA.en}: ${t}`);
 
 // [ruta, cabecera, lo que tiene que salir, lo que ya no sale]
 const PAGINAS = [
@@ -63,13 +63,13 @@ const PAGINAS = [
   ], [/for a flash offer/]],
   ['/negocios', fechaLegal('/negocios', `Última actualización: ${OFERTA.es} · Versión ${OFERTA.version}`), [
     /Klendar permite al Negocio publicar ofertas y eventos \(con reserva de plazas/,
-    new RegExp(`Los del ${OFERTA.es} \\(apartado 2: «oferta flash» pasa a llamarse «oferta», sin ningún otro cambio\\) se aplican desde el ${esc(AP_ES)}, también 15 días después\\.`),
+    soloSinTEXTOS1(new RegExp(`Los del ${OFERTA.es} \\(apartado 2: «oferta flash» pasa a llamarse «oferta», sin ningún otro cambio\\) se aplican desde el ${esc(AP_ES)}, también 15 días después\\.`)),
     new RegExp(`${V}\\s+${corto(pub)}\\s+${corto(aplica)}`),
     HES(`«Oferta flash» pasa a llamarse «oferta» \\(apartado 2\\)[^\\n]+Se aplica desde el ${esc(AP_ES)}`),
   ], [/publicar ofertas flash/]],
   ['/en/business-terms', fechaLegal('/en/business-terms', `Last updated: ${OFERTA.en} · Version ${OFERTA.version}`), [
     /Klendar lets the Business publish offers and events \(with place reservations/,
-    new RegExp(`Those of ${OFERTA.en} \\(section 2: “flash deals” are now called “offers”, with no other change\\) apply from ${esc(AP_EN)}, also 15 days later\\.`),
+    soloSinTEXTOS1(new RegExp(`Those of ${OFERTA.en} \\(section 2: “flash deals” are now called “offers”, with no other change\\) apply from ${esc(AP_EN)}, also 15 days later\\.`)),
     new RegExp(`${V}\\s+${cortoEn(pub)}\\s+${cortoEn(aplica)}`),
     HEN(`“Flash deal” is now called “offer” \\(section 2\\)[^\\n]+It applies from ${esc(AP_EN)}`),
   ], [/publish flash deals/]],
@@ -88,7 +88,7 @@ async function legales(nav, nombre, t, vp) {
   for (const [ruta, fecha, esperas, nunca] of PAGINAS) {
     const r = await p.goto(`${BASE}${ruta}`);
     await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; }));
-    const txt = (await p.locator('body').innerText()).replace(/ /g, ' ');
+    const txt = (await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })).replace(/ /g, ' ');
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
     ok(txt.includes(fecha), `${nombre}/${t} ${ruta}: «${fecha}»`);
     for (const re of esperas) ok(re.test(txt), `${nombre}/${t} ${ruta}: ${re.source.slice(0, 70)}`);

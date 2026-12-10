@@ -20,7 +20,7 @@
 //   SUPABASE_BLOQUEADO=1 PORT=8871 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_dv_en_check.mjs
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { fechaLegal } from './_fecha_ia.mjs';
+import { fechaLegal, soloSinTEXTOS1 } from './_fecha_ia.mjs';
 
 const { chromium, webkit } = playwright();
 
@@ -59,9 +59,9 @@ const PAGINAS = [
   ], []],
   ['/negocios', fechaLegal('/negocios', 'Última actualización: 12 de noviembre de 2026 · Versión 2026-11-05'), [
     /Las cuentas de entidad no pagan cuota, ni ahora ni más adelante: Klendar no les cobrará por publicar ni por las funciones que hoy tienen\. Si algún día hubiera funciones nuevas de pago, serían opcionales y la Entidad podría seguir usando gratis todo lo demás\./,
-    /y los del 5 de noviembre de 2026 \(apartado 2 bis\), desde el 20 de noviembre de 2026: 15 días/,
-    /y que las cuentas de entidad no paguen cuota, ni ahora ni más adelante \(apartado 3 bis\), también, porque solo favorece a la Entidad\./,
-    /Versión\s+Publicada\s+Se aplica desde\s+(?:.+\n\s*){0,8}?2026-11-05\s+5-11-2026\s+20-11-2026\s+2026-11-04\s+4-11-2026\s+19-11-2026 \(sin «Conecta tu agenda», que se retiró el 12-11-2026\)\s+2026-11-03-b\s+3-11-2026\s+18-11-2026/,
+    soloSinTEXTOS1(/y los del 5 de noviembre de 2026 \(apartado 2 bis\), desde el 20 de noviembre de 2026: 15 días/),
+    soloSinTEXTOS1(/y que las cuentas de entidad no paguen cuota, ni ahora ni más adelante \(apartado 3 bis\), también, porque solo favorece a la Entidad\./),
+    /Versión\s+Publicada\s+Se aplica desde\s+(?:.+\n\s*){0,14}?2026-11-05\s+5-11-2026\s+20-11-2026\s+2026-11-04\s+4-11-2026\s+19-11-2026 \(sin «Conecta tu agenda», que se retiró el 12-11-2026\)\s+2026-11-03-b\s+3-11-2026\s+18-11-2026/,
     /4 de noviembre de 2026: Cuentas de entidad \(apartado 3 bis\): no pagan cuota, ni ahora ni más adelante[\s\S]*?se aplica al publicarse, sin los 15 días de aviso\./,
   ], [
     /Mientras Klendar no diga otra cosa, las cuentas de entidad no pagan cuota/,
@@ -71,9 +71,9 @@ const PAGINAS = [
   ]],
   ['/en/business-terms', fechaLegal('/en/business-terms', 'Last updated: 12 November 2026 · Version 2026-11-05'), [
     /Organisation accounts pay no fee, now or later: Klendar will not charge them for publishing or for the features they have today\. If paid features are ever added, they will be optional and the Organisation may keep using everything else for free\./,
-    /and those of 5 November 2026 \(section 2a\) from 20 November 2026: 15 days/,
-    /and so does the fact that organisation accounts pay no fee, now or later \(section 3a\), as it only benefits the Organisation\./,
-    /Version\s+Published\s+Applies from\s+(?:.+\n\s*){0,8}?2026-11-05\s+5 Nov 2026\s+20 Nov 2026\s+2026-11-04\s+4 Nov 2026\s+19 Nov 2026 \(without “Connect your calendar”, withdrawn on 12 Nov 2026\)\s+2026-11-03-b\s+3 Nov 2026\s+18 Nov 2026/,
+    soloSinTEXTOS1(/and those of 5 November 2026 \(section 2a\) from 20 November 2026: 15 days/),
+    soloSinTEXTOS1(/and so does the fact that organisation accounts pay no fee, now or later \(section 3a\), as it only benefits the Organisation\./),
+    /Version\s+Published\s+Applies from\s+(?:.+\n\s*){0,14}?2026-11-05\s+5 Nov 2026\s+20 Nov 2026\s+2026-11-04\s+4 Nov 2026\s+19 Nov 2026 \(without “Connect your calendar”, withdrawn on 12 Nov 2026\)\s+2026-11-03-b\s+3 Nov 2026\s+18 Nov 2026/,
     /4 November 2026: Organisation accounts \(section 3a\): they pay no fee, now or later[\s\S]*?so it applies on publication, without the 15 days' notice\./,
   ], [
     /Until Klendar says otherwise, organisation accounts pay no fee/,
@@ -91,7 +91,7 @@ async function legales(nav, nombre, t, vp) {
   for (const [ruta, fecha, esperas, nunca] of PAGINAS) {
     const r = await p.goto(`${BASE}${ruta}`);
     await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
-    const txt = `${await p.locator('body').innerText()}
+    const txt = `${await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })}
 ${await p.locator('body').textContent()}`.replace(/ /g, ' ');
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
     if (fecha) ok(txt.includes(fecha), `${nombre}/${t} ${ruta}: «${fecha}»`);

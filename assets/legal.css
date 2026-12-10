@@ -1,0 +1,14 @@
+/* Textos legales por capas (PA-15, legal_textos1.py): «Lo esencial» arriba y
+   los temas del apartado 2 y el historial, que se abren y se cierran. Plegado
+   no es oculto: todo está en la página (Chrome y Edge abren el tema al buscar
+   con Ctrl+F). Solo la enlazan las páginas que lo usan; sin caché de un año
+   (no está en `_headers`), así que basta con cambiar su `?v=`. */
+.doc .esencial { background: var(--soft); border-radius: 14px; padding: 4px 18px 14px; margin: 8px 0 12px; }
+.doc .esencial h2 { margin-top: 18px; }
+.doc .esencial li { margin: 6px 0; }
+.doc details.capa { border: 1px solid var(--glass-border); border-radius: 12px; margin: 10px 0; padding: 0 14px; }
+.doc details.capa > summary { cursor: pointer; font-weight: 700; font-size: 16px; padding: 12px 0; min-height: 44px; box-sizing: border-box; }
+.doc details.capa > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+.doc details.capa[open] > summary { border-bottom: 1px solid var(--glass-border); margin-bottom: 4px; }
+.doc details.capa > table { margin-top: 4px; }
+.doc details.capa > ul { padding-left: 20px; }

@@ -362,8 +362,8 @@
   },
   "rellenar-desde": {
    "q": "Je peux remplir une publication à partir d’une photo, d’un lien ou d’un texte ?",
-   "a": "Oui. Quand tu crées une publication, touche « Remplir à partir de… » et choisis une photo de ton affiche, le lien de la page de ton événement ou un texte que tu as (un WhatsApp, par exemple) ; dans « Carte », prends ta carte en photo. Le formulaire se remplit et, s’il y a plusieurs événements, une liste s’affiche pour les vérifier un par un. C’est une IA qui le lit (Claude, d’Anthropic, États-Unis et d’autres pays) : vérifie le résultat, car elle peut se tromper, et regarde bien ce qui est signalé et les allergènes. Si un lien ne peut pas être lu (souvent Instagram ou Facebook), utilise une capture d’écran. Rien n’est publié sans toi et ce que tu envoies n’est pas conservé, sauf si tu utilises la photo ou l’image de la page comme image. Si tu préfères éviter, écris à la main : les autorisations se retirent dans Réglages.",
-   "v": "ec54888061"
+   "a": "Oui. Quand tu crées une publication, touche « Remplir avec une photo, un lien ou un texte » et choisis une photo de ton affiche, le lien de la page de ton événement ou un texte que tu as (un WhatsApp, par exemple) ; dans « Carte », prends ta carte en photo. Le formulaire se remplit et, s’il y a plusieurs événements, une liste s’affiche pour les vérifier un par un. C’est une IA qui le lit (Claude, d’Anthropic, États-Unis et d’autres pays) : vérifie le résultat, car elle peut se tromper, et regarde bien ce qui est signalé et les allergènes. Si un lien ne peut pas être lu (souvent Instagram ou Facebook), utilise une capture d’écran. Rien n’est publié sans toi et ce que tu envoies n’est pas conservé, sauf si tu utilises la photo ou l’image de la page comme image. Si tu préfères éviter, écris à la main : les autorisations se retirent dans Réglages.",
+   "v": "eda80d3433"
   },
   "ayudas-ia": {
    "q": "Quelles aides IA y a-t-il pour mon établissement ?",

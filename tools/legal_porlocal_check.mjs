@@ -8,7 +8,7 @@
 //   SUPABASE_BLOQUEADO=1 PORT=8871 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_porlocal_check.mjs
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { PORLOCAL, fechaLegal } from './_fecha_ia.mjs';
+import { PORLOCAL, fechaLegal, soloSinTEXTOS1 } from './_fecha_ia.mjs';
 
 if (!PORLOCAL) {
   console.log('PORLOCAL_DESDE = None en legal_porlocal.py: no hay textos nuevos que mirar.');
@@ -45,18 +45,18 @@ const PAGINAS = [
     /Se pausa la suscripción de ese local; los demás locales no cambian\./,
     /la suscripción de ese local que pagaba quien lo tenía no se renueva/,
     /La suscripción de ese local se cancela en ese momento\./,
-    new RegExp(`Que cada local tenga su propia suscripción y pague la cuota entera, sin descuento por número de locales \\(apartados 3 bis, 4 y 5\\), publicado el mismo día, también se aplica desde el ${esc(AP_ES)}\\.`),
+    soloSinTEXTOS1(new RegExp(`Que cada local tenga su propia suscripción y pague la cuota entera, sin descuento por número de locales \\(apartados 3 bis, 4 y 5\\), publicado el mismo día, también se aplica desde el ${esc(AP_ES)}\\.`)),
     new RegExp(`${V}\\s+${corto(pub)}\\s+${corto(aplica)}`),
-    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,15}?${PORLOCAL.es}: Cada local paga lo suyo \\(apartados 3 bis, 4 y 5\\)[^\\n]+Se aplica desde el ${esc(AP_ES)}, 15 días después de publicarlo y avisar\\.`),
+    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,21}?${PORLOCAL.es}: Cada local paga lo suyo \\(apartados 3 bis, 4 y 5\\)[^\\n]+Se aplica desde el ${esc(AP_ES)}, 15 días después de publicarlo y avisar\\.`),
   ], ES, FUERA_ES],
   ['/en/business-terms', fechaLegal('/en/business-terms', `Last updated: ${PORLOCAL.en} · Version ${PORLOCAL.version}`), [
     new RegExp(`4\\. Free trial, pricing and invoicing[\\s\\S]+?${esc(EN)} Taking it out, changing the payment method, pausing it, cancelling it or transferring the venue only affects that venue\\. Klendar may offer one-off discounts with a promotion code`),
     /That venue's subscription is paused; the other venues don't change\./,
     /the subscription for that venue that the previous holder paid doesn't renew/,
     /That venue's subscription is cancelled at that moment\./,
-    new RegExp(`Each venue having its own subscription and paying the full fee, with no discount for the number of venues \\(sections 3a, 4 and 5\\), published the same day, also applies from ${esc(AP_EN)}\\.`),
+    soloSinTEXTOS1(new RegExp(`Each venue having its own subscription and paying the full fee, with no discount for the number of venues \\(sections 3a, 4 and 5\\), published the same day, also applies from ${esc(AP_EN)}\\.`)),
     new RegExp(`${V}\\s+${cortoEn(pub)}\\s+${cortoEn(aplica)}`),
-    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,15}?${PORLOCAL.en}: Each venue pays its own way \\(sections 3a, 4 and 5\\)[^\\n]+It applies from ${esc(AP_EN)}, 15 days after publishing it and notifying you\\.`),
+    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,21}?${PORLOCAL.en}: Each venue pays its own way \\(sections 3a, 4 and 5\\)[^\\n]+It applies from ${esc(AP_EN)}, 15 days after publishing it and notifying you\\.`),
   ], EN, FUERA_EN],
 ];
 const OTRAS = ['/aviso-legal', '/privacidad', '/terminos', '/en/legal-notice', '/en/privacy', '/en/terms'];
@@ -69,7 +69,7 @@ async function legales(nav, nombre, t, vp) {
   for (const [ruta, fecha, esperas, frase, fuera] of PAGINAS) {
     const r = await p.goto(`${BASE}${ruta}`);
     await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; }));
-    const txt = (await p.locator('body').innerText()).replace(/ /g, ' ');
+    const txt = (await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })).replace(/ /g, ' ');
     // Lo de antes solo puede seguir en el historial de cambios (no se reescribe).
     const vigente = txt.split(/Historial de cambios|Change history/)[0];
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
@@ -82,7 +82,7 @@ async function legales(nav, nombre, t, vp) {
   }
   for (const ruta of OTRAS) {
     await p.goto(`${BASE}${ruta}`);
-    const txt = await p.locator('body').innerText();
+    const txt = await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; });
     ok(!/Cada local paga lo suyo|Each venue pays its own way/.test(txt), `${nombre}/${t} ${ruta}: no lo dice`);
   }
   ok(errores.length === 0, `${nombre}/${t}: sin errores de JavaScript (${errores.join(' | ')})`);

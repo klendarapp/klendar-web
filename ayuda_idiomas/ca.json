@@ -362,8 +362,8 @@
   },
   "rellenar-desde": {
    "q": "Puc omplir una publicació des d'una foto, un enllaç o un text?",
-   "a": "Sí. Quan crees una publicació, prem «Omple-ho des de…» i tria una foto del teu cartell, l'enllaç de la pàgina del teu esdeveniment o un text que tinguis (un WhatsApp, per exemple); a «Carta», fes fotos a la teva carta. S'omple el formulari i, si hi ha diversos esdeveniments, surt una llista per revisar-los un per un. Ho llegeix una IA (Claude, d'Anthropic, EUA i altres països): revisa-ho, perquè es pot equivocar, i mira bé el que està marcat i els al·lèrgens. Si un enllaç no es pot llegir (Instagram o Facebook, moltes vegades), fes servir una captura. No es publica res sense tu i no es desa el que envies, tret que facis servir la foto o la imatge de la pàgina com a imatge. Si prefereixes que no, escriu a mà: els permisos es treuen a Configuració.",
-   "v": "ec54888061"
+   "a": "Sí. Quan crees una publicació, prem «Omple-ho amb una foto, un enllaç o un text» i tria una foto del teu cartell, l'enllaç de la pàgina del teu esdeveniment o un text que tinguis (un WhatsApp, per exemple); a «Carta», fes fotos a la teva carta. S'omple el formulari i, si hi ha diversos esdeveniments, surt una llista per revisar-los un per un. Ho llegeix una IA (Claude, d'Anthropic, EUA i altres països): revisa-ho, perquè es pot equivocar, i mira bé el que està marcat i els al·lèrgens. Si un enllaç no es pot llegir (Instagram o Facebook, moltes vegades), fes servir una captura. No es publica res sense tu i no es desa el que envies, tret que facis servir la foto o la imatge de la pàgina com a imatge. Si prefereixes que no, escriu a mà: els permisos es treuen a Configuració.",
+   "v": "eda80d3433"
   },
   "ayudas-ia": {
    "q": "Quines ajudes d'IA hi ha per al meu negoci?",

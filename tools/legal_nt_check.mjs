@@ -31,7 +31,7 @@
 // Con BASE=https://klendar.app … --en-vivo mira lo publicado (Supabase, simulado igual).
 import { readFileSync } from 'node:fs';
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { fechaLegal } from './_fecha_ia.mjs';
+import { fechaLegal, soloSinTEXTOS1 } from './_fecha_ia.mjs';
 import { NUNCA_PRECIO, PRECIOS_APAGADO, segunPrecios } from './_precios.mjs';
 
 const { chromium, webkit } = playwright();
@@ -52,7 +52,7 @@ const YA_NO_EN = [/charged separately and you request it by email/, /Publication
 const PAGINAS = [
   ['/normas', fechaLegal('/normas', 'Última actualización: 5 de noviembre de 2026 · Versión 2026-09-29'), [
     /Para todo el mundo\s*Tolerancia cero\. En Klendar no se admite ningún contenido objetable ni ninguna conducta abusiva\. Lo retiramos y, según la gravedad, avisamos, suspendemos o damos de baja a quien lo publica\./,
-    /Revisamos las denuncias en un plazo máximo de 72 horas \(24 horas si es contenido objetable, afecta a menores o es claramente ilegal\)\./,
+    soloSinTEXTOS1(/Revisamos las denuncias en un plazo máximo de 72 horas \(24 horas si es contenido objetable, afecta a menores o es claramente ilegal\)\./),
     /En la app también puedes denunciar el perfil de una persona \(su nombre o su foto\), desde su reseña o desde tu lista de amigos\./,
     /Las preguntas a los negocios son anónimas, y siguen siéndolo: en la app puedes bloquear a quien ha hecho una pregunta sin llegar a saber quién es\. Solo dejas de ver sus preguntas: no cambia nada con tus amigos ni con las reseñas\. Si lo bloquea quien gestiona el negocio, además no puede volver a preguntarle\. No se le avisa\./,
     /5 de noviembre de 2026: Para todo el mundo: tolerancia cero con el contenido objetable y la conducta abusiva\./,
@@ -61,7 +61,7 @@ const PAGINAS = [
   ], [/24 horas si afectan a menores/, /el nombre o la foto de un perfil/], []],
   ['/en/community-guidelines', fechaLegal('/en/community-guidelines', 'Last updated: 5 November 2026 · Version 2026-09-29'), [
     /For everyone\s*Zero tolerance\. Klendar doesn't allow objectionable content or abusive behaviour of any kind\. We remove it and, depending on how serious it is, we warn, suspend or close the account of whoever posted it\./,
-    /We review reports within 72 hours at most \(24 hours if it's objectionable content, involves minors or is clearly illegal\)\./,
+    soloSinTEXTOS1(/We review reports within 72 hours at most \(24 hours if it's objectionable content, involves minors or is clearly illegal\)\./),
     /In the app you can also report someone's profile \(their name or photo\), from their review or your friends list\./,
     /Questions to businesses are anonymous, and they stay that way: in the app you can block whoever asked a question without ever finding out who they are\. You just stop seeing their questions: nothing changes with your friends or with reviews\. If someone who runs the business blocks them, they also can't ask it anything else\. They aren't told\./,
     /5 November 2026: For everyone: zero tolerance for objectionable content and abusive behaviour\./,
@@ -86,13 +86,13 @@ const PAGINAS = [
   ], [], []],
   ['/negocios', fechaLegal('/negocios', 'Última actualización: 12 de noviembre de 2026 · Versión 2026-11-05'), [
     /\(1\) hoy no se vende ninguna posición: si algún día se ofrece destacar publicaciones de pago, saldrán primero en Descubre y en la lista de Explorar, siempre con la etiqueta «Destacado», y lo avisaremos antes con el plazo de estas condiciones; en las selecciones/,
-    /los del 5 de noviembre de 2026 \(apartado 2 bis\), desde el 20 de noviembre de 2026:/,
+    soloSinTEXTOS1(/los del 5 de noviembre de 2026 \(apartado 2 bis\), desde el 20 de noviembre de 2026:/),
     /2026-11-05\s+5-11-2026\s+20-11-2026\s+2026-11-04\s+4-11-2026\s+19-11-2026/,
     /5 de noviembre de 2026: Cómo se ordena lo que se ve \(apartado 2 bis\): hoy no se vende ninguna posición;[^\n]*?Se aplica desde el 20 de noviembre de 2026\./,
   ], [/\(1\) en Descubre y en la lista de Explorar, lo destacado de pago/], []],
   ['/en/business-terms', fechaLegal('/en/business-terms', 'Last updated: 12 November 2026 · Version 2026-11-05'), [
     /\(1\) no position is sold today: if paid featured publications are ever offered, they will come first in Discover and the Explore list, always labelled “Featured”, and we'll give notice first within the period in these terms; in the collections/,
-    /those of 5 November 2026 \(section 2a\) from 20 November 2026:/,
+    soloSinTEXTOS1(/those of 5 November 2026 \(section 2a\) from 20 November 2026:/),
     /2026-11-05\s+5 Nov 2026\s+20 Nov 2026\s+2026-11-04\s+4 Nov 2026\s+19 Nov 2026/,
     /5 November 2026: How what people see is ordered \(section 2a\): no position is sold today;[^\n]*?It applies from 20 November 2026\./,
   ], [/\(1\) in Discover and in the Explore list, paid featured placements/], []],
@@ -160,7 +160,7 @@ async function paginas(nav, nombre, t, vp) {
   for (const [ruta, cabecera, esperas, nunca, enlaces] of PAGINAS) {
     const r = await p.goto(`${BASE}${ruta}`);
     await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
-    const txt = `${await p.locator('body').innerText()}
+    const txt = `${await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })}
 ${await p.locator('body').textContent()}`.replace(/ /g, ' ');
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
     ok(txt.includes(cabecera), `${nombre}/${t} ${ruta}: «${cabecera}»`);

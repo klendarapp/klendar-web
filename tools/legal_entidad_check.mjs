@@ -7,7 +7,7 @@
 //   SUPABASE_BLOQUEADO=1 PORT=8871 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_entidad_check.mjs
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { ENTIDAD, PORLOCAL, fechaLegal } from './_fecha_ia.mjs';
+import { ENTIDAD, PORLOCAL, fechaLegal, soloSinTEXTOS1 } from './_fecha_ia.mjs';
 
 if (!ENTIDAD) {
   console.log('ENTIDAD_DESDE = None en legal_entidad.py: no hay textos nuevos que mirar.');
@@ -43,15 +43,15 @@ const EN = sinOtros("If a Business that already pays gets an organisation accoun
 const PAGINAS = [
   ['/negocios', fechaLegal('/negocios', `Última actualización: ${ENTIDAD.es} · Versión ${ENTIDAD.version}`), [
     new RegExp(`3 bis\\. Cuentas de entidad[\\s\\S]+?todo lo demás\\.\\s+${esc(ES)}\\s+3 ter\\. Bonos`),
-    new RegExp(`Lo de un Negocio que ya paga y pasa a tener cuenta de entidad \\(apartado 3 bis\\), publicado el mismo día, también se aplica desde el ${esc(AP_ES)}\\.`),
+    soloSinTEXTOS1(new RegExp(`Lo de un Negocio que ya paga y pasa a tener cuenta de entidad \\(apartado 3 bis\\), publicado el mismo día, también se aplica desde el ${esc(AP_ES)}\\.`)),
     new RegExp(`${V}\\s+${corto(pub)}\\s+${corto(aplica)}`),
-    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,16}?${ENTIDAD.es}: Cuentas de entidad \\(apartado 3 bis\\): si un Negocio que ya paga[^\\n]+Se aplica desde el ${esc(AP_ES)}, 15 días después de publicarlo y avisar\\.`),
+    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,22}?${ENTIDAD.es}: Cuentas de entidad \\(apartado 3 bis\\): si un Negocio que ya paga[^\\n]+Se aplica desde el ${esc(AP_ES)}, 15 días después de publicarlo y avisar\\.`),
   ], ES],
   ['/en/business-terms', fechaLegal('/en/business-terms', `Last updated: ${ENTIDAD.en} · Version ${ENTIDAD.version}`), [
     new RegExp(`3a\\. Organisation accounts[\\s\\S]+?everything else for free\\.\\s+${esc(EN)}\\s+3b\\. Passes`),
-    new RegExp(`What happens when a Business that already pays gets an organisation account \\(section 3a\\), published the same day, also applies from ${esc(AP_EN)}\\.`),
+    soloSinTEXTOS1(new RegExp(`What happens when a Business that already pays gets an organisation account \\(section 3a\\), published the same day, also applies from ${esc(AP_EN)}\\.`)),
     new RegExp(`${V}\\s+${cortoEn(pub)}\\s+${cortoEn(aplica)}`),
-    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,16}?${ENTIDAD.en}: Organisation accounts \\(section 3a\\): if a Business that already pays[^\\n]+It applies from ${esc(AP_EN)}, 15 days after publishing it and notifying you\\.`),
+    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,22}?${ENTIDAD.en}: Organisation accounts \\(section 3a\\): if a Business that already pays[^\\n]+It applies from ${esc(AP_EN)}, 15 days after publishing it and notifying you\\.`),
   ], EN],
 ];
 // Las demás no lo dicen (ni cambian de fecha por esto).
@@ -65,7 +65,7 @@ async function legales(nav, nombre, t, vp) {
   for (const [ruta, fecha, esperas, frase] of PAGINAS) {
     const r = await p.goto(`${BASE}${ruta}`);
     await p.evaluate(() => document.querySelectorAll('details').forEach((x) => { x.open = true; }));
-    const txt = (await p.locator('body').innerText()).replace(/ /g, ' ');
+    const txt = (await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })).replace(/ /g, ' ');
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
     ok(txt.includes(fecha), `${nombre}/${t} ${ruta}: «${fecha}»`);
     for (const re of esperas) ok(re.test(txt), `${nombre}/${t} ${ruta}: ${re.source.slice(0, 70)}`);
@@ -75,7 +75,7 @@ async function legales(nav, nombre, t, vp) {
   }
   for (const ruta of OTRAS) {
     await p.goto(`${BASE}${ruta}`);
-    const txt = await p.locator('body').innerText();
+    const txt = await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; });
     ok(!/pasa a tener cuenta de entidad|gets an organisation account/.test(txt), `${nombre}/${t} ${ruta}: no lo dice`);
   }
   ok(errores.length === 0, `${nombre}/${t}: sin errores de JavaScript (${errores.join(' | ')})`);

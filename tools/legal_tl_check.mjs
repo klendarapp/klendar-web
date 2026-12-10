@@ -23,7 +23,7 @@
 //   BASE=http://localhost:8871 PW=<ruta a playwright> OUT=<carpeta> node tools/legal_tl_check.mjs
 import { mkdirSync } from 'node:fs';
 import { playwright, REF, SUPA, servidorSeguro } from './_supabase_simulado.mjs';
-import { fechaLegal } from './_fecha_ia.mjs';
+import { fechaLegal, soloSinTEXTOS1 } from './_fecha_ia.mjs';
 
 const { chromium, webkit } = playwright();
 
@@ -94,13 +94,13 @@ const PAGINAS = [
   ['/negocios', fechaLegal('/negocios', 'Última actualización: 12 de noviembre de 2026'), [
     /3 undecies\. Te aviso cuando esté listo/,
     /Solo marcarás «Listo» cuando el pedido lo esté de verdad/,
-    /los del 20 de octubre de 2026 \(apartados 2 bis, 3 y 3 undecies\), desde el 4 de noviembre de 2026/,
+    soloSinTEXTOS1(/los del 20 de octubre de 2026 \(apartados 2 bis, 3 y 3 undecies\), desde el 4 de noviembre de 2026/),
     /Te aviso cuando esté listo \(apartado 3 undecies nuevo\).*Se aplica desde el 4 de noviembre de 2026\./,
   ]],
   ['/en/business-terms', fechaLegal('/en/business-terms', 'Last updated: 12 November 2026'), [
     /3j\. Ready alert/,
     /You will only mark “Ready” when the order really is ready/,
-    /those of 20 October 2026 \(sections 2a, 3 and 3j\) from 4 November 2026/,
+    soloSinTEXTOS1(/those of 20 October 2026 \(sections 2a, 3 and 3j\) from 4 November 2026/),
     /Ready alert \(new section 3j\).*It applies from 4 November 2026\./,
   ]],
   ['/terminos', fechaLegal('/terminos', 'Última actualización: 12 de noviembre de 2026'), [
@@ -119,7 +119,7 @@ const PAGINAS = [
     /Todo se borra a las 6:00 \(hora del local\)/,
     /y tu pedido de «Te aviso cuando esté listo» \(está listo, el local lo quitó o terminó por hoy\)/,
     /«Tu pedido está listo»: lo acabas de pedir en el mostrador/,
-    /si usa «Te aviso cuando esté listo», el código de su cartel y cuántos pedidos avisó cada día y la espera media \(solo números\)/,
+    soloSinTEXTOS1(/si usa «Te aviso cuando esté listo», el código de su cartel y cuántos pedidos avisó cada día y la espera media \(solo números\)/),
   ]],
   ['/en/privacy', fechaLegal('/en/privacy', 'Last updated: 12 November 2026'), [
     /Ready alert\s+If you ask a venue to tell you when your order is ready/,
@@ -154,7 +154,7 @@ async function legales(nav, nombre, t, vp) {
     await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
     // innerText (con los saltos entre celdas) y textContent (las pestañas
     // ocultas del centro de ayuda).
-    const txt = `${await p.locator('body').innerText()}
+    const txt = `${await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })}
 ${await p.locator('body').textContent()}`.replace(/ /g, ' ');
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
     if (fecha) ok(txt.includes(fecha), `${nombre}/${t} ${ruta}: «${fecha}»`);
