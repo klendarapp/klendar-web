@@ -68,9 +68,11 @@ ok('la CSP de /* en _headers es CSP_PUBLICA', enCab === CSP_PUBLICA, `${enCab}\n
 ok('el middleware pone CSP_PUBLICA', /'content-security-policy': CSP_PUBLICA/.test(mw));
 ok('sin Content-Security-Policy-Report-Only en _headers', !/Report-Only/i.test(cab.replace(/^#.*$/gm, '')));
 ok('sin report-only en el middleware (salvo para quitarla)', !/'content-security-policy-report-only':/.test(mw));
-for (const d of ["script-src 'self'", 'https://challenges.cloudflare.com', 'https://api.mapbox.com', 'https://static.cloudflareinsights.com', "worker-src 'self' blob:", "base-uri 'self'", "object-src 'none'", "frame-ancestors 'none'"]) {
+for (const d of ["script-src 'self'", 'https://challenges.cloudflare.com', 'https://api.mapbox.com', "worker-src 'self' blob:", "base-uri 'self'", "object-src 'none'", "frame-ancestors 'none'"]) {
   ok(`CSP_PUBLICA con ${d}`, CSP_PUBLICA.includes(d));
 }
+// EIPD PA-25 (10-12): sin el contador de Cloudflare Web Analytics.
+ok('CSP_PUBLICA sin static.cloudflareinsights.com', !CSP_PUBLICA.includes('cloudflareinsights'));
 const todas = [...cab.matchAll(/^ {2}Content-Security-Policy: (.+)$/gm)].map((m) => m[1]).concat([CSP_PUBLICA, CSP_WIDGET, CSP_ADMIN]);
 for (const c of todas) {
   const s = /(?:^|;)\s*script-src\s([^;]*)/.exec(c)?.[1] || '';

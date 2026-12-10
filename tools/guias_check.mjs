@@ -131,8 +131,9 @@ const ultima = (fn) => pedidas.filter((p) => p.u.endsWith(`/rpc/${fn}`)).pop()?.
   const zona = await pagina(`/guia/navidad?celda=${celda}&km=10`);
   ok('2. la zona de Descubre: «Navidad en Málaga» y lo de 10 km (más la mitad de la celda)', zona.h.includes('<h1>Navidad en Málaga</h1>')
     && ultima('guide_offers')?.p_filters?.radius_m === 10000 + KCe.margenM(celda) && ultima('guide_offers')?.p_lat === KCe.centro(celda).lat);
+  // Sin contador en ninguna (EIPD PA-25, 10-12: antes la general lo llevaba).
   ok('2. …la misma para toda la celda: en caché compartida, sin buscadores ni contador', /public/.test(zona.r.headers.get('cache-control')) && zona.h.includes('noindex')
-    && !zona.h.includes('cloudflareinsights') && sinZona.h.includes('cloudflareinsights'));
+    && !zona.h.includes('cloudflareinsights') && !sinZona.h.includes('cloudflareinsights'));
   ok('2. …los filtros conservan la celda', zona.h.includes(`?celda=${celda}&amp;km=10&amp;cuando=`));
   ok('2. …recupera la zona guardada solo sin municipio', zona.h.includes('/assets/recupera-zona.js?v=2') && !(await pagina('/guia/navidad/malaga')).h.includes('recupera-zona'));
   const conexion = await pagina('/guia/navidad', 'es', new Request('https://klendar.app/guia/navidad', { cf: { country: 'ES', latitude: '36.7', longitude: '-4.4' } }));

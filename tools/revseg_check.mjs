@@ -105,9 +105,11 @@ ok('Configuración usa key_set', /sp\.key_set/.test(admin));
   const enCab = /^\/\*\r?\n(?: {2}.*\r?\n)*? {2}Content-Security-Policy: (.+)$/m.exec(cab)?.[1]?.trim();
   ok('CSP obligatoria en /* de _headers', !!enCab);
   ok('la misma en el middleware', enCab === CSP_PUBLICA && /'content-security-policy': CSP_PUBLICA/.test(mw), `${enCab} / ${CSP_PUBLICA}`);
-  for (const d of ["script-src 'self'", 'https://challenges.cloudflare.com', 'https://api.mapbox.com', 'https://static.cloudflareinsights.com']) {
+  for (const d of ["script-src 'self'", 'https://challenges.cloudflare.com', 'https://api.mapbox.com']) {
     ok(`CSP con ${d}`, (enCab || '').includes(d));
   }
+  // EIPD PA-25 (10-12): el contador de Cloudflare Web Analytics, fuera.
+  ok('CSP sin static.cloudflareinsights.com', !(enCab || '').includes('cloudflareinsights'));
   ok("sin 'unsafe-inline' ni 'unsafe-eval' en la de /*", !/unsafe-(inline|eval)/.test(enCab || ''));
   ok('ya sin la de solo informe', !/^ {2}Content-Security-Policy-Report-Only:/m.test(cab));
 }

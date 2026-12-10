@@ -35,10 +35,12 @@ export function configure(env) {
 const BASE = 'https://klendar.app';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Cloudflare Web Analytics (sin cookies). En las páginas estáticas lo mete
- * Cloudflare solo; las que pintan las Functions no lo llevan, así que va aquí.
- * El token es público: Cloudflare lo escribe en el HTML de cada página. */
-export const CONTADOR = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2b00b2503582440ea0309eee67d10210"}'></script>`;
+/** El contador de visitas en el navegador: ninguno. Cloudflare Web Analytics
+ * (beacon.min.js) se quitó el 10-12 (EIPD PA-25, decisión de Iván n.º 10):
+ * las visitas se cuentan con las cifras del servidor (Cloudflare, panel de la
+ * zona). Se deja vacío para no tocar las páginas que lo ponían; el que mete
+ * Cloudflare en las estáticas lo quita el middleware. */
+export const CONTADOR = '';
 
 /** Los errores del navegador van a «Errores de la web» del admin
  * (assets/errores.js). Estas páginas no cargan config.js: la dirección y la

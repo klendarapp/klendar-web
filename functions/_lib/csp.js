@@ -7,9 +7,10 @@
 // admin, que comparte origen con lo público.
 //
 // - `script-src`: klendar.app; Turnstile (`challenges.cloudflare.com`, el
-//   reto anti-robots); Mapbox (`api.mapbox.com`, mapbox-gl.js de los mapas) y
-//   el contador de Cloudflare Web Analytics (`static.cloudflareinsights.com`,
-//   beacon.min.js). Sin 'unsafe-inline' ni 'unsafe-eval'.
+//   reto anti-robots) y Mapbox (`api.mapbox.com`, mapbox-gl.js de los mapas).
+//   Sin 'unsafe-inline' ni 'unsafe-eval'. El contador de Cloudflare Web
+//   Analytics (`static.cloudflareinsights.com`) ya no está (EIPD PA-25,
+//   10-12): ni en la página ni en la CSP.
 // - `worker-src 'self' blob:`: el mapa de Mapbox monta su worker desde un blob.
 // - `base-uri`, `object-src` y `frame-ancestors`, como antes.
 // - Nada de `style-src`, `connect-src`, `img-src` ni `default-src`: lo
@@ -28,7 +29,7 @@
 // nuevo en cada respuesta (`conNonce`) y nunca está en nuestro HTML: lo que
 // escriba un atacante en la página no lo sabe. Las zonas con sesión llevan
 // `no-transform` y Cloudflare no les mete nada: van sin nonce.
-export const CSP_PUBLICA = "script-src 'self' https://challenges.cloudflare.com https://api.mapbox.com https://static.cloudflareinsights.com; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; frame-ancestors 'none'";
+export const CSP_PUBLICA = "script-src 'self' https://challenges.cloudflare.com https://api.mapbox.com; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; frame-ancestors 'none'";
 
 /** La del widget (`/widget/<id>`): solo sus scripts y se deja enmarcar en
  * cualquier web (es para eso). */

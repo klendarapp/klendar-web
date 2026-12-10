@@ -29,7 +29,7 @@ const SEGURIDAD = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
   // CSP de scripts obligatoria (§4zzz-csp; antes, solo informe): solo los
-  // scripts de klendar.app, Turnstile, Mapbox y el contador de Cloudflare;
+  // scripts de klendar.app, Turnstile y Mapbox (sin contador desde el 10-12);
   // nada en línea. Sin <base> ajeno, sin plugins y sin iframes de fuera
   // (igual que X-Frame-Options). La misma que `/*` en `_headers`
   // (_lib/csp.js). El widget trae la suya.
@@ -150,11 +150,12 @@ export async function onRequest(ctx) {
   // Dónde se puede usar la ubicación y la cámara (solo klendar.app, sin
   // iframes): _lib/permisos.js.
   if (!cabeceras.has('permissions-policy')) cabeceras.set('permissions-policy', politicaPermisos(pathname));
-  // 5. Zonas con sesión (Tu cuenta, panel, admin): sin el contador de
-  //    Cloudflare. `no-transform` no basta: Pages lo mete igual en el HTML
-  //    estático (comprobado en producción, 2026-09-30), la CSP lo tendría que
-  //    bloquear y la consola se llenaría de avisos. Se quita aquí.
-  if (!head && conSesion && typeof HTMLRewriter === 'function' && /text\/html/i.test(cabeceras.get('content-type') || '')) {
+  // 5. Ninguna página lleva el contador de Cloudflare Web Analytics (EIPD
+  //    PA-25, 10-12; antes, solo las zonas con sesión). Mientras siga
+  //    encendido en el panel de Cloudflare, Pages lo mete en el HTML estático
+  //    (comprobado en producción, 2026-09-30; `no-transform` no basta) y la
+  //    CSP lo bloquearía con avisos en la consola. Se quita aquí.
+  if (!head && typeof HTMLRewriter === 'function' && /text\/html/i.test(cabeceras.get('content-type') || '')) {
     cabeceras.delete('content-length'); // el cuerpo cambia de tamaño
     const limpio = new HTMLRewriter()
       .on('script[src*="cloudflareinsights.com"]', { element: (el) => el.remove() })

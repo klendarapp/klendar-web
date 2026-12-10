@@ -13,7 +13,7 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), camera=(), microphone=()
-  Content-Security-Policy: script-src 'self' https://challenges.cloudflare.com https://api.mapbox.com https://static.cloudflareinsights.com; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; frame-ancestors 'none'
+  Content-Security-Policy: script-src 'self' https://challenges.cloudflare.com https://api.mapbox.com; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; frame-ancestors 'none'
 # Zonas con sesión (admin, panel, «Tu cuenta»). Cada zona va dos veces: la
 # página (`/panel`, sin barra desde el 11-11) y lo de dentro (`/panel/*`):
 # `/panel/*` no cubre `/panel`.
