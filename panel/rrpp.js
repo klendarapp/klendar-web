@@ -397,7 +397,8 @@ function rrppValidezTxt(until, hours) {
   return bi('El código vale hasta que termine el evento o la oferta.', 'The code is valid until the event or the offer ends.');
 }
 /** Las ofertas de RRPP: cuándo, hasta cuándo vale el código y el cupo que
- * le queda a cada RRPP. Abrir una la edita. */
+ * le queda a cada RRPP. Abrir una la edita. En la ficha de un RRPP, solo su
+ * cupo (flujo RRPP, 10-12: no el de los demás RRPP de esa oferta). */
 function rrppOfertasHtml(lista, vacio) {
   if (!lista.length) return `<p class="muted" style="margin:0">${esc(vacio)}</p>`;
   return table({
@@ -496,7 +497,7 @@ async function rrppFicha(v, id, noche = null) {
     </div>` : ''}
 
     <div class="card"><h2>${esc(bi('Sus ofertas', 'Their offers'))}</h2>
-      ${rrppOfertasHtml(r.offers || [], bi('No tiene ofertas de RRPP. En «Nueva oferta para RRPP», elige «Todos» o márcalo en «Solo algunos».',
+      ${rrppOfertasHtml((r.offers || []).map((o) => ({ ...o, promoters: (o.promoters || []).filter((x) => x.id === p.id) })), bi('No tiene ofertas de RRPP. En «Nueva oferta para RRPP», elige «Todos» o márcalo en «Solo algunos».',
         'They have no promoter offers. In “New offer for promoters”, choose “All” or tick them under “Only some”.'))}
     </div>
 

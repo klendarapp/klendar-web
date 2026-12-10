@@ -2937,6 +2937,11 @@ PAGES.publicar = async (v, modo) => {
             toast(cartelNoMotivo(offers.find((x) => x.id === id)));
             return;
           }
+          if (b.dataset.act === 'qr') {
+            b.closest('details')?.removeAttribute('open');
+            qrPublicacion(offers.find((x) => x.id === id), b);
+            return;
+          }
           if (b.dataset.act === 'delete') {
             // Con canjes validados la base no la borra: la archiva (los canjes
             // son del negocio y cuentan en el Informe). Se dice antes.
@@ -3130,6 +3135,49 @@ function cifrasRapidas(o) {
   }
   return `<p class="pub-cifras" translate="no">${partes.join('<span aria-hidden="true"> · </span>')}</p>`;
 }
+/** «Enseñar QR» de una publicación activa y abierta a todos (flujo RRPP,
+ * 10-12; como la app): el QR de su ficha a pantalla completa, para que
+ * alguien lo escanee en la calle o en la barra. Lo puede enseñar todo el
+ * equipo. En la web no se puede subir el brillo: fondo claro y la pantalla
+ * sin apagarse. Esc o «Cerrar» vuelven a donde estaba el foco. */
+function qrPublicacion(o, volver = null) {
+  if (!o) return;
+  const url = `${location.origin.replace('://www.', '://')}${I18N.web('/o', '/en/o')}/${encodeURIComponent(o.id)}`;
+  const caja = document.createElement('div');
+  caja.className = 'qr-pub-full';
+  caja.setAttribute('role', 'dialog');
+  caja.setAttribute('aria-modal', 'true');
+  caja.setAttribute('aria-labelledby', 'qr-pub-t');
+  caja.innerHTML = `
+    <button type="button" class="btn ghost qr-pub-cerrar" data-qr-cerrar>${esc(I18N.t('Cerrar'))}</button>
+    <div class="qr-pub-caja" role="img" aria-label="${esc(`${I18N.t('Código QR')}: ${o.title || ''}`)}"></div>
+    <h2 id="qr-pub-t">${esc(o.title || '')}</h2>
+    <p class="muted">${esc(BIZ?.name || '')}</p>
+    <p class="muted small">${esc(I18N.t('Escanéalo con la cámara del móvil: se abre en Klendar.'))}</p>`;
+  const qr = window.qrcode(0, 'M');
+  qr.addData(url);
+  qr.make();
+  caja.querySelector('.qr-pub-caja').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  document.body.appendChild(caja);
+  let despierta = null;
+  const pide = async () => {
+    if (despierta || document.visibilityState !== 'visible' || !navigator.wakeLock) return;
+    try { despierta = await navigator.wakeLock.request('screen'); } catch { despierta = null; }
+  };
+  pide();
+  document.addEventListener('visibilitychange', pide);
+  const cierra = () => {
+    document.removeEventListener('visibilitychange', pide);
+    document.removeEventListener('keydown', tecla);
+    if (despierta) despierta.release().catch(() => {});
+    caja.remove();
+    volver?.closest?.('.actions')?.querySelector('summary')?.focus();
+  };
+  const tecla = (ev) => { if (ev.key === 'Escape') cierra(); };
+  document.addEventListener('keydown', tecla);
+  caja.querySelector('[data-qr-cerrar]').onclick = cierra;
+  caja.querySelector('[data-qr-cerrar]').focus();
+}
 /** «Imprimir cartel» de una publicación (§4zzz-cartel): la página de la web,
  * en el idioma del panel (los ocho; la ficha del QR, en español o inglés). */
 const cartelPubUrl = (id) => `${I18N.web('/cartel', '/en/poster')}/${encodeURIComponent(id)}${['es', 'en'].includes(I18N.lang) ? '' : `?lang=${encodeURIComponent(I18N.lang)}`}`;
@@ -3157,8 +3205,12 @@ function accionesPub(o) {
   // (su QR no la abre sin el enlace de un RRPP).
   // «Imprimir cartel» (§4zzz-cartel): una exclusiva no tiene
   // (su QR no la enseñaría a quien pasa): el botón sigue y dice por qué.
+  // «Enseñar QR» (flujo RRPP, 10-12): una activa y abierta a todos, su QR a
+  // pantalla completa para que alguien la escanee en la calle o en la barra.
+  const ensenar = estadoPub(o) === 'activa' && o.audience === 'all' && seComparte(o)
+    ? `<button type="button" data-act="qr" data-id="${esc(o.id)}">${esc(I18N.t('Enseñar QR'))}</button>` : '';
   const difundir = seComparte(o) && o.audience !== 'promoters'
-    ? `<a href="${I18N.web('/historia/o', '/en/story/o')}/${esc(o.id)}" target="_blank" rel="noopener">Compartir en historias</a>
+    ? `${ensenar}<a href="${I18N.web('/historia/o', '/en/story/o')}/${esc(o.id)}" target="_blank" rel="noopener">Compartir en historias</a>
       ${cartelNoMotivo(o) ? `<button type="button" data-act="cartel-no" data-id="${esc(o.id)}">Imprimir cartel</button>`
     : `<a href="${esc(cartelPubUrl(o.id))}" target="_blank" rel="noopener">Imprimir cartel<span class="sr-only"> (${esc(bi('se abre en otra pestaña', 'opens in a new tab'))})</span></a>`}` : '';
   // El personal ve cifras, asistentes y lo que se comparte.

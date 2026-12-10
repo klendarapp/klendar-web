@@ -202,7 +202,8 @@ RUTAS.rrpp = async ([id], params) => {
           : `<p class="muted">${esc(url.replace(/^https?:\/\//, ''))}</p>`}
         ${otros.length ? '' : `<p class="muted">${esc([principal.label, rrppEstadoEnlace(principal)].filter(Boolean).join(' · '))}</p>`}
         ${funciona ? `<div class="acciones enlace-acc">
-          <button type="button" class="pill accent" id="rrpp-compartir">${ic('share')} ${esc(t('Compartir enlace'))}</button>
+          <a class="pill accent" id="rrpp-ensenar" href="/cuenta/rrpp-qr/${esc(id)}">${ic('qr_code_2')} ${esc(t('Enseñar mi QR'))}</a>
+          <button type="button" class="pill" id="rrpp-compartir">${ic('share')} ${esc(t('Compartir enlace'))}</button>
           <button type="button" class="pill" id="rrpp-copiar">${ic('content_copy')} ${esc(t('Copiar enlace'))}</button>
         </div>` : `<p class="aviso-error" id="rrpp-no-va">${ic('link_off')} ${esc(t(RRPP_NO_VA_ES))}</p>`}
         <p class="muted rrpp-horario">${horario.map((x) => esc(x)).join('<br>')}</p>
@@ -312,6 +313,138 @@ RUTAS.rrpp = async ([id], params) => {
       vuelve('');
     });
   };
+};
+
+// ── /cuenta/rrpp-qr[/<id>]: «Enseñar mi QR» a pantalla completa ───────────────
+// Flujo RRPP (decidido el 3-12, hecho el 10-12; como la app, PromoterQrScreen).
+// Arriba, el local («Sala Clamores ▾» si eres RRPP de varios); en medio, el QR
+// de UNA oferta de tu lista (`/o/<id>?rp=<código>`: quien lo escanea va directo
+// a su ficha con «Lista de Marta») y se pasa de lado entre tus ofertas, con
+// puntos debajo; la última tarjeta, «Toda mi lista» (`/rp/<código>`, solo ese
+// local). «Compartir enlace» comparte lo que se ve. Nunca junta locales. En la
+// web no se puede subir el brillo: fondo claro y la pantalla sin apagarse.
+RUTAS['rrpp-qr'] = async ([id]) => {
+  if (!exigeSesion(`rrpp-qr${id ? `/${id}` : ''}`)) return;
+  const [roles, ahora] = await Promise.all([
+    llamar('my_promoter_roles', {}).catch(() => []),
+    llamar('my_promoter_lists_now', {}).catch(() => []),
+  ]);
+  const mios = (roles || []).filter((r) => r && r.promoter_id);
+  if (!mios.length) {
+    pinta(pantallaVacia({ icono: 'group', titulo: t('No eres RRPP de ningún negocio.'), h: 'h1', botones: botonTuCuenta() }));
+    return;
+  }
+  // Sin uno concreto: el primero con la lista abierta (si no, el primero).
+  const abierta = (Array.isArray(ahora) ? ahora : []).find((x) => x && x.open)?.promoter_id;
+  const elegido = id && mios.some((r) => r.promoter_id === id) ? id : (abierta || mios[0].promoter_id);
+  if (id !== elegido) { irA(`rrpp-qr/${elegido}`, { reemplaza: true }); return; }
+  let d;
+  try {
+    d = await llamar('promoter_home', { p_promoter: elegido, p_night: null });
+  } catch (e) {
+    if (e.clave === 'not_found') {
+      pinta(pantallaVacia({ icono: 'group', titulo: t('Ya no eres RRPP de este local'), h: 'h1', botones: botonTuCuenta() }));
+      return;
+    }
+    throw e;
+  }
+  const b = d.business || {};
+  const enlaces = d.links || [];
+  const principal = enlaces.find((l) => l.state === 'ok') || enlaces[0] || null;
+  const vale = !!principal && d.status !== 'paused' && !['paused', 'expired', 'inactive'].includes(principal.state);
+  const base = location.origin.replace('://www.', '://');
+  const quedan = (o) => {
+    if (o.quota == null) return t('Sin límite');
+    const n = Math.max(Number(o.quota) - Number(o.used || 0), 0);
+    return n === 1 ? t('Queda 1 plaza en tu lista') : t('Quedan {n} plazas en tu lista').replace('{n}', n);
+  };
+  const tarjetas = !principal ? [] : [
+    ...(d.offers || []).filter((o) => o && o.live !== false).map((o) => ({
+      titulo: o.title || '', detalle: quedan(o), url: `${base}/o/${o.id}?rp=${principal.code}`, oferta: true,
+    })),
+    { titulo: t('Toda mi lista'), detalle: b.name || '', url: rrppEnlace(principal.code), oferta: false },
+  ];
+  const selector = mios.length > 1
+    ? `<label class="rrpp-qr-local"><span class="sr-only">${esc(t('Local'))}</span>
+        <select id="rrpp-qr-local">${mios.map((r) => `<option value="${esc(r.promoter_id)}"${r.promoter_id === elegido ? ' selected' : ''}>${esc(r.business_name || '')}</option>`).join('')}</select></label>`
+    : `<b class="rrpp-qr-local">${esc(b.name || '')}</b>`;
+  const cerrada = principal?.state === 'closed' ? rrppAbre(principal.opens_at) : '';
+  const deCuantas = (i, x) => `${i + 1} / ${tarjetas.length}: ${x.titulo}`;
+  pinta(`
+    <div class="rrpp-qr-full">
+      <div class="rrpp-qr-cab">
+        <a class="rrpp-qr-cerrar" href="/cuenta/rrpp/${esc(elegido)}">${esc(t('Cerrar'))}</a>
+        <h1 class="sr-only">${esc(t('Enseñar mi QR'))}</h1>
+        ${selector}
+      </div>
+      ${!principal ? `<p class="muted rrpp-qr-nada">${esc(t('Ahora mismo no tienes ningún enlace: pídeselo al negocio.'))}</p>` : `
+      <div class="rrpp-qr-tiras${vale ? '' : ' caducado'}" id="rrpp-qr-tiras" tabindex="0" role="region" aria-label="${esc(t('Tus QR'))}">
+        ${tarjetas.map((x, i) => `<section class="rrpp-qr-tj" aria-label="${esc(deCuantas(i, x))}">
+          <div class="qr" data-url="${esc(x.url)}" role="img" aria-label="${esc(vale ? `${t('QR del enlace de RRPP')}: ${x.titulo}` : t(RRPP_NO_VA_ES))}"></div>
+          <h2>${x.oferta ? '' : `${ic('group')} `}${esc(x.titulo)}</h2>
+          ${x.detalle ? `<p class="muted">${esc(x.detalle)}</p>` : ''}
+        </section>`).join('')}
+      </div>
+      ${tarjetas.length > 1 ? `<div class="rrpp-qr-puntos">${tarjetas.map((x, i) => `<button type="button" data-rrpp-punto="${i}" aria-label="${esc(deCuantas(i, x))}"${i ? '' : ' aria-current="true"'}></button>`).join('')}</div>` : ''}
+      ${cerrada ? `<p class="muted rrpp-qr-nota">${esc(cerrada)}</p>` : ''}
+      ${vale ? `<button type="button" class="pill accent" id="rrpp-qr-compartir">${ic('share')} ${esc(t('Compartir enlace'))}</button>`
+    : `<p class="aviso-error">${ic('link_off')} ${esc(t(RRPP_NO_VA_ES))}</p>`}`}
+    </div>`);
+  $$('.rrpp-qr-tj .qr').forEach((caja) => {
+    const qr = window.qrcode(0, 'M');
+    qr.addData(caja.dataset.url);
+    qr.make();
+    caja.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  });
+  const local = $('#rrpp-qr-local');
+  if (local) local.onchange = (ev) => irA(`rrpp-qr/${ev.target.value}`, { reemplaza: true });
+  // Lo de debajo no se mueve (ni su barra de desplazamiento ocupa sitio).
+  document.documentElement.classList.add('rrpp-qr-abierto');
+  alSalir(() => document.documentElement.classList.remove('rrpp-qr-abierto'));
+  // La pantalla sin apagarse mientras se enseña.
+  let despierta = null;
+  const pide = async () => {
+    if (despierta || document.visibilityState !== 'visible' || !navigator.wakeLock) return;
+    try {
+      despierta = await navigator.wakeLock.request('screen');
+      despierta.addEventListener?.('release', () => { despierta = null; });
+    } catch { despierta = null; }
+  };
+  pide();
+  document.addEventListener('visibilitychange', pide);
+  alSalir(() => {
+    document.removeEventListener('visibilitychange', pide);
+    if (despierta) despierta.release().catch(() => {});
+    despierta = null;
+  });
+  // Qué tarjeta se ve (los puntos y «Compartir enlace»).
+  const tiras = $('#rrpp-qr-tiras');
+  if (!tiras) return;
+  const actual = () => Math.max(0, Math.min(tarjetas.length - 1, Math.round(tiras.scrollLeft / Math.max(tiras.clientWidth, 1))));
+  const marca = () => {
+    const i = actual();
+    $$('[data-rrpp-punto]').forEach((p) => {
+      if (Number(p.dataset.rrppPunto) === i) p.setAttribute('aria-current', 'true');
+      else p.removeAttribute('aria-current');
+    });
+  };
+  tiras.addEventListener('scroll', () => requestAnimationFrame(marca), { passive: true });
+  const ve = (i) => tiras.scrollTo({ left: i * tiras.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  $$('[data-rrpp-punto]').forEach((p) => { p.onclick = () => ve(Number(p.dataset.rrppPunto)); });
+  tiras.addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowRight') { ev.preventDefault(); ve(Math.min(actual() + 1, tarjetas.length - 1)); }
+    if (ev.key === 'ArrowLeft') { ev.preventDefault(); ve(Math.max(actual() - 1, 0)); }
+  });
+  const compartir = $('#rrpp-qr-compartir');
+  if (compartir) {
+    compartir.onclick = () => {
+      const x = tarjetas[actual()];
+      const sitio = b.name || 'Klendar';
+      compartirOCopiar(x.oferta
+        ? t('{titulo} en {sitio}, con mi lista: {url}').replace('{titulo}', x.titulo).replace('{sitio}', sitio).replace('{url}', x.url)
+        : (EN ? `Join my list at ${sitio}: ${x.url}` : `Apúntate a mi lista en ${sitio}: ${x.url}`), x.url);
+    };
+  }
 };
 
 // ── Invitaciones para ser RRPP (en «Invitaciones», cuenta.js) ────────────────

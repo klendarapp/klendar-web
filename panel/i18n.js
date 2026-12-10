@@ -4,6 +4,10 @@
 
 const I18N = makeI18N({
   // Deslizadores y «Sin tope» (Iván, 30-11-2026; panel/deslizador.js)
+  // «Enseñar QR» de una publicación (flujo RRPP, 10-12)
+  "Enseñar QR": "Show QR",
+  "Código QR": "QR code",
+  "Escanéalo con la cámara del móvil: se abre en Klendar.": "Scan it with your phone camera: it opens in Klendar.",
   "Sin tope de personas": "No limit on people",
   "Se apunta todo el que quiera hasta que cierres la cola.": "Anyone can join until you close the queue.",
   "Sin límite de tiempo": "No time limit",

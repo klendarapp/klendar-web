@@ -1038,3 +1038,42 @@ html.con-visor { overflow: hidden; }
 :root[data-theme=dark] .pill.monedero { border-color: rgba(255,255,255,.3); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .pill.monedero { border-color: rgba(255,255,255,.3); } }
 #entrada-sube-l[aria-busy="true"] { opacity: .55; pointer-events: none; }
+
+/* «Enseñar mi QR» del RRPP a pantalla completa (/cuenta/rrpp-qr; flujo RRPP,
+   10-12): encima de todo, el local arriba, el QR de una oferta que se pasa de
+   lado (con puntos) y «Compartir enlace» abajo. En neutros: el coral, solo en
+   el botón principal. */
+.rrpp-qr-full { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 60; display: flex; flex-direction: column; align-items: center;
+  gap: 10px; padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: var(--surface, #fff); color: var(--ink); overflow-y: auto; }
+html.rrpp-qr-abierto, html.rrpp-qr-abierto body { overflow: hidden; }
+/* Sin la entrada animada de la pantalla: un `transform` en #view haría que
+   «fixed» fuera relativo a #view y no a la pantalla. */
+#view:has(> .rrpp-qr-full) { animation: none !important; transform: none !important; filter: none !important; contain: none !important; }
+.rrpp-qr-full .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.rrpp-qr-cab { width: 100%; max-width: 520px; display: flex; align-items: center; gap: 10px; }
+/* «Cerrar» en texto: la fuente de iconos de «Tu cuenta» no lleva «close». */
+.rrpp-qr-cerrar { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; color: var(--ink); font-weight: 700; text-decoration: none; }
+.rrpp-qr-cerrar:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
+.rrpp-qr-local { flex: 1; min-width: 0; font-size: 18px; font-weight: 700; text-align: center; margin-right: 44px; }
+.rrpp-qr-local select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--glass-border);
+  background: var(--glass); color: inherit; font: inherit; font-weight: 700; text-align: center; }
+.rrpp-qr-tiras { width: 100%; max-width: 520px; display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+  scrollbar-width: none; overscroll-behavior-x: contain; flex: 1 1 auto; }
+.rrpp-qr-tiras::-webkit-scrollbar { display: none; }
+.rrpp-qr-tiras:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 16px; }
+.rrpp-qr-tj { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; padding: 8px 4px; }
+.rrpp-qr-tj .qr { width: min(360px, 84vw, calc(100svh - 300px)); min-width: 200px; margin: 6px auto 12px; }
+.rrpp-qr-tj h2 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 6px; justify-content: center; }
+.rrpp-qr-tj p { margin: 4px 0 0; }
+.rrpp-qr-tiras.caducado .qr { opacity: .25; }
+.rrpp-qr-puntos { display: flex; gap: 2px; justify-content: center; }
+.rrpp-qr-puntos button { width: 24px; height: 24px; border: 0; padding: 0; background: transparent; cursor: pointer;
+  display: grid; place-items: center; }
+.rrpp-qr-puntos button::before { content: ''; width: 8px; height: 8px; border-radius: 99px; background: var(--ink-2); opacity: .45; }
+.rrpp-qr-puntos button[aria-current]::before { background: var(--ink); opacity: 1; width: 10px; height: 10px; }
+.rrpp-qr-full > .pill, .rrpp-qr-full > .aviso-error { width: 100%; max-width: 420px; justify-content: center; }
+.rrpp-qr-nota, .rrpp-qr-nada { text-align: center; max-width: 420px; }
+@media (prefers-reduced-motion: reduce) { .rrpp-qr-tiras { scroll-behavior: auto; } }

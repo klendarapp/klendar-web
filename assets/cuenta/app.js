@@ -464,12 +464,15 @@ sb.auth.onAuthStateChange((ev, s) => {
   }
 });
 
-function exigeSesion(ruta) {
+function exigeSesion(ruta, { alta = false } = {}) {
   if (YO) return true;
   // Por si se entra por un camino que no lleva `?siguiente=` (el botón del
   // correo abre otra pestaña en /cuenta, el alta…): ver `tomaVuelta`.
   guardaVuelta(`cuenta:${ruta}`);
-  irA(`entrar?siguiente=${encodeURIComponent(ruta)}`);
+  // `alta`: quien llega por el QR o el enlace de un RRPP casi nunca tiene
+  // cuenta: «Crea tu cuenta» (un paso, con «¿Ya tienes cuenta? Entra») y vuelve aquí
+  // (flujo RRPP, 10-12; como la app).
+  irA(`${alta ? 'registro' : 'entrar'}?siguiente=${encodeURIComponent(ruta)}`);
   return false;
 }
 
@@ -653,7 +656,7 @@ const ESQUELETO_DE = {
     'movil', 'nueva-clave', 'opinar', 'pedir-local', 'perfil', 'preguntar', 'reclamar', 'recuperar', 'registro', 'tus-datos',
     'ultimo-paso', 'gustos', 'respuestas'],
   ficha: ['amigo', 'bono', 'codigo', 'encargar', 'encargo', 'momento', 'qr-cliente', 'recibo', 'regalo', 'reservar', 'serie',
-    'sorteo', 'visita', 'voy', 'espera', 'escanear', 'entrada'],
+    'sorteo', 'visita', 'voy', 'espera', 'escanear', 'entrada', 'rrpp-qr'],
   resumen: ['ahorro'],
 };
 function rutaActual() {
@@ -1068,15 +1071,23 @@ function relojArriba(ms) {
 
 async function pintaArribaCuenta(caja) {
   if (!caja) return;
-  const [canjes, guardados] = await Promise.all([
+  const [canjes, guardados, listas] = await Promise.all([
     llamar('my_redemptions', {}).catch(() => []),
     llamar('my_saved_offers', { p_when: 'upcoming' }).catch(() => []),
+    // Flujo RRPP (10-12): tus listas abiertas ahora. Sin la migración
+    // 20261299400000 (prod hasta que se aplique), ninguna.
+    llamar('my_promoter_lists_now', {}).catch(() => []),
   ]);
+  const abiertas = (Array.isArray(listas) ? listas : []).filter((x) => x && x.open && x.code);
   const hm = new Intl.DateTimeFormat(I18N.lang || 'es', { hour: '2-digit', minute: '2-digit' });
   const pinta1 = () => {
     if (!caja.isConnected) return false;
     const ahoraMs = Date.now();
-    const a = eligeArriba(canjes, guardados, ahoraMs);
+    let a = eligeArriba(canjes, guardados, ahoraMs);
+    // Tu código manda; si no, tu lista de RRPP abierta antes que un plan
+    // guardado («Tu lista: Sala Clamores · Enseñar QR»; varias: «Tus listas:
+    // 2 abiertas»), como la app.
+    if (!a?.codigo && abiertas.length) a = { rrpp: abiertas };
     if (!a) { caja.innerHTML = ''; caja.hidden = true; return false; }
     let href; let icono; let etiqueta; let titulo; let derecha; let coral = false; let mas = 0;
     if (a.codigo) {
@@ -1090,6 +1101,13 @@ async function pintaArribaCuenta(caja) {
       derecha = falta < 6 * 3600000 ? relojArriba(falta) : t('Ver');
       coral = true;
       mas = a.mas || 0;
+    } else if (a.rrpp) {
+      const una = a.rrpp.length === 1;
+      href = una ? `/cuenta/rrpp-qr/${esc(a.rrpp[0].promoter_id)}` : '/cuenta/rrpp-qr';
+      icono = 'qr_code_2';
+      etiqueta = una ? t('Tu lista') : t('Tus listas');
+      titulo = una ? a.rrpp[0].business_name : t('{n} abiertas').replace('{n}', a.rrpp.length);
+      derecha = t('Enseñar QR');
     } else {
       const o = a.plan;
       href = `${pre}/o/${esc(o.id)}`;
@@ -3493,7 +3511,7 @@ async function avisoEdad(id, rp, volver) {
 
 RUTAS.codigo = async ([id], params, crudo) => {
   // `?rp=` se queda en la ruta si antes hay que entrar o crear la cuenta.
-  if (!exigeSesion(`codigo/${id}${params.toString() ? `?${params}` : ''}`)) return;
+  if (!exigeSesion(`codigo/${id}${params.toString() ? `?${params}` : ''}`, { alta: !!rrppDeParams(params) })) return;
   const plazas = Math.max(1, Math.min(10, parseInt(params.get('plazas') || '1', 10) || 1));
   // Llegada desde el enlace de un RRPP (assets/cuenta/rrpp.js): cuenta para su lista.
   const rp = rrppDeParams(params);
@@ -3894,7 +3912,7 @@ async function qrNominativo(code) {
 RUTAS.reservar = async ([id], params) => {
   const rp = rrppDeParams(params);
   const conRp = rp ? `?rp=${rp}` : '';
-  if (!exigeSesion(`reservar/${id}${conRp}`)) return;
+  if (!exigeSesion(`reservar/${id}${conRp}`, { alta: !!rp })) return;
   const fila = await llamar('offer_detail', { p_id: id, p_rp: rp || null });
   const o = Array.isArray(fila) ? fila[0] : fila;
   if (!o) { pinta(pantallaVacia({ icono: 'explore', titulo: t('Esa publicación ya no existe.'), h: 'h1', botones: `<a class="pill accent" href="${I18N.web('/explorar', '/en/explore')}">${esc(t('Buscar planes'))}</a>` })); return; }

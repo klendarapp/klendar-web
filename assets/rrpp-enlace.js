@@ -156,7 +156,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     // Sin estilos nuevos en public.css (lo cargan todas las páginas estáticas
     // con su versión): lo poco que hace falta va aquí.
     const suyas = (d.offers || []).map((o) => tarjeta(o, `<p class="rp-linea" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 4px 0;font-size:14px"><span class="badge">${esc(s.promoterOffer)}</span>${lineas(o, nombre, lang).map((l) => `<span>${esc(l)}</span>`).join('')}</p>`));
-    const resto = (normales || []).filter((o) => o && o.id && o.audience !== 'promoters').map((o) => tarjeta(o, ''));
+    // «Más de …» sin repetir las de su lista (flujo RRPP, 10-12).
+    const deSuLista = new Set((d.offers || []).map((o) => o && o.id));
+    const resto = (normales || []).filter((o) => o && o.id && o.audience !== 'promoters' && !deSuLista.has(o.id)).map((o) => tarjeta(o, ''));
     return `
   <div class="neg-id rp-cab">
     ${foto ? `<img class="neg-logo" src="${esc(foto)}" alt="" width="88" height="88" referrerpolicy="no-referrer">` : `<span class="neg-logo" aria-hidden="true">${esc(nombre.trim().charAt(0).toUpperCase() || '·')}</span>`}
