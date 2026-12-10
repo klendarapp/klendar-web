@@ -134,8 +134,10 @@ const edadJs = lee('assets/edad.js');
   ok('A90. los bonos en la lista, con sus usos', es.includes('Bono «Bono 10 cafés» en Café Sol: te quedan 3 usos') && es.includes('Bono «Bono yoga» en Estudio: te queda 1 uso') && es.bonos === true, JSON.stringify(es));
   ok('A90. …también en inglés', en.includes('Pass “Bono 10 cafés” at Café Sol: 3 uses left') && en.includes('Pass “Bono yoga” at Estudio: 1 use left'), JSON.stringify(en));
   ok('A90. sin bonos, sin aviso de bonos', (await correr(false, { reservations: [] })).bonos === false);
-  const pie = new Function('t', `${(correo.match(/const PIE_VIVO = [^\n]+/) || [''])[0]}\n${(correo.match(/const PIE_BONOS = [^\n]+/) || [''])[0]}\n${(correo.match(/const pieVivo = [^\n]+/) || [''])[0]}; return pieVivo;`)((s) => s);
+  const pie = new Function('t', `${(correo.match(/const PIE_VIVO = [^\n]+/) || [''])[0]}\n${(correo.match(/const PIE_BONOS = [^\n]+/) || [''])[0]}\n${(correo.match(/const PIE_BONOS_JUSTIFICANTE = [^\n]+/) || [''])[0]}\n${(correo.match(/const pieVivo = [^\n]+/) || [''])[0]}; return pieVivo;`)((s) => s);
   ok('A90. el pie dice que los usos se pierden (solo con bonos)', /bonos también se pierden/.test(pie({ bonos: true })) && !/bonos/.test(pie({ bonos: false })));
+  // EIPD parte 2, D (T25): con bonos, también que descargue antes el justificante.
+  ok('A90. con bonos, «descarga el justificante» antes', /Descargar justificante/.test(pie({ bonos: true })) && !/justificante/.test(pie({ bonos: false })));
   ok('A90. los dos pies de «Eliminar la cuenta» usan pieVivo', (lee('assets/cuenta/cuenta.js').match(/pieVivo\(vivo\)/g) || []).length >= 2 && !/pie: t\(PIE_VIVO\)/.test(lee('assets/cuenta/cuenta.js')));
 }
 
