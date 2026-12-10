@@ -2398,6 +2398,26 @@ function tarjetaCobro(b, cobro, tz) {
   return partes.length ? `<div class="card cobro-ficha${hold && hold !== 'paused' ? ' warnbox' : ''}">${partes.join('')}</div>` : '';
 }
 
+/** EIPD PA-39: si el negocio se trata como sitio sensible y por qué. */
+function textoSensible(b) {
+  const en = I18N.lang === 'en';
+  if (b.sensitive_manual) return en ? 'Yes, marked by hand' : 'Sí, marcado a mano';
+  if (b.sensitive) return en ? 'Yes, by its category or organisation type' : 'Sí, por su categoría o su tipo de entidad';
+  return en ? 'No' : 'No'; // las dos ramas: tools/i18n_missing.py pide la inglesa al lado
+}
+
+/** La marca a mano de sitio sensible: motivo, quién y cuándo. */
+function tarjetaSensible(b, tz) {
+  if (!b.sensitive_manual) return '';
+  const en = I18N.lang === 'en';
+  return `<div class="card"><b>${en ? 'Treated as a sensitive place (marked by hand)' : 'Tratado como sitio sensible (marcado a mano)'}</b>${b.sensitive_manual_at ? ` · ${fmtDate(b.sensitive_manual_at, tz)}` : ''}${b.sensitive_manual_by_email ? ` · ${esc(b.sensitive_manual_by_email)}` : ''}
+    ${b.sensitive_manual_reason ? `<p style="margin:6px 0 0">«${esc(b.sensitive_manual_reason)}»</p>` : ''}
+    <p class="muted small" style="margin:6px 0 0">${en
+      ? 'Like healthcare centres and organisations: no list of regulars, friends don’t see plans there and it doesn’t count in “You went together”, and its notifications show no name on the lock screen.'
+      : 'Como los centros sanitarios y las entidades: sin lista de habituales, sus planes no los ven los amigos ni cuentan en «Habéis ido juntos», y sus avisos salen sin nombre en la pantalla de bloqueo.'}</p>
+    <p class="actions" style="margin:8px 0 0"><button class="btn sm" data-a="sensitive">${en ? 'Remove the mark…' : 'Quitar la marca…'}</button></p></div>`;
+}
+
 async function businessDetail(v, id) {
   const [d, bajas, traspaso, cambios, duplicados, cobro] = await Promise.all([
     rpc('admin_business_detail', { p_id: id }),
@@ -2434,7 +2454,7 @@ async function businessDetail(v, id) {
     ${pendiente ? avisoSiguiente('negocios') : ''}
     <div class="detail-head">
       ${b.logo_url ? `<img src="${esc(b.logo_url)}" alt="">` : `<div class="ph">${ms('storefront')}</div>`}
-      <div><h1>${esc(b.name)}</h1><div class="tags">${b.closed_permanently_at ? `<span class="tag bad">${I18N.lang === 'en' ? 'closed for good' : 'cerrado de verdad'}</span> ` : ''}${tag(b.verification_status)} ${b.is_active ? tag('active') : tag('inactive', 'st-inactive')} ${tag(cur?.plan || 'free', 'dim')} ${cur ? tag(cur.status) : ''} ${b.entity_kind ? `<span class="tag">${esc(nombreEntidad(b.entity_kind))}</span>` : ''} ${b.entity_requested ? `<span class="tag warn">${esc(I18N.lang === 'en' ? 'Asks to be an organisation' : 'Pide ser entidad')}</span>` : ''} ${b.closed_indefinitely_at ? `<span class="tag bad">${esc(I18N.lang === 'en' ? 'Closed until further notice' : 'Cerrado hasta nuevo aviso')}</span>` : ''} ${pausa ? `<span class="tag bad">${esc(I18N.lang === 'en' ? 'Paused by a suspension' : 'En pausa por una suspensión')}</span>` : ''} ${porRevisar ? `<span class="tag warn">${esc(I18N.lang === 'en' ? 'Review again' : 'Revisar de nuevo')}</span>` : ''} ${etiquetasCobro(b, cobro)}</div></div>
+      <div><h1>${esc(b.name)}</h1><div class="tags">${b.closed_permanently_at ? `<span class="tag bad">${I18N.lang === 'en' ? 'closed for good' : 'cerrado de verdad'}</span> ` : ''}${tag(b.verification_status)} ${b.is_active ? tag('active') : tag('inactive', 'st-inactive')} ${tag(cur?.plan || 'free', 'dim')} ${cur ? tag(cur.status) : ''} ${b.entity_kind ? `<span class="tag">${esc(nombreEntidad(b.entity_kind))}</span>` : ''} ${b.sensitive_manual ? `<span class="tag warn">${esc(I18N.lang === 'en' ? 'Sensitive place (by hand)' : 'Sitio sensible (a mano)')}</span>` : ''} ${b.entity_requested ? `<span class="tag warn">${esc(I18N.lang === 'en' ? 'Asks to be an organisation' : 'Pide ser entidad')}</span>` : ''} ${b.closed_indefinitely_at ? `<span class="tag bad">${esc(I18N.lang === 'en' ? 'Closed until further notice' : 'Cerrado hasta nuevo aviso')}</span>` : ''} ${pausa ? `<span class="tag bad">${esc(I18N.lang === 'en' ? 'Paused by a suspension' : 'En pausa por una suspensión')}</span>` : ''} ${porRevisar ? `<span class="tag warn">${esc(I18N.lang === 'en' ? 'Review again' : 'Revisar de nuevo')}</span>` : ''} ${etiquetasCobro(b, cobro)}</div></div>
       <span class="spacer"></span>
       <div class="actions">
         ${pendiente || rechazado ? '<button class="btn ok" data-a="verify">✓ Verificar</button>' : ''}
@@ -2446,6 +2466,11 @@ async function businessDetail(v, id) {
           itemMenu('data-a="pay"', 'Registrar pago…'),
           itemMenu('data-a="notify"', 'Enviar notificación al dueño…'),
           b.entity_kind === 'public_agenda' ? '' : itemMenu('data-a="entity"', I18N.lang === 'en' ? 'Organisation account…' : 'Cuenta de entidad…'),
+          // Sitio sensible a mano (EIPD PA-39; migración 20261299200000 de la
+          // app). Sin ella, `admin_business_detail` no trae la marca: no sale.
+          'sensitive_manual' in b ? itemMenu('data-a="sensitive"', b.sensitive_manual
+            ? (I18N.lang === 'en' ? 'Stop treating as a sensitive place…' : 'Quitar la marca de sitio sensible…')
+            : (I18N.lang === 'en' ? 'Treat as a sensitive place…' : 'Tratar como sitio sensible…')) : '',
           '-',
           !pendiente && !rechazado ? itemMenu('data-a="reject"', 'Rechazar…', { peligro: true }) : '',
           itemMenu('data-a="active"', b.is_active ? 'Desactivar…' : 'Activar', { peligro: b.is_active }),
@@ -2458,6 +2483,7 @@ async function businessDetail(v, id) {
     ${b.entity_requested ? `<div class="card"><b>${I18N.lang === 'en' ? 'Asks for an organisation account' : 'Pide la cuenta de entidad'}:</b> ${esc(nombreEntidad(b.entity_requested))}${b.entity_requested_at ? ` · ${fmtDate(b.entity_requested_at, tz)}` : ''}${b.entity_request_note ? `<p style="margin:6px 0 0">«${esc(b.entity_request_note)}»</p>` : ''}
       <p class="muted small" style="margin:6px 0 0">${I18N.lang === 'en' ? 'Check who they are before marking it: an email from the official domain, a document signed by the secretary or the registry entry, or a call to the phone on their official website.' : 'Comprueba quién es antes de marcarla: un correo del dominio oficial, un documento firmado por la secretaría o la inscripción en el registro, o una llamada al teléfono de su web oficial.'}</p>
       <p class="actions" style="margin:8px 0 0"><a class="btn sm" href="/entidades">${I18N.lang === 'en' ? 'See the request and the document' : 'Ver la solicitud y el documento'}</a> <button class="btn sm" data-a="entity">${I18N.lang === 'en' ? 'Decide without a request…' : 'Decidir sin solicitud…'}</button></p></div>` : ''}
+    ${tarjetaSensible(b, tz)}
     ${b.review_requested_at && b.verification_status === 'pending' ? `<div class="card"><b>${I18N.lang === 'en' ? 'Asked for another review on' : 'Pidió otra revisión el'}</b> ${fmtDate(b.review_requested_at, tz)}${b.review_request_note ? `<p style="margin:6px 0 0">«${esc(b.review_request_note)}»</p>` : ''}</div>` : ''}
     ${pausa ? tarjetaPausas([pausa], false) : ''}
     ${(cambios?.rows || []).length ? tarjetaCambios(cambios.rows, false) : ''}
@@ -2467,6 +2493,7 @@ async function businessDetail(v, id) {
     <div class="grid2">
       <div class="card"><h2>Ficha</h2><dl class="kv">
         <dt>Categoría</dt><dd>${esc(b.category || '—')}</dd>
+        ${'sensitive' in b ? `<dt>${I18N.lang === 'en' ? 'Sensitive place' : 'Sitio sensible'}</dt><dd>${esc(textoSensible(b))}</dd>` : ''}
         <dt>Dirección</dt><dd>${esc([b.address, b.city].filter(Boolean).join(', ') || '—')} ${b.lat ? `· <a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${b.lat},${b.lng}">mapa ↗</a>` : ''}</dd>
         <dt>Teléfono</dt><dd>${b.phone ? `<a class="link" href="tel:${esc(b.phone)}">${esc(b.phone)}</a>` : '—'}</dd>
         <dt>Email de contacto</dt><dd>${b.contact_email ? `<a class="link" href="mailto:${esc(b.contact_email)}">${esc(b.contact_email)}</a>` : '—'}</dd>
@@ -2763,6 +2790,30 @@ async function businessAction(a, b, d) {
         toast((en ? 'No longer an organisation; notified' : 'Ya no es una entidad; avisado') + (queda ? ` · ${queda}` : ''));
       }
     }
+    if (a === 'sensitive') {
+      // EIPD PA-39 a mano: motivo obligatorio al poner y al quitar; queda en
+      // el registro de actividad (admin_set_sensitive, 20261299200000).
+      const en = I18N.lang === 'en';
+      const poner = !b.sensitive_manual;
+      const r = await modal({
+        title: poner ? (en ? 'Treat as a sensitive place' : 'Tratar como sitio sensible') : (en ? 'Remove the sensitive-place mark' : 'Quitar la marca de sitio sensible'),
+        intro: poner
+          ? (en
+            ? 'For a business whose category doesn’t say so but where going there can reveal someone’s health, beliefs, ideas or sexual orientation (a religious bookshop, an LGBTI association registered as a bar…). It is treated like healthcare centres and organisations: no list of regulars, friends don’t see plans there and it doesn’t count in “You went together”, and its notifications show no name on the lock screen. The business gets no notification; in “Thank your regulars” it will see it has no list.'
+            : 'Para un negocio cuya categoría no lo dice pero donde ir puede revelar la salud, las creencias, las ideas o la orientación sexual de alguien (una librería religiosa, una asociación LGTBI dada de alta como bar…). Se trata como los centros sanitarios y las entidades: sin lista de habituales, sus planes no los ven los amigos ni cuentan en «Habéis ido juntos», y sus avisos salen sin nombre en la pantalla de bloqueo. Al negocio no le llega ningún aviso; en «Agradecer a los habituales» verá que no tiene lista.')
+          : (en
+            ? 'It goes back to what its category says (a healthcare centre or an organisation is still sensitive on its own). Notifications already sent without a name stay as they were.'
+            : 'Vuelve a lo que diga su categoría (un centro sanitario o una entidad siguen siendo sensibles por sí mismos). Los avisos que ya salieron sin nombre se quedan así.'),
+        fields: [{ name: 'reason', label: en ? 'Reason (only admins see it; it stays in the log)' : 'Motivo (solo lo ve administración; queda en el registro)', type: 'textarea', required: true }],
+        submit: poner ? (en ? 'Mark as sensitive' : 'Marcar como sensible') : (en ? 'Remove the mark' : 'Quitar la marca'), danger: !poner });
+      if (!r) return;
+      const res = await rpc('admin_set_sensitive', { p_business: b.id, p_on: poner, p_reason: r.reason });
+      toast(poner
+        ? (en ? 'Treated as a sensitive place' : 'Tratado como sitio sensible')
+        : res?.sensitive
+          ? (en ? 'Mark removed; still sensitive because of its category' : 'Marca quitada; sigue siendo sensible por su categoría')
+          : (en ? 'Mark removed' : 'Marca quitada'));
+    }
     if (a === 'verify' || a === 'reject') {
       // Uno pendiente: decidido, al siguiente (como en «Pendiente de ti»).
       const estaba = !['verified', 'rejected'].includes(b.verification_status);
@@ -2894,7 +2945,7 @@ const ACTIONS = {
   'media.approve': 'Foto o vídeo aprobado', 'media.reject': 'Foto o vídeo rechazado', 'media.approve_bulk': 'Fotos aprobadas en bloque',
   'province.launch_free': 'Gratis de lanzamiento de una provincia', 'launch_free.all': 'Gratis de lanzamiento para todos', 'ai_help.review_notice': 'Aviso de una respuesta de la IA revisado', 'ai_help.set': 'Ayuda con IA cambiada', 'assistant.set': 'Asistente cambiado',
   'city.holiday_info': 'Festivos de una ciudad', city_activate: 'Ciudad activada', city_deactivate: 'Ciudad desactivada', city_waitlist_notify: 'Aviso a la lista de espera de una ciudad',
-  'entity.approve': 'Entidad aprobada', 'entity.reject': 'Entidad rechazada', set_entity: 'Cuenta de entidad cambiada', guide_save: 'Guía guardada',
+  'entity.approve': 'Entidad aprobada', 'entity.reject': 'Entidad rechazada', set_entity: 'Cuenta de entidad cambiada', set_sensitive: 'Sitio sensible cambiado', guide_save: 'Guía guardada',
   'holiday.city': 'Festivo local guardado', 'holiday.confirm': 'Festivo confirmado', 'holiday.delete': 'Festivo borrado', 'holiday.save': 'Festivo guardado',
   'link_fill.set': '«Rellenar desde enlace» cambiado', 'photo_fill.set': '«Rellenar desde una foto» cambiado',
   'piloto.approve_ready': 'Aprobados los que cuadran', 'piloto.claim': 'Reclamación decidida sola', 'piloto.list_add': 'Añadido a una lista de Automático', 'piloto.list_remove': 'Quitado de una lista de Automático',

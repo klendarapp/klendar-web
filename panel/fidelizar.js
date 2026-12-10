@@ -289,8 +289,8 @@ PAGES.habituales = async (v) => {
     estado: d.enabled ? 'live' : 'paused',
     cifras: [[n, bi('Dados', 'Given')], [canjeados ?? '–', bi('Canjeados', 'Redeemed')]],
     periodo: bi(`El regalo de ${mes}.`, `The ${mes} gift.`),
-    // EIPD PA-39: en un centro sanitario no hay lista (la base no la da).
-    cuerpo: d.sensitive ? `<p class="muted" style="margin:0">${esc(bi('En los centros sanitarios no hay lista de habituales: así nadie puede saber quién viene a tu centro.', "Healthcare centres don't get a list of regulars, so nobody can tell who comes to your centre."))}</p>` : `
+    // EIPD PA-39: en un sitio sensible (centro sanitario, entidad o marcado a mano) no hay lista (la base no la da).
+    cuerpo: d.sensitive ? `<p class="muted" style="margin:0">${esc(bi('En sitios como el tuyo no hay lista de habituales: quién viene puede decir algo de su salud, sus creencias o su vida privada, y así nadie puede saberlo.', "Places like yours don't get a list of regulars: who comes can say something about their health, beliefs or private life, so this way nobody can tell."))}</p>` : `
     <form id="onf" class="form" novalidate>
       <label class="f full" style="grid-template-columns:auto 1fr;align-items:center"><input type="checkbox" name="on" ${d.enabled ? 'checked' : ''}><span><b>${esc(bi('Proponerme cada mes a quién agradecer', 'Suggest who to thank every month'))}</b><br><small class="muted">${esc(bi('Te avisamos a primeros de mes. Mandar el regalo siempre lo decides tú.', "We'll let you know at the start of each month. You always decide whether to send the gift."))}</small></span></label>
     </form>

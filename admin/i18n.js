@@ -1795,6 +1795,7 @@ const I18N = makeI18N({
   "Entidad aprobada": "Organisation approved",
   "Entidad rechazada": "Organisation rejected",
   "Cuenta de entidad cambiada": "Organisation account changed",
+  "Sitio sensible cambiado": "Sensitive place changed",
   "Guía guardada": "Guide saved",
   "Festivo local guardado": "Local holiday saved",
   "Festivo confirmado": "Holiday confirmed",
