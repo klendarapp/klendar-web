@@ -25,7 +25,7 @@ const app = lee('assets/cuenta/app.js');
 const views = lee('functions/_lib/views.js');
 const amigos = lee('assets/amigos.js');
 ok(/\\\/tickets\\\/\(\[0-9a-f-\]\{36\}\)/.test(cuenta) && /\/cuenta\/entrada\/\$\{m\[1\]\}/.test(cuenta), 'el aviso «Tu entrada se borra en 3 días» (/tickets/<id>) abre /cuenta/entrada/<id>');
-ok(/'escanear', 'entrada'\]/.test(app) && /'reclamar', 'entrada'\]\)/.test(app), 'la pantalla tiene esqueleto y pide un id entero');
+ok(/'escanear', 'entrada'[,\]]/.test(app) && /'reclamar', 'entrada'\]\)/.test(app), 'la pantalla tiene esqueleto y pide un id entero');
 ok(/id="ya-entrada" hidden/.test(views) && /entradas && !listaCerrada/.test(views), 'la ficha pública: «Ya tengo entrada» oculto, solo con entradas fuera');
 ok(/function miEntrada\(sb\)/.test(amigos) && /my_external_tickets/.test(amigos) && /external_tickets/.test(amigos), 'amigos.js lo enseña con sesión (encendida o con una tuya)');
 ok(/entrada\.js\?v=/.test(lee('cuenta.html')), 'cuenta.html carga entrada.js');

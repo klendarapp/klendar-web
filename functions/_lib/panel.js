@@ -34,7 +34,7 @@ export const SECCIONES_PANEL = [
   'cartel-local', 'cerrados', 'cola', 'cumpleanos', 'cupon', 'encargos', 'encargos-cosas', 'equipo',
   'estaba-cerrado', 'festivo', 'ficha', 'fidelizar', 'grupos', 'habituales', 'hoy', 'informe', 'mensajes',
   'menu-del-dia', 'momento', 'negocio', 'novedades', 'partidos', 'pedidos', 'plan', 'preguntas',
-  'publicaciones', 'publicar', 'resenas', 'rrpp', 'sellos', 'series', 'sorteos', 'tele', 'validar',
+  'publicaciones', 'publicar', 'puntos', 'resenas', 'rrpp', 'sellos', 'series', 'sorteos', 'tele', 'validar',
   'wifi-clientes',
 ];
 const SECCION = new RegExp(`^/panel/(${SECCIONES_PANEL.join('|')})(/[^/]+)*$`);

@@ -69,6 +69,9 @@ PAGES.fidelizar = async (v) => {
     // «Sorteos», solo con el interruptor encendido (panel/sorteos.js).
     typeof sorteosEnPanel === 'function' ? sorteosEnPanel() : false,
   ]);
+  // «Puntos», solo con el interruptor encendido y las migraciones (panel/puntos.js).
+  const configurarP = d.can_edit === true ? bi('Configurar', 'Set up') : bi('Ver', 'View');
+  const puntos = typeof puntosTarjeta === 'function' ? await puntosTarjeta(configurarP) : '';
   const c = d.coupon || {};
   const t = d.thanks || {};
   const edit = d.can_edit === true;
@@ -109,6 +112,7 @@ PAGES.fidelizar = async (v) => {
     boton: configurar,
     href: '/panel/sellos',
   })}
+      ${puntos}
       ${fielTarjeta({
     icono: 'redeem',
     titulo: bi('Cupón para la próxima visita', 'Coupon for the next visit'),

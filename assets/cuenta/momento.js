@@ -21,6 +21,9 @@
 
 /** Por qué no se puede (lo que devuelve la base), como en la app. */
 const MOMENTO_ERR = {
+  // Puntos (§4zzz-puntos).
+  already_today: 'Hoy ya sumaste los puntos de tu visita aquí.',
+  points_off: 'Este negocio ya no da puntos.',
   qr_expired: 'Ese QR ya no vale',
   qr_invalid: 'No es un QR de un negocio de Klendar',
   ended: 'El negocio ya ha cerrado este QR',
@@ -66,6 +69,7 @@ function momentoQue(d) {
     return d.stamps === 1 ? `1 sello en ${d.label}` : `${d.stamps} sellos en ${d.label}`;
   }
   if (d.kind === 'pass_use') return `1 uso de tu bono «${d.label}»`;
+  if (d.kind === 'points') return Number(d.points) === 1 ? t('1 punto') : t('{n} puntos').replace('{n}', d.points);
   return d.label || '';
 }
 
@@ -134,11 +138,13 @@ RUTAS.momento = async ([token]) => {
       r.kind === 'stamps' ? (premio ? '¡Premio listo! Pídelo en Tarjetas de sellos.' : momentoLleva(r).split(' · ')[0]) : '',
       r.kind === 'pass_use' ? momentoLleva(r) : '',
       r.kind === 'gift' ? 'Lo tienes en Tus códigos. Si te lo piden, enséñalo.' : '',
+      r.kind === 'points' && r.points_balance != null ? t('Llevas {n} aquí.').replace('{n}', r.points_balance) : '',
       r.auto_stamps > 0 ? (r.auto_stamps === 1 ? 'Y 1 sello más en tus tarjetas de aquí.'
         : `Y ${r.auto_stamps} sellos más en tus tarjetas de aquí.`) : '',
     ].filter(Boolean);
     const [href, texto] = r.kind === 'stamps' ? ['/cuenta/tarjetas', 'Tarjetas y bonos']
-      : r.kind === 'pass_use' && r.pass?.id ? [`/cuenta/bono/${r.pass.id}`, 'Bonos'] : ['/cuenta/codigos', 'Tus códigos'];
+      : r.kind === 'pass_use' && r.pass?.id ? [`/cuenta/bono/${r.pass.id}`, 'Bonos']
+        : r.kind === 'points' && r.business?.id ? [`/cuenta/puntos/${r.business.id}`, 'Tus puntos'] : ['/cuenta/codigos', 'Tus códigos'];
     pinta(`
       <div class="ticket canjeado momento" role="status">
         <p class="hecho-ic" aria-hidden="true">✓</p>

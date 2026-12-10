@@ -49,6 +49,7 @@
     "/panel/plan.js",
     "/panel/preguntas.js",
     "/panel/preguntas_reservar.js",
+    "/panel/puntos.js",
     "/panel/retenido.js",
     "/panel/rrpp.js",
     "/panel/series.js",

@@ -264,6 +264,8 @@ async function cuentaVivaLineas() {
     ...(v.passes || []).map((p) => (EN ? `Pass ${q(p.name)} at ${p.business}: ${p.uses_left === 1 ? '1 use left' : `${p.uses_left} uses left`}`
       : p.uses_left === 1 ? `Bono ${q(p.name)} en ${p.business}: te queda 1 uso` : `Bono ${q(p.name)} en ${p.business}: te quedan ${p.uses_left} usos`)),
   ];
+  // Los puntos en cada negocio (assets/cuenta/puntos.js; apagado, nada).
+  if (typeof puntosBorrarLineas === 'function') lineas.push(...(await puntosBorrarLineas()));
   lineas.bonos = (v.passes || []).length > 0;
   return lineas;
 }

@@ -124,6 +124,8 @@ function destinoWeb(ruta) {
   if (/^\/my-redemptions\/no-shows/.test(r)) return '/cuenta/no-fui';
   // «Tu entrada se borra en 3 días» («Ya tengo entrada»): esa entrada.
   if ((m = r.match(/^\/tickets\/([0-9a-f-]{36})/i))) return `/cuenta/entrada/${m[1]}`;
+  // Los avisos de puntos (ganados, por caducar, plazo…): tus puntos ahí.
+  if ((m = r.match(/^\/points\/([0-9a-f-]{36})/i))) return `/cuenta/puntos/${m[1]}`;
   if ((m = r.match(/^\/my-redemptions\?offer=([0-9a-f-]{36})/i))) return `/cuenta/codigos?offer=${m[1]}`;
   if (r.startsWith('/my-redemptions')) return '/cuenta/codigos';
   // Bonos: «Bono cargado», pocos usos, caduca pronto… → ese bono.

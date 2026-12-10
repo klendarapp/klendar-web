@@ -40,6 +40,10 @@ const MOMENTO_ERR = {
   account_suspended: 'Tu cuenta está suspendida.',
   not_authorized: 'No tienes permiso para esto. Pídeselo a quien lleve el negocio.',
   bad_max_people: 'Elige para cuántas personas (de 1 a 20) o «Sin tope».',
+  // Puntos (panel/puntos.js).
+  points_off: 'El programa de puntos no está encendido.',
+  points_mode: 'Con puntos por reserva no se dan puntos en el momento: se suman al validar la reserva.',
+  bad_points_amount: 'Escribe el importe (de 1 a 1.000 €).',
 };
 /** Por qué se ha cerrado el QR (`closed_reason`), dicho al equipo. */
 const MOMENTO_CERRADO = {
@@ -62,7 +66,8 @@ async function momentoFirma(secreto, texto) {
 /** Lo que da el QR, dicho al cliente (es quien mira la pantalla). */
 const momentoQue = (s) => (s.kind === 'stamps'
   ? (s.stamps === 1 ? `1 sello en ${s.label}` : `${s.stamps} sellos en ${s.label}`)
-  : s.kind === 'pass_use' ? `1 uso de tu bono «${s.label}»` : s.label);
+  : s.kind === 'pass_use' ? `1 uso de tu bono «${s.label}»`
+    : s.kind === 'points' ? (Number(s.points) === 1 ? '1 punto' : `${s.points} puntos`) : s.label);
 
 /** Cuántas personas tienen ese bono con usos (como la app: «2 personas lo tienen»). */
 const momentoTienen = (n) => {
@@ -90,6 +95,9 @@ PAGES.momento = async (v) => {
   const cards = o.cards || [];
   const passes = o.passes || [];
   const bloq = o.blocked === true;
+  // Puntos (§4zzz-puntos): solo con el programa encendido y por gasto o
+  // por visita (`spot_give_options` lo dice en `points`).
+  const pts = o.points && o.points.earn_mode !== 'attended' ? o.points : null;
   const primero = cards.length && !bloq ? 'stamps' : passes.length ? 'pass_use' : bloq ? '' : 'gift';
   const radio = (k, texto, ok, nota) => `<label class="opcion"><input type="radio" name="kind" value="${k}" ${k === primero ? 'checked' : ''} ${ok ? '' : 'disabled'}><span>${esc(texto)}${nota ? `<br><small class="muted">${esc(nota)}</small>` : ''}</span></label>`;
   v.innerHTML = `
@@ -100,6 +108,7 @@ PAGES.momento = async (v) => {
         ${bloq ? `<p class="hint">${esc('Con el negocio parado solo puedes dar usos de bonos que la gente ya tiene: los sellos nuevos y «algo del momento» vuelven cuando se reactive.')}</p>` : ''}
         ${radio('stamps', 'Sellos', cards.length > 0 && !bloq, cards.length ? '' : 'No tienes tarjetas de sellos activas.')}
         ${radio('pass_use', 'Un uso de un bono', passes.length > 0, passes.length ? '' : 'No tienes bonos.')}
+        ${pts ? radio('points', 'Puntos', !bloq, '') : ''}
         ${radio('gift', 'Algo del momento', !bloq, '')}
       </fieldset>
       <div data-para="stamps" hidden>
@@ -111,6 +120,14 @@ PAGES.momento = async (v) => {
         <label class="f"><span>¿De qué bono?</span><select name="pass">${passes.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(momentoTienen(p.active))}</option>`).join('')}</select></label>
         <p class="hint">Se descuenta un uso del bono que ya tiene el cliente.</p>
       </div>
+      ${pts ? `<div data-para="points" hidden>
+        ${pts.earn_mode === 'euro' ? `<label class="f"><span>${esc(I18N.t('Importe del ticket'))}</span>
+          <span class="ticket-fila"><input name="importe" inputmode="decimal" autocomplete="off" placeholder="12,50"><span aria-hidden="true">€</span></span></label>
+        <p class="hint">${esc(bi(`${Number(pts.earn_points) === 1 ? '1 punto' : `${pts.earn_points} puntos`} por euro (euros enteros, hacia abajo: 12,90 € son 12 €). Para una persona.`,
+    `${Number(pts.earn_points) === 1 ? '1 point' : `${pts.earn_points} points`} per euro (whole euros, rounded down: €12.90 counts as €12). For one person.`))}</p>`
+    : `<p class="hint">${esc(bi(`${Number(pts.earn_points) === 1 ? '1 punto' : `${pts.earn_points} puntos`} por visita, como mucho una al día por persona.`,
+      `${Number(pts.earn_points) === 1 ? '1 point' : `${pts.earn_points} points`} per visit, at most one a day per person.`))}</p>`}
+      </div>` : ''}
       <div data-para="gift" hidden>
         <label class="f"><span>Qué das</span><input name="gift" maxlength="60" placeholder="Chupito de la casa, 10 % en tu cuenta, Postre invitado…" autocomplete="off"></label>
         ${(o.recent_gifts || []).length ? `<p class="hint">Lo último que has dado</p>
@@ -129,6 +146,10 @@ PAGES.momento = async (v) => {
   const muestra = () => {
     const k = form.elements.kind.value;
     $$('[data-para]', form).forEach((d) => { d.hidden = d.dataset.para !== k; });
+    // Puntos por gasto: una persona (el importe es suyo).
+    const unaSola = k === 'points' && pts?.earn_mode === 'euro';
+    const desl = form.elements.max_people?.closest('.f, .deslizador, fieldset');
+    if (desl) desl.hidden = unaSola;
   };
   form.addEventListener('change', muestra);
   muestra();
@@ -139,6 +160,9 @@ PAGES.momento = async (v) => {
     if (!k) return;
     const gift = (form.elements.gift?.value || '').trim();
     if (k === 'gift' && (gift.length < 2 || gift.length > 60)) { toast(momentoError('bad_gift'), true); return; }
+    const euro = k === 'points' && pts?.earn_mode === 'euro';
+    const importe = euro ? centimosTicket(form.elements.importe.value) : null;
+    if (euro && (importe == null || importe < 100 || importe > 100000)) { toast(momentoError('bad_points_amount'), true); return; }
     if (!window.crypto?.subtle) { toast(I18N.t('Este navegador no puede enseñar el QR. Ábrelo en la app de Klendar o en otro navegador.'), true); return; }
     const boton = $('button[type=submit]', form);
     boton.disabled = true;
@@ -153,8 +177,17 @@ PAGES.momento = async (v) => {
         // Vacío = sin tope (null, como la app).
         p_max_people: form.elements.max_people.value ? Number(form.elements.max_people.value) : null,
       };
-      const s = await momentoEmpieza(args, await momentoDonde());
-      if (s?.ok === false) { toast(momentoError(s.error), true); boton.disabled = false; return; }
+      const donde = await momentoDonde();
+      const s = k === 'points'
+        ? await rpc('spot_give_points_start', {
+          p_business: BIZ.id, p_amount_cents: importe, p_max_people: euro ? 1 : args.p_max_people, ...(donde || {}),
+        })
+        : await momentoEmpieza(args, donde);
+      if (s?.ok === false) {
+        toast(momentoError(k === 'points' && s.error === 'bad_amount' ? 'bad_points_amount' : s.error), true);
+        boton.disabled = false;
+        return;
+      }
       momentoQr(v, s);
     } catch (err) {
       toast(friendly(err.message), true);

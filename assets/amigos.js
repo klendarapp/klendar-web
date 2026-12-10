@@ -50,6 +50,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   var tarjetasSellos = document.querySelectorAll('[data-tarjeta]');
   // «Ya tengo entrada» en la ficha de un evento con entradas fuera.
   var yaEntrada = document.getElementById('ya-entrada');
+  // Tus puntos en la ficha de un negocio (§4zzz-puntos de la app).
+  var puntosEl = document.getElementById('puntos-ficha');
   if (!ficha && !tarjetas.length && !botonFav && !botonPlan && !resenas.length && !barra && !equipoEl) return;
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var cuenta = function (ruta) { ruta = ruta || ''; ruta = String(ruta).replace(/^\/+/, ''); var r = en ? ruta.replace(/\?|$/, function (m) { return m ? '?lang=en&' : '?lang=en'; }) : ruta; return '/cuenta' + (r && r.charAt(0) !== '?' ? '/' : '') + r; };
@@ -98,6 +100,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     stamps: function (n, g) { return n + ' de ' + g + ' sellos'; },
     missing: function (n) { return n === 1 ? 'Te falta 1 sello' : 'Te faltan ' + n + ' sellos'; },
     ready: '¡Te toca premio!', claim: 'Pedir el premio', showCode: 'Ver el código',
+    points: 'Puntos',
+    pointsHave: 'Tus puntos aquí',
+    pointsSee: 'Ver premios y movimientos',
   }, {
     someone: 'Klendar user',
     one: function (a) { return a + ' is going'; },
@@ -142,6 +147,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     stamps: function (n, g) { return n + ' of ' + g + ' stamps'; },
     missing: function (n) { return n === 1 ? '1 stamp to go' : n + ' stamps to go'; },
     ready: 'Your reward is ready!', claim: 'Claim the reward', showCode: 'Show the code',
+    points: 'Points',
+    pointsHave: 'Your points here',
+    pointsSee: 'See rewards and activity',
   });
 
   // ── ¿Hay sesión? Sin llamar a nada: lo que guarda Supabase en el navegador.
@@ -252,6 +260,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
             if (opinar.length) miResena(sb, uid);
             if (tarjetasSellos.length) misSellos(sb);
             if (yaEntrada) miEntrada(sb);
+            if (puntosEl) misPuntos(sb);
           });
         });
     })
@@ -412,6 +421,20 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
         el.appendChild(linea);
       });
     }, function () { /* sin red: la tarjeta tal cual */ });
+  }
+
+  // ── Tus puntos en este negocio (con el programa encendido) ──────────────
+  function misPuntos(sb) {
+    var biz = puntosEl.getAttribute('data-puntos-biz');
+    if (!UUID.test(biz || '')) return;
+    sb.rpc('points_program_of', { p_business: biz }).then(function (r) {
+      var p = r && !r.error && r.data;
+      if (!p || p.ok === false || (!p.live && !(Number(p.balance) > 0))) return;
+      var n = Number(p.balance) || 0;
+      puntosEl.innerHTML = '<h2>' + esc(T.points) + '</h2><p class="callout"><b>' + esc(T.pointsHave) + ': ' + esc(n.toLocaleString(document.documentElement.lang || 'es')) + '</b> · '
+        + '<a href="' + esc(cuenta('puntos/' + biz)) + '">' + esc(T.pointsSee) + '</a></p>';
+      puntosEl.hidden = false;
+    }, function () { /* sin la función (prod antes de la migración) o sin red: nada */ });
   }
 
   // ── «Añadir a favoritos» / «Guardar en Planes» ya puestos ──────────────

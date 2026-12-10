@@ -3,6 +3,14 @@
 'use strict';
 
 const I18N = makeI18N({
+  // Programa de puntos (§4zzz-puntos de la app)
+  "El programa de puntos no está encendido.": "The points programme isn't switched on.",
+  "Con puntos por reserva no se dan puntos en el momento: se suman al validar la reserva.": "With points per booking you can't give points on the spot: they're added when you validate the booking.",
+  "Escribe el importe (de 1 a 1.000 €).": "Enter the amount (from €1 to €1,000).",
+  "Puntos": "Points",
+  "Importe del ticket": "Receipt total",
+  "1 punto": "1 point",
+  "{n} puntos": "{n} points",
   // Deslizadores y «Sin tope» (Iván, 30-11-2026; panel/deslizador.js)
   // «Enseñar QR» de una publicación (flujo RRPP, 10-12)
   "Enseñar QR": "Show QR",

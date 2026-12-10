@@ -1310,7 +1310,7 @@ function rutaDeVuelta() {
   const m = /^\/panel\/([a-z0-9-]{1,30})((\/[A-Za-z0-9-]{1,40}){0,2})$/.exec(location.pathname);
   // rrpp.js, series.js, partidos.js, bonos.js, sorteos.js, grupos.js y
   // cola.js se cargan después: sus pantallas también valen.
-  const conocida = m && (Object.hasOwn(PAGES, m[1]) || ['rrpp', 'series', 'partidos', 'bonos', 'sorteos', 'grupos', 'cola', 'pedidos', 'fidelizar', 'cupon', 'habituales'].includes(m[1]));
+  const conocida = m && (Object.hasOwn(PAGES, m[1]) || ['rrpp', 'series', 'partidos', 'bonos', 'sorteos', 'grupos', 'cola', 'pedidos', 'fidelizar', 'cupon', 'habituales', 'puntos'].includes(m[1]));
   const dentro = new URLSearchParams(location.search);
   const fuera = new URLSearchParams();
   if (dentro.has('alta')) fuera.set('alta', '1');
@@ -1720,7 +1720,7 @@ const GRUPOS_NEGOCIO = [
   // el Calendario (§4zzz-pubfacil de la app, parte 3).
   ['publicaciones', ['publicaciones', 'series', 'calendario']],
   ['tu-ficha', ['ficha', 'carta', 'cerrados', 'resenas', 'preguntas', 'estaba-cerrado']],
-  ['que-vuelvan', ['fidelizar', 'sellos', 'bonos', 'cupon', 'cumpleanos', 'habituales', 'mensajes', 'sorteos']],
+  ['que-vuelvan', ['fidelizar', 'sellos', 'puntos', 'bonos', 'cupon', 'cumpleanos', 'habituales', 'mensajes', 'sorteos']],
   ['en-el-local', ['cola', 'aforo', 'pedidos', 'encargos', 'encargos-cosas', 'menu-del-dia', 'antes-de-cerrar', 'wifi-clientes', 'cartel-local', 'tele', 'partidos', 'grupos']],
   ['agenda-y-equipo', ['equipo', 'rrpp']],
   ['cifras', ['informe', 'plan', 'ayuda']],
@@ -1859,7 +1859,7 @@ const ESQUELETO_DE = {
   calendario: ['calendario'],
   validar: ['validar'],
   lista: ['resenas', 'preguntas', 'equipo', 'asistentes', 'mensajes', 'habituales', 'grupos', 'rrpp', 'sorteos', 'bonos',
-    'sellos', 'series', 'cola', 'pedidos', 'encargos', 'encargos-cosas', 'partidos', 'fidelizar'],
+    'sellos', 'series', 'cola', 'pedidos', 'encargos', 'encargos-cosas', 'partidos', 'fidelizar', 'puntos'],
   filas: ['ficha', 'novedades', 'cerrados', 'estaba-cerrado', 'ayuda'],
   formulario: ['alta', 'plan', 'baja', 'cumpleanos', 'cupon', 'festivo', 'menu-del-dia', 'wifi-clientes', 'tele',
     'cartel', 'cartel-local', 'carta', 'antes-de-cerrar', 'momento', 'aforo'],
@@ -6432,7 +6432,7 @@ function cambiaDeLocal(id) {
  * regalo, el premio) y el precio de antes («en vez de 4,00 €»), que va
  * debajo. */
 function partesDelCanje(r) {
-  if (['stamp_reward', 'birthday_gift', 'visit_coupon', 'thanks_gift'].includes(r.kind)) return [r.offer_title || '', ''];
+  if (['stamp_reward', 'birthday_gift', 'visit_coupon', 'thanks_gift', 'points_prize'].includes(r.kind)) return [r.offer_title || r.reward || '', ''];
   const cur = r.currency || 'EUR';
   const pagar = r.pay_cents != null ? fmtMoney(r.pay_cents, cur) : '';
   const antes = r.compare_at_cents != null ? fmtMoney(r.compare_at_cents, cur) : '';
@@ -6463,14 +6463,15 @@ function tarjetaCodigo(r, estado) {
   const ajeno = r.error === 'not_authorized';
   const regalo = r.kind === 'birthday_gift' ? bi('Regalo de cumpleaños', 'Birthday gift')
     : r.kind === 'visit_coupon' ? bi('Cupón próxima visita', 'Next-visit coupon')
-      : r.kind === 'thanks_gift' ? bi('Regalo a habituales', "Regulars' gift") : '';
+      : r.kind === 'thanks_gift' ? bi('Regalo a habituales', "Regulars' gift")
+        : r.kind === 'points_prize' ? bi('Premio de puntos', 'Points reward') : '';
   const tipo = r.kind === 'stamp_reward' ? I18N.t('Tarjeta de sellos')
     : regalo || (r.offer_kind === 'future_event' ? I18N.t('Evento') : r.offer_kind ? I18N.t('Oferta') : '');
   const titulo = r.kind === 'stamp_reward' && r.card_name ? bi(`Premio de «${r.card_name}»`, `Reward from “${r.card_name}”`)
     : regalo || (r.offer_title || '');
   const icono = r.kind === 'stamp_reward' ? 'loyalty' : r.kind === 'birthday_gift' ? 'cake'
     : r.kind === 'visit_coupon' ? 'redeem' : r.kind === 'thanks_gift' ? 'volunteer_activism'
-      : r.offer_kind === 'future_event' ? 'event' : 'local_offer';
+      : r.kind === 'points_prize' ? 'stars' : r.offer_kind === 'future_event' ? 'event' : 'local_offer';
   const foto = r.offer_image ? `<img src="${esc(KFotos.mini(r.offer_image))}" data-original="${esc(r.offer_image)}" alt="" loading="lazy">` : `<span class="cod-ic">${ms(icono)}</span>`;
   const [dar, antes] = ajeno ? ['', ''] : partesDelCanje(r);
   const lineas = [];
@@ -6493,6 +6494,9 @@ function tarjetaCodigo(r, estado) {
     lineas.push(ms('check_circle') + esc(`${bi('Se validó', 'Validated')}: ${horaCodigo(r.validated_at)}${r.validated_by_name
       ? ` · ${bi('por', 'by')} ${r.validated_by_name}` : ''}`));
   }
+  // Puntos (panel/puntos.js): lo que suma este canje y lo que tiene aquí.
+  const puntos = !ajeno && typeof puntosPuerta === 'function' ? puntosPuerta(r) : '';
+  if (puntos) lineas.push(ms('star') + esc(puntos));
   if (r.error === 'code_expired' && r.expires_at) {
     lineas.push(ms('timer_off') + esc(`${bi('Caducó', 'Expired')}: ${horaCodigo(r.expires_at)}`));
   }
@@ -6543,6 +6547,7 @@ const queValidado = (r) => (r.kind === 'stamp_reward'
   : r.kind === 'birthday_gift' ? I18N.t('Regalo de cumpleaños')
     : r.kind === 'visit_coupon' ? bi('Cupón próxima visita', 'Next-visit coupon')
       : r.kind === 'thanks_gift' ? bi('Regalo a habituales', "Regulars' gift")
+        : r.kind === 'points_prize' ? bi('Premio de puntos', 'Points reward')
         : r.kind === 'spot' ? momentoDetalle(r)
           : I18N.t(r.kind === 'future_event' ? 'Evento' : 'Oferta'));
 /** Lo dado con «Dar en el momento» (panel/momento.js): «Del momento · 2
@@ -6621,19 +6626,21 @@ async function guardaTicket(code, texto) {
 }
 /** El campo pequeño «Importe del ticket (opcional)» bajo un código recién
  * validado. No es un paso más: se puede dejar en blanco. */
-function cajaTicket(caja, code, inicial = null) {
+function cajaTicket(caja, code, inicial = null, frase = '') {
   caja.innerHTML = `<div class="ticket-caja">
     <label class="f"><span>${esc(I18N.t('Importe del ticket (opcional)'))}</span>
       <span class="ticket-fila"><input class="ticket-in" inputmode="decimal" autocomplete="off" placeholder="12,50" value="${esc(textoTicket(inicial))}"><span aria-hidden="true">€</span>
       <button class="btn sm" type="button">${esc(I18N.t('Guardar el importe'))}</button></span></label>
-    <p class="hint ticket-msg" aria-live="polite">${esc(I18N.t('Lo que ha pagado en total. Afina «Cuánto te ha traído Klendar».'))}</p></div>`;
+    <p class="hint ticket-msg" aria-live="polite">${esc(frase || I18N.t('Lo que ha pagado en total. Afina «Cuánto te ha traído Klendar».'))}</p></div>`;
   const input = $('.ticket-in', caja);
   const msg = $('.ticket-msg', caja);
   const guarda = async () => {
     const r = await guardaTicket(code, input.value);
     msg.classList.toggle('err', !r?.ok);
     msg.textContent = r?.ok
-      ? I18N.t(r.ticket_cents == null ? 'Importe quitado' : 'Importe guardado')
+      ? [I18N.t(r.ticket_cents == null ? 'Importe quitado' : 'Importe guardado'),
+        // Con puntos por gasto: lo que suma ahora y lo que tiene (panel/puntos.js).
+        frase && typeof puntosPuerta === 'function' && r.points ? puntosPuerta(r.points) : ''].filter(Boolean).join(' · ')
       : I18N.t(ERR_TICKET[r?.error] || friendly(r?.error));
     if (r?.ok && $('#recent')) $('#recent').dispatchEvent(new Event('recargar'));
   };
@@ -6946,7 +6953,7 @@ PAGES.validar = async (v) => {
       };
     }
     // Recién validado el código de una publicación: el importe del ticket.
-    if (estado === 'ok' && (res.kind || 'offer') === 'offer' && res.code_input) cajaTicket($('#ticketVal'), codigoSuelto(res.code_input));
+    if (estado === 'ok' && (res.kind || 'offer') === 'offer' && res.code_input) cajaTicket($('#ticketVal'), codigoSuelto(res.code_input), null, typeof puntosTicketFrase === 'function' ? puntosTicketFrase(res) : '');
     // Validado por error: se deshace aquí mismo (10 minutos, una vez).
     const deshaz = $('#deshazVal');
     if (deshaz) {

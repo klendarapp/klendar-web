@@ -1582,6 +1582,7 @@ ${traducir(lang, `business:${b.id}`, '')}${ver === 'preguntas' ? `\n${PREGUNTAS_
       ${sellos.length ? `<h2>${sellos.length > 1 ? S.stampsMany : S.stamps}</h2>
         ${sellos.map((c) => `<p class="callout"${isUuid(c.id) ? ` data-tarjeta="${c.id}"` : ''}>${mismoNombre(c.name) ? '' : `<b>${esc(c.name)}</b> · `}${esc(S.stampsBody(c.goal, c.reward))}<br><small>${esc(queSellaTarjeta(c, S, en))}</small></p>`).join('')}
         <p class="muted">${esc(sellos.some((c) => c.by_visit) ? S.stampsNoteVisit : S.stampsNote)}</p>` : ''}
+      ${isUuid(b.id) ? `<div id="puntos-ficha" data-puntos-biz="${b.id}" hidden></div>` : ''}
       ${exclusivas}
       ${novedades.length ? `<h2 id="novedades">${S.news}</h2>
         <div class="novedades">${novedades.map(novedadHtml).join('')}</div>

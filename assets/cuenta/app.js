@@ -656,7 +656,7 @@ const ESQUELETO_DE = {
     'movil', 'nueva-clave', 'opinar', 'pedir-local', 'perfil', 'preguntar', 'reclamar', 'recuperar', 'registro', 'tus-datos',
     'ultimo-paso', 'gustos', 'respuestas'],
   ficha: ['amigo', 'bono', 'codigo', 'encargar', 'encargo', 'momento', 'qr-cliente', 'recibo', 'regalo', 'reservar', 'serie',
-    'sorteo', 'visita', 'voy', 'espera', 'escanear', 'entrada', 'rrpp-qr'],
+    'sorteo', 'visita', 'voy', 'espera', 'escanear', 'entrada', 'rrpp-qr', 'puntos'],
   resumen: ['ahorro'],
 };
 function rutaActual() {
@@ -3058,7 +3058,7 @@ RUTAS.codigos = async (_partes, params) => {
   // salen igual.
   // Los bonos y «Tu QR de cliente» ya no están aquí: en «Tarjetas y bonos»
   // (`/cuenta/tarjetas`; Iván, 30-11).
-  const [listaBase, regalos, premios, turnos, dados, pedidosListo, encargos] = await Promise.all([
+  const [listaBase, regalos, premios, turnos, dados, pedidosListo, encargos, puntosCaja] = await Promise.all([
     llamar('my_redemptions', { p_limit: CODIGOS_POR_PARTE }),
     misRegalos().catch(() => []),
     // Los premios de las tarjetas de sellos, también aparte.
@@ -3071,6 +3071,8 @@ RUTAS.codigos = async (_partes, params) => {
     llamar('my_orders', {}).catch(() => []),
     // Los encargos (assets/cuenta/encargos.js).
     llamar('my_preorders', { p_limit: 100, p_offset: 0 }).catch(() => []),
+    // Tus puntos y los premios por usar (assets/cuenta/puntos.js; apagado, '').
+    typeof puntosCodigosHtml === 'function' ? puntosCodigosHtml() : '',
     // ¿Se puede quitar de la lista? (la base de antes, no: sin botones).
     quitarEnBase(),
     quitarPremiosEnBase(),
@@ -3092,7 +3094,7 @@ RUTAS.codigos = async (_partes, params) => {
   const conDados = Array.isArray(dados) && dados.length > 0;
   // Con un turno o un pedido a la vista no está vacío (como la app).
   const encargosCaja = typeof encargosHtml === 'function' ? encargosHtml(encargos, quitar) : '';
-  const nada = !(lista || []).length && !conRegalos && !conPremios && !conDados && !turnoHtml && !encargosCaja;
+  const nada = !(lista || []).length && !conRegalos && !conPremios && !conDados && !turnoHtml && !encargosCaja && !puntosCaja;
   // Desde una notificación (`/cuenta/codigos?offer=<id>`: cambio de fecha,
   // cancelación…): el código de esa publicación, a la vista y resaltado. El
   // vivo si hay varios; si no, el más reciente (la lista llega ordenada).
@@ -3117,6 +3119,7 @@ RUTAS.codigos = async (_partes, params) => {
       <div class="olist">${regalos.map(filaRegalo).join('')}</div>` : ''}
     ${conPremios ? `${seccionQuitable(t('Premios de tarjetas de sellos'), quitarPremios && premios.some((p) => !premioVivo(p)) ? 'rewards' : '')}
       <div class="olist" id="codigosPremios">${premios.map((p) => quitable(filaPremio(p), p.id, quitarPremios && !premioVivo(p))).join('')}</div>` : ''}
+    ${puntosCaja || ''}
     ${conDados ? `<h2 class="seccion-t">${esc(t('Te dieron'))}</h2>
       <div class="olist">${dados.map(momentoFila).join('')}</div>` : ''}
     ${(lista || []).length ? [
