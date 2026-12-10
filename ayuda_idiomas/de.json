@@ -395,6 +395,16 @@
    "q": "Wie zeige ich den QR-Code einer Veröffentlichung im Lokal?",
    "a": "Tippe in „Mein Betrieb“ im ⋮-Menü einer aktiven, für alle offenen Veröffentlichung auf „QR zeigen“ (im Web-Dashboard unter „Mehr“). Er erscheint im Vollbild: Wer ihn mit der Handykamera scannt, öffnet die Veröffentlichung in Klendar. Jeder im Team kann ihn zeigen.",
    "v": "230b7e7df9"
+  },
+  "puntos": {
+   "q": "Wie funktionieren Punkte?",
+   "a": "Manche Läden geben Punkte: für das, was du ausgibst (in vollen Euro, abgerundet), für jeden Besuch (einer pro Tag) oder für jede Reservierung, zu der du gehst. Du findest sie auf der Seite des Ladens und unter „Deine Codes“ (auf der Website unter „Dein Konto“ → Deine Punkte), mit dem ganzen Verlauf. Um sie zu nutzen, wähl eine Prämie und tipp auf „Einlösen“: Du bekommst einen Code, den du 30 Tage lang vor Ort zeigen kannst; nutzt du ihn nicht oder tippst auf „Ich will sie nicht mehr“, bekommst du die Punkte zurück. Jeder Laden entscheidet, ob sie verfallen, und wir erinnern dich vorher. Punkte sind kein Geld, lassen sich nicht an andere weitergeben und gehen verloren, wenn du dein Konto löschst.",
+   "v": "a81efc0ea1"
+  },
+  "puntos-negocio": {
+   "q": "Wie funktioniert das Punkteprogramm?",
+   "a": "Unter Mein Geschäft → Kundenbindung → „Punkte“ (auch im <a href=\"/panel\">Web-Dashboard</a>) wählst du eine Art, Punkte zu vergeben: pro ausgegebenem Euro (beim Bestätigen der Angebotspreis mal die Plätze; trägst du den Bonbetrag ein, zählt der Bon), pro Besuch (eine Einlösung oder der QR des Ladens, einer pro Tag) oder pro wahrgenommener Reservierung. Du legst fest, wie viele, ob sie verfallen, ein Limit pro Person und Tag (was darüber liegt, genehmigst du) und die Prämien. Beim Einlösen zeigt dir die Person einen Code, den du wie jeden anderen bestätigst, und du siehst, wie viele Punkte sie hat. Du kannst Punkte auch ohne Code mit „Direkt vergeben“ vergeben. Dein Team sammelt keine Punkte. Schaltest du es ab oder änderst die Art, haben alle mit Punkten 3 Monate Zeit, sie zu nutzen, und wir sagen ihnen Bescheid.",
+   "v": "b365e21b31"
   }
  }
 }

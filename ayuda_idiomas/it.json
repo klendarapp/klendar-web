@@ -395,6 +395,16 @@
    "q": "Come mostro il QR di una pubblicazione nel locale?",
    "a": "In «La mia attività», nel menu ⋮ di una pubblicazione attiva e aperta a tutti, tocca «Mostra il QR» (nella dashboard web, in «Altro»). Appare a schermo intero: chi lo scansiona con la fotocamera del telefono apre la pubblicazione in Klendar. Può mostrarlo chiunque del team.",
    "v": "230b7e7df9"
+  },
+  "puntos": {
+   "q": "Come funzionano i punti?",
+   "a": "Alcuni locali danno punti: per quello che spendi (in euro interi, arrotondati per difetto), per ogni visita (una al giorno) o per ogni prenotazione a cui vai. Li trovi nella scheda del locale e in «I tuoi codici» (sul sito, in «Il tuo account» → I tuoi punti), con tutti i movimenti. Per usarli, scegli un premio e tocca «Riscattare»: ti diamo un codice da mostrare nel locale entro 30 giorni; se non lo usi o tocchi «Non lo voglio più», ti restituiamo i punti. Ogni locale decide se scadono, e ti avvisiamo prima. Non sono denaro, non si possono passare ad altri e si perdono se elimini l’account.",
+   "v": "a81efc0ea1"
+  },
+  "puntos-negocio": {
+   "q": "Come funziona il programma a punti?",
+   "a": "In La mia attività → Fidelizza → «Punti» (anche nel <a href=\"/panel\">pannello web</a>) scegli un modo per dare punti: per euro speso (alla convalida, il prezzo dell’offerta per i posti; se scrivi l’importo dello scontrino, vale lo scontrino), per visita (un riscatto o il QR del locale, una al giorno) o per prenotazione a cui va. Decidi quanti, se scadono, un limite per persona al giorno (quello che lo supera lo approvi tu) e i premi. Per riscattare, la persona ti mostra un codice che convalidi come gli altri e vedi quanti punti ha. Puoi anche dare punti senza codice con «Dare sul momento». Il tuo team non accumula punti. Se lo disattivi o cambi il modo, chi ha punti ha 3 mesi per usarli e lo avvisiamo.",
+   "v": "b365e21b31"
   }
  }
 }

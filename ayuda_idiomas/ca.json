@@ -395,6 +395,16 @@
    "q": "Com mostro el QR d'una publicació al local?",
    "a": "A «El meu negoci», al ⋮ d'una publicació activa i oberta a tothom, prem «Mostra el QR» (al tauler web, a «Més»). Surt a pantalla completa: qui l'escaneja amb la càmera del mòbil obre la publicació a Klendar. El pot mostrar qualsevol de l'equip.",
    "v": "230b7e7df9"
+  },
+  "puntos": {
+   "q": "Com funcionen els punts?",
+   "a": "Alguns negocis donen punts: pel que gastes (en euros sencers, arrodonits a la baixa), per cada visita (una al dia) o per cada reserva a la qual vas. Els tens a la fitxa del negoci i a «Els teus codis» (al web, a «El teu compte» → Els teus punts), amb tots els moviments. Per fer-los servir, tria un premi i toca «Bescanviar»: et donem un codi per ensenyar-lo al local durant 30 dies; si no el fas servir o toques «Ja no el vull», et retornem els punts. Cada negoci decideix si caduquen, i t’avisem abans. No són diners, no es poden passar a una altra persona i es perden si elimines el compte.",
+   "v": "a81efc0ea1"
+  },
+  "puntos-negocio": {
+   "q": "Com funciona el programa de punts?",
+   "a": "A El meu negoci → Fidelitza → «Punts» (també al <a href=\"/panel\">tauler web</a>) tries una manera de donar punts: per euro gastat (en validar, el preu de l’oferta per les places; si apuntes l’import del tiquet, compta el tiquet), per visita (un bescanvi o el QR del local, una al dia) o per reserva a la qual va. Decideixes quants, si caduquen, un límit per persona i dia (el que passi l’aproves tu) i els premis. En bescanviar, la persona t’ensenya un codi que valides com qualsevol altre i veus quants punts té. També pots donar punts sense codi amb «Donar al moment». El teu equip no suma punts. Si l’apagues o canvies la manera, qui tingui punts té 3 mesos per fer-los servir i l’avisem.",
+   "v": "b365e21b31"
   }
  }
 }

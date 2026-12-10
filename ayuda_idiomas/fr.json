@@ -395,6 +395,16 @@
    "q": "Comment montrer le QR d’une publication dans mon établissement ?",
    "a": "Dans « Mon établissement », dans le menu ⋮ d’une publication active et ouverte à tous, appuie sur « Montrer le QR » (sur le tableau de bord web, dans « Plus »). Il s’affiche en plein écran : la personne qui le scanne avec l’appareil photo de son téléphone ouvre la publication dans Klendar. N’importe qui dans l’équipe peut le montrer.",
    "v": "230b7e7df9"
+  },
+  "puntos": {
+   "q": "Comment fonctionnent les points ?",
+   "a": "Certains commerces donnent des points : pour ce que tu dépenses (en euros entiers, arrondis à l’inférieur), pour chaque visite (une par jour) ou pour chaque réservation à laquelle tu vas. Tu les trouves sur la fiche du commerce et dans « Tes codes » (sur le site, dans « Ton compte » → Tes points), avec tout l’historique. Pour les utiliser, choisis une récompense et touche « Échanger » : on te donne un code à montrer sur place pendant 30 jours ; si tu ne l’utilises pas ou touches « Je n’en veux plus », on te rend les points. Chaque commerce décide s’ils expirent, et on te prévient avant. Ce n’est pas de l’argent, ils ne peuvent pas être donnés à quelqu’un d’autre et ils sont perdus si tu supprimes ton compte.",
+   "v": "a81efc0ea1"
+  },
+  "puntos-negocio": {
+   "q": "Comment fonctionne le programme de points ?",
+   "a": "Dans Mon établissement → Fidéliser → « Points » (aussi dans le <a href=\"/panel\">tableau de bord web</a>), tu choisis une façon de donner des points : par euro dépensé (à la validation, le prix de l’offre multiplié par les places ; si tu saisis le montant du ticket, c’est le ticket qui compte), par visite (un échange ou le QR du lieu, une par jour) ou par réservation honorée. Tu décides combien, s’ils expirent, un plafond par personne et par jour (au-delà, c’est toi qui approuves) et les récompenses. Pour échanger, la personne te montre un code que tu valides comme les autres et tu vois combien de points elle a. Tu peux aussi donner des points sans code avec « Offrir sur le moment ». Ton équipe ne cumule pas de points. Si tu le désactives ou changes la façon, ceux qui ont des points ont 3 mois pour les utiliser et on les prévient.",
+   "v": "b365e21b31"
   }
  }
 }

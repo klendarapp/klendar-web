@@ -476,6 +476,25 @@ if ENTRADA_DESDE:
       'Can I keep a ticket I bought elsewhere in Klendar?',
       'Yes, at events with a ticket link: open the event, tap “I already have a ticket” and scan its QR or upload a photo, a screenshot or the PDF (in the app or on the website). Only you can see it and, in the app, also offline. The event shows in Plans with “You have a ticket” and, if the ticket has a QR, you can add it to Google Wallet or Apple Wallet. Klendar doesn’t check it or know whether it’s been used. It’s deleted automatically 30 days after the event (we let you know 3 days before so you can download it) and the plan stays. More in the <a href="/en/privacy">privacy policy</a>.')]
 
+# Programa de puntos (RUNBOOK §4zzz-puntos; app_config.loyalty_points, apagado en prod): las
+# preguntas salen cuando Iván apruebe sus textos legales («Funciones nuevas - cambios en textos legales»,
+# PROGRAMA DE PUNTOS) y se encienda. Ese día: la fecha aquí y, en la app, tool/sync_help.py y
+# tool/asistente_corpus.py.
+PUNTOS_DESDE = None
+if PUNTOS_DESDE:
+    PREGUNTAS = PREGUNTAS + [
+        P("puntos", "ti",
+          "¿Cómo funcionan los puntos?",
+          "Algunos negocios dan puntos: por lo que gastas (en euros enteros, hacia abajo), por cada visita (una al día) o por cada reserva a la que vas. Los tienes en la ficha del negocio y en «Tus códigos» (en la web, en «Tu cuenta» → Tus puntos), con todos los movimientos. Para usarlos, elige un premio y pulsa «Canjear»: te damos un código para enseñarlo en el local durante 30 días; si no lo usas o pulsas «Ya no lo quiero», te devolvemos los puntos. Cada negocio decide si caducan, y te avisamos antes. No son dinero, no se pueden pasar a otra persona y se pierden si eliminas la cuenta.",
+          "How do points work?",
+          "Some places give points: for what you spend (in whole euros, rounded down), for each visit (one a day) or for each booking you attend. You’ll find them on the place’s page and in “Your codes” (on the website, in “Your account” → Your points), with all your activity. To use them, choose a reward and tap “Redeem”: we give you a code to show at the venue within 30 days; if you don’t use it or tap “I don’t want it any more”, you get the points back. Each place decides whether they expire, and we remind you first. They aren’t money, can’t be passed to someone else and are lost if you delete your account."),
+        P("puntos-negocio", "negocios",
+          "¿Cómo funciona el programa de puntos?",
+          "En Mi negocio → Fidelizar → «Puntos» (también en el <a href=\"/panel\">panel web</a>) eliges una forma de dar puntos: por euro gastado (al validar, el precio de la oferta por las plazas; si apuntas el importe del ticket, cuenta el ticket), por visita (un canje o el QR del local, una al día) o por reserva a la que va. Decides cuántos, si caducan, un tope por persona y día (lo que pase lo apruebas tú) y los premios. Al canjear, la persona te enseña un código que validas como cualquier otro y ves cuántos puntos tiene. También puedes dar puntos sin código con «Dar en el momento». Tu equipo no suma puntos. Si lo apagas o cambias la forma, quien tenga puntos tiene 3 meses para usarlos y se lo avisamos.",
+          "How does the points programme work?",
+          "In My business → Loyalty → “Points” (also in the <a href=\"/panel\">web dashboard</a>) you choose one way to give points: per euro spent (when you validate, the offer price times the places; if you enter the receipt total, the receipt counts), per visit (a redemption or the venue QR, one a day) or per booking attended. You decide how many, whether they expire, a cap per person per day (you approve anything above it) and the rewards. When someone redeems, they show you a code you validate like any other and you see how many points they have. You can also give points without a code with “Give on the spot”. Your team doesn’t collect points. If you turn it off or change the way, people with points get 3 months to use them and we let them know."),
+    ]
+
 # Los otros seis idiomas de la app (ayuda_idiomas.py, `ayuda_idiomas/<lang>.json`):
 # `q_ca`, `a_ca`, `a_app_ca`… en cada pregunta. Falta una o se ha quedado atrás
 # del español → `comprueba_idiomas` (abajo) falla.
@@ -508,7 +527,7 @@ CATEGORIAS = {
         ('planes', 'Tus planes', 'Your plans',
          ['voy', 'planes-en-el-calendario', 'dejar-de-seguir-serie', 'compartir-historias-whatsapp']),
         ('sellos', 'Sellos y regalos', 'Stamps and gifts',
-         ['sellos-y-bonos', 'regalo-cumpleanos']),
+         ['sellos-y-bonos', 'puntos', 'regalo-cumpleanos']),
         ('avisos', 'Avisos y ubicación', 'Alerts and location',
          ['notificaciones', 'que-tal', 'ubicacion']),
         ('cuenta', 'Tu cuenta y privacidad', 'Your account and privacy',
@@ -524,7 +543,7 @@ CATEGORIAS = {
         ('validar', 'Validar y clientes', 'Validating and customers',
          ['validar-codigos', 'deshacer-validacion', 'equipo', 'avisar-a-quien-reserva']),
         ('fidelizar', 'Fidelizar', 'Loyalty',
-         ['sellos-negocio', 'bonos-negocio', 'cupon-proxima-visita', 'primera-visita', 'cumpleanos-negocio']),
+         ['sellos-negocio', 'puntos-negocio', 'bonos-negocio', 'cupon-proxima-visita', 'primera-visita', 'cumpleanos-negocio']),
         ('aforo', 'Aforo y colas', 'Capacity and queues',
          ['hay-sitio', 'aforo-en-directo', 'cola-virtual-negocio', 'te-aviso-listo-negocio']),
         ('resultados', 'Cifras y ficha', 'Stats and your page',
@@ -533,7 +552,7 @@ CATEGORIAS = {
 }
 # Las que solo están si su texto legal tiene fecha (`legal_ia.py`, `legal_contacto.py`):
 # pueden faltar sin que sea un error.
-CONDICIONALES = {'ya-tengo-entrada', 'ia', 'asistente', 'rellenar-desde', 'ayudas-ia', 'que-ve-el-negocio-reserva', 'avisar-a-quien-reserva'}
+CONDICIONALES = {'ya-tengo-entrada', 'puntos', 'puntos-negocio', 'ia', 'asistente', 'rellenar-desde', 'ayudas-ia', 'que-ve-el-negocio-reserva', 'avisar-a-quien-reserva'}
 
 
 def categoria_de(id):

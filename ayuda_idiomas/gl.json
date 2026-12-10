@@ -395,6 +395,16 @@
    "q": "Como amoso o QR dunha publicación no local?",
    "a": "En «O meu negocio», no ⋮ dunha publicación activa e aberta a todos, preme «Amosar o QR» (no panel web, en «Máis»). Sae a pantalla completa: quen o escanea coa cámara do móbil abre a publicación en Klendar. Pódeo amosar calquera do equipo.",
    "v": "230b7e7df9"
+  },
+  "puntos": {
+   "q": "Como funcionan os puntos?",
+   "a": "Algúns negocios dan puntos: polo que gastas (en euros enteiros, cara abaixo), por cada visita (unha ao día) ou por cada reserva á que vas. Tes os puntos na ficha do negocio e en «Os teus códigos» (na web, en «A túa conta» → Os teus puntos), con todos os movementos. Para usalos, escolle un premio e toca «Canxear»: dámosche un código para amosalo no local durante 30 días; se non o usas ou tocas «Xa non o quero», devolvémosche os puntos. Cada negocio decide se caducan, e avisámoste antes. Non son diñeiro, non se poden pasar a outra persoa e pérdense se eliminas a conta.",
+   "v": "a81efc0ea1"
+  },
+  "puntos-negocio": {
+   "q": "Como funciona o programa de puntos?",
+   "a": "En O meu negocio → Fidelizar → «Puntos» (tamén no <a href=\"/panel\">panel web</a>) escolles unha forma de dar puntos: por euro gastado (ao validar, o prezo da oferta polas prazas; se apuntas o importe do tíquet, conta o tíquet), por visita (un canxe ou o QR do local, unha ao día) ou por reserva á que vai. Decides cantos, se caducan, un tope por persoa e día (o que pase apróbalo ti) e os premios. Ao canxear, a persoa amósache un código que validas coma calquera outro e ves cantos puntos ten. Tamén podes dar puntos sen código con «Dar no momento». O teu equipo non suma puntos. Se o apagas ou cambias a forma, quen teña puntos ten 3 meses para usalos e avisámolo.",
+   "v": "b365e21b31"
   }
  }
 }
