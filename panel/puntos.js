@@ -189,6 +189,8 @@ PAGES.puntos = async (v) => {
       } catch (x) { toast(x.message, true); }
     };
   });
+  // Se repinta sola (sin `route()`): «Guardar», una vez cada vez.
+  sinDobleEnvio(v);
 };
 
 /** Añadir o editar un premio (nombre, descripción corta, coste, activo). */
