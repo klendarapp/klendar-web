@@ -385,6 +385,16 @@
    "q": "Podo gardar en Klendar unha entrada que comprei fóra?",
    "a": "Si, nos eventos con ligazón de entradas: abre o evento, toca «Xa teño entrada» e escanea o seu QR ou sube unha foto, unha captura ou o PDF (na app ou na web). Só a ves ti e, na app, tamén sen conexión. O evento sae en Plans con «Tes entrada» e, se a entrada ten QR, podes engadila a Google Wallet ou a Apple Wallet. Klendar non a comproba nin sabe se se usou. Bórrase soa 30 días despois do evento (avisámoste 3 días antes para que a descargues) e o plan queda. Máis na <a href=\"/privacidad\">política de privacidade</a>.",
    "v": "c91f88976c"
+  },
+  "rrpp-ensenar-qr": {
+   "q": "Son RRPP: como amoso o meu QR?",
+   "a": "Coa lista aberta, arriba en Descubrir sae «A túa lista: … · Amosar o QR» (na web, arriba en «A túa conta»). Tamén desde Conta → «As túas listas de RRPP» → o teu local → «Amosar o meu QR», ou mantendo premida a icona de Klendar → «O meu QR de RRPP». Sae a pantalla completa o QR dunha oferta da túa lista: esvara de lado para pasar a outra; a última é «Toda a miña lista». Arriba cambias de local. «Compartir ligazón» envía o que estás a ver.",
+   "v": "8a5cf39dfc"
+  },
+  "ensenar-qr-publicacion": {
+   "q": "Como amoso o QR dunha publicación no local?",
+   "a": "En «O meu negocio», no ⋮ dunha publicación activa e aberta a todos, preme «Amosar o QR» (no panel web, en «Máis»). Sae a pantalla completa: quen o escanea coa cámara do móbil abre a publicación en Klendar. Pódeo amosar calquera do equipo.",
+   "v": "230b7e7df9"
   }
  }
 }

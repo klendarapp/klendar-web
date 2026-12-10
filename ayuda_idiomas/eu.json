@@ -385,6 +385,16 @@
    "q": "Kanpoan erositako sarrera bat Klendarren gorde dezaket?",
    "a": "Bai, sarreren esteka duten ekitaldietan: ireki ekitaldia, sakatu «Badut sarrera» eta eskaneatu haren QRa edo igo argazki bat, pantaila-argazki bat edo PDFa (aplikazioan edo webean). Zuk bakarrik ikusten duzu eta, aplikazioan, baita konexiorik gabe ere. Ekitaldia Planak atalean agertzen da «Sarrera duzu» esanez eta, sarrerak QRa badu, Google Wallet-era edo Apple Wallet-era gehi dezakezu. Klendarrek ez du egiaztatzen eta ez daki erabili den. Bere kabuz ezabatzen da ekitaldiaren ondorengo 30 egunetan (3 egun lehenago abisatuko dizugu, deskarga dezazun), eta plana geratu egiten da. Informazio gehiago <a href=\"/privacidad\">pribatutasun-politikan</a>.",
    "v": "c91f88976c"
+  },
+  "rrpp-ensenar-qr": {
+   "q": "RRPP naiz: nola erakutsi nire QRa?",
+   "a": "Zerrenda irekita duzunean, Aurkitu atalaren goian «Zure zerrenda: … · Erakutsi QRa» agertzen da (webgunean, «Zure kontua» atalaren goian). Kontua → «Zure RRPP zerrendak» → zure lokala → «Erakutsi nire QRa» bidez ere bai, edo Klendar ikonoa sakatuta edukiz → «Nire RRPP QRa». Zure zerrendako eskaintza baten QRa pantaila osoan agertzen da: irristatu alboetara beste batera pasatzeko; azkena «Nire zerrenda osoa» da. Goian lokalez aldatzen duzu. «Partekatu esteka» ikusten ari zarena bidaltzen du.",
+   "v": "8a5cf39dfc"
+  },
+  "ensenar-qr-publicacion": {
+   "q": "Nola erakutsi argitalpen baten QRa lokalean?",
+   "a": "«Nire negozioa» atalean, guztientzat irekita dagoen argitalpen aktibo baten ⋮ menuan, sakatu «Erakutsi QRa» (web panelean, «Gehiago» atalean). Pantaila osoan agertzen da: mugikorraren kamerarekin eskaneatzen duenak Klendar-en irekiko du argitalpena. Taldeko edonork erakuts dezake.",
+   "v": "230b7e7df9"
   }
  }
 }

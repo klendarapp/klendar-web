@@ -1,5 +1,5 @@
 {
- "version": "aca175870f44",
+ "version": "3bf19cb2c839",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -417,6 +417,16 @@
     ]
    },
    {
+    "id": "rrpp-ensenar-qr",
+    "c": "cuenta",
+    "q": "Soy RRPP: ¿cómo enseño mi QR?",
+    "a": [
+     {
+      "t": "Con tu lista abierta, arriba en Descubre sale «Tu lista: … · Enseñar QR» (en la web, arriba en «Tu cuenta»). También desde Cuenta → «Tus listas de RRPP» → tu local → «Enseñar mi QR», o manteniendo pulsado el icono de Klendar → «Mi QR de RRPP». Sale a pantalla completa el QR de una oferta de tu lista: desliza de lado para pasar a otra; la última es «Toda mi lista». Arriba cambias de local. «Compartir enlace» manda lo que estás viendo."
+     }
+    ]
+   },
+   {
     "id": "ia",
     "c": "cuenta",
     "q": "¿Klendar usa inteligencia artificial?",
@@ -605,6 +615,16 @@
     "a": [
      {
       "t": "Desde la app, en la pestaña «Publicar», o desde el panel del ordenador: arriba, Oferta (con cuenta atrás y aforo), Evento (con fecha), Menú del día o Novedad; lo demás, en «Más formas de publicar». En el formulario, arriba van las fotos y el vídeo, el título, cuándo, el precio (en un evento, la entrada) y «¿Se repite?»; lo demás, en filas plegadas, cada una con una línea de lo que lleva. Junto a «Publicar», «Falta: …» dice lo que te queda y, si lo tocas, te lleva hasta ello. Al crear una en blanco tienes «Ideas» de tu gremio para empezar, y puedes guardar las tuyas como plantillas."
+     }
+    ]
+   },
+   {
+    "id": "ensenar-qr-publicacion",
+    "c": "publicaciones",
+    "q": "¿Cómo enseño el QR de una publicación en el local?",
+    "a": [
+     {
+      "t": "En «Mi negocio», en el ⋮ de una publicación activa y abierta a todos, pulsa «Enseñar QR» (en el panel web, en «Más»). Sale a pantalla completa: quien lo escanea con la cámara del móvil abre la publicación en Klendar. Lo puede enseñar cualquiera del equipo."
      }
     ]
    },
@@ -1209,6 +1229,16 @@
     ]
    },
    {
+    "id": "rrpp-ensenar-qr",
+    "c": "cuenta",
+    "q": "I'm a promoter: how do I show my QR code?",
+    "a": [
+     {
+      "t": "When your list is open, “Your list: … · Show QR” appears at the top of Discover (on the website, at the top of “Your account”). You can also go to Account → “Your promoter lists” → your venue → “Show my QR code”, or press and hold the Klendar icon → “My promoter QR”. The QR code of one offer on your list appears full screen: swipe sideways to move to another; the last one is “My whole list”. Change venue at the top. “Share link” sends what you're looking at."
+     }
+    ]
+   },
+   {
     "id": "ia",
     "c": "cuenta",
     "q": "Does Klendar use artificial intelligence?",
@@ -1397,6 +1427,16 @@
     "a": [
      {
       "t": "From the app, in the “Publish” tab, or from the dashboard on a computer: at the top, Offer (with a countdown and a capacity), Event (with a date), Daily menu or News; the rest, in “More ways to publish”. In the form, the photos and video, the title, when, the price (for an event, the admission) and “Does it repeat?” go at the top; everything else, in folded rows, each with a line saying what it has. Next to “Publish”, “Missing: …” tells you what is left and, if you tap it, takes you there. When you create one from scratch you get “Ideas” from your trade to start with, and you can save your own as templates."
+     }
+    ]
+   },
+   {
+    "id": "ensenar-qr-publicacion",
+    "c": "publicaciones",
+    "q": "How do I show a post's QR code at my venue?",
+    "a": [
+     {
+      "t": "In “My business”, in the ⋮ menu of an active post open to everyone, tap “Show QR” (on the web dashboard, under “More”). It appears full screen: whoever scans it with their phone camera opens the post in Klendar. Anyone on the team can show it."
      }
     ]
    },
@@ -2001,6 +2041,16 @@
     ]
    },
    {
+    "id": "rrpp-ensenar-qr",
+    "c": "cuenta",
+    "q": "Soc RRPP: com mostro el meu QR?",
+    "a": [
+     {
+      "t": "Amb la llista oberta, a dalt a Descobreix surt «La teva llista: … · Mostra el QR» (al web, a dalt a «El teu compte»). També des de Compte → «Les teves llistes de RRPP» → el teu local → «Mostra el meu QR», o mantenint premuda la icona de Klendar → «El meu QR de RRPP». Surt a pantalla completa el QR d'una oferta de la teva llista: llisca de costat per passar a una altra; l'última és «Tota la meva llista». A dalt canvies de local. «Comparteix l'enllaç» envia el que estàs veient."
+     }
+    ]
+   },
+   {
     "id": "ia",
     "c": "cuenta",
     "q": "Klendar fa servir intel·ligència artificial?",
@@ -2189,6 +2239,16 @@
     "a": [
      {
       "t": "Des de l'app, a la pestanya «Publica», o des del tauler de l'ordinador: a dalt, Oferta (amb compte enrere i aforament), Esdeveniment (amb data), Menú del dia o Novetat; la resta, a «Més maneres de publicar». Al formulari, a dalt van les fotos i el vídeo, el títol, quan, el preu (en un esdeveniment, l’entrada) i «Es repeteix?»; la resta, en files plegades, cadascuna amb una línia del que porta. Al costat de «Publica», «Falta: …» diu el que et queda i, si el toques, t'hi porta. Quan en crees una en blanc tens «Idees» del teu gremi per començar, i pots desar les teves com a plantilles."
+     }
+    ]
+   },
+   {
+    "id": "ensenar-qr-publicacion",
+    "c": "publicaciones",
+    "q": "Com mostro el QR d'una publicació al local?",
+    "a": [
+     {
+      "t": "A «El meu negoci», al ⋮ d'una publicació activa i oberta a tothom, prem «Mostra el QR» (al tauler web, a «Més»). Surt a pantalla completa: qui l'escaneja amb la càmera del mòbil obre la publicació a Klendar. El pot mostrar qualsevol de l'equip."
      }
     ]
    },
@@ -2793,6 +2853,16 @@
     ]
    },
    {
+    "id": "rrpp-ensenar-qr",
+    "c": "cuenta",
+    "q": "Son RRPP: como amoso o meu QR?",
+    "a": [
+     {
+      "t": "Coa lista aberta, arriba en Descubrir sae «A túa lista: … · Amosar o QR» (na web, arriba en «A túa conta»). Tamén desde Conta → «As túas listas de RRPP» → o teu local → «Amosar o meu QR», ou mantendo premida a icona de Klendar → «O meu QR de RRPP». Sae a pantalla completa o QR dunha oferta da túa lista: esvara de lado para pasar a outra; a última é «Toda a miña lista». Arriba cambias de local. «Compartir ligazón» envía o que estás a ver."
+     }
+    ]
+   },
+   {
     "id": "ia",
     "c": "cuenta",
     "q": "Klendar usa intelixencia artificial?",
@@ -2981,6 +3051,16 @@
     "a": [
      {
       "t": "Desde a app, na pestana «Publicar», ou desde o panel do ordenador: arriba, Oferta (con conta atrás e aforo), Evento (con data), Menú do día ou Novidade; o demais, en «Máis formas de publicar». No formulario, arriba van as fotos e o vídeo, o título, cando, o prezo (nun evento, a entrada) e «Repítese?»; o demais, en filas pregadas, cada unha cunha liña do que leva. Xunto a «Publicar», «Falta: …» di o que che queda e, se o tocas, lévate ata iso. Ao crear unha en branco tes «Ideas» do teu gremio para comezar, e podes gardar as túas como modelos."
+     }
+    ]
+   },
+   {
+    "id": "ensenar-qr-publicacion",
+    "c": "publicaciones",
+    "q": "Como amoso o QR dunha publicación no local?",
+    "a": [
+     {
+      "t": "En «O meu negocio», no ⋮ dunha publicación activa e aberta a todos, preme «Amosar o QR» (no panel web, en «Máis»). Sae a pantalla completa: quen o escanea coa cámara do móbil abre a publicación en Klendar. Pódeo amosar calquera do equipo."
      }
     ]
    },
@@ -3585,6 +3665,16 @@
     ]
    },
    {
+    "id": "rrpp-ensenar-qr",
+    "c": "cuenta",
+    "q": "RRPP naiz: nola erakutsi nire QRa?",
+    "a": [
+     {
+      "t": "Zerrenda irekita duzunean, Aurkitu atalaren goian «Zure zerrenda: … · Erakutsi QRa» agertzen da (webgunean, «Zure kontua» atalaren goian). Kontua → «Zure RRPP zerrendak» → zure lokala → «Erakutsi nire QRa» bidez ere bai, edo Klendar ikonoa sakatuta edukiz → «Nire RRPP QRa». Zure zerrendako eskaintza baten QRa pantaila osoan agertzen da: irristatu alboetara beste batera pasatzeko; azkena «Nire zerrenda osoa» da. Goian lokalez aldatzen duzu. «Partekatu esteka» ikusten ari zarena bidaltzen du."
+     }
+    ]
+   },
+   {
     "id": "ia",
     "c": "cuenta",
     "q": "Klendarrek adimen artifiziala erabiltzen al du?",
@@ -3773,6 +3863,16 @@
     "a": [
      {
       "t": "Aplikaziotik, «Argitaratu» atalean, edo ordenagailuko paneletik: goian, Eskaintza (atzera-kontaketarekin eta edukierarekin), Ekitaldia (datarekin), Eguneko menua edo Berria; gainerakoa, «Argitaratzeko beste modu batzuk» atalean. Formularioan, goian doaz argazkiak eta bideoa, izenburua, noiz, prezioa (ekitaldi batean, sarrera) eta «Errepikatzen da?»; gainerakoa, errenkada tolestuetan, bakoitza daramanaren lerro batekin. «Argitaratu» botoiaren ondoan, «Falta da: …» mezuak geratzen zaizuna esaten du eta, sakatzen baduzu, hara eramaten zaitu. Bat hutsetik sortzean, zure sektoreko «Ideiak» dituzu hasteko, eta zureak txantiloi gisa gorde ditzakezu."
+     }
+    ]
+   },
+   {
+    "id": "ensenar-qr-publicacion",
+    "c": "publicaciones",
+    "q": "Nola erakutsi argitalpen baten QRa lokalean?",
+    "a": [
+     {
+      "t": "«Nire negozioa» atalean, guztientzat irekita dagoen argitalpen aktibo baten ⋮ menuan, sakatu «Erakutsi QRa» (web panelean, «Gehiago» atalean). Pantaila osoan agertzen da: mugikorraren kamerarekin eskaneatzen duenak Klendar-en irekiko du argitalpena. Taldeko edonork erakuts dezake."
      }
     ]
    },
@@ -4377,6 +4477,16 @@
     ]
    },
    {
+    "id": "rrpp-ensenar-qr",
+    "c": "cuenta",
+    "q": "Je suis promoteur : comment montrer mon QR ?",
+    "a": [
+     {
+      "t": "Quand ta liste est ouverte, « Ta liste : … · Montrer le QR » apparaît en haut de Découvrir (sur le site, en haut de « Ton compte »). Tu peux aussi passer par Compte → « Tes listes de promoteur » → ton établissement → « Montrer mon QR », ou appuyer longuement sur l’icône de Klendar → « Mon QR de promoteur ». Le QR code d’une offre de ta liste s’affiche en plein écran : fais glisser sur le côté pour passer à une autre ; la dernière est « Toute ma liste ». En haut, tu changes d’établissement. « Partager le lien » envoie ce que tu vois."
+     }
+    ]
+   },
+   {
     "id": "ia",
     "c": "cuenta",
     "q": "Klendar utilise-t-il l’intelligence artificielle ?",
@@ -4565,6 +4675,16 @@
     "a": [
      {
       "t": "Depuis l’appli, dans l’onglet « Publier », ou depuis le tableau de bord sur ordinateur : en haut, Offre (avec compte à rebours et jauge), Événement (avec date), Menu du jour ou Actualité ; le reste, dans « Autres façons de publier ». Dans le formulaire, en haut : les photos et la vidéo, le titre, quand, le prix (pour un événement, l’entrée) et « Ça se répète ? » ; le reste, dans des lignes repliées, chacune avec une ligne qui résume son contenu. À côté de « Publier », « Il manque : … » indique ce qu’il te reste et, si tu le touches, t’y emmène. Quand tu en crées une vierge, tu as des « Idées » de ton secteur pour démarrer, et tu peux enregistrer les tiennes comme modèles."
+     }
+    ]
+   },
+   {
+    "id": "ensenar-qr-publicacion",
+    "c": "publicaciones",
+    "q": "Comment montrer le QR d’une publication dans mon établissement ?",
+    "a": [
+     {
+      "t": "Dans « Mon établissement », dans le menu ⋮ d’une publication active et ouverte à tous, appuie sur « Montrer le QR » (sur le tableau de bord web, dans « Plus »). Il s’affiche en plein écran : la personne qui le scanne avec l’appareil photo de son téléphone ouvre la publication dans Klendar. N’importe qui dans l’équipe peut le montrer."
      }
     ]
    },
@@ -5169,6 +5289,16 @@
     ]
    },
    {
+    "id": "rrpp-ensenar-qr",
+    "c": "cuenta",
+    "q": "Ich bin Promoter: Wie zeige ich meinen QR-Code?",
+    "a": [
+     {
+      "t": "Wenn deine Liste geöffnet ist, erscheint oben in Entdecken „Deine Liste: … · QR zeigen“ (auf der Website oben in „Dein Konto“). Du kannst auch über Konto → „Deine Promoter-Listen“ → dein Lokal → „Meinen QR zeigen“ gehen oder das Klendar-Symbol gedrückt halten → „Mein Promoter-QR“. Der QR-Code eines Angebots deiner Liste erscheint im Vollbild: Wische zur Seite, um zum nächsten zu wechseln; der letzte ist „Meine ganze Liste“. Oben wechselst du das Lokal. „Link teilen“ schickt, was du gerade siehst."
+     }
+    ]
+   },
+   {
     "id": "ia",
     "c": "cuenta",
     "q": "Nutzt Klendar künstliche Intelligenz?",
@@ -5357,6 +5487,16 @@
     "a": [
      {
       "t": "In der App im Tab „Veröffentlichen“ oder im Dashboard am Computer: oben Angebot (mit Countdown und Plätzen), Event (mit Datum), Tagesmenü oder Neuigkeit; der Rest unter „Weitere Möglichkeiten zu veröffentlichen“. Im Formular stehen oben Fotos und Video, Titel, wann, der Preis (bei einem Event der Eintritt) und „Wiederholt es sich?“; alles andere in eingeklappten Zeilen, jeweils mit einer Zeile, was drinsteht. Neben „Veröffentlichen“ zeigt „Fehlt: …“, was noch fehlt, und tippst du darauf, bringt es dich dorthin. Erstellst du einen leeren Beitrag, hast du „Ideen“ aus deiner Branche für den Anfang, und du kannst deine eigenen als Vorlagen speichern."
+     }
+    ]
+   },
+   {
+    "id": "ensenar-qr-publicacion",
+    "c": "publicaciones",
+    "q": "Wie zeige ich den QR-Code einer Veröffentlichung im Lokal?",
+    "a": [
+     {
+      "t": "Tippe in „Mein Betrieb“ im ⋮-Menü einer aktiven, für alle offenen Veröffentlichung auf „QR zeigen“ (im Web-Dashboard unter „Mehr“). Er erscheint im Vollbild: Wer ihn mit der Handykamera scannt, öffnet die Veröffentlichung in Klendar. Jeder im Team kann ihn zeigen."
      }
     ]
    },
@@ -5961,6 +6101,16 @@
     ]
    },
    {
+    "id": "rrpp-ensenar-qr",
+    "c": "cuenta",
+    "q": "Sono un PR: come mostro il mio QR?",
+    "a": [
+     {
+      "t": "Quando la tua lista è aperta, in alto in Scopri compare «La tua lista: … · Mostra il QR» (sul sito, in alto in «Il tuo account»). Puoi anche andare su Account → «Le tue liste da PR» → il tuo locale → «Mostra il mio QR», oppure tenere premuta l’icona di Klendar → «Il mio QR da PR». Il codice QR di un’offerta della tua lista appare a schermo intero: scorri di lato per passare a un’altra; l’ultima è «Tutta la mia lista». In alto cambi locale. «Condividi link» invia quello che stai vedendo."
+     }
+    ]
+   },
+   {
     "id": "ia",
     "c": "cuenta",
     "q": "Klendar usa l’intelligenza artificiale?",
@@ -6149,6 +6299,16 @@
     "a": [
      {
       "t": "Dall’app, nella sezione «Pubblica», o dal pannello sul computer: in alto, Offerta (con conto alla rovescia e capienza), Evento (con data), Menù del giorno o Novità; il resto, in «Altri modi di pubblicare». Nel modulo, in alto ci sono foto e video, titolo, quando, il prezzo (in un evento, l’ingresso) e «Si ripete?»; il resto, in righe chiuse, ognuna con una riga che dice cosa contiene. Accanto a «Pubblica», «Manca: …» ti dice cosa ti resta da fare e, se lo tocchi, ti ci porta. Quando ne crei una da zero hai le «Idee» del tuo settore per iniziare, e puoi salvare le tue come modelli."
+     }
+    ]
+   },
+   {
+    "id": "ensenar-qr-publicacion",
+    "c": "publicaciones",
+    "q": "Come mostro il QR di una pubblicazione nel locale?",
+    "a": [
+     {
+      "t": "In «La mia attività», nel menu ⋮ di una pubblicazione attiva e aperta a tutti, tocca «Mostra il QR» (nella dashboard web, in «Altro»). Appare a schermo intero: chi lo scansiona con la fotocamera del telefono apre la pubblicazione in Klendar. Può mostrarlo chiunque del team."
      }
     ]
    },

@@ -385,6 +385,16 @@
    "q": "Kann ich ein woanders gekauftes Ticket in Klendar speichern?",
    "a": "Ja, bei Events mit Ticket-Link: Öffne das Event, tippe auf „Ich habe schon ein Ticket“ und scanne seinen QR-Code oder lade ein Foto, einen Screenshot oder das PDF hoch (in der App oder auf der Website). Nur du siehst es, in der App auch offline. Das Event erscheint in Pläne mit „Du hast ein Ticket“, und wenn das Ticket einen QR-Code hat, kannst du es zu Google Wallet oder Apple Wallet hinzufügen. Klendar prüft es nicht und weiß nicht, ob es benutzt wurde. Es wird 30 Tage nach dem Event automatisch gelöscht (wir sagen dir 3 Tage vorher Bescheid, damit du es herunterladen kannst), der Plan bleibt. Mehr in der <a href=\"/en/privacy\">Datenschutzerklärung</a>.",
    "v": "c91f88976c"
+  },
+  "rrpp-ensenar-qr": {
+   "q": "Ich bin Promoter: Wie zeige ich meinen QR-Code?",
+   "a": "Wenn deine Liste geöffnet ist, erscheint oben in Entdecken „Deine Liste: … · QR zeigen“ (auf der Website oben in „Dein Konto“). Du kannst auch über Konto → „Deine Promoter-Listen“ → dein Lokal → „Meinen QR zeigen“ gehen oder das Klendar-Symbol gedrückt halten → „Mein Promoter-QR“. Der QR-Code eines Angebots deiner Liste erscheint im Vollbild: Wische zur Seite, um zum nächsten zu wechseln; der letzte ist „Meine ganze Liste“. Oben wechselst du das Lokal. „Link teilen“ schickt, was du gerade siehst.",
+   "v": "8a5cf39dfc"
+  },
+  "ensenar-qr-publicacion": {
+   "q": "Wie zeige ich den QR-Code einer Veröffentlichung im Lokal?",
+   "a": "Tippe in „Mein Betrieb“ im ⋮-Menü einer aktiven, für alle offenen Veröffentlichung auf „QR zeigen“ (im Web-Dashboard unter „Mehr“). Er erscheint im Vollbild: Wer ihn mit der Handykamera scannt, öffnet die Veröffentlichung in Klendar. Jeder im Team kann ihn zeigen.",
+   "v": "230b7e7df9"
   }
  }
 }

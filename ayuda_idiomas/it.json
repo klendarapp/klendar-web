@@ -385,6 +385,16 @@
    "q": "Posso salvare su Klendar un biglietto comprato altrove?",
    "a": "Sì, negli eventi con un link ai biglietti: apri l’evento, tocca «Ho già il biglietto» e scansiona il suo QR o carica una foto, uno screenshot o il PDF (nell’app o sul sito). Lo vedi solo tu e, nell’app, anche offline. L’evento compare in Piani con «Hai il biglietto» e, se il biglietto ha un QR, puoi aggiungerlo a Google Wallet o ad Apple Wallet. Klendar non lo controlla né sa se è stato usato. Si elimina da solo 30 giorni dopo l’evento (ti avvisiamo 3 giorni prima perché tu possa scaricarlo) e il piano resta. Maggiori informazioni nell’<a href=\"/en/privacy\">informativa sulla privacy</a>.",
    "v": "c91f88976c"
+  },
+  "rrpp-ensenar-qr": {
+   "q": "Sono un PR: come mostro il mio QR?",
+   "a": "Quando la tua lista è aperta, in alto in Scopri compare «La tua lista: … · Mostra il QR» (sul sito, in alto in «Il tuo account»). Puoi anche andare su Account → «Le tue liste da PR» → il tuo locale → «Mostra il mio QR», oppure tenere premuta l’icona di Klendar → «Il mio QR da PR». Il codice QR di un’offerta della tua lista appare a schermo intero: scorri di lato per passare a un’altra; l’ultima è «Tutta la mia lista». In alto cambi locale. «Condividi link» invia quello che stai vedendo.",
+   "v": "8a5cf39dfc"
+  },
+  "ensenar-qr-publicacion": {
+   "q": "Come mostro il QR di una pubblicazione nel locale?",
+   "a": "In «La mia attività», nel menu ⋮ di una pubblicazione attiva e aperta a tutti, tocca «Mostra il QR» (nella dashboard web, in «Altro»). Appare a schermo intero: chi lo scansiona con la fotocamera del telefono apre la pubblicazione in Klendar. Può mostrarlo chiunque del team.",
+   "v": "230b7e7df9"
   }
  }
 }
