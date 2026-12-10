@@ -2622,6 +2622,7 @@ KL_DIC('eu', {
   "Nuevo evento para RRPP": "RRPPentzako ekitaldi berria",
   "Nuevo pedido": "Eskaera berria",
   "Numerar las mesas («Mesa 1», «Mesa 2»…)": "Zenbakitu mahaiak («1. mahaia», «2. mahaia»…)",
+  "Nunca para publicidad ni para copiarlos fuera de Klendar.": "Inoiz ez publizitaterako, ezta Klendarretik kanpora kopiatzeko ere.",
   "Nunca pasa del final de la publicación.": "Inoiz ez da argitalpenaren amaieratik haratago joaten.",
   "Nuts": "Fruitu lehorrak",
   "Nº {n}": "{n}. zk.",

@@ -2317,4 +2317,5 @@ const I18N = makeI18N({
   "Descargar la lista de asistentes": "Download the attendee list",
   "Este fichero tiene datos de tus clientes. Es responsabilidad tuya: no lo compartas y bórralo después del evento.": "This file contains your customers' data. It's your responsibility: don't share it, and delete it after the event.",
   "Descargar": "Download",
+  "Nunca para publicidad ni para copiarlos fuera de Klendar.": "Never for advertising, and don't copy them outside Klendar.",
 });

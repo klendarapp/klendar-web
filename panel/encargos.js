@@ -116,7 +116,7 @@ PAGES.encargos = async (v) => {
     ${!(d.orders || []).length ? `<p class="muted">${esc(bi('No hay encargos para este día.', 'No pre-orders for this day.'))}</p>` : ''}
     ${vivos.map(fila).join('')}
     ${hechos.length ? `<details><summary>${esc(bi(`Terminados (${hechos.length})`, `Finished (${hechos.length})`))}</summary>${hechos.map(fila).join('')}</details>` : ''}
-    ${(d.orders || []).some((o) => o.contact) ? `<p class="muted">${esc(I18N.t('Úsalos solo para avisar de este encargo. Se dejan de ver 7 días después de la recogida.'))}</p>` : ''}
+    ${(d.orders || []).some((o) => o.contact) ? `<p class="muted">${esc(I18N.t('Úsalos solo para avisar de este encargo. Se dejan de ver 7 días después de la recogida.'))} ${esc(I18N.t('Nunca para publicidad ni para copiarlos fuera de Klendar.'))}</p>` : ''}
     <p class="muted">${esc(I18N.t('El cliente lo paga en tu local al recogerlo. El encargo es entre tu negocio y el cliente: Klendar no cobra ni interviene.'))}</p>`;
   $('#encOtroDia', v)?.addEventListener('change', (e) => { if (e.target.value) go(`/panel/encargos?day=${e.target.value}`); });
   v.querySelectorAll('[data-enc]').forEach((b) => {

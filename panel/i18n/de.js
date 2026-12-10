@@ -2623,6 +2623,7 @@ KL_DIC('de', {
   "Nuevo evento para RRPP": "Neues Promoter-Event",
   "Nuevo pedido": "Neue Bestellung",
   "Numerar las mesas («Mesa 1», «Mesa 2»…)": "Tische nummerieren („Tisch 1“, „Tisch 2“ …)",
+  "Nunca para publicidad ni para copiarlos fuera de Klendar.": "Nie für Werbung und nie, um sie außerhalb von Klendar zu kopieren.",
   "Nunca pasa del final de la publicación.": "Nie über das Ende des Beitrags hinaus.",
   "Nuts": "Schalenfrüchte",
   "Nº {n}": "Nr. {n}",

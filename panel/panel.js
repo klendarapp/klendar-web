@@ -7131,7 +7131,7 @@ PAGES.asistentes = async (v, offerId) => {
     ${respuestasHtml}
     <div class="toolbar"><input id="q" class="grow" placeholder="Buscar por nombre o código"></div>
     <div id="list"></div>
-    ${conContacto ? `<p class="muted nota-contacto">${ms('lock')} Úsalos solo para avisar de esta reserva. Se dejan de ver 7 días después del evento.</p>` : ''}
+    ${conContacto ? `<p class="muted nota-contacto">${ms('lock')} <span>Úsalos solo para avisar de esta reserva. Se dejan de ver 7 días después del evento.</span> <span>Nunca para publicidad ni para copiarlos fuera de Klendar.</span></p>` : ''}
     ${preguntas ? `<p class="muted nota-contacto">${ms('lock')} Usa las respuestas solo para este evento. Se borran 7 días después. Las de salud, al día siguiente.</p>` : ''}`;
   const render = () => {
     const rows = list;
