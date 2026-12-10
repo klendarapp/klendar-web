@@ -380,6 +380,11 @@
    "q": "Que pasa se reservo e non vou?",
    "a": "Se non vas ir, anula a reserva desde o teu código («Xa non vou: anular a reserva»): a praza pasa a outra persoa. Se non vas e non a anulaches, conta como «Non veu». Con 4 «Non veu» en 60 días, non podes reservar nin apuntarte a listas de espera durante 30 días; avisámoste ao terceiro. O que xa tiñas reservado segue en pé. Se fuches, abre «Reservas ás que non fuches» (desde o aviso ou con «Ver cales») e preme «Si fun: pedir que o revisen»: mírao unha persoa en menos de 72 horas e, mentres, non conta. As encargas e as colas non contan.",
    "v": "14ef07adca"
+  },
+  "ya-tengo-entrada": {
+   "q": "Podo gardar en Klendar unha entrada que comprei fóra?",
+   "a": "Si, nos eventos con ligazón de entradas: abre o evento, toca «Xa teño entrada» e escanea o seu QR ou sube unha foto, unha captura ou o PDF (na app ou na web). Só a ves ti e, na app, tamén sen conexión. O evento sae en Plans con «Tes entrada» e, se a entrada ten QR, podes engadila a Google Wallet ou a Apple Wallet. Klendar non a comproba nin sabe se se usou. Bórrase soa 30 días despois do evento (avisámoste 3 días antes para que a descargues) e o plan queda. Máis na <a href=\"/privacidad\">política de privacidade</a>.",
+   "v": "c91f88976c"
   }
  }
 }

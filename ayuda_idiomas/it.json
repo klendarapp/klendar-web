@@ -380,6 +380,11 @@
    "q": "Cosa succede se prenoto e non vado?",
    "a": "Se non vai, annulla la prenotazione dal tuo codice («Non ci vado più: annulla la prenotazione»): il posto passa a un’altra persona. Se non vai e non l’hai annullata, conta come «Non è venuto». Con 4 «Non è venuto» in 60 giorni, non puoi prenotare né iscriverti alle liste d’attesa per 30 giorni; ti avvisiamo al terzo. Ciò che avevi già prenotato resta valido. Se ci sei andato/a, apri «Prenotazioni a cui non sei andato/a» (dalla notifica o con «Vedi quali») e tocca «Ci sono andato/a: chiedi una revisione»: lo guarda una persona entro 72 ore e, nel frattempo, non conta. Le ordinazioni e le code non contano.",
    "v": "14ef07adca"
+  },
+  "ya-tengo-entrada": {
+   "q": "Posso salvare su Klendar un biglietto comprato altrove?",
+   "a": "Sì, negli eventi con un link ai biglietti: apri l’evento, tocca «Ho già il biglietto» e scansiona il suo QR o carica una foto, uno screenshot o il PDF (nell’app o sul sito). Lo vedi solo tu e, nell’app, anche offline. L’evento compare in Piani con «Hai il biglietto» e, se il biglietto ha un QR, puoi aggiungerlo a Google Wallet o ad Apple Wallet. Klendar non lo controlla né sa se è stato usato. Si elimina da solo 30 giorni dopo l’evento (ti avvisiamo 3 giorni prima perché tu possa scaricarlo) e il piano resta. Maggiori informazioni nell’<a href=\"/en/privacy\">informativa sulla privacy</a>.",
+   "v": "c91f88976c"
   }
  }
 }

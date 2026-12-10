@@ -380,6 +380,11 @@
    "q": "Zer gertatzen da erreserbatu eta joaten ez banaiz?",
    "a": "Joango ez bazara, utzi erreserba bertan behera zure kodetik («Ez naiz joango: bertan behera utzi erreserba»): plaza beste pertsona batentzat da. Joaten ez bazara eta bertan behera utzi ez baduzu, «Ez zen etorri» gisa zenbatzen da. 60 egunetan 4 «Ez zen etorri» izanez gero, ezin duzu erreserbatu ez itxaron-zerrendetan izena eman 30 egunez; hirugarrenean abisatzen dizugu. Lehendik erreserbatuta zenuenak bere horretan jarraitzen du. Joan bazinen, ireki «Joan ez zinen erreserbak» (abisutik edo «Ikusi zeintzuk» sakatuta) eta sakatu «Joan nintzen: eskatu berrikusteko»: pertsona batek 72 ordu baino lehen begiratzen du eta, bitartean, ez da zenbatzen. Enkarguak eta ilarak ez dira zenbatzen.",
    "v": "14ef07adca"
+  },
+  "ya-tengo-entrada": {
+   "q": "Kanpoan erositako sarrera bat Klendarren gorde dezaket?",
+   "a": "Bai, sarreren esteka duten ekitaldietan: ireki ekitaldia, sakatu «Badut sarrera» eta eskaneatu haren QRa edo igo argazki bat, pantaila-argazki bat edo PDFa (aplikazioan edo webean). Zuk bakarrik ikusten duzu eta, aplikazioan, baita konexiorik gabe ere. Ekitaldia Planak atalean agertzen da «Sarrera duzu» esanez eta, sarrerak QRa badu, Google Wallet-era edo Apple Wallet-era gehi dezakezu. Klendarrek ez du egiaztatzen eta ez daki erabili den. Bere kabuz ezabatzen da ekitaldiaren ondorengo 30 egunetan (3 egun lehenago abisatuko dizugu, deskarga dezazun), eta plana geratu egiten da. Informazio gehiago <a href=\"/privacidad\">pribatutasun-politikan</a>.",
+   "v": "c91f88976c"
   }
  }
 }

@@ -380,6 +380,11 @@
    "q": "Que se passe-t-il si je réserve et que je n’y vais pas ?",
    "a": "Si tu n’y vas pas, annule la réservation depuis ton code (« Je n’y vais plus : annuler la réservation ») : la place passe à quelqu’un d’autre. Si tu n’y vas pas et ne l’as pas annulée, elle compte comme une absence. Avec 4 absences en 60 jours, tu ne peux plus réserver ni t’inscrire sur des listes d’attente pendant 30 jours ; nous te prévenons à la troisième. Ce que tu avais déjà réservé est maintenu. Si tu y es allé·e, ouvre « Réservations où tu n’es pas venu·e » (depuis la notification ou avec « Voir lesquelles ») et touche « J’y suis allé·e : demander une vérification » : une personne l’examine en moins de 72 heures et, en attendant, elle ne compte pas. Les commandes à l’avance et les files d’attente ne comptent pas.",
    "v": "14ef07adca"
+  },
+  "ya-tengo-entrada": {
+   "q": "Puis-je garder dans Klendar un billet acheté ailleurs ?",
+   "a": "Oui, pour les événements avec un lien de billetterie : ouvre l’événement, touche « J’ai déjà un billet » et scanne son QR ou importe une photo, une capture ou le PDF (dans l’app ou sur le site). Toi seul le vois et, dans l’app, même hors connexion. L’événement apparaît dans Plans avec « Tu as un billet » et, si le billet a un QR, tu peux l’ajouter à Google Wallet ou à Apple Wallet. Klendar ne le vérifie pas et ne sait pas s’il a été utilisé. Il est supprimé automatiquement 30 jours après l’événement (on te prévient 3 jours avant pour que tu le télécharges) et le plan reste. Plus d’infos dans la <a href=\"/en/privacy\">politique de confidentialité</a>.",
+   "v": "c91f88976c"
   }
  }
 }

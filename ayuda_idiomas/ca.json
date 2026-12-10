@@ -380,6 +380,11 @@
    "q": "Què passa si reservo i no hi vaig?",
    "a": "Si no hi aniràs, anul·la la reserva des del teu codi («Ja no hi vaig: anul·la la reserva»): la plaça passa a una altra persona. Si no hi vas i no l'has anul·lada, compta com a «No va venir». Amb 4 «No va venir» en 60 dies, no pots reservar ni apuntar-te a llistes d'espera durant 30 dies; t'avisem al tercer. El que ja tenies reservat continua en peu. Si hi vas anar, obre «Reserves a les quals no vas anar» (des de l'avís o amb «Veure quines») i prem «Sí que hi vaig anar: demanar que el revisin»: ho mira una persona en menys de 72 hores i, mentrestant, no compta. Els encàrrecs i les cues no compten.",
    "v": "14ef07adca"
+  },
+  "ya-tengo-entrada": {
+   "q": "Puc desar a Klendar una entrada que he comprat fora?",
+   "a": "Sí, en els esdeveniments amb enllaç d’entrades: obre l’esdeveniment, toca «Ja tinc entrada» i escaneja’n el QR o puja una foto, una captura o el PDF (a l’app o al web). Només la veus tu i, a l’app, també sense connexió. L’esdeveniment surt a Plans amb «Tens entrada» i, si l’entrada té QR, pots afegir-la a Google Wallet o a Apple Wallet. Klendar no la comprova ni sap si s’ha fet servir. S’esborra sola 30 dies després de l’esdeveniment (t’avisem 3 dies abans perquè la descarreguis) i el pla es queda. Més a la <a href=\"/privacidad\">política de privacitat</a>.",
+   "v": "c91f88976c"
   }
  }
 }

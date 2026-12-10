@@ -455,6 +455,16 @@ PREGUNTAS = legal_ia.ayuda(PREGUNTAS, P)
 # Contacto de quien reserva (legal_contacto.py), si tiene fecha: qué ve el negocio y cómo avisar.
 import legal_contacto  # noqa: E402
 PREGUNTAS = legal_contacto.ayuda(PREGUNTAS, P)
+# «Ya tengo entrada» (RUNBOOK §4zzz-entrada; app_config.external_tickets, apagado en prod): la
+# pregunta sale cuando Iván apruebe sus textos legales («Funciones nuevas - cambios en textos legales») y se
+# publiquen. Ese día: la fecha aquí y, en la app, tool/sync_help.py y tool/asistente_corpus.py.
+ENTRADA_DESDE = None
+if ENTRADA_DESDE:
+    PREGUNTAS = PREGUNTAS + [P('ya-tengo-entrada', 'ti',
+      '¿Puedo guardar en Klendar una entrada que compré fuera?',
+      'Sí, en los eventos con enlace de entradas: abre el evento, pulsa «Ya tengo entrada» y escanea su QR o sube una foto, una captura o el PDF (en la app o en la web). Solo la ves tú y, en la app, también sin conexión. El evento sale en Planes con «Tienes entrada» y, si la entrada tiene QR, puedes añadirla a Google Wallet o a Apple Wallet. Klendar no la comprueba ni sabe si se ha usado. Se borra sola 30 días después del evento (te avisamos 3 días antes para que la descargues) y el plan se queda. Más en la <a href="/privacidad">política de privacidad</a>.',
+      'Can I keep a ticket I bought elsewhere in Klendar?',
+      'Yes, at events with a ticket link: open the event, tap “I already have a ticket” and scan its QR or upload a photo, a screenshot or the PDF (in the app or on the website). Only you can see it and, in the app, also offline. The event shows in Plans with “You have a ticket” and, if the ticket has a QR, you can add it to Google Wallet or Apple Wallet. Klendar doesn’t check it or know whether it’s been used. It’s deleted automatically 30 days after the event (we let you know 3 days before so you can download it) and the plan stays. More in the <a href="/en/privacy">privacy policy</a>.')]
 
 # Los otros seis idiomas de la app (ayuda_idiomas.py, `ayuda_idiomas/<lang>.json`):
 # `q_ca`, `a_ca`, `a_app_ca`… en cada pregunta. Falta una o se ha quedado atrás
@@ -484,7 +494,7 @@ CATEGORIAS = {
         ('ofertas', 'Ofertas y códigos', 'Deals and codes',
          ['canjear', 'no-me-deja-canjear', 'codigo-no-funciona', 'codigo-caducado', 'ya-no-lo-quiero', 'ya-la-canjeaste', 'codigo-pantalla-bloqueo', 'antes-de-cerrar', 'carne']),
         ('reservas', 'Reservas y colas', 'Bookings and queues',
-         ['reservar-plaza', 'no-fui', 'que-ve-el-negocio-reserva', 'cola-virtual', 'te-aviso-listo', 'avisame-hay-sitio']),
+         ['reservar-plaza', 'no-fui', 'ya-tengo-entrada', 'que-ve-el-negocio-reserva', 'cola-virtual', 'te-aviso-listo', 'avisame-hay-sitio']),
         ('planes', 'Tus planes', 'Your plans',
          ['voy', 'planes-en-el-calendario', 'dejar-de-seguir-serie', 'compartir-historias-whatsapp']),
         ('sellos', 'Sellos y regalos', 'Stamps and gifts',
@@ -513,7 +523,7 @@ CATEGORIAS = {
 }
 # Las que solo están si su texto legal tiene fecha (`legal_ia.py`, `legal_contacto.py`):
 # pueden faltar sin que sea un error.
-CONDICIONALES = {'ia', 'asistente', 'rellenar-desde', 'ayudas-ia', 'que-ve-el-negocio-reserva', 'avisar-a-quien-reserva'}
+CONDICIONALES = {'ya-tengo-entrada', 'ia', 'asistente', 'rellenar-desde', 'ayudas-ia', 'que-ve-el-negocio-reserva', 'avisar-a-quien-reserva'}
 
 
 def categoria_de(id):

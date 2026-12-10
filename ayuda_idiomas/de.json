@@ -380,6 +380,11 @@
    "q": "Was passiert, wenn ich reserviere und nicht hingehe?",
    "a": "Wenn du nicht hingehst, storniere die Reservierung über deinen Code („Ich komme doch nicht: Reservierung stornieren“): Der Platz geht an jemand anderen. Wenn du nicht hingehst und sie nicht storniert hast, zählt sie als „Nicht erschienen“. Bei 4-mal „Nicht erschienen“ in 60 Tagen kannst du 30 Tage lang nicht reservieren und dich nicht auf Wartelisten setzen; beim dritten Mal warnen wir dich. Was du schon reserviert hattest, bleibt bestehen. Wenn du da warst, öffne „Reservierungen, zu denen du nicht gekommen bist“ (über die Mitteilung oder mit „Welche?“) und tippe auf „Ich war da: Prüfung anfragen“: Eine Person sieht es sich innerhalb von 72 Stunden an und bis dahin zählt es nicht. Vorbestellungen und Warteschlangen zählen nicht.",
    "v": "14ef07adca"
+  },
+  "ya-tengo-entrada": {
+   "q": "Kann ich ein woanders gekauftes Ticket in Klendar speichern?",
+   "a": "Ja, bei Events mit Ticket-Link: Öffne das Event, tippe auf „Ich habe schon ein Ticket“ und scanne seinen QR-Code oder lade ein Foto, einen Screenshot oder das PDF hoch (in der App oder auf der Website). Nur du siehst es, in der App auch offline. Das Event erscheint in Pläne mit „Du hast ein Ticket“, und wenn das Ticket einen QR-Code hat, kannst du es zu Google Wallet oder Apple Wallet hinzufügen. Klendar prüft es nicht und weiß nicht, ob es benutzt wurde. Es wird 30 Tage nach dem Event automatisch gelöscht (wir sagen dir 3 Tage vorher Bescheid, damit du es herunterladen kannst), der Plan bleibt. Mehr in der <a href=\"/en/privacy\">Datenschutzerklärung</a>.",
+   "v": "c91f88976c"
   }
  }
 }
