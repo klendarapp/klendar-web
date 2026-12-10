@@ -20,6 +20,7 @@ import legal_entidad
 import legal_idiomas
 import legal_porlocal
 import legal_eipd1
+import legal_eipd23
 
 # ════════════════════════════════════════════════════════════════════════════
 # DATOS DEL TITULAR — el único sitio que se toca cuando cambia quién está
@@ -1493,6 +1494,16 @@ for _slug, _cuando, _es, _en in reversed(legal_eipd1.cambios()):
     _apunta(_slug, _cuando, _es, _en, primero=True)
 VERSIONES_NEGOCIOS[:0] = [v for v in legal_eipd1.versiones_negocios() if v[0] not in {x[0] for x in VERSIONES_NEGOCIOS}]
 
+# ════════════════════════════════════════════════════════════════════════════
+# TEXTOS DE LA EIPD, PARTES 2 Y 3 (Iván, 10-12), en legal_eipd23.py, con la
+# fecha del día que se publiquen (EIPD23_DESDE): sus líneas en el historial de
+# los términos, la privacidad, las cookies, las condiciones y «Eliminar tu
+# cuenta» y «Última actualización». Sin versión nueva de las condiciones: van
+# en la del mismo día de legal_eipd1.py.
+# ════════════════════════════════════════════════════════════════════════════
+for _slug, _cuando, _es, _en in reversed(legal_eipd23.cambios()):
+    _apunta(_slug, _cuando, _es, _en, primero=True)
+
 # Datos de EJEMPLO para la vista previa (--vista-previa). Claramente falsos:
 # el script se niega a publicar nada que los contenga.
 EJEMPLO_SL = dict(TITULAR_DATOS,
@@ -2849,6 +2860,7 @@ def textos(D, resaltar=False):
     # Cada local paga lo suyo (legal_porlocal.py), si tiene fecha: detrás de la entidad.
     legal_porlocal.aplicar(ES, EN, E)
     legal_eipd1.aplicar(ES, EN, E)
+    legal_eipd23.aplicar(ES, EN, E)
     return ES, EN
 
 

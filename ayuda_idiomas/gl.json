@@ -375,6 +375,11 @@
    "a": "Se hoxe non abres, en Hoxe preme «Hoxe non abro»: o de hoxe deixa de saír, a túa ficha pon «Pechado · abre…» e mañá todo volve saír só. Para vacacións, festivos ou obras, en A túa ficha → Horario → «Días pechados» (tamén no <a href=\"/panel\">panel web</a>): eses días non saes como aberto nin saen as túas ofertas e eventos deses días; os doutros días seguen saíndo. Se tes eventos con reservas eses días, preguntámosche se os cancelas e avisamos. Con «Días pechados» págase igual; se gardas 30 días seguidos ou máis, propoñémosche «Pausar o meu plan», en «O teu plan»: non pagas mentres, pero a túa ficha deixa de saír ata que volvas.",
    "v": "ad7be03eb3",
    "a_app": "Se hoxe non abres, en Hoxe preme «Hoxe non abro»: o de hoxe deixa de saír, a túa ficha pon «Pechado · abre…» e mañá todo volve saír só. Para vacacións, festivos ou obras, en A túa ficha → Horario → «Días pechados» (tamén no <a href=\"/panel\">panel web</a>): eses días non saes como aberto nin saen as túas ofertas e eventos deses días; os doutros días seguen saíndo. Se tes eventos con reservas eses días, preguntámosche se os cancelas e avisamos. Con «Días pechados» págase igual; se gardas 30 días seguidos ou máis, propoñémosche «Pausar o meu plan»: non pagas mentres, pero a túa ficha deixa de saír ata que volvas."
+  },
+  "no-fui": {
+   "q": "Que pasa se reservo e non vou?",
+   "a": "Se non vas ir, anula a reserva desde o teu código («Xa non vou: anular a reserva»): a praza pasa a outra persoa. Se non vas e non a anulaches, conta como «Non veu». Con 4 «Non veu» en 60 días, non podes reservar nin apuntarte a listas de espera durante 30 días; avisámoste ao terceiro. O que xa tiñas reservado segue en pé. Se fuches, abre «Reservas ás que non fuches» (desde o aviso ou con «Ver cales») e preme «Si fun: pedir que o revisen»: mírao unha persoa en menos de 72 horas e, mentres, non conta. As encargas e as colas non contan.",
+   "v": "14ef07adca"
   }
  }
 }

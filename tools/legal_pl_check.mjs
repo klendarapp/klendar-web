@@ -142,11 +142,11 @@ const PAGINAS = [
     /replies to your questions, questions on your page, quiet hours/,
     /When you ask a question on a business's page, the business sees the question, never who asked it\./,
   ]],
-  ['/eliminar-cuenta', 'Última actualización: 11 de noviembre de 2026', [
+  ['/eliminar-cuenta', fechaLegal('/eliminar-cuenta', 'Última actualización: 11 de noviembre de 2026'), [
     /Tus preguntas a los negocios \(también las contestadas, con su respuesta\) y tus «A mí también me sirve»/,
     /Lista al día: tus preguntas a los negocios y tus «me sirve»\./,
   ]],
-  ['/en/delete-account', 'Last updated: 11 November 2026', [/Your questions to businesses \(answered ones included, with their answer\)/]],
+  ['/en/delete-account', fechaLegal('/en/delete-account', 'Last updated: 11 November 2026'), [/Your questions to businesses \(answered ones included, with their answer\)/]],
 ];
 
 async function legales(nav, nombre, t, vp) {

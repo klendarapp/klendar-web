@@ -375,6 +375,11 @@
    "a": "Si avui no obres, a Avui prem «Avui no obro»: el d’avui deixa de sortir, la teva fitxa diu «Tancat · obre…» i demà tot torna a sortir sol. Per a vacances, festius o obres, a La teva fitxa → Horari → «Dies tancats» (també al <a href=\"/panel\">tauler web</a>): aquests dies no surts com a obert ni surten les teves ofertes i esdeveniments d’aquests dies; els d’altres dies continuen sortint. Si tens esdeveniments amb reserves aquests dies, et preguntem si els cancel·les i avisem. Amb «Dies tancats» es paga igual; si deses 30 dies seguits o més, et proposem «Posa en pausa el meu pla», a «El teu pla»: no pagues mentrestant, però la teva fitxa deixa de sortir fins que tornis.",
    "v": "ad7be03eb3",
    "a_app": "Si avui no obres, a Avui prem «Avui no obro»: el d’avui deixa de sortir, la teva fitxa diu «Tancat · obre…» i demà tot torna a sortir sol. Per a vacances, festius o obres, a La teva fitxa → Horari → «Dies tancats» (també al <a href=\"/panel\">tauler web</a>): aquests dies no surts com a obert ni surten les teves ofertes i esdeveniments d’aquests dies; els d’altres dies continuen sortint. Si tens esdeveniments amb reserves aquests dies, et preguntem si els cancel·les i avisem. Amb «Dies tancats» es paga igual; si deses 30 dies seguits o més, et proposem «Posa en pausa el meu pla»: no pagues mentrestant, però la teva fitxa deixa de sortir fins que tornis."
+  },
+  "no-fui": {
+   "q": "Què passa si reservo i no hi vaig?",
+   "a": "Si no hi aniràs, anul·la la reserva des del teu codi («Ja no hi vaig: anul·la la reserva»): la plaça passa a una altra persona. Si no hi vas i no l'has anul·lada, compta com a «No va venir». Amb 4 «No va venir» en 60 dies, no pots reservar ni apuntar-te a llistes d'espera durant 30 dies; t'avisem al tercer. El que ja tenies reservat continua en peu. Si hi vas anar, obre «Reserves a les quals no vas anar» (des de l'avís o amb «Veure quines») i prem «Sí que hi vaig anar: demanar que el revisin»: ho mira una persona en menys de 72 hores i, mentrestant, no compta. Els encàrrecs i les cues no compten.",
+   "v": "14ef07adca"
   }
  }
 }

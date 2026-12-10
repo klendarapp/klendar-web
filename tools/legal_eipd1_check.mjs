@@ -10,7 +10,7 @@
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_eipd1_check.mjs
 import fs from 'node:fs';
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { EIPD1, fechaLegal } from './_fecha_ia.mjs';
+import { EIPD1, EIPD23, fechaLegal } from './_fecha_ia.mjs';
 
 if (!EIPD1) {
   console.log('EIPD1_DESDE = None en legal_eipd1.py: no hay textos nuevos que mirar.');
@@ -31,6 +31,8 @@ const CORTO_EN = `${d} ${MES_EN[m - 1]} ${a}`;
 const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,${n}}?${EIPD1.es}: ${t}`);
 const HEN = (n, t) => new RegExp(`Change history\\s+(?:.+\\n\\s*){0,${n}}?${EIPD1.en}: ${t}`);
 
+// Con los textos de la EIPD, partes 2 y 3 (legal_eipd23.py), el aviso de /negocios nombra también el 3 ter (los bonos):
+// van en la misma versión del día.
 // [ruta, cabecera, lo que tiene que salir, lo que ya no puede salir fuera del historial]
 const PAGINAS = [
   ['/terminos', fechaLegal('/terminos', `Última actualización: ${EIPD1.es}`), [
@@ -70,13 +72,13 @@ const PAGINAS = [
     HEN(0, ''),
   ], []],
   ['/negocios', fechaLegal('/negocios', `Última actualización: ${EIPD1.es} · Versión ${EIPD1.version}`), [
-    new RegExp(`Los del ${EIPD1.es} \\(apartados 1, 3, 3 quaterdecies, 6 y 7, y el anexo «Encargo de tratamiento»\\) se aplican desde ese mismo día\\. Si no está de acuerdo`),
+    new RegExp(`Los del ${EIPD1.es} \\(apartados 1, 3, ${EIPD23 ? '3 ter, ' : ''}3 quaterdecies, 6 y 7, y el anexo «Encargo de tratamiento»\\) se aplican desde ese mismo día\\. Si no está de acuerdo`),
     new RegExp(`${V}\\s+${CORTO}\\s+${CORTO}`),
     new RegExp(`Anexo\\. Encargo de tratamiento \\(respuestas a las «Preguntas al reservar»\\)\\s+Versión: ${V}\\s`),
     HES(1, '[^\\n]+Se aplica desde que se publica\\.'),
   ], [/15 días después de publicarlo y avisar[^\n]*Encargo de tratamiento/, new RegExp(`${V}-b`)]],
   ['/en/business-terms', fechaLegal('/en/business-terms', `Last updated: ${EIPD1.en} · Version ${EIPD1.version}`), [
-    new RegExp(`Those of ${EIPD1.en} \\(sections 1, 3, 3m, 6 and 7, and the annex “Data processing agreement”\\) apply from that same day\\. If the Business does not agree`),
+    new RegExp(`Those of ${EIPD1.en} \\(sections 1, 3, ${EIPD23 ? '3b, ' : ''}3m, 6 and 7, and the annex “Data processing agreement”\\) apply from that same day\\. If the Business does not agree`),
     new RegExp(`${V}\\s+${CORTO_EN}\\s+${CORTO_EN}`),
     new RegExp(`Annex\\. Data processing agreement \\(answers to “Booking questions”\\)\\s+Version: ${V}\\s`),
     HEN(1, '[^\\n]+It applies from publication\\.'),

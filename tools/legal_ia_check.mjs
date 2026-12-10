@@ -67,7 +67,7 @@ const PAGINAS = [
     /Anthropic \(Anthropic Ireland, Limited; lo trata en Estados Unidos y, según la carga, en otros países: Claude/,
     /Decisiones automáticas\. Cuando una decisión la toma un sistema automático \(el traspaso de una ficha con el código de «¿Es tu negocio\?», o que el moderador no publique algo tuyo\)/,
     // Encima puede ir lo publicado después (RA1, 13-11).
-    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,17}?${ES}: Apartado nuevo «Funciones con inteligencia artificial»`),
+    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,29}?${ES}: Apartado nuevo «Funciones con inteligencia artificial»`),
   ], 1],
   ['/en/privacy', `Last updated: ${POSTERIOR['/en/privacy'].en}`, [
     /Artificial intelligence \(AI\) features\s+Some features use Claude, the AI from Anthropic/,
@@ -79,7 +79,7 @@ const PAGINAS = [
     /“Is this your business\?” with a code[\s\S]*?It is an automated decision/,
     /only when someone has asked for it and Claude isn't available/,
     /Automated decisions\. When an automated system takes a decision/,
-    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,17}?${EN}: New “Artificial intelligence features” part`),
+    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,29}?${EN}: New “Artificial intelligence features” part`),
   ], 1],
   // Encima puede ir lo publicado después (Encargos, 16-11).
   ['/terminos', fechaLegal('/terminos', `Última actualización: ${IA.es}`), [
@@ -88,12 +88,12 @@ const PAGINAS = [
     /la traducción es automática, la hace Claude, la IA de Anthropic, o, si no está disponible, Google Translate, y puede tener errores/,
     /THIS SERVICE MAY CONTAIN TRANSLATIONS POWERED BY GOOGLE/,
     /si nos das permiso, la hace Claude, la IA de Anthropic, que puede publicarlo, publicarlo solo para mayores de 18, no publicarlo o dejarlo para que lo mire una persona/,
-    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,7}?${ES}: Funciones con inteligencia artificial y el asistente de ayuda \\(apartado 1\\)`),
+    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,19}?${ES}: Funciones con inteligencia artificial y el asistente de ayuda \\(apartado 1\\)`),
   ], 0],
   ['/en/terms', fechaLegal('/en/terms', `Last updated: ${IA.en}`), [
     /Artificial intelligence features\. Some features use an AI, Claude, from Anthropic/,
     /it's done by Claude, the AI from Anthropic, or, if it isn't available, Google Translate, and it may contain mistakes/,
-    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,7}?${EN}: Artificial intelligence features and the help assistant`),
+    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,19}?${EN}: Artificial intelligence features and the help assistant`),
   ], 0],
   ['/negocios', fechaLegal('/negocios', `Última actualización: ${IA.es} · Versión ${IA.iso}`), [
     /quien verifica es siempre una persona de Klendar\. «Verificado» quiere decir que lo ha revisado una persona de Klendar/,
@@ -104,22 +104,22 @@ const PAGINAS = [
     /6 bis\. Herramientas con inteligencia artificial/, /Rellenar desde una foto, un enlace o un texto\. Lo que lee la IA es una propuesta que el Negocio revisa/,
     /Ayudas de IA\./, /Asistente de ayuda\. Lo que diga el asistente no cambia estas condiciones/,
     new RegExp(`Los cambios del ${ES} \\(apartados 1, 3 bis, 6 y 6 bis\\) se aplican desde el ${APLICA_ES}, también 15 días después\\.`),
-    new RegExp(`Versión\\s+Publicada\\s+Se aplica desde\\s+(?:.+\\n\\s*){0,7}?${esc(IA.iso)}`),
-    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,9}?${ES}: Verificar lo hace siempre una persona[\\s\\S]*?Se aplica desde el ${APLICA_ES}, 15 días después de publicarlo y avisarte\\.`),
+    new RegExp(`Versión\\s+Publicada\\s+Se aplica desde\\s+(?:.+\\n\\s*){0,19}?${esc(IA.iso)}`),
+    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,21}?${ES}: Verificar lo hace siempre una persona[\\s\\S]*?Se aplica desde el ${APLICA_ES}, 15 días después de publicarlo y avisarte\\.`),
   ], 0],
   ['/en/business-terms', fechaLegal('/en/business-terms', `Last updated: ${IA.en} · Version ${IA.iso}`), [
     /verification is always done by a person at Klendar/,
     /There is one exception, the only thing decided without a person/,
     /6a\. Artificial intelligence tools/,
     new RegExp(`The changes of ${EN} \\(sections 1, 3a, 6 and 6a\\) apply from ${APLICA_EN}, also 15 days later\\.`),
-    new RegExp(`Version\\s+Published\\s+Applies from\\s+(?:.+\\n\\s*){0,7}?${esc(IA.iso)}`),
+    new RegExp(`Version\\s+Published\\s+Applies from\\s+(?:.+\\n\\s*){0,19}?${esc(IA.iso)}`),
   ], 0],
   ['/normas', fechaLegal('/normas', `Última actualización: ${IA.es}`), [
     /Un moderador con IA y personas\. Si nos das permiso/,
     /Denuncias con ayuda de una IA\.[\s\S]*?No cierra, no oculta ni retira nada por su cuenta: decide siempre una persona/,
     /Las decisiones las toma una persona\. Para ir más rápido, una IA puede leer antes la denuncia y dejarle su opinión, pero no cierra ni oculta nada/,
     /Sin el moderador con IA, lo que se marca no se publica hasta que lo revisa una persona de Klendar/,
-    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,1}?${ES}: «Cómo moderamos»`),
+    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,13}?${ES}: «Cómo moderamos»`),
   ], 0],
   ['/en/community-guidelines', fechaLegal('/en/community-guidelines', `Last updated: ${IA.en}`), [
     /An AI moderator and people\./, /It doesn't close, hide or take down anything on its own: a person always decides/,

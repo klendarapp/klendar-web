@@ -122,16 +122,28 @@ export const EIPD1 = fe1[1] === 'None' ? null : (() => {
     en: `${Number(fe1[4])} ${MESES_EN[Number(fe1[3]) - 1]} ${fe1[2]}`,
   };
 })();
+// Textos de la EIPD, partes 2 y 3 (legal_eipd23.py, EIPD23_DESDE: términos, privacidad, cookies, condiciones para negocios
+// —sin versión nueva: van en la de EIPD1 del mismo día— y «Eliminar tu cuenta»).
+const fe23 = fs.readFileSync(new URL('../legal_eipd23.py', import.meta.url), 'utf8').match(/^EIPD23_DESDE = (None|'(\d{4})-(\d{2})-(\d{2})')/m);
+if (!fe23) throw new Error('_fecha_ia.mjs: no encuentro EIPD23_DESDE en legal_eipd23.py');
+export const EIPD23 = fe23[1] === 'None' ? null : {
+  iso: `${fe23[2]}-${fe23[3]}-${fe23[4]}`,
+  es: `${Number(fe23[4])} de ${MESES_ES[Number(fe23[3]) - 1]} de ${fe23[2]}`,
+  en: `${Number(fe23[4])} ${MESES_EN[Number(fe23[3]) - 1]} ${fe23[2]}`,
+};
 const NEGOCIOS = EIPD1 ? { ...EIPD1 } : PORLOCAL ? { ...PORLOCAL } : ENTIDAD ? { ...ENTIDAD } : OFERTA ? { ...OFERTA } : PREGUNTAS ? { ...PREGUNTAS } : ENCARGOS ? { ...ENCARGOS } : CONTACTO ? { ...CONTACTO, version: CONTACTO.iso } : null;
-const PRIV = EIPD1 || OFERTA || PREGUNTAS || ENCARGOS;
-const TERM = EIPD1 || OFERTA || ENCARGOS;
+const PRIV = EIPD23 || EIPD1 || OFERTA || PREGUNTAS || ENCARGOS;
+const TERM = EIPD23 || EIPD1 || OFERTA || ENCARGOS;
+const COOK = EIPD23 || EIPD1;
 export const POSTERIOR = {
   // Sin `version`: la cabecera de la privacidad dice la de los términos (VERSION), que no cambia.
   '/privacidad': PRIV ? { es: PRIV.es, en: PRIV.en } : CONTACTO || { es: '13 de noviembre de 2026', en: '13 November 2026' },
   '/en/privacy': PRIV ? { es: PRIV.es, en: PRIV.en } : CONTACTO || { es: '13 de noviembre de 2026', en: '13 November 2026' },
   ...(NEGOCIOS ? { '/negocios': NEGOCIOS, '/en/business-terms': NEGOCIOS } : {}),
   ...(TERM ? { '/terminos': { es: TERM.es, en: TERM.en }, '/en/terms': { es: TERM.es, en: TERM.en } } : {}),
-  ...(EIPD1 ? { '/cookies': { es: EIPD1.es, en: EIPD1.en }, '/en/cookies': { es: EIPD1.es, en: EIPD1.en }, '/normas': { es: EIPD1.es, en: EIPD1.en }, '/en/community-guidelines': { es: EIPD1.es, en: EIPD1.en } } : {}),
+  ...(COOK ? { '/cookies': { es: COOK.es, en: COOK.en }, '/en/cookies': { es: COOK.es, en: COOK.en } } : {}),
+  ...(EIPD23 ? { '/eliminar-cuenta': { es: EIPD23.es, en: EIPD23.en }, '/en/delete-account': { es: EIPD23.es, en: EIPD23.en } } : {}),
+  ...(EIPD1 ? { '/normas': { es: EIPD1.es, en: EIPD1.en }, '/en/community-guidelines': { es: EIPD1.es, en: EIPD1.en } } : {}),
   ...(OFERTA ? { '/aviso-legal': { es: OFERTA.es, en: OFERTA.en }, '/en/legal-notice': { es: OFERTA.es, en: OFERTA.en } } : {}),
 };
 
@@ -161,3 +173,7 @@ export const soloSinIA = (re) => (IA ? /(?:)/ : re);
 // Lo que los textos de diciembre sustituyen (Edad 18, PA-17 y PA-04): con EIPD1_DESDE puesto, esa comprobación de antes
 // no se espera; lo nuevo lo mira legal_eipd1_check.mjs.
 export const soloSinEIPD1 = (re) => (EIPD1 ? /(?:)/ : re);
+
+// Lo que sustituyen los textos de la EIPD, partes 2 y 3: con EIPD23_DESDE puesto, esa comprobación de antes no se espera;
+// lo nuevo lo mira legal_eipd23_check.mjs.
+export const soloSinEIPD23 = (re) => (EIPD23 ? /(?:)/ : re);

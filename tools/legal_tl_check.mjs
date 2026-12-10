@@ -131,11 +131,11 @@ const PAGINAS = [
     /Para negocios: «Te aviso cuando esté listo», solo cuando lo esté\./,
   ]],
   ['/en/community-guidelines', fechaLegal('/en/community-guidelines', 'Last updated: 5 November 2026'), [/In “Ready alert”, mark “Ready” only when the order is ready/]],
-  ['/eliminar-cuenta', 'Última actualización: 11 de noviembre de 2026', [
+  ['/eliminar-cuenta', fechaLegal('/eliminar-cuenta', 'Última actualización: 11 de noviembre de 2026'), [
     /Tu pedido de hoy en «Te aviso cuando esté listo»\./,
     /Lista al día: tu pedido de hoy en «Te aviso cuando esté listo»\./,
   ]],
-  ['/en/delete-account', 'Last updated: 11 November 2026', [/Your order today in “Ready alert”\./]],
+  ['/en/delete-account', fechaLegal('/en/delete-account', 'Last updated: 11 November 2026'), [/Your order today in “Ready alert”\./]],
   ['/preguntas', null, [
     /¿Cómo funciona «Te aviso cuando esté listo»\?/,
     /¿Cómo aviso a quien pide en el mostrador de que su pedido está listo\?/,

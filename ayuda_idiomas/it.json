@@ -375,6 +375,11 @@
    "a": "Se oggi non apri, in Oggi tocca «Oggi non apro»: quello di oggi non compare più, la tua scheda dice «Chiuso · apre…» e domani tutto torna a comparire da solo. Per ferie, festivi o lavori, in La tua scheda → Orari → «Giorni di chiusura» (anche nel <a href=\"/panel\">pannello web</a>): in quei giorni non risulti aperto e non compaiono le tue offerte ed eventi di quei giorni; quelli degli altri giorni continuano a comparire. Se hai eventi con prenotazioni in quei giorni, ti chiediamo se annullarli e avvisiamo le persone. Con «Giorni di chiusura» si paga uguale; se salvi 30 giorni di fila o più, ti proponiamo «Metti in pausa il mio piano», in «Il tuo piano»: nel frattempo non paghi, ma la tua scheda non compare finché non torni.",
    "v": "ad7be03eb3",
    "a_app": "Se oggi non apri, in Oggi tocca «Oggi non apro»: quello di oggi non compare più, la tua scheda dice «Chiuso · apre…» e domani tutto torna a comparire da solo. Per ferie, festivi o lavori, in La tua scheda → Orari → «Giorni di chiusura» (anche nel <a href=\"/panel\">pannello web</a>): in quei giorni non risulti aperto e non compaiono le tue offerte ed eventi di quei giorni; quelli degli altri giorni continuano a comparire. Se hai eventi con prenotazioni in quei giorni, ti chiediamo se annullarli e avvisiamo le persone. Con «Giorni di chiusura» si paga uguale; se salvi 30 giorni di fila o più, ti proponiamo «Metti in pausa il mio piano»: nel frattempo non paghi, ma la tua scheda non compare finché non torni."
+  },
+  "no-fui": {
+   "q": "Cosa succede se prenoto e non vado?",
+   "a": "Se non vai, annulla la prenotazione dal tuo codice («Non ci vado più: annulla la prenotazione»): il posto passa a un’altra persona. Se non vai e non l’hai annullata, conta come «Non è venuto». Con 4 «Non è venuto» in 60 giorni, non puoi prenotare né iscriverti alle liste d’attesa per 30 giorni; ti avvisiamo al terzo. Ciò che avevi già prenotato resta valido. Se ci sei andato/a, apri «Prenotazioni a cui non sei andato/a» (dalla notifica o con «Vedi quali») e tocca «Ci sono andato/a: chiedi una revisione»: lo guarda una persona entro 72 ore e, nel frattempo, non conta. Le ordinazioni e le code non contano.",
+   "v": "14ef07adca"
   }
  }
 }

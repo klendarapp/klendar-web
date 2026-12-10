@@ -47,7 +47,7 @@ const PAGINAS = [
     /La suscripción de ese local se cancela en ese momento\./,
     new RegExp(`Que cada local tenga su propia suscripción y pague la cuota entera, sin descuento por número de locales \\(apartados 3 bis, 4 y 5\\), publicado el mismo día, también se aplica desde el ${esc(AP_ES)}\\.`),
     new RegExp(`${V}\\s+${corto(pub)}\\s+${corto(aplica)}`),
-    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,3}?${PORLOCAL.es}: Cada local paga lo suyo \\(apartados 3 bis, 4 y 5\\)[^\\n]+Se aplica desde el ${esc(AP_ES)}, 15 días después de publicarlo y avisar\\.`),
+    new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,15}?${PORLOCAL.es}: Cada local paga lo suyo \\(apartados 3 bis, 4 y 5\\)[^\\n]+Se aplica desde el ${esc(AP_ES)}, 15 días después de publicarlo y avisar\\.`),
   ], ES, FUERA_ES],
   ['/en/business-terms', fechaLegal('/en/business-terms', `Last updated: ${PORLOCAL.en} · Version ${PORLOCAL.version}`), [
     new RegExp(`4\\. Free trial, pricing and invoicing[\\s\\S]+?${esc(EN)} Taking it out, changing the payment method, pausing it, cancelling it or transferring the venue only affects that venue\\. Klendar may offer one-off discounts with a promotion code`),
@@ -56,7 +56,7 @@ const PAGINAS = [
     /That venue's subscription is cancelled at that moment\./,
     new RegExp(`Each venue having its own subscription and paying the full fee, with no discount for the number of venues \\(sections 3a, 4 and 5\\), published the same day, also applies from ${esc(AP_EN)}\\.`),
     new RegExp(`${V}\\s+${cortoEn(pub)}\\s+${cortoEn(aplica)}`),
-    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,3}?${PORLOCAL.en}: Each venue pays its own way \\(sections 3a, 4 and 5\\)[^\\n]+It applies from ${esc(AP_EN)}, 15 days after publishing it and notifying you\\.`),
+    new RegExp(`Change history\\s+(?:.+\\n\\s*){0,15}?${PORLOCAL.en}: Each venue pays its own way \\(sections 3a, 4 and 5\\)[^\\n]+It applies from ${esc(AP_EN)}, 15 days after publishing it and notifying you\\.`),
   ], EN, FUERA_EN],
 ];
 const OTRAS = ['/aviso-legal', '/privacidad', '/terminos', '/en/legal-notice', '/en/privacy', '/en/terms'];
