@@ -2314,4 +2314,7 @@ const I18N = makeI18N({
   "Encargo de tratamiento": "Data processing agreement",
   "Para preguntar por salud, el propietario del negocio tiene que aceptar antes el Encargo de tratamiento.": "To ask about health, the business owner must first accept the Data processing agreement.",
   "Para preguntar por salud, acepta antes el Encargo de tratamiento.": "To ask about health, first accept the Data processing agreement.",
+  "Descargar la lista de asistentes": "Download the attendee list",
+  "Este fichero tiene datos de tus clientes. Es responsabilidad tuya: no lo compartas y bórralo después del evento.": "This file contains your customers' data. It's your responsibility: don't share it, and delete it after the event.",
+  "Descargar": "Download",
 });

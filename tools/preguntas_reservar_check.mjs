@@ -107,8 +107,9 @@ ok('3. el resumen y la respuesta en cada fila', panel.includes('KP.resumen(q, s,
 ok('3. la nota de los 7 días', panel.includes('Usa las respuestas solo para este evento. Se borran 7 días después.'));
 // Una columna por pregunta; con «Una respuesta por persona» (revisión 3-12,
 // A38), lo de cada persona en la misma celda («M / L», `KP.juntas`).
-// Desde la EIPD (PA-01) la columna de una de salud no lleva la respuesta.
-ok('3. una columna por pregunta en el CSV', panel.includes(': KP.juntas(preguntas, respuestasP.answers?.[a.id], trP)[q.id]'));
+// Desde la EIPD (PA-01) la columna de una de salud no lleva la respuesta y,
+// desde PA-40 (parte 3, 10-12), ni está.
+ok('3. una columna por pregunta (que no es de salud) en el CSV', panel.includes('[(a) => KP.juntas(preguntas, respuestasP.answers?.[a.id], trP)[q.id]'));
 
 // 4. «Tu cuenta»
 ok('4. antes de reservar, solo en eventos con reserva y sin código vivo',
@@ -159,8 +160,9 @@ ok('6. «Tu cuenta»: la casilla, sin marcar, y retirar el consentimiento',
   modulo.includes("t('Acepto que {negocio} vea esta respuesta de salud, mía o del grupo en general y sin nombres, solo para preparar este evento. Se borra al día siguiente del evento y puedo retirarla antes desde mi código.')")
   && modulo.includes('enlazaConsentimientos(') && modulo.includes("llamar('withdraw_booking_consent', { p_offer: offerId })")
   && modulo.includes('p_consents: consents'));
-ok('6. Asistentes y el CSV, marcadas', panel.includes('KP.etiqueta(q, trP)')
-  && panel.includes("q.health ? `${q.text} (${bi('dato de salud', 'health data')})` : q.text")
+// EIPD parte 3 (PA-40, 10-12): las de salud ya ni tienen columna en el CSV.
+ok('6. Asistentes marcadas; en el CSV, solo las que no son de salud', panel.includes('KP.etiqueta(q, trP)')
+  && panel.includes('...(preguntas || []).filter((q) => !q.health).map((q) => [(a) => KP.juntas(preguntas, respuestasP.answers?.[a.id], trP)[q.id] || \'\',')
   && KP.etiqueta({ text: '¿Alergias?', health: true }, tr) === '¿Alergias? · Dato de salud');
 ok('6. en inglés', enPanel.includes('"Es sobre salud (alergias, intolerancias…)": "It’s about health (allergies, intolerances…)"')
   && enCuenta.includes('"Retirar mi consentimiento": "Withdraw my consent"'));
@@ -186,8 +188,14 @@ ok('7. «Tu cuenta»: casillas, número y fecha', modulo.includes("type=\"${mult
   && modulo.includes('type="number" inputmode="numeric" step="1"') && modulo.includes("'type=\"date\"'"));
 
 // 9. EIPD PA-01/02/03 (9-12-2026; migración 20261298800000 de la app)
-ok('9. PA-01: la de salud NUNCA en el CSV, «Ver en Klendar» en todas las filas',
-  panel.includes("[(a) => (q.health ? I18N.t('Ver en Klendar')"));
+ok('9. PA-01: la de salud NUNCA en el CSV (desde PA-40, ni la columna)',
+  panel.includes('(preguntas || []).filter((q) => !q.health)') && !panel.includes("q.health ? I18N.t('Ver en Klendar')"));
+// EIPD parte 3, PA-40 (10-12): el CSV de asistentes, solo propietario y encargado, columnas justas y aviso.
+ok('9. PA-40: el botón, solo a quien gestiona; aviso antes; nombre, plazas, estado y respuestas',
+  panel.includes("${gestiona() ? '<button class=\"btn sm ghost\" id=\"csv\">Exportar CSV</button>' : ''}")
+  && panel.includes("I18N.t('Este fichero tiene datos de tus clientes. Es responsabilidad tuya: no lo compartas y bórralo después del evento.')")
+  && panel.includes("['user_name', I18N.t('Nombre')], [(a) => plazas(a), I18N.t('Plazas')],")
+  && !panel.includes("['user_name', I18N.t('Nombre')], ['code', I18N.t('Código')]"));
 ok('9. PA-02: el rol de empleado no ve la salud (lo dice la base) y lo pone en la fila y el resumen',
   panel.includes('respuestasP.health_hidden && preguntas.some((q) => q.health)')
   && panel.includes("s && s.hidden ? I18N.t(SALUD_OCULTA)")

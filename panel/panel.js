@@ -7122,7 +7122,7 @@ PAGES.asistentes = async (v, offerId) => {
         ? ` <span class="muted">· ${esc(bi(`Plaza guardada hasta las ${fmtHora(p.notified_until)}`, `Place held until ${fmtHora(p.notified_until)}`))}</span>` : ''}${resumen?.contact ? botonesContacto(p, p.name || I18N.t('Invitada')) : ''}</li>`).join('')}</ol>` : ''}</div>`;
   v.innerHTML = `
     <div class="page-head"><a class="btn sm ghost" href="/panel/publicar">← Volver</a><h1>Asistentes</h1><span class="spacer"></span>
-      <button class="btn sm ghost" id="csv">Exportar CSV</button></div>
+      ${gestiona() ? '<button class="btn sm ghost" id="csv">Exportar CSV</button>' : ''}</div>
     <div class="card"><h2>${esc(offer?.title || '')}</h2>
       <p class="muted" style="margin:0">${esc(bi(
         `${fmtNum(dentro.length)} de ${fmtNum(nCodigos)} han entrado · ${fmtNum(personasDentro)} de ${fmtNum(personas)} ${personas === 1 ? 'persona' : 'personas'}${offer?.max_redemptions ? ` · aforo ${fmtNum(offer.max_redemptions)}` : ''}`,
@@ -7195,8 +7195,12 @@ PAGES.asistentes = async (v, offerId) => {
       render();
     }, 300);
   };
-  // Todos (sin la búsqueda), parte a parte.
-  $('#csv', v).onclick = async () => {
+  // Todos (sin la búsqueda), parte a parte. Solo propietario y encargado, con
+  // las columnas justas y un aviso antes (EIPD PA-40); el personal, en pantalla.
+  if ($('#csv', v)) $('#csv', v).onclick = async () => {
+    if (!(await confirmDlg(I18N.t('Descargar la lista de asistentes'),
+      I18N.t('Este fichero tiene datos de tus clientes. Es responsabilidad tuya: no lo compartas y bórralo después del evento.'),
+      { submit: I18N.t('Descargar') }))) return;
     const b = $('#csv', v);
     b.disabled = true;
     const todos = [];
@@ -7208,19 +7212,15 @@ PAGES.asistentes = async (v, offerId) => {
       }
     } catch (e) { toast(friendly(e.message), true); b.disabled = false; return; }
     b.disabled = false;
-    downloadCsv(`asistentes-${offer?.title || ''}`, todos, [
-    ['user_name', I18N.t('Nombre')], ['code', I18N.t('Código')], [(a) => plazas(a), I18N.t('Plazas')],
-    [(a) => (ESTADO_CSV[a.status] ? I18N.t(ESTADO_CSV[a.status]) : a.status), I18N.t('Estado')],
-    [(a) => csvFecha(a.created_at), I18N.t('Reservó')], [(a) => csvFecha(a.validated_at), I18N.t('Entró')],
-    ['promoter_name', bi('lista de RRPP', 'promoter list')],
-    [(a) => (a.promoter_off_offer ? bi('sí', 'yes') : ''), bi('fuera de su oferta', 'outside their offer')],
-    // Preguntas al reservar: una columna por pregunta (las de salud,
-    // marcadas y SIN la respuesta: «Ver en Klendar» en todas las filas,
-    // también si no respondió; EIPD PA-01).
+    // Las columnas justas (EIPD PA-40): nombre visible, plazas, estado y las
+    // respuestas que no son de salud. Ni código, ni horas, ni RRPP; las de
+    // salud, ni la columna (EIPD PA-01: nunca en un fichero).
     // «Por persona» (A38): lo de cada uno en la misma celda («M / L / S»).
-    ...(preguntas || []).map((q) => [(a) => (q.health ? I18N.t('Ver en Klendar')
-      : KP.juntas(preguntas, respuestasP.answers?.[a.id], trP)[q.id] || ''),
-      q.health ? `${q.text} (${bi('dato de salud', 'health data')})` : q.text]),
+    downloadCsv(`asistentes-${offer?.title || ''}`, todos, [
+    ['user_name', I18N.t('Nombre')], [(a) => plazas(a), I18N.t('Plazas')],
+    [(a) => (ESTADO_CSV[a.status] ? I18N.t(ESTADO_CSV[a.status]) : a.status), I18N.t('Estado')],
+    ...(preguntas || []).filter((q) => !q.health).map((q) => [(a) => KP.juntas(preguntas, respuestasP.answers?.[a.id], trP)[q.id] || '',
+      q.text]),
   ]);
   };
   render();
