@@ -48,6 +48,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   var porPersona = document.getElementById('por-persona');
   var opinar = document.querySelectorAll('[data-opinar]');
   var tarjetasSellos = document.querySelectorAll('[data-tarjeta]');
+  // «Ya tengo entrada» en la ficha de un evento con entradas fuera.
+  var yaEntrada = document.getElementById('ya-entrada');
   if (!ficha && !tarjetas.length && !botonFav && !botonPlan && !resenas.length && !barra && !equipoEl) return;
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var cuenta = function (ruta) { ruta = ruta || ''; ruta = String(ruta).replace(/^\/+/, ''); var r = en ? ruta.replace(/\?|$/, function (m) { return m ? '?lang=en&' : '?lang=en'; }) : ruta; return '/cuenta' + (r && r.charAt(0) !== '?' ? '/' : '') + r; };
@@ -249,10 +251,28 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
             if (ficha && (principal || porPersona)) miPublicacion(sb, uid);
             if (opinar.length) miResena(sb, uid);
             if (tarjetasSellos.length) misSellos(sb);
+            if (yaEntrada) miEntrada(sb);
           });
         });
     })
     .catch(function () { /* sin red: la página, sin lo de amigos */ });
+
+  // ── «Ya tengo entrada» ──────────────────────────────────────────────────
+  // Con una entrada tuya guardada, «Ver tu entrada»; sin ella, «Ya tengo
+  // entrada» solo con la función encendida (`app_config.external_tickets`).
+  // Sin la función en la base (antes de la migración), nada.
+  function miEntrada(sb) {
+    var id = yaEntrada.getAttribute('data-offer');
+    Promise.all([
+      sb.rpc('my_external_tickets', { p_offer: id }).then(function (r) { return (r && !r.error && r.data) || []; }, function () { return []; }),
+      sb.from('app_config').select('value').eq('key', 'external_tickets').limit(1)
+        .then(function (r) { var v = r && r.data && r.data[0] && r.data[0].value; return !!(v && v.enabled === true); }, function () { return false; }),
+    ]).then(function (x) {
+      var vivas = x[0].filter(function (e) { return !e.purged_at; });
+      if (vivas.length) { yaEntrada.textContent = T.myTicket; yaEntrada.hidden = false; return; }
+      if (x[1]) yaEntrada.hidden = false;
+    });
+  }
 
   // ── El equipo del negocio, en su propia ficha ───────────────────────────
   // Como la app: no guarda, no añade a favoritos ni denuncia lo suyo; lo

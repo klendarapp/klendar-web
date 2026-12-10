@@ -653,7 +653,7 @@ const ESQUELETO_DE = {
     'movil', 'nueva-clave', 'opinar', 'pedir-local', 'perfil', 'preguntar', 'reclamar', 'recuperar', 'registro', 'tus-datos',
     'ultimo-paso', 'gustos', 'respuestas'],
   ficha: ['amigo', 'bono', 'codigo', 'encargar', 'encargo', 'momento', 'qr-cliente', 'recibo', 'regalo', 'reservar', 'serie',
-    'sorteo', 'visita', 'voy', 'espera', 'escanear'],
+    'sorteo', 'visita', 'voy', 'espera', 'escanear', 'entrada'],
   resumen: ['ahorro'],
 };
 function rutaActual() {
@@ -681,7 +681,7 @@ function apagaPantalla() {
 // `?siguiente=codigo/undefined`, preguntaban «¿Conseguir tu código?» de nada
 // o salía «Algo ha fallado» con un «Reintentar» que no arreglaba nada.
 const CON_ID = new Set(['guardar', 'seguir', 'regalo', 'codigo', 'reservar', 'espera', 'recibo', 'bono', 'opinar', 'encargo',
-  'encargar', 'preguntar', 'respuestas', 'reclamar']);
+  'encargar', 'preguntar', 'respuestas', 'reclamar', 'entrada']);
 const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const idIncompleto = (nombre, id) => (CON_ID.has(nombre) && !ES_UUID.test(id || '')) || (nombre === 'momento' && !id);
 async function enlaceIncompleto() {

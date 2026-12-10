@@ -122,6 +122,8 @@ function destinoWeb(ruta) {
   // Con `?offer=<id>`, ese código a la vista y resaltado.
   // «Llevas 3 reservas sin ir», «No puedes reservar hasta…» (EIPD PA-18).
   if (/^\/my-redemptions\/no-shows/.test(r)) return '/cuenta/no-fui';
+  // «Tu entrada se borra en 3 días» («Ya tengo entrada»): esa entrada.
+  if ((m = r.match(/^\/tickets\/([0-9a-f-]{36})/i))) return `/cuenta/entrada/${m[1]}`;
   if ((m = r.match(/^\/my-redemptions\?offer=([0-9a-f-]{36})/i))) return `/cuenta/codigos?offer=${m[1]}`;
   if (r.startsWith('/my-redemptions')) return '/cuenta/codigos';
   // Bonos: «Bono cargado», pocos usos, caduca pronto… → ese bono.

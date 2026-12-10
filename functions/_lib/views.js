@@ -632,7 +632,12 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
         const pausaHtml = enPausa ? `<p class="note"><b>${esc(flash || !o.reservations_enabled
           ? (tx(en, 'En pausa: ya no se ve en Klendar. Tu código sigue valiendo.', "Paused: it's no longer shown on Klendar. Your code is still valid."))
           : (tx(en, 'En pausa: ya no se ve en Klendar. Tu reserva sigue valiendo.', "Paused: it's no longer shown on Klendar. Your booking is still valid.")))}</b></p>` : '';
-        return `${pausaHtml}${rrppHtml}${cerradaHtml}${principal}${nominativaHtml}
+        // «Ya tengo entrada» (la compraste fuera y la guardas en Klendar para
+        // enseñarla en la puerta): oculto; /assets/amigos.js lo enseña con
+        // sesión si la función está encendida o si ya tienes una («Ver tu
+        // entrada»). La página va en caché y no sabe quién la mira.
+        const yaEntrada = entradas && !listaCerrada ? `<a class="pill" id="ya-entrada" hidden data-offer="${esc(o.id)}" href="${cuenta(lang, `entrada/${id}`)}" rel="nofollow">${esc(tx(en, 'Ya tengo entrada', 'I already have a ticket'))}</a>` : '';
+        return `${pausaHtml}${rrppHtml}${cerradaHtml}${principal}${yaEntrada}${nominativaHtml}
           <p class="acciones amigos-acc" id="amigos-ficha" data-offer="${esc(o.id)}"${conCodigo ? ` data-codigo="${flash ? 'codigo' : 'reservar'}"` : ''}${entradas ? '' : ' hidden'}>${entradas ? voy('pill') : ''}</p>
           <p class="note" id="voy-auto" hidden></p>
           ${conCodigo ? `<p class="note" id="voy-pista">${flash ? S.byCode : S.byReservation}${deRrpp ? '' : ` ${S.later}`}</p>` : ''}

@@ -915,6 +915,7 @@ export default {
   "Ya no tiene página en Klendar": "Ez du jada orririk Klendarren",
   "Ya te avisamos de «{0}»": "Dagoeneko abisatzen dizugu «{0}» hitzaz",
   "Ya te aviso": "Abisatuko dizugu",
+  "Ya tengo entrada": "Badut sarrera",
   "Zapatillas deportivas": "Kirol zapatilak",
   "Zona donde organizas": "Antolatzen duzun eremua",
   "Zona infantil": "Haurrentzako gunea",

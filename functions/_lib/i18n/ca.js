@@ -915,6 +915,7 @@ export default {
   "Ya no tiene página en Klendar": "Ja no té pàgina a Klendar",
   "Ya te avisamos de «{0}»": "Ja t’avisem de «{0}»",
   "Ya te aviso": "Ja t’aviso",
+  "Ya tengo entrada": "Ja tinc entrada",
   "Zapatillas deportivas": "Sabatilles esportives",
   "Zona donde organizas": "Zona on organitzes",
   "Zona infantil": "Zona infantil",
