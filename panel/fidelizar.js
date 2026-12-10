@@ -289,7 +289,8 @@ PAGES.habituales = async (v) => {
     estado: d.enabled ? 'live' : 'paused',
     cifras: [[n, bi('Dados', 'Given')], [canjeados ?? '–', bi('Canjeados', 'Redeemed')]],
     periodo: bi(`El regalo de ${mes}.`, `The ${mes} gift.`),
-    cuerpo: `
+    // EIPD PA-39: en un centro sanitario no hay lista (la base no la da).
+    cuerpo: d.sensitive ? `<p class="muted" style="margin:0">${esc(bi('En los centros sanitarios no hay lista de habituales: así nadie puede saber quién viene a tu centro.', "Healthcare centres don't get a list of regulars, so nobody can tell who comes to your centre."))}</p>` : `
     <form id="onf" class="form" novalidate>
       <label class="f full" style="grid-template-columns:auto 1fr;align-items:center"><input type="checkbox" name="on" ${d.enabled ? 'checked' : ''}><span><b>${esc(bi('Proponerme cada mes a quién agradecer', 'Suggest who to thank every month'))}</b><br><small class="muted">${esc(bi('Te avisamos a primeros de mes. Mandar el regalo siempre lo decides tú.', "We'll let you know at the start of each month. You always decide whether to send the gift."))}</small></span></label>
     </form>
@@ -311,6 +312,7 @@ PAGES.habituales = async (v) => {
       </form>`}
     </div>`}`,
   });
+  if (d.sensitive) return;
   $('#onf [name=on]', v).addEventListener('change', async (e) => {
     try {
       await fielRpc('save_thanks_enabled', { p_business: BIZ.id, p_enabled: e.target.checked });
