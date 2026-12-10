@@ -867,6 +867,10 @@ const APP_EN = {
   "Contraseña guardada": "Password saved",
   "No puedes valorar un negocio en el que trabajas.": "You can't review a business you work at.",
   "Estadísticas de uso de la app": "App usage statistics",
+  // EIPD parte 2, B (PA-38): una pregunta para estadísticas e informes de errores.
+  "¿Nos ayudas a mejorar Klendar? Estadísticas de uso e informes de errores": "Will you help us improve Klendar? Usage statistics and error reports",
+  "No mandamos estadísticas de uso ni informes de errores": "We don’t send usage statistics or error reports",
+  "¿Nos ayudas a mejorar Klendar? Estadísticas de uso e informes de errores (opcional; se quita en Ajustes → Privacidad y datos).": "Will you help us improve Klendar? Usage statistics and error reports (optional; turn it off in Settings → Privacy and data).",
   "No mandamos estadísticas de cómo usas la app": "We don't send statistics about how you use the app",
   "Gracias: nos ayudas a mejorar Klendar": "Thanks: you're helping us improve Klendar",
   "La app ya no mandará estadísticas de uso": "The app will no longer send usage statistics",

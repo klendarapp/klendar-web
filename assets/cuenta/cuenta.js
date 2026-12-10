@@ -781,6 +781,15 @@ async function vistosEnMarcha() {
     return Number.isFinite(desde) && Date.now() >= desde;
   } catch { return false; }
 }
+/** EIPD PA-38 (migración 20261298900030 de la app): con
+ * `app_config.crash_consent`, la pregunta de las estadísticas es también la
+ * de los informes de errores de la app. Sin la clave o sin red, como antes. */
+async function erroresConPermiso() {
+  try {
+    const { data } = await sb.from('app_config').select('value').eq('key', 'crash_consent').maybeSingle();
+    return data?.value?.enabled === true;
+  } catch { return false; }
+}
 const filaVistos = () => filaInterruptor({ id: 'vistos', icono: ic('visibility'), titulo: t('Poner al final lo que ya he visto'), encendido: vistosQuerido() });
 const notaVistos = () => `<p class="muted">${esc(t('Al volver a cargar Descubre, lo que ya viste en los últimos 7 días va al final, sin esconder nada. Solo lo recuerda este navegador; si lo apagas, se borra.'))}</p>`;
 const atiendeVistos = () => {
@@ -847,6 +856,7 @@ RUTAS.ajustes = async ([sub]) => {
   const vias = new Set((cuenta?.identities || []).map((i) => i.provider));
   const [trad, tradOk] = await traduccion;
   const conVistos = await vistosEnMarcha();
+  const conErrores = await erroresConPermiso();
   if (trad) guardaTraduccionLocal(trad.translate_content === true);
   const tieneClave = metodos?.has_password ?? vias.has('email');
   const metodo = (icono, texto, activa) => `<div class="fila metodo${activa ? '' : ' off'}">
@@ -933,7 +943,7 @@ RUTAS.ajustes = async ([sub]) => {
       <!-- Los permisos, cada uno con su interruptor. -->
       <div class="lista" id="permisos-filas">
         ${filaInterruptor({ id: 'marketing', icono: ic('mail'), titulo: t('Comunicaciones comerciales'), encendido: cons?.marketing_consent, detalle: desde(cons?.marketing_consent, cons?.marketing_consent_at, 'No recibes novedades de Klendar por correo') })}
-        ${filaInterruptor({ id: 'estadisticas', icono: ic('smartphone'), titulo: t('Estadísticas de uso de la app'), encendido: cons?.analytics_consent, detalle: desde(cons?.analytics_consent, cons?.analytics_consent_at, 'No mandamos estadísticas de cómo usas la app') })}
+        ${filaInterruptor({ id: 'estadisticas', icono: ic('smartphone'), titulo: t(conErrores ? '¿Nos ayudas a mejorar Klendar? Estadísticas de uso e informes de errores' : 'Estadísticas de uso de la app'), encendido: cons?.analytics_consent, detalle: desde(cons?.analytics_consent, cons?.analytics_consent_at, conErrores ? 'No mandamos estadísticas de uso ni informes de errores' : 'No mandamos estadísticas de cómo usas la app') })}
         ${filaIa('', 'permiso-ia', 'rule', 'Revisar con IA lo que publico', 'Lo analiza Claude, de Anthropic (EE. UU. y otros países). Sin esto, tus fotos pueden tardar más en publicarse.')}
         ${filaIa('-foto', 'permiso-ia-foto', 'visibility', 'Leer mis fotos con IA', 'Para rellenar publicaciones y la carta desde una foto. Las fotos van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar.')}
         ${filaIa('-enlace', 'permiso-ia-enlace', 'link', 'Leer mis enlaces y textos con IA', 'Para rellenar publicaciones desde un enlace o un texto pegado. Van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar.')}
@@ -1107,7 +1117,7 @@ RUTAS.ajustes = async ([sub]) => {
       await llamar('set_analytics_consent', { p_value: caja.checked });
       toast(caja.checked ? t('Gracias: nos ayudas a mejorar Klendar') : t('La app ya no mandará estadísticas de uso'));
       const texto = caja.closest('label')?.querySelector('small');
-      if (texto) texto.textContent = caja.checked ? `${t('Desde el')} ${dia(new Date().toISOString())}` : t('No mandamos estadísticas de cómo usas la app');
+      if (texto) texto.textContent = caja.checked ? `${t('Desde el')} ${dia(new Date().toISOString())}` : t(conErrores ? 'No mandamos estadísticas de uso ni informes de errores' : 'No mandamos estadísticas de cómo usas la app');
     } catch (e) { caja.checked = !caja.checked; toast(e.message, true); }
   });
   /** Enseña la fila de un permiso de IA (`sufijo`: '', '-foto'…) con su

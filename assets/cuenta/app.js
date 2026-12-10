@@ -1399,7 +1399,19 @@ const casillaTerminos = ({ estadisticas = false } = {}) => `<label class="check"
   <label class="check"><input type="checkbox" name="marketing">
   <span>${esc(t('Quiero recibir novedades de Klendar por correo (opcional).'))}</span></label>${estadisticas ? `
   <label class="check"><input type="checkbox" name="estadisticas">
-  <span>${esc(t('Ayúdanos a mejorar Klendar con estadísticas de uso de la app (opcional; se quita en Ajustes → Privacidad y datos).'))}</span></label>` : ''}${notaLegal()}`;
+  <span data-estadisticas>${esc(t('Ayúdanos a mejorar Klendar con estadísticas de uso de la app (opcional; se quita en Ajustes → Privacidad y datos).'))}</span></label>` : ''}${notaLegal()}`;
+/** EIPD PA-38: con `app_config.crash_consent`, la casilla de las estadísticas
+ * es también la de los informes de errores de la app (como la app). */
+async function casillaEstadisticasConErrores(raiz) {
+  const span = raiz && raiz.querySelector('[data-estadisticas]');
+  if (!span) return;
+  try {
+    const { data } = await sb.from('app_config').select('value').eq('key', 'crash_consent').maybeSingle();
+    if (data?.value?.enabled === true) {
+      span.textContent = t('¿Nos ayudas a mejorar Klendar? Estadísticas de uso e informes de errores (opcional; se quita en Ajustes → Privacidad y datos).');
+    }
+  } catch { /* como antes */ }
+}
 
 function errorCampo(el, msg) {
   const label = el.closest('label') || el.parentElement;
@@ -1983,6 +1995,7 @@ RUTAS.registro = async (_p, params) => {
     <p class="muted">${esc(t('¿Ya tienes cuenta?'))} <a href="${conSiguiente('entrar', siguiente)}">${esc(t('Entra'))}</a></p>`);
   botonGoogle(negocio ? '' : siguiente, negocio ? '/panel?alta=1' : '/cuenta');
   activaNacimiento($('#f').elements.birth);
+  casillaEstadisticasConErrores($('#f'));
   preCaptcha();
 
   $('#f').onsubmit = (e) => {
