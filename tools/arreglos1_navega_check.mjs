@@ -20,6 +20,7 @@
 import { playwright, REF, SUPA } from './_supabase_simulado.mjs';
 import { webConDatos } from './_web_con_datos.mjs';
 import { conSesionCuenta } from './_cuenta_simulado.mjs';
+import KZ from '../assets/zona.js';
 
 const { chromium } = playwright();
 const web = await webConDatos({ puerto: Number(process.env.PORT || 9361) });
@@ -161,7 +162,8 @@ try {
   }
 
   // ── B8 ───────────────────────────────────────────────────────────────────
-  const hoyMadrid = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  // «Hoy» de la web: el día de 6:00 a 6:00 (KZ.hoyNoche); de madrugada aún es ayer.
+  const hoyMadrid = KZ.hoyNoche('Europe/Madrid');
   const masDia = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
   for (const [sitio, ruta] of [['Explorar', '/explorar?vista=calendario'], ['Planes', '/cuenta/planes?vista=calendario']]) {
     const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', hasTouch: true, isMobile: true });
