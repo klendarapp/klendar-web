@@ -26,8 +26,9 @@ const ok = (nombre, cond, extra = '') => {
   if (!cond) fallos++;
 };
 
-const hoy = KZ.hoy('Europe/Madrid');
-const dia = (n) => KZ.hoy('Europe/Madrid', n);
+// «Hoy» de la web: el día de 6:00 a 6:00 (KZ.hoyNoche); de madrugada aún es ayer.
+const hoy = KZ.hoyNoche('Europe/Madrid');
+const dia = (n) => KZ.hoyNoche('Europe/Madrid', n);
 const base0 = PLANES.find((o) => o.kind === 'future_event' && o.city === 'Málaga') || PLANES.find((o) => o.kind === 'future_event');
 const malaga = PLANES.find((o) => o.city === 'Málaga') || base0;
 /** Un festival en Málaga de pasado mañana a las 20:00 a tres días después (A7). */
@@ -94,7 +95,8 @@ try {
   // A7. El festival, en sus tres días (sin `days`: de las publicaciones).
   {
     const { html } = await pide('/explorar?ciudad=malaga');
-    const mismoMes = [2, 3, 4].map(dia).filter((d) => d.startsWith(hoy.slice(0, 7)));
+    // Los días del festival son de reloj (KZ.enDias), no de 6:00 a 6:00.
+    const mismoMes = [2, 3, 4].map((n) => KZ.hoy('Europe/Madrid', n)).filter((d) => d.startsWith(hoy.slice(0, 7)));
     for (const d of mismoMes) ok(`A7: el festival lleva punto el ${d}`, celda(html, d).includes('cal-puntos'), celda(html, d).slice(0, 160));
     ok('A7: sin `days` de la base, como antes (las publicaciones)', true);
   }
