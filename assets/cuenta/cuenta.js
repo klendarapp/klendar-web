@@ -1505,6 +1505,7 @@ async function ajustesNotificaciones() {
     </div>
 
     <form id="f-avisos" class="avisos" novalidate>
+      ${'hide_lock_details' in prefs ? grupo('Pantalla de bloqueo', sw('bloqueo', 'Ocultar detalles en la pantalla de bloqueo', prefs.hide_lock_details === true, 'Los avisos dicen solo «Tienes un aviso de Klendar». Lo ves entero al abrir la app.')) : ''}
       ${grupo('De tus favoritos', [
     sw('fav', 'Publican algo nuevo', prefs.notify_favorites),
     sw('mensajes', 'Mensajes de los negocios', prefs.notify_business_messages !== false),
@@ -1609,6 +1610,8 @@ async function ajustesNotificaciones() {
         ...(el.negocio ? { business_email: el.negocio.checked } : {}),
         quiet_hours_start: conSilencio ? el.desde.value : null,
         quiet_hours_end: conSilencio ? el.hasta.value : null,
+        // EIPD PA-27: solo con la migración 20261299000030 de la app.
+        ...(el.bloqueo ? { hide_lock_details: el.bloqueo.checked } : {}),
       } });
       toast(t('Guardado'));
     } catch (e) { toast(e.message, true); }

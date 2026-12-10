@@ -1665,5 +1665,8 @@ const APP_EN = {
   "Los negocios a los que más vas pueden verte entre sus 10 habituales del mes, para darte las gracias": "The businesses you go to most can see you among their 10 regulars of the month, to thank you",
   "No sales en la lista de habituales de ningún negocio": "You don't appear in any business's list of regulars",
   "No aparecer en las listas de habituales": "Don't appear in lists of regulars",
+  "Los avisos dicen solo «Tienes un aviso de Klendar». Lo ves entero al abrir la app.": "Notifications just say “You have a notification from Klendar”. You see the full one when you open the app.",
+  "Ocultar detalles en la pantalla de bloqueo": "Hide details on the lock screen",
+  "Pantalla de bloqueo": "Lock screen",
   "Te avisamos en el móvil cuando te toque. Te esperan hasta que llegues.": "We'll let you know on your phone when it's your turn. They'll wait for you until you arrive.",
 };
