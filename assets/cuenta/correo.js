@@ -218,7 +218,9 @@ const PIE_VIVO = 'Las reservas y los códigos se anulan (si hay lista de espera,
 /** Debajo, si tiene bonos en uso (revisión 3-12, A90). */
 const PIE_BONOS = 'Los usos que te quedan de tus bonos también se pierden.';
 /** El pie de la lista: el de siempre y, con bonos, el de los bonos. */
-const pieVivo = (vivo) => [t(PIE_VIVO), vivo.bonos ? t(PIE_BONOS) : ''].filter(Boolean).join(' ');
+// El justificante de cada bono, antes (decisión de Iván n.º 6, 9-12; T25).
+const PIE_BONOS_JUSTIFICANTE = 'Antes, descarga el justificante de cada bono (Tarjetas y bonos → el bono → «Descargar justificante») para reclamárselos al negocio.';
+const pieVivo = (vivo) => [t(PIE_VIVO), vivo.bonos ? t(PIE_BONOS) : '', vivo.bonos ? t(PIE_BONOS_JUSTIFICANTE) : ''].filter(Boolean).join(' ');
 
 /** Lo que se deja al eliminar la cuenta (revisión 3-12, A85): «Dejarás el
  * equipo de X.» y «Dejarás de ser RRPP de Y.» ('' si nada). Antes solo se

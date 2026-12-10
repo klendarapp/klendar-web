@@ -2078,6 +2078,7 @@ KL_DIC('it', {
   "La": "La",
   "La abre el propietario o un encargado.": "La apre il proprietario o un responsabile.",
   "La caducidad tiene que estar entre 1 y 36 meses.": "La scadenza deve essere tra 1 e 36 mesi.",
+  "La caducidad tiene que ser de 3 a 36 meses.": "La scadenza deve essere da 3 a 36 mesi.",
   "La caducidad tiene que ser una fecha futura.": "La scadenza deve essere una data futura.",
   "La carta tiene algo mal escrito. Revisa los precios y los nombres.": "Nel menù c’è qualcosa scritto male. Controlla i prezzi e i nomi.",
   "La cocina tiene otro horario": "La cucina ha un altro orario",

@@ -867,6 +867,14 @@ const APP_EN = {
   "Contraseña guardada": "Password saved",
   "No puedes valorar un negocio en el que trabajas.": "You can't review a business you work at.",
   "Estadísticas de uso de la app": "App usage statistics",
+  // EIPD parte 2, D: justificante del bono y caducidad mínima de 3 meses.
+  "Lo vende y lo cumple {negocio}": "Sold and honoured by {negocio}",
+  "Descargar justificante": "Download receipt",
+  "Justificante de bono · Klendar": "Pass receipt · Klendar",
+  "Usos sin gastar: {left} de {total}": "Uses left: {left} of {total}",
+  "Referencia": "Reference",
+  "Justificante hecho el {date}": "Receipt made on {date}",
+  "Antes, descarga el justificante de cada bono (Tarjetas y bonos → el bono → «Descargar justificante») para reclamárselos al negocio.": "First, download the receipt for each pass (Stamp cards and passes → the pass → “Download receipt”) so you can claim them from the business.",
   // EIPD parte 2, B (PA-38): una pregunta para estadísticas e informes de errores.
   "¿Nos ayudas a mejorar Klendar? Estadísticas de uso e informes de errores": "Will you help us improve Klendar? Usage statistics and error reports",
   "No mandamos estadísticas de uso ni informes de errores": "We don’t send usage statistics or error reports",

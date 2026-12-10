@@ -2079,6 +2079,7 @@ KL_DIC('de', {
   "La": "Das",
   "La abre el propietario o un encargado.": "Der Inhaber oder ein Manager öffnet sie.",
   "La caducidad tiene que estar entre 1 y 36 meses.": "Die Gültigkeit muss zwischen 1 und 36 Monaten liegen.",
+  "La caducidad tiene que ser de 3 a 36 meses.": "Die Gültigkeit muss zwischen 3 und 36 Monaten liegen.",
   "La caducidad tiene que ser una fecha futura.": "Das Ablaufdatum muss in der Zukunft liegen.",
   "La carta tiene algo mal escrito. Revisa los precios y los nombres.": "In der Speisekarte stimmt etwas nicht. Prüf die Preise und Namen.",
   "La cocina tiene otro horario": "Die Küche hat andere Zeiten",

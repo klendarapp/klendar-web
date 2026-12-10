@@ -134,6 +134,44 @@ RUTAS['qr-cliente'] = async () => {
   await tick();
 };
 
+// ── El justificante (decisión de Iván n.º 6, 9-12; T25) ───────────────────
+// Qué negocio lo vende y lo cumple, cuándo se compró y por cuánto, los usos
+// que quedan, la caducidad, lo que incluye, las condiciones y cada uso, en un
+// .txt (como la app: `pass_receipt.dart`). Para reclamárselo al negocio,
+// también después de eliminar la cuenta.
+function bonoJustificante(p) {
+  const usos = p.uses || [];
+  const lv = (k, v) => `${k}: ${v}`;
+  const texto = [
+    t('Justificante de bono · Klendar'),
+    '',
+    lv(t('Bono'), p.name),
+    p.business_name ? t('Lo vende y lo cumple {negocio}').replace('{negocio}', p.business_name) : '',
+    p.sold_at ? lv(t('Lo compraste'), [bonoFecha(p.sold_at), money(p.price_cents, p.currency)].filter(Boolean).join(' · ')) : '',
+    t('Usos sin gastar: {left} de {total}').replace('{left}', p.uses_left).replace('{total}', p.uses_total),
+    bonoEstado(p),
+    p.includes ? lv(t('Incluye'), p.includes) : '',
+    p.terms ? lv(t('Condiciones'), p.terms) : '',
+    '',
+    t('Historial'),
+    ...(usos.length ? usos.map((u, i) => `${EN ? 'Use' : 'Uso'} ${usos.length - i} · ${fecha(u.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`)
+      : [t('Aún no lo has usado.')]),
+    '',
+    lv(t('Referencia'), p.id),
+    t('Justificante hecho el {date}').replace('{date}', bonoFecha(new Date().toISOString())),
+    '',
+    t('El bono lo vende y lo cumple el negocio, y lo pagaste allí. Klendar solo lleva la cuenta de los usos. Si tienes algún problema con él, habla con el negocio.'),
+  ].filter((x, i, a) => x !== '' || (a[i - 1] !== '' && i > 0)).join('\n');
+  const blob = new Blob([`\uFEFF${texto}\n`], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `klendar-bono-${String(p.id).slice(0, 8)}.txt`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
 // ── Un bono ───────────────────────────────────────────────────────────────
 RUTAS.bono = async ([id]) => {
   if (!exigeSesion(`bono/${id}`)) return;
@@ -149,7 +187,9 @@ RUTAS.bono = async ([id]) => {
   pinta(`
     <p class="crumbs"><a href="/cuenta/tarjetas">${esc(t('Tarjetas y bonos'))}</a></p>
     <h1>${esc(p.name)}</h1>
-    <p class="muted">${p.business_slug ? `<a href="${I18N.web('', '/en')}/b/${esc(p.business_slug)}">${esc(p.business_name)}</a>` : esc(p.business_name || '')}</p>
+    ${p.business_name ? `<p class="muted">${p.business_slug
+    ? `<a href="${I18N.web('', '/en')}/b/${esc(p.business_slug)}">${esc(t('Lo vende y lo cumple {negocio}').replace('{negocio}', p.business_name))}</a>`
+    : esc(t('Lo vende y lo cumple {negocio}').replace('{negocio}', p.business_name))}</p>` : ''}
     <div class="bono-caja">
       <p class="bono-quedan grande">${esc(bonoQuedan(p.uses_left, p.uses_total))}</p>
       ${bonoBarra(p)}
@@ -165,5 +205,7 @@ RUTAS.bono = async ([id]) => {
     <h2 class="seccion-t">${esc(t('Historial'))}</h2>
     ${usos.length ? `<ul class="bono-usos">${usos.map((u, i) => `<li>${esc(`${EN ? 'Use' : 'Uso'} ${usos.length - i} · ${fecha(u.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`)}</li>`).join('')}</ul>`
     : `<p class="muted">${esc(t('Aún no lo has usado.'))}</p>`}
+    <p><button type="button" class="pill" id="bono-justificante">${ic('download')} ${esc(t('Descargar justificante'))}</button></p>
     <p class="muted nota">${esc(t('El bono lo vende y lo cumple el negocio, y lo pagaste allí. Klendar solo lleva la cuenta de los usos. Si tienes algún problema con él, habla con el negocio.'))}</p>`);
+  $('#bono-justificante').addEventListener('click', () => bonoJustificante(p));
 };

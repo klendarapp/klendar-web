@@ -1500,6 +1500,8 @@ const I18N = makeI18N({
     "Los usos tienen que estar entre 1 y 100.": "Uses must be between 1 and 100.",
     "Escribe el precio, por ejemplo 12 o 12,50.": "Enter the price, for example 12 or 12.50.",
     "La caducidad tiene que estar entre 1 y 36 meses.": "Expiry must be between 1 and 36 months.",
+    // EIPD parte 2, D: justificante del bono y caducidad mínima de 3 meses.
+    "La caducidad tiene que ser de 3 a 36 meses.": "Expiry must be between 3 and 36 months.",
     "Hay un texto demasiado largo.": "One of the texts is too long.",
     "Como mucho 20 bonos. Quita alguno que ya no vendas.": "20 passes at most. Remove one you no longer sell.",
     "Crear un bono": "Create a pass",

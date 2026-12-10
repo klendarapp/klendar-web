@@ -2078,6 +2078,7 @@ KL_DIC('eu', {
   "La": "Zure",
   "La abre el propietario o un encargado.": "Jabeak edo arduradun batek irekitzen du.",
   "La caducidad tiene que estar entre 1 y 36 meses.": "Iraungitzeak 1 eta 36 hilabete artean egon behar du.",
+  "La caducidad tiene que ser de 3 a 36 meses.": "Iraungitzeak 3 eta 36 hilabete artean egon behar du.",
   "La caducidad tiene que ser una fecha futura.": "Iraungitze-datak etorkizunekoa izan behar du.",
   "La carta tiene algo mal escrito. Revisa los precios y los nombres.": "Kartan zerbait gaizki idatzita dago. Berrikusi prezioak eta izenak.",
   "La cocina tiene otro horario": "Sukaldeak beste ordutegi bat du",

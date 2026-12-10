@@ -36,7 +36,7 @@ const BONO_ERR = {
   bad_name: 'Ponle un nombre (dos letras como mínimo).',
   bad_uses: 'Los usos tienen que estar entre 1 y 100.',
   bad_price: 'Escribe el precio, por ejemplo 12 o 12,50.',
-  bad_months: 'La caducidad tiene que estar entre 1 y 36 meses.',
+  bad_months: 'La caducidad tiene que ser de 3 a 36 meses.',
   too_long: 'Hay un texto demasiado largo.',
   too_many_passes: 'Como mucho 20 bonos. Quita alguno que ya no vendas.',
   rate_limited: 'Vas muy rápido. Espera un momento y vuelve a probar.',
@@ -152,8 +152,10 @@ async function bonoForm(v, id) {
   const d = await rpc('business_pass_types', { p_business: BIZ.id });
   const t = id ? (d.types || []).find((x) => x.id === id) : null;
   if (id && !t) { go('/panel/bonos'); return; }
-  const meses = [1, 2, 3, 6, 12, 24];
-  if (t?.valid_months && !meses.includes(t.valid_months)) meses.push(t.valid_months);
+  // Caducidad mínima de 3 meses (decisión de Iván n.º 6, 9-12; como la app y
+  // `save_pass_type`). Uno de antes con menos se queda en 3 al guardarlo.
+  const meses = [3, 6, 12, 24];
+  if (t?.valid_months >= 3 && !meses.includes(t.valid_months)) meses.push(t.valid_months);
   const precio = t ? (t.price_cents / 100).toFixed(2).replace('.', I18N.lang === 'en' ? '.' : ',') : '';
   v.innerHTML = `
     <div class="page-head"><h1>${esc(I18N.t(t ? 'Editar el bono' : 'Crear un bono'))}</h1><span class="spacer"></span>
@@ -170,7 +172,7 @@ async function bonoForm(v, id) {
       <label class="f"><span>Qué incluye (opcional)</span><textarea name="includes" rows="2" maxlength="200" placeholder="Café solo, con leche o cortado">${esc(t?.includes || '')}</textarea></label>
       <label class="f"><span>Caducidad</span><select name="months">
         <option value="">${esc(I18N.t('Sin caducidad'))}</option>
-        ${meses.sort((a, b) => a - b).map((m) => `<option value="${m}"${t?.valid_months === m ? ' selected' : ''}>${esc(bi(m === 1 ? '1 mes desde la compra' : `${m} meses desde la compra`, m === 1 ? '1 month from purchase' : `${m} months from purchase`))}</option>`).join('')}
+        ${meses.sort((a, b) => a - b).map((m) => `<option value="${m}"${t?.valid_months === m || (m === 3 && t?.valid_months > 0 && t.valid_months < 3) ? ' selected' : ''}>${esc(bi(m === 1 ? '1 mes desde la compra' : `${m} meses desde la compra`, m === 1 ? '1 month from purchase' : `${m} months from purchase`))}</option>`).join('')}
       </select></label>
       <label class="f"><span>Condiciones (opcional)</span><textarea name="terms" rows="3" maxlength="500" placeholder="Uno por visita. No se cambia por dinero.">${esc(t?.terms || '')}</textarea></label>
       <p class="err" id="bono-err" role="alert"></p>
