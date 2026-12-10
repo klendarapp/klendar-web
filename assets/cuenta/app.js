@@ -311,6 +311,9 @@ const ERRORES = {
   not_enough_seats: 'Ya no quedan tantas plazas. Prueba con menos.',
   rate_limited: 'Demasiados intentos. Espera un momento.',
   not_enough_stamps: 'Todavía te faltan sellos para el premio.',
+  // «No vino» (EIPD PA-18, migración 20261298900050 de la app).
+  no_show_blocked: 'No puedes reservar durante unos días: no fuiste a varias reservas sin anularlas.',
+  already_asked: 'Ya lo has pedido.',
 };
 /** Un error de acceso (entrar, registrarse, códigos) dicho como en la app. */
 const errAuth = (error) => apuntaAviso(error?.message || error, window.KL_AUTH_ERROR(error, LANG));
@@ -644,7 +647,7 @@ const RUTAS = {};
 const ESQUELETO_DE = {
   tarjetas: ['', 'codigos', 'favoritos', 'planes', 'tarjetas', 'sellos', 'sorteos', 'series', 'pedidos', 'listo', 'cola', 'rrpp', 'guardar',
     'seguir', 'sugerencias'],
-  lista: ['ayuda', 'alertas', 'amigos', 'invitaciones', 'sigues', 'equipos', 'artistas', 'grupos', 'invitar'],
+  lista: ['ayuda', 'alertas', 'amigos', 'invitaciones', 'sigues', 'equipos', 'artistas', 'grupos', 'invitar', 'no-fui'],
   filas: ['avisos', 'notificaciones'],
   formulario: ['ajustes', 'alerta', 'avisame', 'avisame-palabra', 'bloquear', 'denunciar', 'entrar', 'codigo-correo', 'idioma',
     'movil', 'nueva-clave', 'opinar', 'pedir-local', 'perfil', 'preguntar', 'reclamar', 'recuperar', 'registro', 'tus-datos',
@@ -3533,6 +3536,21 @@ RUTAS.codigo = async ([id], params, crudo) => {
     // es y cómo conseguirla, no un error suelto.
     if (e.clave === 'audience_only') {
       pintaExclusiva(e.datos?.audience, e.datos?.business_id, e.datos?.business_name);
+      return;
+    }
+    // 4 «No vino» en 60 días (EIPD PA-18): hasta cuándo y cuáles, con «Sí
+    // fui» en /cuenta/no-fui (como la app).
+    if (e.clave === 'no_show_blocked' && e.datos?.until) {
+      pinta(`
+        <div class="ticket">
+          <h1>${esc(t('No puedes reservar hasta el {fecha}.').replace('{fecha}', fecha(e.datos.until, { day: 'numeric', month: 'long' })))}</h1>
+          <p><b>${esc(await queOferta(id, rp))}</b></p>
+          <p class="muted">${esc(t('No fuiste a varias reservas sin anularlas. Si alguna no es así, pide que lo revisemos.'))}</p>
+          <p class="acciones">
+            <a class="pill accent" href="/cuenta/no-fui">${esc(t('Ver cuáles'))}</a>
+            <a class="pill" href="${pre}/o/${esc(id)}${conRp}">${esc(t('Volver a la publicación'))}</a>
+          </p>
+        </div>`);
       return;
     }
     // Las reservas aún no han abierto (`reservation_opening`): cuándo abren y

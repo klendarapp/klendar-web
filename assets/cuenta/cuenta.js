@@ -120,6 +120,8 @@ function destinoWeb(ruta) {
   if ((m = r.match(/^\/gift\/([0-9a-f-]{36})/i))) return `/cuenta/regalo/${m[1]}`;
   // «… se ha cancelado»: la reserva, que sale como «Anulado».
   // Con `?offer=<id>`, ese código a la vista y resaltado.
+  // «Llevas 3 reservas sin ir», «No puedes reservar hasta…» (EIPD PA-18).
+  if (/^\/my-redemptions\/no-shows/.test(r)) return '/cuenta/no-fui';
   if ((m = r.match(/^\/my-redemptions\?offer=([0-9a-f-]{36})/i))) return `/cuenta/codigos?offer=${m[1]}`;
   if (r.startsWith('/my-redemptions')) return '/cuenta/codigos';
   // Bonos: «Bono cargado», pocos usos, caduca pronto… → ese bono.
@@ -3322,4 +3324,63 @@ RUTAS.gustos = async (_p, params) => {
     await guarda([], null);
     listo(t('Gustos borrados'));
   }));
+};
+
+// ── Reservas a las que no fuiste (EIPD PA-18; decisión de Iván n.º 7, 9-12) ──
+// 4 «No vino» en 60 días → 30 días sin poder reservar; aviso al tercero; «Sí
+// fui: pedir que lo revisen» (no cuenta hasta que lo mire una persona de
+// Klendar, en menos de 72 horas). Todo detrás de `app_config.no_show_rule`
+// (migración 20261298900050 de la app): apagada o sin la migración,
+// `my_no_shows` no dice nada y aquí sale la pantalla vacía. Como la app
+// (`no_shows_screen.dart`).
+RUTAS['no-fui'] = async () => {
+  if (!exigeSesion('no-fui')) return;
+  let d = null;
+  try { d = await llamar('my_no_shows', {}); } catch { d = null; }
+  if (!d || d.enabled !== true) {
+    pinta(pantallaVacia({ icono: 'event_available', titulo: t('Reservas a las que no fuiste'), h: 'h1',
+      texto: t('No hay ninguna.'), botones: `<a class="pill accent" href="/cuenta/codigos">${esc(t('Tus códigos'))}</a>` }));
+    return;
+  }
+  const dia = (iso) => fecha(iso, { day: 'numeric', month: 'long' });
+  const items = d.items || [];
+  const estado = (x) => {
+    if (x.review === 'pending') return `<small>${esc(t('En revisión: no cuenta mientras tanto.'))}</small>`;
+    if (x.review === 'excused') return `<small>${esc(t('Quitado: ya no cuenta.'))}${x.decision_note ? ` ${esc(x.decision_note)}` : ''}</small>`;
+    if (x.review === 'kept') return `<small>${esc(t('Revisado: sigue contando.'))}${x.decision_note ? ` ${esc(x.decision_note)}` : ''}</small>`;
+    return `<form class="formu no-fui-pide" data-id="${esc(x.id)}">
+        <details><summary class="pill">${esc(t('Sí fui: pedir que lo revisen'))}</summary>
+          <label>${esc(t('Cuéntanos algo más (opcional)'))}<textarea name="nota" rows="2" maxlength="500"></textarea></label>
+          <button class="pill accent" type="submit">${esc(t('Enviar'))}</button>
+        </details></form>`;
+  };
+  pinta(`
+    <p class="crumbs"><a href="/cuenta/codigos">${esc(t('Tus códigos'))}</a></p>
+    <h1>${esc(t('Reservas a las que no fuiste'))}</h1>
+    ${d.until ? `<div class="aviso-caja"><p><b>${esc(t('No puedes reservar hasta el {fecha}.').replace('{fecha}', dia(d.until)))}</b></p></div>` : ''}
+    <p class="muted">${esc(t('Si no vas a ir a una reserva, anúlala desde tu código: la plaza pasa a otra persona. Con {n} «No vino» en {dias} días, no puedes reservar durante {bloqueo} días.')
+      .replace('{n}', d.limit).replace('{dias}', d.days).replace('{bloqueo}', d.block_days))}</p>
+    ${d.until ? '' : `<p>${esc(t('Llevas {count} de {n} en los últimos {dias} días.').replace('{count}', d.count).replace('{n}', d.limit).replace('{dias}', d.days))}</p>`}
+    ${items.length ? `<div class="lista">${items.map((x) => `
+      <div class="fila fila-dato"><span class="fila-t">
+        <b>${esc(x.offer_title || '')}</b>
+        <small>${esc([x.business_name, dia(x.at)].filter(Boolean).join(' · '))}</small>
+        ${estado(x)}
+      </span></div>`).join('')}</div>`
+    : `<p class="muted">${esc(t('No hay ninguna.'))}</p>`}`);
+  for (const f of document.querySelectorAll('.no-fui-pide')) {
+    f.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const boton = f.querySelector('button');
+      boton.disabled = true;
+      try {
+        await llamar('ask_no_show_review', { p_redemption: f.dataset.id, p_note: f.elements.nota.value.trim() || null });
+        toast(t('Lo revisará una persona de Klendar en menos de 72 horas. Mientras, no cuenta.'));
+        await RUTAS['no-fui']();
+      } catch (e) {
+        boton.disabled = false;
+        toast(e.message, true);
+      }
+    });
+  }
 };

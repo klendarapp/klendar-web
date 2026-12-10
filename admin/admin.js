@@ -1926,6 +1926,11 @@ function urgenteTexto(x) {
       const job = String(x.key || '').replace(/^purge:/, '') || x.title;
       return [en ? `Deletion task “${job}” hasn’t run properly in 26 hours` : `La tarea de borrado «${job}» no se ha ejecutado bien en 26 horas`, '/errores', 'delete_forever'];
     }
+    case 'no_show_review': {
+      const n = parseInt(x.title, 10) || 1;
+      return [en ? (n === 1 ? '1 no-show has been waiting for review for over 48 hours' : `${n} no-shows have been waiting for review for over 48 hours`)
+        : (n === 1 ? '1 «No vino» espera revisión desde hace más de 48 horas' : `${n} «No vino» esperan revisión desde hace más de 48 horas`), '/', 'event_busy'];
+    }
     case 'health_question': {
       const n = parseInt(x.title, 10) || 1;
       return [en ? (n === 1 ? '1 health question is waiting for your review' : `${n} health questions are waiting for your review`)

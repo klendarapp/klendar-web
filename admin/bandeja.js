@@ -39,6 +39,7 @@ const BANDEJA_TIPOS = {
   sugerencia: ['lightbulb', 'Sugerencias', 'Suggestions', 'Sugerencia', 'Suggestion'],
   ia: ['smart_toy', 'Respuestas de la IA', 'AI responses', 'Aviso de una respuesta de la IA', 'AI response report'],
   salud: ['health_and_safety', 'Preguntas de salud', 'Health questions', 'Pregunta de salud por revisar', 'Health question to review'],
+  novino: ['event_busy', '«No vino» por revisar', 'No-shows to review', '«No vino» por revisar', 'No-show to review'],
 };
 
 // «Avisar de esta respuesta» (migración 20261281600000 de la app): de qué función y por qué.
@@ -117,7 +118,7 @@ async function cargaBandeja() {
   // sin esa parte y presumir de «Todo al día».
   const fallos = [];
   const ok = (p, que = null) => p.catch((e) => { if (e?.obsoleta) throw e; if (que) fallos.push(que); return null; });
-  const [extra, pv, ents, recl, den, med, cont, ofs, txt, msj, dups, sug, ia, salud] = await Promise.all([
+  const [extra, pv, ents, recl, den, med, cont, ofs, txt, msj, dups, sug, ia, salud, novino] = await Promise.all([
     ok(rpc('admin_inbox_extra')),
     ok(rpc('admin_pending_now', { p_limit: 100 }), 'negocios'),
     ok(rpc('admin_entity_applications', { p_status: 'pending', p_limit: 100, p_offset: 0 }), 'entidades'),
@@ -134,13 +135,15 @@ async function cargaBandeja() {
     ok(rpc('admin_ai_reports', { p_status: 'new', p_limit: 50, p_offset: 0 })),
     // EIPD PA-06 (migración 20261298900000 de la app): sin ella, null.
     ok(rpc('admin_health_questions', { p_status: 'pending', p_limit: 50, p_offset: 0 })),
+    // EIPD PA-18 (migración 20261298900050 de la app): sin ella, null.
+    ok(rpc('admin_no_show_reviews', { p_limit: 100 })),
   ]);
   // Las fotos retenidas se ven con un enlace firmado de 5 minutos (como en «Filtro automático»).
   // Todas de una vez (una petición; antes, una por foto antes de pintar).
   const cual = (x) => (x.kind === 'video' && x.frames?.length ? [x.frames[0].name, x.frames[0].in_held] : [x.name, x.in_held]);
   await firmaMedios(((med?.rows) || []).map(cual));
   const fotos = await Promise.all(((med?.rows) || []).map((x) => urlMedio(...cual(x)).catch(() => '')));
-  return { extra, pv, ents, recl, den, med, cont, ofs, txt, msj, dups, sug, ia, salud, fotos, fallos: [...new Set(fallos)] };
+  return { extra, pv, ents, recl, den, med, cont, ofs, txt, msj, dups, sug, ia, salud, novino, fotos, fallos: [...new Set(fallos)] };
 }
 
 /** Las tarjetas, de todo lo pedido. `k`: admin_kpis; `ctx`: lo que el Resumen ya tiene (ATT, festivos…). */
@@ -490,6 +493,50 @@ function tarjetasBandeja(d, k, ctx) {
           });
           if (!r || !r.reason) return false;
           await rpc('admin_review_health_question', { p_business: x.business_id, p_fp: x.fp, p_approve: false, p_reason: r.reason.slice(0, 300) });
+          return true;
+        } },
+      ],
+      abrir: x.business_id ? `/negocios/${x.business_id}` : null,
+    });
+  }
+
+  // EIPD PA-18: «Sí fui» de una reserva marcada como «No vino». Mientras
+  // espera, no cuenta para el bloqueo; contestar antes de 72 horas (a las 48
+  // sale en lo urgente). Quitar = no cuenta; mantener = cuenta (y puede
+  // empezar el bloqueo). La persona recibe un aviso con la nota, si la hay.
+  for (const x of Array.isArray(d.novino) ? d.novino : []) {
+    const horas = Math.floor((Date.now() - new Date(x.asked_at).getTime()) / 3600e3);
+    add({
+      key: `novino:${x.id}`, tipo: 'novino', at: x.asked_at, urg: horas >= 48 ? 2 : 1,
+      titulo: `${x.user_name || '—'} · ${x.offer_title || ''}`,
+      sub: [`${x.business_name || ''}${x.event_at ? ` · ${fmtDay(x.event_at)}` : ''}${x.seats > 1 ? (en ? ` · ${x.seats} seats` : ` · ${x.seats} plazas`) : ''}`],
+      lineas: [
+        x.note ? bjLinea('', `«${x.note}»`) : bjLinea('dim', en ? 'No note.' : 'Sin nota.'),
+        bjLinea('dim', en ? `Counting now: ${x.counted ?? 0} (4 in 60 days → 30 days without booking). Asked ${horas} h ago; answer within 72 h.`
+          : `Cuentan ahora: ${x.counted ?? 0} (4 en 60 días → 30 días sin reservar). Lo pidió hace ${horas} h; contestar antes de 72 h.`),
+      ],
+      acciones: [
+        { t: en ? 'Remove (doesn’t count)' : 'Quitar (no cuenta)', fn: async () => {
+          const r = await modal({
+            title: en ? 'Remove this no-show' : 'Quitar este «No vino»',
+            intro: esc(`${x.offer_title || ''} · ${x.business_name || ''}`),
+            fields: [{ name: 'note', type: 'textarea', label: en ? 'Note for the person (optional)' : 'Nota para la persona (opcional)', value: '' }],
+            submit: en ? 'Remove' : 'Quitar',
+          });
+          if (!r) return false;
+          await rpc('admin_decide_no_show', { p_redemption: x.id, p_excuse: true, p_note: (r.note || '').slice(0, 500) || null });
+          return true;
+        } },
+        { t: en ? 'Keep…' : 'Mantener…', cls: 'ghost', fn: async () => {
+          const r = await modal({
+            title: en ? 'Keep this no-show' : 'Mantener este «No vino»',
+            intro: esc(`${x.offer_title || ''} · ${x.business_name || ''}`),
+            fields: [{ name: 'note', type: 'textarea', label: en ? 'Why (the person will read it)' : 'Por qué (lo leerá la persona)',
+              value: en ? 'The business confirms you didn’t come.' : 'El negocio confirma que no fuiste.' }],
+            submit: en ? 'Keep' : 'Mantener', danger: true,
+          });
+          if (!r) return false;
+          await rpc('admin_decide_no_show', { p_redemption: x.id, p_excuse: false, p_note: (r.note || '').slice(0, 500) || null });
           return true;
         } },
       ],

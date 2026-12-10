@@ -103,7 +103,7 @@ const CON_SESION = [
   ['ajustes/bloqueadas', /bloquead|blocked/i], ['perfil', /perfil|profile/i], ['amigos', /Amigos|Friends/], ['gustos', /gustos|interests/i],
   ['pedidos', /pedido|asked|request/i], ['ahorro', /ahorrado|saved/i],
   ['grupos', /peticiones|requests/i], ['invitaciones', /Invitaciones|Invitations/], ['sugerencias', /sugerencia|suggest/i], ['qr-cliente', /QR/],
-  ['pedir-local', /local|venue|place/i], ['alerta/nueva', /Avísame|Alert/i],
+  ['no-fui', /no fuiste|missed/i], ['pedir-local', /local|venue|place/i], ['alerta/nueva', /Avísame|Alert/i],
 ];
 const SIN_SESION = [
   ['entrar', /Entrar|Log in/], ['registro', /Crea tu cuenta|Create your account/], ['recuperar', /contraseña|password/i],
