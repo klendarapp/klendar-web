@@ -12,6 +12,8 @@
 //   G1-G2  «Destacada» ya no dice que el negocio ha pagado: Klendar la
 //          destaca sin cobrar (es, en y los 6 diccionarios), y sigue «Hoy
 //          nadie paga por salir antes».
+//   G2-G4  La Ayuda «no-fui» dice que «No vino» solo cuenta con plaza
+//          guardada y si el negocio validó a alguien (8 idiomas, web y app).
 //
 // Sin Supabase ni navegador: las funciones sueltas, con lo justo alrededor.
 //
@@ -162,6 +164,18 @@ const i18nAdmin = lee('admin/i18n.js');
     const d = lee(`functions/_lib/i18n/${l}.js`), w = lee(`assets/web-i18n/${l}.js`);
     ok(`G1-G2. ${l}: traducida y sin la frase vieja`, d.includes('"Klendar la ha destacado unos días, sin cobrar al negocio."')
       && !d.includes('pagado por destacar') && w.includes('"Klendar la ha destacado unos días, sin cobrar al negocio."') && !w.includes('pagado por destacar'));
+  }
+}
+
+// ── G2-G4 · «No vino» justo ────────────────────────────────────────────────
+{
+  const ayuda = JSON.parse(lee('assets/ayuda.json'));
+  const frases = { es: '«Por orden de llegada»', en: 'First come, first served', ca: "«Per ordre d'arribada»", gl: '«Por orde de chegada»',
+    eu: '«Iritsi ahala»', fr: 'Premiers arrivés, premiers servis', de: 'Wer zuerst kommt', it: '«In ordine di arrivo»' };
+  for (const [l, f] of Object.entries(frases)) {
+    const e = (ayuda[l]?.ti || []).find((x) => x.id === 'no-fui');
+    const t = e ? e.a.map((x) => x.t).join(' ') : '';
+    ok(`G2-G4. Ayuda «no-fui» (${l}): solo con plaza guardada y alguien validado`, t.includes(f), t.slice(0, 120));
   }
 }
 

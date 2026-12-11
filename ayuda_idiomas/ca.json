@@ -378,8 +378,8 @@
   },
   "no-fui": {
    "q": "Què passa si reservo i no hi vaig?",
-   "a": "Si no hi aniràs, anul·la la reserva des del teu codi («Ja no hi vaig: anul·la la reserva»): la plaça passa a una altra persona. Si no hi vas i no l'has anul·lada, compta com a «No va venir». Amb 4 «No va venir» en 60 dies, no pots reservar ni apuntar-te a llistes d'espera durant 30 dies; t'avisem al tercer. El que ja tenies reservat continua en peu. Si hi vas anar, obre «Reserves a les quals no vas anar» (des de l'avís o amb «Veure quines») i prem «Sí que hi vaig anar: demanar que el revisin»: ho mira una persona en menys de 72 hores i, mentrestant, no compta. Els encàrrecs i les cues no compten.",
-   "v": "14ef07adca"
+   "a": "Si no hi aniràs, anul·la la reserva des del teu codi («Ja no hi vaig: anul·la la reserva»): la plaça passa a una altra persona. Si no hi vas i no l'has anul·lada, compta com a «No va venir», però només en els esdeveniments que et guarden la plaça (no en els de «Per ordre d'arribada») i si el negoci va validar algú a la porta: si no va escanejar ningú, no compta. Amb 4 «No va venir» en 60 dies, no pots reservar ni apuntar-te a llistes d'espera durant 30 dies; t'avisem al tercer. El que ja tenies reservat continua en peu. Si hi vas anar, obre «Reserves a les quals no vas anar» (des de l'avís o amb «Veure quines») i prem «Sí que hi vaig anar: demanar que el revisin»: ho mira una persona en menys de 72 hores i, mentrestant, no compta. Els encàrrecs i les cues no compten.",
+   "v": "0d8b4906d0"
   },
   "ya-tengo-entrada": {
    "q": "Puc desar a Klendar una entrada que he comprat fora?",

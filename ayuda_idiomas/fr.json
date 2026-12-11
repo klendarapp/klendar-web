@@ -378,8 +378,8 @@
   },
   "no-fui": {
    "q": "Que se passe-t-il si je réserve et que je n’y vais pas ?",
-   "a": "Si tu n’y vas pas, annule la réservation depuis ton code (« Je n’y vais plus : annuler la réservation ») : la place passe à quelqu’un d’autre. Si tu n’y vas pas et ne l’as pas annulée, elle compte comme une absence. Avec 4 absences en 60 jours, tu ne peux plus réserver ni t’inscrire sur des listes d’attente pendant 30 jours ; nous te prévenons à la troisième. Ce que tu avais déjà réservé est maintenu. Si tu y es allé·e, ouvre « Réservations où tu n’es pas venu·e » (depuis la notification ou avec « Voir lesquelles ») et touche « J’y suis allé·e : demander une vérification » : une personne l’examine en moins de 72 heures et, en attendant, elle ne compte pas. Les commandes à l’avance et les files d’attente ne comptent pas.",
-   "v": "14ef07adca"
+   "a": "Si tu n’y vas pas, annule la réservation depuis ton code (« Je n’y vais plus : annuler la réservation ») : la place passe à quelqu’un d’autre. Si tu n’y vas pas et ne l’as pas annulée, elle compte comme une absence, mais seulement pour les événements qui te gardent ta place (pas ceux en « Premiers arrivés, premiers servis ») et si l’établissement a validé quelqu’un à l’entrée : s’il n’a scanné personne, elle ne compte pas. Avec 4 absences en 60 jours, tu ne peux plus réserver ni t’inscrire sur des listes d’attente pendant 30 jours ; nous te prévenons à la troisième. Ce que tu avais déjà réservé est maintenu. Si tu y es allé·e, ouvre « Réservations où tu n’es pas venu·e » (depuis la notification ou avec « Voir lesquelles ») et touche « J’y suis allé·e : demander une vérification » : une personne l’examine en moins de 72 heures et, en attendant, elle ne compte pas. Les commandes à l’avance et les files d’attente ne comptent pas.",
+   "v": "0d8b4906d0"
   },
   "ya-tengo-entrada": {
    "q": "Puis-je garder dans Klendar un billet acheté ailleurs ?",

@@ -378,8 +378,8 @@
   },
   "no-fui": {
    "q": "Zer gertatzen da erreserbatu eta joaten ez banaiz?",
-   "a": "Joango ez bazara, utzi erreserba bertan behera zure kodetik («Ez naiz joango: bertan behera utzi erreserba»): plaza beste pertsona batentzat da. Joaten ez bazara eta bertan behera utzi ez baduzu, «Ez zen etorri» gisa zenbatzen da. 60 egunetan 4 «Ez zen etorri» izanez gero, ezin duzu erreserbatu ez itxaron-zerrendetan izena eman 30 egunez; hirugarrenean abisatzen dizugu. Lehendik erreserbatuta zenuenak bere horretan jarraitzen du. Joan bazinen, ireki «Joan ez zinen erreserbak» (abisutik edo «Ikusi zeintzuk» sakatuta) eta sakatu «Joan nintzen: eskatu berrikusteko»: pertsona batek 72 ordu baino lehen begiratzen du eta, bitartean, ez da zenbatzen. Enkarguak eta ilarak ez dira zenbatzen.",
-   "v": "14ef07adca"
+   "a": "Joango ez bazara, utzi erreserba bertan behera zure kodetik («Ez naiz joango: bertan behera utzi erreserba»): plaza beste pertsona batentzat da. Joaten ez bazara eta bertan behera utzi ez baduzu, «Ez zen etorri» gisa zenbatzen da, baina plaza gordetzen dizuten ekitaldietan bakarrik (ez «Iritsi ahala» direnetan) eta negozioak atean norbait balidatu badu: inor eskaneatu ez badu, ez da zenbatzen. 60 egunetan 4 «Ez zen etorri» izanez gero, ezin duzu erreserbatu ez itxaron-zerrendetan izena eman 30 egunez; hirugarrenean abisatzen dizugu. Lehendik erreserbatuta zenuenak bere horretan jarraitzen du. Joan bazinen, ireki «Joan ez zinen erreserbak» (abisutik edo «Ikusi zeintzuk» sakatuta) eta sakatu «Joan nintzen: eskatu berrikusteko»: pertsona batek 72 ordu baino lehen begiratzen du eta, bitartean, ez da zenbatzen. Enkarguak eta ilarak ez dira zenbatzen.",
+   "v": "0d8b4906d0"
   },
   "ya-tengo-entrada": {
    "q": "Kanpoan erositako sarrera bat Klendarren gorde dezaket?",

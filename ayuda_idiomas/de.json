@@ -378,8 +378,8 @@
   },
   "no-fui": {
    "q": "Was passiert, wenn ich reserviere und nicht hingehe?",
-   "a": "Wenn du nicht hingehst, storniere die Reservierung über deinen Code („Ich komme doch nicht: Reservierung stornieren“): Der Platz geht an jemand anderen. Wenn du nicht hingehst und sie nicht storniert hast, zählt sie als „Nicht erschienen“. Bei 4-mal „Nicht erschienen“ in 60 Tagen kannst du 30 Tage lang nicht reservieren und dich nicht auf Wartelisten setzen; beim dritten Mal warnen wir dich. Was du schon reserviert hattest, bleibt bestehen. Wenn du da warst, öffne „Reservierungen, zu denen du nicht gekommen bist“ (über die Mitteilung oder mit „Welche?“) und tippe auf „Ich war da: Prüfung anfragen“: Eine Person sieht es sich innerhalb von 72 Stunden an und bis dahin zählt es nicht. Vorbestellungen und Warteschlangen zählen nicht.",
-   "v": "14ef07adca"
+   "a": "Wenn du nicht hingehst, storniere die Reservierung über deinen Code („Ich komme doch nicht: Reservierung stornieren“): Der Platz geht an jemand anderen. Wenn du nicht hingehst und sie nicht storniert hast, zählt sie als „Nicht erschienen“, aber nur bei Events, die dir deinen Platz freihalten (nicht bei „Wer zuerst kommt“), und wenn das Geschäft am Eingang jemanden validiert hat: Wenn es niemanden gescannt hat, zählt sie nicht. Bei 4-mal „Nicht erschienen“ in 60 Tagen kannst du 30 Tage lang nicht reservieren und dich nicht auf Wartelisten setzen; beim dritten Mal warnen wir dich. Was du schon reserviert hattest, bleibt bestehen. Wenn du da warst, öffne „Reservierungen, zu denen du nicht gekommen bist“ (über die Mitteilung oder mit „Welche?“) und tippe auf „Ich war da: Prüfung anfragen“: Eine Person sieht es sich innerhalb von 72 Stunden an und bis dahin zählt es nicht. Vorbestellungen und Warteschlangen zählen nicht.",
+   "v": "0d8b4906d0"
   },
   "ya-tengo-entrada": {
    "q": "Kann ich ein woanders gekauftes Ticket in Klendar speichern?",

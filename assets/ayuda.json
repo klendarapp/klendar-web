@@ -1,5 +1,5 @@
 {
- "version": "847a6aa0912f",
+ "version": "89bf4de0b188",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -197,7 +197,7 @@
     "q": "¿Qué pasa si reservo y no voy?",
     "a": [
      {
-      "t": "Si no vas a ir, anula la reserva desde tu código («Ya no voy: anular la reserva»): la plaza pasa a otra persona. Si no vas y no la has anulado, cuenta como «No vino». Con 4 «No vino» en 60 días, no puedes reservar ni apuntarte a listas de espera durante 30 días; te avisamos al tercero. Lo que ya tenías reservado sigue en pie. Si fuiste, abre «Reservas a las que no fuiste» (desde el aviso o con «Ver cuáles») y pulsa «Sí fui: pedir que lo revisen»: lo mira una persona en menos de 72 horas y, mientras, no cuenta. Los encargos y las colas no cuentan."
+      "t": "Si no vas a ir, anula la reserva desde tu código («Ya no voy: anular la reserva»): la plaza pasa a otra persona. Si no vas y no la has anulado, cuenta como «No vino», pero solo en los eventos que te guardan la plaza (no en los de «Por orden de llegada») y si el negocio validó a alguien en la puerta: si no escaneó a nadie, no cuenta. Con 4 «No vino» en 60 días, no puedes reservar ni apuntarte a listas de espera durante 30 días; te avisamos al tercero. Lo que ya tenías reservado sigue en pie. Si fuiste, abre «Reservas a las que no fuiste» (desde el aviso o con «Ver cuáles») y pulsa «Sí fui: pedir que lo revisen»: lo mira una persona en menos de 72 horas y, mientras, no cuenta. Los encargos y las colas no cuentan."
      }
     ]
    },
@@ -1009,7 +1009,7 @@
     "q": "What happens if I book and don't go?",
     "a": [
      {
-      "t": "If you're not going, cancel the booking from your code (“Can't make it: cancel the reservation”): the place goes to someone else. If you don't go and haven't cancelled it, it counts as a no-show. With 4 no-shows in 60 days, you can't book or join waiting lists for 30 days; we warn you at the third. What you had already booked still stands. If you did go, open “Bookings you missed” (from the notification or with “See which”) and tap “I did go: ask for a review”: a person looks at it within 72 hours and, meanwhile, it doesn't count. Pre-orders and queues don't count."
+      "t": "If you're not going, cancel the booking from your code (“Can't make it: cancel the reservation”): the place goes to someone else. If you don't go and haven't cancelled it, it counts as a no-show, but only at events that hold your place (not “First come, first served” ones) and if the business validated someone at the door: if it scanned no one, it doesn't count. With 4 no-shows in 60 days, you can't book or join waiting lists for 30 days; we warn you at the third. What you had already booked still stands. If you did go, open “Bookings you missed” (from the notification or with “See which”) and tap “I did go: ask for a review”: a person looks at it within 72 hours and, meanwhile, it doesn't count. Pre-orders and queues don't count."
      }
     ]
    },
@@ -1821,7 +1821,7 @@
     "q": "Què passa si reservo i no hi vaig?",
     "a": [
      {
-      "t": "Si no hi aniràs, anul·la la reserva des del teu codi («Ja no hi vaig: anul·la la reserva»): la plaça passa a una altra persona. Si no hi vas i no l'has anul·lada, compta com a «No va venir». Amb 4 «No va venir» en 60 dies, no pots reservar ni apuntar-te a llistes d'espera durant 30 dies; t'avisem al tercer. El que ja tenies reservat continua en peu. Si hi vas anar, obre «Reserves a les quals no vas anar» (des de l'avís o amb «Veure quines») i prem «Sí que hi vaig anar: demanar que el revisin»: ho mira una persona en menys de 72 hores i, mentrestant, no compta. Els encàrrecs i les cues no compten."
+      "t": "Si no hi aniràs, anul·la la reserva des del teu codi («Ja no hi vaig: anul·la la reserva»): la plaça passa a una altra persona. Si no hi vas i no l'has anul·lada, compta com a «No va venir», però només en els esdeveniments que et guarden la plaça (no en els de «Per ordre d'arribada») i si el negoci va validar algú a la porta: si no va escanejar ningú, no compta. Amb 4 «No va venir» en 60 dies, no pots reservar ni apuntar-te a llistes d'espera durant 30 dies; t'avisem al tercer. El que ja tenies reservat continua en peu. Si hi vas anar, obre «Reserves a les quals no vas anar» (des de l'avís o amb «Veure quines») i prem «Sí que hi vaig anar: demanar que el revisin»: ho mira una persona en menys de 72 hores i, mentrestant, no compta. Els encàrrecs i les cues no compten."
      }
     ]
    },
@@ -2633,7 +2633,7 @@
     "q": "Que pasa se reservo e non vou?",
     "a": [
      {
-      "t": "Se non vas ir, anula a reserva desde o teu código («Xa non vou: anular a reserva»): a praza pasa a outra persoa. Se non vas e non a anulaches, conta como «Non veu». Con 4 «Non veu» en 60 días, non podes reservar nin apuntarte a listas de espera durante 30 días; avisámoste ao terceiro. O que xa tiñas reservado segue en pé. Se fuches, abre «Reservas ás que non fuches» (desde o aviso ou con «Ver cales») e preme «Si fun: pedir que o revisen»: mírao unha persoa en menos de 72 horas e, mentres, non conta. As encargas e as colas non contan."
+      "t": "Se non vas ir, anula a reserva desde o teu código («Xa non vou: anular a reserva»): a praza pasa a outra persoa. Se non vas e non a anulaches, conta como «Non veu», pero só nos eventos que che gardan a praza (non nos de «Por orde de chegada») e se o negocio validou a alguén na porta: se non escaneou a ninguén, non conta. Con 4 «Non veu» en 60 días, non podes reservar nin apuntarte a listas de espera durante 30 días; avisámoste ao terceiro. O que xa tiñas reservado segue en pé. Se fuches, abre «Reservas ás que non fuches» (desde o aviso ou con «Ver cales») e preme «Si fun: pedir que o revisen»: mírao unha persoa en menos de 72 horas e, mentres, non conta. As encargas e as colas non contan."
      }
     ]
    },
@@ -3445,7 +3445,7 @@
     "q": "Zer gertatzen da erreserbatu eta joaten ez banaiz?",
     "a": [
      {
-      "t": "Joango ez bazara, utzi erreserba bertan behera zure kodetik («Ez naiz joango: bertan behera utzi erreserba»): plaza beste pertsona batentzat da. Joaten ez bazara eta bertan behera utzi ez baduzu, «Ez zen etorri» gisa zenbatzen da. 60 egunetan 4 «Ez zen etorri» izanez gero, ezin duzu erreserbatu ez itxaron-zerrendetan izena eman 30 egunez; hirugarrenean abisatzen dizugu. Lehendik erreserbatuta zenuenak bere horretan jarraitzen du. Joan bazinen, ireki «Joan ez zinen erreserbak» (abisutik edo «Ikusi zeintzuk» sakatuta) eta sakatu «Joan nintzen: eskatu berrikusteko»: pertsona batek 72 ordu baino lehen begiratzen du eta, bitartean, ez da zenbatzen. Enkarguak eta ilarak ez dira zenbatzen."
+      "t": "Joango ez bazara, utzi erreserba bertan behera zure kodetik («Ez naiz joango: bertan behera utzi erreserba»): plaza beste pertsona batentzat da. Joaten ez bazara eta bertan behera utzi ez baduzu, «Ez zen etorri» gisa zenbatzen da, baina plaza gordetzen dizuten ekitaldietan bakarrik (ez «Iritsi ahala» direnetan) eta negozioak atean norbait balidatu badu: inor eskaneatu ez badu, ez da zenbatzen. 60 egunetan 4 «Ez zen etorri» izanez gero, ezin duzu erreserbatu ez itxaron-zerrendetan izena eman 30 egunez; hirugarrenean abisatzen dizugu. Lehendik erreserbatuta zenuenak bere horretan jarraitzen du. Joan bazinen, ireki «Joan ez zinen erreserbak» (abisutik edo «Ikusi zeintzuk» sakatuta) eta sakatu «Joan nintzen: eskatu berrikusteko»: pertsona batek 72 ordu baino lehen begiratzen du eta, bitartean, ez da zenbatzen. Enkarguak eta ilarak ez dira zenbatzen."
      }
     ]
    },
@@ -4257,7 +4257,7 @@
     "q": "Que se passe-t-il si je réserve et que je n’y vais pas ?",
     "a": [
      {
-      "t": "Si tu n’y vas pas, annule la réservation depuis ton code (« Je n’y vais plus : annuler la réservation ») : la place passe à quelqu’un d’autre. Si tu n’y vas pas et ne l’as pas annulée, elle compte comme une absence. Avec 4 absences en 60 jours, tu ne peux plus réserver ni t’inscrire sur des listes d’attente pendant 30 jours ; nous te prévenons à la troisième. Ce que tu avais déjà réservé est maintenu. Si tu y es allé·e, ouvre « Réservations où tu n’es pas venu·e » (depuis la notification ou avec « Voir lesquelles ») et touche « J’y suis allé·e : demander une vérification » : une personne l’examine en moins de 72 heures et, en attendant, elle ne compte pas. Les commandes à l’avance et les files d’attente ne comptent pas."
+      "t": "Si tu n’y vas pas, annule la réservation depuis ton code (« Je n’y vais plus : annuler la réservation ») : la place passe à quelqu’un d’autre. Si tu n’y vas pas et ne l’as pas annulée, elle compte comme une absence, mais seulement pour les événements qui te gardent ta place (pas ceux en « Premiers arrivés, premiers servis ») et si l’établissement a validé quelqu’un à l’entrée : s’il n’a scanné personne, elle ne compte pas. Avec 4 absences en 60 jours, tu ne peux plus réserver ni t’inscrire sur des listes d’attente pendant 30 jours ; nous te prévenons à la troisième. Ce que tu avais déjà réservé est maintenu. Si tu y es allé·e, ouvre « Réservations où tu n’es pas venu·e » (depuis la notification ou avec « Voir lesquelles ») et touche « J’y suis allé·e : demander une vérification » : une personne l’examine en moins de 72 heures et, en attendant, elle ne compte pas. Les commandes à l’avance et les files d’attente ne comptent pas."
      }
     ]
    },
@@ -5069,7 +5069,7 @@
     "q": "Was passiert, wenn ich reserviere und nicht hingehe?",
     "a": [
      {
-      "t": "Wenn du nicht hingehst, storniere die Reservierung über deinen Code („Ich komme doch nicht: Reservierung stornieren“): Der Platz geht an jemand anderen. Wenn du nicht hingehst und sie nicht storniert hast, zählt sie als „Nicht erschienen“. Bei 4-mal „Nicht erschienen“ in 60 Tagen kannst du 30 Tage lang nicht reservieren und dich nicht auf Wartelisten setzen; beim dritten Mal warnen wir dich. Was du schon reserviert hattest, bleibt bestehen. Wenn du da warst, öffne „Reservierungen, zu denen du nicht gekommen bist“ (über die Mitteilung oder mit „Welche?“) und tippe auf „Ich war da: Prüfung anfragen“: Eine Person sieht es sich innerhalb von 72 Stunden an und bis dahin zählt es nicht. Vorbestellungen und Warteschlangen zählen nicht."
+      "t": "Wenn du nicht hingehst, storniere die Reservierung über deinen Code („Ich komme doch nicht: Reservierung stornieren“): Der Platz geht an jemand anderen. Wenn du nicht hingehst und sie nicht storniert hast, zählt sie als „Nicht erschienen“, aber nur bei Events, die dir deinen Platz freihalten (nicht bei „Wer zuerst kommt“), und wenn das Geschäft am Eingang jemanden validiert hat: Wenn es niemanden gescannt hat, zählt sie nicht. Bei 4-mal „Nicht erschienen“ in 60 Tagen kannst du 30 Tage lang nicht reservieren und dich nicht auf Wartelisten setzen; beim dritten Mal warnen wir dich. Was du schon reserviert hattest, bleibt bestehen. Wenn du da warst, öffne „Reservierungen, zu denen du nicht gekommen bist“ (über die Mitteilung oder mit „Welche?“) und tippe auf „Ich war da: Prüfung anfragen“: Eine Person sieht es sich innerhalb von 72 Stunden an und bis dahin zählt es nicht. Vorbestellungen und Warteschlangen zählen nicht."
      }
     ]
    },
@@ -5881,7 +5881,7 @@
     "q": "Cosa succede se prenoto e non vado?",
     "a": [
      {
-      "t": "Se non vai, annulla la prenotazione dal tuo codice («Non ci vado più: annulla la prenotazione»): il posto passa a un’altra persona. Se non vai e non l’hai annullata, conta come «Non è venuto». Con 4 «Non è venuto» in 60 giorni, non puoi prenotare né iscriverti alle liste d’attesa per 30 giorni; ti avvisiamo al terzo. Ciò che avevi già prenotato resta valido. Se ci sei andato/a, apri «Prenotazioni a cui non sei andato/a» (dalla notifica o con «Vedi quali») e tocca «Ci sono andato/a: chiedi una revisione»: lo guarda una persona entro 72 ore e, nel frattempo, non conta. Le ordinazioni e le code non contano."
+      "t": "Se non vai, annulla la prenotazione dal tuo codice («Non ci vado più: annulla la prenotazione»): il posto passa a un’altra persona. Se non vai e non l’hai annullata, conta come «Non è venuto», ma solo negli eventi che ti tengono il posto (non in quelli «In ordine di arrivo») e se l’attività ha convalidato qualcuno all’ingresso: se non ha scansionato nessuno, non conta. Con 4 «Non è venuto» in 60 giorni, non puoi prenotare né iscriverti alle liste d’attesa per 30 giorni; ti avvisiamo al terzo. Ciò che avevi già prenotato resta valido. Se ci sei andato/a, apri «Prenotazioni a cui non sei andato/a» (dalla notifica o con «Vedi quali») e tocca «Ci sono andato/a: chiedi una revisione»: lo guarda una persona entro 72 ore e, nel frattempo, non conta. Le ordinazioni e le code non contano."
      }
     ]
    },

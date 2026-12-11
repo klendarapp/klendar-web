@@ -378,8 +378,8 @@
   },
   "no-fui": {
    "q": "Cosa succede se prenoto e non vado?",
-   "a": "Se non vai, annulla la prenotazione dal tuo codice («Non ci vado più: annulla la prenotazione»): il posto passa a un’altra persona. Se non vai e non l’hai annullata, conta come «Non è venuto». Con 4 «Non è venuto» in 60 giorni, non puoi prenotare né iscriverti alle liste d’attesa per 30 giorni; ti avvisiamo al terzo. Ciò che avevi già prenotato resta valido. Se ci sei andato/a, apri «Prenotazioni a cui non sei andato/a» (dalla notifica o con «Vedi quali») e tocca «Ci sono andato/a: chiedi una revisione»: lo guarda una persona entro 72 ore e, nel frattempo, non conta. Le ordinazioni e le code non contano.",
-   "v": "14ef07adca"
+   "a": "Se non vai, annulla la prenotazione dal tuo codice («Non ci vado più: annulla la prenotazione»): il posto passa a un’altra persona. Se non vai e non l’hai annullata, conta come «Non è venuto», ma solo negli eventi che ti tengono il posto (non in quelli «In ordine di arrivo») e se l’attività ha convalidato qualcuno all’ingresso: se non ha scansionato nessuno, non conta. Con 4 «Non è venuto» in 60 giorni, non puoi prenotare né iscriverti alle liste d’attesa per 30 giorni; ti avvisiamo al terzo. Ciò che avevi già prenotato resta valido. Se ci sei andato/a, apri «Prenotazioni a cui non sei andato/a» (dalla notifica o con «Vedi quali») e tocca «Ci sono andato/a: chiedi una revisione»: lo guarda una persona entro 72 ore e, nel frattempo, non conta. Le ordinazioni e le code non contano.",
+   "v": "0d8b4906d0"
   },
   "ya-tengo-entrada": {
    "q": "Posso salvare su Klendar un biglietto comprato altrove?",
