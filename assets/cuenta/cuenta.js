@@ -771,6 +771,102 @@ function abreHojaAjuste({ clase = '', titulo, cuerpo, desde, alAbrir }) {
   return d;
 }
 
+/** «Dispositivos con huella» (A-13, como Ajustes › Sesión en la app): los
+ * móviles que pueden entrar en tu cuenta con huella o cara, con «Quitar». La
+ * web no entra con huella: la lista es para quitar un móvil perdido. Sin la
+ * migración de P02 (`my_device_logins`), la fila no sale. */
+async function filaHuellas() {
+  const hueco = $('#fila-huellas-hueco');
+  if (!hueco) return;
+  let lista;
+  try { lista = await llamar('my_device_logins', { p_hash: null }); } catch { return; }
+  if (!Array.isArray(lista) || !hueco.isConnected) return;
+  const cuantos = (n) => (n === 0 ? t('Ningún móvil puede entrar con huella.') : n === 1 ? t('1 móvil') : (EN ? `${n} phones` : `${n} móviles`));
+  hueco.outerHTML = filaBoton({ id: 'fila-huellas', icono: ic('key'), titulo: t('Dispositivos con huella'), detalle: cuantos(lista.length), idDetalle: 'huellas-linea' });
+  const fila1 = $('#fila-huellas');
+  I18N.translate(fila1);
+  fila1.addEventListener('click', () => {
+    const dia = (x) => new Date(x).toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
+    const fechasHuella = (desde, uso) => (uso
+      ? (EN ? `Since ${desde} · last used: ${uso}` : `Desde el ${desde} · último uso: ${uso}`)
+      : (EN ? `Since ${desde} · not used yet` : `Desde el ${desde} · aún sin usar`));
+    const pintaLista = (d, l) => {
+      const caja = d.querySelector('#huellas-lista');
+      caja.innerHTML = !l.length ? `<p class="muted">${esc(t('Ningún móvil puede entrar con huella.'))}</p>`
+        : `<div class="lista">${l.map((m) => `
+          <div class="fila fila-dato">${ic('smartphone')}
+            <span class="fila-t"><b>${esc(m.name || t('Un móvil (versión anterior de la app)'))}</b>
+              <small>${esc(fechasHuella(dia(m.created_at), m.last_used_at ? dia(m.last_used_at) : ''))}</small></span>
+            <button type="button" class="pill" data-quita="${esc(m.id)}">${esc(t('Quitar'))}</button>
+          </div>`).join('')}</div>`;
+      I18N.translate(caja);
+      const linea = $('#huellas-linea');
+      if (linea) linea.textContent = cuantos(l.length);
+      caja.querySelectorAll('[data-quita]').forEach((b) => b.addEventListener('click', async () => {
+        if (!(await confirma({
+          titulo: t('¿Quitar la huella de este móvil?'),
+          texto: t('Ese móvil ya no podrá entrar con huella. Para volver a usarla, habrá que activarla otra vez en él.'),
+          aceptar: t('Quitar'),
+          peligro: true,
+        }))) return;
+        ocupado(b, async () => {
+          await llamar('revoke_device_login_id', { p_id: b.dataset.quita });
+          lista = lista.filter((m) => m.id !== b.dataset.quita);
+          pintaLista(d, lista);
+          toast(t('Guardado'));
+        });
+      }));
+    };
+    abreHojaAjuste({
+      clase: 'hoja-huellas',
+      titulo: t('Dispositivos con huella'),
+      desde: fila1,
+      cuerpo: `<p class="muted">${esc(t('Si pierdes un móvil o dejas de usarlo, quítalo: ya no podrá entrar con huella. «Cerrar sesión en todos los dispositivos» también los quita.'))}</p>
+        <div id="huellas-lista"></div>`,
+      alAbrir: (d) => pintaLista(d, lista),
+    });
+  });
+}
+
+/** «Historial de permisos» (A-176, como la app): lo que has dado o quitado,
+ * cuándo y desde dónde (`consent_log`, con `my_consent_history`). */
+const TIPO_PERMISO = {
+  terms: 'Condiciones y privacidad', marketing: 'Comunicaciones comerciales',
+  analytics: '¿Nos ayudas a mejorar Klendar? Estadísticas de uso e informes de errores',
+  push: 'Notificaciones en el móvil', location: 'Ubicación', nearby: 'Ofertas cerca de ti',
+  weekly_email: 'Correo semanal (jueves)', business_email: 'Resumen de tu negocio (lunes)',
+  business_messages: 'Mensajes de los negocios', birthday: 'Regalo de cumpleaños',
+  share_plans: 'Que mis amigos vean mis planes', share_plans_together: 'Que mis amigos vean mis planes',
+  hide_from_regulars: 'No aparecer en las listas de habituales',
+};
+const VIA_PERMISO = { app: 'desde la app', web: 'desde la web', alta: 'al crear la cuenta', klendar: 'lo cambió Klendar' };
+function hojaHistorial(desde) {
+  abreHojaAjuste({
+    clase: 'hoja-historial',
+    titulo: t('Historial de permisos'),
+    desde,
+    cuerpo: `<div id="historial-lista" role="status">${esc(t('Cargando…'))}</div>`,
+    alAbrir: async (d) => {
+      const caja = d.querySelector('#historial-lista');
+      const carga = async () => {
+        caja.textContent = t('Cargando…');
+        let l;
+        try { l = await llamar('my_consent_history', {}); } catch {
+          caja.innerHTML = `<p class="muted">${esc(amable(''))}</p><p><button type="button" class="pill" id="historial-otra">${esc(t('Reintentar'))}</button></p>`;
+          caja.querySelector('#historial-otra').onclick = carga;
+          return;
+        }
+        caja.removeAttribute('role');
+        const fecha = (x) => new Date(x).toLocaleString(LOC, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        caja.innerHTML = !(l || []).length ? `<p class="muted">${esc(t('Todavía no hay nada.'))}</p>`
+          : `<ul class="lista historial">${l.map((e) => `<li class="fila fila-dato"><span class="fila-t"><b>${esc(t(TIPO_PERMISO[e.kind] || 'Otro permiso'))}</b>
+            <small>${esc([t(e.granted ? 'Dado' : 'Quitado'), e.at ? fecha(e.at) : '', VIA_PERMISO[e.via] ? t(VIA_PERMISO[e.via]) : ''].filter(Boolean).join(' · '))}</small></span></li>`).join('')}</ul>`;
+      };
+      await carga();
+    },
+  });
+}
+
 /**
  * «Poner al final lo que ya he visto» (Iván, 2026-10-29; como la app en
  * Ajustes › Lo que ves). Es de este navegador, también sin sesión: apagado,
@@ -793,15 +889,6 @@ async function vistosEnMarcha() {
     const { data } = await sb.from('app_config').select('value').eq('key', 'seen_last').maybeSingle();
     const desde = Date.parse(data?.value?.from || '');
     return Number.isFinite(desde) && Date.now() >= desde;
-  } catch { return false; }
-}
-/** EIPD PA-38 (migración 20261298900030 de la app): con
- * `app_config.crash_consent`, la pregunta de las estadísticas es también la
- * de los informes de errores de la app. Sin la clave o sin red, como antes. */
-async function erroresConPermiso() {
-  try {
-    const { data } = await sb.from('app_config').select('value').eq('key', 'crash_consent').maybeSingle();
-    return data?.value?.enabled === true;
   } catch { return false; }
 }
 const filaVistos = () => filaInterruptor({ id: 'vistos', icono: ic('visibility'), titulo: t('Poner al final lo que ya he visto'), encendido: vistosQuerido() });
@@ -870,7 +957,6 @@ RUTAS.ajustes = async ([sub]) => {
   const vias = new Set((cuenta?.identities || []).map((i) => i.provider));
   const [trad, tradOk] = await traduccion;
   const conVistos = await vistosEnMarcha();
-  const conErrores = await erroresConPermiso();
   if (trad) guardaTraduccionLocal(trad.translate_content === true);
   const tieneClave = metodos?.has_password ?? vias.has('email');
   const metodo = (icono, texto, activa) => `<div class="fila metodo${activa ? '' : ' off'}">
@@ -880,7 +966,8 @@ RUTAS.ajustes = async ([sub]) => {
   const dia = (iso) => fecha(iso, { day: 'numeric', month: 'long', year: 'numeric' });
   // Lo que cambia sin repintar: el idioma, la ubicación y los planes con amigos.
   const estado = {
-    idioma: p.locale || '',
+    // «El del navegador» guarda el idioma que se ve (A-39) y lo marca aquí.
+    idioma: (() => { try { return localStorage.getItem('klendar_lang_auto') === '1'; } catch { return false; } })() ? '' : p.locale || '',
     ubicacion: cons?.location_consent_at || null,
     comparte: cons?.share_plans === true,
   };
@@ -953,12 +1040,13 @@ RUTAS.ajustes = async ([sub]) => {
           <span class="fila-t"><b>${esc(t('Personas bloqueadas'))}</b><small id="bloqueadas-linea">${esc(t('Un momento…'))}</small></span>${ic('chevron_right')}</a>
         ${filaBoton({ id: 'fila-planes', icono: ic('group'), titulo: t('Planes con amigos'), detalle: lineaPlanes(), idDetalle: 'planes-linea' })}
         ${filaBoton({ id: 'fila-terminos', icono: ic('gavel'), titulo: t('Términos y privacidad'), detalle: lineaTerminos })}
+        ${filaBoton({ id: 'fila-historial', icono: ic('privacy_tip'), titulo: t('Historial de permisos'), detalle: t('Lo que has dado o quitado, cuándo y desde dónde.') })}
       </div>
       <!-- Los permisos, cada uno con su interruptor. -->
       <div class="lista" id="permisos-filas">
         ${filaInterruptor({ id: 'marketing', icono: ic('mail'), titulo: t('Comunicaciones comerciales'), encendido: cons?.marketing_consent, detalle: desde(cons?.marketing_consent, cons?.marketing_consent_at, 'No recibes novedades de Klendar por correo') })}
         ${cons && 'hide_from_regulars' in cons ? filaInterruptor({ id: 'habituales', icono: ic('visibility_off'), titulo: t('No aparecer en las listas de habituales'), encendido: cons.hide_from_regulars === true, detalle: t(cons.hide_from_regulars ? 'No sales en la lista de habituales de ningún negocio' : 'Los negocios a los que más vas pueden verte entre sus 10 habituales del mes, para darte las gracias') }) : ''}
-        ${filaInterruptor({ id: 'estadisticas', icono: ic('smartphone'), titulo: t(conErrores ? '¿Nos ayudas a mejorar Klendar? Estadísticas de uso e informes de errores' : 'Estadísticas de uso de la app'), encendido: cons?.analytics_consent, detalle: desde(cons?.analytics_consent, cons?.analytics_consent_at, conErrores ? 'No mandamos estadísticas de uso ni informes de errores' : 'No mandamos estadísticas de cómo usas la app') })}
+        ${filaInterruptor({ id: 'estadisticas', icono: ic('smartphone'), titulo: t('¿Nos ayudas a mejorar Klendar? Estadísticas de uso e informes de errores'), encendido: cons?.analytics_consent, detalle: desde(cons?.analytics_consent, cons?.analytics_consent_at, 'No mandamos estadísticas de uso ni informes de errores') })}
         ${filaIa('', 'permiso-ia', 'rule', 'Revisar con IA lo que publico', 'Lo analiza Claude, de Anthropic (EE. UU. y otros países). Sin esto, tus fotos pueden tardar más en publicarse.')}
         ${filaIa('-foto', 'permiso-ia-foto', 'visibility', 'Leer mis fotos con IA', 'Para rellenar publicaciones y la carta desde una foto. Las fotos van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar.')}
         ${filaIa('-enlace', 'permiso-ia-enlace', 'link', 'Leer mis enlaces y textos con IA', 'Para rellenar publicaciones desde un enlace o un texto pegado. Van a Claude (Anthropic, EE. UU. y otros países) y no se guardan en Klendar.')}
@@ -974,6 +1062,7 @@ RUTAS.ajustes = async ([sub]) => {
     <section class="bloque" id="sec-cuenta">
       <h2>${esc(t('Sesión y cuenta'))}</h2>
       <div class="lista">
+        <span id="fila-huellas-hueco"></span>
         ${filaBoton({ id: 'salir-todo', icono: ic('logout'), titulo: t('Cerrar sesión en todos los dispositivos'), detalle: t('Si entraste desde un móvil o un ordenador que no es tuyo, esto cierra la sesión también allí.'), flecha: false })}
         ${filaBoton({ id: 'borrar', icono: ic('person_remove'), titulo: t('Eliminar mi cuenta'), detalle: t('Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'), flecha: false, clase: 'peligro-t' })}
       </div>
@@ -997,12 +1086,26 @@ RUTAS.ajustes = async ([sub]) => {
       alAbrir: (d) => {
         d.querySelectorAll('[data-idioma-elige]').forEach((b) => b.addEventListener('click', () => ocupado(b, async () => {
           const idioma = b.dataset.idiomaElige || null;
-          await tabla(sb.from('profiles').update({ locale: idioma }).eq('id', YO.id));
+          // «El del navegador»: en la cuenta, el que se ve sin elegir nada
+          // (como la app con «Sistema», A-39); antes quedaba vacío y las
+          // notificaciones y los correos llegaban en español.
+          let guardar = idioma;
+          if (!idioma) {
+            try { localStorage.removeItem('klendar_lang'); } catch { /* sin permisos */ }
+            guardar = klIdiomaElegido() || LANG;
+          }
+          await tabla(sb.from('profiles').update({ locale: guardar }).eq('id', YO.id));
           // El idioma viaja también en la cuenta: los correos lo leen de ahí.
-          const { error: eCuenta } = await sb.auth.updateUser({ data: { locale: idioma } });
+          const { error: eCuenta } = await sb.auth.updateUser({ data: { locale: guardar } });
           if (eCuenta) throw new Error(errAuth(eCuenta));
           try {
-            if (idioma) localStorage.setItem('klendar_lang', idioma); else localStorage.removeItem('klendar_lang');
+            if (idioma) {
+              localStorage.setItem('klendar_lang', idioma);
+              localStorage.removeItem('klendar_lang_auto');
+            } else {
+              localStorage.removeItem('klendar_lang');
+              localStorage.setItem('klendar_lang_auto', '1');
+            }
           } catch { /* sin permisos */ }
           estado.idioma = idioma || '';
           const linea = $('#idioma-linea');
@@ -1143,7 +1246,7 @@ RUTAS.ajustes = async ([sub]) => {
       await llamar('set_analytics_consent', { p_value: caja.checked });
       toast(caja.checked ? t('Gracias: nos ayudas a mejorar Klendar') : t('La app ya no mandará estadísticas de uso'));
       const texto = caja.closest('label')?.querySelector('small');
-      if (texto) texto.textContent = caja.checked ? `${t('Desde el')} ${dia(new Date().toISOString())}` : t(conErrores ? 'No mandamos estadísticas de uso ni informes de errores' : 'No mandamos estadísticas de cómo usas la app');
+      if (texto) texto.textContent = caja.checked ? `${t('Desde el')} ${dia(new Date().toISOString())}` : t('No mandamos estadísticas de uso ni informes de errores');
     } catch (e) { caja.checked = !caja.checked; toast(e.message, true); }
   });
   /** Enseña la fila de un permiso de IA (`sufijo`: '', '-foto'…) con su
@@ -1199,11 +1302,16 @@ RUTAS.ajustes = async ([sub]) => {
       aceptar: t('Cerrar todas'),
     }))) return;
     ocupado(boton, async () => {
+      // También los móviles que entraban con huella (A-13): sin esto, seguían
+      // pudiendo entrar. Sin la migración de P02 o sin red, como antes.
+      await llamar('revoke_other_device_logins', { p_keep_hash: null }).catch(() => {});
       await sb.auth.signOut({ scope: 'global' });
       toast(t('Has cerrado sesión en todos los dispositivos'));
       vuelve('');
     });
   });
+  filaHuellas();
+  $('#fila-historial').addEventListener('click', (ev) => hojaHistorial(ev.currentTarget));
   $('#borrar').addEventListener('click', async (ev) => {
     const boton = ev.currentTarget;
     // Dueño de un negocio: antes se borraba en cascada sin avisar a nadie. La
@@ -1446,7 +1554,7 @@ RUTAS.perfil = async () => {
         <label class="pill">${esc(t('Cambiar foto'))}<input type="file" name="foto" accept="image/*" hidden></label>
       </div>
       <label>${esc(t('Nombre'))} <small>${esc(t('Cómo quieres que te vean en las reseñas'))}</small>
-        <input name="nombre" maxlength="40" required value="${esc(p.display_name || '')}"></label>
+        <input name="nombre" maxlength="100" required value="${esc(p.display_name || '')}"></label>
       ${nacimiento
     ? `<label>${esc(t('Fecha de nacimiento'))} <small>${esc(t('Para cambiarla, escríbenos a info@klendar.app.'))}</small>
         <span class="candado"><input value="${esc(nacimiento)}" readonly aria-readonly="true"><span class="ms" aria-hidden="true">lock</span></span></label>`
@@ -1472,7 +1580,7 @@ RUTAS.perfil = async () => {
     ev.preventDefault();
     const nombre = fp.nombre.value.trim();
     const escrita = fp.birth?.value.trim() || '';
-    if (!validaForm(fp, { nombre: VALIDA.requerido, ...(escrita ? { birth: VALIDA.nacimiento } : {}) })) return;
+    if (!validaForm(fp, { nombre: VALIDA.nombre, ...(escrita ? { birth: VALIDA.nacimiento } : {}) })) return;
     const nac = escrita ? isoDeFecha(escrita) : '';
     $('#err-perfil').textContent = '';
     ocupado($('#g-perfil'), async () => {
@@ -1535,8 +1643,9 @@ async function ajustesNotificaciones() {
       ${'hide_lock_details' in prefs ? grupo('Pantalla de bloqueo', sw('bloqueo', 'Ocultar detalles en la pantalla de bloqueo', prefs.hide_lock_details === true, 'Los avisos dicen solo «Tienes un aviso de Klendar». Lo ves entero al abrir la app.')) : ''}
       ${grupo('De tus favoritos', [
     sw('fav', 'Publican algo nuevo', prefs.notify_favorites),
-    sw('mensajes', 'Mensajes de los negocios', prefs.notify_business_messages !== false),
-    sw('cumple', 'Regalo de cumpleaños', prefs.notify_birthday !== false),
+    // Apagados de serie (A-186, 11-12): solo con un «sí» de la persona.
+    sw('mensajes', 'Mensajes de los negocios', prefs.notify_business_messages === true),
+    sw('cumple', 'Regalo de cumpleaños', prefs.notify_birthday === true),
     // Cupones para la próxima visita y regalos a los habituales: apagado,
     // llegan igual a «Tus códigos», sin aviso.
     sw('fidelizar', 'Cupones y regalos', prefs.notify_loyalty !== false),
@@ -1971,7 +2080,10 @@ async function nombrePublico() {
 }
 
 async function guardaNombrePublico(nombre) {
-  const n = String(nombre || '').trim().slice(0, 40);
+  // Un «@» lo quitaba la base sin decir nada (A-175): se dice.
+  const fallo = String(nombre || '').trim() ? VALIDA.nombre(nombre) : null;
+  if (fallo && !/40/.test(fallo)) throw new Error(fallo);
+  const n = nombre40(nombre);
   if (!n) return;
   await tabla(sb.from('profiles').update({ display_name: n }).eq('id', YO.id));
   // Como «Editar perfil»: también en la cuenta (lo que lee la cabecera).
@@ -1985,12 +2097,12 @@ function nombreSugerido(meta) {
   const m = meta || {};
   const n = limpio(m.display_name) || limpio(m.full_name) || limpio(m.name)
     || limpio([limpio(m.given_name), limpio(m.family_name)].join(' '));
-  return n.slice(0, 40).trim();
+  return nombre40(n);
 }
 
 const campoNombrePublico = () => `
       <label>${esc(t('Tu nombre'))} <small>${esc(t('(opcional) Sin nombre, sales como «Usuario de Klendar». Nunca enseñamos tu correo.'))}</small>
-        <input name="nombre" maxlength="40" autocomplete="name"></label>`;
+        <input name="nombre" maxlength="100" autocomplete="name"></label>`;
 
 // ── Reseñas ───────────────────────────────────────────────────────────────
 // Con hasta 6 fotos y vídeos (klendar/docs/RESENAS_MEDIOS.md, migración
@@ -2940,21 +3052,101 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
     return;
   }
   const salir = async () => {
-    await sb.auth.signOut({ scope: 'local' });
+    await sb.auth.signOut({ scope: 'local' }).catch(() => {});
     CONSENTIMIENTO = { ...SIN_PASOS };
     location.href = (pre || '/');
+  };
+  // No se ha podido comprobar la cuenta (sin red o un error) y este navegador
+  // nunca la vio completa (A-07): no se da paso, como la app.
+  if (CONSENTIMIENTO.error) {
+    pinta(`
+      <div class="ticket" style="text-align:left">
+        <h1>${esc(t('No hemos podido comprobar tu cuenta'))}</h1>
+        <p class="muted">${esc(t('Para terminar de entrar hace falta conexión. Prueba otra vez en un momento.'))}</p>
+        <p class="acciones"><button class="pill accent" id="otra-vez">${esc(t('Reintentar'))}</button>
+          <button class="pill" id="salir">${esc(t('Cerrar sesión'))}</button></p>
+      </div>`);
+    $('#otra-vez').addEventListener('click', (ev) => {
+      ocupado(ev.currentTarget, async () => {
+        CONSENTIMIENTO = { ...SIN_PASOS };
+        if (!(await faltaConsentimiento())) { vuelve(siguiente === 'ultimo-paso' ? '' : siguiente); return; }
+        await RUTAS['ultimo-paso'](_p, params);
+      });
+    });
+    $('#salir').onclick = salir;
+    return;
+  }
+  // «Eliminar mi cuenta», también al crearla (A-08). La que aún se está
+  // creando (sin términos o sin fecha, de menos de un día y sin negocio ni
+  // equipo) se borra sin más con discard_unfinished_signup; si la base no la
+  // borra (es de antes, tiene un negocio…), como en Ajustes: «Confirma que
+  // eres tú» y delete_my_account.
+  const eliminada = () => {
+    CONSENTIMIENTO = { ...SIN_PASOS };
+    pinta(`<div class="ticket"><p class="hecho-ic" aria-hidden="true">${MARCA_HECHO}</p>
+      <h1>${esc(t('Tu cuenta se ha eliminado'))}</h1>
+      <p class="muted">${esc(t('Gracias por haber usado Klendar. Si algún día vuelves, aquí estaremos.'))}</p>
+      <p><a class="pill accent" href="${pre || '/'}">${esc(t('Ir al inicio'))}</a></p></div>`);
+    I18N.translate(view);
+  };
+  /** Borra el alta a medias: true si ya no está, false si la base no la
+   * borra y null sin red. Sin la migración de P02 la función no dice nada:
+   * entonces se mira si la cuenta sigue. */
+  const descarta = async () => {
+    try {
+      const r = await llamar('discard_unfinished_signup', {});
+      if (typeof r === 'boolean') return r;
+      return !(await llamar('my_consents', {}));
+    } catch { return null; }
+  };
+  const borrarEntera = async (boton) => {
+    const [vivo, deja] = await Promise.all([cuentaVivaLineas(), cuentaDejaTexto()]);
+    if (!(await confirma({
+      ...(vivo.length ? { lista: [`${t('Ahora mismo tienes')}:`, ...vivo] } : {}),
+      pie: [vivo.length ? pieVivo(vivo) : '', deja].filter(Boolean).join(' '),
+      titulo: t('¿Eliminar tu cuenta?'),
+      texto: t('Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'),
+      aceptar: t('Eliminar'),
+      peligro: true,
+    }))) return;
+    const id = await confirmaIdentidad();
+    if (!id) return;
+    await id.cerrar();
+    ocupado(boton, async () => {
+      await llamar('delete_my_account', {});
+      try { await sb.auth.signOut({ scope: 'local' }); } catch { /* la sesión ya no existe */ }
+      eliminada();
+    });
+  };
+  const borrarAlta = async (boton) => {
+    if (!CONSENTIMIENTO.alta || CONSENTIMIENTO.antigua) { await borrarEntera(boton); return; }
+    if (!(await confirma({
+      titulo: t('¿Eliminar la cuenta?'),
+      texto: t('Aún no has terminado de crearla. Se borra ahora y no se guarda nada.'),
+      aceptar: t('Eliminar'),
+      peligro: true,
+    }))) return;
+    ocupado(boton, async () => {
+      const r = await descarta();
+      if (r === null) throw new Error(amable(''));
+      if (r === false) { await borrarEntera(boton); return; }
+      await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+      eliminada();
+    });
   };
   // «¿Cómo te llamas?», antes que lo demás (como en la app): la cuenta no
   // tiene nombre (entró con un código por correo, o Apple no lo dio). Al
   // crearla hay que ponerlo; una cuenta de antes lo ve una vez, con «Ahora no».
   if (CONSENTIMIENTO.nombre) {
-    const alta = CONSENTIMIENTO.alta;
+    // Al crear la cuenta el nombre es obligatorio; una cuenta de antes (más
+    // de un día) puede decir «Ahora no» aunque le falte la fecha (A-175).
+    const alta = CONSENTIMIENTO.alta && !CONSENTIMIENTO.antigua;
     pinta(`
       <div class="ticket" style="text-align:left">
         <h1>${esc(t('¿Cómo te llamas?'))}</h1>
         <p class="muted">${esc(t('Es lo que verán tus amigos y quien lea tus reseñas. Nunca enseñamos tu correo.'))}</p>
         <form id="fn" class="formu" novalidate>
-          <label>${esc(t('Nombre'))}<input name="name" autocomplete="name" maxlength="40" required value="${esc(nombreSugerido(YO.user_metadata))}"></label>
+          <label>${esc(t('Nombre'))}<input name="name" autocomplete="name" maxlength="100" required value="${esc(nombreSugerido(YO.user_metadata))}"></label>
           <p id="err" class="err" role="alert"></p>
           <button class="pill accent" id="seguir">${esc(t('Continuar'))}</button>
         </form>
@@ -2972,7 +3164,7 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
       ev.preventDefault();
       const err = $('#err');
       err.textContent = '';
-      if (!validaForm(fn, { name: VALIDA.requerido })) return;
+      if (!validaForm(fn, { name: VALIDA.nombre })) return;
       const nombre = fn.elements.name.value.trim();
       ocupado($('#seguir'), async () => {
         // Sin insultos ni palabras malsonantes (la base lo vuelve a mirar).
@@ -3025,31 +3217,7 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
       });
     });
     $('#salir').onclick = salir;
-    $('#borrar').addEventListener('click', async (ev) => {
-      const boton = ev.currentTarget;
-      const [vivo, deja] = await Promise.all([cuentaVivaLineas(), cuentaDejaTexto()]);
-      if (!(await confirma({
-        ...(vivo.length ? { lista: [`${t('Ahora mismo tienes')}:`, ...vivo] } : {}),
-        pie: [vivo.length ? pieVivo(vivo) : '', deja].filter(Boolean).join(' '),
-        titulo: t('¿Eliminar tu cuenta?'),
-        texto: t('Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'),
-        aceptar: t('Eliminar'),
-        peligro: true,
-      }))) return;
-      const id = await confirmaIdentidad();
-      if (!id) return;
-      await id.cerrar();
-      ocupado(boton, async () => {
-        await llamar('delete_my_account', {});
-        try { await sb.auth.signOut({ scope: 'local' }); } catch { /* la sesión ya no existe */ }
-        CONSENTIMIENTO = { ...SIN_PASOS };
-        pinta(`<div class="ticket"><p class="hecho-ic" aria-hidden="true">${MARCA_HECHO}</p>
-          <h1>${esc(t('Tu cuenta se ha eliminado'))}</h1>
-          <p class="muted">${esc(t('Gracias por haber usado Klendar. Si algún día vuelves, aquí estaremos.'))}</p>
-          <p><a class="pill accent" href="${pre || '/'}">${esc(t('Ir al inicio'))}</a></p></div>`);
-        I18N.translate(view);
-      });
-    });
+    $('#borrar').addEventListener('click', (ev) => borrarEntera(ev.currentTarget));
     return;
   }
   const pideFecha = !CONSENTIMIENTO.fecha;
@@ -3065,14 +3233,35 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
         <p id="err" class="err" role="alert"></p>
         <button class="pill accent" id="seguir">${esc(t('Continuar'))}</button>
       </form>
-      <p><button class="linkbtn" id="salir">${esc(t('Cerrar sesión'))}</button></p>
+      <p class="acciones"><button class="linkbtn" id="salir">${esc(t('Cerrar sesión'))}</button>
+        <button class="linkbtn peligro" id="borrar">${esc(t('Eliminar mi cuenta'))}</button></p>
     </div>`);
   const f = $('#f');
+  // Menor de 18 (A-08): la cuenta a medias se borra (como la app), sin pedir
+  // antes los términos. Si la base no la borra (tiene un negocio, es de un
+  // equipo), se dice y no se cierra la sesión.
+  const menor = async () => {
+    const r = await descarta();
+    if (r === false) { $('#err').textContent = t('Tu cuenta tiene un negocio o es de un equipo, así que no la hemos eliminado: escríbenos a info@klendar.app.'); return; }
+    await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+    CONSENTIMIENTO = { ...SIN_PASOS };
+    pinta(`
+      <div class="ticket" style="text-align:left">
+        <h1>${esc(t(ERRORES.too_young))}</h1>
+        <p>${esc(t('No hemos guardado tu cuenta ni tu fecha de nacimiento.'))}</p>
+        <p><a class="pill" href="${esc(pre || '/')}">${esc(t('Volver al inicio'))}</a></p>
+      </div>`);
+  };
   activaNacimiento(f.elements.birth);
   f.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const err = $('#err');
     err.textContent = '';
+    const escrita = pideFecha ? isoDeFecha(f.birth.value) : '';
+    if (escrita && escrita >= `${new Date().getFullYear() - 110}-01-01` && escrita <= hoyISO() && edadDe(escrita) < 18) {
+      ocupado($('#seguir'), menor);
+      return;
+    }
     if (!validaForm(f, { ...(pideFecha ? { birth: VALIDA.nacimiento } : {}), terms: VALIDA.terminos })) return;
     const nac = pideFecha ? isoDeFecha(f.birth.value) : null;
     ocupado($('#seguir'), async () => {
@@ -3083,15 +3272,7 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
         // sesión; no se queda ni la fecha (sin la función, la borra la base
         // como mucho en 24 horas).
         if (!pideFecha || !/too_young/.test(e.clave || '')) throw e;
-        await llamar('discard_unfinished_signup').catch(() => {});
-        await sb.auth.signOut({ scope: 'local' }).catch(() => {});
-        CONSENTIMIENTO = { ...SIN_PASOS };
-        pinta(`
-          <div class="ticket" style="text-align:left">
-            <h1>${esc(t(ERRORES.too_young))}</h1>
-            <p>${esc(t('No hemos guardado tu cuenta ni tu fecha de nacimiento.'))}</p>
-            <p><a class="pill" href="${esc(pre || '/')}">${esc(t('Volver al inicio'))}</a></p>
-          </div>`);
+        await menor();
         return;
       }
       if (f.marketing.checked) await llamar('set_marketing_consent', { p_value: true });
@@ -3102,6 +3283,7 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
     });
   });
   $('#salir').onclick = salir;
+  $('#borrar').addEventListener('click', (ev) => borrarAlta(ev.currentTarget));
 };
 
 RUTAS.avisos = (...a) => RUTAS.notificaciones(...a); // enlaces antiguos

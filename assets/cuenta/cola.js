@@ -156,6 +156,7 @@ function colaEnganchaFav(b) {
     pintaFav(!antes);
     try {
       await llamar('toggle_favorite', { p_business_id: b.id });
+      if (!antes) preguntaMensajesFavoritos(); // A-186: una vez, con el primer favorito
     } catch (e) {
       pintaFav(antes);
       toast(e?.message || amable(''), true);

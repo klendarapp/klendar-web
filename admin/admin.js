@@ -3461,7 +3461,7 @@ async function userDetail(v, id) {
   $$('[data-delreview]').forEach((btn) => { btn.onclick = () => esperando(btn, () => deleteReview(btn.dataset.delreview)); });
   $$('[data-a]').forEach((btn) => { btn.onclick = () => esperando(btn, async () => {
     try {
-      const a = btn.dataset.a;
+      let a = btn.dataset.a;
       if (a === 'ban') {
         if (u.banned_at) {
           if (!await confirmDlg(en ? 'Reactivate account' : 'Reactivar cuenta', en ? 'They will be able to use Klendar normally again (redeem, review, report, join a team…).' : 'Podrá volver a usar Klendar con normalidad (canjear, reseñar, denunciar, entrar en un equipo…).', { submit: en ? 'Reactivate' : 'Reactivar' })) return;
@@ -3517,7 +3517,27 @@ async function userDetail(v, id) {
           { name: 'birth', label: 'Fecha de nacimiento', type: 'date', required: true, value: u.birth_date || '' },
           { name: 'reason', label: 'Motivo (queda en el registro)', type: 'textarea', required: true },
         ], submit: 'Corregir' });
-        if (!r) return; await rpc('admin_set_birth_date', { p_id: u.id, p_birth_date: r.birth, p_reason: r.reason }); toast('Fecha de nacimiento corregida');
+        if (!r) return;
+        // Una fecha de menos de 18 años no se guarda (A-07; la base dice
+        // `minor_birth_date`): Klendar es solo para mayores de 18, así que se
+        // ofrece eliminar la cuenta (con su motivo, su ELIMINAR y tu contraseña).
+        const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+        const menor = r.birth > `${Number(hoy.slice(0, 4)) - 18}${hoy.slice(4)}`;
+        let esMenor = menor;
+        if (!menor) {
+          try {
+            await rpc('admin_set_birth_date', { p_id: u.id, p_birth_date: r.birth, p_reason: r.reason }); toast('Fecha de nacimiento corregida');
+          } catch (e) {
+            if (!/minor_birth_date/.test(e.codigo || e.message || '')) throw e;
+            esMenor = true;
+          }
+        }
+        if (esMenor) {
+          if (!await confirmDlg(en ? 'Under 18' : 'Menor de 18 años', en
+            ? 'With that date they would be under 18 and Klendar is only for people aged 18 or over, so the date is not saved. If it is correct, delete the account.'
+            : 'Con esa fecha tendría menos de 18 años y Klendar es solo para mayores de 18, así que no se guarda. Si es correcta, elimina la cuenta.', { submit: en ? 'Delete the account…' : 'Eliminar la cuenta…', danger: true })) return;
+          a = 'delete';
+        }
       }
       if (a === 'email') {
         // Solo para quien ha perdido el acceso a su correo y no puede

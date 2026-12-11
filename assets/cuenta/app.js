@@ -423,7 +423,18 @@ sb.auth.onAuthStateChange((ev, s) => {
   if (s && (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN')) {
     sb.from('profiles').select('locale').eq('id', s.user.id).maybeSingle().then(({ data }) => {
       const l = klIdioma(data?.locale);
-      if (!l) return;
+      // A-39 (11-12): sin idioma en la cuenta (el primer acceso con Google o
+      // Apple) o con «El del navegador», se guarda el que se ve, como la app
+      // con «Sistema»: si no, las notificaciones y los correos llegaban en
+      // español.
+      let auto = false;
+      try { auto = localStorage.getItem('klendar_lang_auto') === '1'; } catch { /* sin almacenamiento */ }
+      if (data && (!l || (auto && l !== LANG))) {
+        sb.from('profiles').update({ locale: LANG }).eq('id', s.user.id).then(() => {}, () => {});
+        sb.auth.updateUser({ data: { locale: LANG } }).then(() => {}, () => {});
+        return;
+      }
+      if (!l || auto) return;
       let antes = null;
       try { antes = localStorage.getItem('klendar_lang'); localStorage.setItem('klendar_lang', l); } catch { /* sin almacenamiento */ }
       if (l !== LANG && antes !== l) {
@@ -635,13 +646,30 @@ async function faltaConsentimiento() {
         // Sin nombre (entró con un código, o Apple no lo dio): «¿Cómo te llamas?».
         nombre: c.has_display_name === false && !c.name_asked_at,
         alta: !c.terms_accepted_at || c.has_birth_date === false,
+        // Una cuenta de más de un día (A-175: «¿Cómo te llamas?» con «Ahora
+        // no»; «Eliminar» pasa por «Confirma que eres tú»). Sin la migración
+        // de P02 no llega: como antes.
+        antigua: Boolean(c.account_created_at) && Date.now() - new Date(c.account_created_at).getTime() > 864e5,
       };
-    } catch { CONSENTIMIENTO = { ...SIN_PASOS, id: YO.id }; } // sin red: no se bloquea
+    } catch {
+      // Sin red o un error (A-07): una cuenta que este navegador ya vio
+      // completa sigue; otra, no pasa (podría ser un alta a medias sin fecha
+      // de nacimiento): «No hemos podido comprobar tu cuenta». Sin `id`, se
+      // vuelve a probar en la siguiente pantalla.
+      let completa = false;
+      try { completa = localStorage.getItem('klendar_cuenta_completa') === YO.id; } catch { /* sin almacenamiento */ }
+      if (completa) CONSENTIMIENTO = { ...SIN_PASOS, id: YO.id };
+      else return !!(CONSENTIMIENTO = { ...SIN_PASOS, ok: false, error: true });
+    }
+  }
+  const falta = !CONSENTIMIENTO.ok || !CONSENTIMIENTO.fecha || CONSENTIMIENTO.nombre;
+  if (!falta) {
+    try { localStorage.setItem('klendar_cuenta_completa', YO.id); } catch { /* sin almacenamiento */ }
   }
   // Sin fecha de nacimiento tampoco: quien entra con un código por correo
   // acepta los términos al continuar, pero la edad mínima (18) hay que
   // comprobarla igual (como en la app).
-  return !CONSENTIMIENTO.ok || !CONSENTIMIENTO.fecha || CONSENTIMIENTO.nombre;
+  return falta;
 }
 
 // ── Rutas ─────────────────────────────────────────────────────────────────
@@ -722,7 +750,16 @@ async function navegar() {
   if (partes[0] !== 'ultimo-paso' && await faltaConsentimiento()) {
     ({ partes, params, crudo } = { partes: ['ultimo-paso'], params: new URLSearchParams({ siguiente: crudo }), crudo });
   }
-  const nombre = partes[0] || '';
+  let nombre = partes[0] || '';
+  // Una dirección de «Tu cuenta» que no existe (A-175): antes salía el
+  // inicio sin decir nada; ahora lo dice y la dirección pasa a /cuenta.
+  if (nombre && !RUTAS[nombre]) {
+    toast(t('Esa página de «Tu cuenta» no existe. Te llevamos al inicio.'), true);
+    ponRuta('');
+    urlPintada = urlAhora();
+    nombre = '';
+    partes = [];
+  }
   const pagina = idIncompleto(nombre, partes[1]) ? enlaceIncompleto : RUTAS[nombre] || RUTAS[''];
   // Cambiar de vista (Lista ↔ Calendario) también es una pantalla nueva.
   const ruta = `${partes.join('/')}?${params?.get('vista') || ''}`;
@@ -1277,7 +1314,28 @@ const VALIDA = {
     return edadDe(v) < 18 ? (EN ? 'You need to be at least 18 to use Klendar' : 'Necesitas tener al menos 18 años para usar Klendar') : null;
   },
   terminos: (v) => (v ? null : t('Tienes que aceptar los términos y la política de privacidad.')),
+  // El nombre (A-175, como AuthForm.displayName de la app): sin «@» (la base
+  // lo quitaba sin decir nada) y con el tope de 40 contado igual que la app y
+  // la base, por letras que se ven (un emoji es una), y 100 puntos de código
+  // como mucho (el tope de `profiles`).
+  nombre: (v) => {
+    const s = String(v).trim();
+    if (!s) return t('Obligatorio');
+    if (s.includes('@')) return t('El nombre no puede llevar «@»: se ve en reseñas y amigos. Escribe tu nombre, no tu correo.');
+    if (letrasDe(s).length > 40) return t('Como mucho 40 caracteres.');
+    if ([...s].length > 100) return t('Ese nombre es demasiado largo: prueba con menos emojis o símbolos.');
+    return null;
+  },
 };
+
+/** Las letras que se ven (un emoji con su piel o su familia es una), para
+ * contar y cortar nombres sin partir un emoji. */
+function letrasDe(s) {
+  const x = String(s || '');
+  try { return [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(x)].map((g) => g.segment); } catch { return [...x]; }
+}
+/** El nombre cortado a 40 letras sin partir un emoji. */
+function nombre40(s) { return letrasDe(String(s || '').trim()).slice(0, 40).join('').trim(); }
 
 /** Hoy (fecha local) como AAAA-MM-DD, y el tope de edad de los selectores. */
 function hoyISO() {
@@ -1422,20 +1480,9 @@ const casillaTerminos = ({ estadisticas = false } = {}) => `<label class="check"
   <label class="check"><input type="checkbox" name="marketing">
   <span>${esc(t('Quiero recibir novedades de Klendar por correo (opcional).'))}</span></label>${estadisticas ? `
   <label class="check"><input type="checkbox" name="estadisticas">
-  <span data-estadisticas>${esc(t('Ayúdanos a mejorar Klendar con estadísticas de uso de la app (opcional; se quita en Ajustes → Privacidad y datos).'))}</span></label>` : ''}${notaLegal()}`;
-/** EIPD PA-38: con `app_config.crash_consent`, la casilla de las estadísticas
- * es también la de los informes de errores de la app (como la app). */
-async function casillaEstadisticasConErrores(raiz) {
-  const span = raiz && raiz.querySelector('[data-estadisticas]');
-  if (!span) return;
-  try {
-    const { data } = await sb.from('app_config').select('value').eq('key', 'crash_consent').maybeSingle();
-    if (data?.value?.enabled === true) {
-      span.textContent = t('¿Nos ayudas a mejorar Klendar? Estadísticas de uso e informes de errores (opcional; se quita en Ajustes → Privacidad y datos).');
-    }
-  } catch { /* como antes */ }
-}
-
+  <span data-estadisticas>${esc(t('¿Nos ayudas a mejorar Klendar? Estadísticas de uso e informes de errores (opcional; se quita en Ajustes → Privacidad y datos).'))}</span></label>` : ''}${notaLegal()}`;
+// Desde A-14 (P02, 11-12) la casilla de las estadísticas es siempre también la
+// de los informes de errores (sin el interruptor `app_config.crash_consent`).
 function errorCampo(el, msg) {
   const label = el.closest('label') || el.parentElement;
   const id = `err-${el.name}`;
@@ -1518,6 +1565,56 @@ function confirma({ titulo, texto = '', lista = [], pie = '', aceptar, peligro =
     d.showModal();
     d.querySelector('button[value=no]').focus();
   });
+}
+
+/** «¿Quieres recibir lo que manden tus favoritos?» (A-186, como la app): una
+ * vez, al guardar el primer favorito. Los mensajes de los negocios y el regalo
+ * de cumpleaños vienen apagados y solo se encienden con un «sí» marcado aquí o
+ * en Ajustes › Notificaciones. «Ahora no» no cambia nada (solo no se vuelve a
+ * preguntar). Sin la migración de P02 (`messages_ask`), no sale. */
+let mensajesPreguntados = false;
+async function preguntaMensajesFavoritos() {
+  if (mensajesPreguntados || !YO) return;
+  mensajesPreguntados = true;
+  let c = null;
+  try { c = await llamar('my_consents', {}); } catch { return; }
+  if (c?.messages_ask !== true || document.querySelector('dialog[open]')) return;
+  const d = document.createElement('dialog');
+  d.className = 'dialogo';
+  d.setAttribute('aria-labelledby', 'fav-msj-t');
+  d.innerHTML = `<h2 id="fav-msj-t">${esc(t('¿Quieres recibir lo que manden tus favoritos?'))}</h2>
+    <form class="formu" novalidate>
+      <p class="muted">${esc(t('Los negocios que guardas pueden mandarte mensajes (novedades y ofertas para sus clientes) y algunos dan un regalo por tu cumpleaños. Vienen apagados: marca lo que quieras.'))}</p>
+      <label class="check"><input type="checkbox" name="mensajes"><span>${esc(t('Mensajes de los negocios'))}</span></label>
+      <label class="check"><input type="checkbox" name="cumple"><span>${esc(t('Regalo de cumpleaños'))}</span></label>
+      <p class="muted">${esc(t('Lo cambias cuando quieras en Ajustes → Notificaciones.'))}</p>
+      <div class="dialogo-botones">
+        <button type="button" class="pill" value="no">${esc(t('Ahora no'))}</button>
+        <button type="submit" class="pill accent">${esc(t('Guardar'))}</button>
+      </div>
+    </form>`;
+  document.body.appendChild(d);
+  const form = d.querySelector('form');
+  let respondido = false;
+  const responde = (m, b) => llamar('answer_favorite_messages', { p_messages: m, p_birthday: b });
+  d.querySelector('button[value=no]').onclick = () => d.close();
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    ocupado(form.querySelector('button[type=submit]'), async () => {
+      await responde(form.elements.mensajes.checked, form.elements.cumple.checked);
+      respondido = true;
+      toast(t('Guardado'));
+      d.close();
+    });
+  };
+  // Cerrar sin «Guardar» (×, Esc, «Ahora no»): no se vuelve a preguntar y no
+  // se apunta ningún «sí».
+  d.addEventListener('close', () => {
+    d.remove();
+    if (!respondido) responde(null, null).catch(() => {});
+  });
+  d.showModal();
+  d.querySelector('input[name=mensajes]').focus();
 }
 
 /** Antes de cambiar el correo o la contraseña en una cuenta con 2FA (los
@@ -2003,7 +2100,7 @@ RUTAS.registro = async (_p, params) => {
       ? 'Primero tu cuenta personal (la misma para la web y la app). Justo después das de alta tu negocio.'
       : 'Un minuto y estás dentro. Es la misma cuenta para la web y para la app.'))}</p>
     <form id="f" class="formu" novalidate>
-      <label>${esc(t('Nombre'))}<input name="name" autocomplete="name" maxlength="40" required></label>
+      <label>${esc(t('Nombre'))}<input name="name" autocomplete="name" maxlength="100" required></label>
       <label>${esc(t('Correo electrónico'))}<input name="email" type="email" autocomplete="email" required></label>
       <label>${esc(t('Contraseña'))}${campoClave('password', t('Contraseña'), 'new-password')}
         <small>${esc(t('Mínimo 8 caracteres'))}</small></label>
@@ -2018,7 +2115,6 @@ RUTAS.registro = async (_p, params) => {
     <p class="muted">${esc(t('¿Ya tienes cuenta?'))} <a href="${conSiguiente('entrar', siguiente)}">${esc(t('Entra'))}</a></p>`);
   botonGoogle(negocio ? '' : siguiente, negocio ? '/panel?alta=1' : '/cuenta');
   activaNacimiento($('#f').elements.birth);
-  casillaEstadisticasConErrores($('#f'));
   preCaptcha();
 
   $('#f').onsubmit = (e) => {
@@ -2028,7 +2124,7 @@ RUTAS.registro = async (_p, params) => {
     err.textContent = '';
     // Las mismas comprobaciones que la app (AuthForm).
     const ok = validaForm(form, {
-      name: VALIDA.requerido,
+      name: VALIDA.nombre,
       email: VALIDA.correo,
       password: VALIDA.clave,
       birth: VALIDA.nacimiento,
@@ -2728,6 +2824,8 @@ RUTAS.favoritos = async () => {
     <h2 class="seccion-t">${esc(EN ? (n === 1 ? '1 business in favourites' : `${n} businesses in favourites`)
       : (n === 1 ? '1 negocio en favoritos' : `${n} negocios en favoritos`))}</h2>
     <div class="olist fav-lista">${lista.map(filaNegocio).join('')}</div>`);
+  // Con favoritos y sin haber contestado (los de antes del 11-12, A-186).
+  if (lista.length) preguntaMensajesFavoritos();
   view.querySelectorAll('[data-quitar-fav]').forEach((boton) => {
     boton.addEventListener('click', async () => {
       const id = boton.getAttribute('data-quitar-fav');
@@ -2767,6 +2865,7 @@ RUTAS.seguir = async ([id], params, crudo) => {
   }))) return;
   const { puesto: sigue, yaEstaba } = await ponOQuita('favorites', 'business_id', id, quitar,
     () => llamar('toggle_favorite', { p_business_id: id }));
+  if (sigue && !yaEstaba) preguntaMensajesFavoritos();
   hecho({
     titulo: sigue ? t(yaEstaba ? 'Ya estaba en tus favoritos' : 'Añadido a favoritos') : t('Quitado de favoritos'),
     texto: sigue ? t('Te avisamos cuando publique algo nuevo.') : '',

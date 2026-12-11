@@ -1438,13 +1438,25 @@ async function boot() {
   try {
     const c = await rpc('my_consents');
     if (!c) { await sb.auth.signOut({ scope: 'local' }).catch(() => {}); return showLogin(); }
-    // Y sin nombre (entró con un código por correo): «¿Cómo te llamas?».
-    if (!c.terms_accepted_at || c.terms_outdated === true
+    // Y sin nombre (entró con un código por correo): «¿Cómo te llamas?». Y
+    // sin fecha de nacimiento (A-07): Klendar es solo para mayores de 18.
+    if (!c.terms_accepted_at || c.terms_outdated === true || c.has_birth_date === false
         || (c.has_display_name === false && !c.name_asked_at)) {
       location.href = `/cuenta/ultimo-paso?volver=${encodeURIComponent(rutaDeVuelta())}`;
       return;
     }
-  } catch { /* sin red: no se bloquea */ }
+    try { localStorage.setItem('klendar_cuenta_completa', ME.id); } catch { /* sin almacenamiento */ }
+  } catch {
+    // Sin red o un error (A-07): sigue solo una cuenta que este navegador ya
+    // vio completa (en «Tu cuenta» o aquí); otra va a «Un último paso», que
+    // dice «No hemos podido comprobar tu cuenta» con «Reintentar».
+    let completa = false;
+    try { completa = localStorage.getItem('klendar_cuenta_completa') === ME.id; } catch { /* sin almacenamiento */ }
+    if (!completa) {
+      location.href = `/cuenta/ultimo-paso?volver=${encodeURIComponent(rutaDeVuelta())}`;
+      return;
+    }
+  }
   $('#who').textContent = ME.email || ME.phone || '';
   // «Tus listas de RRPP» también desde el panel (revisión 3-12, A67): el
   // empleado de un local que es RRPP de otro no la encontraba. Como la app.

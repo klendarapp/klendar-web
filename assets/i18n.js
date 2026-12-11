@@ -240,7 +240,7 @@ function makeI18N(EN, opts = {}) {
   const t = (s) => (lang !== 'es' && typeof s === 'string' && (trad(s) || one(s))) || s;
 
   function setLang(next) {
-    try { localStorage.setItem('klendar_lang', next); } catch { /* sin permisos */ }
+    try { localStorage.setItem('klendar_lang', next); localStorage.removeItem('klendar_lang_auto'); } catch { /* sin permisos */ }
     // Un `?lang=` en la dirección ya no manda: se quita al recargar.
     try {
       const u = new URL(location.href);

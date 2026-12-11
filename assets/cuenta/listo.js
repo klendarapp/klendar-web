@@ -277,6 +277,7 @@ RUTAS.listo = async ([code]) => {
         return;
       }
       enCurso = false;
+      if (!antes) preguntaMensajesFavoritos(); // A-186: una vez, con el primer favorito
       mientras = await listoMientras(b).catch(() => mientras);
       const caja = $('#listo-mientras');
       if (caja) { caja.innerHTML = mientras; I18N.translate(caja); enganchaFav(b); }

@@ -528,15 +528,26 @@ function tarjetasBandeja(d, k, ctx) {
           return true;
         } },
         { t: en ? 'Keep…' : 'Mantener…', cls: 'ghost', fn: async () => {
+          // El porqué, de una lista (A-175): la base traduce estas frases a
+          // los 8 idiomas del aviso; se mandan siempre en español. La nota
+          // libre, si la hay, llega tal cual (sin traducir).
           const r = await modal({
             title: en ? 'Keep this no-show' : 'Mantener este «No vino»',
             intro: esc(`${x.offer_title || ''} · ${x.business_name || ''}`),
-            fields: [{ name: 'note', type: 'textarea', label: en ? 'Why (the person will read it)' : 'Por qué (lo leerá la persona)',
-              value: en ? 'The business confirms you didn’t come.' : 'El negocio confirma que no fuiste.' }],
+            fields: [
+              { name: 'why', type: 'select', label: en ? 'Why (the person will read it, in their language)' : 'Por qué (lo leerá la persona, en su idioma)',
+                value: 'El negocio confirma que no fuiste.', options: [
+                  ['El negocio confirma que no fuiste.', en ? 'The business confirms you didn’t come.' : 'El negocio confirma que no fuiste.'],
+                  ['No hemos encontrado nada que muestre que fuiste.', en ? 'We haven’t found anything showing that you went.' : 'No hemos encontrado nada que muestre que fuiste.'],
+                  ['La reserva no se anuló a tiempo.', en ? 'The booking wasn’t cancelled in time.' : 'La reserva no se anuló a tiempo.'],
+                ] },
+              { name: 'note', type: 'textarea', label: en ? 'Extra note (optional; it is sent as written, not translated)' : 'Nota más (opcional; llega tal cual, sin traducir)', value: '' },
+            ],
             submit: en ? 'Keep' : 'Mantener', danger: true,
           });
           if (!r) return false;
-          await rpc('admin_decide_no_show', { p_redemption: x.id, p_excuse: false, p_note: (r.note || '').slice(0, 500) || null });
+          const nota = [r.why, (r.note || '').trim()].filter(Boolean).join(' ');
+          await rpc('admin_decide_no_show', { p_redemption: x.id, p_excuse: false, p_note: nota.slice(0, 500) || null });
           return true;
         } },
       ],

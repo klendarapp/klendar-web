@@ -213,6 +213,8 @@
   const deHerramienta = /^\/(cuenta|panel)(\/|$)/.test(location.pathname);
   const leeIdioma = () => { try { const l = localStorage.getItem('klendar_lang'); return IDIOMAS.includes(l) ? l : null; } catch { return null; } };
   const ponIdioma = (l) => { try { localStorage.setItem('klendar_lang', l); } catch { /* sin almacenamiento */ } };
+  // Elegido a mano: ya no es «El del navegador» (A-39, `klendar_lang_auto`).
+  const eligeIdioma = (l) => { ponIdioma(l); try { localStorage.removeItem('klendar_lang_auto'); } catch { /* sin almacenamiento */ } };
   // Con sesión, el de la cuenta (lo guarda la app o «Ajustes»). En «Tu
   // cuenta» y el panel lo pone al día la propia herramienta, que lee la
   // cuenta de verdad (la sesión guardada puede ir atrasada).
@@ -327,7 +329,7 @@
     a.textContent = boton;
     a.style.whiteSpace = 'nowrap';
     a.style.flex = 'none';
-    a.addEventListener('click', () => { ponIdioma(nav); });
+    a.addEventListener('click', () => { eligeIdioma(nav); });
     const x = document.createElement('button');
     x.type = 'button';
     x.textContent = '×';
@@ -374,7 +376,7 @@
     const l = a.dataset.lang;
     if (!IDIOMAS.includes(l)) return;
     ev.preventDefault();
-    ponIdioma(l);
+    eligeIdioma(l);
     a.closest('details')?.removeAttribute('open');
     guardaEnCuenta(l).then(() => {
       if (deHerramienta) {
