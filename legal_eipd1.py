@@ -55,28 +55,12 @@ def version():
 # ════════════════════════════════════════════════════════════════════════════
 TERMINOS = {
     'es': [
-        ('<li>Debes tener al menos <strong>14 años</strong>. Los contenidos "+18" solo se muestran a mayores de 18: con '
-         'cuenta, según tu fecha de nacimiento; sin cuenta, si declaras que tienes 18 años o más. Si lo declaras sin '
-         'tenerlos, eres tú quien falta a estos términos. Conseguir un código, reservar o coger número de algo +18 '
-         'siempre pide cuenta y edad.</li>',
-         '<li>Klendar es solo para <strong>mayores de 18 años</strong>: debes tenerlos para crear una cuenta y para usar '
-         'Klendar sin cuenta. Si dices que los tienes sin tenerlos, eres tú quien falta a estos términos. Si detectamos '
-         'una cuenta de alguien menor de 18 años, la eliminamos. Algunas ofertas y eventos piden una edad mayor (por '
-         'ejemplo, +21 o +25): la comprueba el negocio en la puerta, no Klendar.</li>'),
         ('y solo pueden hacerlo personas mayores de 18 años con la fecha de nacimiento en su perfil (nunca el equipo '
          'del negocio)',
          'y pueden hacerlo todas las personas con cuenta (nunca el equipo del negocio)'),
         (' Si habla de alcohol o tabaco, solo pueden aceptarlo los mayores de 18.', ''),
     ],
     'en': [
-        ('<li>You must be at least <strong>14 years old</strong>. "18+" content is only shown to people over 18: with an '
-         'account, based on your date of birth; without an account, if you state that you are 18 or over. If you state '
-         'it without being so, you are the one breaching these terms. Getting a code, booking or joining the queue for '
-         'anything 18+ always requires an account and the right age.</li>',
-         '<li>Klendar is only for people aged <strong>18 or over</strong>: you must be 18 to create an account and to use '
-         'Klendar without one. If you say you are 18 without being so, you are the one breaching these terms. If we '
-         'detect an account belonging to someone under 18, we delete it. Some offers and events require an older age '
-         '(for example, 21+ or 25+): the business checks it at the door, not Klendar.</li>'),
         ('and only people aged 18 or over with their date of birth in their profile can enter (never the business\'s '
          'team)',
          'and everyone with an account can enter (never the business\'s team)'),
@@ -90,8 +74,6 @@ TERMINOS = {
 PRIVACIDAD = {
     'es': [
         # Edad 18
-        ('verificar la edad mínima (14 años) y el acceso a contenidos para mayores de 18;',
-         'comprobar que tienes 18 años o más;'),
         ('Ejecución del contrato (art. 6.1.b RGPD); obligación legal para la edad (art. 6.1.c; art. 7 LOPDGDD)',
          'Ejecución del contrato (art. 6.1.b RGPD), que exige tener 18 años'),
         ('. Para comprobar la edad usamos la fecha de nacimiento de tu perfil</td>', '</td>'),
@@ -114,19 +96,6 @@ PRIVACIDAD = {
          'se publica, no se publica'),
         ('tu idioma, si usas la app o la web y si consta que eres mayor de edad.',
          'tu idioma y si usas la app o la web.'),
-        ('<h2>4. Menores</h2>\n<p>La edad mínima para usar Klendar es de <strong>14 años</strong>. Los contenidos marcados '
-         'como "+18" (locales de ocio nocturno, alcohol) solo se muestran a quien es mayor de 18 años: con cuenta, según '
-         'la fecha de nacimiento que indicaste; sin cuenta, si respondes «Tengo 18 años o más» a la pregunta que te '
-         'hacemos una vez. Esa respuesta se guarda solo en tu móvil o en tu navegador; se envía con cada consulta para '
-         'saber qué enseñarte, pero no la guardamos ni la asociamos a ti. Con cuenta manda siempre tu fecha de '
-         'nacimiento: si eres menor, no verás nada +18 aunque en ese dispositivo se respondiera otra cosa. Si detectamos '
-         'una cuenta de un menor de 14 años, la eliminaremos.</p>',
-         '<h2>4. Menores de edad</h2>\n<p>Klendar es solo para <strong>mayores de 18 años</strong>. Para crear una cuenta '
-         'te pedimos la fecha de nacimiento y no la aceptamos si tienes menos de 18. Sin cuenta, te preguntamos una vez '
-         'si tienes 18 años; si dices que no, no puedes usar Klendar. Esa respuesta se guarda solo en tu móvil o en tu '
-         'navegador y no la guardamos ni la asociamos a ti. Si detectamos una cuenta de alguien menor de 18 años, la '
-         'eliminamos. Si crees que alguien menor tiene cuenta, escríbenos a '
-         '<a href="mailto:info@klendar.app">info@klendar.app</a>.</p>'),
         # PA-17
         ('tus opciones «Que mis amigos vean mis planes» y «Mostrar los planes a los que he ido con cada amigo» y las '
          'personas que bloqueas',
@@ -150,8 +119,6 @@ PRIVACIDAD = {
          'usarlas para nada más.</td>'),
     ],
     'en': [
-        ('verify the minimum age (14) and access to 18+ content;',
-         'check that you are 18 or over;'),
         ('Performance of a contract (art. 6(1)(b) GDPR); legal obligation for age (art. 6(1)(c); art. 7 LOPDGDD)',
          'Performance of a contract (art. 6(1)(b) GDPR), which requires being 18'),
         ('. To check your age we use the date of birth in your profile</td>', '</td>'),
@@ -174,19 +141,6 @@ PRIVACIDAD = {
          'it is published, not published'),
         ('your language, whether you use the app or the website, and whether you are recorded as being of age.',
          'your language and whether you use the app or the website.'),
-        ('<h2>4. Minors</h2>\n<p>The minimum age to use Klendar is <strong>14</strong>. Content marked "18+" (nightlife '
-         'venues, alcohol) is only shown to people over 18: with an account, based on the date of birth you gave; '
-         'without an account, if you answer “I\'m 18 or over” to the question we ask once. That answer is stored only on '
-         'your phone or in your browser; it is sent with each request so we know what to show you, but we don\'t store '
-         'it or link it to you. With an account, your date of birth always applies: if you\'re under 18 you won\'t see '
-         'anything 18+ even if a different answer was given on that device. If we detect an account belonging to '
-         'someone under 14, we will delete it.</p>',
-         '<h2>4. Minors</h2>\n<p>Klendar is only for people aged <strong>18 or over</strong>. To create an account we ask '
-         'for your date of birth and don\'t accept it if you are under 18. Without an account, we ask you once whether '
-         'you are 18; if you say no, you can\'t use Klendar. That answer is stored only on your phone or in your browser '
-         'and we don\'t store it or link it to you. If we detect an account belonging to someone under 18, we delete '
-         'it. If you think someone under 18 has an account, write to us at '
-         '<a href="mailto:info@klendar.app">info@klendar.app</a>.</p>'),
         ('your “Let my friends see my plans” and “Show the plans I\'ve been to with each friend” settings and the people '
          'you block',
          'your “Let my friends see my plans” setting (and when you chose it) and the people you block'),

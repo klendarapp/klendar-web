@@ -7,9 +7,11 @@ Revisión de diciembre, Grupo 5 (M1 y M9):
     Aquí: ningún «14» como edad (`14 años`, `mínimo 14`, `14 or older`, `14 anys`,
     `14 anos`, `14 urte`, `14 ans`, `14 anni`, `14 Jahre`…) en lo que se publica:
     los JS y JSON de assets/, panel/, admin/ y functions/, y las páginas .html de
-    la raíz y de cada idioma (también las legales ya generadas). No mira las
-    fuentes de los textos legales (build_legal.py, legal_*.py, legal_idiomas/):
-    esas solo se cambian con su aprobación.
+    la raíz y de cada idioma (también las legales ya generadas). Desde A-138
+    (P02, 11-12) también las fuentes de los textos legales (build_legal.py,
+    legal_*.py, legal_idiomas/): el texto de 18 años ya está en la base de
+    build_legal.py y no en una sustitución de legal_eipd1.py, y las
+    traducciones del texto viejo se han quitado.
   - M9: en «Tu cuenta», los enlaces a Términos y Privacidad se montaban como
     `${pre}/terminos`: en catalán salía /ca/terminos, que da 404 (la buena es
     /ca/termes). Aquí:
@@ -97,7 +99,10 @@ def linea(texto: str, pos: int) -> int:
 
 
 # ── M1: ningún «14» como edad ──────────────────────────────────────────────
-for p in publicados('assets', 'panel', 'admin', 'functions', 'widget.js', ext=('.js', '.json', '.mjs')) + paginas_html():
+# A-138 (P02, 11-12): también las fuentes de los textos legales (build_legal.py,
+# legal_*.py y legal_idiomas/), para que el «14» no vuelva al regenerarlos.
+FUENTES_LEGALES = [ROOT / 'build_legal.py', *sorted(ROOT.glob('legal_*.py')), *sorted((ROOT / 'legal_idiomas').glob('*.json'))]
+for p in publicados('assets', 'panel', 'admin', 'functions', 'widget.js', ext=('.js', '.json', '.mjs')) + paginas_html() + FUENTES_LEGALES:
     t = p.read_text(encoding='utf-8', errors='replace')
     vistas: set[int] = set()  # una vez por línea, aunque casen varias formas
     for rx in EDAD_14:
