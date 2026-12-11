@@ -9,6 +9,9 @@
 //          revisión», «Ha pedido revisión…», «Volver a publicar…» y
 //          «Mantener retirado…» (con nota), y sin la migración, qué falta;
 //          el panel enseña «Retirada por Klendar» en una novedad retirada.
+//   G1-G2  «Destacada» ya no dice que el negocio ha pagado: Klendar la
+//          destaca sin cobrar (es, en y los 6 diccionarios), y sigue «Hoy
+//          nadie paga por salir antes».
 //
 // Sin Supabase ni navegador: las funciones sueltas, con lo justo alrededor.
 //
@@ -141,6 +144,20 @@ const i18nAdmin = lee('admin/i18n.js');
   const panel = lee('panel/panel.js');
   ok('G4-G2. el panel enseña «Retirada por Klendar» en una novedad retirada', /p\.moderation_status === 'removed' \? ' <span class="tag st-rejected">Retirada por Klendar<\/span>'/.test(panel)
     && lee('panel/i18n.js').includes('"Retirada por Klendar": "Removed by Klendar"'));
+}
+
+// ── G1-G2 · «Destacada» sin pago ───────────────────────────────────────────
+{
+  const views = lee('functions/_lib/views.js');
+  ok('G1-G2. la ficha ya no dice que el negocio ha pagado', !/pagado por destacar|paid to feature/.test(views)
+    && views.includes("boosted: 'Klendar la ha destacado unos días, sin cobrar al negocio.'")
+    && views.includes("boosted: 'Klendar is featuring it for a few days, without charging the business.'"));
+  ok('G1-G2. sigue «Hoy nadie paga por salir antes»', views.includes('Hoy nadie paga por salir antes.'));
+  for (const l of ['ca', 'gl', 'eu', 'fr', 'de', 'it']) {
+    const d = lee(`functions/_lib/i18n/${l}.js`), w = lee(`assets/web-i18n/${l}.js`);
+    ok(`G1-G2. ${l}: traducida y sin la frase vieja`, d.includes('"Klendar la ha destacado unos días, sin cobrar al negocio."')
+      && !d.includes('pagado por destacar') && w.includes('"Klendar la ha destacado unos días, sin cobrar al negocio."') && !w.includes('pagado por destacar'));
+  }
 }
 
 console.log(fallos ? `\n${fallos} fallo(s).` : '\nTodo bien.');
