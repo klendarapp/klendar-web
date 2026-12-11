@@ -1,4 +1,5 @@
 import { enDe, rx } from './traduce.js';
+import { esOEn } from './idioma.js';
 // «Tus planes en tu calendario»: el .ics de suscripción (`/cal/<token>.ics`).
 //
 // La base dice qué entra (`calendar_feed`, migración 20261120100001 de la
@@ -12,6 +13,13 @@ import { enDe, rx } from './traduce.js';
 //   Canarias, las únicas que pone hoy `zone_for`, con sus reglas; para
 //   cualquier otra, en UTC (siempre correcta, sin depender de la zona).
 // - Líneas de 75 octetos como mucho (RFC 5545 §3.1) y CRLF.
+// - Sitio sensible (centro sanitario, entidad…: `sensitive`, migración
+//   20261299800600 de la app): «Plan en Klendar» con la hora y nada más; ni
+//   título, ni negocio, ni lugar, ni el enlace a la publicación. Un
+//   calendario se comparte con la pareja o el trabajo y avisa en la pantalla
+//   de bloqueo. La base ya no manda esos datos; aquí, por si acaso, tampoco
+//   se pintan.
+// - En los 8 idiomas (`locale`; una base de antes solo manda `lang`, es/en).
 //
 // Sin dependencias: se usa igual en Cloudflare y en node (pruebas).
 
@@ -45,6 +53,8 @@ const TEXTOS = {
     saved: 'Guardado en Planes.',
     organiza: (b) => `Organiza: ${b}.`,
     ver: 'Míralo en Klendar',
+    plan: 'Plan en Klendar',
+    verPlan: 'Míralo en Planes, en Klendar',
   },
   en: {
     nombre: 'Klendar · Your plans',
@@ -56,7 +66,93 @@ const TEXTOS = {
     saved: 'Saved in Plans.',
     organiza: (b) => `Hosted by ${b}.`,
     ver: 'See it on Klendar',
+    plan: 'Plan on Klendar',
+    verPlan: 'See it in Plans on Klendar',
   },
+  ca: {
+    nombre: 'Klendar · Els teus plans',
+    desc: 'El que tens a Plans a Klendar: esdeveniments on vas, reserves, codis i dates de les sèries que segueixes.',
+    reservation: (n) => (n > 1 ? `Tens ${n} places reservades.` : 'Tens plaça reservada.'),
+    codeUsed: 'Ja has fet servir el codi.',
+    code: 'Tens el codi: és a «Els teus codis».',
+    going: 'Hi vas.',
+    saved: 'Desat a Plans.',
+    organiza: (b) => `Organitza: ${b}.`,
+    ver: 'Mira-ho a Klendar',
+    plan: 'Pla a Klendar',
+    verPlan: 'Mira-ho a Plans, a Klendar',
+  },
+  gl: {
+    nombre: 'Klendar · Os teus plans',
+    desc: 'O que tes en Plans en Klendar: eventos aos que vas, reservas, códigos e datas das series que segues.',
+    reservation: (n) => (n > 1 ? `Tes ${n} prazas reservadas.` : 'Tes praza reservada.'),
+    codeUsed: 'Xa usaches o código.',
+    code: 'Tes o código: está en «Os teus códigos».',
+    going: 'Vas.',
+    saved: 'Gardado en Plans.',
+    organiza: (b) => `Organiza: ${b}.`,
+    ver: 'Míralo en Klendar',
+    plan: 'Plan en Klendar',
+    verPlan: 'Míralo en Plans, en Klendar',
+  },
+  eu: {
+    nombre: 'Klendar · Zure planak',
+    desc: 'Klendarreko Planak atalean duzuna: joaten zaren ekitaldiak, erreserbak, kodeak eta jarraitzen dituzun serieen datak.',
+    reservation: (n) => (n > 1 ? `${n} plaza dituzu erreserbatuta.` : 'Plaza bat duzu erreserbatuta.'),
+    codeUsed: 'Kodea erabili duzu jada.',
+    code: 'Kodea baduzu: «Zure kodeak» atalean dago.',
+    going: 'Bazoaz.',
+    saved: 'Planak atalean gordeta.',
+    organiza: (b) => `Antolatzailea: ${b}.`,
+    ver: 'Ikusi Klendarren',
+    plan: 'Klendarreko plana',
+    verPlan: 'Ikusi Klendarreko Planak atalean',
+  },
+  fr: {
+    nombre: 'Klendar · Tes plans',
+    desc: 'Ce que tu as dans Plans sur Klendar : événements où tu vas, réservations, codes et dates des séries que tu suis.',
+    reservation: (n) => (n > 1 ? `Tu as ${n} places réservées.` : 'Tu as une place réservée.'),
+    codeUsed: 'Tu as déjà utilisé le code.',
+    code: 'Tu as le code : il est dans « Tes codes ».',
+    going: 'Tu y vas.',
+    saved: 'Enregistré dans Plans.',
+    organiza: (b) => `Organisé par ${b}.`,
+    ver: 'Vois-le sur Klendar',
+    plan: 'Plan sur Klendar',
+    verPlan: 'Vois-le dans Plans sur Klendar',
+  },
+  de: {
+    nombre: 'Klendar · Deine Pläne',
+    desc: 'Was du in „Pläne“ bei Klendar hast: Events, zu denen du gehst, Reservierungen, Codes und Termine der Reihen, denen du folgst.',
+    reservation: (n) => (n > 1 ? `Du hast ${n} Plätze reserviert.` : 'Du hast einen Platz reserviert.'),
+    codeUsed: 'Du hast den Code schon benutzt.',
+    code: 'Du hast den Code: Er ist unter „Deine Codes“.',
+    going: 'Du bist dabei.',
+    saved: 'In „Pläne“ gespeichert.',
+    organiza: (b) => `Veranstaltet von ${b}.`,
+    ver: 'Sieh es dir bei Klendar an',
+    plan: 'Plan bei Klendar',
+    verPlan: 'Sieh es dir in „Pläne“ bei Klendar an',
+  },
+  it: {
+    nombre: 'Klendar · I tuoi piani',
+    desc: 'Quello che hai in Piani su Klendar: eventi a cui vai, prenotazioni, codici e date delle serie che segui.',
+    reservation: (n) => (n > 1 ? `Hai ${n} posti prenotati.` : 'Hai un posto prenotato.'),
+    codeUsed: 'Hai già usato il codice.',
+    code: 'Hai il codice: è in «I tuoi codici».',
+    going: 'Ci vai.',
+    saved: 'Salvato in Piani.',
+    organiza: (b) => `Organizza: ${b}.`,
+    ver: 'Guardalo su Klendar',
+    plan: 'Piano su Klendar',
+    verPlan: 'Guardalo in Piani su Klendar',
+  },
+};
+
+/** El idioma del .ics: `locale` (8 idiomas) o, de una base de antes, `lang`. */
+export const idiomaIcs = (datos) => {
+  const l = String(datos?.locale || datos?.lang || 'es').toLowerCase();
+  return TEXTOS[l] ? l : 'es';
 };
 
 /** Texto de una propiedad (RFC 5545 §3.3.11). */
@@ -117,8 +213,11 @@ const secuencia = (iso) => Math.max(0, Math.floor((Date.parse(iso || 0) - Date.U
  * @param {{base?: string, ahora?: Date}} [op]
  */
 export function icsDePlanes(datos, { base = 'https://klendar.app', ahora = new Date() } = {}) {
-  const lang = datos?.lang === 'en' ? 'en' : 'es';
+  const lang = idiomaIcs(datos);
   const T = TEXTOS[lang];
+  // Las direcciones: las del idioma si tiene páginas públicas; si no, las
+  // de su idioma de reserva (inglés o español), como el resto de la web.
+  const enUrl = enDe(lang) || (esOEn(lang) === 'en' ? 'en' : '');
   const items = Array.isArray(datos?.items) ? datos.items : [];
   const zonas = [...new Set(items.map((i) => i.time_zone).filter((z) => ZONAS[z]))];
   const stamp = utcIcs(ahora.toISOString());
@@ -142,12 +241,16 @@ export function icsDePlanes(datos, { base = 'https://klendar.app', ahora = new D
   for (const i of items) {
     if (!i?.id || !i.starts_at || !i.ends_at) continue;
     const tz = i.time_zone || 'Europe/Madrid';
-    const url = `${base}${rx(enDe(lang), '', '/en')}/o/${i.id}`;
+    const sensible = i.sensitive === true;
+    const inicio = `${base}${rx(enUrl, '', '/en')}`;
+    const url = `${inicio}/o/${i.id}`;
     const estado = i.how === 'reservation' ? T.reservation(i.seats || 1)
       : i.how === 'code' ? (i.code_used ? T.codeUsed : T.code)
         : i.how === 'going' ? T.going : T.saved;
-    const lugar = [i.place, i.address].filter(Boolean).filter((v, k, a) => a.indexOf(v) === k).join(', ');
-    const desc = [estado, i.business && i.business !== i.place ? T.organiza(i.business) : '', `${T.ver}: ${url}`]
+    const lugar = sensible ? ''
+      : [i.place, i.address].filter(Boolean).filter((v, k, a) => a.indexOf(v) === k).join(', ');
+    const desc = (sensible ? [estado, `${T.verPlan}: ${inicio}`]
+      : [estado, i.business && i.business !== i.place ? T.organiza(i.business) : '', `${T.ver}: ${url}`])
       .filter(Boolean).join('\n');
     lineas.push(
       'BEGIN:VEVENT',
@@ -157,10 +260,10 @@ export function icsDePlanes(datos, { base = 'https://klendar.app', ahora = new D
       `SEQUENCE:${secuencia(i.updated_at)}`,
       fecha('DTSTART', i.starts_at, tz),
       fecha('DTEND', i.ends_at, tz),
-      `SUMMARY:${textoIcs(i.title || 'Klendar')}`,
+      `SUMMARY:${textoIcs(sensible ? T.plan : i.title || 'Klendar')}`,
       ...(lugar ? [`LOCATION:${textoIcs(lugar)}`] : []),
-      ...(Number.isFinite(i.lat) && Number.isFinite(i.lng) ? [`GEO:${i.lat.toFixed(6)};${i.lng.toFixed(6)}`] : []),
-      `URL:${url}`,
+      ...(!sensible && Number.isFinite(i.lat) && Number.isFinite(i.lng) ? [`GEO:${i.lat.toFixed(6)};${i.lng.toFixed(6)}`] : []),
+      ...(sensible ? [] : [`URL:${url}`]),
       `DESCRIPTION:${textoIcs(desc)}`,
       `STATUS:${i.how === 'saved' ? 'TENTATIVE' : 'CONFIRMED'}`,
       `TRANSP:${i.how === 'saved' ? 'TRANSPARENT' : 'OPAQUE'}`,
