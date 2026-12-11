@@ -3555,7 +3555,7 @@ RUTAS.gustos = async (_p, params) => {
   fg.addEventListener('submit', (ev) => {
     ev.preventDefault();
     $('#err').textContent = '';
-    if (elegidas.length < 3) { $('#err').textContent = t('Elige al menos 3'); return; }
+    if (elegidas.length < 1) { $('#err').textContent = t('Elige al menos una'); return; }
     ocupado($('#g-guardar'), async () => {
       await guarda(elegidas, ciudad);
       listo(t('Guardado'));
