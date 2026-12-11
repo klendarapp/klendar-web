@@ -12,6 +12,7 @@
 //   A-64  ¿Qué? con «Buscar: bar, peluquería…» entre los tipos.
 //   A-56  Un evento sin hora de fin: el .ics, «cierre (03:00)» y la historia.
 //   A-60  Los gustos, de 1 a 5 (como la app).
+//   A-202 «Lo que has ahorrado» explica el tope del «precio de antes».
 //   A-145 «Hoy llueve: primero, planes bajo techo · Quitar» y el texto del enlace de amigo.
 //   A-57  «Hoy no abro» se ve también sin horario y en un organizador.
 //   A-65  «Planes con niños»: sin negocios parados por impago ni sin
@@ -205,6 +206,16 @@ const cuenta = lee('assets/cuenta/cuenta.js');
   const f = 'Hazte mi amigo en Klendar y podremos invitarnos a planes: {url}';
   const faltan = IDIOMAS.filter((l) => !lee(`assets/cuenta/i18n/${l}.js`).includes(JSON.stringify(f)));
   ok('A-145. el enlace de amigo en los 8 idiomas', !faltan.length, faltan.join(', '));
+}
+
+// ── A-202 · el tope de «Lo que has ahorrado» ─────────────────────────────
+{
+  const ah = lee('assets/cuenta/ahorro.js');
+  const f = 'Tampoco suma un precio de antes fuera de lo normal: más de 500 €, o más de 10 veces lo pagado si pasa de 100 €.';
+  ok('A-202. «¿Cómo se calcula?» dice el tope', ah.includes(f) && ah.includes("over 10 times what you paid if it's above €100"));
+  const m = ah.match(/: '(Es aproximado\.[^']*)'/);
+  const faltan = m ? IDIOMAS.filter((l) => !lee(`assets/cuenta/i18n/${l}.js`).includes(JSON.stringify(m[1]))) : ['es'];
+  ok('A-202. en los 8 idiomas', !faltan.length, faltan.join(', '));
 }
 
 if (fallos) {

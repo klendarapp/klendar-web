@@ -61,8 +61,8 @@ RUTAS.ahorro = async () => {
   const items = s.items || [];
   const sinPrecio = s.unpriced || 0;
   const como = EN
-    ? "It's approximate. For each validated redemption, we take what you paid away from the previous price the business gave, times the places. Anything without a previous price (2-for-1, free with no price or other offers) doesn't count. We don't know what else you spent at the venue. The month is the venue's local month."
-    : 'Es aproximado. Por cada canje validado, restamos lo que pagaste del precio de antes que indicó el negocio, por las plazas. Lo que no tiene precio de antes (2x1, gratis sin precio u otras ofertas) no suma. Lo que gastaste aparte en el local no lo sabemos. El mes es el de la hora del local.';
+    ? "It's approximate. For each validated redemption, we take what you paid away from the previous price the business gave, times the places. Anything without a previous price (2-for-1, free with no price or other offers) doesn't count. A previous price that's out of the ordinary doesn't count either: over €500, or over 10 times what you paid if it's above €100. We don't know what else you spent at the venue. The month is the venue's local month."
+    : 'Es aproximado. Por cada canje validado, restamos lo que pagaste del precio de antes que indicó el negocio, por las plazas. Lo que no tiene precio de antes (2x1, gratis sin precio u otras ofertas) no suma. Tampoco suma un precio de antes fuera de lo normal: más de 500 €, o más de 10 veces lo pagado si pasa de 100 €. Lo que gastaste aparte en el local no lo sabemos. El mes es el de la hora del local.';
   pinta(`${migas}
     <h1>${esc(tituloPagina)}</h1>
     <div class="ticket ahorro-cifra" style="text-align:left">
