@@ -1569,7 +1569,8 @@ async function ajustesNotificaciones() {
     // «Avísame cuando haya sitio» (aforo en directo): llega aunque sean
     // horas de silencio, porque lo has pedido tú esa noche.
     sw('sitio', 'Cuando haya sitio', prefs.notify_room !== false, 'Cuando pides «Avísame cuando haya sitio» en un local lleno. Llega aunque estés en horas de silencio, porque lo has pedido tú.'),
-    sw('cerca', 'Ofertas cerca de ti', prefs.notify_nearby, 'Como mucho 3 al día'),
+    // Comparte el tope de 3 con «Avísame si…» (P08, A-49).
+    sw('cerca', 'Ofertas cerca de ti', prefs.notify_nearby, 'Como mucho 3 al día, junto con «Avísame si…»'),
   ].join('')}
         <div id="cerca-mas"${prefs.notify_nearby ? '' : ' hidden'}>
           <p class="muted nota" id="cerca-nota" hidden>${esc(t('Ahora no te llegan: no sabemos dónde estás. Abre la app de Klendar de vez en cuando para que lo sepamos (guardamos solo la última posición, 7 días).'))}</p>
@@ -1746,14 +1747,13 @@ function editorPalabras(caja, datos) {
     const max = d?.max || 10;
     const z = d?.area || {};
     const km = distancia(z.radius_m || 1000);
+    // El tope de 3 al día es junto con «Ofertas cerca de ti» (P08, A-49).
     const zona = z.how === 'nearby'
-      ? (EN ? `We’ll let you know when something within ${km} matches (your “Offers near you” distance). At most 3 a day.`
-        : `Te avisamos cuando algo a ${km} encaje (la distancia de «Ofertas cerca de ti»). Como mucho 3 al día.`)
+      ? t('Te avisamos cuando algo a {km} encaje (la distancia de «Ofertas cerca de ti»). Como mucho 3 al día, contando también «Ofertas cerca de ti».').replace('{km}', km)
       : z.how === 'city'
-        ? (EN ? `We’ll let you know when something in ${z.city} matches (your city). At most 3 a day.`
-          : `Te avisamos cuando algo en ${z.city} encaje (tu ciudad). Como mucho 3 al día.`)
+        ? t('Te avisamos cuando algo en {city} encaje (tu ciudad). Como mucho 3 al día, contando también «Ofertas cerca de ti».').replace('{city}', z.city)
         : z.how === 'around'
-          ? t('Te avisamos cuando algo a 5 km de donde estés encaje. Como mucho 3 al día.')
+          ? t('Te avisamos cuando algo a 5 km de donde estés encaje. Como mucho 3 al día, contando también «Ofertas cerca de ti».')
           : t('Para avisarte necesitamos saber por dónde andas: activa «Ofertas cerca de ti» o elige tu ciudad en Ajustes → Lo que ves → Tus gustos.');
     caja.innerHTML = `
       <p class="muted nota">${esc(zona)}</p>

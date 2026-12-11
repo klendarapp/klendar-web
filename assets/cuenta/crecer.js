@@ -268,7 +268,8 @@ function resultadoPedido(r) {
 }
 
 // ── Lo que has pedido ──────────────────────────────────────────────────────
-const ESTADO_PEDIDO = { waiting: 'Esperando', live: 'Ya está en Klendar', closed: 'No va a estar' };
+// gone: llegó y ya no está (cerró, de baja o en revisión; P08, A-206).
+const ESTADO_PEDIDO = { waiting: 'Esperando', live: 'Ya está en Klendar', closed: 'No va a estar', gone: 'Estuvo en Klendar' };
 
 RUTAS.pedidos = async () => {
   if (!exigeSesion('pedidos')) return;
@@ -294,12 +295,12 @@ RUTAS.pedidos = async () => {
     const estado = t(ESTADO_PEDIDO[x.status] || 'Esperando');
     const live = x.status === 'live' && x.business_id;
     return `<div class="aviso pedido">
-      <b>${esc(x.name)}</b>
+      <b>${esc((live || x.status === 'gone') && x.business_name ? x.business_name : x.name)}</b>
       ${x.place || x.address ? `<span>${esc([x.place, x.address].filter(Boolean).join(' · '))}</span>` : ''}
       <small><span class="tag ${live ? 'tag-tinta' : 'off'}">${esc(estado)}</span>${x.status === 'waiting' ? ` ${esc(personas(x))}` : ''} · <span class="muted">${esc(fecha(x.created_at, { day: 'numeric', month: 'short', year: 'numeric' }))}</span></small>
       ${live || x.status !== 'live' ? `<span class="acciones">
         ${live ? `<a class="pill" href="${esc(fichaNegocio(x.business_slug, x.business_id))}">${esc(t('Ver su ficha'))}</a>` : ''}
-        ${x.status !== 'live' ? `<button type="button" class="pill" data-retirar="${esc(x.id)}" data-nombre="${esc(x.name)}" data-estado="${esc(x.status)}">${esc(t(x.status === 'closed' ? 'Quitar de la lista' : 'Retirar'))}</button>` : ''}
+        ${x.status !== 'live' ? `<button type="button" class="pill" data-retirar="${esc(x.id)}" data-nombre="${esc(x.name)}" data-estado="${esc(x.status)}">${esc(t(x.status === 'closed' || x.status === 'gone' ? 'Quitar de la lista' : 'Retirar'))}</button>` : ''}
       </span>` : ''}
     </div>`;
   };
@@ -321,7 +322,7 @@ RUTAS.pedidos = async () => {
     <p class="muted nota-pedir">${esc(t('Nadie ve quién pide qué: el negocio solo sabrá cuántas personas lo piden. Los avisos se apagan en Ajustes → Notificaciones.'))}</p>`);
 
   $$('[data-retirar]').forEach((b) => b.addEventListener('click', async () => {
-    const cerrado = b.dataset.estado === 'closed';
+    const cerrado = b.dataset.estado === 'closed' || b.dataset.estado === 'gone';
     if (!(await confirma({
       titulo: EN ? `${cerrado ? 'Remove' : 'Withdraw'} “${b.dataset.nombre}”?` : `¿${cerrado ? 'Quitar' : 'Retirar'} «${b.dataset.nombre}»?`,
       texto: cerrado ? t('Saldrá de tu lista.') : t('Dejarás de contar entre quienes lo piden y no te avisaremos si llega.'),

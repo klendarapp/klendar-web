@@ -4,6 +4,10 @@
 //   A-09  «Dejar de compartir» pone en pausa los avisos «Donde esté» y lo
 //         dice (también en «Avísame si…», con `sharing` de
 //         my_nearby_location; sin la migración, el texto de antes).
+//   A-49  «Ofertas cerca de ti» y «Avísame si…» comparten el tope de 3 al
+//         día, y lo dicen los dos.
+//   A-206 «Lo que has pedido»: un local que llegó y ya no está, «Estuvo en
+//         Klendar» (gone), con «Quitar de la lista» y sin enlace a su ficha.
 //
 // Sin Supabase ni navegador: el código y los diccionarios, con lo justo.
 //
@@ -41,6 +45,36 @@ const cuenta = lee('assets/cuenta/cuenta.js');
     const faltan = enTodos(f);
     ok(`A-09. en los 8 idiomas: «${f.slice(0, 40)}…»`, !faltan.length, faltan.join(', '));
   }
+}
+
+// ── A-49 · el tope de 3 al día, compartido ──────────────────────────────────
+{
+  const frases = [
+    'Como mucho 3 al día, junto con «Avísame si…»',
+    'Te avisamos cuando algo a {km} encaje (la distancia de «Ofertas cerca de ti»). Como mucho 3 al día, contando también «Ofertas cerca de ti».',
+    'Te avisamos cuando algo en {city} encaje (tu ciudad). Como mucho 3 al día, contando también «Ofertas cerca de ti».',
+    'Te avisamos cuando algo a 5 km de donde estés encaje. Como mucho 3 al día, contando también «Ofertas cerca de ti».',
+  ];
+  ok('A-49. «Ofertas cerca de ti» dice que el tope es junto con «Avísame si…»',
+    cuenta.includes(`sw('cerca', 'Ofertas cerca de ti', prefs.notify_nearby, '${frases[0]}')`));
+  ok('A-49. las tres zonas de «Avísame si…» lo dicen, traducidas (no solo en inglés)',
+    frases.slice(1).every((f) => cuenta.includes(`t('${f}')`)) && !cuenta.includes('(your city). At most 3 a day.`'));
+  for (const f of frases) {
+    const faltan = enTodos(f);
+    ok(`A-49. en los 8 idiomas: «${f.slice(0, 40)}…»`, !faltan.length, faltan.join(', '));
+  }
+}
+
+// ── A-206 · «Estuvo en Klendar» ─────────────────────────────────────────────
+{
+  const crecer = lee('assets/cuenta/crecer.js');
+  ok("A-206. ESTADO_PEDIDO conoce 'gone'", /gone: 'Estuvo en Klendar'/.test(crecer));
+  ok('A-206. con gone, «Quitar de la lista» y sin «Ver su ficha»',
+    crecer.includes("x.status === 'closed' || x.status === 'gone' ? 'Quitar de la lista' : 'Retirar'")
+    && crecer.includes("const live = x.status === 'live' && x.business_id;")
+    && crecer.includes("b.dataset.estado === 'closed' || b.dataset.estado === 'gone'"));
+  const faltan = enTodos('Estuvo en Klendar');
+  ok('A-206. «Estuvo en Klendar» en los 8 idiomas', !faltan.length, faltan.join(', '));
 }
 
 if (fallos) {

@@ -2,6 +2,12 @@
 'use strict';
 
 const APP_EN = {
+  // P08 · A-49 y A-206: el tope de 3 compartido; «Estuvo en Klendar»
+  "Como mucho 3 al día, junto con «Avísame si…»": "At most 3 a day, together with “Tell me when…”",
+  "Te avisamos cuando algo a {km} encaje (la distancia de «Ofertas cerca de ti»). Como mucho 3 al día, contando también «Ofertas cerca de ti».": "We’ll let you know when something within {km} matches (your “Offers near you” distance). At most 3 a day, counting “Offers near you” too.",
+  "Te avisamos cuando algo en {city} encaje (tu ciudad). Como mucho 3 al día, contando también «Ofertas cerca de ti».": "We’ll let you know when something in {city} matches (your city). At most 3 a day, counting “Offers near you” too.",
+  "Te avisamos cuando algo a 5 km de donde estés encaje. Como mucho 3 al día, contando también «Ofertas cerca de ti».": "We’ll let you know when something within 5 km of where you are matches. At most 3 a day, counting “Offers near you” too.",
+  "Estuvo en Klendar": "Was on Klendar",
   // P08 · A-09: «Dejar de compartir» pone en pausa los avisos «Donde esté»
   "Borramos tu última posición y desactivamos «Ofertas cerca de ti». Tus avisos «Donde esté» quedan en pausa hasta que vuelvas a compartir.": "We delete your last position and turn off “Offers near you”. Your “Wherever I am” alerts stay paused until you share again.",
   "Tus avisos «Donde esté» están en pausa porque dejaste de compartir tu ubicación. Vuelven en cuanto la compartas otra vez desde la app de Klendar.": "Your “Wherever I am” alerts are paused because you stopped sharing your location. They come back as soon as you share it again from the Klendar app.",
