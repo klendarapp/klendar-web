@@ -273,7 +273,8 @@ export async function guiaPage(rawSlug, rawMuni, url, lang, request = null) {
     '@graph': [
       {
         '@type': 'CollectionPage', name: titulo, description, url: `${BASE}${path}`, image: foto,
-        inLanguage: en ? 'en' : 'es',
+        // El idioma de la página (también ca, gl, eu, fr, de e it; A-141).
+        inLanguage: en || 'es',
         mainEntity: items.length ? {
           '@type': 'ItemList', numberOfItems: items.length,
           itemListElement: items.slice(0, 30).map((o, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE}${rx(en, '', '/en')}/o/${o.id}`, name: o.title })),

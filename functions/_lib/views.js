@@ -232,9 +232,9 @@ async function cerradoPage(lang, ref, path) {
   if (!c || !c.name) return null;
   const en = enDe(lang);
   const titulo = tx(en, 'Este negocio ha cerrado', 'This business has closed');
-  const texto = en
-    ? `We've been told that ${c.name} has closed, so it's no longer on Klendar.`
-    : `Nos han confirmado que ${c.name} ha cerrado, así que ya no está en Klendar.`;
+  // Con tx (no «¿es inglés?»): en ca, gl, eu, fr, de e it, en su idioma (A-141).
+  const texto = tx(en, 'Nos han confirmado que {0} ha cerrado, así que ya no está en Klendar.',
+    "We've been told that {0} has closed, so it's no longer on Klendar.", [c.name]);
   const body = `
   <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a></p>
   <section class="vacio">
@@ -626,9 +626,9 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
         // no se abriría); compartirla, solo con el enlace del RRPP.
         const cerradaHtml = listaCerrada
           ? `<p class="note"><b>${esc(KR.abre(prom.opens_at, lang, tz))}</b> ${esc(trObj(en, KR.T.es, KR.T.en).closedBody)}</p>` : '';
-        const nominativaHtml = nominativa ? `<p class="note">${esc(en
-          ? "Named ticket: only for the person who books. It can't be passed on to anyone else."
-          : 'Entrada nominativa: solo para quien reserva. No se puede pasar a otra persona.')}</p>` : '';
+        const nominativaHtml = nominativa ? `<p class="note">${esc(tx(en,
+          'Entrada nominativa: solo para quien reserva. No se puede pasar a otra persona.',
+          "Named ticket: only for the person who books. It can't be passed on to anyone else."))}</p>` : '';
         const pausaHtml = enPausa ? `<p class="note"><b>${esc(flash || !o.reservations_enabled
           ? (tx(en, 'En pausa: ya no se ve en Klendar. Tu código sigue valiendo.', "Paused: it's no longer shown on Klendar. Your code is still valid."))
           : (tx(en, 'En pausa: ya no se ve en Klendar. Tu reserva sigue valiendo.', "Paused: it's no longer shown on Klendar. Your booking is still valid.")))}</b></p>` : '';
@@ -1618,9 +1618,9 @@ ${traducir(lang, `business:${b.id}`, '')}${ver === 'preguntas' ? `\n${PREGUNTAS_
 
   const bits = [];
   if (b.rating && b.ratings) bits.push(`★ ${nota(b.rating, lang)} (${b.ratings})`);
-  const uno = (n, es1, esN, en1, enN) => `${n} ${n === 1 ? (en ? en1 : es1) : (en ? enN : esN)}`;
-  if (nFlash) bits.push(`${uno(nFlash, 'oferta', 'ofertas', 'offer', 'offers')} ${en ? 'now' : 'ahora'}`);
-  if (nEvents) bits.push(uno(nEvents, 'evento', 'eventos', 'event', 'events'));
+  // En su idioma también en ca, gl, eu, fr, de e it (antes, «1 offer now»; A-141).
+  if (nFlash) bits.push(nFlash === 1 ? tx(en, '1 oferta ahora', '1 offer now') : tx(en, '{0} ofertas ahora', '{0} offers now', [nFlash]));
+  if (nEvents) bits.push(nEvents === 1 ? tx(en, '1 evento', '1 event') : tx(en, '{0} eventos', '{0} events', [nEvents]));
   if (where) bits.push(where);
   else if (organizador && b.city) bits.push(b.city);
   const description = `${bits.join(' · ')}${b.description ? ` — ${b.description}` : ''}`.slice(0, 200);
@@ -1987,7 +1987,8 @@ export async function citiesPage(lang) {
  */
 export function friendLinkPage(code, lang) {
   const en = enDe(lang);
-  const path = en ? `/en/friend/${code}` : `/amigo/${code}`;
+  // La dirección (y el canonical) en su idioma: /fr/friend/<código>, no la inglesa (A-141).
+  const path = rx(en, `/amigo/${code}`, `/en/friend/${code}`);
   if (!/^[A-Za-z0-9_-]{16}$/.test(code || '')) return notFound(lang, path, 'a');
   const S = trObj(en, {
         title: 'Te han invitado a ser amigos en Klendar',

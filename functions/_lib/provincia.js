@@ -167,7 +167,8 @@ export async function provinciaPage(rawSlug, lang) {
     '@graph': [
       {
         '@type': 'CollectionPage', '@id': `${BASE}${path}`, url: `${BASE}${path}`, name: S.h1, description,
-        inLanguage: en ? 'en' : 'es',
+        // El idioma de la página (también ca, gl, eu, fr, de e it; A-141).
+        inLanguage: en || 'es',
         isPartOf: { '@type': 'WebSite', name: 'Klendar', url: `${BASE}/` },
         about: { '@type': 'AdministrativeArea', name: nombre, containedInPlace: { '@type': 'Country', name: tx(en, 'España', 'Spain') } },
         mainEntity: {

@@ -29,6 +29,11 @@
 //    son los que cambian entre español e inglés (los datos —nombres,
 //    títulos— salen iguales en los dos), y ninguno de ellos puede salir tal
 //    cual en otro idioma, salvo los que se escriben igual (tools/web8_iguales.json).
+//    También (A-141, 11-12) lo que antes salía en inglés porque el código
+//    preguntaba «¿es inglés?»: el canonical va a la dirección del idioma (no a
+//    /en/…) y el `inLanguage` del JSON-LD es el idioma; y unas páginas que no
+//    salen con los datos de siempre: un negocio cerrado de verdad, un evento
+//    con entrada nominativa y el enlace de amigo.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -168,7 +173,14 @@ if (A_MIRAR.length) {
   // Los nombres de las categorías, en los ocho (en la base lo están; en los
   // datos de mentira, solo en español e inglés).
   const datos = { ...DATOS, CATEGORIAS: DATOS.CATEGORIAS.map((c) => ({ ...c, names: { ...Object.fromEntries(NUEVOS.map((l) => [l, `${c.names.es} (${l})`])), ...c.names } })) };
-  const web = await webConDatos({ puerto: 8971, datos, entorno: { KLENDAR_WEB8_FALTAN: '1', ...(TODOS_MODO ? { KLENDAR_WEB8_PRUEBA: '1' } : {}) } });
+  // Un evento con reserva y entrada nominativa (A-141: «Named ticket» salía en inglés).
+  const nominativo = datos.PLANES.find((o) => o.kind === 'future_event' && o.seats_left && o.max_seats);
+  datos.PLANES = datos.PLANES.map((o) => (o === nominativo ? { ...o, reservations_enabled: true, named_tickets: true } : o));
+  // Un negocio cerrado de verdad (`business_closure_state`): «Este negocio ha cerrado».
+  const CERRADO = 'cerrado-de-prueba-madrid';
+  const rpc = { business_closure_state: (a) => (a.p_ref === CERRADO ? { name: 'Bar Cerrado de Prueba' } : null) };
+  const AMIGO = 'AbCdEfGhIjKlMnOp';
+  const web = await webConDatos({ puerto: 8971, datos, rpc, entorno: { KLENDAR_WEB8_FALTAN: '1', ...(TODOS_MODO ? { KLENDAR_WEB8_PRUEBA: '1' } : {}) } });
   const neg = DATOS.NEGOCIOS[0];
   const plan = DATOS.PLANES[0];
   // [española, inglesa]: la del idioma nuevo es la inglesa con su prefijo y su palabra (`deIngles`).
@@ -181,6 +193,7 @@ if (A_MIRAR.length) {
     ['/coleccion/con-ninos/madrid', '/en/collection/con-ninos/madrid'], ['/agenda/madrid/bares', '/en/whats-on/madrid/bares'], [`/historia/o/${plan.id}`, `/en/story/o/${plan.id}`],
     ...estaticasEn.filter((s) => !LEGALES_EN.includes(s) && s !== '404').map((s) => [ES_DE[s] || null, `/en/${s}`]),
     ['/no-existe-esto', '/en/no-existe-esto'],
+    [`/o/${nominativo.id}`, `/en/o/${nominativo.id}`], [`/b/${CERRADO}`, `/en/b/${CERRADO}`], [`/amigo/${AMIGO}`, `/en/friend/${AMIGO}`],
   ];
   const pide = async (ruta) => {
     const r = await fetch(web.BASE + ruta, { redirect: 'follow' });
@@ -210,6 +223,12 @@ if (A_MIRAR.length) {
       for (const x of palabraInglesa(r.html, l)) lista.push(`${ruta}: enlaza ${x} (la palabra inglesa)`);
       if (r.status >= 400 && ten.status < 400) { lista.push(`${ruta}: ${r.status} (en inglés, ${ten.status})`); continue; }
       if (!new RegExp(`<html lang="${l}"`).test(r.html)) { lista.push(`${ruta}: <html lang> no es "${l}"`); }
+      // El canonical, a la dirección de este idioma; el JSON-LD, en este idioma.
+      const canon = /<link rel="canonical" href="https:\/\/klendar\.app([^"?#]*)/.exec(r.html)?.[1];
+      if (canon !== undefined && canon !== `/${l}` && !canon.startsWith(`/${l}/`)) lista.push(`${ruta}: canonical ${canon}`);
+      for (const x of new Set([...r.html.matchAll(/"inLanguage"\s*:\s*"([^"]*)"/g)].map((mm) => mm[1]))) {
+        if (x !== l) lista.push(`${ruta}: inLanguage "${x}"`);
+      }
       const iguales = new Set([...(IGUALES['*'] || []), ...(IGUALES[l] || []), ...traducidos(l)]);
       const plantillas = plantillasDe(l);
       const reIg = [...iguales].filter((x) => String(x).startsWith('re:')).map((x) => new RegExp(x.slice(3)));
