@@ -8584,7 +8584,7 @@ PAGES.novedades = async (v) => {
       '<p>A short note on your page, with no countdown or code: “octopus today”, “closed on Monday”, “the terrace is open”. For something people redeem, use a <b>publication</b>.</p><p>People who have you in their favourites get a notification (at most one a day per business, so it doesn\'t get tiring).</p>'))}
     ${table({
       cols: [
-        { h: 'Novedad', r: (p) => `${p.image_url ? `<img class="thumb" src="${esc(KFotos.mini(p.image_url))}" data-original="${esc(p.image_url)}" alt="" loading="lazy">` : ''}<span class="title">${esc(p.body || '')}</span>${p.moderation_status === 'pending' ? ' <span class="tag st-pending">En revisión</span>' : ''}` },
+        { h: 'Novedad', r: (p) => `${p.image_url ? `<img class="thumb" src="${esc(KFotos.mini(p.image_url))}" data-original="${esc(p.image_url)}" alt="" loading="lazy">` : ''}<span class="title">${esc(p.body || '')}</span>${p.moderation_status === 'pending' ? ' <span class="tag st-pending">En revisión</span>' : ''}${p.moderation_status === 'removed' ? ' <span class="tag st-rejected">Retirada por Klendar</span>' : ''}` },
         { h: 'Cuándo', r: (p) => fmtDate(p.created_at) },
         { h: '', r: (p) => canManage ? `<div class="actions">
             <button class="btn sm ghost" data-edit="${esc(p.id)}">Editar</button>

@@ -234,6 +234,7 @@ const I18N = makeI18N({
   'Cerrar (ya retirado)…': 'Close (already taken down)…',
   'Con denuncias abiertas': 'With open reports',
   'Ya cerradas': 'Already closed',
+  'Retirado · en plazo de revisión': 'Taken down · within the review period',
   'Todo': 'Everything',
   'No hay denuncias abiertas.': 'No open reports.',
   'suscripción(es) vencen en 7 días': 'subscription(s) expiring in 7 days',

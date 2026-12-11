@@ -5,6 +5,10 @@
 //          admin: «Cambiar propietario…» con motivo, confirmación, «Confirma
 //          que eres tú» y aviso a los dos; sin la migración, no se cambia nada
 //          y se dice qué falta.
+//   G4-G2  «Retirar» oculta 6 meses: el filtro «Retirado · en plazo de
+//          revisión», «Ha pedido revisión…», «Volver a publicar…» y
+//          «Mantener retirado…» (con nota), y sin la migración, qué falta;
+//          el panel enseña «Retirada por Klendar» en una novedad retirada.
 //
 // Sin Supabase ni navegador: las funciones sueltas, con lo justo alrededor.
 //
@@ -98,6 +102,45 @@ const i18nAdmin = lee('admin/i18n.js');
   });
   ok('G4-G1. prod sin la migración: «no se ha cambiado nada» y qué falta',
     /Falta la migración 20261299800200/.test(sinMigracion.error || '') && /no se ha cambiado nada/.test(sinMigracion.error || ''), sinMigracion.error);
+}
+
+// ── G4-G2 · Retirar es ocultar ─────────────────────────────────────────────
+{
+  ok('G4-G2. el filtro «Retirado · en plazo de revisión»', /\['retirado', 'Retirado · en plazo de revisión'\]/.test(admin)
+    && i18nAdmin.includes("'Retirado · en plazo de revisión'"));
+  ok('G4-G2. «Retirar y cerrar» ya no dice que se borra', !/'La reseña se borra\.'\s*,\s*\n\s*post: en \? 'The news post is deleted\.'/.test(admin)
+    && /Queda así 6 meses, el plazo para pedir que se revise/.test(admin));
+  const prueba = async (accion, { nota = 'Correo a info@ del 12-12', rpcFalla = null } = {}) => {
+    const pasos = [];
+    globalThis.__R = {
+      modal: async () => (nota === null ? null : { note: nota }),
+      rpc: async (fn, args) => { pasos.push([fn, args]); if (rpcFalla) throw rpcFalla; return { ok: true }; },
+      toast: (m, bad) => pasos.push(['toast', m, !!bad]),
+    };
+    const f = funcion(admin, 'decideRetirada',
+      'const R = globalThis.__R; const modal = R.modal, rpc = R.rpc, toast = R.toast; const I18N = { lang: "es" }; const esc = (s) => String(s);'
+      + 'const RPC_ERRORS = { reason_required: "Hace falta indicar un motivo." };');
+    const hecho = await f({ id: 'td1' }, accion);
+    return { hecho, pasos };
+  };
+  for (const a of ['review', 'restore', 'uphold']) {
+    const r = await prueba(a);
+    const ll = r.pasos.find((p) => p[0] === 'admin_takedown_decide');
+    ok(`G4-G2. «${a}» manda admin_takedown_decide con la nota`, r.hecho && ll && ll[1].p_id === 'td1' && ll[1].p_action === a && ll[1].p_note === 'Correo a info@ del 12-12', JSON.stringify(r.pasos));
+  }
+  const sinNota = await prueba('restore', { nota: '  ' });
+  ok('G4-G2. sin nota, no llama a nada', !sinNota.hecho && !sinNota.pasos.some((p) => p[0] === 'admin_takedown_decide'));
+  const sinMig = await prueba('restore', { rpcFalla: Object.assign(new Error('x'), { codigo: 'Could not find the function public.admin_takedown_decide(p_action, p_id, p_note) in the schema cache' }) });
+  ok('G4-G2. prod sin la migración: lo dice y no cambia nada', !sinMig.hecho && sinMig.pasos.some((p) => p[0] === 'toast' && /Falta la migración 20261299800210/.test(p[1]) && p[2]));
+  // La lista, sin la migración: el aviso en su sitio (y no rompe la página).
+  const caja = { innerHTML: '' };
+  globalThis.__L = { rpc: async () => { throw Object.assign(new Error('x'), { codigo: 'Could not find the function public.admin_report_takedowns in the schema cache' }); } };
+  const lista = funcion(admin, 'listaRetirados', 'const rpc = globalThis.__L.rpc; const I18N = { lang: "es" };');
+  await lista(caja, { limit: 50, offset: 0 }, () => {});
+  ok('G4-G2. la lista sin la migración: «hasta entonces, Retirar borra como antes»', /Falta la migración 20261299800210/.test(caja.innerHTML) && /borra como antes/.test(caja.innerHTML), caja.innerHTML);
+  const panel = lee('panel/panel.js');
+  ok('G4-G2. el panel enseña «Retirada por Klendar» en una novedad retirada', /p\.moderation_status === 'removed' \? ' <span class="tag st-rejected">Retirada por Klendar<\/span>'/.test(panel)
+    && lee('panel/i18n.js').includes('"Retirada por Klendar": "Removed by Klendar"'));
 }
 
 console.log(fallos ? `\n${fallos} fallo(s).` : '\nTodo bien.');

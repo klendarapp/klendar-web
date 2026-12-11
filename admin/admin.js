@@ -3561,12 +3561,12 @@ function tarjetaSanciones(x, u) {
 
 // ── Reseñas y novedades ─────────────────────────────────────────────────────────
 async function deleteReview(id) {
-  const r = await modal({ title: 'Borrar reseña', intro: 'El autor recibe una notificación con el motivo y puede recurrir.', fields: [{ name: 'reason', label: 'Motivo', type: 'textarea', required: true }], submit: 'Borrar', danger: true });
+  const r = await modal({ title: 'Borrar reseña', intro: 'Se oculta 6 meses (el plazo para pedir que se revise; «Retirado» en Denuncias) y luego se borra. El autor recibe una notificación con el motivo.', fields: [{ name: 'reason', label: 'Motivo', type: 'textarea', required: true }], submit: 'Borrar', danger: true });
   if (!r) return;
   try { await rpc('admin_delete_review', { p_id: id, p_reason: r.reason }); toast('Reseña borrada'); route(); } catch (e) { toast(e.message, true); }
 }
 async function deletePost(id) {
-  const r = await modal({ title: 'Borrar novedad', intro: 'El negocio recibe una notificación con el motivo y puede recurrir.', fields: [{ name: 'reason', label: 'Motivo', type: 'textarea', required: true }], submit: 'Borrar', danger: true });
+  const r = await modal({ title: 'Borrar novedad', intro: 'Se oculta 6 meses (el plazo para pedir que se revise; «Retirado» en Denuncias) y luego se borra. El negocio recibe una notificación con el motivo.', fields: [{ name: 'reason', label: 'Motivo', type: 'textarea', required: true }], submit: 'Borrar', danger: true });
   if (!r) return;
   try { await rpc('admin_delete_post', { p_id: id, p_reason: r.reason }); toast('Novedad borrada'); route(); } catch (e) { toast(e.message, true); }
 }
@@ -3727,14 +3727,14 @@ async function decideDenuncias(tipo, id, decision, abiertas) {
     const intro = {
       offer: en ? 'The publication is taken down (it stops being visible).' : 'La publicación se retira (deja de verse).',
       business: en ? 'The business is deactivated: its page and publications stop being visible.' : 'El negocio se desactiva: su ficha y sus publicaciones dejan de verse.',
-      review: en ? 'The review is deleted.' : 'La reseña se borra.',
-      post: en ? 'The news post is deleted.' : 'La novedad se borra.',
-      review_media: en ? 'Only this photo or video is deleted; the review stays.' : 'Solo se borra esa foto o ese vídeo; la reseña se queda.',
-      profile: en ? 'The name and photo are deleted (what was reported stays here). The person is told why and can set another one; the account is not suspended.' : 'Se borran el nombre y la foto (lo denunciado se queda aquí). A esa persona se le dice por qué y puede poner otros; la cuenta no se suspende.',
-      group_request: en ? 'The request is closed for every business it went to and its note is deleted (what was reported stays here).' : 'La petición se cierra para todos los negocios a los que se mandó y se borra su nota (lo denunciado se queda aquí).',
-      question: en ? 'The question is deleted, with its reply (what was reported stays here). The person who asked is told why.' : 'La pregunta se borra, con su respuesta (lo denunciado se queda aquí). A quien preguntó se le dice por qué.',
-      question_answer: en ? "Only the business's reply is deleted: the question goes back to “to answer” and stops being public. The owner and managers are told why." : 'Solo se borra la respuesta del negocio: la pregunta vuelve a «sin contestar» y deja de verse. Al propietario y a los encargados se les dice por qué.',
-    }[tipo];
+      review: en ? 'The review is hidden (no one sees it and it no longer counts in the rating).' : 'La reseña se oculta (nadie la ve y deja de contar en la nota).',
+      post: en ? 'The news post is hidden.' : 'La novedad se oculta.',
+      review_media: en ? 'Only this photo or video is hidden; the review stays.' : 'Solo se oculta esa foto o ese vídeo; la reseña se queda.',
+      profile: en ? 'The name and photo are taken off (a copy is kept to put them back). The person is told why and can set another one; the account is not suspended.' : 'Se quitan el nombre y la foto (se guarda una copia para devolverlos). A esa persona se le dice por qué y puede poner otros; la cuenta no se suspende.',
+      group_request: en ? 'The request is closed for every business it went to and its note is taken off (a copy is kept to put it back).' : 'La petición se cierra para todos los negocios a los que se mandó y se quita su nota (se guarda una copia para devolverla).',
+      question: en ? 'The question is hidden, with its reply. The person who asked is told why.' : 'La pregunta se oculta, con su respuesta. A quien preguntó se le dice por qué.',
+      question_answer: en ? "Only the business's reply is taken off (a copy is kept to put it back): the question goes back to “to answer” and stops being public. The owner and managers are told why." : 'Solo se quita la respuesta del negocio (se guarda una copia para devolverla): la pregunta vuelve a «sin contestar» y deja de verse. Al propietario y a los encargados se les dice por qué.',
+    }[tipo] + (en ? ' Editing it does not bring it back. It stays like this for 6 months, the time they have to ask for a review (“Taken down” in Reports), and then it is deleted.' : ' Editarlo no lo vuelve a publicar. Queda así 6 meses, el plazo para pedir que se revise («Retirado» en Denuncias), y luego se borra.');
     const r = await modal({
       title: en ? 'Take down and close all' : 'Retirar y cerrar todas',
       intro: `${esc(intro)} ${en ? `The ${abiertas} open reports are closed and each reporter is told the content was taken down. Whoever posted it gets the reason below and can ask for a review within 6 months.` : `Se cierran las ${abiertas} denuncias abiertas y a cada denunciante se le dice que se ha retirado. Quien lo publicó recibe el motivo de abajo y puede pedir que se revise en 6 meses.`}`,
@@ -3790,6 +3790,95 @@ function cifrasDen(g, abiertas = true) {
   return `<div class="meta">${cuenta}${otras}</div><div class="meta">${fechas}</div>`;
 }
 
+// ── Lo retirado, oculto 6 meses (G4-G2, migración 20261299800210 de la app) ──
+// «Retirar» ya no borra: oculta hasta que vence el plazo para pedir que se
+// revise. Aquí se apunta que lo ha pedido (y así no se borra), se vuelve a
+// publicar o se mantiene retirado; a quien lo publicó (y, al devolverlo, a
+// quien denunció con cuenta) se le avisa.
+const ESTADO_RETIRADA = {
+  hidden: ['warn', 'Oculto', 'Hidden'], reviewing: ['warn', 'Revisión pedida', 'Review requested'],
+  upheld: ['bad', 'Sigue retirado', 'Kept removed'], restored: ['ok', 'Vuelto a publicar', 'Put back'], purged: ['dim', 'Borrado', 'Deleted'],
+};
+function tarjetaRetirada(t) {
+  const en = I18N.lang === 'en';
+  const [cls, es_, en_] = ESTADO_RETIRADA[t.status] || ['dim', t.status, t.status];
+  const vivo = ['hidden', 'reviewing', 'upheld'].includes(t.status);
+  const lineas = [
+    `${en ? 'Taken down' : 'Retirado'} ${fmtDate(t.created_at)}${t.created_by ? ` · ${esc(t.created_by)}` : ''}${t.reason ? ` · ${en ? 'reason' : 'motivo'}: ${esc(t.reason)}` : ''}`,
+    t.review_requested_at ? `${en ? 'Review requested' : 'Revisión pedida'} ${fmtDate(t.review_requested_at)}: ${esc(t.review_note || '')}` : '',
+    t.decided_at ? `${en ? 'Decided' : 'Decidido'} ${fmtDate(t.decided_at)}${t.decision_note ? `: ${esc(t.decision_note)}` : ''}` : '',
+    vivo ? (t.status === 'reviewing'
+      ? (en ? 'It is not deleted while the review is pending.' : 'No se borra mientras la revisión esté pendiente.')
+      : `${en ? 'Deleted on' : 'Se borra el'} ${fmtDay(t.purge_after)}${en ? ' unless they ask for a review first.' : ' si antes no pide que se revise.'}`) : '',
+    t.purged_at ? `${en ? 'Deleted' : 'Borrado'} ${fmtDate(t.purged_at)}` : '',
+  ].filter(Boolean);
+  return `<h2>${en ? 'Taken down' : 'Retirado'} <span class="tag ${cls}">${esc(en ? en_ : es_)}</span></h2>
+    ${lineas.map((l) => `<p class="meta">${l}</p>`).join('')}
+    ${vivo ? `<div class="actions">
+      ${t.status !== 'reviewing' ? `<button class="btn sm" data-td="review">${en ? 'Review requested…' : 'Ha pedido revisión…'}</button>` : ''}
+      <button class="btn sm ok" data-td="restore">${en ? 'Put it back…' : 'Volver a publicar…'}</button>
+      ${t.status !== 'upheld' ? `<button class="btn sm bad ghost" data-td="uphold">${en ? 'Keep it removed…' : 'Mantener retirado…'}</button>` : ''}
+    </div>` : ''}`;
+}
+/** Los botones de una retirada (`t`) dentro de `caja`; `hecho()` al decidir. */
+function enlazaRetirada(caja, t, hecho) {
+  if (!caja) return;
+  $$('[data-td]', caja).forEach((b) => { b.onclick = () => esperando(b, async () => {
+    if (await decideRetirada(t, b.dataset.td)) await hecho();
+  }); });
+}
+async function decideRetirada(t, accion) {
+  const en = I18N.lang === 'en';
+  const txt = {
+    review: [en ? 'Review requested' : 'Ha pedido revisión', en ? 'Note how and when they asked (for example “email to info@ of 12-12”). While it is pending it is not deleted.' : 'Apunta cómo y cuándo lo ha pedido (por ejemplo «correo a info@ del 12-12»). Mientras esté pendiente no se borra.', en ? 'How and when' : 'Cómo y cuándo', en ? 'Save' : 'Guardar'],
+    restore: [en ? 'Put it back' : 'Volver a publicar', en ? 'It becomes visible again as it was. Whoever posted it is told, and so is everyone who reported it with an account (those who reported without one are not: write to them if needed; their email is on each report).' : 'Vuelve a verse como estaba. Se avisa a quien lo publicó y a quien lo denunció con cuenta (a quien denunció sin cuenta no le llega nada: escríbele si hace falta; su correo está en cada denuncia).', en ? 'Why (for the record)' : 'Por qué (para el registro)', en ? 'Put it back' : 'Volver a publicar'],
+    uphold: [en ? 'Keep it removed' : 'Mantener retirado', en ? 'Whoever posted it is told it stays removed and that they can go to court. It is deleted when the 6 months are up.' : 'A quien lo publicó se le dice que sigue retirado y que puede acudir a los tribunales. Se borra al cumplirse los 6 meses.', en ? 'Why (for the record)' : 'Por qué (para el registro)', en ? 'Keep it removed' : 'Mantener retirado'],
+  }[accion];
+  if (!txt) return false;
+  const r = await modal({ title: txt[0], intro: esc(txt[1]), fields: [{ name: 'note', label: txt[2], type: 'textarea', required: true }], submit: txt[3], danger: accion === 'uphold' });
+  if (!r) return false;
+  if (!(r.note || '').trim()) { toast(RPC_ERRORS.reason_required, true); return false; }
+  try {
+    await rpc('admin_takedown_decide', { p_id: t.id, p_action: accion, p_note: r.note.trim() });
+  } catch (e) {
+    if (/admin_takedown_decide|PGRST202|schema cache/i.test(String(e?.codigo || e?.message || ''))) {
+      toast(en ? 'Missing the app’s migration 20261299800210 in this database: nothing has been changed.' : 'Falta la migración 20261299800210 de la app en esta base: no se ha cambiado nada.', true);
+      return false;
+    }
+    toast(e.message, true);
+    return false;
+  }
+  toast({ review: en ? 'Noted: it won’t be deleted until you decide' : 'Apuntado: no se borra hasta que decidas', restore: en ? 'Put back: they have been told' : 'Vuelto a publicar: se les ha avisado', uphold: en ? 'Kept removed: they have been told' : 'Sigue retirado: se le ha avisado' }[accion]);
+  return true;
+}
+/** «Retirado · en plazo de revisión»: lo que está oculto, primero lo que
+ * tiene la revisión pedida. Sin la migración (prod antes de Iván), lo dice. */
+async function listaRetirados(caja, s, load) {
+  const en = I18N.lang === 'en';
+  let r;
+  try {
+    r = await rpc('admin_report_takedowns', { p_status: 'live', p_limit: s.limit, p_offset: s.offset });
+  } catch (e) {
+    if (/admin_report_takedowns|PGRST202|schema cache/i.test(String(e?.codigo || e?.message || ''))) {
+      caja.innerHTML = `<div class="tbl-wrap"><div class="empty">${en ? 'Missing the app’s migration 20261299800210 in this database: until then, “Take down” deletes as before.' : 'Falta la migración 20261299800210 de la app en esta base: hasta entonces, «Retirar» borra como antes.'}</div></div>`;
+      return;
+    }
+    throw e;
+  }
+  const pg = pager(s, r.total, load);
+  caja.innerHTML = ((r.rows || []).length ? r.rows.map((t) => {
+    const det = t.has_reports ? `/denuncias/${t.target_type}/${t.target_id}` : '';
+    return `<div class="item den-grupo" data-tdid="${esc(t.id)}">${miniDen(t.target_type, t.target || {})}<div style="min-width:0">
+      <h3>${det ? `<a class="link" href="${det}">${esc(tituloDen(t.target_type, t.target))}</a>` : esc(tituloDen(t.target_type, t.target))}</h3>
+      <div class="meta">${tag(t.target_type, 'dim')} ${deQuienDen(t.target_type, t.target || {})}</div>
+      ${tarjetaRetirada(t).replace(/^<h2>[^]*?<\/h2>/, `<div class="meta"><span class="tag ${(ESTADO_RETIRADA[t.status] || ['dim'])[0]}">${esc((ESTADO_RETIRADA[t.status] || [0, t.status, t.status])[en ? 2 : 1])}</span></div>`)}
+    </div></div>`;
+  }).join('') : `<div class="tbl-wrap"><div class="empty">${en ? 'Nothing taken down within the review period.' : 'Nada retirado en plazo de revisión.'}</div></div>`) + pg.html;
+  pg.bind(caja);
+  (r.rows || []).forEach((t) => enlazaRetirada($(`[data-tdid="${t.id}"]`, caja), t, load));
+  I18N.translate(caja);
+}
+
 PAGES.denuncias = async (v, tipoRuta) => {
   const [, tipoD, idD] = currentRoute();
   if (tipoRuta && TIPO_DEN[tipoD] && /^[0-9a-f-]{36}$/i.test(idD || '')) return denunciasDe(v, tipoD, idD);
@@ -3802,16 +3891,17 @@ PAGES.denuncias = async (v, tipoRuta) => {
     <div class="page-head"><h1>Denuncias</h1></div>
     ${avisoTodoRevisado('denuncias')}
     ${helpBox('¿Qué hago aquí?', en
-      ? `<p>One card per reported item (publication, business, review, news post or group request), with how many reports it has, from how many different people (with and without an account), the reasons and whether it's still up. Open it (“See the reports”) to read each report and who made it. Decide for all its open reports at once: <b>Take down and close all</b> (the publication is taken down, the business deactivated, the review or news post deleted, the group request closed; whoever posted it gets the reason and can ask for a review within 6 months) or <b>Close without taking down</b> (it stays up; inside you choose whether it complies or the reports are unfounded: the reporter gets the same message either way). In <b>⋮</b>, “Mark as under review” and open it on the website. Every reporter is told the decision: in the app if they have an account, by email if they reported without one. By law (DSA, art. 16) reports must be handled diligently and the decision explained.</p><p>People without an account report from klendar.app (“Report illegal content” in the footer, or “Report” on any page without being logged in). Their name and email are only visible here.</p>`
-      : `<p>Una tarjeta por cada contenido denunciado (publicación, negocio, reseña, novedad o petición de grupo), con cuántas denuncias tiene, de cuántas personas distintas (con y sin cuenta), los motivos y si sigue publicado. Ábrelo («Ver las denuncias») para leer cada denuncia y quién la puso. Decide para todas sus denuncias abiertas a la vez: <b>Retirar y cerrar todas</b> (la publicación se retira, el negocio se desactiva, la reseña o la novedad se borran, la petición de grupo se cierra; quien lo publicó recibe el motivo y puede pedir que se revise en 6 meses) o <b>Cerrar sin retirar</b> (sigue publicado; dentro eliges si cumple las normas o si las denuncias no tienen fundamento: a quien denunció le llega lo mismo). En <b>⋮</b>, «Marcar en revisión» y abrirlo en la web. A cada denunciante le llega la decisión: en la app si tiene cuenta, por correo si denunció sin ella. Por ley (DSA, art. 16) hay que resolverlas con diligencia y explicar la decisión.</p><p>Quien no tiene cuenta denuncia desde klendar.app («Denunciar contenido ilegal» en el pie, o «Denunciar» en cualquier ficha sin haber entrado). Su nombre y su correo solo se ven aquí.</p>`)}
+      ? `<p>One card per reported item (publication, business, review, news post or group request), with how many reports it has, from how many different people (with and without an account), the reasons and whether it's still up. Open it (“See the reports”) to read each report and who made it. Decide for all its open reports at once: <b>Take down and close all</b> (the publication is taken down, the business deactivated, the review or news post hidden, the group request closed; whoever posted it gets the reason and can ask for a review within 6 months: until then it stays hidden in <b>Taken down</b>, where you can note the request, put it back or keep it removed; after 6 months it is deleted) or <b>Close without taking down</b> (it stays up; inside you choose whether it complies or the reports are unfounded: the reporter gets the same message either way). In <b>⋮</b>, “Mark as under review” and open it on the website. Every reporter is told the decision: in the app if they have an account, by email if they reported without one. By law (DSA, art. 16) reports must be handled diligently and the decision explained.</p><p>People without an account report from klendar.app (“Report illegal content” in the footer, or “Report” on any page without being logged in). Their name and email are only visible here.</p>`
+      : `<p>Una tarjeta por cada contenido denunciado (publicación, negocio, reseña, novedad o petición de grupo), con cuántas denuncias tiene, de cuántas personas distintas (con y sin cuenta), los motivos y si sigue publicado. Ábrelo («Ver las denuncias») para leer cada denuncia y quién la puso. Decide para todas sus denuncias abiertas a la vez: <b>Retirar y cerrar todas</b> (la publicación se retira, el negocio se desactiva, la reseña o la novedad se ocultan, la petición de grupo se cierra; quien lo publicó recibe el motivo y puede pedir que se revise en 6 meses: hasta entonces queda oculto en <b>Retirado</b>, donde apuntas la petición, lo vuelves a publicar o lo mantienes retirado; a los 6 meses se borra) o <b>Cerrar sin retirar</b> (sigue publicado; dentro eliges si cumple las normas o si las denuncias no tienen fundamento: a quien denunció le llega lo mismo). En <b>⋮</b>, «Marcar en revisión» y abrirlo en la web. A cada denunciante le llega la decisión: en la app si tiene cuenta, por correo si denunció sin ella. Por ley (DSA, art. 16) hay que resolverlas con diligencia y explicar la decisión.</p><p>Quien no tiene cuenta denuncia desde klendar.app («Denunciar contenido ilegal» en el pie, o «Denunciar» en cualquier ficha sin haber entrado). Su nombre y su correo solo se ven aquí.</p>`)}
     <div class="toolbar">
       <input id="q" class="grow" type="search" placeholder="Buscar por título, negocio, ciudad o motivo…" aria-label="Buscar en denuncias" value="${esc(s.q || '')}">
-      <select id="status">${[['open', 'Con denuncias abiertas'], ['closed', 'Ya cerradas'], ['all', 'Todo']].map((o) => `<option value="${o[0]}" ${(s.status || 'open') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
+      <select id="status">${[['open', 'Con denuncias abiertas'], ['closed', 'Ya cerradas'], ['retirado', 'Retirado · en plazo de revisión'], ['all', 'Todo']].map((o) => `<option value="${o[0]}" ${(s.status || 'open') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
       <select id="type">${[['all', 'Todo tipo'], ['offer', 'Publicaciones'], ['business', 'Negocios'], ['review', 'Reseñas'], ['review_media', 'Fotos y vídeos de reseñas'], ['post', 'Novedades'], ['group_request', 'Peticiones de grupo'], ['profile', 'Perfiles'], ['question', 'Preguntas'], ['question_answer', 'Respuestas a preguntas']].map((o) => `<option value="${o[0]}" ${(s.type || 'all') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
     </div>
     <div id="list"><div class="loading" role="status">Cargando…</div></div>`;
   const load = enOrden(() => cargaLista());
   const cargaLista = async () => {
+    if (s.status === 'retirado') return listaRetirados($('#list'), s, load);
     const abiertas = (s.status || 'open') === 'open';
     const q = (s.q || '').trim();
     // La búsqueda la hace la base, con todas (título, negocio, ciudad,
@@ -3898,6 +3988,7 @@ async function denunciasDe(v, tipo, id) {
         </div>
       </div></div>
     </div>
+    ${d.takedown ? `<div class="card" id="retirada">${tarjetaRetirada(d.takedown)}</div>` : ''}
     ${reps.some((r) => r.reason === 'child_abuse' && ['open', 'reviewing'].includes(r.status)) ? `<div class="card den-aviso">${en ? '<b>Child sexual abuse.</b> If the report looks credible, take the content down straight away and report it to the Police (Policía Nacional, <a class="link" href="https://www.policia.es/_es/colabora.php" target="_blank" rel="noopener">policia.es</a>) or the Guardia Civil: the DSA (art. 18) requires informing the authorities of any suspected offence that threatens someone’s life or safety. Do not download or forward the material.' : '<b>Abuso sexual infantil.</b> Si la denuncia parece creíble, retira el contenido en el acto y avisa a la Policía Nacional (<a class="link" href="https://www.policia.es/_es/colabora.php" target="_blank" rel="noopener">policia.es</a>) o a la Guardia Civil: el DSA (art. 18) obliga a informar a las autoridades de cualquier sospecha de delito que amenace la vida o la seguridad de alguien. No descargues ni reenvíes el material.'}</div>` : ''}
     <div class="card"><h2>${en ? `Reports (${reps.length})` : `Denuncias (${reps.length})`}</h2>
       ${reps.map((r) => `<div class="item den-fila" style="grid-template-columns:1fr" data-rep="${esc(r.id)}"><div>
@@ -3913,6 +4004,7 @@ async function denunciasDe(v, tipo, id) {
   $$('[data-dec]', v).forEach((b) => { b.onclick = () => esperando(b, async () => {
     if (await decideDenuncias(tipo, id, b.dataset.dec, abiertas.length)) await alDecidir(b.dataset.dec !== 'reviewing');
   }); });
+  if (d.takedown) enlazaRetirada($('#retirada', v), d.takedown, () => route());
   $$('[data-una]', v).forEach((b) => { b.onclick = () => esperando(b, async () => {
     if (!await confirmDlg(en ? 'Dismiss this report' : 'Desestimar esta denuncia', en ? 'Only this report is dismissed (unfounded). The reporter is told the content stays up.' : 'Solo se desestima esta denuncia (sin fundamento). A quien la puso se le dice que el contenido sigue publicado.', { submit: 'Desestimar' })) return;
     try { await rpc('admin_resolve_report', { p_id: b.closest('[data-rep]').dataset.rep, p_status: 'dismissed', p_action: 'none', p_reason: null }); toast('Denuncia actualizada'); refreshBadges(); await alDecidir(abiertas.length === 1); } catch (e) { toast(e.message, true); }
