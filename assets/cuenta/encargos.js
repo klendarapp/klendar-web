@@ -362,12 +362,22 @@ RUTAS.encargar = async ([negocio], params) => {
         return;
       }
       try {
-        const r = await llamar('place_preorder', {
+        const args = {
           p_item: i.id, p_quantity: st.qty, p_options: st.opts, p_day: st.day, p_start: st.slot,
           p_note: (st.nota || '').trim() || null, p_phone: $('#encargoTel')?.value.trim() || null,
           // Sin nada añadido no va: contra una base sin la migración, como antes.
           ...(st.extra.length ? { p_more: st.extra.map((e) => ({ item: e.item.id, quantity: e.qty, options: e.opts })) } : {}),
-        });
+        };
+        // TANDA 2: el negocio solo ve el correo si se vio la línea «X verá tu
+        // correo» (sale con el teléfono); sin la función (prod de antes), la
+        // de siempre, y el negocio no lo ve.
+        const vioLinea = !!(contacto && contacto.enabled);
+        const r = vioLinea
+          ? await llamar('place_preorder_shown', { ...args, p_contact_shown: true }).catch((e) => {
+            if (/PGRST202|place_preorder_shown/.test(`${e.clave} ${e.message}`)) return llamar('place_preorder', args);
+            throw e;
+          })
+          : await llamar('place_preorder', args);
         toast(L('Encargo hecho. Está en «Tus códigos».', 'Pre-order placed. It’s in “Your codes”.'));
         irA(`encargo/${r.id}`);
       } catch (e) {

@@ -66,5 +66,12 @@ ok(/history: turnos\.filter\(function \(x\) \{ var e = x\.r && x\.r\.state; retu
 ok(/if \(!pideFecha \|\| !\/too_young\/\.test\(e\.clave \|\| ''\)\) throw e;\s*await llamar\('discard_unfinished_signup'\)\.catch\(\(\) => \{\}\);\s*await sb\.auth\.signOut/.test(cuentaJs),
   'alta con Google o Apple de un menor: se borra la cuenta a medias y se cierra la sesión');
 
+
+// ── Parte 8: encargos, el correo solo de quien vio la línea ───────────────
+const encargos = lee('assets/cuenta/encargos.js');
+ok(/const vioLinea = !!\(contacto && contacto\.enabled\);/.test(encargos) && /llamar\('place_preorder_shown', \{ \.\.\.args, p_contact_shown: true \}\)/.test(encargos),
+  'encargo: si se vio «X verá tu correo», se dice a la base');
+ok(/PGRST202\|place_preorder_shown/.test(encargos), 'encargo: contra una base sin la función, el de siempre');
+
 console.log(fallos ? `\n${fallos} MAL` : '\nTodo bien.');
 process.exit(fallos ? 1 : 0);
