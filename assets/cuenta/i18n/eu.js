@@ -1122,7 +1122,7 @@ KL_DIC('eu', {
   "Hay alguna palabra que no está permitida. Revísalo.": "Baimenduta ez dagoen hitzen bat dago. Berrikusi.",
   "Hay sitio": "Badago lekua",
   "Hay un texto demasiado largo.": "Testu bat luzeegia da.",
-  "Hazte mi amigo en Klendar y vemos a qué planes vamos: {url}": "Egin zaitez nire lagun Klendarren, eta ikusiko dugu zer planetara goazen: {url}",
+  "Hazte mi amigo en Klendar y podremos invitarnos a planes: {url}": "Egin zaitez nire lagun Klendarren, eta elkar planetara gonbidatu ahal izango dugu: {url}",
   "He leído y acepto los": "Irakurri eta onartu ditut:",
   "He leído y acepto los <a href=\"/terminos\" target=\"_blank\">términos</a> y la <a href=\"/privacidad\" target=\"_blank\">privacidad</a>.": "<a href=\"/terminos\" target=\"_blank\">Baldintzak</a> eta <a href=\"/privacidad\" target=\"_blank\">pribatutasuna</a> irakurri ditut eta onartzen ditut.",
   "He olvidado la contraseña": "Pasahitza ahaztu dut",

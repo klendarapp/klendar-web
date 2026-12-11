@@ -1123,7 +1123,7 @@ KL_DIC('de', {
   "Hay alguna palabra que no está permitida. Revísalo.": "Da ist ein Wort, das nicht erlaubt ist. Prüf es bitte.",
   "Hay sitio": "Platz frei",
   "Hay un texto demasiado largo.": "Ein Text ist zu lang.",
-  "Hazte mi amigo en Klendar y vemos a qué planes vamos: {url}": "Werd mein Freund bei Klendar, dann sehen wir, zu welchen Plänen wir gehen: {url}",
+  "Hazte mi amigo en Klendar y podremos invitarnos a planes: {url}": "Lass uns auf Klendar Freunde werden, dann können wir uns zu Plänen einladen: {url}",
   "He leído y acepto los": "Gelesen und akzeptiert:",
   "He leído y acepto los <a href=\"/terminos\" target=\"_blank\">términos</a> y la <a href=\"/privacidad\" target=\"_blank\">privacidad</a>.": "Ich habe die <a href=\"/terminos\" target=\"_blank\">Nutzungsbedingungen</a> und die <a href=\"/privacidad\" target=\"_blank\">Datenschutzerklärung</a> gelesen und akzeptiere sie.",
   "He olvidado la contraseña": "Passwort vergessen",

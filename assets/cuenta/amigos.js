@@ -209,8 +209,10 @@ RUTAS.amigos = async ([idAmigo]) => {
     d.querySelector('.cerrar-hoja').onclick = () => d.close();
     d.querySelector('[data-copiar]').onclick = copia;
     d.querySelector('[data-compartir]').onclick = () => compartirOCopiar(
-      EN ? `Be my friend on Klendar so we can see which plans we're going to: ${url}`
-        : `Hazte mi amigo en Klendar y vemos a qué planes vamos: ${url}`, url);
+      // Sin prometer que se ven los planes: «Que mis amigos vean mis planes»
+      // va apagado de serie (PA-17; P08, A-145, como la app).
+      EN ? `Be my friend on Klendar so we can invite each other to plans: ${url}`
+        : `Hazte mi amigo en Klendar y podremos invitarnos a planes: ${url}`, url);
     const fn = d.querySelector('form');
     fn?.addEventListener('submit', (ev) => {
       ev.preventDefault();

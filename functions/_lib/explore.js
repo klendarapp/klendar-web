@@ -2608,8 +2608,8 @@ ${GRUPOS_CSS}` : ''}`;
   // los filtros, como mucho UNO a la vez, en una línea y con su ×. Por orden:
   // el modo viaje (con tu posición, si estás lejos de tu ciudad: lo dice
   // /assets/gustos.js, porque la página va en caché y no sabe cuál es).
-  // «Según el tiempo» no es un aviso: lo dice el chip de orden, que entonces
-  // va justo detrás de Filtros. Quién se enseña lo decide /assets/avisos.js. La oferta fijada de un RRPP no es un
+  // «Según el tiempo», con lluvia, sí (`lluvia`, el último). Quién se enseña
+  // lo decide /assets/avisos.js. La oferta fijada de un RRPP no es un
   // aviso: es la primera tarjeta (/assets/fijada.js).
   // Con la ubicación aproximada por la conexión (`e.aprox`), no: una IP
   // móvil suele situarse lejos (en Málaga, «Estás en Madrid»). En la app
@@ -2632,9 +2632,17 @@ ${GRUPOS_CSS}` : ''}`;
   const ubic = descubre && avisoUbic
     ? `<div id="ubic" class="feed-aviso" data-aviso="ubicacion" data-aviso-ubic hidden><button type="button" class="feed-aviso-t" data-cerca data-err="${esc(S.nearNo)}">${ic('cerca', 16)}<span>${esc(S.nearPrompt)}</span><b class="feed-aviso-acc">${esc(S.nearOn)}</b></button><button type="button" class="feed-aviso-x" data-ubic-x aria-label="${esc(S.travelClose)}" title="${esc(S.travelClose)}">${ic('x', 18)}</button></div>`
     : '';
-  const avisos = visita || viaje || ubic
-    ? `<div class="feed-avisos" id="feed-avisos" hidden>${visita}${viaje}${ubic}</div>
-  <script src="/assets/avisos.js?v=4" defer></script>`
+  // «Hoy llueve: primero, planes bajo techo · Quitar» (P08, A-145; como la
+  // app): el tiempo reordenaba sin decirlo. Solo con lluvia y «Recomendado»
+  // (`tiempo` solo se pide así); una vez al día, lo apunta /assets/avisos.js
+  // en el navegador. «Quitar» es la misma página con «Según el tiempo»
+  // apagado; la × lo quita hasta mañana.
+  const lluvia = descubre && tiempo === 'rain' && !vacio
+    ? `<div id="lluvia" class="feed-aviso" data-aviso="lluvia" hidden><a class="feed-aviso-t" href="${esc(link({ tiempoOff: true }))}" data-lluvia-quitar>${ic('orden', 16)}<span>${esc(S.rainLine)}</span><b class="feed-aviso-acc">${esc(S.weatherOff)}</b></a><button type="button" class="feed-aviso-x" data-lluvia-x aria-label="${esc(S.travelClose)}" title="${esc(S.travelClose)}">${ic('x', 18)}</button></div>`
+    : '';
+  const avisos = visita || viaje || ubic || lluvia
+    ? `<div class="feed-avisos" id="feed-avisos" hidden>${visita}${viaje}${ubic}${lluvia}</div>
+  <script src="/assets/avisos.js?v=5" defer></script>`
     : '';
   if (descubre) {
     return variaCon(html(publicPage({

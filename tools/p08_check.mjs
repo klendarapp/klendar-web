@@ -12,6 +12,7 @@
 //   A-64  ¿Qué? con «Buscar: bar, peluquería…» entre los tipos.
 //   A-56  Un evento sin hora de fin: el .ics, «cierre (03:00)» y la historia.
 //   A-60  Los gustos, de 1 a 5 (como la app).
+//   A-145 «Hoy llueve: primero, planes bajo techo · Quitar» y el texto del enlace de amigo.
 //   A-57  «Hoy no abro» se ve también sin horario y en un organizador.
 //   A-65  «Planes con niños»: sin negocios parados por impago ni sin
 //         verificar; el reintento sin review_only, solo con un 400.
@@ -179,6 +180,31 @@ const cuenta = lee('assets/cuenta/cuenta.js');
   const faltan = ['Elige al menos una', 'Elige de 1 a 5', 'Elige de 1 a 5 y te lo enseñamos antes en Descubre. Lo demás sigue saliendo.']
     .flatMap((f) => enTodos(f).map((l) => `${l}: ${f}`));
   ok('A-60. sus textos en los 8 idiomas', !faltan.length, faltan.join(' · '));
+}
+
+// ── A-145 · Descubre dice lo que hace ─────────────────────────────────────
+{
+  const ex = lee('functions/_lib/explore.js');
+  const av = lee('assets/avisos.js');
+  ok('A-145. con lluvia, el aviso «Hoy llueve…» con «Quitar» (tiempo=0) y su ×',
+    ex.includes("const lluvia = descubre && tiempo === 'rain' && !vacio")
+    && ex.includes('href="${esc(link({ tiempoOff: true }))}" data-lluvia-quitar')
+    && ex.includes('${visita}${viaje}${ubic}${lluvia}') && ex.includes('/assets/avisos.js?v=5'));
+  ok('A-145. avisos.js lo enseña una vez al día (de 6:00 a 6:00) y la × lo quita',
+    av.includes("localStorage.setItem('klendar.lluvia', hoy)") && av.includes('n.getHours() - 6')
+    && av.includes("ll.querySelector('[data-lluvia-x]')"));
+  const falta = [];
+  for (const l of IDIOMAS) {
+    const d = lee(`functions/_lib/i18n/${l}.js`);
+    for (const f of ['Hoy llueve: primero, planes bajo techo', 'Quitar']) if (!d.includes(JSON.stringify(f))) falta.push(`${l}: ${f}`);
+  }
+  ok('A-145. sus textos en la web pública de los 8 idiomas', !falta.length, falta.join(' · '));
+  const am = lee('assets/cuenta/amigos.js');
+  ok('A-145. el enlace de amigo no promete que se vean los planes (PA-17)',
+    am.includes('Hazte mi amigo en Klendar y podremos invitarnos a planes: ${url}') && !am.includes('a qué planes vamos'));
+  const f = 'Hazte mi amigo en Klendar y podremos invitarnos a planes: {url}';
+  const faltan = IDIOMAS.filter((l) => !lee(`assets/cuenta/i18n/${l}.js`).includes(JSON.stringify(f)));
+  ok('A-145. el enlace de amigo en los 8 idiomas', !faltan.length, faltan.join(', '));
 }
 
 if (fallos) {

@@ -1122,7 +1122,7 @@ KL_DIC('ca', {
   "Hay alguna palabra que no está permitida. Revísalo.": "Hi ha alguna paraula que no està permesa. Revisa-ho.",
   "Hay sitio": "Hi ha lloc",
   "Hay un texto demasiado largo.": "Hi ha un text massa llarg.",
-  "Hazte mi amigo en Klendar y vemos a qué planes vamos: {url}": "Fes-te amic meu a Klendar i veurem a quins plans anem: {url}",
+  "Hazte mi amigo en Klendar y podremos invitarnos a planes: {url}": "Fes-te amic meu a Klendar i ens podrem convidar a plans: {url}",
   "He leído y acepto los": "He llegit i accepto els",
   "He leído y acepto los <a href=\"/terminos\" target=\"_blank\">términos</a> y la <a href=\"/privacidad\" target=\"_blank\">privacidad</a>.": "He llegit i accepto els <a href=\"/terminos\" target=\"_blank\">termes</a> i la <a href=\"/privacidad\" target=\"_blank\">privadesa</a>.",
   "He olvidado la contraseña": "He oblidat la contrasenya",

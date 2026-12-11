@@ -14,8 +14,9 @@
  *   /assets/gustos.js si estás lejos de tu ciudad; la × lo quita hasta mañana.
  * - `ubicacion`: «Mira lo que hay cerca de ti · Activar» (como la app), sin
  *   ubicación; cuándo sale, /assets/filtros-guarda.js.
- * «Según el tiempo» no es un aviso: cuando reordena, lo dice el chip de
- * orden, que va justo detrás de Filtros.
+ * - `lluvia`: «Hoy llueve: primero, planes bajo techo · Quitar» (P08, A-145,
+ *   como la app): una vez al día, de 6:00 a 6:00 (`klendar.lluvia` en el
+ *   navegador); «Quitar» apaga «Según el tiempo»; la × lo quita hasta mañana.
  *
  * Con un aviso a la vista, el cuerpo lleva `con-aviso` (las tarjetas dejan
  * su sitio). `window.KlendarAvisos.pinta()` vuelve a decidir.
@@ -105,6 +106,23 @@
   // <html>, y lo quita si no toca); aquí solo se apunta.
   var ub = document.getElementById('ubic');
   if (ub && document.documentElement.hasAttribute('data-aviso-ubic')) ub.setAttribute('data-quiere', '');
+
+  // La lluvia: una vez al día (el día de 6:00 a 6:00, como la app).
+  var ll = document.getElementById('lluvia');
+  if (ll) {
+    var n = new Date();
+    var d = new Date(n.getFullYear(), n.getMonth(), n.getDate(), n.getHours() - 6);
+    var hoy = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    var apunta = function () { try { localStorage.setItem('klendar.lluvia', hoy); } catch (e) { /* sin almacenamiento */ } };
+    var visto = null;
+    try { visto = localStorage.getItem('klendar.lluvia'); } catch (e) { /* sin almacenamiento: sale */ }
+    if (visto !== hoy) {
+      ll.setAttribute('data-quiere', '');
+      apunta();
+      var x = ll.querySelector('[data-lluvia-x]');
+      if (x) x.addEventListener('click', function () { ll.removeAttribute('data-quiere'); pinta(); });
+    }
+  }
 
   // El de viaje lo enciende /assets/gustos.js (llama a `pinta()` al saber
   // dónde estás).
