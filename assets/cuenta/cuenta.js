@@ -1259,10 +1259,25 @@ async function enlacesDeCapturas(datos) {
   } catch { /* sin red: los datos salen igual, con las rutas */ }
 }
 
+// «Ya tengo entrada» (revisión del 10-12, punto 20): las fotos y los PDF de
+// tus entradas, también con un enlace firmado de 24 horas (`file_link`) junto
+// a su ruta (`file`), como en la app. Sin red, el archivo sale con las rutas.
+async function enlacesDeEntradas(datos) {
+  const filas = (Array.isArray(datos?.external_tickets) ? datos.external_tickets : []).filter((x) => x && x.file);
+  if (!filas.length) return;
+  try {
+    const { data, error } = await sb.storage.from('external-tickets').createSignedUrls(filas.map((x) => x.file), 86400);
+    if (error || !data) return;
+    const enlaces = new Map(data.filter((d) => d.signedUrl && !d.error).map((d) => [d.path, d.signedUrl]));
+    for (const x of filas) if (enlaces.get(x.file)) x.file_link = enlaces.get(x.file);
+    if (enlaces.size) datos.external_tickets_links_expire_at = new Date(Date.now() + 86400e3).toISOString();
+  } catch { /* sin red: los datos salen igual, con las rutas */ }
+}
+
 /** «Descargar mis datos»: el JSON de `export_my_data` (en «Tus datos»). */
 async function descargaMisDatos() {
   const datos = await llamar('export_my_data', {});
-  await enlacesDeCapturas(datos);
+  await Promise.all([enlacesDeCapturas(datos), enlacesDeEntradas(datos)]);
   const blob = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);

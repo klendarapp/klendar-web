@@ -198,6 +198,60 @@ async function fotoAJpeg(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 
+/**
+ * El PDF sin sus metadatos (revisión del 10-12, punto 20): un PDF de entrada
+ * puede llevar el nombre de quien la compró en «Autor», «Título»… y en el
+ * paquete XMP. Se dejan en blanco con espacios, byte a byte y con la MISMA
+ * longitud, así la tabla de posiciones del PDF sigue valiendo y se abre igual.
+ * Sin librerías: lo que esté dentro de un flujo comprimido (PDF 1.5 con
+ * «object streams») no se ve y se queda como está. Igual que
+ * `scrubPdfMetadata` de la app (`pdf_metadata.dart`).
+ */
+const PDF_CLAVES = ['/Title', '/Author', '/Subject', '/Keywords', '/Creator', '/Producer', '/CreationDate', '/ModDate'];
+function limpiaPdf(datos) {
+  const b = new Uint8Array(datos);
+  const blanco = (i) => b[i] === 0x00 || b[i] === 0x09 || b[i] === 0x0a || b[i] === 0x0c || b[i] === 0x0d || b[i] === 0x20;
+  const delimita = (c) => c === undefined || [0x00, 0x09, 0x0a, 0x0c, 0x0d, 0x20, 0x28, 0x29, 0x3c, 0x3e, 0x5b, 0x5d, 0x7b, 0x7d, 0x2f, 0x25].includes(c);
+  const busca = (txt, desde) => {
+    const t = [...txt].map((c) => c.charCodeAt(0));
+    outer: for (let i = desde; i <= b.length - t.length; i++) {
+      for (let j = 0; j < t.length; j++) if (b[i + j] !== t[j]) continue outer;
+      return i;
+    }
+    return -1;
+  };
+  for (const clave of PDF_CLAVES) {
+    for (let i = busca(clave, 0); i >= 0; i = busca(clave, i + 1)) {
+      let k = i + clave.length;
+      if (!delimita(b[k])) continue;
+      while (k < b.length && blanco(k)) k++;
+      if (b[k] === 0x28) { // (cadena literal), con paréntesis anidados y escapes
+        let nivel = 1;
+        let m = k + 1;
+        for (; m < b.length && nivel > 0; m++) {
+          if (b[m] === 0x5c) { m++; continue; }
+          if (b[m] === 0x28) nivel++;
+          else if (b[m] === 0x29) nivel--;
+        }
+        // Sin cerrar (PDF roto): mejor no tocar nada.
+        if (nivel === 0) for (let x = k + 1; x < m - 1; x++) b[x] = 0x20;
+      } else if (b[k] === 0x3c && b[k + 1] !== 0x3c) { // <cadena hexadecimal>
+        let f = k + 1;
+        while (f < b.length && b[f] !== 0x3e) f++;
+        for (let x = k + 1, n = 0; f < b.length && x < f; x++) b[x] = n++ % 2 ? 0x30 : 0x32;
+      }
+    }
+  }
+  for (const [ini, fin] of [['<x:xmpmeta', '</x:xmpmeta>'], ['<x:xapmeta', '</x:xapmeta>']]) {
+    for (let i = busca(ini, 0); i >= 0; i = busca(ini, i + 1)) {
+      const f = busca(fin, i);
+      if (f < 0) break;
+      b.fill(0x20, i, f + fin.length);
+    }
+  }
+  return b;
+}
+
 /** Lo que se dice si no se ha podido guardar (como `extTicketError` de la app). */
 function errorEntrada(e) {
   const c = `${e?.clave || ''} ${e?.message || ''}`;
@@ -219,6 +273,8 @@ async function guardaEntrada(oferta, { qr = null, file = null }) {
     if (!tipo) throw Object.assign(new Error('type'), { clave: 'type' });
     let blob = file;
     if (tipo === 'imagen') ({ blob, qr } = await fotoAJpeg(file));
+    // El PDF, sin sus metadatos (nombre de quien compró…).
+    if (tipo === 'pdf') blob = new Blob([limpiaPdf(await file.arrayBuffer())], { type: 'application/pdf' });
     if (blob.size > ENTRADA_MAX) throw Object.assign(new Error('too_big'), { clave: 'too_big' });
     const pdf = tipo === 'pdf';
     const ruta = `${YO.id}/${crypto.randomUUID()}.${pdf ? 'pdf' : 'jpg'}`;
@@ -310,7 +366,10 @@ RUTAS.entrada = async ([id]) => {
   const empieza = x0?.event_at || of?.event_at || null;
   const pasada = x0 ? entradaPasada(x0.ends_at, x0.event_at) : entradaPasada(of?.event_end_at, of?.event_at);
   const conEnlace = !!(x0?.external_url || of?.external_url);
-  const puede = encendido && !pasada && vivas.length < 10 && (mias.length > 0 || (conEnlace && of?.kind === 'future_event'));
+  // El negocio borró el evento (TANDA 2, 11-12): la entrada se queda hasta
+  // 30 días después, pero no se añaden más. Sin la migración no viene.
+  const borrado = mias.some((x) => x.offer_gone === true);
+  const puede = encendido && !pasada && !borrado && vivas.length < 10 && (mias.length > 0 || (conEnlace && of?.kind === 'future_event'));
   if (!mias.length && !of) {
     pinta(pantallaVacia({ icono: 'link', titulo: t('Esta publicación ya no está disponible.'), h: 'h1', botones: botonTuCuenta() }));
     return;
@@ -343,9 +402,11 @@ RUTAS.entrada = async ([id]) => {
     <h1>${esc(titulo)}</h1>
     <p class="muted">${esc([negocio, empieza ? fecha(empieza) : ''].filter(Boolean).join(' · '))}</p>
     ${mias.length ? `<p><span class="tag${pasada ? ' off' : ''}">${esc(pasada ? t('Tenías entrada') : t('Tienes entrada'))}</span></p>` : ''}
+    ${borrado && vivas.length ? `<div class="aviso-caja" role="status"><p>${esc(t('El negocio ha borrado este evento. Tu entrada se queda aquí hasta el {date}.').replace('{date}', dia(borra)))}</p></div>` : ''}
     ${pronto ? `<div class="aviso-caja" role="status"><p><b>${esc(t('Tu entrada se borra de Klendar el {date}. Descárgala o añádela a tu monedero si la quieres guardar.').replace('{date}', dia(borra)))}</b></p></div>` : ''}
     ${!mias.length ? `<p>${esc(t('¿Compraste la entrada fuera de Klendar? Guárdala aquí para enseñarla en la puerta, también sin conexión. Solo la ves tú.'))}</p>`
-    : !vivas.length ? `<p>${esc(t('La entrada ya se ha borrado de Klendar (30 días después del evento). El plan se queda.'))}</p>`
+    : !vivas.length ? `<p>${esc(borrado ? t('La entrada ya se ha borrado de Klendar (30 días después del evento).') : t('La entrada ya se ha borrado de Klendar (30 días después del evento). El plan se queda.'))}</p>
+      <p><button type="button" class="pill" id="entrada-quita-todo">${ic('delete')} ${esc(t('Quitar de Klendar'))}</button></p>`
       : vivas.map(item).join('')}
     ${puede ? `${mias.length ? `<h2 class="h3">${esc(t('Añadir otra entrada'))}</h2>` : ''}
       <div class="acciones">
@@ -400,6 +461,19 @@ RUTAS.entrada = async ([id]) => {
       } catch (e) { toast(e.message || amable(''), true); }
     });
   }
+  // Lo que queda tras los 30 días («Tenías entrada», sin nada dentro): fuera
+  // también (revisión del 10-12, punto 3a). Sin la migración, la base no lo
+  // quita y se dice que no se ha podido.
+  $('#entrada-quita-todo')?.addEventListener('click', async () => {
+    if (!(await confirma({ titulo: t('¿Quitar de Klendar?'), texto: t('Se quita de Klendar lo que queda de esta entrada. El plan no se toca.'),
+      aceptar: t('Quitar'), peligro: true }))) return;
+    try {
+      const hechos = await Promise.all(mias.map((x) => llamar('remove_external_ticket', { p_id: x.id })));
+      if (!hechos.some((h) => h === true)) throw new Error(amable(''));
+      toast(t('Entrada quitada.'));
+      await RUTAS.entrada([oid]);
+    } catch (e) { toast(e.message || amable(''), true); }
+  });
   const tras = async (r, aviso = t('Entrada guardada. Ya sale en Planes.')) => {
     toast(aviso);
     await RUTAS.entrada([oid]);

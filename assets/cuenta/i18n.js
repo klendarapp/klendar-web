@@ -2,6 +2,12 @@
 'use strict';
 
 const APP_EN = {
+  // TANDA 2 (11-12): «Ya tengo entrada», evento borrado y quitar lo vaciado
+  "La entrada ya se ha borrado de Klendar (30 días después del evento).": "The ticket has been deleted from Klendar (30 days after the event).",
+  "Quitar de Klendar": "Remove from Klendar",
+  "¿Quitar de Klendar?": "Remove from Klendar?",
+  "Se quita de Klendar lo que queda de esta entrada. El plan no se toca.": "What’s left of this ticket is removed from Klendar. Your plan isn’t touched.",
+  "El negocio ha borrado este evento. Tu entrada se queda aquí hasta el {date}.": "The business has deleted this event. Your ticket stays here until {date}.",
   // Programa de puntos (§4zzz-puntos de la app)
   "(euros enteros, hacia abajo: 12,90 € cuentan como 12 €).": "(whole euros, rounded down: €12.90 counts as €12).",
   "1 premio por usar": "1 reward to use",

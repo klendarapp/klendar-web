@@ -1,0 +1,44 @@
+// TANDA 2 de textos (11-12; RUNBOOK §4zzz-tanda2 de la app), lo que se puede
+// mirar sin navegador ni base (menos de 1 s):
+//
+// - «Ya tengo entrada»: el PDF sube sin metadatos (`limpiaPdf`: «Autor»,
+//   «Título»… y el XMP en blanco con la misma longitud; un PDF roto, sin
+//   tocar), lo ya vaciado se puede quitar, el evento borrado se avisa y no
+//   deja añadir más, y «Descargar mis datos» lleva enlaces firmados a los
+//   ficheros de tus entradas.
+//
+//   node tools/tanda2_check.mjs
+import { readFileSync } from 'node:fs';
+
+let fallos = 0;
+const ok = (c, m, extra = '') => { console.log(`${c ? 'ok' : 'MAL'}: ${m}${c || !extra ? '' : `\n    ${extra}`}`); if (!c) fallos++; };
+const lee = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+
+// ── «Ya tengo entrada» ─────────────────────────────────────────────────────
+const entrada = lee('assets/cuenta/entrada.js');
+const a = entrada.indexOf('const PDF_CLAVES');
+const b = entrada.indexOf('/** Lo que se dice si no se ha podido guardar');
+ok(a > 0 && b > a, 'limpiaPdf está en entrada.js');
+// eslint-disable-next-line no-new-func
+const limpiaPdf = new Function(`${entrada.slice(a, b)}; return limpiaPdf;`)();
+const latin = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0));
+const texto = (u) => String.fromCharCode(...u);
+const pdf = '%PDF-1.4\n1 0 obj\n<< /Title (Entrada de Juan (P\\\\)) /Author <4A75616E> /Producer(X)'
+  + ' /CreationDate (D:20261211) /Count 3 >>\nendobj\n2 0 obj << /Type /Metadata /Length 52 >> stream\n'
+  + '<x:xmpmeta xmlns:x="adobe:ns:meta/">Juan Pérez</x:xmpmeta>\nendstream\n/TitleX (no se toca)\n%%EOF';
+const limpio = texto(limpiaPdf(latin(pdf)));
+ok(limpio.length === pdf.length, 'misma longitud (la tabla de posiciones sigue valiendo)');
+ok(!/Juan|D:2026/.test(limpio), 'sin el nombre ni la fecha (Título, Autor en hex, Productor, XMP)', limpio);
+ok(/\/Title \( +\) \/Author <(20)+> \/Producer\( \)/.test(limpio), 'las claves se quedan, vacías', limpio);
+ok(limpio.includes('/TitleX (no se toca)') && limpio.includes('/Count 3') && limpio.startsWith('%PDF-1.4'), 'lo demás, igual');
+const roto = '%PDF-1.4 << /Title (sin cerrar /Count 3 >> %%EOF';
+ok(texto(limpiaPdf(latin(roto))) === roto, 'un PDF roto (paréntesis sin cerrar) no se toca');
+ok(/if \(tipo === 'pdf'\) blob = new Blob\(\[limpiaPdf\(/.test(entrada), 'se limpia antes de subir');
+ok(/x\.offer_gone === true/.test(entrada) && /!borrado && vivas\.length < 10/.test(entrada), 'evento borrado: aviso y sin añadir más');
+ok(/id="entrada-quita-todo"/.test(entrada) && /mias\.map\(\(x\) => llamar\('remove_external_ticket'/.test(entrada), 'lo vaciado se puede quitar');
+const cuenta = lee('assets/cuenta/cuenta.js');
+ok(/async function enlacesDeEntradas\(datos\)/.test(cuenta) && /enlacesDeEntradas\(datos\)\]\)/.test(cuenta)
+  && /from\('external-tickets'\)\.createSignedUrls/.test(cuenta), '«Descargar mis datos» con enlaces firmados a tus entradas');
+
+console.log(fallos ? `\n${fallos} MAL` : '\nTodo bien.');
+process.exit(fallos ? 1 : 0);
