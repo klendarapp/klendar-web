@@ -7,6 +7,7 @@
 //   A-49  «Ofertas cerca de ti» y «Avísame si…» comparten el tope de 3 al
 //         día, y lo dicen los dos.
 //   A-58  «Qué hacer hoy en…» dice el día de 6:00 a 6:00 (KZ.hoyNoche).
+//   A-57  «Hoy no abro» se ve también sin horario y en un organizador.
 //   A-65  «Planes con niños»: sin negocios parados por impago ni sin
 //         verificar; el reintento sin review_only, solo con un 400.
 //   A-206 «Lo que has pedido»: un local que llegó y ya no está, «Estuvo en
@@ -73,6 +74,16 @@ const cuenta = lee('assets/cuenta/cuenta.js');
   const views = lee('functions/_lib/views.js');
   ok('A-58. la cabecera de «Qué hacer hoy en…» usa el día de 6:00 a 6:00',
     views.includes('const fecha = KZ.fmt(`${KZ.hoyNoche(tzCiudad)}T12:00:00Z`') && !views.includes('KZ.fmt(`${KZ.hoy(tzCiudad)}T12:00:00Z`'));
+}
+
+// ── A-57 · «Hoy no abro» sin horario ────────────────────────────────────────
+{
+  const views = lee('functions/_lib/views.js');
+  ok('A-57. sin horario o de organizador, «Cerrado hoy · vuelve mañana» con «Cerrar por hoy»',
+    views.includes('if (cerradoPorHoy && sinLineaEstado && !ahoraC)') && views.includes('S.closedTodayBack')
+    && views.includes("closedTodayBack: 'Cerrado hoy · vuelve mañana'") && views.includes("closedTodayBack: 'Closed today · back tomorrow'"));
+  const faltan = IDIOMAS.filter((l) => !lee(`functions/_lib/i18n/${l}.js`).includes('"Cerrado hoy · vuelve mañana"'));
+  ok('A-57. en los 8 idiomas', !faltan.length, faltan.join(', '));
 }
 
 // ── A-65 · «Planes con niños» ───────────────────────────────────────────────

@@ -1082,7 +1082,7 @@ export async function businessPage(param, lang, search = '') {
         verifiedReviews: (n) => `Clientes verificados (${n})`, noVerified: 'Aún no hay reseñas de clientes verificados.',
         claim: '¿Es tu negocio?', contact: 'Contacto',
         replyFrom: (n) => `Respuesta de ${n}`,
-        closedToday: 'Cerrado hoy', closedUntil: (d) => `Cerrado hasta el ${d}`,
+        closedToday: 'Cerrado hoy', closedTodayBack: 'Cerrado hoy · vuelve mañana', closedUntil: (d) => `Cerrado hasta el ${d}`,
         closedTemp: 'Cerrado temporalmente', closedIndef: 'Cerrado hasta nuevo aviso', closedTempBody: 'Este negocio ha cerrado por un tiempo y ahora no publica nada.',
         closedTempUntil: (d) => `Cerrado temporalmente hasta el ${d}`,
         unavailable: 'No disponible ahora mismo', unavailableBody: 'Este negocio ahora no publica nada.',
@@ -1134,7 +1134,7 @@ export async function businessPage(param, lang, search = '') {
         verifiedReviews: (n) => `Verified customers (${n})`, noVerified: 'No reviews from verified customers yet.',
         claim: 'Is this your business?', contact: 'Contact',
         replyFrom: (n) => `Reply from ${n}`,
-        closedToday: 'Closed today', closedUntil: (d) => `Closed until ${d}`,
+        closedToday: 'Closed today', closedTodayBack: 'Closed today · back tomorrow', closedUntil: (d) => `Closed until ${d}`,
         closedTemp: 'Temporarily closed', closedIndef: 'Closed until further notice', closedTempBody: "This business has closed for a while and isn't posting anything right now.",
         closedTempUntil: (d) => `Temporarily closed until ${d}`,
         unavailable: 'Not available right now', unavailableBody: "This business isn't posting anything right now.",
@@ -1226,8 +1226,17 @@ export async function businessPage(param, lang, search = '') {
       return `<p class="cierre ahora">${icono('cerrado', 18)}<span><b>${esc(S.closedIndef)}</b> · ${esc(S.closedTempBody)}</span></p>`;
     }
     const c = cierres[0];
-    if (!c) return '';
     const hoyIso = KZ.hoy(tz);
+    // «Hoy no abro» sin horario o de un organizador (P08, A-57): sin la línea
+    // de estado no se veía en ningún sitio. Con horario lo dice esa línea
+    // («Cerrado · abre mañana a las…»).
+    const sinLineaEstado = organizador || !(b.opening_hours && typeof b.opening_hours === 'object'
+      && Object.keys(b.opening_hours).length);
+    const ahoraC = c && c.starts_on <= hoyIso && hoyIso <= c.ends_on;
+    if (cerradoPorHoy && sinLineaEstado && !ahoraC) {
+      return `<p class="cierre ahora">${icono('cerrado', 18)}<span><b>${esc(S.closedTodayBack)}</b></span></p>`;
+    }
+    if (!c) return '';
     const ahora = c.starts_on <= hoyIso && hoyIso <= c.ends_on;
     const dias = (new Date(`${c.starts_on}T00:00:00Z`) - new Date(`${hoyIso}T00:00:00Z`)) / 864e5;
     if (!ahora && dias > 30) return '';

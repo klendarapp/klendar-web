@@ -171,6 +171,7 @@ export default {
   "Cerrado": "Itxita",
   "Cerrado hasta nuevo aviso": "Itxita beste abisu bat arte",
   "Cerrado hoy": "Gaur itxita",
+  "Cerrado hoy · vuelve mañana": "Gaur itxita · bihar itzuliko da",
   "Cerrado temporalmente": "Aldi baterako itxita",
   "Cerrar": "Itxi",
   "Chanclas": "Txankletak",

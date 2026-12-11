@@ -171,6 +171,7 @@ export default {
   "Cerrado": "Tancat",
   "Cerrado hasta nuevo aviso": "Tancat fins a nou avís",
   "Cerrado hoy": "Tancat avui",
+  "Cerrado hoy · vuelve mañana": "Tancat avui · torna demà",
   "Cerrado temporalmente": "Tancat temporalment",
   "Cerrar": "Tanca",
   "Chanclas": "Xancles",

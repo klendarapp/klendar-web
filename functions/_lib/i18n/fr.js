@@ -171,6 +171,7 @@ export default {
   "Cerrado": "Fermé",
   "Cerrado hasta nuevo aviso": "Fermé jusqu’à nouvel ordre",
   "Cerrado hoy": "Fermé aujourd’hui",
+  "Cerrado hoy · vuelve mañana": "Fermé aujourd’hui · de retour demain",
   "Cerrado temporalmente": "Fermé temporairement",
   "Cerrar": "Fermer",
   "Chanclas": "Tongs",

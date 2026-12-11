@@ -171,6 +171,7 @@ export default {
   "Cerrado": "Geschlossen",
   "Cerrado hasta nuevo aviso": "Bis auf Weiteres geschlossen",
   "Cerrado hoy": "Heute geschlossen",
+  "Cerrado hoy · vuelve mañana": "Heute geschlossen · morgen wieder da",
   "Cerrado temporalmente": "Vorübergehend geschlossen",
   "Cerrar": "Schließen",
   "Chanclas": "Flip-Flops",

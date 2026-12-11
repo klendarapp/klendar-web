@@ -171,6 +171,7 @@ export default {
   "Cerrado": "Pechado",
   "Cerrado hasta nuevo aviso": "Pechado ata novo aviso",
   "Cerrado hoy": "Pechado hoxe",
+  "Cerrado hoy · vuelve mañana": "Pechado hoxe · volve mañá",
   "Cerrado temporalmente": "Pechado temporalmente",
   "Cerrar": "Pechar",
   "Chanclas": "Chanclas",

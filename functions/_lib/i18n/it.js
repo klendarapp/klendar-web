@@ -171,6 +171,7 @@ export default {
   "Cerrado": "Chiuso",
   "Cerrado hasta nuevo aviso": "Chiuso fino a nuovo avviso",
   "Cerrado hoy": "Chiuso oggi",
+  "Cerrado hoy · vuelve mañana": "Chiuso oggi · torna domani",
   "Cerrado temporalmente": "Chiuso temporaneamente",
   "Cerrar": "Chiudi",
   "Chanclas": "Infradito",
