@@ -2134,7 +2134,9 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
       <details class="hoja-cats-mas"><summary aria-label="${esc(S.moreInGroup(resto.length, nombre))}">${esc(S.moreN(resto.length))}${ic('abajo', 18)}</summary>
         <div class="cat-rejilla">${resto.map(celdaCat).join('')}</div></details>`;
   };
+  // «Buscar: bar, peluquería…» (P08, A-64): lo pone /assets/categorias.js.
   const catsHtml = catsHoja.length ? `<h3 class="hoja-cats-t">${esc(S.categories)}</h3>
+    <div data-cat-busca data-lang="${esc(lang)}" hidden></div>
     ${KC.agrupa(catsHoja, '').filter((g) => g.cats.length).map((g) => `<fieldset class="hoja-cats-grupo">
       <legend>${esc(KC.nombreGrupo(g.id, lang))}</legend>
       ${rejillaGrupo(g)}
@@ -2406,7 +2408,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   </div>
   <script src="/assets/fila-mide.js?v=1"></script>
   <p id="cercaErr" class="aviso-error" role="alert" hidden></p>
-  <script src="/assets/categorias.js?v=8" defer></script>
+  <script src="/assets/categorias.js?v=9busca" defer></script>
   <script src="/assets/gustos.js?v=20261129revfinal" defer data-lang="${en ? 'en' : 'es'}"></script>
   <script src="/assets/municipios.js?v=20261126revweb" defer></script>
   <link rel="stylesheet" href="/assets/barra-filtro.css?v=20261125p1p2">

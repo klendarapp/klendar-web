@@ -478,8 +478,57 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       });
     };
 
+    /**
+     * ¿Qué? de Explorar y Descubre (P08, A-64): «Buscar: bar, peluquería…»
+     * entre los casi cien tipos de la cuadrícula pintada en el servidor, con
+     * la misma búsqueda que el selector ([encaja]). Sin JavaScript no sale
+     * (la cuadrícula sigue igual). Buscando, los grupos plegados se abren y
+     * los que no tienen nada se esconden; al borrar, todo como estaba.
+     */
+    KlendarCategorias.mejoraBusca = function mejoraBusca(caja) {
+      if (caja.dataset.buscaLista) return;
+      caja.dataset.buscaLista = '1';
+      ponEstilo();
+      const T = textos(caja.getAttribute('data-lang') || 'es');
+      const zona = caja.parentElement;
+      caja.innerHTML = `<label class="selcat-buscar hoja-cats-busca"><span class="sr">${esc(T.buscarSr)}</span>
+        <input type="search" placeholder="${esc(T.buscar)}" autocomplete="off" enterkeyhint="search"></label>
+        <p class="selcat-nada" role="status" hidden></p>`;
+      caja.hidden = false;
+      const campo = caja.querySelector('input');
+      const nada = caja.querySelector('.selcat-nada');
+      const plegados = new Map();
+      campo.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ev.preventDefault(); });
+      campo.addEventListener('input', () => {
+        const q = campo.value;
+        const buscando = pliega(q) !== '';
+        let alguna = false;
+        zona.querySelectorAll('.hoja-cats-grupo').forEach((g) => {
+          let enGrupo = false;
+          g.querySelectorAll('.cat-celda').forEach((celda) => {
+            const input = celda.querySelector('input');
+            const t = celda.querySelector('.cat-celda-t');
+            const ok = encaja({ slug: input ? input.value : '', names: { x: t ? t.textContent : '' } }, q);
+            celda.hidden = !ok;
+            if (ok) enGrupo = true;
+          });
+          g.querySelectorAll('details.hoja-cats-mas').forEach((d) => {
+            if (buscando) { if (!plegados.has(d)) plegados.set(d, d.open); d.open = true; }
+            else if (plegados.has(d)) { d.open = plegados.get(d); plegados.delete(d); }
+          });
+          g.hidden = !enGrupo;
+          if (enGrupo) alguna = true;
+        });
+        nada.hidden = alguna || !buscando;
+        nada.textContent = alguna || !buscando ? '' : T.nada(q.trim());
+      });
+    };
+
     // La hoja de filtros pintada en el servidor se mejora sola al cargar.
-    const mejoraTodas = () => document.querySelectorAll('[data-selcat-hoja]').forEach((fs) => KlendarCategorias.mejoraHoja(fs));
+    const mejoraTodas = () => {
+      document.querySelectorAll('[data-selcat-hoja]').forEach((fs) => KlendarCategorias.mejoraHoja(fs));
+      document.querySelectorAll('[data-cat-busca]').forEach((c) => KlendarCategorias.mejoraBusca(c));
+    };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mejoraTodas);
     else mejoraTodas();
   }

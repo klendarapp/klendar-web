@@ -9,6 +9,7 @@
 //   A-58  «Qué hacer hoy en…» dice el día de 6:00 a 6:00 (KZ.hoyNoche).
 //   A-50  «¡Hecho! Tus amigos verán que vas» solo con el permiso encendido
 //         (sin saberlo, la frase privada) y fuera de un sitio sensible.
+//   A-64  ¿Qué? con «Buscar: bar, peluquería…» entre los tipos.
 //   A-57  «Hoy no abro» se ve también sin horario y en un organizador.
 //   A-65  «Planes con niños»: sin negocios parados por impago ni sin
 //         verificar; el reintento sin review_only, solo con un 400.
@@ -122,6 +123,33 @@ const cuenta = lee('assets/cuenta/cuenta.js');
     && crecer.includes("b.dataset.estado === 'closed' || b.dataset.estado === 'gone'"));
   const faltan = enTodos('Estuvo en Klendar');
   ok('A-206. «Estuvo en Klendar» en los 8 idiomas', !faltan.length, faltan.join(', '));
+}
+
+// ── A-64 · ¿Qué? con buscador ────────────────────────────────────────────────
+{
+  const ex = lee('functions/_lib/explore.js');
+  const kc = lee('assets/categorias.js');
+  ok('A-64. la cuadrícula de ¿Qué? lleva su hueco de búsqueda y categorias.js nuevo',
+    ex.includes('<div data-cat-busca data-lang="${esc(lang)}" hidden></div>')
+    && !ex.includes('/assets/categorias.js?v=8"'));
+  ok('A-64. categorias.js lo rellena con la búsqueda del selector (encaja)',
+    kc.includes('KlendarCategorias.mejoraBusca = function mejoraBusca(caja)')
+    && kc.includes("document.querySelectorAll('[data-cat-busca]').forEach((c) => KlendarCategorias.mejoraBusca(c))")
+    && kc.includes("const ok = encaja({ slug: input ? input.value : '', names: { x: t ? t.textContent : '' } }, q);"));
+  const falta = [];
+  for (const l of IDIOMAS) {
+    const d = lee(`functions/_lib/i18n/${l}.js`);
+    for (const f of ['Buscar: bar, peluquería, teatro…', 'Buscar una categoría', 'Ninguna categoría encaja con «{q}».']) {
+      if (!d.includes(JSON.stringify(f))) falta.push(`${l}: ${f}`);
+    }
+  }
+  ok('A-64. sus textos en la web pública de los 8 idiomas', !falta.length, falta.join(' · '));
+  // La búsqueda de verdad: «pelu» da la peluquería por su nombre y «copas»
+  // el bar por sus palabras.
+  const KC = (await import('../assets/categorias.js')).default || globalThis.KlendarCategorias;
+  ok('A-64. encaja con el nombre de la celda y las palabras del tipo',
+    KC.encaja({ slug: 'hairdresser', names: { x: 'Peluquerías' } }, 'pelu')
+    && !KC.encaja({ slug: 'hairdresser', names: { x: 'Peluquerías' } }, 'sushi'));
 }
 
 if (fallos) {
