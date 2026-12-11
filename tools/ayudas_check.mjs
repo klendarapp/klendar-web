@@ -6,10 +6,14 @@
 //
 //   SUPABASE_BLOQUEADO=1 PORT=8873 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8873 PW=<ruta a playwright> OUT=<carpeta> node tools/ayudas_check.mjs
+//
+// Sin BASE, su propia web (el pre-push no tiene un serve_dev en marcha; A-117, 11-12).
 import { adminDe, claveSesion, playwright, servidorSeguro, SUPA } from './_supabase_simulado.mjs';
+import { webConDatos } from './_web_con_datos.mjs';
 
 const { chromium } = playwright();
-const BASE = process.env.BASE || 'http://localhost:8873';
+const web = process.env.BASE ? null : await webConDatos({ puerto: Number(process.env.PORT || 9131) });
+const BASE = process.env.BASE || web.BASE;
 // El admin, en su host (admin.localhost; §4zzz-admindom).
 const ADMIN = adminDe(BASE);
 await servidorSeguro(BASE);
@@ -169,6 +173,9 @@ const estado3 = { dado: false };
   ok(await p.locator('.ia-puesto').count() === 0, 'se deshace');
   ok(await p.locator('[name=category_id]').count() === 0 || await p.locator('[name=category_id]').inputValue() === '', 'deshacer: la categoría, como estaba');
   ok(!await p.locator('[name=solo_friendly]').isChecked(), 'deshacer: la marca, como estaba');
+  // Desde «Publicar fácil» (2-12) la descripción va plegada en su fila
+  // «Descripción» (<details id="bDesc">): se abre como lo haría el dueño.
+  await p.click('#bDesc > summary');
   await p.fill('[name=description]', 'y un rato largo de música de la buena para terminar la noche');
   await espera(p);
   ok(estado.ia.length === 1, 'deshecho: no se vuelve a proponer');
@@ -404,5 +411,6 @@ const CUENTA = (x = {}) => ({ my_consents: { terms_accepted_at: '2026-01-01T00:0
 }
 
 await nav.close();
+await web?.cierra();
 console.log(fallos ? `\n${fallos} FALLOS` : '\nTodo bien.');
 process.exit(fallos ? 1 : 0);

@@ -97,6 +97,16 @@ async function contexto(nav, vp, rpc, lang = 'es') {
   return { ctx, p, estado, errores };
 }
 const llamadas = (estado, fn) => estado.llamadas.filter(([f]) => f === fn);
+// Los interruptores con `force` (el <input> va tapado por su dibujo): Playwright
+// no desplaza si se ve un trozo, y con la cabecera fija (sticky, 64 px) encima
+// el clic caía en el logo y llevaba a la portada (en WebKit, «Page crashed»).
+// Al centro de la pantalla antes de tocarlo, como haría una persona (sin la
+// animación de scroll-behavior: smooth, que llegaría tarde al clic).
+const tocar = async (p, sel) => {
+  const l = p.locator(sel);
+  await l.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await l.click({ force: true });
+};
 const sinScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth <= 0);
 
 // ── 1. Páginas legales ─────────────────────────────────────────────────────
@@ -303,12 +313,12 @@ async function interruptores(nav, nombre, t, vp) {
       ok(/Preguntas en tu ficha/.test(v) && await p.locator('input[name=preguntasFicha]').isChecked()
         && orden.indexOf('preguntasFicha') === orden.indexOf('festivos') - 1,
       `${nombre}/${t} Tu cuenta (propietario): «Tu negocio» › «Preguntas en tu ficha», encendido y antes de «Preguntas de festivos»`);
-      await p.locator('input[name=preguntasFicha]').click({ force: true });
+      await tocar(p, 'input[name=preguntasFicha]');
       await p.waitForTimeout(1200);
       let u = llamadas(estado, 'update_notification_preferences').slice(-1)[0]?.[1]?.p || {};
       ok(u.notify_questions_received === false && u.notify_question_replies === true && u.notify_holiday_asks === true,
         `${nombre}/${t} Tu cuenta: apagar «Preguntas en tu ficha» manda notify_questions_received = false (y lo demás igual)`);
-      await p.locator('input[name=respuestas]').click({ force: true });
+      await tocar(p, 'input[name=respuestas]');
       await p.waitForTimeout(1200);
       u = llamadas(estado, 'update_notification_preferences').slice(-1)[0]?.[1]?.p || {};
       ok(u.notify_question_replies === false && u.notify_questions_received === false,
@@ -321,7 +331,7 @@ async function interruptores(nav, nombre, t, vp) {
     } else {
       ok(!/Preguntas en tu ficha/.test(v) && await p.locator('input[name=preguntasFicha]').count() === 0,
         `${nombre}/${t} Tu cuenta (empleado): sin «Preguntas en tu ficha»`);
-      await p.locator('input[name=sitio]').click({ force: true });
+      await tocar(p, 'input[name=sitio]');
       await p.waitForTimeout(1200);
       const u = llamadas(estado, 'update_notification_preferences').slice(-1)[0]?.[1]?.p || {};
       ok(!('notify_questions_received' in u) && u.notify_question_replies === true, `${nombre}/${t} Tu cuenta (empleado): guardar no toca «Preguntas en tu ficha»`);

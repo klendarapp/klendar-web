@@ -69,6 +69,8 @@ if [ -n "$PW" ]; then
   PW="$PW" node tools/encargo_varios_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/encargo_varios_check.mjs (node tools/encargo_varios_check.mjs para ver qué); no se sube."; exit 1; }
   # Programa de puntos: «Tu cuenta» (lista, negocio, canjear, código, «Ya no lo quiero»), el panel (forma, tope, pendientes, premios) y apagado o sin la migración, nada (es/en, móvil y escritorio).
   PW="$PW" node tools/puntos_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/puntos_check.mjs (node tools/puntos_check.mjs para ver qué); no se sube."; exit 1; }
+  # Ayudas de IA para negocios (panel, «Tu cuenta» y admin; sin llamar a ninguna IA): apagado no sale nada, el permiso sin marcar, la propuesta sin pisar ni publicar, deshacer, ideas y borradores de reseña, en francés (solo Chromium; unos 60 s; A-117, 11-12).
+  PW="$PW" node tools/ayudas_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/ayudas_check.mjs (node tools/ayudas_check.mjs para ver qué); no se sube."; exit 1; }
   # Textos legales, tanda 2 (legal_textos2.py): la cabecera «En vigor desde», la versión nueva de los términos y de las condiciones, las frases nuevas, el historial y los 6 idiomas (Chromium y WebKit, también en modo oscuro; unos 2 min).
   PW="$PW" node tools/legal_textos2_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/legal_textos2_check.mjs (node tools/legal_textos2_check.mjs para ver qué); no se sube."; exit 1; }
   # Las que fallaban sin que nadie las mirara (limpieza del 1-12; cada una con sus datos de mentira y su servidor, Chromium y WebKit; de 30 a 70 s cada una, unos 4 min las cinco):
