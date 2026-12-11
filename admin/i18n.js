@@ -1244,6 +1244,11 @@ const I18N = makeI18N({
   "Eliminar negocio…": "Delete business…",
   "Negocio eliminado por su propietario": "Business deleted by its owner",
   "Negocio eliminado (admin)": "Business deleted (admin)",
+  // TANDA 2 (11-12): baja decidida por Klendar y sanciones con fecha de fin
+  "Baja decidida por Klendar": "Removal decided by Klendar",
+  "Baja deshecha": "Removal undone",
+  "Aviso a la cuenta": "Warning to the account",
+  "Sin denuncias unos días": "No reports for a few days",
   "Cancelación de suscripción gestionada": "Subscription cancellation handled",
   // ── Correo de la cuenta y negocio cerrado (2026-10-27) ──────────────
   "Marcar como cerrado…": "Mark as closed…",
