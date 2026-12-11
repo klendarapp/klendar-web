@@ -1468,6 +1468,7 @@ KL_DIC('eu', {
   "No puedes reservar durante unos días: no fuiste a varias reservas sin anularlas.": "Ezin duzu egun batzuetan erreserbatu: hainbat erreserbatara ez zinen joan, bertan behera utzi gabe.",
   "No puedes reservar hasta el {fecha}.": "Ezin duzu erreserbatu {fecha} arte.",
   "No puedes valorar un negocio en el que trabajas.": "Ezin duzu lan egiten duzun negozio bat baloratu.",
+  "Retiramos tu reseña de este negocio porque incumplía las Normas de la comunidad. Durante 6 meses no puedes escribir otra; si crees que es un error, escríbenos a info@klendar.app.": "Negozio honi buruzko zure iritzia kendu genuen, Komunitatearen arauak urratzen zituelako. 6 hilabetez ezin duzu beste bat idatzi; akats bat dela uste baduzu, idatzi iezaguzu info@klendar.app helbidera.",
   "No puedes ver sus planes. Si quieres volver a ser su amigo, pídele su enlace de amigo.": "Ezin dituzu haren planak ikusi. Berriro lagunak izan nahi baduzue, eskatu iezaiozu haren lagun-esteka.",
   "No recibes novedades de Klendar por correo": "Ez duzu Klendarren berririk jasotzen posta elektronikoz",
   "No sabemos dónde es eso. Vuelve a Descubre y prueba otra vez.": "Ez dakigu non den hori. Itzuli Aurkitu atalera eta saiatu berriro.",

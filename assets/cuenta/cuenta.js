@@ -20,6 +20,8 @@ Object.assign(ERRORES, {
   message_too_short: 'Cuéntanos un poco más: al menos 5 caracteres.',
   invalid_rating: 'Elige de una a cinco estrellas.',
   own_business: 'No puedes valorar un negocio en el que trabajas.',
+  // Retirada tras una denuncia (migración 20261299800211 de la app).
+  review_removed: 'Retiramos tu reseña de este negocio porque incumplía las Normas de la comunidad. Durante 6 meses no puedes escribir otra; si crees que es un error, escríbenos a info@klendar.app.',
   'Payload too large': 'La foto pesa demasiado. Prueba con otra más pequeña.',
   'mime type': 'Ese archivo no es una foto. Prueba con una JPG o PNG.',
 });

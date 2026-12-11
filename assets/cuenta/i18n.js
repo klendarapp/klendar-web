@@ -936,6 +936,7 @@ const APP_EN = {
   "Crear una contraseña": "Create a password",
   "Contraseña guardada": "Password saved",
   "No puedes valorar un negocio en el que trabajas.": "You can't review a business you work at.",
+  "Retiramos tu reseña de este negocio porque incumplía las Normas de la comunidad. Durante 6 meses no puedes escribir otra; si crees que es un error, escríbenos a info@klendar.app.": "We removed your review of this business because it broke the Community guidelines. You can't write another one for 6 months; if you think it's a mistake, write to us at info@klendar.app.",
   "Estadísticas de uso de la app": "App usage statistics",
   // EIPD parte 2, D: justificante del bono y caducidad mínima de 3 meses.
   "Lo vende y lo cumple {negocio}": "Sold and honoured by {negocio}",

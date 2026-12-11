@@ -1468,6 +1468,7 @@ KL_DIC('gl', {
   "No puedes reservar durante unos días: no fuiste a varias reservas sin anularlas.": "Non podes reservar durante uns días: non fuches a varias reservas sen anulalas.",
   "No puedes reservar hasta el {fecha}.": "Non podes reservar ata o {fecha}.",
   "No puedes valorar un negocio en el que trabajas.": "Non podes valorar un negocio no que traballas.",
+  "Retiramos tu reseña de este negocio porque incumplía las Normas de la comunidad. Durante 6 meses no puedes escribir otra; si crees que es un error, escríbenos a info@klendar.app.": "Retiramos a túa reseña deste negocio porque incumpría as Normas da comunidade. Durante 6 meses non podes escribir outra; se cres que é un erro, escríbenos a info@klendar.app.",
   "No puedes ver sus planes. Si quieres volver a ser su amigo, pídele su enlace de amigo.": "Non podes ver os seus plans. Se queres volver ser o seu amigo, pídelle a súa ligazón de amigo.",
   "No recibes novedades de Klendar por correo": "Non recibes novidades de Klendar por correo",
   "No sabemos dónde es eso. Vuelve a Descubre y prueba otra vez.": "Non sabemos onde é iso. Volve a Descubre e proba outra vez.",

@@ -141,6 +141,11 @@ const i18nAdmin = lee('admin/i18n.js');
   const lista = funcion(admin, 'listaRetirados', 'const rpc = globalThis.__L.rpc; const I18N = { lang: "es" };');
   await lista(caja, { limit: 50, offset: 0 }, () => {});
   ok('G4-G2. la lista sin la migración: «hasta entonces, Retirar borra como antes»', /Falta la migración 20261299800210/.test(caja.innerHTML) && /borra como antes/.test(caja.innerHTML), caja.innerHTML);
+  const cuenta = lee('assets/cuenta/cuenta.js');
+  ok('G4-G2. «Tu cuenta» explica review_removed, en los 8 idiomas',
+    /review_removed: 'Retiramos tu reseña de este negocio porque incumplía las Normas de la comunidad\./.test(cuenta)
+    && lee('assets/cuenta/i18n.js').includes('"Retiramos tu reseña de este negocio porque incumplía')
+    && ['ca', 'gl', 'eu', 'fr', 'de', 'it'].every((l) => lee(`assets/cuenta/i18n/${l}.js`).includes('"Retiramos tu reseña de este negocio porque incumplía')));
   const panel = lee('panel/panel.js');
   ok('G4-G2. el panel enseña «Retirada por Klendar» en una novedad retirada', /p\.moderation_status === 'removed' \? ' <span class="tag st-rejected">Retirada por Klendar<\/span>'/.test(panel)
     && lee('panel/i18n.js').includes('"Retirada por Klendar": "Removed by Klendar"'));

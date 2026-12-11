@@ -1468,6 +1468,7 @@ KL_DIC('it', {
   "No puedes reservar durante unos días: no fuiste a varias reservas sin anularlas.": "Non puoi prenotare per qualche giorno: non sei andato/a a diverse prenotazioni senza annullarle.",
   "No puedes reservar hasta el {fecha}.": "Non puoi prenotare fino al {fecha}.",
   "No puedes valorar un negocio en el que trabajas.": "Non puoi recensire un’attività in cui lavori.",
+  "Retiramos tu reseña de este negocio porque incumplía las Normas de la comunidad. Durante 6 meses no puedes escribir otra; si crees que es un error, escríbenos a info@klendar.app.": "Abbiamo rimosso la tua recensione di questa attività perché violava le Regole della community. Per 6 mesi non puoi scriverne un’altra; se pensi sia un errore, scrivici a info@klendar.app.",
   "No puedes ver sus planes. Si quieres volver a ser su amigo, pídele su enlace de amigo.": "Non puoi vedere i suoi piani. Se vuoi tornare a essere suo amico, chiedile il suo link amico.",
   "No recibes novedades de Klendar por correo": "Non ricevi le novità di Klendar via email",
   "No sabemos dónde es eso. Vuelve a Descubre y prueba otra vez.": "Non sappiamo dov'è. Torna a Scopri e riprova.",
