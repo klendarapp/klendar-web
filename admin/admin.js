@@ -3337,6 +3337,9 @@ async function userDetail(v, id) {
     rpc('admin_suspension_pauses', { p_user: id }).catch(() => []),
     rpc('admin_inactive_notice', { p_id: id }).catch(() => null),
   ]);
+  // Sanciones con escala y fecha de fin (TANDA 2, migración 20261299800000
+  // de la app; sin ella, null y queda el «Suspender…» de siempre).
+  const sanciones = await rpc('admin_user_sanctions', { p_user: id }).catch(() => null);
   const u = d.user;
   if (!u) throw noEncontrado('Usuario no encontrado.');
   const prefs = d.notification_prefs;
@@ -3358,6 +3361,7 @@ async function userDetail(v, id) {
       </div>
     </div>
     ${u.banned_reason ? `<div class="card"><b>Motivo de la suspensión:</b> ${esc(u.banned_reason)}</div>` : ''}
+    ${sanciones ? tarjetaSanciones(sanciones, u) : ''}
     ${(pausas || []).length ? tarjetaPausas(pausas.map((x) => ({ ...x, owner_banned_at: u.banned_at })), false) : ''}
     <div class="grid2">
       <div class="card"><h2>Cuenta</h2><dl class="kv">
@@ -3414,6 +3418,32 @@ async function userDetail(v, id) {
           if (!r) return; await rpc('admin_set_user_ban', { p_id: u.id, p_banned: true, p_reason: r.reason }); toast('Cuenta suspendida');
         }
       }
+      if (a === 'sancion') {
+        const next = sanciones?.next || 'warning';
+        const r = await modal({ title: en ? 'Sanction' : 'Sancionar', intro: en
+          ? 'Step by step: warning → temporary suspension (7 to 30 days) → closure. They get the reason and how to ask for a review. A temporary suspension blocks like the usual one and pauses their businesses; it is lifted on its own on the date and the businesses are shown again. “No reports” is for repeated unfounded reports, after a warning.'
+          : 'De menos a más: aviso → suspensión temporal (de 7 a 30 días) → cierre. Le llega el motivo y cómo pedir que se revise. La suspensión temporal bloquea como la de siempre y pausa sus negocios; se levanta sola en su fecha y los negocios vuelven a verse. «Sin denuncias», para denuncias sin fundamento repetidas, tras un aviso.',
+        fields: [
+          { name: 'kind', label: en ? 'What' : 'Qué', type: 'select', value: next, options: [
+            ['warning', en ? 'Warning' : 'Aviso'],
+            ['suspension', en ? 'Temporary suspension' : 'Suspensión temporal'],
+            ['ban', en ? 'Closure (no end date)' : 'Cierre (sin fecha)'],
+            ['no_reports', en ? 'No reports for some days' : 'Sin denuncias unos días'],
+          ] },
+          { name: 'days', label: en ? 'Days (7 to 30; suspension and no reports)' : 'Días (de 7 a 30; suspensión y sin denuncias)', type: 'number', value: 7 },
+          { name: 'reason', label: en ? 'Reason (they receive it)' : 'Motivo (lo recibe)', type: 'textarea', required: true },
+        ], submit: en ? 'Sanction' : 'Sancionar', danger: true });
+        if (!r) return;
+        const dias = ['suspension', 'no_reports'].includes(r.kind) ? Number(r.days) : null;
+        if (dias !== null && !(dias >= 7 && dias <= 30)) throw new Error(en ? 'From 7 to 30 days.' : 'De 7 a 30 días.');
+        await rpc('admin_sanction_user', { p_user: u.id, p_kind: r.kind, p_reason: r.reason, p_days: dias });
+        toast(en ? 'Done: they have been told' : 'Hecho: se le ha avisado');
+      }
+      if (a === 'liftsancion') {
+        if (!await confirmDlg(en ? 'Lift' : 'Quitar', en ? 'They will be able to send reports again.' : 'Podrá volver a enviar denuncias.', { submit: en ? 'Lift' : 'Quitar' })) return;
+        await rpc('admin_lift_sanction', { p_id: btn.dataset.id });
+        toast(en ? 'Lifted' : 'Quitada');
+      }
       if (a === 'premium') {
         const r = await modal({ title: 'Premium', intro: 'Sin fecha = quitar premium.', fields: [{ name: 'until', label: 'Premium hasta', type: 'date', value: u.premium_until ? new Date(u.premium_until).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }) : '' }] });
         if (!r) return; await rpc('admin_set_premium', { p_id: u.id, p_until: r.until || null }); toast('Premium actualizado');
@@ -3456,6 +3486,19 @@ async function userDetail(v, id) {
       route();
     } catch (e) { toast(e.message, true); }
   }); });
+}
+
+/** Sanciones de la cuenta: historial, denuncias sin fundamento y el paso
+ *  siguiente de la escala (aviso → suspensión temporal → cierre). */
+function tarjetaSanciones(x, u) {
+  const en = I18N.lang === 'en';
+  const nombre = { warning: en ? 'Warning' : 'Aviso', suspension: en ? 'Temporary suspension' : 'Suspensión temporal', ban: en ? 'Closure' : 'Cierre', no_reports: en ? 'No reports' : 'Sin denuncias' };
+  const filas = (x.rows || []).map((s) => `<li><b>${esc(nombre[s.kind] || s.kind)}</b> <span class="muted small">· ${fmtDate(s.created_at)}${s.ends_at ? ` → ${fmtDate(s.ends_at)}` : ''}${s.lifted_at ? ` · ${en ? 'lifted' : 'levantada'} ${fmtDate(s.lifted_at)}` : ''}${s.live ? ` · <span class="tag warn">${en ? 'in force' : 'en vigor'}</span>` : ''}</span><div class="muted small">${esc(s.reason)}</div>${s.live && s.kind === 'no_reports' ? `<button class="btn sm" data-a="liftsancion" data-id="${esc(s.id)}">${en ? 'Lift…' : 'Quitar…'}</button>` : ''}</li>`).join('');
+  const n = x.unfounded_reports_90d || 0;
+  return `<div class="card"><h2>${en ? 'Sanctions' : 'Sanciones'}</h2>
+    ${filas ? `<ul style="margin:0 0 10px;padding-left:18px;font-size:14px">${filas}</ul>` : `<p class="muted" style="margin:0 0 10px">${en ? 'None so far.' : 'Ninguna hasta ahora.'}</p>`}
+    <p class="muted small" style="margin:0 0 10px">${en ? `Unfounded reports in 90 days: ${n}` : `Denuncias sin fundamento en 90 días: ${n}`} · ${en ? 'next step' : 'paso siguiente'}: <b>${esc(nombre[x.next] || x.next)}</b></p>
+    ${u.is_admin ? '' : `<button class="btn bad ghost" data-a="sancion">${en ? 'Sanction…' : 'Sancionar…'}</button>`}</div>`;
 }
 
 // ── Reseñas y novedades ─────────────────────────────────────────────────────────

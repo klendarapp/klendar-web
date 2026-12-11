@@ -104,6 +104,7 @@ KL_DIC('fr', {
   "Ahora no": "Pas maintenant",
   "Ahora no hay sorteos por aquí": "Pas de tirage au sort par ici pour le moment",
   "Ahora no puedes canjear premios por no ir a una reserva sin anularla.": "Tu ne peux pas échanger de récompenses pour l'instant : tu n'es pas allé à une réservation sans l'annuler.",
+  "Ahora no puedes enviar denuncias: te lo contamos en tus avisos. Si crees que es un error, escríbenos a info@klendar.app.": "Tu ne peux pas envoyer de signalements pour le moment : on t'explique pourquoi dans tes notifications. Si tu penses que c'est une erreur, écris-nous à info@klendar.app.",
   "Ahora no se apunta nadie más.": "Plus personne ne peut s’inscrire pour le moment.",
   "Ahora no se puede encargar aquí.": "Impossible de commander ici pour l’instant.",
   "Ahora no se pueden pedir avisos aquí": "Impossible de demander une alerte ici pour l’instant",

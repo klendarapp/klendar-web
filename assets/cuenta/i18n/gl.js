@@ -104,6 +104,7 @@ KL_DIC('gl', {
   "Ahora no": "Agora non",
   "Ahora no hay sorteos por aquí": "Agora non hai sorteos por aquí",
   "Ahora no puedes canjear premios por no ir a una reserva sin anularla.": "Agora non podes canxear premios por non ir a unha reserva sen anulala.",
+  "Ahora no puedes enviar denuncias: te lo contamos en tus avisos. Si crees que es un error, escríbenos a info@klendar.app.": "Agora non podes enviar denuncias: contámoscho nos teus avisos. Se cres que é un erro, escríbenos a info@klendar.app.",
   "Ahora no se apunta nadie más.": "Agora non se apunta ninguén máis.",
   "Ahora no se puede encargar aquí.": "Agora non se pode encargar aquí.",
   "Ahora no se pueden pedir avisos aquí": "Agora non se poden pedir avisos aquí",

@@ -49,5 +49,12 @@ ok(!/rpc\('admin_delete_business'/.test(admin), 'admin: nunca el borrado en el a
 ok(/admin_cancel_business_termination/.test(admin), 'admin: la baja se puede deshacer');
 ok(/s\.termination \? tarjetaBajaKlendar\(s\.termination\) : ''\}\s*\$\{tarjetaDescarga\(\)\}/.test(panel), 'panel: la baja, con el motivo y la fecha, justo encima de la descarga');
 
+
+// ── Parte 4: sanciones con escala y fecha de fin ──────────────────────────
+ok(/rpc\('admin_sanction_user'/.test(admin) && /rpc\('admin_lift_sanction'/.test(admin), 'admin: sancionar con fecha de fin y levantar');
+ok(/admin_user_sanctions[^\n]*\.catch\(/.test(admin), 'admin: sin la migración (prod de antes), la ficha sale igual');
+const cuentaJs = lee('assets/cuenta/cuenta.js');
+ok((cuentaJs.match(/reports_blocked: '/g) || []).length === 2, '«Tu cuenta»: «sin denuncias» explicado (errores generales y de denuncias)');
+
 console.log(fallos ? `\n${fallos} MAL` : '\nTodo bien.');
 process.exit(fallos ? 1 : 0);

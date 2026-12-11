@@ -104,6 +104,7 @@ KL_DIC('eu', {
   "Ahora no": "Orain ez",
   "Ahora no hay sorteos por aquí": "Orain ez dago zozketarik inguru honetan",
   "Ahora no puedes canjear premios por no ir a una reserva sin anularla.": "Orain ezin duzu saririk trukatu, erreserba batera joan ez zinelako hura bertan behera utzi gabe.",
+  "Ahora no puedes enviar denuncias: te lo contamos en tus avisos. Si crees que es un error, escríbenos a info@klendar.app.": "Orain ezin duzu salaketarik bidali: zure abisuetan azaldu dizugu. Akats bat dela uste baduzu, idatzi info@klendar.app helbidera.",
   "Ahora no se apunta nadie más.": "Orain ezin du beste inork izena eman.",
   "Ahora no se puede encargar aquí.": "Orain ezin da hemen enkargatu.",
   "Ahora no se pueden pedir avisos aquí": "Orain ezin da hemen abisurik eskatu",

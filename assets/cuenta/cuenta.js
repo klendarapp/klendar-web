@@ -11,6 +11,7 @@
 
 Object.assign(ERRORES, {
   too_young: 'Para usar Klendar hay que tener 18 años o más.',
+  reports_blocked: 'Ahora no puedes enviar denuncias: te lo contamos en tus avisos. Si crees que es un error, escríbenos a info@klendar.app.',
   birth_date_required: 'Pon tu fecha de nacimiento.',
   invalid_birth_date: 'Esa fecha de nacimiento no es válida.',
   birth_date_locked: 'Tu fecha de nacimiento ya está guardada. Para cambiarla, escríbenos a info@klendar.app.',
@@ -2602,6 +2603,7 @@ const ERR_DENUNCIA = {
   email_invalid: 'Ese correo no parece válido',
   rate_limited: 'Has enviado varias denuncias seguidas. Espera un rato y vuelve a probar.',
   already_reported: 'Ya nos has denunciado este contenido hoy. Lo estamos revisando.',
+  reports_blocked: 'Ahora no puedes enviar denuncias: te lo contamos en tus avisos. Si crees que es un error, escríbenos a info@klendar.app.',
   busy: 'Ahora mismo estamos recibiendo muchas denuncias. Prueba dentro de un rato o escríbenos a info@klendar.app.',
   captcha_failed: 'No hemos podido comprobar que no eres un robot. Vuelve a probar.',
 };
