@@ -7,6 +7,8 @@
 //   A-49  «Ofertas cerca de ti» y «Avísame si…» comparten el tope de 3 al
 //         día, y lo dicen los dos.
 //   A-58  «Qué hacer hoy en…» dice el día de 6:00 a 6:00 (KZ.hoyNoche).
+//   A-50  «¡Hecho! Tus amigos verán que vas» solo con el permiso encendido
+//         (sin saberlo, la frase privada) y fuera de un sitio sensible.
 //   A-57  «Hoy no abro» se ve también sin horario y en un organizador.
 //   A-65  «Planes con niños»: sin negocios parados por impago ni sin
 //         verificar; el reintento sin review_only, solo con un 400.
@@ -74,6 +76,18 @@ const cuenta = lee('assets/cuenta/cuenta.js');
   const views = lee('functions/_lib/views.js');
   ok('A-58. la cabecera de «Qué hacer hoy en…» usa el día de 6:00 a 6:00',
     views.includes('const fecha = KZ.fmt(`${KZ.hoyNoche(tzCiudad)}T12:00:00Z`') && !views.includes('KZ.fmt(`${KZ.hoy(tzCiudad)}T12:00:00Z`'));
+}
+
+// ── A-50 · «Tus amigos verán que vas» ───────────────────────────────────────
+{
+  const pub = lee('assets/amigos.js');
+  const am = lee('assets/cuenta/amigos.js');
+  ok('A-50. la ficha pública: permiso encendido y sin sitio sensible',
+    pub.includes('c.data.share_plans === true && !d.sensitive ? T.doneShare : T.doneNoShare'));
+  ok('A-50. «Tu cuenta»: sin saber el permiso, la frase privada; y sensitive de offer_friends',
+    !am.includes("cons?.share_plans === false ? 'Hecho. Está en tus planes.'")
+    && am.includes("cons?.share_plans === true && social?.sensitive !== true ? '¡Hecho!")
+    && am.includes("quitar ? null : llamar('offer_friends', { p_offer: id }).catch(() => null)"));
 }
 
 // ── A-57 · «Hoy no abro» sin horario ────────────────────────────────────────

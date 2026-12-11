@@ -941,7 +941,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
           .then(function (r) {
             if (r && r.place) { toast(T.goingPlace); return null; }
             return sb.rpc('my_consents')
-              .then(function (c) { toast(c && c.data && c.data.share_plans === false ? T.doneNoShare : T.doneShare); });
+              // «Tus amigos verán que vas» solo con el permiso encendido y
+              // fuera de un sitio sensible (P08, A-50).
+              .then(function (c) { toast(c && c.data && c.data.share_plans === true && !d.sensitive ? T.doneShare : T.doneNoShare); });
           }, function (e) {
             // La plaza ya no está: a reservar la suya.
             if (conPlaza && conCodigo && e && e.clave === 'needs_code') {

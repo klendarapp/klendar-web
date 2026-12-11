@@ -391,7 +391,8 @@ async function fichaDeAmigo(id) {
         if (quitar) toast(t('Ya no marcas «Voy»'));
         else {
           const cons = await llamar('my_consents', {}).catch(() => null);
-          toast(t(cons?.share_plans === false ? 'Hecho. Está en tus planes.' : '¡Hecho! Tus amigos verán que vas. También está en tus planes.'));
+          // Sin saber el permiso, la frase privada (P08, A-50).
+          toast(t(cons?.share_plans === true ? '¡Hecho! Tus amigos verán que vas. También está en tus planes.' : 'Hecho. Está en tus planes.'));
         }
       } catch (e) {
         // Con código o plaza (lo cambió el negocio): a la publicación, a cogerlo.
@@ -535,14 +536,16 @@ RUTAS.voy = async ([id], params, crudo) => {
     texto: quitar ? '' : t('Tus amigos verán que vas y se guardará en tus planes.'),
     boton: t(quitar ? 'Quitar' : 'Voy'), volver: `${pre}/o/${encodeURIComponent(id)}`,
   }))) return;
-  const [r, cons] = await Promise.all([
+  const [r, cons, social] = await Promise.all([
     llamar('set_going', { p_offer: id, p_going: !quitar }),
     quitar ? null : llamar('my_consents', {}).catch(() => null),
+    quitar ? null : llamar('offer_friends', { p_offer: id }).catch(() => null),
   ]);
   const ficha = `${pre}/o/${encodeURIComponent(id)}`;
   if (!quitar) {
     hecho({
-      titulo: t(cons?.share_plans === false ? 'Hecho. Está en tus planes.' : '¡Hecho! Tus amigos verán que vas. También está en tus planes.'),
+      // Con el permiso encendido y fuera de un sitio sensible (P08, A-50).
+      titulo: t(cons?.share_plans === true && social?.sensitive !== true ? '¡Hecho! Tus amigos verán que vas. También está en tus planes.' : 'Hecho. Está en tus planes.'),
       texto: r.auto === 'reservation' ? t('Vas: tienes plaza reservada') : r.auto === 'code' ? t('Vas: tienes el código') : '',
       volver: ficha, volverTxt: t('Volver a la publicación'),
       lista: '/cuenta/planes', listaTxt: t('Ver tus planes'),
