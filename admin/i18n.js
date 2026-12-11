@@ -1241,6 +1241,8 @@ const I18N = makeI18N({
   "respuesta en revisión": "reply under review",
   // ── Dar de baja el negocio (2026-10-25) ───────────────────────────
   "Al propietario no se le cambia el rol: nombra antes a otra persona propietaria.": "The owner's role can't be changed: make someone else the owner first.",
+  "El propietario se cambia con «Cambiar propietario…» (motivo, «Confirma que eres tú» y aviso a los dos). Recarga la página.": "The owner is changed with “Change owner…” (reason, “Confirm it's you” and a notice to both). Reload the page.",
+  "Esa persona ya es la propietaria.": "That person is already the owner.",
   "Eliminar negocio…": "Delete business…",
   "Negocio eliminado por su propietario": "Business deleted by its owner",
   "Negocio eliminado (admin)": "Business deleted (admin)",

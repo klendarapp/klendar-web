@@ -1,0 +1,104 @@
+// Los GRAVES de la revisión de casos del 11-12 que tocan la web (las
+// migraciones 20261299800200… de la app):
+//
+//   G4-G1  El propietario de un negocio no se cambia con el desplegable del
+//          admin: «Cambiar propietario…» con motivo, confirmación, «Confirma
+//          que eres tú» y aviso a los dos; sin la migración, no se cambia nada
+//          y se dice qué falta.
+//
+// Sin Supabase ni navegador: las funciones sueltas, con lo justo alrededor.
+//
+//   node tools/graves_check.mjs
+import { readFileSync } from 'node:fs';
+
+const raiz = new URL('..', import.meta.url);
+const lee = (p) => readFileSync(new URL(p, raiz), 'utf8');
+let fallos = 0;
+const ok = (nombre, cond, extra = '') => {
+  console.log(`${cond ? '  ok  ' : '  FALLA  '}${nombre}${!cond && extra ? ` (${extra})` : ''}`);
+  if (!cond) fallos++;
+};
+
+/** `function nombre(…) { … }` (o `async function`) de un fichero, suelta. */
+function funcion(src, nombre, previo = '', extra = '') {
+  const ini = src.search(new RegExp(`(async )?function ${nombre}\\(`));
+  if (ini < 0) throw new Error(`no está ${nombre}`);
+  let i = src.indexOf('{', src.indexOf(')', ini));
+  let nivel = 0;
+  for (; i < src.length; i++) {
+    if (src[i] === '{') nivel++;
+    else if (src[i] === '}' && --nivel === 0) break;
+  }
+  return new Function(`${previo}${src.slice(ini, i + 1)}; ${extra} return ${nombre};`)();
+}
+
+const admin = lee('admin/admin.js');
+const i18nAdmin = lee('admin/i18n.js');
+
+// ── G4-G1 · Cambiar el propietario ─────────────────────────────────────────
+{
+  ok('G4-G1. el desplegable del equipo ya no ofrece «propietario»',
+    /\['manager', 'staff'\]\.map\(\(r\) => `<option/.test(admin) && !/\['owner', 'manager', 'staff'\]\.map/.test(admin));
+  ok('G4-G1. «Añadir persona…» tampoco', !/\['owner', 'Propietario'\]/.test(admin));
+  ok('G4-G1. hay un botón «Cambiar propietario…»', /data-a="owner"/.test(admin) && /Cambiar propietario…/.test(admin));
+  ok('G4-G1. los errores nuevos tienen texto (y en inglés)',
+    /owner_change_separate: '/.test(admin) && /already_owner: '/.test(admin)
+    && i18nAdmin.includes('"Esa persona ya es la propietaria."'));
+
+  const prueba = async ({ modal, confirma = true, identidad = true, rpcFalla = null }) => {
+    const pasos = [];
+    globalThis.__G = {
+      pasos,
+      modal: async (o) => { pasos.push(['modal', o.title]); return modal; },
+      confirmDlg: async (t, txt) => { pasos.push(['confirmar', txt]); return confirma; },
+      confirmaIdentidad: async () => { pasos.push(['identidad']); return identidad; },
+      rpc: async (fn, args) => {
+        pasos.push(['rpc', fn, args]);
+        if (fn === 'admin_users') return { rows: [{ id: 'u-otro', email: 'otra@example.com', display_name: 'Otra' }] };
+        if (fn === 'admin_change_business_owner' && rpcFalla) throw rpcFalla;
+        return { ok: true };
+      },
+      toast: (m) => pasos.push(['toast', m]),
+      route: () => pasos.push(['route']),
+    };
+    const f = funcion(admin, 'cambiarPropietario',
+      'const G = globalThis.__G; const modal = G.modal, confirmDlg = G.confirmDlg, confirmaIdentidad = G.confirmaIdentidad, rpc = G.rpc, toast = G.toast, route = G.route;'
+      + 'const I18N = { lang: "es" }; const esc = (s) => String(s); const LABELS = { manager: "encargado", staff: "empleado" };'
+      + 'const RPC_ERRORS = { user_not_found: "No existe ningún usuario con ese email." };');
+    const b = { id: 'b1', name: 'Bar Sonda', owner_email: 'dueno@example.com' };
+    const d = { members: [{ user_id: 'u-owner', role: 'owner', email: 'dueno@example.com' }, { user_id: 'u-staff', role: 'staff', display_name: 'Jorge', email: 'jorge@example.com' }] };
+    let error = null;
+    try { await f(b, d); } catch (e) { error = e.message; }
+    return { pasos, error };
+  };
+
+  const bien = await prueba({ modal: { member: 'u-staff', email: '', reason: 'Venta del local con escritura', keep: true } });
+  const llamada = bien.pasos.find((p) => p[0] === 'rpc' && p[1] === 'admin_change_business_owner');
+  const orden = bien.pasos.map((p) => p[0]);
+  ok('G4-G1. con todo: confirmar → «Confirma que eres tú» → la RPC con el motivo',
+    llamada && llamada[2].p_user === 'u-staff' && llamada[2].p_reason === 'Venta del local con escritura' && llamada[2].p_keep_previous === true
+    && orden.indexOf('confirmar') < orden.indexOf('identidad') && orden.indexOf('identidad') < orden.indexOf('rpc'), JSON.stringify(bien.pasos));
+  const conf = bien.pasos.find((p) => p[0] === 'confirmar');
+  ok('G4-G1. la confirmación dice quién, a quién y que se avisa a los dos',
+    conf && /Jorge/.test(conf[1]) && /dueno@example\.com/.test(conf[1]) && /avisa a los dos/.test(conf[1]), conf && conf[1]);
+  const otraCuenta = await prueba({ modal: { member: '', email: 'OTRA@example.com', reason: 'Petición por escrito del dueño', keep: false } });
+  const ll2 = otraCuenta.pasos.find((p) => p[0] === 'rpc' && p[1] === 'admin_change_business_owner');
+  ok('G4-G1. también a otra cuenta por su correo, sin dejar al anterior', ll2 && ll2[2].p_user === 'u-otro' && ll2[2].p_keep_previous === false,
+    JSON.stringify(otraCuenta.pasos));
+  const sinMotivo = await prueba({ modal: { member: 'u-staff', reason: ' ', keep: true } });
+  ok('G4-G1. sin motivo, no llama a nada', sinMotivo.error && !sinMotivo.pasos.some((p) => p[0] === 'rpc'), sinMotivo.error);
+  const noConfirma = await prueba({ modal: { member: 'u-staff', reason: 'Venta del local', keep: true }, confirma: false });
+  ok('G4-G1. si no confirma, nada', !noConfirma.pasos.some((p) => p[0] === 'rpc' || p[0] === 'identidad'));
+  const sinIdentidad = await prueba({ modal: { member: 'u-staff', reason: 'Venta del local', keep: true }, identidad: false });
+  ok('G4-G1. sin «Confirma que eres tú», nada', !sinIdentidad.pasos.some((p) => p[0] === 'rpc'));
+  const sinMigracion = await prueba({
+    modal: { member: 'u-staff', reason: 'Venta del local', keep: true },
+    rpcFalla: Object.assign(new Error('No se ha podido completar. Prueba otra vez.'),
+      { codigo: 'Could not find the function public.admin_change_business_owner(p_business, p_keep_previous, p_reason, p_user) in the schema cache' }),
+  });
+  ok('G4-G1. prod sin la migración: «no se ha cambiado nada» y qué falta',
+    /Falta la migración 20261299800200/.test(sinMigracion.error || '') && /no se ha cambiado nada/.test(sinMigracion.error || ''), sinMigracion.error);
+}
+
+console.log(fallos ? `\n${fallos} fallo(s).` : '\nTodo bien.');
+process.exit(fallos ? 1 : 0);

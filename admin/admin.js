@@ -202,8 +202,8 @@ async function rpc(fn, args = {}) {
     // avisos a cada persona afectada), desde su ficha.
     if (msg.includes('owns_business')) {
       throw new Error(I18N.lang === 'en'
-        ? `This person owns a business (${error.details || ''}). Hand it over (make someone else the owner in its team) or delete it from its page first.`
-        : `Es propietaria de un negocio (${error.details || ''}). Traspásalo (pon a otra persona como propietaria en su equipo) o elimínalo desde su ficha antes.`);
+        ? `This person owns a business (${error.details || ''}). Hand it over (“Change owner…” on its page) or delete it from its page first.`
+        : `Es propietaria de un negocio (${error.details || ''}). Traspásalo («Cambiar propietario…» en su ficha) o elimínalo desde su ficha antes.`);
     }
     if (msg.includes('image_not_allowed')) throw new Error('Esa foto no se puede usar. Súbela desde Klendar.');
     if (/auth_required|JWT/.test(msg)) throw new Error(window.KL_AUTH_TEXT('sesion', I18N.lang));
@@ -231,6 +231,8 @@ const RPC_ERRORS = {
   cannot_delete_admin: 'Quita primero los permisos de administrador.', reason_required: 'Hace falta indicar un motivo.',
   entity_application_pending: 'Se dio de alta como entidad: decídelo en «Entidades por verificar», con el documento.', already_resolved: 'Ya está decidida.',
   owner_needs_transfer: 'Al propietario no se le cambia el rol: nombra antes a otra persona propietaria.',
+  owner_change_separate: 'El propietario se cambia con «Cambiar propietario…» (motivo, «Confirma que eres tú» y aviso a los dos). Recarga la página.',
+  already_owner: 'Esa persona ya es la propietaria.',
   adult_required: 'Para ser propietario hace falta tener 18 años y la fecha de nacimiento en el perfil.',
   member_suspended: 'Esa cuenta está suspendida y no puede entrar en un equipo.',
   owner_suspended: 'El propietario sigue suspendido: levanta antes la suspensión.',
@@ -2526,10 +2528,12 @@ async function businessDetail(v, id) {
         <div class="card"><h2>Equipo</h2>
           ${table({ cols: [
             { h: 'Persona', r: (m) => `${esc(m.display_name || '—')}<span class="sub"><a class="link" href="/usuarios/${m.user_id}">${esc(m.email || m.user_id)}</a></span>` },
-            { h: 'Rol', r: (m) => `<select data-role="${m.user_id}" aria-label="${esc(I18N.t('Rol'))}: ${esc(m.display_name || m.email || '')}">${['owner', 'manager', 'staff'].map((r) => `<option value="${r}" ${m.role === r ? 'selected' : ''}>${LABELS[r]}</option>`).join('')}</select>` },
+            // El propietario no se cambia con el desplegable (G4-G1, 11-12):
+            // «Cambiar propietario…», con motivo, identidad y avisos.
+            { h: 'Rol', r: (m) => m.role === 'owner' ? tag('owner', 'dim') : `<select data-role="${m.user_id}" aria-label="${esc(I18N.t('Rol'))}: ${esc(m.display_name || m.email || '')}">${['manager', 'staff'].map((r) => `<option value="${r}" ${m.role === r ? 'selected' : ''}>${LABELS[r]}</option>`).join('')}</select>` },
             { h: '', r: (m) => m.role === 'owner' ? '' : `<button class="btn sm ghost" data-rm="${m.user_id}">Quitar</button>` },
           ], rows: d.members, empty: 'Sin miembros.' })}
-          <div class="actions" style="margin-top:10px"><button class="btn sm" data-a="addmember">Añadir persona…</button></div>
+          <div class="actions" style="margin-top:10px"><button class="btn sm" data-a="addmember">Añadir persona…</button> <button class="btn sm ghost" data-a="owner">${I18N.lang === 'en' ? 'Change owner…' : 'Cambiar propietario…'}</button></div>
         </div>
         <div class="card"><h2>Suscripción</h2>
           ${cur ? `<dl class="kv"><dt>Plan</dt><dd>${tag(cur.plan, 'dim')} ${tag(cur.status)} · ${fmtMoney(cur.price_cents)}/${I18N.lang === 'en' ? 'month' : 'mes'}</dd><dt>Periodo</dt><dd>${fmtDay(cur.period_start)} → ${cur.period_end ? fmtDay(cur.period_end) : (I18N.lang === 'en' ? 'no end' : 'sin fin')}</dd><dt>Forma de pago</dt><dd>${esc(cur.payment_method || '—')}</dd></dl>` : '<p class="muted">Sin suscripción vigente: cuenta como «Gratis de lanzamiento».</p>'}
@@ -2944,8 +2948,9 @@ async function businessAction(a, b, d) {
       const ids = d.members.filter((m) => ['owner', 'manager'].includes(m.role)).map((m) => m.user_id);
       const n = await rpc('admin_send_notification', { p_audience: 'ids', p_user_ids: ids, ...textosAviso(r), p_route: '/my-business/' + b.id }); toast(I18N.lang === 'en' ? `Notification sent to ${n} ${n === 1 ? 'person' : 'people'}` : `Notificación enviada a ${n} ${n === 1 ? 'persona' : 'personas'}`);
     }
+    if (a === 'owner') { await cambiarPropietario(b, d); return; }
     if (a === 'addmember') {
-      const r = await modal({ title: 'Añadir persona al equipo', intro: 'Escribe el email exacto con el que creó su cuenta.', fields: [{ name: 'email', label: 'Email del usuario', type: 'email', required: true }, { name: 'role', label: 'Rol', type: 'select', value: 'staff', options: [['staff', 'Empleado (valida códigos)'], ['manager', 'Encargado (gestiona publicaciones)'], ['owner', 'Propietario']] }], submit: 'Añadir' });
+      const r = await modal({ title: 'Añadir persona al equipo', intro: 'Escribe el email exacto con el que creó su cuenta.', fields: [{ name: 'email', label: 'Email del usuario', type: 'email', required: true }, { name: 'role', label: 'Rol', type: 'select', value: 'staff', options: [['staff', 'Empleado (valida códigos)'], ['manager', 'Encargado (gestiona publicaciones)']] }], submit: 'Añadir' });
       if (!r) return;
       const u = await rpc('admin_users', { p_query: r.email, p_limit: 50 });
       const found = u.rows.find((x) => (x.email || '').toLowerCase() === r.email.trim().toLowerCase());
@@ -2954,6 +2959,59 @@ async function businessAction(a, b, d) {
     }
     route();
   } catch (e) { toast(e.message, true); }
+}
+
+/** «Cambiar propietario…» (G4-G1, migración 20261299800200 de la app): a
+ * alguien del equipo o a otra cuenta por su correo, con motivo obligatorio,
+ * una confirmación que dice qué pasa, «Confirma que eres tú» y aviso (app y
+ * correo) al propietario anterior y al nuevo. Queda en el registro. */
+async function cambiarPropietario(b, d) {
+  const en = I18N.lang === 'en';
+  const otros = d.members.filter((m) => m.role !== 'owner');
+  const r = await modal({
+    title: en ? 'Change the owner' : 'Cambiar el propietario',
+    intro: esc(en
+      ? `Whoever becomes the owner sees the tax ID and customer data of “${b.name}”, manages its team and can close it down. Only do it with proof (a sale, a deed, a written request from the current owner…).`
+      : `Quien pase a ser propietario ve el NIF y los datos de clientes de «${b.name}», gestiona su equipo y puede darlo de baja. Hazlo solo con una prueba (una venta, una escritura, una petición por escrito de quien lo es ahora…).`),
+    fields: [
+      ...(otros.length ? [{ name: 'member', label: en ? 'Someone on the team' : 'Alguien del equipo', type: 'select', value: '',
+        options: [['', en ? '— Another account (email below) —' : '— Otra cuenta (correo abajo) —'], ...otros.map((m) => [m.user_id, `${m.display_name || m.email || m.user_id} · ${LABELS[m.role] || m.role}`])] }] : []),
+      { name: 'email', label: en ? 'Or the exact email of their account' : 'O el correo exacto de su cuenta', type: 'email' },
+      { name: 'reason', label: en ? 'Reason (both people will see it)' : 'Motivo (lo verán las dos personas)', type: 'textarea', required: true },
+      { name: 'keep', label: en ? 'Leave the current owner on the team as a manager' : 'Dejar a quien es propietario ahora en el equipo como encargado', type: 'checkbox', value: true },
+    ],
+    submit: en ? 'Continue' : 'Seguir',
+  });
+  if (!r) return;
+  if ((r.reason || '').trim().length < 5) throw new Error(en ? 'Write a reason (at least 5 characters).' : 'Escribe un motivo (5 caracteres como mínimo).');
+  let nuevo = otros.find((m) => m.user_id === r.member);
+  if (!nuevo) {
+    const email = (r.email || '').trim().toLowerCase();
+    if (!email) throw new Error(en ? 'Choose someone on the team or write an email.' : 'Elige a alguien del equipo o escribe un correo.');
+    const u = await rpc('admin_users', { p_query: email, p_limit: 50 });
+    const f = (u.rows || []).find((x) => (x.email || '').toLowerCase() === email);
+    if (!f) throw new Error(RPC_ERRORS.user_not_found);
+    nuevo = { user_id: f.id, email: f.email, display_name: f.display_name };
+  }
+  const quien = nuevo.display_name || nuevo.email || nuevo.user_id;
+  const antes = b.owner_email || b.owner_name || '—';
+  if (!await confirmDlg(en ? 'Confirm the change of owner' : 'Confirma el cambio de propietario', esc(en
+    ? `${quien} becomes the owner of “${b.name}” instead of ${antes}. ${r.keep ? `${antes} stays on the team as a manager.` : `${antes} leaves the team.`} Both are told by notification and email, with the reason. Pending handovers are cancelled.`
+    : `${quien} pasa a ser propietario de «${b.name}» en lugar de ${antes}. ${r.keep ? `${antes} sigue en el equipo como encargado.` : `${antes} sale del equipo.`} Se avisa a los dos por notificación y correo, con el motivo. Los traspasos pendientes se anulan.`),
+  { danger: true, submit: en ? 'Change owner' : 'Cambiar propietario' })) return;
+  if (!await confirmaIdentidad()) return;
+  try {
+    await rpc('admin_change_business_owner', { p_business: b.id, p_user: nuevo.user_id, p_reason: r.reason.trim(), p_keep_previous: !!r.keep });
+  } catch (e) {
+    // Sin la migración (prod antes de que la lance Iván): no se cambia nada
+    // y se dice qué falta; el desplegable de antes ya no lo hace.
+    if (/admin_change_business_owner|PGRST202|schema cache/i.test(String(e?.codigo || e?.message || ''))) {
+      throw new Error(en ? 'Missing the app’s migration 20261299800200 in this database: nothing has been changed.' : 'Falta la migración 20261299800200 de la app en esta base: no se ha cambiado nada.');
+    }
+    throw e;
+  }
+  toast(en ? 'Owner changed: both have been told' : 'Propietario cambiado: se ha avisado a los dos');
+  route();
 }
 
 /** La baja decidida por Klendar en marcha: causa, motivo, fecha y «Deshacer». */
