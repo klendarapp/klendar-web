@@ -438,12 +438,17 @@ RUTAS.alertas = async () => {
   const dondeEste = (lista || []).some((a) => a.active && (a.lat == null || a.lng == null));
   const posicion = dondeEste ? await llamar('my_nearby_location', {}).catch(() => null) : null;
   const enPausa = dondeEste && !!posicion && !posicion.saved_at;
+  // Tras «Dejar de compartir» (A-09 de la app): en pausa hasta volver a
+  // compartir desde la app (la web no guarda tu posición).
+  const parados = enPausa && posicion.sharing === false;
   const palabrasOn = prefs?.notify_word_alerts !== false;
   pinta(`
     <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
     <h1>${esc(t('Avísame si…'))}</h1>
     <p class="muted">${esc(t('Dos formas: con filtros (qué, dónde y hasta qué precio) o por palabras. Van aparte de «Ofertas cerca de ti»: te llegan aunque lo apagues.'))}</p>
-    ${enPausa ? `<p class="muted nota" id="alertas-pausa" role="status">${esc(t('Tus avisos «Donde esté» están en pausa: no sabemos dónde estás. Abre la app de Klendar de vez en cuando para que lo sepamos (guardamos solo la última posición, 7 días).'))}</p>` : ''}
+    ${enPausa ? `<p class="muted nota" id="alertas-pausa" role="status">${esc(parados
+    ? t('Tus avisos «Donde esté» están en pausa porque dejaste de compartir tu ubicación. Vuelven en cuanto la compartas otra vez desde la app de Klendar.')
+    : t('Tus avisos «Donde esté» están en pausa: no sabemos dónde estás. Abre la app de Klendar de vez en cuando para que lo sepamos (guardamos solo la última posición, 7 días).'))}</p>` : ''}
     <h2 class="seccion-t">${esc(t('Con filtros'))}</h2>
     <p class="muted">${esc(t('Te avisamos cuando se publique algo que encaje. Como mucho tres notificaciones al día, y puedes apagar cada aviso por separado.'))}</p>
     <p><a class="pill accent" href="/cuenta/alerta/nueva">${ic('add')} ${esc(t('Nuevo aviso'))}</a></p>
@@ -1045,7 +1050,7 @@ RUTAS.ajustes = async ([sub]) => {
           const boton = e.currentTarget;
           if (!(await confirma({
             titulo: t('Dejar de compartir'),
-            texto: t('Borramos tu última posición y desactivamos las notificaciones de «Cerca de ti».'),
+            texto: t('Borramos tu última posición y desactivamos «Ofertas cerca de ti». Tus avisos «Donde esté» quedan en pausa hasta que vuelvas a compartir.'),
             aceptar: t('Dejar de compartir'),
           }))) return;
           ocupado(boton, async () => {

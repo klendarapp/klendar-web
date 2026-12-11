@@ -2,6 +2,9 @@
 'use strict';
 
 const APP_EN = {
+  // P08 · A-09: «Dejar de compartir» pone en pausa los avisos «Donde esté»
+  "Borramos tu última posición y desactivamos «Ofertas cerca de ti». Tus avisos «Donde esté» quedan en pausa hasta que vuelvas a compartir.": "We delete your last position and turn off “Offers near you”. Your “Wherever I am” alerts stay paused until you share again.",
+  "Tus avisos «Donde esté» están en pausa porque dejaste de compartir tu ubicación. Vuelven en cuanto la compartas otra vez desde la app de Klendar.": "Your “Wherever I am” alerts are paused because you stopped sharing your location. They come back as soon as you share it again from the Klendar app.",
   // TANDA 2, parte 9: qué cambia en los términos
   "Qué cambia": "What changes",
   // TANDA 2, parte 6: menores
