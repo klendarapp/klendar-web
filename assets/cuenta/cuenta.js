@@ -3066,7 +3066,24 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
     if (!validaForm(f, { ...(pideFecha ? { birth: VALIDA.nacimiento } : {}), terms: VALIDA.terminos })) return;
     const nac = pideFecha ? isoDeFecha(f.birth.value) : null;
     ocupado($('#seguir'), async () => {
-      await llamar('accept_terms', { p_version: CONSENTIMIENTO.vigente || TERMINOS_VERSION, p_birth_date: nac });
+      try {
+        await llamar('accept_terms', { p_version: CONSENTIMIENTO.vigente || TERMINOS_VERSION, p_birth_date: nac });
+      } catch (e) {
+        // Menor de 18 (TANDA 2): la cuenta a medias se borra y se cierra la
+        // sesión; no se queda ni la fecha (sin la función, la borra la base
+        // como mucho en 24 horas).
+        if (!pideFecha || !/too_young/.test(e.clave || '')) throw e;
+        await llamar('discard_unfinished_signup').catch(() => {});
+        await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+        CONSENTIMIENTO = { ...SIN_PASOS };
+        pinta(`
+          <div class="ticket" style="text-align:left">
+            <h1>${esc(t(ERRORES.too_young))}</h1>
+            <p>${esc(t('No hemos guardado tu cuenta ni tu fecha de nacimiento.'))}</p>
+            <p><a class="pill" href="${esc(pre || '/')}">${esc(t('Volver al inicio'))}</a></p>
+          </div>`);
+        return;
+      }
       if (f.marketing.checked) await llamar('set_marketing_consent', { p_value: true });
       CONSENTIMIENTO = { ...CONSENTIMIENTO, id: YO.id, ok: true, fecha: true, nueva: false };
       toast(t('¡Listo! Ya puedes usar Klendar.'));

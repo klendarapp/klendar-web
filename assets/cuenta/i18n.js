@@ -2,6 +2,9 @@
 'use strict';
 
 const APP_EN = {
+  // TANDA 2, parte 6: menores
+  "No hemos guardado tu cuenta ni tu fecha de nacimiento.": "We haven't kept your account or your date of birth.",
+  "Volver al inicio": "Back to the home page",
   // TANDA 2, parte 4: sin denuncias por un tiempo
   "Ahora no puedes enviar denuncias: te lo contamos en tus avisos. Si crees que es un error, escríbenos a info@klendar.app.": "You can't send reports right now: we've explained why in your notifications. If you think it's a mistake, write to us at info@klendar.app.",
   // TANDA 2 (11-12): «Ya tengo entrada», evento borrado y quitar lo vaciado

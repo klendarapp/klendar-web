@@ -61,5 +61,10 @@ ok((cuentaJs.match(/reports_blocked: '/g) || []).length === 2, '«Tu cuenta»: �
 const asis = lee('assets/asistente.js');
 ok(/history: turnos\.filter\(function \(x\) \{ var e = x\.r && x\.r\.state; return e !== 'advice' && e !== 'grave'; \}\)/.test(asis), 'asistente: sin los turnos de salud ni los graves en la historia');
 
+
+// ── Parte 6: ningún menor se queda en auth.users ──────────────────────────
+ok(/if \(!pideFecha \|\| !\/too_young\/\.test\(e\.clave \|\| ''\)\) throw e;\s*await llamar\('discard_unfinished_signup'\)\.catch\(\(\) => \{\}\);\s*await sb\.auth\.signOut/.test(cuentaJs),
+  'alta con Google o Apple de un menor: se borra la cuenta a medias y se cierra la sesión');
+
 console.log(fallos ? `\n${fallos} MAL` : '\nTodo bien.');
 process.exit(fallos ? 1 : 0);
