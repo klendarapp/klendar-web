@@ -11,6 +11,7 @@
 //         (sin saberlo, la frase privada) y fuera de un sitio sensible.
 //   A-64  ¿Qué? con «Buscar: bar, peluquería…» entre los tipos.
 //   A-56  Un evento sin hora de fin: el .ics, «cierre (03:00)» y la historia.
+//   A-60  Los gustos, de 1 a 5 (como la app).
 //   A-57  «Hoy no abro» se ve también sin horario y en un organizador.
 //   A-65  «Planes con niños»: sin negocios parados por impago ni sin
 //         verificar; el reintento sin review_only, solo con un 400.
@@ -168,6 +169,16 @@ const cuenta = lee('assets/cuenta/cuenta.js');
     && !h.includes('o.event_end_at || o.event_at || null'));
   const falta = IDIOMAS.filter((l) => !lee(`functions/_lib/i18n/${l}.js`).includes('"cierre ({0})"'));
   ok('A-56. «cierre ({0})» en los 8 idiomas', !falta.length, falta.join(', '));
+}
+
+// ── A-60 · los gustos, de 1 a 5 ────────────────────────────────────────────
+{
+  ok('A-60. «Tu cuenta»: los gustos se guardan con 1 (antes, 3)',
+    cuenta.includes("$('#g-guardar').disabled = n < 1 || n > 5;")
+    && !cuenta.includes("t('Elige al menos 3')") && !cuenta.includes("t('Elige de 3 a 5"));
+  const faltan = ['Elige al menos una', 'Elige de 1 a 5', 'Elige de 1 a 5 y te lo enseñamos antes en Descubre. Lo demás sigue saliendo.']
+    .flatMap((f) => enTodos(f).map((l) => `${l}: ${f}`));
+  ok('A-60. sus textos en los 8 idiomas', !faltan.length, faltan.join(' · '));
 }
 
 if (fallos) {

@@ -3460,7 +3460,7 @@ RUTAS.gustos = async (_p, params) => {
     ${primera ? '' : `<p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a> › <a href="/cuenta/ajustes">${esc(t('Ajustes'))}</a></p>`}
     <div class="gustos">
       <h1>${esc(t(primera ? '¿Qué te gusta?' : 'Tus gustos'))}</h1>
-      <p class="muted">${esc(t('Elige de 3 a 5 y te lo enseñamos antes en Descubre. Lo demás sigue saliendo.'))}</p>
+      <p class="muted">${esc(t('Elige de 1 a 5 y te lo enseñamos antes en Descubre. Lo demás sigue saliendo.'))}</p>
       <form id="fg" class="formu" novalidate>
         <div class="campo-cat"><p class="etq">${esc(t('Categorías'))} <small id="g-n" aria-live="polite"></small></p><div id="cats-gustos"></div></div>
         <div class="campo-muni"><p class="etq" id="g-ciudad-t">${esc(t('Tu ciudad'))} <small>${esc(t('Si abres Klendar lejos de ella, te enseñamos lo mejor de donde estés. No guardamos dónde estás.'))}</small></p>
@@ -3486,12 +3486,13 @@ RUTAS.gustos = async (_p, params) => {
   const cuenta = () => {
     const n = elegidas.length;
     const deCinco = EN ? `${n} of 5` : t(`${n} de 5`);
-    $('#g-n').textContent = n < 3 ? `${deCinco} · ${t('Elige al menos 3')}` : deCinco;
-    $('#g-guardar').disabled = n < 3 || n > 5;
+    // De 1 a 5, como la app (P08, A-60; antes, de 3 a 5).
+    $('#g-n').textContent = n < 1 ? `${deCinco} · ${t('Elige al menos una')}` : deCinco;
+    $('#g-guardar').disabled = n < 1 || n > 5;
   };
   // El selector de categorías de toda la web, de varias y como mucho 5.
   KlendarCategorias.campo($('#cats-gustos'), {
-    cats, elegidas, multiple: true, lang: LANG, titulo: t('¿Qué te gusta?'), vacio: t('Elige de 3 a 5'),
+    cats, elegidas, multiple: true, lang: LANG, titulo: t('¿Qué te gusta?'), vacio: t('Elige de 1 a 5'),
     max: 5, id: 'slug', alCambiar: (v) => { elegidas = v; cuenta(); },
   });
   cuenta();

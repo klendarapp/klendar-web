@@ -1,6 +1,6 @@
 /* «Tus gustos», el modo viaje y el buscador de la web (tanda A, como la app).
  *
- * - Tus gustos (de 3 a 5 categorías y tu ciudad) se guardan en «Tu cuenta»
+ * - Tus gustos (de 1 a 5 categorías y tu ciudad) se guardan en «Tu cuenta»
  *   (`user_tastes`) y una copia en este navegador (`klendar.gustos`): la
  *   cabecera de Descubre y Explorar los pone en la dirección (`?gustos=`)
  *   para que pesen en el orden sin esconder nada (`public_explore`).
