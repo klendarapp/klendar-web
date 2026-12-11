@@ -6,6 +6,7 @@
 //         my_nearby_location; sin la migración, el texto de antes).
 //   A-49  «Ofertas cerca de ti» y «Avísame si…» comparten el tope de 3 al
 //         día, y lo dicen los dos.
+//   A-58  «Qué hacer hoy en…» dice el día de 6:00 a 6:00 (KZ.hoyNoche).
 //   A-206 «Lo que has pedido»: un local que llegó y ya no está, «Estuvo en
 //         Klendar» (gone), con «Quitar de la lista» y sin enlace a su ficha.
 //
@@ -63,6 +64,13 @@ const cuenta = lee('assets/cuenta/cuenta.js');
     const faltan = enTodos(f);
     ok(`A-49. en los 8 idiomas: «${f.slice(0, 40)}…»`, !faltan.length, faltan.join(', '));
   }
+}
+
+// ── A-58 · «Qué hacer hoy en…» de madrugada ─────────────────────────────────
+{
+  const views = lee('functions/_lib/views.js');
+  ok('A-58. la cabecera de «Qué hacer hoy en…» usa el día de 6:00 a 6:00',
+    views.includes('const fecha = KZ.fmt(`${KZ.hoyNoche(tzCiudad)}T12:00:00Z`') && !views.includes('KZ.fmt(`${KZ.hoy(tzCiudad)}T12:00:00Z`'));
 }
 
 // ── A-206 · «Estuvo en Klendar» ─────────────────────────────────────────────

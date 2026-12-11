@@ -1865,7 +1865,8 @@ export async function todayPage(rawCity, lang) {
 
   const city = mun.nombre || PRETTY(hoyItems[0]?.city || mananaItems[0]?.city || lugares[0]?.city || raw);
   const tzCiudad = KZ.comun([...hoyItems, ...mananaItems].map((o) => zonaDe(o)));
-  const fecha = KZ.fmt(`${KZ.hoy(tzCiudad)}T12:00:00Z`, 'UTC', tx(en, 'es-ES', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' });
+  // El día de 6:00 a 6:00 (P08, A-58): a las 3:00 del sábado aún es viernes.
+  const fecha = KZ.fmt(`${KZ.hoyNoche(tzCiudad)}T12:00:00Z`, 'UTC', tx(en, 'es-ES', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' });
   const ya = Date.now();
   const empezado = (o) => new Date(o.starts_at || 0).getTime() <= ya;
   const ahora = hoyItems.filter(empezado);
