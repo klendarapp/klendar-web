@@ -140,28 +140,43 @@ export const TEXTOS1 = ft1[1] === 'None' ? null : {
   es: `${Number(ft1[4])} de ${MESES_ES[Number(ft1[3]) - 1]} de ${ft1[2]}`,
   en: `${Number(ft1[4])} ${MESES_EN[Number(ft1[3]) - 1]} ${ft1[2]}`,
 };
+// Textos, tanda 2 (legal_textos2.py, TEXTOS2_DESDE: términos —versión nueva, que se vuelve a aceptar—, privacidad,
+// cookies, aviso legal, normas, «Eliminar tu cuenta» y condiciones para negocios —versión nueva del día—).
+const ft2 = fs.readFileSync(new URL('../legal_textos2.py', import.meta.url), 'utf8').match(/^TEXTOS2_DESDE = (None|'(\d{4})-(\d{2})-(\d{2})')/m);
+if (!ft2) throw new Error('_fecha_ia.mjs: no encuentro TEXTOS2_DESDE en legal_textos2.py');
+export const TEXTOS2 = ft2[1] === 'None' ? null : {
+  iso: `${ft2[2]}-${ft2[3]}-${ft2[4]}`,
+  version: `${ft2[2]}-${ft2[3]}-${ft2[4]}`,
+  es: `${Number(ft2[4])} de ${MESES_ES[Number(ft2[3]) - 1]} de ${ft2[2]}`,
+  en: `${Number(ft2[4])} ${MESES_EN[Number(ft2[3]) - 1]} ${ft2[2]}`,
+};
 const NEGOCIOS0 = EIPD1 ? { ...EIPD1 } : PORLOCAL ? { ...PORLOCAL } : ENTIDAD ? { ...ENTIDAD } : OFERTA ? { ...OFERTA } : PREGUNTAS ? { ...PREGUNTAS } : ENCARGOS ? { ...ENCARGOS } : CONTACTO ? { ...CONTACTO, version: CONTACTO.iso } : null;
-const NEGOCIOS = TEXTOS1 && NEGOCIOS0 ? { ...NEGOCIOS0, es: TEXTOS1.es, en: TEXTOS1.en } : NEGOCIOS0;
-const PRIV = TEXTOS1 || EIPD23 || EIPD1 || OFERTA || PREGUNTAS || ENCARGOS;
-const TERM = TEXTOS1 || EIPD23 || EIPD1 || OFERTA || ENCARGOS;
-const NORM = TEXTOS1 || EIPD1;
-const AVIS = TEXTOS1 || OFERTA;
-const COOK = EIPD23 || EIPD1;
+const NEGOCIOS1 = TEXTOS1 && NEGOCIOS0 ? { ...NEGOCIOS0, es: TEXTOS1.es, en: TEXTOS1.en } : NEGOCIOS0;
+const NEGOCIOS = TEXTOS2 ? { ...TEXTOS2 } : NEGOCIOS1;
+const PRIV = TEXTOS2 || TEXTOS1 || EIPD23 || EIPD1 || OFERTA || PREGUNTAS || ENCARGOS;
+const TERM = TEXTOS2 || TEXTOS1 || EIPD23 || EIPD1 || OFERTA || ENCARGOS;
+const NORM = TEXTOS2 || TEXTOS1 || EIPD1;
+const AVIS = TEXTOS2 || TEXTOS1 || OFERTA;
+const COOK = TEXTOS2 || EIPD23 || EIPD1;
+const ELIM = TEXTOS2 || EIPD23;
+// Con la tanda 2, la versión de los términos (VERSION, la que dice la cabecera de todos los textos menos /negocios) es
+// la del día: las pruebas de antes que miran «Versión 2026-09-29» la reciben cambiada.
+const VT = TEXTOS2 ? { version: TEXTOS2.version } : {};
 export const POSTERIOR = {
-  // Sin `version`: la cabecera de la privacidad dice la de los términos (VERSION), que no cambia.
-  '/privacidad': PRIV ? { es: PRIV.es, en: PRIV.en } : CONTACTO || { es: '13 de noviembre de 2026', en: '13 November 2026' },
-  '/en/privacy': PRIV ? { es: PRIV.es, en: PRIV.en } : CONTACTO || { es: '13 de noviembre de 2026', en: '13 November 2026' },
+  // Sin `version` (sin la tanda 2): la cabecera de la privacidad dice la de los términos (VERSION), que no cambiaba.
+  '/privacidad': PRIV ? { es: PRIV.es, en: PRIV.en, ...VT } : CONTACTO || { es: '13 de noviembre de 2026', en: '13 November 2026' },
+  '/en/privacy': PRIV ? { es: PRIV.es, en: PRIV.en, ...VT } : CONTACTO || { es: '13 de noviembre de 2026', en: '13 November 2026' },
   ...(NEGOCIOS ? { '/negocios': NEGOCIOS, '/en/business-terms': NEGOCIOS } : {}),
-  ...(TERM ? { '/terminos': { es: TERM.es, en: TERM.en }, '/en/terms': { es: TERM.es, en: TERM.en } } : {}),
-  ...(COOK ? { '/cookies': { es: COOK.es, en: COOK.en }, '/en/cookies': { es: COOK.es, en: COOK.en } } : {}),
-  ...(EIPD23 ? { '/eliminar-cuenta': { es: EIPD23.es, en: EIPD23.en }, '/en/delete-account': { es: EIPD23.es, en: EIPD23.en } } : {}),
-  ...(NORM ? { '/normas': { es: NORM.es, en: NORM.en }, '/en/community-guidelines': { es: NORM.es, en: NORM.en } } : {}),
-  ...(AVIS ? { '/aviso-legal': { es: AVIS.es, en: AVIS.en }, '/en/legal-notice': { es: AVIS.es, en: AVIS.en } } : {}),
-  ...(TEXTOS1 ? { '/soporte': { es: TEXTOS1.es, en: TEXTOS1.en }, '/en/support': { es: TEXTOS1.es, en: TEXTOS1.en } } : {}),
+  ...(TERM ? { '/terminos': { es: TERM.es, en: TERM.en, ...VT }, '/en/terms': { es: TERM.es, en: TERM.en, ...VT } } : {}),
+  ...(COOK ? { '/cookies': { es: COOK.es, en: COOK.en, ...VT }, '/en/cookies': { es: COOK.es, en: COOK.en, ...VT } } : {}),
+  ...(ELIM ? { '/eliminar-cuenta': { es: ELIM.es, en: ELIM.en, ...VT }, '/en/delete-account': { es: ELIM.es, en: ELIM.en, ...VT } } : {}),
+  ...(NORM ? { '/normas': { es: NORM.es, en: NORM.en, ...VT }, '/en/community-guidelines': { es: NORM.es, en: NORM.en, ...VT } } : {}),
+  ...(AVIS ? { '/aviso-legal': { es: AVIS.es, en: AVIS.en, ...VT }, '/en/legal-notice': { es: AVIS.es, en: AVIS.en, ...VT } } : {}),
+  ...(TEXTOS1 ? { '/soporte': { es: TEXTOS1.es, en: TEXTOS1.en, ...VT }, '/en/support': { es: TEXTOS1.es, en: TEXTOS1.en, ...VT } } : {}),
 };
 
 // La versión de las condiciones para negocios que dice la cabecera de /negocios (la más nueva).
-export const VERSION_NEGOCIOS = EIPD1?.version || PORLOCAL?.version || ENTIDAD?.version || OFERTA?.version || PREGUNTAS?.version || ENCARGOS?.version || CONTACTO?.iso || IA?.iso || '2026-11-05';
+export const VERSION_NEGOCIOS = TEXTOS2?.version || EIPD1?.version || PORLOCAL?.version || ENTIDAD?.version || OFERTA?.version || PREGUNTAS?.version || ENCARGOS?.version || CONTACTO?.iso || IA?.iso || '2026-11-05';
 
 export function fechaLegal(ruta, cabecera) {
   const p = POSTERIOR[ruta];
@@ -195,3 +210,8 @@ export const soloSinEIPD23 = (re) => (EIPD23 ? /(?:)/ : re);
 // reserva, EQ-1…): con TEXTOS1_DESDE puesto, esa comprobación de antes no se espera; lo nuevo lo mira
 // legal_textos1_check.mjs.
 export const soloSinTEXTOS1 = (re) => (TEXTOS1 ? /(?:)/ : re);
+
+// Lo que sustituyen los textos de la tanda 2 (la frase de SENS-1 del widget, la versión 2026-12-10 de las condiciones,
+// «La app» de las cookies…): con TEXTOS2_DESDE puesto, esa comprobación de antes no se espera; lo nuevo lo mira
+// legal_textos2_check.mjs.
+export const soloSinTEXTOS2 = (re) => (TEXTOS2 ? /(?:)/ : re);

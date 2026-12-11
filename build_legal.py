@@ -22,6 +22,7 @@ import legal_porlocal
 import legal_eipd1
 import legal_eipd23
 import legal_textos1
+import legal_textos2
 
 # ════════════════════════════════════════════════════════════════════════════
 # DATOS DEL TITULAR — el único sitio que se toca cuando cambia quién está
@@ -113,8 +114,14 @@ UBICACION_SERVIDORES = {
 # pedir la aceptación a quien aceptó una anterior). Si se sube: una migración
 # que actualice esa fila (ver 20261013130000_terminos_vigentes.sql) y
 # regenerar. Formato AAAA-MM-DD (se compara como texto). Ver docs/LEGAL_SL.md.
-DATE = {'es': '29 de septiembre de 2026', 'en': '29 September 2026'}
-VERSION = '2026-09-29'
+# 2026-12-11 (tanda 2 de textos, legal_textos2.py; Iván, 10-12: SÍ se vuelven a
+# aceptar): versión nueva de los términos y la privacidad. En la base, la
+# migración 20261299800100_tanda2_terminos_version del repo de la app (la
+# misma fecha en `app_config.terms`, con el resumen de «Qué cambia»).
+DATE = {'es': '11 de diciembre de 2026', 'en': '11 December 2026'}
+VERSION = '2026-12-11'
+if legal_textos2.activo() and VERSION != legal_textos2.VERSION_TERMINOS:
+    sys.exit(f'build_legal.py: VERSION ({VERSION}) no es la de legal_textos2.py ({legal_textos2.VERSION_TERMINOS})')
 
 # Documentos que han cambiado DESPUÉS de VERSION sin que haga falta volver a
 # pedir la aceptación (cambios informativos: la privacidad y las normas
@@ -542,7 +549,9 @@ def negocios_pendientes(hoy=None):
 def cabecera(slug, lang):
     """Línea «Última actualización · Versión» de un documento (slug ES)."""
     if slug != 'negocios':
-        return META[lang].format(date=fecha(slug, lang), v=VERSION)
+        # T7 (legal_textos2.py): «En vigor desde el …»; en los términos, la fecha de la versión.
+        return (META[lang].format(date=fecha(slug, lang), v=VERSION)
+                + legal_textos2.vigor(slug, lang, DATE[lang] if slug == 'terminos' else fecha(slug, lang)))
     meta = META[lang].format(date=fecha(slug, lang), v=VERSIONES_NEGOCIOS[0][0])
     if negocios_pendientes():
         meta += (' · Algunos cambios aún no se aplican: mira «<a href="#versiones">Versiones y desde cuándo se aplican</a>», al final.'
@@ -1514,6 +1523,17 @@ for _slug, _cuando, _es, _en in reversed(legal_eipd23.cambios()):
 # ════════════════════════════════════════════════════════════════════════════
 for _slug, _cuando, _es, _en in reversed(legal_textos1.cambios()):
     _apunta(_slug, _cuando, _es, _en, primero=True)
+
+# ════════════════════════════════════════════════════════════════════════════
+# TEXTOS, TANDA 2 (Iván, 10-12: se vuelven a aceptar los términos), en
+# legal_textos2.py, con la fecha del día que se publiquen (TEXTOS2_DESDE): sus
+# líneas en el historial y «Última actualización»; VERSION (arriba) es esa
+# fecha, y las condiciones para negocios, una versión nueva que se aplica al
+# publicarse (no hay negocios reales).
+# ════════════════════════════════════════════════════════════════════════════
+for _slug, _cuando, _es, _en in reversed(legal_textos2.cambios()):
+    _apunta(_slug, _cuando, _es, _en, primero=True)
+VERSIONES_NEGOCIOS[:0] = [v for v in legal_textos2.versiones_negocios() if v[0] not in {x[0] for x in VERSIONES_NEGOCIOS}]
 
 # Datos de EJEMPLO para la vista previa (--vista-previa). Claramente falsos:
 # el script se niega a publicar nada que los contenga.
@@ -2873,6 +2893,7 @@ def textos(D, resaltar=False):
     legal_eipd1.aplicar(ES, EN, E)
     legal_eipd23.aplicar(ES, EN, E)
     legal_textos1.aplicar(ES, EN, E)
+    legal_textos2.aplicar(ES, EN, E)
     return ES, EN
 
 

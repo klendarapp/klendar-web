@@ -9,7 +9,7 @@
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
 // Con los textos de la EIPD, partes 2 y 3 (legal_eipd23.py), el 3 octies (A5) y la fila «Encargos» (sin «+18») cambian:
 // lo nuevo lo mira legal_eipd23_check.mjs.
-import { ENCARGOS, VERSION_NEGOCIOS, fechaLegal, soloSinEIPD23, soloSinTEXTOS1 } from './_fecha_ia.mjs';
+import { ENCARGOS, VERSION_NEGOCIOS, fechaLegal, soloSinEIPD23, soloSinTEXTOS1, soloSinTEXTOS2 } from './_fecha_ia.mjs';
 
 if (!ENCARGOS) {
   console.log('ENCARGOS_DESDE = None en legal_encargos.py: no hay textos de encargos que mirar.');
@@ -38,7 +38,8 @@ const PAGINAS = [
     /when you get a number in their queue \(your turn\), when you place a pre-order with them \(your display name, without your photo, what you order and your note\), when you win/,
     /join their waiting list, get a number in their queue or place a pre-order with them, your email/,
     /stops seeing them 7 days after the event or the pre-order's pick-up day \(in the queue, at the end of the day\)\./,
-    /What the business sees: your display name, what you ordered and your note\. If the business can see your contact details, it also sees your email and that phone number, only to let you know about that pre-order/,
+    // ENC-1 (tanda 2 de textos, 11-12) cambia esta frase: la mira legal_textos2_check.
+    soloSinTEXTOS2(/What the business sees: your display name, what you ordered and your note\. If the business can see your contact details, it also sees your email and that phone number, only to let you know about that pre-order/),
     new RegExp(`Change history\\s+(?:.+\\n\\s*){0,31}?${ENCARGOS.en}: Pre-orders: new row`),
   ], [/With contact details turned on, it/]],
   ['/terminos', fechaLegal('/terminos', `Última actualización: ${ENCARGOS.es} · Versión 2026-09-29`), [

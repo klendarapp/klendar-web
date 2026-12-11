@@ -10,7 +10,9 @@
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_eipd23_check.mjs
 import fs from 'node:fs';
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { EIPD1, EIPD23, fechaLegal, soloSinTEXTOS1, TEXTOS1 } from './_fecha_ia.mjs';
+import { EIPD1, EIPD23, fechaLegal, soloSinTEXTOS1, TEXTOS1, TEXTOS2 } from './_fecha_ia.mjs';
+// Con la tanda 2 de textos (11-12), 3 líneas más encima en el historial de la privacidad.
+const MAS2 = TEXTOS2 ? 3 : 0;
 
 if (!EIPD23) {
   console.log('EIPD23_DESDE = None en legal_eipd23.py: no hay textos nuevos que mirar.');
@@ -24,8 +26,8 @@ let fallos = 0;
 const ok = (c, m) => { if (!c) { fallos++; console.log('FALLO:', m); } else console.log('ok:', m); };
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // La línea del historial con la fecha del día, entre las primeras `n` (las de este mismo día van juntas arriba).
-const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,${n + 6}}?${EIPD23.es}: ${t}`);
-const HEN = (n, t) => new RegExp(`Change history\\s+(?:.+\\n\\s*){0,${n + 6}}?${EIPD23.en}: ${t}`);
+const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,${n + 6 + MAS2}}?${EIPD23.es}: ${t}`);
+const HEN = (n, t) => new RegExp(`Change history\\s+(?:.+\\n\\s*){0,${n + 6 + MAS2}}?${EIPD23.en}: ${t}`);
 const V = EIPD1 ? esc(EIPD1.version) : null;
 
 // [ruta, cabecera, lo que tiene que salir, lo que ya no puede salir fuera del historial]

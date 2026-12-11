@@ -10,6 +10,7 @@
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_textos1_check.mjs
 import fs from 'node:fs';
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
+import { fechaLegal, soloSinTEXTOS2, TEXTOS2 } from './_fecha_ia.mjs';
 
 const fuente = fs.readFileSync(new URL('../legal_textos1.py', import.meta.url), 'utf8');
 const m = fuente.match(/^TEXTOS1_DESDE = (None|'(\d{4})-(\d{2})-(\d{2})')/m);
@@ -29,8 +30,10 @@ await servidorSeguro(BASE);
 let fallos = 0;
 const ok = (c, msg) => { if (!c) { fallos++; console.log('FALLO:', msg); } else console.log('ok:', msg); };
 // La línea del historial con la fecha del día, entre las primeras `n` (las de este mismo día van juntas arriba).
-const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:Ver el historial de cambios\\s+)?(?:.+\\n\\s*){0,${n}}?${F.es}: ${t}`);
-const HEN = (n, t) => new RegExp(`Change history\\s+(?:See the change history\\s+)?(?:.+\\n\\s*){0,${n}}?${F.en}: ${t}`);
+// Con la tanda 2 (legal_textos2.py), sus líneas van arriba (como mucho 3 en una página): la ventana crece en 3.
+const MAS = TEXTOS2 ? 3 : 0;
+const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:Ver el historial de cambios\\s+)?(?:.+\\n\\s*){0,${n + MAS}}?${F.es}: ${t}`);
+const HEN = (n, t) => new RegExp(`Change history\\s+(?:See the change history\\s+)?(?:.+\\n\\s*){0,${n + MAS}}?${F.en}: ${t}`);
 
 // [ruta, cabecera, lo que tiene que salir, lo que ya no puede salir fuera del historial]
 const PAGINAS = [
@@ -46,7 +49,7 @@ const PAGINAS = [
     /Cloudflare R2, en la Unión Europea/,
     /Copias de seguridad\. Nuestro proveedor \(Supabase\) hace una copia diaria de la base de datos y la guarda 7 días/,
     /Los centros sanitarios, las entidades sin ánimo de lucro \(ONG y otras\) y los demás sitios que Klendar marque como sensibles/,
-    /el widget, la pantalla de bloqueo y el reloj enseñan el nombre del negocio/,
+    soloSinTEXTOS2(/el widget, la pantalla de bloqueo y el reloj enseñan el nombre del negocio/),
     /hasta 3 pedidos activos por persona y local/,
     /redondeada a unos 500 metros y solo si tienes encendido «Ofertas cerca de ti»/,
     /Te contestamos en un mes como mucho\. Si la petición es complicada o son muchas, podemos alargarlo dos meses más/,
@@ -62,7 +65,7 @@ const PAGINAS = [
     /Everything in detail/,
     /Stripe \(Stripe Payments Europe, Limited, Ireland\): when card or direct debit payment is active/,
     /Backups\. Our provider \(Supabase\) makes a daily backup of the database and keeps it for 7 days/,
-    /the widget, the lock screen and the watch show the business's name/,
+    soloSinTEXTOS2(/the widget, the lock screen and the watch show the business's name/),
     /We reply within one month at most\./,
     HEN(4, '“The essentials”, at the very top'),
   ], [/backups are overwritten within 7 days/, /stop showing your plans to your friends/]],
@@ -84,7 +87,7 @@ const PAGINAS = [
     HEN(0, 'Who they apply to without an account'),
   ], [/By creating an account or using the app you accept/]],
   ['/negocios', `Última actualización: ${F.es} · Versión ${VERSION}`, [
-    new RegExp(`Versión vigente: ${VERSION}, en vigor desde el ${F.es}\\.`),
+    soloSinTEXTOS2(new RegExp(`Versión vigente: ${VERSION}, en vigor desde el ${F.es}\\.`)),
     /Klendar tampoco verifica que nadie tenga 18 años/,
     /Negocios sanitarios \(farmacias, parafarmacias/,
     /En las ofertas sin código \(«Sin código: solo informa»\)/,
@@ -96,7 +99,7 @@ const PAGINAS = [
     HES(0, 'Arriba, la versión vigente'),
   ], [/Cerrar hasta nuevo aviso\./, /"Cerrado hasta nuevo aviso"/, /Los cambios del 5 de octubre de 2026/, new RegExp(`${VERSION}-b`)]],
   ['/en/business-terms', `Last updated: ${F.en} · Version ${VERSION}`, [
-    new RegExp(`Current version: ${VERSION}, in force since ${F.en}\\.`),
+    soloSinTEXTOS2(new RegExp(`Current version: ${VERSION}, in force since ${F.en}\\.`)),
     /Closed days\. The Business can mark in its opening hours/,
     /Access to data \(Regulation \(EU\) 2019\/1150, art\. 9\)\./,
     HEN(0, 'At the top, the current version'),
@@ -133,7 +136,9 @@ async function legales(nav, nombre, t, vp) {
     const txt = (await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })).replace(/ /g, ' ');
     const vigente = txt.split(/Historial de cambios|Change history/)[0];
     ok(r.status() === 200, `${nombre}/${t} ${ruta}: 200`);
-    ok(txt.includes(fecha), `${nombre}/${t} ${ruta}: «${fecha}»`);
+    // La cabecera, con lo publicado después (la tanda 2 cambia la fecha y la versión).
+    const cab = fechaLegal(ruta, fecha);
+    ok(txt.includes(cab), `${nombre}/${t} ${ruta}: «${cab}»`);
     for (const re of esperas) ok(re.test(txt), `${nombre}/${t} ${ruta}: ${re.source.slice(0, 70)}`);
     for (const re of fuera) ok(!re.test(vigente), `${nombre}/${t} ${ruta}: ya no dice ${re.source.slice(0, 60)}`);
     ok(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth <= 0),

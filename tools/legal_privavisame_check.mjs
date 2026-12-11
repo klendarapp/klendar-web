@@ -7,7 +7,7 @@
 //   SUPABASE_BLOQUEADO=1 PORT=8871 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_privavisame_check.mjs
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { fechaLegal } from './_fecha_ia.mjs';
+import { fechaLegal, soloSinTEXTOS2 } from './_fecha_ia.mjs';
 
 const { chromium, webkit } = playwright();
 
@@ -21,7 +21,8 @@ const PAGINAS = [
     /tu lugar en la lista de espera y los avisos que te hemos mandado de ella, los eventos de los que has pedido «Avísame» para cuando abran las reservas \(y si ya te hemos avisado; se borra cuando pasa el evento\), vistas de ofertas/,
     /una plaza libre de la lista de espera, que han abierto las reservas de un evento del que pediste «Avísame» \(una vez por evento\), cambios o anulaciones/,
     /\(los avisos de tus reservas, de la lista de espera y de «Avísame» cuando abren las reservas van siempre, porque son de algo que has pedido\)/,
-    /Qué ve el negocio: tu nombre mostrado, lo encargado y tu nota\. Si el negocio puede ver tu contacto, ve también tu correo y ese teléfono, solo para avisarte de ese encargo/,
+    // ENC-1 (tanda 2 de textos, 11-12) cambia esta frase: la mira legal_textos2_check.
+    soloSinTEXTOS2(/Qué ve el negocio: tu nombre mostrado, lo encargado y tu nota\. Si el negocio puede ver tu contacto, ve también tu correo y ese teléfono, solo para avisarte de ese encargo/),
     /Historial de cambios\s+(?:.+\n\s*){0,29}?16 de noviembre de 2026: «Avísame» cuando abren las reservas: en «Favoritos, reseñas, canjes y sellos», los eventos de los que lo pides y si ya te hemos avisado \(se borra cuando pasa el evento\); en «Notificaciones push», el aviso de que han abierto las reservas \(una vez por evento\), que va siempre porque lo has pedido\.\s+16 de noviembre de 2026: Encargos: donde decía «Con el contacto activado» dice ahora «Si el negocio puede ver tu contacto»/,
   ], [
     /los avisos de tus reservas y de la lista de espera van siempre/,
@@ -31,7 +32,8 @@ const PAGINAS = [
     /your place on the waiting list and the notices we've sent you from it, the events you've asked us to tell you about when reservations open \(“Tell me”\) and whether we already have \(this is deleted when the event is over\), deal views/,
     /a free place from the waiting list, that reservations have opened for an event you asked about with “Tell me” \(once per event\), changes to or cancellations/,
     /\(notices about your bookings, the waiting list and “Tell me” when reservations open are always sent, because they're about something you asked for\)/,
-    /What the business sees: your display name, what you ordered and your note\. If the business can see your contact details, it also sees your email and that phone number/,
+    // ENC-1 (tanda 2 de textos, 11-12) cambia esta frase: la mira legal_textos2_check.
+    soloSinTEXTOS2(/What the business sees: your display name, what you ordered and your note\. If the business can see your contact details, it also sees your email and that phone number/),
     /Change history\s+(?:.+\n\s*){0,29}?16 November 2026: “Tell me” when reservations open: [^\n]+\s+16 November 2026: Pre-orders: “With contact details turned on” now reads “If the business can see your contact details”/,
   ], [
     /notices about your bookings and the waiting list are always sent/,

@@ -18,7 +18,7 @@
 //   SUPABASE_BLOQUEADO=1 PORT=8871 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_ic_check.mjs
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { fechaLegal, IA, VERSION_NEGOCIOS } from './_fecha_ia.mjs';
+import { fechaLegal, IA, TEXTOS2, VERSION_NEGOCIOS } from './_fecha_ia.mjs';
 import { NUNCA_PRECIO, PRECIOS_APAGADO, segunPrecios } from './_precios.mjs';
 
 const { chromium, webkit } = playwright();
@@ -54,7 +54,8 @@ const PAGINAS = [
   ], [
     /Version 2026-09-29/,
   ]],
-  ['/terminos', 'Versión 2026-09-29', [], [/Versiones y desde cuándo se aplican/]],
+  // Desde la tanda 2 de textos (11-12), los términos van por la versión que se vuelve a aceptar.
+  ['/terminos', `Versión ${TEXTOS2?.version || '2026-09-29'}`, [], [/Versiones y desde cuándo se aplican/]],
   // Con los precios a la vista (PRECIOS), lo de IC2 e IC3; apagados, /precios
   // es «¿Cuánto cuesta? Te lo explicamos en persona» y no enseña nada de eso
   // (lo del bloqueo sigue en las condiciones, arriba).

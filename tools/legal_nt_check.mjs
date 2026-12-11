@@ -69,11 +69,11 @@ const PAGINAS = [
     /5 November 2026: Possible measures: also removing a profile's name and photo\./,
   ], [/24 hours if they involve minors/, /profile's name or photo/], []],
   ['/terminos', fechaLegal('/terminos', 'Última actualización: 12 de noviembre de 2026 · Versión 2026-09-29'), [
-    /No hay ninguna tolerancia con el contenido objetable ni con las personas que abusan de otras: lo que incumple las Normas de la comunidad se retira y puede acabar en la suspensión o la baja de la cuenta\.\s*6\. Disponibilidad y cambios/,
+    /No hay ninguna tolerancia con el contenido objetable ni con las personas que abusan de otras: lo que incumple las Normas de la comunidad se retira y puede acabar en la suspensión o la baja de la cuenta\.\s*(?:5 bis\. Qué pasa si se incumplen|6\. Disponibilidad y cambios)/,
     /5 de noviembre de 2026: Uso permitido \(apartado 5\): no hay ninguna tolerancia con el contenido objetable ni con las personas que abusan de otras\. Tus derechos y obligaciones no cambian, así que no hace falta volver a aceptarlos\./,
   ], [], ['main a[href="/normas"]']],
   ['/en/terms', fechaLegal('/en/terms', 'Last updated: 12 November 2026 · Version 2026-09-29'), [
-    /There is no tolerance for objectionable content or for people who abuse others: anything that breaks the Community guidelines is removed and can lead to the account being suspended or closed\.\s*6\. Availability and changes/,
+    /There is no tolerance for objectionable content or for people who abuse others: anything that breaks the Community guidelines is removed and can lead to the account being suspended or closed\.\s*(?:5a\. What happens if these terms|6\. Availability and changes)/,
     /5 November 2026: Acceptable use \(section 5\): there is no tolerance for objectionable content or for people who abuse others\. Your rights and obligations don't change, so there's no need to accept them again\./,
   ], [], ['main a[href="/en/community-guidelines"]']],
   ['/privacidad', fechaLegal('/privacidad', 'Última actualización: 12 de noviembre de 2026 · Versión 2026-09-29'), [
