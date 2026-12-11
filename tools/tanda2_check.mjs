@@ -56,5 +56,10 @@ ok(/admin_user_sanctions[^\n]*\.catch\(/.test(admin), 'admin: sin la migración 
 const cuentaJs = lee('assets/cuenta/cuenta.js');
 ok((cuentaJs.match(/reports_blocked: '/g) || []).length === 2, '«Tu cuenta»: «sin denuncias» explicado (errores generales y de denuncias)');
 
+
+// ── Parte 5: el asistente no reenvía salud ni lo grave ────────────────────
+const asis = lee('assets/asistente.js');
+ok(/history: turnos\.filter\(function \(x\) \{ var e = x\.r && x\.r\.state; return e !== 'advice' && e !== 'grave'; \}\)/.test(asis), 'asistente: sin los turnos de salud ni los graves en la historia');
+
 console.log(fallos ? `\n${fallos} MAL` : '\nTodo bien.');
 process.exit(fallos ? 1 : 0);

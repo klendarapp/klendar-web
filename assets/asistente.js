@@ -567,7 +567,10 @@
       campo.disabled = true;
       pide('/functions/v1/help-assistant', {
         question: q, platform: 'web', lang: idioma(), consent: estado.signed_in ? undefined : permisoLocal(),
-        history: turnos.map(function (x) { return { q: x.q, a: x.a }; }),
+        // Sin los de salud ni los graves (revisión del 10-12, punto 13): no
+        // salen nunca; el servidor también los quita.
+        history: turnos.filter(function (x) { var e = x.r && x.r.state; return e !== 'advice' && e !== 'grave'; })
+          .map(function (x) { return { q: x.q, a: x.a }; }),
       }).then(function (r) {
         espera.remove();
         if (!r || r.ok !== true) throw Object.assign(new Error('no'), { code: (r && r.why) || 'failed' });
