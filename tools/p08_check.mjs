@@ -7,6 +7,8 @@
 //   A-49  «Ofertas cerca de ti» y «Avísame si…» comparten el tope de 3 al
 //         día, y lo dicen los dos.
 //   A-58  «Qué hacer hoy en…» dice el día de 6:00 a 6:00 (KZ.hoyNoche).
+//   A-65  «Planes con niños»: sin negocios parados por impago ni sin
+//         verificar; el reintento sin review_only, solo con un 400.
 //   A-206 «Lo que has pedido»: un local que llegó y ya no está, «Estuvo en
 //         Klendar» (gone), con «Quitar de la lista» y sin enlace a su ficha.
 //
@@ -71,6 +73,18 @@ const cuenta = lee('assets/cuenta/cuenta.js');
   const views = lee('functions/_lib/views.js');
   ok('A-58. la cabecera de «Qué hacer hoy en…» usa el día de 6:00 a 6:00',
     views.includes('const fecha = KZ.fmt(`${KZ.hoyNoche(tzCiudad)}T12:00:00Z`') && !views.includes('KZ.fmt(`${KZ.hoy(tzCiudad)}T12:00:00Z`'));
+}
+
+// ── A-65 · «Planes con niños» ───────────────────────────────────────────────
+{
+  const explore = lee('functions/_lib/explore.js');
+  const pub = lee('functions/_lib/public.js');
+  const i = explore.indexOf("'&amenities=ov.%7Bkids,play_area%7D");
+  const trozo = explore.slice(i, i + 400);
+  ok('A-65. los sitios para niños, sin parados por impago y solo verificados',
+    i > 0 && trozo.includes('&billing_hold=is.null') && trozo.includes('&verification_status=eq.verified'));
+  ok('A-65. negociosPublicos reintenta sin review_only solo con un 400',
+    /if \(!\/: 400\\b\/\.test\(String\(e\?\.message \|\| ''\)\)\) throw e;/.test(pub));
 }
 
 // ── A-206 · «Estuvo en Klendar» ─────────────────────────────────────────────

@@ -91,7 +91,11 @@ export async function datosDeNegocios(ids) {
 export async function negociosPublicos(consulta) {
   try {
     return await rows('businesses', `${consulta}&review_only=eq.false`);
-  } catch {
+  } catch (e) {
+    // Solo una base sin la columna (400) se reintenta sin el filtro; caída o
+    // lenta, el error de siempre (P08, A-65: antes, cualquier fallo volvía
+    // a pedir la lista con los negocios de revisión).
+    if (!/: 400\b/.test(String(e?.message || ''))) throw e;
     return rows('businesses', consulta);
   }
 }

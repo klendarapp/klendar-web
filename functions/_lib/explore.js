@@ -2995,7 +2995,9 @@ export async function kidsPage(rawCity, lang) {
     // Los sitios de la ciudad que el negocio marca como aptos para niños (o con
     // zona infantil). Son un extra: si no llegan, la página sale igual.
     negociosPublicos(`select=id,slug,name,city&${filtroSitio}`
-      + '&amenities=ov.%7Bkids,play_area%7D&is_active=eq.true'
+      + '&amenities=ov.%7Bkids,play_area%7D&is_active=eq.true&verification_status=eq.verified'
+      // Ni parados por impago (P08, A-65), como place_is_listed.
+      + '&billing_hold=is.null'
       + '&closed_indefinitely_at=is.null&closed_permanently_at=is.null&order=name.asc&limit=24').catch(() => []),
     lugarSeo(raw),
   ]);
