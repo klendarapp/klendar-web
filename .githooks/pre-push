@@ -22,6 +22,8 @@ python tools/novedades_check.py || { echo "pre-push: a una versión de las Noved
 python tools/sin_app_check.py || { echo "pre-push: sigue la dirección vieja de «Tu cuenta»; no se sube."; exit 1; }
 # Los enlaces a «Tu cuenta», al panel y al admin llevan a una pantalla que existe (sin `//` ni rutas inventadas; revisión 9-11, I6).
 python tools/rutas_check.py || { echo "pre-push: hay un enlace a una pantalla que no existe; no se sube."; exit 1; }
+# La edad mínima es 18 (ningún «14» de edad en los 8 idiomas) y los enlaces a los textos legales de «Tu cuenta» y del pie existen en los 8 idiomas (revisión de diciembre, Grupo 5, M1 y M9).
+python tools/edad_enlaces_check.py || { echo "pre-push: queda un «14» de edad o un enlace legal que da 404; no se sube."; exit 1; }
 # robots.txt es lo que genera build_site.py (robots(), su única fuente) y nombra todos los sitemaps.
 python tools/robots_check.py || { echo "pre-push: robots.txt no es lo que genera build_site.py; no se sube."; exit 1; }
 # Pruebas rápidas con datos de mentira (tools/_web_con_datos.mjs; unos 8 s): distancias sin ubicación de verdad, municipios, las barras de distancia y precio,

@@ -639,7 +639,7 @@ async function faltaConsentimiento() {
     } catch { CONSENTIMIENTO = { ...SIN_PASOS, id: YO.id }; } // sin red: no se bloquea
   }
   // Sin fecha de nacimiento tampoco: quien entra con un código por correo
-  // acepta los términos al continuar, pero la edad mínima (14) hay que
+  // acepta los términos al continuar, pero la edad mínima (18) hay que
   // comprobarla igual (como en la app).
   return !CONSENTIMIENTO.ok || !CONSENTIMIENTO.fecha || CONSENTIMIENTO.nombre;
 }
@@ -2008,7 +2008,7 @@ RUTAS.registro = async (_p, params) => {
       <label>${esc(t('Contraseña'))}${campoClave('password', t('Contraseña'), 'new-password')}
         <small>${esc(t('Mínimo 8 caracteres'))}</small></label>
       <label>${esc(t('Fecha de nacimiento'))}${campoNacimiento()}
-        <small>${esc(t('Para comprobar tu edad (mínimo 14) y enseñarte lo adecuado a ella. Si un favorito tiene regalo de cumpleaños, te llega ese día.'))}</small></label>
+        <small>${esc(t('Para comprobar que tienes 18 años o más. Si un favorito tiene regalo de cumpleaños, te llega ese día.'))}</small></label>
       ${casillaTerminos({ estadisticas: true })}
       <p id="err" class="err" role="alert"></p>
       ${HUECO_CAPTCHA}

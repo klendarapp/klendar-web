@@ -1099,9 +1099,9 @@ RUTAS.ajustes = async ([sub]) => {
       desde: ev.currentTarget,
       cuerpo: `<p class="hoja-estado"><b>${esc(lineaTerminos)}</b></p>
         <div class="lista">
-          ${fila({ href: `${pre}/${PUB_EN ? 'terms' : 'terminos'}`, icono: 'description', titulo: t('Términos de uso'), fuera: true })}
-          ${fila({ href: `${pre}/${PUB_EN ? 'privacy' : 'privacidad'}`, icono: 'privacy_tip', titulo: t('Política de privacidad'), fuera: true })}
-          ${fila({ href: `${pre}/${PUB_EN ? 'community-guidelines' : 'normas'}`, icono: 'rule', titulo: t('Normas de la comunidad'), fuera: true })}
+          ${fila({ href: I18N.web('/terminos', '/en/terms'), icono: 'description', titulo: t('Términos de uso'), fuera: true })}
+          ${fila({ href: I18N.web('/privacidad', '/en/privacy'), icono: 'privacy_tip', titulo: t('Política de privacidad'), fuera: true })}
+          ${fila({ href: I18N.web('/normas', '/en/community-guidelines'), icono: 'rule', titulo: t('Normas de la comunidad'), fuera: true })}
         </div>${notaLegal()}`,
       alAbrir: (d) => { d.querySelectorAll('a').forEach((a) => { a.addEventListener('click', () => d.close()); }); },
     });
@@ -2989,16 +2989,18 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
   // Ya los aceptó, pero una versión anterior (y sabemos su fecha, que
   // `accept_terms` necesita): solo aceptar la nueva, salir o eliminar la cuenta.
   if (CONSENTIMIENTO.nueva && CONSENTIMIENTO.fecha) {
-    const doc = (ruta, texto) => `<li><a href="${pre}/${ruta}" target="_blank" rel="noopener">${esc(t(texto))}</a></li>`;
+    // Cada texto en su dirección de verdad en el idioma de la web (/ca/termes,
+    // /fr/conditions…), como app.js; con el prefijo del idioma y la palabra española salía /ca/terminos, 404.
+    const doc = (es, en, texto) => `<li><a href="${I18N.web(es, en)}" target="_blank" rel="noopener">${esc(t(texto))}</a></li>`;
     pinta(`
       <div class="ticket" style="text-align:left">
         <h1>${esc(t('Hemos actualizado los términos y la privacidad'))}</h1>
         <p class="muted">${esc(t('Hemos cambiado los términos de uso y la política de privacidad. Léelos y, si estás de acuerdo, acéptalos para seguir usando Klendar.'))}</p>
         ${CONSENTIMIENTO.cambios ? `<h2>${esc(t('Qué cambia'))}</h2><p>${esc(CONSENTIMIENTO.cambios)}</p>` : ''}
         <ul>
-          ${doc(PUB_EN ? 'terms' : 'terminos', 'Términos de uso')}
-          ${doc(PUB_EN ? 'privacy' : 'privacidad', 'Política de privacidad')}
-          ${/^\/panel([/?#]|$)/.test(volverSeguro) ? doc(PUB_EN ? 'business-terms' : 'negocios', 'Condiciones para negocios') : ''}
+          ${doc('/terminos', '/en/terms', 'Términos de uso')}
+          ${doc('/privacidad', '/en/privacy', 'Política de privacidad')}
+          ${/^\/panel([/?#]|$)/.test(volverSeguro) ? doc('/negocios', '/en/business-terms', 'Condiciones para negocios') : ''}
         </ul>${notaLegal()}
         <p id="err" class="err" role="alert"></p>
         <p><button class="pill accent" id="seguir">${esc(t('Aceptar y seguir'))}</button></p>

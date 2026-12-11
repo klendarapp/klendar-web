@@ -22,7 +22,7 @@ const jwt = () => `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: U, role: 'a
 const USER = { id: U, aud: 'authenticated', role: 'authenticated', email: 'fecha@example.com', app_metadata: { provider: 'google' }, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
 const SESION = JSON.stringify({ access_token: jwt(), refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, user: USER });
 
-const JOVEN = 'Necesitas tener al menos 14 años para usar Klendar';
+const JOVEN = 'Necesitas tener al menos 18 años para usar Klendar';
 const MAL = 'Revisa la fecha';
 const ahora = new Date();
 const dd = (n) => String(n).padStart(2, '0');
@@ -138,9 +138,9 @@ async function pruebaRegistro(nav, motor) {
   await escribe(p, '01011800');
   ok(await aviso(p) === MAL, 'de hace dos siglos: «Revisa la fecha»', await aviso(p));
   await escribe(p, texto(ahora.getFullYear() - 10, 3, 15).replace(/\//g, ''));
-  ok(await aviso(p) === JOVEN, 'menor de 14: el mensaje de siempre', await aviso(p));
-  await escribe(p, texto(ahora.getFullYear() - 14, ahora.getMonth() + 1, ahora.getDate()).replace(/\//g, ''));
-  ok(await aviso(p) === '', 'hoy cumple 14: vale', await aviso(p));
+  ok(await aviso(p) === JOVEN, 'menor de 18: el mensaje de siempre', await aviso(p));
+  await escribe(p, texto(ahora.getFullYear() - 18, ahora.getMonth() + 1, ahora.getDate()).replace(/\//g, ''));
+  ok(await aviso(p) === '', 'hoy cumple 18: vale', await aviso(p));
   await p.fill(CAMPO, '1503');
   await p.locator('[name=email]').click();
   ok(await aviso(p) === MAL, 'a medias, al salir del campo: «Revisa la fecha»', await aviso(p));
@@ -186,7 +186,7 @@ async function pruebaRegistro(nav, motor) {
   ok(await valor(p) === '20/07/1990', 'lo elegido se ve en el campo', await valor(p));
   ok(await aviso(p) === '', 'elegida y válida: sin aviso', await aviso(p));
   await elige(p, `${ahora.getFullYear() - 10}-03-15`);
-  ok(await aviso(p) === JOVEN, 'elegir a un menor de 14 avisa igual');
+  ok(await aviso(p) === JOVEN, 'elegir a un menor de 18 avisa igual');
 
   // Sin saltos.
   ok(await alto() === altoVacio, 'con aviso, el campo mide lo mismo');
