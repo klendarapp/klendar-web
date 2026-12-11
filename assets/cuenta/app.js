@@ -630,6 +630,8 @@ async function faltaConsentimiento() {
         // Ya los aceptó una vez: lo que falta es aceptar la versión nueva.
         nueva: Boolean(c.terms_accepted_at) && c.terms_outdated === true,
         vigente: c.terms_current || null,
+        // Qué cambia en la versión vigente (TANDA 2; sin resumen, null).
+        cambios: (typeof c.terms_changes === 'string' && c.terms_changes.trim()) || null,
         // Sin nombre (entró con un código, o Apple no lo dio): «¿Cómo te llamas?».
         nombre: c.has_display_name === false && !c.name_asked_at,
         alta: !c.terms_accepted_at || c.has_birth_date === false,

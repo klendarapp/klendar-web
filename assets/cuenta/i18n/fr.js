@@ -1807,6 +1807,7 @@ KL_DIC('fr', {
   "Quitar «{w}»": "Retirer « {w} »",
   "Quién actúa": "Qui est sur scène",
   "Qué": "Quoi",
+  "Qué cambia": "Ce qui change",
   "Qué es exactamente y por qué crees que es ilegal o incumple las normas. Si es ilegal, di qué ley crees que incumple si lo sabes.": "Ce que c’est exactement et pourquoi tu penses que c’est illégal ou contraire aux règles. Si c’est illégal, indique quelle loi, d’après toi, n’est pas respectée, si tu le sais.",
   "Qué guardamos de ti": "Ce que nous conservons sur toi",
   "Qué guardamos, descargarlo y borrar tus historiales": "Ce que nous conservons, le télécharger et effacer tes historiques",

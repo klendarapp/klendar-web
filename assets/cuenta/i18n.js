@@ -2,6 +2,8 @@
 'use strict';
 
 const APP_EN = {
+  // TANDA 2, parte 9: qué cambia en los términos
+  "Qué cambia": "What changes",
   // TANDA 2, parte 6: menores
   "No hemos guardado tu cuenta ni tu fecha de nacimiento.": "We haven't kept your account or your date of birth.",
   "Volver al inicio": "Back to the home page",

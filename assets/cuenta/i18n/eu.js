@@ -1807,6 +1807,7 @@ KL_DIC('eu', {
   "Quitar «{w}»": "Kendu «{w}»",
   "Quién actúa": "Nor ariko den",
   "Qué": "Zer",
+  "Qué cambia": "Zer aldatzen da",
   "Qué es exactamente y por qué crees que es ilegal o incumple las normas. Si es ilegal, di qué ley crees que incumple si lo sabes.": "Zer den zehazki eta zergatik uste duzun legez kanpokoa dela edo arauak betetzen ez dituela. Legez kanpokoa bada eta badakizu, esan zer lege urratzen duela uste duzun.",
   "Qué guardamos de ti": "Zutaz zer gordetzen dugun",
   "Qué guardamos, descargarlo y borrar tus historiales": "Zer gordetzen dugun, deskargatzea eta zure historialak ezabatzea",

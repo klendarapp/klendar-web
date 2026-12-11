@@ -1807,6 +1807,7 @@ KL_DIC('ca', {
   "Quitar «{w}»": "Treu «{w}»",
   "Quién actúa": "Qui actua",
   "Qué": "Què",
+  "Qué cambia": "Què canvia",
   "Qué es exactamente y por qué crees que es ilegal o incumple las normas. Si es ilegal, di qué ley crees que incumple si lo sabes.": "Què és exactament i per què creus que és il·legal o incompleix les normes. Si és il·legal, digues quina llei creus que incompleix, si ho saps.",
   "Qué guardamos de ti": "Què guardem de tu",
   "Qué guardamos, descargarlo y borrar tus historiales": "Què guardem, baixar-ho i esborrar els teus historials",

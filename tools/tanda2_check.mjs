@@ -73,5 +73,12 @@ ok(/const vioLinea = !!\(contacto && contacto\.enabled\);/.test(encargos) && /ll
   'encargo: si se vio «X verá tu correo», se dice a la base');
 ok(/PGRST202\|place_preorder_shown/.test(encargos), 'encargo: contra una base sin la función, el de siempre');
 
+
+// ── Parte 9: «Qué cambia» al pedir aceptar otra vez (preparado, apagado) ──
+const appJs = lee('assets/cuenta/app.js');
+const cuentaJs2 = lee('assets/cuenta/cuenta.js');
+ok(/cambios: \(typeof c\.terms_changes === 'string' && c\.terms_changes\.trim\(\)\) \|\| null,/.test(appJs), 'términos: el resumen de la base (sin él, null)');
+ok(/\$\{CONSENTIMIENTO\.cambios \? `<h2>\$\{esc\(t\('Qué cambia'\)\)\}<\/h2><p>\$\{esc\(CONSENTIMIENTO\.cambios\)\}<\/p>` : ''\}/.test(cuentaJs2), 'términos: «Qué cambia», escapado, solo si viene');
+
 console.log(fallos ? `\n${fallos} MAL` : '\nTodo bien.');
 process.exit(fallos ? 1 : 0);

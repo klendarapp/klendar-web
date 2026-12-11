@@ -2994,6 +2994,7 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
       <div class="ticket" style="text-align:left">
         <h1>${esc(t('Hemos actualizado los términos y la privacidad'))}</h1>
         <p class="muted">${esc(t('Hemos cambiado los términos de uso y la política de privacidad. Léelos y, si estás de acuerdo, acéptalos para seguir usando Klendar.'))}</p>
+        ${CONSENTIMIENTO.cambios ? `<h2>${esc(t('Qué cambia'))}</h2><p>${esc(CONSENTIMIENTO.cambios)}</p>` : ''}
         <ul>
           ${doc(PUB_EN ? 'terms' : 'terminos', 'Términos de uso')}
           ${doc(PUB_EN ? 'privacy' : 'privacidad', 'Política de privacidad')}

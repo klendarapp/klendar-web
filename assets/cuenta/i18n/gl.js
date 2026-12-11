@@ -1807,6 +1807,7 @@ KL_DIC('gl', {
   "Quitar «{w}»": "Quitar «{w}»",
   "Quién actúa": "Quen actúa",
   "Qué": "Que",
+  "Qué cambia": "Que cambia",
   "Qué es exactamente y por qué crees que es ilegal o incumple las normas. Si es ilegal, di qué ley crees que incumple si lo sabes.": "Que é exactamente e por que cres que é ilegal ou incumpre as normas. Se é ilegal, di que lei cres que incumpre, se o sabes.",
   "Qué guardamos de ti": "Que gardamos de ti",
   "Qué guardamos, descargarlo y borrar tus historiales": "Que gardamos, descargalo e borrar os teus historiais",

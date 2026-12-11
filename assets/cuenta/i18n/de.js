@@ -1808,6 +1808,7 @@ KL_DIC('de', {
   "Quitar «{w}»": "„{w}“ entfernen",
   "Quién actúa": "Wer auftritt",
   "Qué": "Was",
+  "Qué cambia": "Was sich ändert",
   "Qué es exactamente y por qué crees que es ilegal o incumple las normas. Si es ilegal, di qué ley crees que incumple si lo sabes.": "Was genau es ist und warum du glaubst, dass es illegal ist oder gegen die Regeln verstößt. Wenn es illegal ist, nenne das Gesetz, gegen das es deiner Meinung nach verstößt, falls du es weißt.",
   "Qué guardamos de ti": "Was wir über dich speichern",
   "Qué guardamos, descargarlo y borrar tus historiales": "Was wir speichern, es herunterladen und deine Verläufe löschen",
