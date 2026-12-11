@@ -17,6 +17,8 @@ python tools/supabase_refs_check.py || { echo "pre-push: una prueba de tools/ ap
 python tools/ayuda_app_check.py || { echo "pre-push: la ayuda de la app habla de precios, no está al día o hay una pregunta sin categoría; no se sube."; exit 1; }
 # La web pública en los 8 idiomas (§4zzz-web8): el interruptor y lo generado cuadran y, con un idioma nuevo encendido, nada sin traducir (apagados, menos de 1 s; encendidos, unos 30 s).
 node tools/web8_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/web8_check.mjs (node tools/web8_check.mjs para ver qué); no se sube."; exit 1; }
+# Los enlaces que abren la app (A-115, A-124): el AASA, DE_LA_APP de cabecera-yo.js y el AndroidManifest de la app (si está al lado) dicen lo mismo, cada uno es una página y lo inglés está en los 6 idiomas nuevos (sin navegador, menos de 1 s).
+node tools/enlaces_app_check.mjs --sin-navegador >/dev/null 2>&1 || { echo "pre-push: falla tools/enlaces_app_check.mjs --sin-navegador (las listas de enlaces que abren la app no coinciden; node tools/enlaces_app_check.mjs --sin-navegador para ver qué); no se sube."; exit 1; }
 python tools/novedades_check.py || { echo "pre-push: a una versión de las Novedades le falta un idioma (van en los 8) o falta python build_pages.py; no se sube."; exit 1; }
 # «Tu cuenta» está en /cuenta/: que no reaparezca /app/ ni un `#/` en ella.
 python tools/sin_app_check.py || { echo "pre-push: sigue la dirección vieja de «Tu cuenta»; no se sube."; exit 1; }
@@ -69,6 +71,8 @@ if [ -n "$PW" ]; then
   PW="$PW" node tools/encargo_varios_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/encargo_varios_check.mjs (node tools/encargo_varios_check.mjs para ver qué); no se sube."; exit 1; }
   # Programa de puntos: «Tu cuenta» (lista, negocio, canjear, código, «Ya no lo quiero»), el panel (forma, tope, pendientes, premios) y apagado o sin la migración, nada (es/en, móvil y escritorio).
   PW="$PW" node tools/puntos_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/puntos_check.mjs (node tools/puntos_check.mjs para ver qué); no se sube."; exit 1; }
+  # La barra «Klendar va mejor en la app» (A-141): en los 8 idiomas en Android, iPhone e iPad y nada en el escritorio, «Ábrelo en la app» en los enlaces (también uno que ya no existe), intent:// a la misma dirección, cerrada 7 días (1 en enlaces), contraste en claro y oscuro y lector de pantalla (Chromium y WebKit; unos 15 s).
+  PW="$PW" node tools/enlaces_app_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/enlaces_app_check.mjs (node tools/enlaces_app_check.mjs para ver qué); no se sube."; exit 1; }
   # Ayudas de IA para negocios (panel, «Tu cuenta» y admin; sin llamar a ninguna IA): apagado no sale nada, el permiso sin marcar, la propuesta sin pisar ni publicar, deshacer, ideas y borradores de reseña, en francés (solo Chromium; unos 60 s; A-117, 11-12).
   PW="$PW" node tools/ayudas_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/ayudas_check.mjs (node tools/ayudas_check.mjs para ver qué); no se sube."; exit 1; }
   # Textos legales, tanda 2 (legal_textos2.py): la cabecera «En vigor desde», la versión nueva de los términos y de las condiciones, las frases nuevas, el historial y los 6 idiomas (Chromium y WebKit, también en modo oscuro; unos 2 min).

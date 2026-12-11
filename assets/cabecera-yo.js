@@ -268,8 +268,35 @@
   // pronto»). Se cierra con la X y no vuelve en 7 días (1 en las páginas de
   // enlaces, donde va más a la vista). Ni en «Tu cuenta», el panel, el admin,
   // la tele, la comprobación anti-robots ni Descubre (cabecera fija).
-  var ENLACE = /^\/(?:en\/)?(o|b|r|rp|v|m|c|a|amigo|friend|sorteo|giveaway|cola|queue|listo|ready|partidos|matches)\/[^/]+/;
-  var DE_LA_APP = /^\/(r|o|b|v|rp|amigo|tv\/enlazar|partidos|a|c|m|sorteo|cola|listo|en\/(o|b|friend|rp|giveaway|queue|ready|a|m))\//;
+  //
+  // DE_LA_APP: las direcciones que abre la app, exactamente las del
+  // manifiesto de Android y las de /.well-known/apple-app-site-association
+  // (la lista, en lib/core/router/web_links.dart de la app; las tres las
+  // compara tools/enlaces_app_check.mjs en el pre-push; A-115 y A-124). En
+  // los idiomas nuevos (ca, gl, eu, fr, de, it) son las de /en/… con su
+  // prefijo, y sorteo, guía y partidos con su palabra (SLUGS de
+  // functions/_lib/idioma.js). Se prueba con `ruta + '/'`.
+  var DE_LA_APP = new RegExp('^/(?:alta/$|(?:r|o|b|v|rp|amigo|tv/enlazar|partidos|a|c|m|sorteo|cola|listo|guia'
+    + '|en/(?:o|b|friend|rp|giveaway|queue|ready|a|m|guide|matches)'
+    + '|(?:ca|gl|eu|fr|de|it)/(?:o|b|friend|rp|queue|ready|a|m)'
+    + '|ca/(?:sorteig|guia|partits)|gl/(?:sorteo|guia|partidos)|eu/(?:zozketa|gida|partidak)'
+    + '|fr/(?:tirage|guide|matchs)|de/(?:gewinnspiel|guide|spiele)|it/(?:concorso|guida|partite))/[^/])');
+  // ENLACE: una página de un enlace o un QR (una oferta, un negocio, un
+  // código…), en cualquier idioma: la barra dice «Ábrelo en la app» y, cerrada,
+  // vuelve al día siguiente.
+  var ENLACE = /^\/(?:(?:en|ca|gl|eu|fr|de|it)\/)?(o|b|r|rp|v|m|c|a|amigo|friend|sorteo|sorteig|zozketa|tirage|gewinnspiel|concorso|giveaway|cola|queue|listo|ready|partidos|partits|partidak|matchs|spiele|partite|matches)\/[^/]+/;
+  // Los textos de la barra en los 8 idiomas (A-141; la terminología, la de
+  // functions/_lib/i18n/: «Obre a l’app», «Ouvrir dans l’app»…).
+  var TEXTOS = {
+    es: { t: 'Klendar va mejor en la app', te: 'Ábrelo en la app', ab: 'Abrir', abe: 'Abrir en la app', des: 'Descargar', pronto: 'La app, muy pronto en Android e iPhone', x: 'Cerrar' },
+    en: { t: 'Klendar is better in the app', te: 'Open it in the app', ab: 'Open', abe: 'Open in the app', des: 'Download', pronto: 'The app: coming soon to Android and iPhone', x: 'Close' },
+    ca: { t: 'Klendar va millor a l’app', te: 'Obre-ho a l’app', ab: 'Obre', abe: 'Obre a l’app', des: 'Descarregar', pronto: 'L’app, molt aviat a Android i iPhone', x: 'Tanca' },
+    gl: { t: 'Klendar vai mellor na app', te: 'Ábreo na app', ab: 'Abrir', abe: 'Abrir na app', des: 'Descargar', pronto: 'A app, moi pronto en Android e iPhone', x: 'Pechar' },
+    eu: { t: 'Klendar hobeto dabil aplikazioan', te: 'Ireki hau aplikazioan', ab: 'Ireki', abe: 'Ireki aplikazioan', des: 'Deskargatu', pronto: 'Aplikazioa, laster Android eta iPhonen', x: 'Itxi' },
+    fr: { t: 'Klendar, c’est mieux dans l’app', te: 'Ouvre-le dans l’app', ab: 'Ouvrir', abe: 'Ouvrir dans l’app', des: 'Télécharger', pronto: 'L’app, très bientôt sur Android et iPhone', x: 'Fermer' },
+    de: { t: 'Klendar ist in der App besser', te: 'Öffne es in der App', ab: 'Öffnen', abe: 'In der App öffnen', des: 'Herunterladen', pronto: 'Die App: bald für Android und iPhone', x: 'Schließen' },
+    it: { t: 'Klendar va meglio nell’app', te: 'Aprilo nell’app', ab: 'Apri', abe: 'Apri nell’app', des: 'Scarica', pronto: 'L’app, molto presto su Android e iPhone', x: 'Chiudi' },
+  };
   function barraApp() {
     var yo = document.currentScript;
     var cab = yo && yo.previousElementSibling;
@@ -283,16 +310,17 @@
     var enlace = ENLACE.test(ruta);
     // La oferta, el negocio y el enlace de amigo ya llevan su «Abrir en la
     // app» en Android (functions/_lib/public.js, openInApp): no dos.
-    if (android && /^\/(?:en\/)?(o|b|amigo|friend)\//.test(ruta)) return;
+    if (android && /^\/(?:(?:en|ca|gl|eu|fr|de|it)\/)?(o|b|amigo|friend)\//.test(ruta)) return;
     var cerrada = 0;
     try { cerrada = Number(localStorage.getItem('klendar.barraApp')) || 0; } catch (e) { /* sin almacenamiento */ }
     if (Date.now() - cerrada < (enlace ? 1 : 7) * 864e5) return;
     window.KL_BARRA_APP = true;
-    var en = (document.documentElement.lang || 'es').slice(0, 2) === 'en';
+    var lang = (document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
     var publica = cab.hasAttribute('data-app-publica');
-    var T = en
-      ? { t: enlace ? 'Open it in the app' : 'Klendar is better in the app', ab: enlace ? 'Open in the app' : 'Open', des: 'Download', pronto: 'The app: coming soon to Android and iPhone', x: 'Close' }
-      : { t: enlace ? 'Ábrelo en la app' : 'Klendar va mejor en la app', ab: enlace ? 'Abrir en la app' : 'Abrir', des: 'Descargar', pronto: 'La app, muy pronto en Android e iPhone', x: 'Cerrar' };
+    // Un idioma sin textos (no debería pasar): el que mejor se entiende, como
+    // la web (francés, alemán o italiano, inglés; lo demás, español).
+    var L = TEXTOS[lang] || TEXTOS[/^(fr|de|it)$/.test(lang) ? 'en' : 'es'];
+    var T = { t: enlace ? L.te : L.t, ab: enlace ? L.abe : L.ab, des: L.des, pronto: L.pronto, x: L.x };
     var aqui = location.href.split('#')[0];
     var deLaApp = DE_LA_APP.test(ruta + '/');
     var accion = '';
