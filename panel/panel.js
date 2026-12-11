@@ -9887,6 +9887,19 @@ async function recargaNegocios() {
   } catch { /* se queda como estaba */ }
 }
 
+/** La baja decidida por Klendar (TANDA 2; Reglamento P2B, arts. 4.1 y 4.2):
+ *  el motivo, el día que se borra y, debajo, la descarga de los datos. */
+function tarjetaBajaKlendar(t) {
+  const dia = t.delete_at ? diaLargoFecha(t.delete_at) : '';
+  return `<div class="card" role="region" aria-labelledby="baja-klendar-t" style="border-color:var(--bad, #b3261e)">
+    <h2 id="baja-klendar-t">${esc(I18N.t('Klendar va a dar de baja este negocio'))}</h2>
+    ${t.cause === 'grave' ? `<p style="margin:0 0 8px">${esc(I18N.t('Lo hemos suspendido por un incumplimiento grave de las condiciones.'))}</p>` : ''}
+    ${t.reason ? `<p style="margin:0 0 8px">${esc(I18N.t('Motivo:'))} <span translate="no">${esc(t.reason)}</span></p>` : ''}
+    ${dia ? `<p style="margin:0 0 8px"><b>${esc(I18N.t('Ya no se ve en Klendar. Se eliminará el {fecha}.').replace('{fecha}', dia))}</b></p>` : ''}
+    <p style="margin:0 0 8px">${esc(I18N.t('Hasta entonces puedes descargar sus datos aquí abajo.'))}</p>
+    <p class="muted" style="margin:0">${esc(I18N.t('¿Crees que es un error? Escríbenos a info@klendar.app.'))}</p></div>`;
+}
+
 PAGES.baja = async (v, param) => {
   if (!esPropietario()) {
     v.innerHTML = `<div class="page-head"><h1>Dar de baja el negocio</h1></div>
@@ -9906,6 +9919,7 @@ PAGES.baja = async (v, param) => {
   v.innerHTML = `
     <div class="page-head"><h1>Dar de baja el negocio</h1><span class="spacer"></span><a class="btn sm ghost" href="/panel/ficha">← Tu ficha</a></div>
     <p class="muted" style="margin:0 0 14px">Lo que puedes hacer si dejas de usar Klendar, de menos a más. Solo lo ve el propietario.</p>
+    ${s.termination ? tarjetaBajaKlendar(s.termination) : ''}
     ${tarjetaDescarga()}
     ${s.closed_since ? `<div class="card"><h2>Cerrar hasta nuevo aviso</h2>
       <!-- Iván, 3-12 (C108): esta forma de cerrar se quita (escondía todo y seguía cobrando). Quien ya estaba así

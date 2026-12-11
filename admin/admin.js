@@ -2429,6 +2429,9 @@ async function businessDetail(v, id) {
     // ficha dice solo lo que trae `admin_business_detail`).
     rpc('admin_business_billing', { p_id: id }).catch((e) => { if (e?.obsoleta) throw e; return null; }),
   ]);
+  // La baja decidida por Klendar en marcha (TANDA 2, migración
+  // 20261299700200 de la app; sin ella, null).
+  const baja = await rpc('admin_business_termination', { p_id: id }).catch(() => null);
   const b = d.business;
   if (!b) throw noEncontrado('Negocio no encontrado.');
   if (!Array.isArray(b.amenities)) {
@@ -2452,6 +2455,7 @@ async function businessDetail(v, id) {
   v.innerHTML = `
     <div class="page-head"><a class="btn sm ghost" href="/negocios">← Negocios</a></div>
     ${pendiente ? avisoSiguiente('negocios') : ''}
+    ${baja ? tarjetaBajaKlendar(baja, tz) : ''}
     <div class="detail-head">
       ${b.logo_url ? `<img src="${esc(b.logo_url)}" alt="">` : `<div class="ph">${ms('storefront')}</div>`}
       <div><h1>${esc(b.name)}</h1><div class="tags">${b.closed_permanently_at ? `<span class="tag bad">${I18N.lang === 'en' ? 'closed for good' : 'cerrado de verdad'}</span> ` : ''}${tag(b.verification_status)} ${b.is_active ? tag('active') : tag('inactive', 'st-inactive')} ${tag(cur?.plan || 'free', 'dim')} ${cur ? tag(cur.status) : ''} ${b.entity_kind ? `<span class="tag">${esc(nombreEntidad(b.entity_kind))}</span>` : ''} ${b.sensitive_manual ? `<span class="tag warn">${esc(I18N.lang === 'en' ? 'Sensitive place (by hand)' : 'Sitio sensible (a mano)')}</span>` : ''} ${b.entity_requested ? `<span class="tag warn">${esc(I18N.lang === 'en' ? 'Asks to be an organisation' : 'Pide ser entidad')}</span>` : ''} ${b.closed_indefinitely_at ? `<span class="tag bad">${esc(I18N.lang === 'en' ? 'Closed until further notice' : 'Cerrado hasta nuevo aviso')}</span>` : ''} ${pausa ? `<span class="tag bad">${esc(I18N.lang === 'en' ? 'Paused by a suspension' : 'En pausa por una suspensión')}</span>` : ''} ${porRevisar ? `<span class="tag warn">${esc(I18N.lang === 'en' ? 'Review again' : 'Revisar de nuevo')}</span>` : ''} ${etiquetasCobro(b, cobro)}</div></div>
@@ -2558,9 +2562,9 @@ async function businessDetail(v, id) {
       <div class="card"><h2>Registro de cambios</h2>${auditList(d.audit)}</div>
     </div>
     ${zonaDelicada(`${b.closed_permanently_at ? '<button class="btn" data-a="reopen">Reabrir…</button>' : '<button class="btn bad ghost" data-a="closed">Marcar como cerrado…</button>'}
-      <button class="btn bad" data-a="delete">Eliminar negocio…</button>`, I18N.lang === 'en'
-      ? '<b>Mark as closed</b>: only if it has closed for good (to take it down for breaking the rules, use “Deactivate” in More actions); asks how we know. <b>Delete</b> can’t be undone: you type DELETE and confirm your password.'
-      : '<b>Marcar como cerrado</b>: solo si ha cerrado de verdad (para quitarlo por incumplir las normas, «Desactivar» en «Más acciones»); pide cómo lo sabemos. <b>Eliminar</b> no se puede deshacer: pide escribir ELIMINAR y tu contraseña.')}`;
+      ${baja ? '' : '<button class="btn bad" data-a="delete">Dar de baja el negocio…</button>'}`, I18N.lang === 'en'
+      ? '<b>Mark as closed</b>: only if it has closed for good (to take it down for breaking the rules, use “Deactivate” in More actions); asks how we know. <b>Remove</b>: with 30 days’ notice and the reason (P2B), or now only for an Art. 4(4) cause; you type DELETE and confirm your password.'
+      : '<b>Marcar como cerrado</b>: solo si ha cerrado de verdad (para quitarlo por incumplir las normas, «Desactivar» en «Más acciones»); pide cómo lo sabemos. <b>Dar de baja</b>: con 30 días de preaviso y el motivo (P2B), o en el acto solo por una causa del art. 4.4; pide escribir ELIMINAR y tu contraseña.')}`;
   $$('#view tr.row').forEach((tr) => { tr.onclick = () => go(`/publicaciones/${d.offers[tr.dataset.i].id}`); });
   // Cada acción bloquea su botón (o su desplegable) mientras trabaja: un
   // doble clic no la manda dos veces.
@@ -2893,15 +2897,46 @@ async function businessAction(a, b, d) {
       await rpc('admin_record_payment', { p_business: b.id, p_amount_cents: Math.round(parseFloat(r.amount.replace(',', '.')) * 100), p_method: r.method, p_period_start: r.start, p_period_end: r.end, p_notes: r.notes || null }); toast('Pago registrado');
     }
     if (a === 'delete') {
+      // La baja la decide Klendar (TANDA 2; Reglamento P2B, arts. 4.1, 4.2 y
+      // 4.4): con 30 días de preaviso (bloqueado desde hoy, el propietario
+      // descarga los datos) o, solo por una causa del art. 4.4, en el acto.
       const en = I18N.lang === 'en';
-      const r = await modal({ title: en ? 'Delete the business' : 'Eliminar el negocio',
-        warn: en ? `Unused bookings and codes are cancelled and each person is told; also anyone with stamps, a reward or a gift, the team and the owner (with the reason). Billing records are archived for 6 years. This can't be undone. Prefer «Deactivate» if it may come back.`
-          : `Se anulan las reservas y los códigos sin usar y se avisa a cada persona; también a quien tiene sellos, un premio o un regalo, al equipo y al propietario (con el motivo). La facturación se archiva 6 años. No se puede deshacer. Si puede volver, mejor «Desactivar».`,
-        fields: [{ name: 'reason', label: en ? 'Reason (the owner receives it)' : 'Motivo (lo recibe el propietario)', type: 'textarea', required: true }],
-        submit: en ? 'Delete for good' : 'Eliminar para siempre', danger: true, confirmWord: en ? 'DELETE' : 'ELIMINAR' });
+      if (baja) throw new Error(en ? 'This business is already being removed: undo it first.' : 'Este negocio ya tiene una baja en marcha: deshazla primero.');
+      const r = await modal({ title: en ? 'Remove the business' : 'Dar de baja el negocio',
+        warn: en
+          ? 'With notice: from today it isn’t shown, unused bookings and codes are cancelled (each person is told), the owner gets the reason and has 30 days to download the data; then it is deleted. It can be undone until then. Without notice, only for an Art. 4(4) P2B cause: deleted now.'
+          : 'Con preaviso: desde hoy no se ve, se anulan las reservas y los códigos sin usar (avisando a cada persona), al propietario le llega el motivo y tiene 30 días para descargar los datos; después se borra. Se puede deshacer hasta entonces. Sin preaviso, solo por una causa del art. 4.4 del P2B: se borra ya.',
+        fields: [
+          { name: 'cause', label: en ? 'How' : 'Cómo', type: 'select', value: 'notice', options: [
+            ['notice', en ? 'With 30 days’ notice' : 'Con 30 días de preaviso'],
+            ['grave', en ? 'Serious breach: suspended now, deleted in 30 days (Art. 4(2))' : 'Incumplimiento grave: suspendido ya, borrado en 30 días (art. 4.2)'],
+            ['legal', en ? 'Now: a legal obligation (Art. 4(4)(a))' : 'Ya: obligación legal (art. 4.4.a)'],
+            ['imperative', en ? 'Now: an overriding reason under the law (Art. 4(4)(b))' : 'Ya: razón imperativa de la ley (art. 4.4.b)'],
+            ['repeated', en ? 'Now: repeated breaches (Art. 4(4)(c))' : 'Ya: incumplimientos repetidos (art. 4.4.c)'],
+          ] },
+          { name: 'reason', label: en ? 'Reason (the owner receives it, by notification and email)' : 'Motivo (lo recibe el propietario, por aviso y correo)', type: 'textarea', required: true },
+        ],
+        submit: en ? 'Remove' : 'Dar de baja', danger: true, confirmWord: en ? 'DELETE' : 'ELIMINAR' });
       if (!r || !await confirmaIdentidad()) return;
-      await rpc('admin_delete_business', { p_id: b.id, p_reason: r.reason });
-      toast(en ? 'Business deleted' : 'Negocio eliminado'); go('/negocios'); return;
+      let res;
+      try {
+        res = await rpc('admin_terminate_business', { p_id: b.id, p_reason: r.reason, p_cause: r.cause });
+      } catch (e) {
+        // Sin la migración de la tanda 2 (prod antes de que la lance Iván):
+        // no se borra en el acto, se dice qué falta.
+        if (/admin_terminate_business|PGRST202|schema cache/i.test(String(e?.message || e?.code || ''))) {
+          throw new Error(en ? 'Missing the app’s Tanda 2 migration (20261299700200) in this database: nothing has been deleted.' : 'Falta la migración de la tanda 2 de la app (20261299700200) en esta base: no se ha borrado nada.');
+        }
+        throw e;
+      }
+      if (res?.deleted) { toast(en ? 'Business deleted' : 'Negocio eliminado'); go('/negocios'); return; }
+      toast(en ? 'Removal under way: deleted in 30 days' : 'Baja en marcha: se borra en 30 días');
+    }
+    if (a === 'undoterm') {
+      const en = I18N.lang === 'en';
+      if (!await confirmDlg(en ? 'Undo the removal' : 'Deshacer la baja', en ? 'It will be shown on Klendar again (if it was active) and the owner is told. Cancelled bookings and codes are not restored.' : 'Vuelve a verse en Klendar (si estaba activo) y se avisa al propietario. Las reservas y los códigos anulados no vuelven.', { submit: en ? 'Undo' : 'Deshacer' })) return;
+      await rpc('admin_cancel_business_termination', { p_id: b.id });
+      toast(en ? 'Removal undone' : 'Baja deshecha');
     }
     if (a === 'notify') {
       const r = await modal({ title: 'Notificación al equipo del negocio', intro: 'Lo reciben el propietario y los encargados como notificación (y push si la tienen activada).', fields: CAMPOS_AVISO, submit: 'Enviar' });
@@ -2921,6 +2956,19 @@ async function businessAction(a, b, d) {
   } catch (e) { toast(e.message, true); }
 }
 
+/** La baja decidida por Klendar en marcha: causa, motivo, fecha y «Deshacer». */
+function tarjetaBajaKlendar(t, tz) {
+  const en = I18N.lang === 'en';
+  const causa = {
+    notice: en ? 'with notice' : 'con preaviso',
+    grave: en ? 'serious breach (suspended)' : 'incumplimiento grave (suspendido)',
+  }[t.cause] || t.cause;
+  return `<div class="card" style="border-color:var(--bad)"><h2>${en ? 'Removal under way' : 'Baja en marcha'}</h2>
+    <p style="margin:0 0 6px"><b>${esc(causa)}</b> · ${en ? 'deleted on' : 'se borra el'} ${fmtDay(t.delete_at, tz)} · ${en ? 'since' : 'desde el'} ${fmtDay(t.created_at, tz)}</p>
+    <p class="muted" style="margin:0 0 10px">${en ? 'Reason' : 'Motivo'}: ${esc(t.reason || '')}</p>
+    <button class="btn" data-a="undoterm">${en ? 'Undo the removal…' : 'Deshacer la baja…'}</button></div>`;
+}
+
 function auditList(list) {
   if (!list || !list.length) return '<p class="muted">Sin cambios registrados.</p>';
   return `<ul style="margin:0;padding-left:18px;font-size:14px">${list.map((l) => { const det = detalleRegistro(l.details); return `<li><b>${esc(accionRegistro(l))}</b> <span class="muted">· ${esc(l.admin_email || '')} · ${fmtDate(l.created_at)}</span>${det ? `<div class="muted small">${esc(det)}</div>` : ''}</li>`; }).join('')}</ul>`;
@@ -2938,7 +2986,7 @@ const ACTIONS = {
   // Las demás que escribe la base (revisión del admin, 20-11: el Registro ya no enseña códigos).
   'agenda.removed': 'Agenda importada retirada', agenda_source: 'Fuente de agenda cambiada', 'billing.run': 'Cobro comprobado a mano', 'billing.price': 'Precio del plan cambiado',
   'business_terms.launch': 'Aviso de condiciones enviado', 'business_terms.withdraw_part': 'Parte de las condiciones retirada',
-  'business.billing_unblock': 'Negocio desbloqueado (cobro)', 'business.suspension_pause': 'Negocio en pausa por una suspensión', 'business.suspension_release': 'Pausa por suspensión levantada',
+  'business.terminate': 'Baja decidida por Klendar', 'business.terminate_cancel': 'Baja deshecha', 'user.warning': 'Aviso a la cuenta', 'user.no_reports': 'Sin denuncias unos días', 'user.no_reports_lift': 'Vuelve a poder denunciar', 'business.billing_unblock': 'Negocio desbloqueado (cobro)', 'business.suspension_pause': 'Negocio en pausa por una suspensión', 'business.suspension_release': 'Pausa por suspensión levantada',
   'business.change_reviewed': 'Cambio de ficha revisado', 'business.claim_approve': 'Reclamación aprobada', 'business.claim_reject': 'Reclamación rechazada',
   'business.merge': 'Fichas fusionadas', 'business.not_duplicate': 'Marcado como no duplicado', 'business.withdraw_live': 'Publicaciones vivas retiradas', 'business.payment': 'Pago registrado',
   'collection_item_remove': 'Quitado de una colección', 'content.approve': 'Texto aprobado', 'content.reject': 'Texto rechazado',

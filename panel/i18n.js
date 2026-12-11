@@ -3,6 +3,12 @@
 'use strict';
 
 const I18N = makeI18N({
+  // TANDA 2, parte 3: la baja decidida por Klendar
+  "Klendar va a dar de baja este negocio": "Klendar is going to remove this business",
+  "Lo hemos suspendido por un incumplimiento grave de las condiciones.": "We have suspended it for a serious breach of the terms.",
+  "Ya no se ve en Klendar. Se eliminará el {fecha}.": "It no longer shows on Klendar. It will be deleted on {fecha}.",
+  "Hasta entonces puedes descargar sus datos aquí abajo.": "Until then you can download its data below.",
+  "¿Crees que es un error? Escríbenos a info@klendar.app.": "Think it’s a mistake? Write to us at info@klendar.app.",
   // Programa de puntos (§4zzz-puntos de la app)
   "El programa de puntos no está encendido.": "The points programme isn't switched on.",
   "Con puntos por reserva no se dan puntos en el momento: se suman al validar la reserva.": "With points per booking you can't give points on the spot: they're added when you validate the booking.",

@@ -40,5 +40,14 @@ const cuenta = lee('assets/cuenta/cuenta.js');
 ok(/async function enlacesDeEntradas\(datos\)/.test(cuenta) && /enlacesDeEntradas\(datos\)\]\)/.test(cuenta)
   && /from\('external-tickets'\)\.createSignedUrls/.test(cuenta), '«Descargar mis datos» con enlaces firmados a tus entradas');
 
+
+// ── Parte 3: la baja decidida por Klendar (P2B) ───────────────────────────
+const admin = lee('admin/admin.js');
+const panel = lee('panel/panel.js');
+ok(/rpc\('admin_terminate_business'/.test(admin), 'admin: «Dar de baja» va por admin_terminate_business (30 días o art. 4.4)');
+ok(!/rpc\('admin_delete_business'/.test(admin), 'admin: nunca el borrado en el acto de antes');
+ok(/admin_cancel_business_termination/.test(admin), 'admin: la baja se puede deshacer');
+ok(/s\.termination \? tarjetaBajaKlendar\(s\.termination\) : ''\}\s*\$\{tarjetaDescarga\(\)\}/.test(panel), 'panel: la baja, con el motivo y la fecha, justo encima de la descarga');
+
 console.log(fallos ? `\n${fallos} MAL` : '\nTodo bien.');
 process.exit(fallos ? 1 : 0);
