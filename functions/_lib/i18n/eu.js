@@ -177,6 +177,7 @@ export default {
   "Cerrado temporalmente": "Aldi baterako itxita",
   "Cerrar": "Itxi",
   "Chanclas": "Txankletak",
+  "cierre ({0})": "itxiera ({0})",
   "Ciudad": "Hiria",
   "Cliente verificado": "Bezero egiaztatua",
   "Clásica": "Klasikoa",

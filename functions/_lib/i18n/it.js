@@ -177,6 +177,7 @@ export default {
   "Cerrado temporalmente": "Chiuso temporaneamente",
   "Cerrar": "Chiudi",
   "Chanclas": "Infradito",
+  "cierre ({0})": "chiusura ({0})",
   "Ciudad": "Città",
   "Cliente verificado": "Cliente verificato",
   "Clásica": "Classica",

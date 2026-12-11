@@ -10,6 +10,7 @@
 //   A-50  «¡Hecho! Tus amigos verán que vas» solo con el permiso encendido
 //         (sin saberlo, la frase privada) y fuera de un sitio sensible.
 //   A-64  ¿Qué? con «Buscar: bar, peluquería…» entre los tipos.
+//   A-56  Un evento sin hora de fin: el .ics, «cierre (03:00)» y la historia.
 //   A-57  «Hoy no abro» se ve también sin horario y en un organizador.
 //   A-65  «Planes con niños»: sin negocios parados por impago ni sin
 //         verificar; el reintento sin review_only, solo con un 400.
@@ -150,6 +151,23 @@ const cuenta = lee('assets/cuenta/cuenta.js');
   ok('A-64. encaja con el nombre de la celda y las palabras del tipo',
     KC.encaja({ slug: 'hairdresser', names: { x: 'Peluquerías' } }, 'pelu')
     && !KC.encaja({ slug: 'hairdresser', names: { x: 'Peluquerías' } }, 'sushi'));
+}
+
+// ── A-56 · un evento sin hora de fin ───────────────────────────────────────
+{
+  const v = lee('functions/_lib/views.js');
+  const h = lee('functions/_lib/historia.js');
+  ok('A-56. el .ics: su fin, el de la base o 6 h (no 2 h)',
+    v.includes('const fin = o.event_end_at || finAuto || new Date(new Date(ini).getTime() + 6 * 3600e3).toISOString();')
+    && v.includes('icsHref(o, o.venue_address || where, `${BASE}${path}`, finAuto?.ends_at || null)'));
+  ok('A-56. «22:00 – cierre (03:00)» si cierra el local',
+    v.includes("finAuto?.at_close && finAuto.ends_at ? ` – ${tx(en, 'cierre ({0})', 'closing ({0})'"));
+  ok('A-56. la historia acaba con el evento (no al empezar)',
+    h.includes("rpc('event_default_end', { p_business: o.business_id, p_at: o.event_at, p_elsewhere: !!o.venue_address })")
+    && h.includes('ends: flash ? o.redeem_end_at : finEvento,')
+    && !h.includes('o.event_end_at || o.event_at || null'));
+  const falta = IDIOMAS.filter((l) => !lee(`functions/_lib/i18n/${l}.js`).includes('"cierre ({0})"'));
+  ok('A-56. «cierre ({0})» en los 8 idiomas', !falta.length, falta.join(', '));
 }
 
 if (fallos) {

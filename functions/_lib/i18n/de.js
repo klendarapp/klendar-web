@@ -177,6 +177,7 @@ export default {
   "Cerrado temporalmente": "Vorübergehend geschlossen",
   "Cerrar": "Schließen",
   "Chanclas": "Flip-Flops",
+  "cierre ({0})": "Ladenschluss ({0})",
   "Ciudad": "Stadt",
   "Cliente verificado": "Verifizierte Kundschaft",
   "Clásica": "Klassik",

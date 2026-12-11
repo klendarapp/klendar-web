@@ -177,6 +177,7 @@ export default {
   "Cerrado temporalmente": "Tancat temporalment",
   "Cerrar": "Tanca",
   "Chanclas": "Xancles",
+  "cierre ({0})": "tancament ({0})",
   "Ciudad": "Ciutat",
   "Cliente verificado": "Client verificat",
   "Clásica": "Clàssica",

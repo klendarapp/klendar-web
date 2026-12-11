@@ -126,6 +126,14 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
     // color de su categoría (no la portada del ayuntamiento), como la app.
     const arte = media.length ? null : arteDe(o);
     const flash = o.kind === 'flash_offer';
+    // Un evento sin hora de fin acaba al cierre del local (o 6 h después si
+    // ese día no tiene horario), como su código y la ficha (P08, A-56):
+    // antes la historia lo daba por acabado al empezar.
+    const finAuto = !flash && !o.event_end_at && o.event_at
+      ? await rpc('event_default_end', { p_business: o.business_id, p_at: o.event_at, p_elsewhere: !!o.venue_address }).catch(() => null)
+      : null;
+    const finEvento = o.event_end_at || finAuto?.ends_at
+      || (o.event_at ? new Date(new Date(o.event_at).getTime() + 6 * 3600e3).toISOString() : null);
     datos = {
       kind: 'offer', id: o.id, template: plantilla, accent: (arte && AGENDA_COLOR(arte)) || acento || '#FF4D6D',
       title: o.title,
@@ -143,7 +151,7 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
       end: flash ? o.redeem_end_at : o.event_end_at || null,
       // Cuándo acaba (A97): con menos de 1 h, el aviso (en el navegador, con
       // su hora: la página se puede servir de la caché).
-      ends: flash ? o.redeem_end_at : o.event_end_at || o.event_at || null,
+      ends: flash ? o.redeem_end_at : finEvento,
       tz: zonaDe(o),
       path: `/o/${o.id}`,
     };

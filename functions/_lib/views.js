@@ -165,11 +165,13 @@ export function compartirMenu(lang, { url, titulo, invitar = '', historia = '' }
 export const COMPARTIR_JS = '<script src="/assets/compartir.js?v=1" defer></script>';
 
 /** Un .ics para «Añadir al calendario» (sin servidor: un enlace `data:`). */
-function icsHref(o, lugar, url) {
+function icsHref(o, lugar, url, finAuto = null) {
   const t = (d) => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const txt = (v) => String(v || '').replace(/\\/g, '\\\\').replace(/[;,]/g, (m) => `\\${m}`).replace(/\r?\n/g, '\\n');
   const ini = o.event_at;
-  const fin = o.event_end_at || new Date(new Date(ini).getTime() + 2 * 3600e3).toISOString();
+  // Sin hora de fin, al cierre del local o 6 h (`event_default_end`, como
+  // su código; P08, A-56). Antes, 2 h.
+  const fin = o.event_end_at || finAuto || new Date(new Date(ini).getTime() + 6 * 3600e3).toISOString();
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Klendar//Klendar//ES', 'BEGIN:VEVENT',
     `UID:${o.id}@klendar.app`, `DTSTAMP:${t(ini)}`, `DTSTART:${t(ini)}`, `DTEND:${t(fin)}`,
     `SUMMARY:${txt(o.title)}`, lugar ? `LOCATION:${txt(lugar)}` : '', `URL:${url}`,
@@ -465,7 +467,10 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
     ? `${conAno(fmtLong(o.redeem_start_at, lang, tz), o.redeem_start_at)} – ${conAno(fmtEnd(o.redeem_start_at, o.redeem_end_at, lang, tz), o.redeem_end_at)}`
     : diaEntero
       ? conAno(fmtDay(o.event_at, lang, tz), o.event_at) + (sameDay(o.event_at, o.event_end_at, tz) ? '' : ` – ${conAno(fmtDay(o.event_end_at, lang, tz), o.event_end_at)}`)
-      : conAno(fmtLong(o.event_at, lang, tz), o.event_at) + (o.event_end_at ? ` – ${conAno(fmtEnd(o.event_at, o.event_end_at, lang, tz), o.event_end_at)}` : '');
+      : conAno(fmtLong(o.event_at, lang, tz), o.event_at) + (o.event_end_at ? ` – ${conAno(fmtEnd(o.event_at, o.event_end_at, lang, tz), o.event_end_at)}`
+        // Sin hora de fin, «22:00 – cierre (03:00)» si cierra el local (P08,
+        // A-56); con 6 h de regla, solo la hora de empezar.
+        : finAuto?.at_close && finAuto.ends_at ? ` – ${tx(en, 'cierre ({0})', 'closing ({0})', [fmtEnd(o.event_at, finAuto.ends_at, lang, tz)])}` : '');
 
   // El beneficio sale en su píldora (coral), junto a cuándo: aquí, el estado.
   const badges = [
@@ -541,7 +546,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
         ? `${tx(en, 'Menú del día', 'Daily menu')}${{ lunch: tx(en, ' · Comida', ' · Lunch'), dinner: tx(en, ' · Cena', ' · Dinner'), both: tx(en, ' · Comida y cena', ' · Lunch and dinner') }[o.style?.meal] || ''}`
         : flash ? (tx(en, 'Oferta', 'Offer')) : (tx(en, 'Evento', 'Event')))}</span>${badgesEdad}${sellosMarca}</div>
       ${masMenu([
-    !flash && o.event_at && !over ? `<a href="${esc(icsHref(o, o.venue_address || where, `${BASE}${path}`))}" download="${esc((o.title || 'evento').replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 60))}.ics">${tx(en, 'Añadir al calendario', 'Add to calendar')}</a>` : '',
+    !flash && o.event_at && !over ? `<a href="${esc(icsHref(o, o.venue_address || where, `${BASE}${path}`, finAuto?.ends_at || null))}" download="${esc((o.title || 'evento').replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 60))}.ics">${tx(en, 'Añadir al calendario', 'Add to calendar')}</a>` : '',
     `<a href="#por-que">${S.why}</a>`,
     `<a class="mas-peligro" data-solo-publico href="${cuenta(lang, `denunciar/offer/${encodeURIComponent(o.id)}`)}" rel="nofollow">${S.reportShort}</a>`,
   ], lang)}</div>
