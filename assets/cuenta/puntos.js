@@ -63,7 +63,10 @@ function puntosMovimiento(h) {
   const suma = ['earn', 'pending', 'refund'].includes(h.kind);
   const resta = ['prize', 'expired', 'removed'].includes(h.kind);
   const signo = suma ? '+' : resta ? '−' : '';
-  const que = h.what || (h.source === 'visit' ? t('Visita') : h.source === 'spot' ? t('Te los dieron en el local')
+  // Como la app (A-179): la visita por el QR del local o con «Dar en el
+  // momento» es «Visita»; lo dado por gasto en el momento, «Te los dieron…».
+  const que = h.what || (['visit', 'visit_qr', 'spot_visit'].includes(h.source) ? t('Visita')
+    : ['spot', 'spot_euro'].includes(h.source) ? t('Te los dieron en el local')
     : h.source === 'attended' ? t('Fuiste a tu reserva') : '');
   const etiqueta = h.kind === 'pending' ? t('Pendiente de aprobar') : h.kind === 'rejected' ? t('No aprobados')
     : h.kind === 'refund' ? t('Devueltos') : h.kind === 'expired' ? t('Caducados')
