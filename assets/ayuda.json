@@ -1,5 +1,5 @@
 {
- "version": "9ccb65c12cfa",
+ "version": "457b58754db2",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -90,7 +90,7 @@
     "q": "¿Cómo se canjea una oferta?",
     "a": [
      {
-      "t": "Pulsas «Conseguir el código» y te sale un código QR de un solo uso. Se lo enseñas al negocio, que lo escanea o escribe el código. Ojo: algunos códigos caducan a los pocos minutos, así que se pide estando ya en el local. Si la oferta dice «No hace falta código», no hay nada que canjear: ve y pídela."
+      "t": "Pulsas «Conseguir el código» y te sale un código QR de un solo uso. Se lo enseñas al negocio, que lo escanea o escribe el código. Algunos duran poco (lo elige el negocio), así que pídelo estando ya en el local; los demás valen hasta que acaba la oferta. Si la oferta dice «No hace falta código», no hay nada que canjear: ve y pídela."
      }
     ]
    },
@@ -127,7 +127,7 @@
     "q": "El código QR ha caducado",
     "a": [
      {
-      "t": "Los códigos caducan al cabo de un rato (normalmente pocos minutos; lo elige cada negocio). Pulsa \"Generar otro código\" en la misma pantalla."
+      "t": "Cada negocio elige cuánto dura su código: unos minutos en una oferta de barra o hasta que acaba la oferta. Nunca vale después de que acabe. Si ha caducado y la oferta sigue, pulsa «Generar otro código» en la misma pantalla."
      }
     ]
    },
@@ -902,7 +902,7 @@
     "q": "How do I redeem a deal?",
     "a": [
      {
-      "t": "Tap “Get the code” and you get a single-use QR code. Show it to the business, and they scan it or type in the code. Careful: some codes expire within minutes, so get it once you're at the venue. If the deal says “No code needed”, there's nothing to redeem: just go and ask for it."
+      "t": "Tap “Get the code” and you get a single-use QR code. Show it to the business, and they scan it or type in the code. Some only last a short while (the business chooses), so get it once you're at the venue; the rest are valid until the deal ends. If the deal says “No code needed”, there's nothing to redeem: just go and ask for it."
      }
     ]
    },
@@ -939,7 +939,7 @@
     "q": "The QR code has expired",
     "a": [
      {
-      "t": "Codes expire after a while (usually a few minutes; each business chooses). Tap “Generate a new code” on the same screen."
+      "t": "Each business chooses how long its code lasts: a few minutes for an offer at the bar, or until the deal ends. It's never valid after the deal ends. If it has expired and the deal is still on, tap “Generate a new code” on the same screen."
      }
     ]
    },
@@ -1714,7 +1714,7 @@
     "q": "Com es bescanvia una oferta?",
     "a": [
      {
-      "t": "Prems «Aconsegueix el codi» i et surt un codi QR d'un sol ús. L'ensenyes al negoci, que l'escaneja o escriu el codi. Compte: alguns codis caduquen al cap de pocs minuts, així que demana'l quan ja siguis al local. Si l'oferta diu «No cal cap codi», no hi ha res a bescanviar: ves-hi i demana-la."
+      "t": "Prems «Aconsegueix el codi» i et surt un codi QR d'un sol ús. L'ensenyes al negoci, que l'escaneja o escriu el codi. Alguns duren poc (ho tria el negoci), així que demana'l quan ja siguis al local; els altres valen fins que s'acaba l'oferta. Si l'oferta diu «No cal cap codi», no hi ha res a bescanviar: ves-hi i demana-la."
      }
     ]
    },
@@ -1751,7 +1751,7 @@
     "q": "El codi QR ha caducat",
     "a": [
      {
-      "t": "Els codis caduquen al cap d'una estona (normalment pocs minuts; ho tria cada negoci). Prem «Genera un altre codi» a la mateixa pantalla."
+      "t": "Cada negoci tria quant dura el seu codi: uns minuts en una oferta de barra o fins que s'acaba l'oferta. Mai no val després que s'acabi. Si ha caducat i l'oferta continua, prem «Genera un altre codi» a la mateixa pantalla."
      }
     ]
    },
@@ -2526,7 +2526,7 @@
     "q": "Como se canxea unha oferta?",
     "a": [
      {
-      "t": "Tocas «Conseguir o código» e sáeche un código QR dun só uso. Ensínasllo ao negocio, que o escanea ou escribe o código. Ollo: algúns códigos caducan aos poucos minutos, así que pídeo cando xa esteas no local. Se a oferta di «Non fai falta código», non hai nada que canxear: vai e pídea."
+      "t": "Tocas «Conseguir o código» e sáeche un código QR dun só uso. Ensínasllo ao negocio, que o escanea ou escribe o código. Algúns duran pouco (escólleo o negocio), así que pídeo cando xa esteas no local; os demais valen ata que remata a oferta. Se a oferta di «Non fai falta código», non hai nada que canxear: vai e pídea."
      }
     ]
    },
@@ -2563,7 +2563,7 @@
     "q": "O código QR caducou",
     "a": [
      {
-      "t": "Os códigos caducan ao cabo dun anaco (normalmente poucos minutos; escólleo cada negocio). Toca «Xerar outro código» na mesma pantalla."
+      "t": "Cada negocio escolle canto dura o seu código: uns minutos nunha oferta de barra ou ata que remata a oferta. Nunca vale despois de que remate. Se caducou e a oferta segue, toca «Xerar outro código» na mesma pantalla."
      }
     ]
    },
@@ -3338,7 +3338,7 @@
     "q": "Nola trukatzen da eskaintza bat?",
     "a": [
      {
-      "t": "«Lortu kodea» sakatzen duzu, eta erabilera bakarreko QR kode bat agertzen zaizu. Negozioari erakusten diozu, eta hark eskaneatu edo kodea idatzi egiten du. Kontuz: kode batzuk minutu gutxiren buruan iraungitzen dira; beraz, eskatu lokalean zaudela. Eskaintzak «Ez da koderik behar» badio, ez dago ezer trukatzeko: joan eta eskatu."
+      "t": "«Lortu kodea» sakatzen duzu, eta erabilera bakarreko QR kode bat agertzen zaizu. Negozioari erakusten diozu, eta hark eskaneatu edo kodea idatzi egiten du. Batzuek gutxi irauten dute (negozioak aukeratzen du); beraz, eskatu lokalean zaudela. Besteek eskaintza amaitu arte balio dute. Eskaintzak «Ez da koderik behar» badio, ez dago ezer trukatzeko: joan eta eskatu."
      }
     ]
    },
@@ -3375,7 +3375,7 @@
     "q": "QR kodea iraungi da",
     "a": [
      {
-      "t": "Kodeak denbora baten buruan iraungitzen dira (normalean minutu gutxitan; negozio bakoitzak erabakitzen du). Sakatu «Sortu beste kode bat» pantaila berean."
+      "t": "Negozio bakoitzak erabakitzen du bere kodeak zenbat irauten duen: minutu batzuk barrako eskaintza batean, edo eskaintza amaitu arte. Eskaintza amaitu ondoren ez du inoiz balio. Iraungi bada eta eskaintzak jarraitzen badu, sakatu «Sortu beste kode bat» pantaila berean."
      }
     ]
    },
@@ -4150,7 +4150,7 @@
     "q": "Comment utiliser une offre ?",
     "a": [
      {
-      "t": "Touche « Obtenir le code » et un code QR à usage unique s’affiche. Montre-le à l’établissement, qui le scanne ou saisit le code. Attention : certains codes expirent au bout de quelques minutes, alors demande-le une fois sur place. Si l’offre indique « Pas besoin de code », il n’y a rien à utiliser : vas-y et demande-la."
+      "t": "Touche « Obtenir le code » et un code QR à usage unique s’affiche. Montre-le à l’établissement, qui le scanne ou saisit le code. Certains ne durent pas longtemps (c’est l’établissement qui choisit), alors demande-le une fois sur place ; les autres sont valables jusqu’à la fin de l’offre. Si l’offre indique « Pas besoin de code », il n’y a rien à utiliser : vas-y et demande-la."
      }
     ]
    },
@@ -4187,7 +4187,7 @@
     "q": "Le code QR a expiré",
     "a": [
      {
-      "t": "Les codes expirent au bout d’un moment (en général quelques minutes ; chaque établissement choisit). Touche « Générer un autre code » sur le même écran."
+      "t": "Chaque établissement choisit combien de temps dure son code : quelques minutes pour une offre au comptoir, ou jusqu’à la fin de l’offre. Il n’est jamais valable après la fin de l’offre. S’il a expiré et que l’offre continue, touche « Générer un autre code » sur le même écran."
      }
     ]
    },
@@ -4962,7 +4962,7 @@
     "q": "Wie löse ich ein Angebot ein?",
     "a": [
      {
-      "t": "Tipp auf „Code holen“, und du bekommst einen QR-Code, der nur einmal gilt. Zeig ihn dem Geschäft, das ihn scannt oder den Code eintippt. Achtung: Manche Codes laufen nach wenigen Minuten ab, also hol ihn dir erst, wenn du schon im Lokal bist. Steht beim Angebot „Kein Code nötig“, gibt es nichts einzulösen: einfach hingehen und danach fragen."
+      "t": "Tipp auf „Code holen“, und du bekommst einen QR-Code, der nur einmal gilt. Zeig ihn dem Geschäft, das ihn scannt oder den Code eintippt. Manche gelten nur kurz (das entscheidet das Geschäft), also hol ihn dir erst, wenn du schon im Lokal bist; die anderen gelten bis zum Ende des Angebots. Steht beim Angebot „Kein Code nötig“, gibt es nichts einzulösen: einfach hingehen und danach fragen."
      }
     ]
    },
@@ -4999,7 +4999,7 @@
     "q": "Der QR-Code ist abgelaufen",
     "a": [
      {
-      "t": "Codes laufen nach einer Weile ab (meist nach wenigen Minuten; das legt jedes Geschäft fest). Tipp auf demselben Bildschirm auf „Neuen Code erstellen“."
+      "t": "Jedes Geschäft legt fest, wie lange sein Code gilt: ein paar Minuten bei einem Angebot an der Theke oder bis zum Ende des Angebots. Nach dem Ende des Angebots gilt er nie. Ist er abgelaufen und läuft das Angebot noch, tipp auf demselben Bildschirm auf „Neuen Code erstellen“."
      }
     ]
    },
@@ -5774,7 +5774,7 @@
     "q": "Come si riscatta un’offerta?",
     "a": [
      {
-      "t": "Tocchi «Ottieni il codice» e compare un codice QR monouso. Lo mostri all’attività, che lo scansiona o digita il codice. Attenzione: alcuni codici scadono dopo pochi minuti, quindi chiedilo quando sei già nel locale. Se l’offerta dice «Non serve nessun codice», non c’è niente da riscattare: vai e chiedila."
+      "t": "Tocchi «Ottieni il codice» e compare un codice QR monouso. Lo mostri all’attività, che lo scansiona o digita il codice. Alcuni durano poco (lo sceglie l’attività), quindi chiedilo quando sei già nel locale; gli altri valgono fino alla fine dell’offerta. Se l’offerta dice «Non serve nessun codice», non c’è niente da riscattare: vai e chiedila."
      }
     ]
    },
@@ -5811,7 +5811,7 @@
     "q": "Il codice QR è scaduto",
     "a": [
      {
-      "t": "I codici scadono dopo un po’ (di solito pochi minuti; lo sceglie ogni attività). Tocca «Genera un altro codice» nella stessa schermata."
+      "t": "Ogni attività sceglie quanto dura il suo codice: pochi minuti per un’offerta al banco o fino alla fine dell’offerta. Non vale mai dopo la fine dell’offerta. Se è scaduto e l’offerta continua, tocca «Genera un altro codice» nella stessa schermata."
      }
     ]
    },
