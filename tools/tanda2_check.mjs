@@ -37,7 +37,7 @@ ok(/if \(tipo === 'pdf'\) blob = new Blob\(\[limpiaPdf\(/.test(entrada), 'se lim
 ok(/x\.offer_gone === true/.test(entrada) && /!borrado && vivas\.length < 10/.test(entrada), 'evento borrado: aviso y sin añadir más');
 ok(/id="entrada-quita-todo"/.test(entrada) && /mias\.map\(\(x\) => llamar\('remove_external_ticket'/.test(entrada), 'lo vaciado se puede quitar');
 const cuenta = lee('assets/cuenta/cuenta.js');
-ok(/async function enlacesDeEntradas\(datos\)/.test(cuenta) && /enlacesDeEntradas\(datos\)\]\)/.test(cuenta)
+ok(/async function enlacesDeEntradas\(datos\)/.test(cuenta) && /enlacesDeEntradas\(datos\)[,\]]/.test(cuenta)
   && /from\('external-tickets'\)\.createSignedUrls/.test(cuenta), '«Descargar mis datos» con enlaces firmados a tus entradas');
 
 
@@ -81,7 +81,8 @@ ok(/PGRST202\|place_preorder_shown/.test(encargos), 'encargo: contra una base si
 // ── Parte 9: «Qué cambia» al pedir aceptar otra vez (preparado, apagado) ──
 const appJs = lee('assets/cuenta/app.js');
 const cuentaJs2 = lee('assets/cuenta/cuenta.js');
-ok(/cambios: \(typeof c\.terms_changes === 'string' && c\.terms_changes\.trim\(\)\) \|\| null,/.test(appJs), 'términos: el resumen de la base (sin él, null)');
+// Desde P04 (A-34) antes va el resumen en el idioma de la pantalla (terms_changes_all).
+ok(/cambios: (enSuIdioma \|\| )?\(typeof c\.terms_changes === 'string' && c\.terms_changes\.trim\(\)\) \|\| null,/.test(appJs), 'términos: el resumen de la base (sin él, null)');
 ok(/\$\{CONSENTIMIENTO\.cambios \? `<h2>\$\{esc\(t\('Qué cambia'\)\)\}<\/h2><p>\$\{esc\(CONSENTIMIENTO\.cambios\)\}<\/p>` : ''\}/.test(cuentaJs2), 'términos: «Qué cambia», escapado, solo si viene');
 
 console.log(fallos ? `\n${fallos} MAL` : '\nTodo bien.');
