@@ -223,8 +223,7 @@ const PIE_BONOS_JUSTIFICANTE = 'Antes, descarga el justificante de cada bono (Ta
 /** Con encargos o peticiones de grupo, y con entradas guardadas (P04 · A-35). */
 const PIE_ENCARGOS = 'Los encargos se anulan y avisamos al negocio. Si tienes peticiones de grupo, también avisamos a los negocios.';
 const PIE_ENTRADAS = 'Las entradas que guardaste en «Ya tengo entrada» se borran: descárgalas antes.';
-const pieVivo = (vivo) => [t(PIE_VIVO), vivo.bonos ? t(PIE_BONOS) : '', vivo.bonos ? t(PIE_BONOS_JUSTIFICANTE) : '',
-  vivo.encargos ? t(PIE_ENCARGOS) : '', vivo.entradas ? t(PIE_ENTRADAS) : ''].filter(Boolean).join(' ');
+const pieVivo = (vivo) => [t(PIE_VIVO), vivo.bonos ? t(PIE_BONOS) : '', vivo.bonos ? t(PIE_BONOS_JUSTIFICANTE) : '', vivo.encargos ? t(PIE_ENCARGOS) : '', vivo.entradas ? t(PIE_ENTRADAS) : ''].filter(Boolean).join(' ');
 
 /** Lo que se deja al eliminar la cuenta (revisión 3-12, A85): «Dejarás el
  * equipo de X.» y «Dejarás de ser RRPP de Y.» ('' si nada). Antes solo se

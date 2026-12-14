@@ -125,9 +125,15 @@ const edadJs = lee('assets/edad.js');
 
 // A90 — eliminar la cuenta con bonos en uso.
 {
+  // Desde P04 las líneas van por `t()` (8 idiomas): en inglés, con el
+  // diccionario de «Tu cuenta» (APP_EN).
+  const enDe = (k) => {
+    const m = lee('assets/cuenta/i18n.js').match(new RegExp(`^\\s*${JSON.stringify(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}: ("(?:[^"\\\\]|\\\\.)*")`, 'm'));
+    return m ? JSON.parse(m[1]) : k;
+  };
   const correr = (EN, v) => new Function('llamar', 'fecha', 't', 'EN',
     `${correo.slice(correo.indexOf('async function cuentaVivaLineas('), correo.indexOf('\n}\n', correo.indexOf('async function cuentaVivaLineas(')) + 2)}; return cuentaVivaLineas;`)(
-    async () => v, () => 'vie 5 dic', (s) => s, EN)();
+    async () => v, () => 'vie 5 dic', EN ? enDe : (s) => s, EN)();
   const v = { passes: [{ name: 'Bono 10 cafés', business: 'Café Sol', uses_left: 3, expires_at: null }, { name: 'Bono yoga', business: 'Estudio', uses_left: 1 }] };
   const es = await correr(false, v);
   const en = await correr(true, v);
@@ -138,7 +144,11 @@ const edadJs = lee('assets/edad.js');
   ok('A90. el pie dice que los usos se pierden (solo con bonos)', /bonos también se pierden/.test(pie({ bonos: true })) && !/bonos/.test(pie({ bonos: false })));
   // EIPD parte 2, D (T25): con bonos, también que descargue antes el justificante.
   ok('A90. con bonos, «descarga el justificante» antes', /Descargar justificante/.test(pie({ bonos: true })) && !/justificante/.test(pie({ bonos: false })));
-  ok('A90. los dos pies de «Eliminar la cuenta» usan pieVivo', (lee('assets/cuenta/cuenta.js').match(/pieVivo\(vivo\)/g) || []).length >= 2 && !/pie: t\(PIE_VIVO\)/.test(lee('assets/cuenta/cuenta.js')));
+  // Desde P04 Ajustes y «Hemos actualizado los términos» usan el mismo
+  // `eliminarMiCuenta` (un solo pie, con pieVivo).
+  ok('A90. los dos pies de «Eliminar la cuenta» usan pieVivo', (lee('assets/cuenta/cuenta.js').match(/pieVivo\(vivo\)/g) || []).length >= 1
+    && /const borrarEntera = eliminarMiCuenta;/.test(lee('assets/cuenta/cuenta.js')) && /eliminarMiCuenta\(ev\.currentTarget\)/.test(lee('assets/cuenta/cuenta.js'))
+    && !/pie: t\(PIE_VIVO\)/.test(lee('assets/cuenta/cuenta.js')));
 }
 
 // A43 — sellar desde el QR de cliente (panel).
