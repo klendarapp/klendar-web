@@ -217,6 +217,9 @@ const ERRORS = {
   not_authorized: 'No tienes permiso para esto. Pídeselo a quien lleve el negocio.',
   // Bloqueado o en pausa por cierre (migración 20261222100000).
   business_blocked: 'Tu negocio está parado: ahora solo puedes validar los códigos y bonos que ya tiene la gente.',
+  // Klendar lo ha desactivado o suspendido, o deja Klendar en una fecha (P06 · A-15, A-16).
+  business_inactive: 'Este negocio no se ve en Klendar ahora mismo: no se puede publicar ni vender nada.',
+  business_leaving: 'Este negocio deja Klendar pronto: ya no se pueden vender bonos nuevos, sumar a nadie ni publicar nada para después de su último día.',
   user_not_found: 'No hay ninguna cuenta con ese correo.',
   owner_untouchable: 'Al propietario no se le cambia el rol desde aquí.',
   not_a_member: 'Esa persona ya no está en el equipo.',
@@ -2190,6 +2193,32 @@ function avisoCerrado() {
     <p style="margin:8px 0 0"><a class="btn sm" href="mailto:info@klendar.app?subject=${asunto}&body=${cuerpo}">${ms('mail')}${esc(I18N.t('Escribir a soporte'))}</a></p></div>`;
 }
 
+/** Klendar da de baja o ha desactivado el negocio (P06 · A-15, A-16;
+ *  `business_klendar_notice`; sin la migración, null y no sale): qué pasa,
+ *  hasta cuándo, el motivo (a quien toca) y qué hacer. Como la app. */
+function avisoKlendar(n) {
+  const dia = n.delete_at ? diaLargoFecha(n.delete_at) : '';
+  const [icono, titulo, texto] = n.kind === 'leaving'
+    ? ['event_busy', I18N.t('Este negocio deja Klendar el {fecha}').replace('{fecha}', dia),
+      I18N.t('Hasta ese día sigue a la vista y funcionando. Ya no se pueden vender bonos nuevos, sumar a nadie al equipo ni publicar nada para después de esa fecha.')]
+    : n.kind === 'suspended'
+      ? ['gavel', I18N.t('Klendar ha suspendido este negocio'),
+        I18N.t('No se ve en Klendar, no se puede publicar nada y se eliminará el {fecha}.').replace('{fecha}', dia)]
+      : ['visibility_off', I18N.t('Klendar ha desactivado este negocio'),
+        I18N.t('No se ve en Klendar y no se puede publicar nada. No se borra nada.')];
+  const asunto = encodeURIComponent(I18N.t('Klendar · revisar la baja o desactivación de mi negocio'));
+  const cuerpo = encodeURIComponent(`${bi('Negocio', 'Business')}: ${BIZ.id}`);
+  return `<div class="help aviso-klendar" role="status" data-aviso-klendar="${esc(n.kind)}"><b>${ms(icono)} ${esc(titulo)}</b>
+    <p style="margin:6px 0 0">${esc(texto)}</p>
+    ${n.reason ? `<p style="margin:6px 0 0">${esc(I18N.t('Motivo:'))} <span translate="no">${esc(n.reason)}</span></p>` : ''}
+    <p class="botones-iguales" style="margin:10px 0 0">${n.is_owner && n.kind !== 'deactivated'
+      ? `<a class="btn sm" href="/panel/baja">${ms('download')}${esc(I18N.t('Ver la baja y descargar los datos'))}</a> ` : ''}<a class="btn sm" href="mailto:info@klendar.app?subject=${asunto}&body=${cuerpo}">${ms('mail')}${esc(I18N.t('Pedir que lo revisemos'))}</a></p></div>`;
+}
+
+/** `business_klendar_notice` (null si no hay nada o sin la migración). */
+const avisoKlendarDe = () => rpc('business_klendar_notice', { p_business: BIZ.id })
+  .then((n) => (n && ['leaving', 'suspended', 'deactivated'].includes(n.kind) ? n : null), () => null);
+
 /** Pago pendiente del plan (aún en el margen): una línea y a «Tu plan». */
 function avisoCobro() {
   return `<div class="help"><b>${esc(bi('Pago pendiente del plan.', 'Plan payment due.'))}</b>
@@ -2456,7 +2485,7 @@ PAGES.hoy = async (v) => {
     && (!ent || BIZ.verification_status === 'verified');
   const sinLocal = esOrganizador() || ent;
   const conFicha = candidato && !sinLocal && BIZ.verification_status === 'verified';
-  const [hoy, sub, cerradoDeVerdad, condiciones, cuentas, ficha, cierres] = await Promise.all([
+  const [hoy, sub, cerradoDeVerdad, condiciones, cuentas, ficha, cierres, klendar] = await Promise.all([
     // Si falla, lo demás sale igual y su parte dice el error.
     rpc('business_today', { p_business: BIZ.id }).catch((e) => ({ error: e })),
     rpc('my_subscription', { p_business: BIZ.id }).catch(() => null),
@@ -2469,6 +2498,8 @@ PAGES.hoy = async (v) => {
       .then((r) => r.data || {}, () => ({})) : {},
     // Hoy en «Días cerrados»: lo de «Para hoy» no se ve (revisión 3-12, A73).
     cierresDe(),
+    // Klendar lo da de baja o lo ha desactivado (P06).
+    avisoKlendarDe(),
   ]);
   CIERRE_HOY = cerradoEl(KZ.hoy(TZ), cierres) === 'cierre';
   if (sub) SUB = sinCobroEntidad(sub);
@@ -2489,6 +2520,7 @@ PAGES.hoy = async (v) => {
   // dio de alta y aún no hemos comprobado lo dice en su lugar (entidades.js).
   const sinCobro = ent || cobro().entity === true;
   const aviso = cerradoDeVerdad ? avisoCerrado()
+    : klendar ? avisoKlendar(klendar)
     : condiciones ? avisoCondiciones(condiciones)
     : pausado() && !cerradoIndef() ? avisoCerradoHoy()
     : BIZ.verification_status !== 'verified' && BIZ.entity?.pending ? entAvisoPendiente()
@@ -2506,7 +2538,7 @@ PAGES.hoy = async (v) => {
         ${esPropietario() ? '<a class="btn primary" href="/panel/baja">Abrir de nuevo</a>' : ''}</div>` : '';
   // Pendiente de verificación con otro aviso más grave arriba: en una línea,
   // que se vea igual (como Hoy en la app; §4zzz-propent).
-  const avisoEsVerif = !cerradoDeVerdad && !condiciones && !(pausado() && !cerradoIndef())
+  const avisoEsVerif = !cerradoDeVerdad && !klendar && !condiciones && !(pausado() && !cerradoIndef())
     && BIZ.verification_status !== 'verified';
   const lineaPendiente = BIZ.verification_status === 'pending' && !avisoEsVerif ? lineaVerificacion() : '';
   const fichaSitios = !aviso && conFicha && !primeros ? fichaSitiosFalta(ficha) : null;
@@ -2741,7 +2773,7 @@ PAGES.publicaciones = async (v, param) => {
  * quieres publicar?», «Tus publicaciones» con su resumen (lleva a Negocio ›
  * Publicaciones) y «Seguir con un borrador» con los tres últimos. */
 async function publicarCrea(v) {
-  const [cuentasRaw, borradores, , fotoSt] = await Promise.all([
+  const [cuentasRaw, borradores, , fotoSt, klendar] = await Promise.all([
     rpc('my_business_offer_counts', { p_business: BIZ.id }).catch(() => null),
     pubsElegidas(['borrador']).catch(() => []),
     !herrAhora() ? herrEstado() : null,
@@ -2749,7 +2781,11 @@ async function publicarCrea(v) {
     // poder usarlo o sin red, no sale (antes abría el formulario en blanco;
     // revisión del 3-12, C83). Como la app.
     BIZ.entity?.pending ? null : rpc('photo_fill_status', { p_business: BIZ.id }).catch(() => null),
+    avisoKlendarDe(),
   ]);
+  // Suspendido o desactivado por Klendar: no se publica (P06 · A-16); con
+  // preaviso, sí hasta su último día (el aviso arriba).
+  const oculto = !!klendar && klendar.kind !== 'leaving';
   const cuentas = cuentasRaw || {};
   const n = (k) => Number(cuentas[k]) || 0;
   const crear = BIZ.entity?.pending ? `<p class="muted crear-bloqueado">${esc(I18N.t('Podrás publicar cuando verifiquemos la entidad.'))}</p>`
@@ -2765,11 +2801,12 @@ async function publicarCrea(v) {
   const rechazado = BIZ.verification_status === 'rejected';
   v.innerHTML = `
     <div class="page-head"><h1>${esc(bi('Publicar', 'Publish'))}</h1></div>
+    ${klendar ? avisoKlendar(klendar) : ''}
     ${BIZ.verification_status === 'pending' ? lineaVerificacion() : ''}
     ${rechazado ? `<div id="pubRechazado">${avisoVerificacion()}<p class="muted crear-bloqueado">${esc(I18N.t('Mientras tu negocio esté rechazado no se puede publicar: nadie lo vería.'))}</p></div>` : ''}
-    ${rechazado || BIZ.entity?.pending || !fotoSt?.available ? '' : fila('/panel/publicaciones/nueva-flash?foto=1', 'photo_camera', bi('Hazle una foto a tu pizarra o cartel', 'Take a photo of your chalkboard or poster'), bi('Lo preparamos por ti: oferta o evento. Tú lo revisas y publicas.', 'We get it ready for you: an offer or an event. You check it and publish.'), ' pub-fila-foto')}
-    ${rechazado ? '' : crear}
-    <div id="ideasIA" class="publicar-ideas"></div>
+    ${oculto || rechazado || BIZ.entity?.pending || !fotoSt?.available ? '' : fila('/panel/publicaciones/nueva-flash?foto=1', 'photo_camera', bi('Hazle una foto a tu pizarra o cartel', 'Take a photo of your chalkboard or poster'), bi('Lo preparamos por ti: oferta o evento. Tú lo revisas y publicas.', 'We get it ready for you: an offer or an event. You check it and publish.'), ' pub-fila-foto')}
+    ${oculto || rechazado ? '' : crear}
+    ${oculto ? '' : '<div id="ideasIA" class="publicar-ideas"></div>'}
     ${fila('/panel/publicaciones', 'campaign', bi('Tus publicaciones', 'Your publications'), resumen)}
     ${ultimos.length ? `<h2 class="pub-borr-tit">${esc(bi('Seguir con un borrador', 'Continue a draft'))}</h2>
       ${ultimos.map((o) => fila(`/panel/publicaciones/${esc(o.id)}`, o.kind === 'flash_offer' ? 'local_offer' : 'event', o.title || '—', fmtDate(o.created_at))).join('')}` : ''}`;
@@ -2778,7 +2815,7 @@ async function publicarCrea(v) {
   const revision = $('#otra-revision', v);
   if (revision) revision.onclick = () => pideOtraRevision(revision);
   // «Ideas para esta semana» (como la pestaña Publicar de la app).
-  if (window.KAyudas && BIZ.verification_status !== 'rejected') KAyudas.tarjeta($('#ideasIA', v));
+  if (window.KAyudas && BIZ.verification_status !== 'rejected' && $('#ideasIA', v)) KAyudas.tarjeta($('#ideasIA', v));
 }
 
 // ── Publicar ────────────────────────────────────────────────────────────────
@@ -9510,7 +9547,8 @@ const diaSolo = (iso) => String(Number(iso.slice(8, 10)));
 const rangoDias = (a, b) => (a.slice(0, 7) === b.slice(0, 7) ? [diaSolo(a), diaLargo(b)] : [diaLargo(a), diaLargo(b)]);
 const hoyNegocio = () => KZ.hoy(TZ);
 const ERR_CIERRE = {
-  too_long: 'Como mucho tres meses seguidos.',
+  // Para más tiempo, pausar el plan (C111; P06 · A-164).
+  too_long: 'Como mucho tres meses seguidos. Para parar más tiempo, pausa tu plan.',
   too_many: 'Ya tienes 12 cierres por delante. Quita alguno antes.',
   in_the_past: 'Esas fechas ya han pasado.',
   invalid_range: 'El último día no puede ser antes que el primero.',
@@ -9907,7 +9945,12 @@ function tarjetaBajaKlendar(t) {
     <h2 id="baja-klendar-t">${esc(I18N.t('Klendar va a dar de baja este negocio'))}</h2>
     ${t.cause === 'grave' ? `<p style="margin:0 0 8px">${esc(I18N.t('Lo hemos suspendido por un incumplimiento grave de las condiciones.'))}</p>` : ''}
     ${t.reason ? `<p style="margin:0 0 8px">${esc(I18N.t('Motivo:'))} <span translate="no">${esc(t.reason)}</span></p>` : ''}
-    ${dia ? `<p style="margin:0 0 8px"><b>${esc(I18N.t('Ya no se ve en Klendar. Se eliminará el {fecha}.').replace('{fecha}', dia))}</b></p>` : ''}
+    ${dia ? `<p style="margin:0 0 8px"><b>${esc((t.cause === 'grave'
+      ? I18N.t('Ya no se ve en Klendar. Se eliminará el {fecha}.')
+      // Con preaviso sigue a la vista hasta ese día (P06 · A-15, Iván 11-12).
+      : I18N.t('Sigue viéndose y funcionando hasta el {fecha}, cuando se eliminará.')).replace('{fecha}', dia))}</b></p>` : ''}
+    <p style="margin:0 0 8px">${esc(t.cause === 'grave' ? I18N.t('Desde el día del aviso no te cobramos el plan.')
+      : I18N.t('Desde el día del aviso no te cobramos el plan y, si tenías días pagados, te devolvemos la parte que no uses.'))}</p>
     <p style="margin:0 0 8px">${esc(I18N.t('Hasta entonces puedes descargar sus datos aquí abajo.'))}</p>
     <p class="muted" style="margin:0">${esc(I18N.t('¿Crees que es un error? Escríbenos a info@klendar.app.'))}</p></div>`;
 }
@@ -9938,11 +9981,11 @@ PAGES.baja = async (v, param) => {
            solo la ve para abrir de nuevo; para no abrir: «Hoy no abro», «Días cerrados» o «Pausar mi plan». -->
       <p style="margin:0 0 10px"><b>${esc(I18N.t('Cerrado hasta nuevo aviso'))}</b> · ${esc(bi(`Desde el ${diaLargoFecha(s.closed_since)}. No se ve nada de tu negocio.`, `Since ${diaLargoFecha(s.closed_since)}. Nothing from your business is showing.`))}</p>
         <button class="btn primary" type="button" data-accion="abrir">Abrir de nuevo</button></div>` : ''}
-    <div class="card"><h2>Suscripción</h2>
-      <p class="muted" style="margin:0 0 10px">El negocio sigue igual hasta el final de lo pagado; después no se renueva. Te mandamos un correo de confirmación.</p>
+    ${s.termination ? '' /* Con una baja de Klendar ya no se cobra (P06 · A-24): nada que cancelar. */ : `<div class="card"><h2>Suscripción</h2>
+      <p class="muted" style="margin:0 0 10px">${esc(I18N.t('El negocio sigue igual hasta el final de lo pagado; después no se renueva y deja de verse (no se borra nada) hasta que vuelvas a pagar. Te mandamos un correo de confirmación.'))}</p>
       <p style="margin:0 0 10px"><b>${esc(estadoSub)}</b></p>
       ${can ? '<button class="btn" type="button" data-accion="deshacer">Deshacer la cancelación</button>'
-        : '<button class="btn" type="button" data-accion="cancelar">Cancelar la suscripción</button>'}</div>
+        : '<button class="btn" type="button" data-accion="cancelar">Cancelar la suscripción</button>'}</div>`}
     <div class="card"><h2>Traspasar el negocio</h2>
       <p class="muted" style="margin:0 0 10px">Pasa a ser de otra persona de tu equipo, que tiene que aceptarlo. Tú puedes quedarte como encargado o salir.</p>
       ${tr ? `<p style="margin:0 0 10px"><b>${esc(bi(`Esperando a que ${tr.to_name} lo acepte (caduca el ${diaLargoFecha(tr.expires_at)}).`, `Waiting for ${tr.to_name} to accept (expires on ${diaLargoFecha(tr.expires_at)}).`))}</b></p>
@@ -9954,26 +9997,17 @@ PAGES.baja = async (v, param) => {
   activaDescarga(v);
   const hecho = async (msg) => { toast(msg); await recargaNegocios(); route(); };
   const acciones = {
-    async cerrar() {
-      const vivas = s.live_reservations || 0;
-      const texto = esc(bi(`${BIZ.name} dejará de verse en Klendar hasta que lo abras de nuevo.`, `${BIZ.name} will stop showing on Klendar until you reopen it.`))
-        + (vivas ? `<br><br>${esc(bi(vivas === 1 ? 'Hay 1 reserva o código sin usar: sigue valiendo. Si no vas a atenderlo, cancela esa publicación.' : `Hay ${vivas} reservas o códigos sin usar: siguen valiendo. Si no vas a atenderlos, cancela esas publicaciones.`,
-          vivas === 1 ? "There is 1 unused booking or code: it's still valid. If you won't honour it, cancel that publication." : `There are ${vivas} unused bookings or codes: they're still valid. If you won't honour them, cancel those publications.`))}` : '');
-      if (!await confirmDlg(I18N.t('¿Cerrar hasta nuevo aviso?'), texto, { submit: I18N.t('Cerrar') })) return;
-      await rpcOk('set_business_closed', { p_business: BIZ.id, p_closed: true });
-      // Eventos por venir con reservas o lista de espera: ¿cancelar y avisar o dejarlos?
-      await avisaEventosDelCierre({});
-      await hecho('Cerrado hasta nuevo aviso');
-    },
     async abrir() {
       await rpcOk('set_business_closed', { p_business: BIZ.id, p_closed: false });
       await hecho('Abierto de nuevo');
     },
     async cancelar() {
       const fin = sub.period_end;
-      const intro = esc(!fin ? I18N.t('Ahora no pagas nada, así que no cambia nada: solo que no empezaremos a cobrarte cuando acabe el periodo gratis. Puedes deshacerlo cuando quieras.')
-        : sub.status === 'trial' ? bi(`La prueba gratis sigue hasta el ${diaLargoFecha(fin)}; después no pasará a ser de pago. Puedes deshacerlo antes.`, `The free trial carries on until ${diaLargoFecha(fin)}; afterwards it won't become a paid plan. You can undo it before then.`)
-        : bi(`Todo sigue igual hasta el ${diaLargoFecha(fin)}; desde ese día no se renueva y no se te cobra nada más. Puedes deshacerlo antes.`, `Everything stays the same until ${diaLargoFecha(fin)}; from that day it won't renew and you won't be charged again. You can undo it before then.`));
+      // Y que después deja de verse hasta que vuelva a pagar (P06 · A-101; negocios.html, 4 bis).
+      const intro = esc(!fin ? I18N.t('Ahora no pagas nada, así que de momento no cambia nada: no empezaremos a cobrarte cuando acabe el periodo gratis y, desde ese día, tu negocio dejará de verse (no se borra nada) hasta que contrates el plan. Puedes deshacerlo cuando quieras.')
+        : (sub.status === 'trial'
+          ? I18N.t('La prueba gratis sigue hasta el {fecha}; después no pasará a ser de pago y tu negocio dejará de verse (no se borra nada) hasta que contrates el plan. Puedes deshacerlo antes.')
+          : I18N.t('Todo sigue igual hasta el {fecha}; desde ese día no se renueva, no se te cobra nada más y tu negocio dejará de verse (no se borra nada) hasta que vuelvas a pagar. Puedes deshacerlo antes.')).replace('{fecha}', diaLargoFecha(fin)));
       const r = await modal({
         title: I18N.t('¿Cancelar la suscripción?'), intro,
         fields: [{ name: 'reason', type: 'textarea', rows: 3, maxlength: 500, label: I18N.t('¿Nos cuentas por qué? (opcional)') }],
@@ -10033,6 +10067,10 @@ async function eliminarNegocio(v) {
     ['redeem', 'Cupones y regalos sin usar', s.loyalty_gifts],
     ['loyalty', 'Clientes con sellos o un premio sin canjear', s.stamp_customers],
     ['confirmation_number', 'Clientes con bonos sin gastar (tienes que cumplirlos)', s.pass_customers || 0],
+    // Sin la migración de P06 no llegan: 0.
+    ['stars', 'Clientes con puntos o un premio sin canjear', s.points_customers || 0],
+    ['shopping_bag', 'Encargos pendientes', s.preorders || 0],
+    ['hourglass_empty', 'Personas en lista de espera', s.waitlist || 0],
     ['person', 'Personas que lo tienen en favoritos', s.favorites],
     ['reviews', 'Reseñas', s.reviews],
     ['bolt', 'Publicaciones', s.publications],
@@ -10046,8 +10084,10 @@ async function eliminarNegocio(v) {
         { h: 'Cuántos', num: true, r: (f) => fmtNum(f[2]) },
       ], rows: filas })}
       <p class="muted" style="margin:12px 0 0">Al eliminarlo anulamos las reservas y los códigos sin usar y avisamos a cada persona; también a quien tiene sellos, un premio o un regalo, y a tu equipo. Solo guardamos los datos de facturación el tiempo que obliga la ley.</p>
-      ${s.paid_until ? `<p style="margin:10px 0 0"><b>${esc(bi(`Tienes pagado hasta el ${diaLargoFecha(s.paid_until)}. Si tienes dudas sobre lo pagado, escríbenos antes.`, `You've paid until ${diaLargoFecha(s.paid_until)}. If you have questions about what you've paid, write to us first.`))}</b></p>` : ''}
-      <p class="muted" style="margin:10px 0 0">${bi('¿Solo quieres parar un tiempo? Mejor <a class="link" href="/panel/baja">cierra hasta nuevo aviso</a>.', 'Just want a break? <a class="link" href="/panel/baja">Close until further notice</a> instead.')}</p></div>
+      ${s.paid_until ? `<p style="margin:10px 0 0"><b>${esc(I18N.t('Tienes pagado hasta el {fecha}. Al eliminar el negocio no se devuelve lo pagado. Si tienes dudas, escríbenos antes.').replace('{fecha}', diaLargoFecha(s.paid_until)))}</b></p>` : ''}
+      <!-- «Cerrar hasta nuevo aviso» ya no existe (C108): pausar el plan (P06 · A-102). -->
+      <p class="muted" style="margin:10px 0 0">${esc(I18N.t('¿Solo quieres parar un tiempo? Pausa tu plan: no pagas y vuelves cuando quieras.'))}
+        <a class="link" href="/panel/plan">${esc(I18N.t('Ir a «Tu plan»'))}</a></p></div>
     ${tarjetaDescarga().replace('<h2>Descargar los datos del negocio</h2>', '<h2>Antes, guarda tus datos</h2>')}
     <div class="card"><label class="f" style="grid-template-columns:auto 1fr;align-items:center;margin:0 0 12px">
         <input type="checkbox" id="entiendo"><span>Entiendo que no se puede deshacer</span></label>

@@ -57,7 +57,7 @@ const entWebOk = (v) => {
 
 const ENT_ERRORES = {
   invalid_tax_id: 'Revisa el CIF: una letra, siete cifras y un carácter de control (P para ayuntamientos, G para asociaciones).',
-  invalid_website: 'Escribe la dirección de la web oficial.',
+  invalid_website: 'Revisa la dirección de la web (o déjala en blanco si no tiene).',
   proof_required: 'Añade el documento que lo acredite (PDF o foto).',
   invalid_proof: 'Añade el documento que lo acredite (PDF o foto).',
   already_pending: 'Ya hay una solicitud en revisión.',
@@ -125,7 +125,7 @@ const entHtmlSobre = (d) => `
     ${ENT_TIPOS.map(([k, n]) => `<option value="${k}" ${(d.kind || 'council') === k ? 'selected' : ''}>${esc(I18N.t(n))}</option>`).join('')}</select></label>
   <label class="f full"><span>Nombre oficial *</span><input name="official_name" maxlength="150" required placeholder="Por ejemplo: Ayuntamiento de Getafe" value="${esc(d.official_name || '')}"></label>
   <label class="f"><span>CIF de la entidad *</span><input name="ent_tax_id" maxlength="12" required placeholder="P2806500B" autocapitalize="characters" value="${esc(d.tax_id || '')}"></label>
-  <label class="f"><span>Web oficial *</span><input name="ent_website" maxlength="300" required inputmode="url" placeholder="Por ejemplo: getafe.es" value="${esc(d.website || '')}"></label>
+  <label class="f"><span>Web oficial (si tiene)</span><input name="ent_website" maxlength="300" inputmode="url" placeholder="Por ejemplo: getafe.es" value="${esc(d.website || '')}"></label>
   <p class="muted full" style="margin:0">El nombre y la web salen en tu ficha; el CIF no se publica.</p>`;
 
 /** La zona del alta: el punto (como «Sin local fijo»: el municipio, no un
@@ -221,7 +221,7 @@ function entFaltan(f, d) {
   const largo = (n, min) => f.elements[n] && String(f.elements[n].value || '').trim().length < min;
   if (f.elements.official_name) faltan.push([f.elements.official_name, largo('official_name', 2) ? obligatorioTxt() : null]);
   if (f.elements.ent_tax_id) faltan.push([f.elements.ent_tax_id, entCifOk(d.tax_id) ? null : I18N.t(ENT_ERRORES.invalid_tax_id)]);
-  if (f.elements.ent_website) faltan.push([f.elements.ent_website, entWebOk(d.website) ? null : I18N.t(ENT_ERRORES.invalid_website)]);
+  if (f.elements.ent_website) faltan.push([f.elements.ent_website, !String(d.website || '').trim() || entWebOk(d.website) ? null : I18N.t(ENT_ERRORES.invalid_website)]);
   if (f.elements.city) faltan.push([f.elements.city, largo('city', 2) ? obligatorioTxt() : null]);
   if (f.elements.ent_area && f.elements.ent_area.required) faltan.push([f.elements.ent_area, largo('ent_area', 2) ? obligatorioTxt() : null]);
   if (f.elements.contact_name) faltan.push([f.elements.contact_name, largo('contact_name', 2) ? obligatorioTxt() : null]);

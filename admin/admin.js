@@ -229,6 +229,10 @@ async function rpc(fn, args = {}) {
 const RPC_ERRORS = {
   cannot_ban_admin: 'No se puede suspender a un administrador.', cannot_delete_self: 'No puedes eliminar tu propia cuenta desde aquí.',
   cannot_delete_admin: 'Quita primero los permisos de administrador.', reason_required: 'Hace falta indicar un motivo.',
+  // P06 · A-32: con una baja en marcha no se activa ni se verifica; primero se deshace la baja.
+  termination_live: 'Este negocio tiene una baja en marcha: deshazla primero.',
+  already_terminating: 'Este negocio ya tiene una baja en marcha: deshazla primero.',
+  reason_too_long: 'El motivo es demasiado largo (2.000 caracteres como mucho).',
   entity_application_pending: 'Se dio de alta como entidad: decídelo en «Entidades por verificar», con el documento.', already_resolved: 'Ya está decidida.',
   owner_needs_transfer: 'Al propietario no se le cambia el rol: nombra antes a otra persona propietaria.',
   owner_change_separate: 'El propietario se cambia con «Cambiar propietario…» (motivo, «Confirma que eres tú» y aviso a los dos). Recarga la página.',
@@ -2434,6 +2438,9 @@ async function businessDetail(v, id) {
   // La baja decidida por Klendar en marcha (TANDA 2, migración
   // 20261299700200 de la app; sin ella, null).
   const baja = await rpc('admin_business_termination', { p_id: id }).catch(() => null);
+  // Lo que lo mantiene sin verse: la desactivación (con su motivo) y una
+  // retirada por denuncia viva (P06 · A-16; sin la migración, null).
+  const retenido = await rpc('admin_business_holds', { p_id: id }).catch(() => null);
   const b = d.business;
   if (!b) throw noEncontrado('Negocio no encontrado.');
   if (!Array.isArray(b.amenities)) {
@@ -2479,12 +2486,14 @@ async function businessDetail(v, id) {
             : (I18N.lang === 'en' ? 'Treat as a sensitive place…' : 'Tratar como sitio sensible…')) : '',
           '-',
           !pendiente && !rechazado ? itemMenu('data-a="reject"', 'Rechazar…', { peligro: true }) : '',
-          itemMenu('data-a="active"', b.is_active ? 'Desactivar…' : 'Activar', { peligro: b.is_active }),
+          // Con una baja en marcha no se activa: antes, «Deshacer la baja» (P06 · A-32).
+          baja && !b.is_active ? '' : itemMenu('data-a="active"', b.is_active ? 'Desactivar…' : 'Activar', { peligro: b.is_active }),
         ])}
         ${appEnlace('/b/' + b.id)}
       </div>
     </div>
     ${tarjetaCobro(b, cobro, tz)}
+    ${retenido?.deactivation ? `<div class="card"><b>${I18N.lang === 'en' ? 'Deactivated on' : 'Desactivado el'}</b> ${fmtDate(retenido.deactivation.created_at, tz)}<p style="margin:6px 0 0">${I18N.lang === 'en' ? 'Reason (the owner and managers were told)' : 'Motivo (se dijo al propietario y a los encargados)'}: ${esc(retenido.deactivation.reason || '')}</p></div>` : ''}
     ${b.closed_permanently_at ? `<div class="card"><b>${I18N.lang === 'en' ? 'Marked as closed for good on' : 'Marcado como cerrado de verdad el'}</b> ${fmtDate(b.closed_permanently_at, tz)}${b.closed_permanently_note ? ` · ${esc(b.closed_permanently_note)}` : ''}<div class="muted small" style="margin-top:4px">${I18N.lang === 'en' ? 'It no longer appears on Klendar; its address says “This business has closed”. Use “Reopen” if it is a mistake.' : 'Ya no sale en Klendar; su dirección dice «Este negocio ha cerrado». «Reabrir» si es un error.'}</div></div>` : ''}
     ${b.entity_requested ? `<div class="card"><b>${I18N.lang === 'en' ? 'Asks for an organisation account' : 'Pide la cuenta de entidad'}:</b> ${esc(nombreEntidad(b.entity_requested))}${b.entity_requested_at ? ` · ${fmtDate(b.entity_requested_at, tz)}` : ''}${b.entity_request_note ? `<p style="margin:6px 0 0">«${esc(b.entity_request_note)}»</p>` : ''}
       <p class="muted small" style="margin:6px 0 0">${I18N.lang === 'en' ? 'Check who they are before marking it: an email from the official domain, a document signed by the secretary or the registry entry, or a call to the phone on their official website.' : 'Comprueba quién es antes de marcarla: un correo del dominio oficial, un documento firmado por la secretaría o la inscripción en el registro, o una llamada al teléfono de su web oficial.'}</p>
@@ -2745,7 +2754,10 @@ async function businessAction(a, b, d) {
         : `Marcado como cerrado: ${res?.offers_cancelled ?? 0} publicaciones canceladas, ${res?.people_notified ?? 0} personas avisadas`);
     }
     if (a === 'reopen') {
-      if (!await confirmDlg('Reabrir negocio', I18N.lang === 'en' ? 'It will appear on Klendar again (if it is verified). Cancelled publications stay cancelled. The team gets a notification.' : 'Vuelve a salir en Klendar (si está verificado). Las publicaciones canceladas siguen canceladas. El equipo recibe una notificación.', { submit: 'Reabrir' })) return;
+      // Lo que lo sigue teniendo oculto, dicho antes (P06 · A-32, G4-L21).
+      const sigue = retenido?.deactivation || retenido?.takedown;
+      if (!await confirmDlg('Reabrir negocio', (I18N.lang === 'en' ? 'It will appear on Klendar again (if it is verified). Cancelled publications stay cancelled. The team gets a notification.' : 'Vuelve a salir en Klendar (si está verificado). Las publicaciones canceladas siguen canceladas. El equipo recibe una notificación.')
+        + (sigue ? (I18N.lang === 'en' ? '<br><br><b>It stays hidden:</b> it is also deactivated or has a live report takedown. Lift that first if it should be shown.' : '<br><br><b>Seguirá sin verse:</b> además está desactivado o tiene una retirada por denuncia viva. Levántalo antes si debe verse.') : ''), { submit: 'Reabrir' })) return;
       await rpc('admin_mark_business_closed', { p_id: b.id, p_closed: false });
       toast('Negocio reabierto');
     }
@@ -2829,10 +2841,34 @@ async function businessAction(a, b, d) {
       if (estaba) { await alSiguiente('negocios', b.id); return; }
     }
     if (a === 'active') {
-      if (b.is_active && !await confirmDlg('Desactivar negocio', I18N.lang === 'en'
-        ? 'The business and its publications will stop showing in the app until you activate it again. Unused bookings and codes, stamp-card rewards and pending birthday gifts are cancelled, and we let each person know with a generic reason (reports are never mentioned).'
-        : 'El negocio y sus publicaciones dejarán de verse en la app hasta que lo actives de nuevo. Las reservas y los códigos sin usar, los premios de sellos y los regalos de cumpleaños pendientes se anulan y avisamos a cada persona con un motivo genérico (nunca se habla de denuncias).', { danger: true, submit: 'Desactivar' })) return;
-      await rpc('admin_set_business_active', { p_id: b.id, p_active: !b.is_active }); toast(b.is_active ? 'Negocio desactivado' : 'Negocio activado');
+      const en = I18N.lang === 'en';
+      if (b.is_active) {
+        // Con motivo, que llega al propietario y a los encargados (aviso y
+        // correo) con cómo pedir que lo revisemos (P06 · A-16; P2B art. 4 y
+        // DSA art. 17).
+        const r = await modal({ title: 'Desactivar negocio', warn: en
+          ? 'The business and its publications will stop showing in the app until you activate it again. Unused bookings and codes, rewards (stamps and points), pre-orders, birthday gifts and the waiting lists are cancelled, and we let each person know with a generic reason (reports are never mentioned). The owner and managers get the reason below, by notification and email, and how to ask us to review it. Nothing is deleted.'
+          : 'El negocio y sus publicaciones dejarán de verse en la app hasta que lo actives de nuevo. Las reservas y los códigos sin usar, los premios (de sellos y de puntos), los encargos, los regalos de cumpleaños y las listas de espera se anulan y avisamos a cada persona con un motivo genérico (nunca se habla de denuncias). Al propietario y a los encargados les llega el motivo de abajo, por aviso y correo, y cómo pedir que lo revisemos. No se borra nada.',
+          fields: [{ name: 'reason', label: en ? 'Reason (the owner and managers receive it)' : 'Motivo (lo reciben el propietario y los encargados)', type: 'textarea', required: true }],
+          submit: 'Desactivar', danger: true });
+        if (!r) return;
+        try {
+          await rpc('admin_set_business_active', { p_id: b.id, p_active: false, p_reason: r.reason });
+        } catch (e) {
+          // Sin la migración de P06 (prod antes de que la lance Iván): como antes, sin motivo.
+          if (!/admin_set_business_active|PGRST202|schema cache/i.test(String(e?.message || e?.code || ''))) throw e;
+          await rpc('admin_set_business_active', { p_id: b.id, p_active: false });
+        }
+        toast('Negocio desactivado');
+      } else {
+        // Al activar, lo que lo mantenía oculto (G4-L21): una retirada por
+        // denuncia viva no se levanta sola.
+        const k = retenido?.takedown;
+        if (k && !await confirmDlg('Activar', en
+          ? `It also has a live report takedown (${esc(k.status)}) since ${fmtDate(k.created_at, tz)}: activating it doesn’t lift it. Resolve it in “Reports” if it should be shown.`
+          : `Tiene además una retirada por denuncia viva (${esc(k.status)}) desde el ${fmtDate(k.created_at, tz)}: activarlo no la levanta. Resuélvela en «Denuncias» si debe verse.`, { submit: 'Activar' })) return;
+        await rpc('admin_set_business_active', { p_id: b.id, p_active: true }); toast('Negocio activado');
+      }
     }
     if (a === 'edit') {
       const cats = await rpc('admin_categories');
@@ -2908,11 +2944,11 @@ async function businessAction(a, b, d) {
       if (baja) throw new Error(en ? 'This business is already being removed: undo it first.' : 'Este negocio ya tiene una baja en marcha: deshazla primero.');
       const r = await modal({ title: en ? 'Remove the business' : 'Dar de baja el negocio',
         warn: en
-          ? 'With notice: from today it isn’t shown, unused bookings and codes are cancelled (each person is told), the owner gets the reason and has 30 days to download the data; then it is deleted. It can be undone until then. Without notice, only for an Art. 4(4) P2B cause: deleted now.'
-          : 'Con preaviso: desde hoy no se ve, se anulan las reservas y los códigos sin usar (avisando a cada persona), al propietario le llega el motivo y tiene 30 días para descargar los datos; después se borra. Se puede deshacer hasta entonces. Sin preaviso, solo por una causa del art. 4.4 del P2B: se borra ya.',
+          ? 'With notice: it stays visible and working for 30 days and is then deleted; only what is set for after that day is cancelled (each person is told). Grave: hidden from today. Either way: from today no new passes, no one joins the team, Klendar stops charging (with notice, the unused part of what was paid is refunded), the owner gets the reason and can download the data, and the team, promoters and people with passes, points or stamps are told. It can be undone until then. Without notice, only for an Art. 4(4) P2B cause: deleted now.'
+          : 'Con preaviso: sigue a la vista y funcionando 30 días y después se borra; solo se anula lo que es para después de ese día (avisando a cada persona). Grave: oculto desde hoy. En los dos: desde hoy no se venden bonos ni entra nadie al equipo, Klendar deja de cobrar (con preaviso, se devuelve la parte no usada de lo pagado), al propietario le llega el motivo y puede descargar los datos, y se avisa al equipo, a los RRPP y a quien tiene bonos, puntos o sellos. Se puede deshacer hasta entonces. Sin preaviso, solo por una causa del art. 4.4 del P2B: se borra ya.',
         fields: [
           { name: 'cause', label: en ? 'How' : 'Cómo', type: 'select', value: 'notice', options: [
-            ['notice', en ? 'With 30 days’ notice' : 'Con 30 días de preaviso'],
+            ['notice', en ? 'With 30 days’ notice (stays visible)' : 'Con 30 días de preaviso (sigue a la vista)'],
             ['grave', en ? 'Serious breach: suspended now, deleted in 30 days (Art. 4(2))' : 'Incumplimiento grave: suspendido ya, borrado en 30 días (art. 4.2)'],
             ['legal', en ? 'Now: a legal obligation (Art. 4(4)(a))' : 'Ya: obligación legal (art. 4.4.a)'],
             ['imperative', en ? 'Now: an overriding reason under the law (Art. 4(4)(b))' : 'Ya: razón imperativa de la ley (art. 4.4.b)'],
@@ -2934,11 +2970,13 @@ async function businessAction(a, b, d) {
         throw e;
       }
       if (res?.deleted) { toast(en ? 'Business deleted' : 'Negocio eliminado'); go('/negocios'); return; }
-      toast(en ? 'Removal under way: deleted in 30 days' : 'Baja en marcha: se borra en 30 días');
+      toast(res?.visible === false || r.cause === 'grave'
+        ? (en ? 'Removal under way: hidden now, deleted in 30 days' : 'Baja en marcha: oculto ya, se borra en 30 días')
+        : (en ? 'Removal under way: visible until it is deleted in 30 days' : 'Baja en marcha: a la vista hasta que se borre en 30 días'));
     }
     if (a === 'undoterm') {
       const en = I18N.lang === 'en';
-      if (!await confirmDlg(en ? 'Undo the removal' : 'Deshacer la baja', en ? 'It will be shown on Klendar again (if it was active) and the owner is told. Cancelled bookings and codes are not restored.' : 'Vuelve a verse en Klendar (si estaba activo) y se avisa al propietario. Las reservas y los códigos anulados no vuelven.', { submit: en ? 'Undo' : 'Deshacer' })) return;
+      if (!await confirmDlg(en ? 'Undo the removal' : 'Deshacer la baja', en ? 'It will be shown on Klendar again (if it was active and nothing else keeps it hidden) and the owner, the team, promoters and people with something live are told. Cancelled bookings and codes are not restored. If Klendar had already stopped charging, the subscription stays cancelled (and any refund stays refunded): it isn’t blocked until the day it would have been deleted, and the owner is asked to take out the plan again.' : 'Vuelve a verse en Klendar (si estaba activo y nada más lo tiene oculto) y se avisa al propietario, al equipo, a los RRPP y a quien tiene algo vivo. Las reservas y los códigos anulados no vuelven. Si Klendar ya había dejado de cobrar, la suscripción sigue cancelada (y lo devuelto, devuelto): no se bloquea hasta el día en que se iba a borrar y se le pide al propietario que vuelva a contratar el plan.', { submit: en ? 'Undo' : 'Deshacer' })) return;
       await rpc('admin_cancel_business_termination', { p_id: b.id });
       toast(en ? 'Removal undone' : 'Baja deshecha');
     }
@@ -3024,6 +3062,7 @@ function tarjetaBajaKlendar(t, tz) {
   return `<div class="card" style="border-color:var(--bad)"><h2>${en ? 'Removal under way' : 'Baja en marcha'}</h2>
     <p style="margin:0 0 6px"><b>${esc(causa)}</b> · ${en ? 'deleted on' : 'se borra el'} ${fmtDay(t.delete_at, tz)} · ${en ? 'since' : 'desde el'} ${fmtDay(t.created_at, tz)}</p>
     <p class="muted" style="margin:0 0 10px">${en ? 'Reason' : 'Motivo'}: ${esc(t.reason || '')}</p>
+    ${t.refund_cents || t.manual_refund_cents ? `<p class="muted" style="margin:0 0 10px">${t.refund_cents ? `${en ? 'Refunded through Stripe' : 'Devuelto por Stripe'}: ${fmtMoney(t.refund_cents)}` : ''}${t.refund_cents && t.manual_refund_cents ? ' · ' : ''}${t.manual_refund_cents ? `${en ? 'To refund by hand' : 'A devolver a mano'}: ${fmtMoney(t.manual_refund_cents)}` : ''}</p>` : ''}
     <button class="btn" data-a="undoterm">${en ? 'Undo the removal…' : 'Deshacer la baja…'}</button></div>`;
 }
 
@@ -4284,7 +4323,7 @@ PAGES.entidades = async (v) => {
         <div class="meta"><a class="link" href="/negocios/${esc(x.business_id)}">${esc(x.business_name || '—')}</a> ${tag(x.business_status)} · ${esc(x.business_city || '')} · ${fmtDate(x.created_at)}${x.business_applications > 1 ? ` · ${fmtNum(x.business_applications)} ${en ? 'requests from this page' : 'solicitudes de esta ficha'}` : ''}</div>
         <dl class="kv">
           <dt>CIF</dt><dd translate="no">${esc(x.tax_id)}</dd>
-          <dt>${en ? 'Official website' : 'Web oficial'}</dt><dd>${enlaceExterno(x.website)}</dd>
+          <dt>${en ? 'Official website' : 'Web oficial'}</dt><dd>${x.website ? enlaceExterno(x.website) : "—"}</dd>
           <dt>${en ? 'Area' : 'Zona'}</dt><dd>${esc(x.area || '—')}</dd>
           <dt>${en ? 'Registered by' : 'Quién la da de alta'}</dt><dd>${esc(x.contact_name)} · ${esc(x.contact_role)} · <a class="link" href="/usuarios/${esc(x.user_id)}">${esc(x.user_email || '—')}</a> · ${en ? 'account since' : 'cuenta desde'} ${fmtDay(x.user_since)}</dd>
           <dt>${en ? 'Declaration' : 'Declaración'}</dt><dd>${x.declared_at ? `${en ? '“I declare that this information is true and that I can represent this organisation” ✓' : '«Declaro que los datos son ciertos y que puedo representar a esta entidad» ✓'} <span class="muted small">${fmtDate(x.declared_at)}</span>` : `<span class="muted small">${en ? 'not recorded (request from before 14-10-2026)' : 'sin guardar (solicitud de antes del 14-10-2026)'}</span>`}</dd>

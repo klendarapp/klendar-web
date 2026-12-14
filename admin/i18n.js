@@ -10,6 +10,10 @@
 'use strict';
 
 const I18N = makeI18N({
+  // P06 · baja, desactivar y cobro (14-12)
+  "Este negocio tiene una baja en marcha: deshazla primero.": "This business is being removed: undo the removal first.",
+  "Este negocio ya tiene una baja en marcha: deshazla primero.": "This business is already being removed: undo it first.",
+  "El motivo es demasiado largo (2.000 caracteres como mucho).": "The reason is too long (2,000 characters at most).",
   // «Preguntas al reservar» (admin, 2026-11-17)
   "Preguntas al reservar": "Booking questions",
   "dato de salud": "health data",

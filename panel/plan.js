@@ -302,15 +302,16 @@ PAGES.plan = async (v) => {
       </form></div>`;
   }
 
-  // «Dejar Klendar», al final y separado (Iván, 3-12, C108): cancelar la
+  // «Dar de baja el negocio» (un solo nombre, como la pantalla y las
+  // condiciones; P06 · L17), al final y separado (Iván, 3-12, C108): cancelar la
   // suscripción de este local, traspasarlo o eliminarlo, en /panel/baja. Solo
   // el propietario; con la cancelación pedida, «Deshacer la cancelación…».
   if (duena) {
-    html += `<div class="card plan-dejar" id="plan-dejar" style="margin-top:32px"><h2>${ms('logout')} ${esc(I18N.t('Dejar Klendar'))}</h2>
+    html += `<div class="card plan-dejar" id="plan-dejar" style="margin-top:32px"><h2>${ms('logout')} ${esc(I18N.t('Dar de baja el negocio'))}</h2>
       <p class="muted" style="margin:0 0 10px">${esc(I18N.t(st ? 'Cancelar la suscripción, traspasarlo o eliminarlo' : 'Traspasarlo o eliminarlo'))}</p>
       <div class="plan-mas">
       ${st && bill.cancel_at_period_end ? `<a class="btn sm ghost" href="/panel/baja">${esc(bi('Deshacer la cancelación…', 'Undo the cancellation…'))}</a>` : ''}
-      <a class="btn sm ghost" href="/panel/baja">${esc(I18N.t('Dar de baja el negocio'))}</a>
+      <a class="btn sm ghost" href="/panel/baja">${esc(bi('Abrir', 'Open'))}</a>
     </div></div>`;
   }
   v.innerHTML = html;
@@ -445,6 +446,10 @@ PAGES.plan = async (v) => {
         esc(bi(`Mientras dure, tu negocio queda parado como si estuviera bloqueado: tus publicaciones no se ven, tu ficha dirá «Cerrado temporalmente hasta el ${X}» y solo podrás validar los códigos y bonos que ya tiene la gente. No se cobra nada y los días que ya tenías pagados se guardan para cuando vuelvas. Al volver avisamos a quien te tiene en favoritos.`,
           `While it lasts, your business is on hold as if it were blocked: your publications are hidden, your page will say “Temporarily closed until ${X}” and you can only validate the codes and passes people already have. Nothing is charged and the days you’d already paid for are kept for when you’re back. When you reopen, we let the people who have you in their favourites know.`)),
         { submit: bi('Pausar', 'Pause') }))) return;
+      // Con reservas, eventos o encargos en esos días, la misma pregunta que en
+      // «Días cerrados»: «Cancelar y avisar» o «Dejarlo» (P06 · A-90). Antes de
+      // pausar: en pausa ya no se puede cancelar nada.
+      if (typeof avisaEventosDelCierre === 'function') await avisaEventosDelCierre({ p_until: vuelta });
       await espera(pausar, async () => {
         await planFn('pause', { days: dias });
         toast(bi(`Cerrado temporalmente hasta el ${X}`, `Temporarily closed until ${X}`));
