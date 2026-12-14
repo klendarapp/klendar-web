@@ -63,7 +63,11 @@ ok(/history: turnos\.filter\(function \(x\) \{ var e = x\.r && x\.r\.state; retu
 
 
 // ── Parte 6: ningún menor se queda en auth.users ──────────────────────────
-ok(/if \(!pideFecha \|\| !\/too_young\/\.test\(e\.clave \|\| ''\)\) throw e;\s*await llamar\('discard_unfinished_signup'\)\.catch\(\(\) => \{\}\);\s*await sb\.auth\.signOut/.test(cuentaJs),
+// Desde P02 (A-08) lo hace menor(): descarta() llama a discard_unfinished_signup
+// y, si la base la borra, se cierra la sesión (si tiene negocio o equipo, lo dice).
+ok(/if \(!pideFecha \|\| !\/too_young\/\.test\(e\.clave \|\| ''\)\) throw e;\s*await menor\(\);/.test(cuentaJs)
+  && /const descarta = async \(\) => \{\s*try \{\s*const r = await llamar\('discard_unfinished_signup'/.test(cuentaJs)
+  && /const menor = async \(\) => \{\s*const r = await descarta\(\);\s*if \(r === false\) \{[^\n]*return; \}\s*await sb\.auth\.signOut/.test(cuentaJs),
   'alta con Google o Apple de un menor: se borra la cuenta a medias y se cierra la sesión');
 
 
