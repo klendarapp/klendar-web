@@ -79,5 +79,16 @@ const panel = lee('panel/panel.js');
   ochoIdiomas(['Estás en la lista de espera para {n} personas'], 'cuenta');
 }
 
+// ── A-76 · quién anuló; A-67 · «Una plaza menos» con amigos que van ────────
+{
+  const app = lee('assets/cuenta/app.js');
+  ok('A-76. «Tus códigos» dice quién lo anuló (y «Anulado» sin el dato)',
+    app.includes("r.status === 'cancelled' ? anuladoPor(r.cancelled_by)") && app.includes("})[quien] || t('Anulado');"));
+  ok('A-67. «Una plaza menos» con amigos que van lo explica', app.includes("e.clave === 'friends_going'"));
+  ochoIdiomas(['Lo anulaste tú', 'Lo anuló el negocio', 'Retirado por Klendar', 'El negocio dejó Klendar',
+    'Un amigo va con una de tus plazas: tiene que soltarla él antes de quitarla.',
+    '{n} amigos van con tus plazas: tienen que soltarlas ellos antes de quitarlas.'], 'cuenta');
+}
+
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo bien');
 process.exit(fallos ? 1 : 0);

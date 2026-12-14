@@ -10,6 +10,12 @@ const APP_EN = {
   "Este negocio deja Klendar pronto: ya no se pueden vender bonos nuevos, sumar a nadie ni publicar nada para después de su último día.": "This business is leaving Klendar soon: new passes can no longer be sold, no one can be added and nothing can be published for after its last day.",
   "Hemos avisado al propietario actual: le damos 7 días para contestar y después la revisamos. Te avisaremos con lo que decidamos.": "We’ve let the current owner know: they have 7 days to reply and then we’ll review it. We’ll let you know what we decide.",
   // P05 · reservas, códigos, lista de espera y la puerta (14-12)
+  "Lo anulaste tú": "You cancelled it",
+  "Lo anuló el negocio": "Cancelled by the business",
+  "Retirado por Klendar": "Removed by Klendar",
+  "El negocio dejó Klendar": "The business left Klendar",
+  "Un amigo va con una de tus plazas: tiene que soltarla él antes de quitarla.": "A friend is going with one of your places: they need to give it up before you remove it.",
+  "{n} amigos van con tus plazas: tienen que soltarlas ellos antes de quitarlas.": "{n} friends are going with your places: they need to give them up before you remove them.",
   "Estás en la lista de espera para {n} personas": "You're on the waiting list for {n} people",
   // P08 · A-49 y A-206: el tope de 3 compartido; «Estuvo en Klendar»
   "Como mucho 3 al día, junto con «Avísame si…»": "At most 3 a day, together with “Tell me when…”",

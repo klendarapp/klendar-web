@@ -2903,12 +2903,18 @@ async function conDentro(lista) {
   } catch { return lista; }
 }
 
+// Quién lo anuló (P05, A-76: `my_redemptions.cancelled_by`); sin saberlo
+// (prod sin la migración), «Anulado» como antes.
+const anuladoPor = (quien) => ({
+  customer: t('Lo anulaste tú'), business: t('Lo anuló el negocio'),
+  klendar: t('Retirado por Klendar'), left: t('El negocio dejó Klendar'),
+})[quien] || t('Anulado');
 function filaCanje(r, tz, resaltado = false) {
   const parte = aMedias(r);
   const vivo = (r.status === 'pending' && new Date(r.expires_at).getTime() > Date.now()) || parte;
   const estado = parte ? t('Faltan por entrar: {n}').replace('{n}', (r.seats || 1) - r.seats_in)
     : r.status === 'validated' ? t('Canjeado')
-    : vivo ? t('Código activo') : r.status === 'cancelled' ? t('Anulado') : t('Caducado');
+    : vivo ? t('Código activo') : r.status === 'cancelled' ? anuladoPor(r.cancelled_by) : t('Caducado');
   const destino = vivo ? `/cuenta/codigo/${esc(r.offer_id)}` : r.status === 'validated' ? `/cuenta/recibo/${esc(r.id)}` : `${pre}/o/${esc(r.offer_id)}`;
   return `
     <a class="ocard${resaltado ? ' resaltado' : ''}" href="${destino}"${resaltado ? ' id="codigo-pedido"' : ''}>
@@ -3840,7 +3846,12 @@ RUTAS.codigo = async ([id], params, crudo) => {
       // El mismo código, con las plazas de ahora.
       navegar();
     } catch (e) {
+      const van = Number(e.datos?.going) || 1;
       toast(e.clave === 'last_seat' ? t('Es la última plaza: para anularla, «Ya no voy».')
+        // A-67: los amigos que van con sus plazas, primero.
+        : e.clave === 'friends_going' ? (van === 1
+          ? t('Un amigo va con una de tus plazas: tiene que soltarla él antes de quitarla.')
+          : t('{n} amigos van con tus plazas: tienen que soltarlas ellos antes de quitarlas.').replace('{n}', van))
         : e.clave === 'not_pending' ? t('Esta reserva ya no se podía anular (se usó o ha caducado).') : e.message, true);
       if (boton.isConnected) boton.disabled = false;
     }
