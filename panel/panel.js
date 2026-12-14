@@ -9606,12 +9606,16 @@ PAGES.resenas = async (v) => {
   const media1 = media.toFixed(1).replace('.', I18N.lang === 'en' ? '.' : ',');
   // «Proponer respuesta» (panel/ayudas.js), si está encendido: sin esto, como siempre.
   const iaResp = window.KAyudas && gestiona() ? await KAyudas.respuestasActivas() : null;
+  // Sitio sensible (P10, A-21): «Persona usuaria», también para el equipo. La
+  // foto de Google no se pide desde aquí (A-53): la inicial.
+  const nombreDe = (r) => (r.anonymous ? I18N.t('Persona usuaria') : (r.display_name || 'Usuario de Klendar'));
+  const fotoDe = (r) => (!r.anonymous && r.avatar_url && !/^https:\/\/lh[3-6]\.googleusercontent\.com\//i.test(r.avatar_url) ? r.avatar_url : '');
   const fila = (r, i) => `<article class="card">
-        <header><span class="av">${r.avatar_url ? `<img src="${esc(r.avatar_url)}" alt="">` : esc((r.display_name || 'U').trim().charAt(0).toUpperCase())}</span>
-          <span><b>${esc(r.display_name || 'Usuario de Klendar')}</b><small class="muted">${esc(fmtDate(r.created_at))}</small></span>${estrellas(r.rating)}</header>
+        <header><span class="av">${fotoDe(r) ? `<img src="${esc(fotoDe(r))}" alt="">` : esc(nombreDe(r).trim().charAt(0).toUpperCase())}</span>
+          <span><b>${esc(nombreDe(r))}</b><small class="muted">${esc(fmtDate(r.created_at))}</small></span>${estrellas(r.rating)}</header>
         ${r.comment ? `<p>${esc(r.comment)}</p>` : ''}
         ${r.photo_url ? `<img class="foto" src="${esc(r.photo_url)}" alt="" loading="lazy">` : ''}
-        ${r.reply ? `<div class="respuesta"><b>Respuesta de <span>${esc(BIZ.name)}</span></b>${r.reply_at ? `<small class="muted"> · ${esc(fmtDate(r.reply_at))}</small>` : ''}<p>${esc(r.reply).replace(/\n/g, '<br>')}</p></div>` : ''}
+        ${r.reply ? `<div class="respuesta"><b>Respuesta de <span>${esc(BIZ.name)}</span></b>${r.reply_at ? `<small class="muted"> · ${esc(fmtDate(r.reply_at))}</small>` : ''}<p>${esc(r.reply).replace(/\n/g, '<br>')}</p>${r.edited_after_reply ? `<p class="muted"><small>${esc(I18N.t('Respondió a una versión anterior de la reseña.'))}</small></p>` : ''}</div>` : ''}
         ${r.reply_pending ? `<div class="respuesta"><b>Tu respuesta, en revisión</b> <span class="tag st-pending">En revisión</span><p>${esc(r.reply_pending).replace(/\n/g, '<br>')}</p></div>` : ''}
         ${gestiona() ? `<div class="pie">${iaResp?.available && !r.reply && !r.reply_pending && r.comment ? `<button class="btn sm ghost ia-proponer" data-prop="${i}">${KAyudas.CHISPA}<span>${esc(I18N.t('Proponer respuesta'))}</span></button>` : ''}<button class="btn sm" data-resp="${i}">${ms(r.reply ? 'edit' : 'reply')}${r.reply ? 'Editar respuesta' : 'Responder'}</button></div>` : ''}
       </article>`;

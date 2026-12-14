@@ -1299,6 +1299,7 @@ RUTAS[''] = async () => {
         ${ic('chevron_right')}
       </a>
       ${fila({ href: '/cuenta/amigos', icono: 'group', titulo: t('Amigos'), detalle: t('Tu lista, tu enlace y tu QR') })}
+      ${fila({ href: '/cuenta/resenas', icono: 'description', titulo: t('Tus reseñas'), detalle: t('Para cambiarlas o borrarlas') })}
     </div>
 
     <div class="lista" id="ahorro-fila" hidden></div>

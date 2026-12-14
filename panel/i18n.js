@@ -2449,4 +2449,7 @@ const I18N = makeI18N({
   "Este fichero tiene datos de tus clientes. Es responsabilidad tuya: no lo compartas y bórralo después del evento.": "This file contains your customers' data. It's your responsibility: don't share it, and delete it after the event.",
   "Descargar": "Download",
   "Nunca para publicidad ni para copiarlos fuera de Klendar.": "Never for advertising, and don't copy them outside Klendar.",
+  // P10 · reseñas (14-12)
+  "Persona usuaria": "Anonymous user",
+  "Respondió a una versión anterior de la reseña.": "Replied to an earlier version of the review.",
 });

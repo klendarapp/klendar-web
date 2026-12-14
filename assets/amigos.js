@@ -37,7 +37,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   var botonFav = document.querySelector('[data-fav]');
   var botonPlan = document.querySelector('[data-plan]');
   // Reseñas de la ficha de un negocio: las de quien has bloqueado no se ven.
-  var resenas = document.querySelectorAll('[data-autor]');
+  // Desde P10 (A-21) la página no lleva quién escribe cada una (`data-resena`,
+  // con su id); las de antes en caché aún llevan `data-autor`.
+  var resenas = document.querySelectorAll('[data-resena], [data-autor]');
   // Explorar y Descubre: la barra de filtros, donde va «Van mis amigos».
   var barra = document.querySelector('[data-amigos-filtro]') || document.getElementById('barra');
   // Ficha de una publicación o de un negocio: si quien mira es de su equipo.
@@ -77,6 +79,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     oops: 'Algo no ha ido bien. Si vuelve a pasar, escríbenos a info@klendar.app.',
     favOn: 'Quitar de favoritos', planOn: 'Quitar de Planes',
     block: function (a) { return 'Bloquear a ' + a; },
+    blockShort: 'Bloquear',
     filtro: 'Van mis amigos', cargando: 'Mirando los planes de tus amigos…',
     total: function (n) { return n === 1 ? '1 plan al que van tus amigos' : n + ' planes a los que van tus amigos'; },
     vacioT: 'Tus amigos aún no van a nada por aquí',
@@ -126,6 +129,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     oops: 'Something went wrong. If it happens again, email info@klendar.app.',
     favOn: 'Remove from favourites', planOn: 'Remove from Plans',
     block: function (a) { return 'Block ' + a; },
+    blockShort: 'Block',
     filtro: 'Friends going', cargando: 'Looking at your friends’ plans…',
     total: function (n) { return n === 1 ? '1 plan your friends are going to' : n + ' plans your friends are going to'; },
     vacioT: "Your friends aren't going to anything here yet",
@@ -471,24 +475,68 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     }, function () { /* sin red: el botón tal cual */ });
   }
 
-  // ── Reseñas de personas bloqueadas: fuera ───────────────────────────────
-  // La página va en caché y no sabe quién mira: aquí se esconden las de
-  // quien has bloqueado (y tu propia reseña no ofrece bloquearte).
+  // ── Reseñas: las de quien has bloqueado, fuera; «Bloquear» en las demás ─
+  // La página va en caché y no sabe quién mira ni lleva quién escribe cada
+  // reseña (P10, A-21): `review_viewer_marks` dice, con la sesión, cuál es la
+  // tuya, cuál es de alguien que has bloqueado y a quién se puede bloquear
+  // (en un sitio sensible o si eres del equipo, a nadie). Con una base de
+  // antes (sin la función), `business_reviews` con la sesión y `my_blocks`,
+  // como siempre.
   function sinBloqueadas(sb, uid) {
+    var porId = {};
+    var ids = [];
     resenas.forEach(function (r) {
-      if (r.getAttribute('data-autor') !== uid) return;
-      var b = r.querySelector('a[href*="/cuenta/bloquear/"]');
-      if (b) { var sep = b.previousSibling; if (sep && sep.nodeType === 3) sep.textContent = ''; b.remove(); }
+      var id = r.getAttribute('data-resena') || (r.id || '').replace(/^resena-/, '');
+      if (UUID.test(id)) { porId[id] = r; ids.push(id); }
+      // Una página de antes en caché: tu propia reseña no ofrece bloquearte.
+      if (r.getAttribute('data-autor') === uid) quitaBloquear(r);
     });
-    sb.rpc('my_blocks').then(function (res) {
-      var ids = ((res && res.data && res.data.blocks) || []).map(function (p) { return p.id; });
-      if (!ids.length) return;
-      resenas.forEach(function (r) {
-        if (ids.indexOf(r.getAttribute('data-autor')) >= 0) r.hidden = true;
+    if (!ids.length) return;
+    var aplica = function (marcas) {
+      marcas.forEach(function (m) {
+        var r = porId[m.id];
+        if (!r) return;
+        if (m.blocked) { r.hidden = true; return; }
+        if (m.mine) { quitaBloquear(r); return; }
+        if (m.author && UUID.test(m.author) && !r.querySelector('a[href*="/cuenta/bloquear/"]')) {
+          var den = r.querySelector('a.denuncia');
+          if (!den) return;
+          var a = document.createElement('a');
+          a.className = 'denuncia';
+          a.rel = 'nofollow';
+          a.href = cuenta('bloquear/' + m.author);
+          a.textContent = T.blockShort;
+          den.parentNode.insertBefore(document.createTextNode(' · '), den.nextSibling);
+          den.parentNode.insertBefore(a, den.nextSibling.nextSibling);
+        }
       });
       var caja = document.querySelector('.resenas');
       if (caja && !caja.querySelector('article:not([hidden])')) caja.hidden = true;
-    }, function () { /* sin red: las reseñas tal cual */ });
+    };
+    sb.rpc('review_viewer_marks', { p_ids: ids.slice(0, 60) }).then(function (res) {
+      if (res && !res.error && Array.isArray(res.data)) { aplica(res.data); return; }
+      deAntes();
+    }, deAntes);
+    function deAntes() {
+      var biz = equipoEl && equipoEl.getAttribute('data-equipo-biz');
+      if (!UUID.test(biz || '')) return;
+      Promise.all([
+        sb.rpc('business_reviews', { p_id: biz, p_limit: 50, p_offset: 0 }),
+        sb.rpc('my_blocks'),
+      ]).then(function (rs) {
+        var filas = (rs[0] && rs[0].data) || [];
+        var bloqueados = ((rs[1] && rs[1].data && rs[1].data.blocks) || []).map(function (p) { return p.id; });
+        aplica(filas.filter(function (f) { return porId[f.id]; }).map(function (f) {
+          var autor = UUID.test(f.user_id || '') && f.user_id !== '00000000-0000-0000-0000-000000000000' ? f.user_id : null;
+          return { id: f.id, mine: !!f.is_mine, blocked: !!autor && bloqueados.indexOf(autor) >= 0, author: f.is_mine ? null : autor };
+        }));
+      }, function () { /* sin red: las reseñas tal cual */ });
+    }
+  }
+
+  function quitaBloquear(r) {
+    var b = r.querySelector('a[href*="/cuenta/bloquear/"]');
+    if (b) { var sep = b.previousSibling; if (sep && sep.nodeType === 3) sep.textContent = ''; b.remove(); }
   }
 
   // ── Explorar y Descubre: «Van mis amigos» ───────────────────────────────

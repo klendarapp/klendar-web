@@ -1129,7 +1129,7 @@ export async function businessPage(param, lang, search = '') {
         days: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
         news: 'Novedades', reviews: 'Reseñas', write: 'Escribir una reseña', noReviews: 'Todavía no hay reseñas. ¿Has estado? Sé la primera persona.',
         reviewsFailed: 'No se han podido cargar las reseñas.', retry: 'Reintentar',
-        user: 'Usuario de Klendar', report: 'Denunciar', reportShort: 'Denunciar', editBiz: 'Editar ficha', myBiz: 'Ir al panel', block: 'Bloquear', reportBiz: 'Denunciar este negocio', menuPhotos: 'Fotos de la carta',
+        user: 'Usuario de Klendar', personUser: 'Persona usuaria', replyOlder: 'Respondió a una versión anterior de la reseña.', report: 'Denunciar', reportShort: 'Denunciar', editBiz: 'Editar ficha', myBiz: 'Ir al panel', block: 'Bloquear', reportBiz: 'Denunciar este negocio', menuPhotos: 'Fotos de la carta',
         verifiedCustomer: 'Cliente verificado',
         verifiedWhat: 'Ha canjeado algo en este negocio con Klendar: una oferta, un evento, un premio de sellos, un regalo de cumpleaños o algo que el negocio le dio con «Dar en el momento». Lo comprobamos con lo que el propio negocio ha validado o dado en el local.',
         howReviews: 'Cómo funcionan las reseñas',
@@ -1185,7 +1185,7 @@ export async function businessPage(param, lang, search = '') {
         days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
         news: 'News', reviews: 'Reviews', write: 'Write a review', noReviews: 'No reviews yet. Been here? Be the first.',
         reviewsFailed: "We couldn't load the reviews.", retry: 'Try again',
-        user: 'Klendar user', report: 'Report', reportShort: 'Report', editBiz: 'Edit page', myBiz: 'Go to the dashboard', block: 'Block', reportBiz: 'Report this business', menuPhotos: 'Photos of the menu',
+        user: 'Klendar user', personUser: 'Anonymous user', replyOlder: 'Replied to an earlier version of the review.', report: 'Report', reportShort: 'Report', editBiz: 'Edit page', myBiz: 'Go to the dashboard', block: 'Block', reportBiz: 'Report this business', menuPhotos: 'Photos of the menu',
         verifiedCustomer: 'Verified customer',
         verifiedWhat: "They've redeemed something at this business with Klendar: an offer, an event, a stamp reward, a birthday gift or something the business gave them with “Give on the spot”. We check it against what the business itself validated or gave at the venue.",
         howReviews: 'How reviews work',
@@ -1405,18 +1405,30 @@ export async function businessPage(param, lang, search = '') {
           ${p.image_url ? miniatura(p.image_url, { grupo: `novedad-${p.id}`, clase: 'nov-media', etiqueta: S.news, lang, ancho: 900, alto: 600 }) : ''}
           <a class="denuncia" href="${cuenta(lang, `denunciar/post/${encodeURIComponent(p.id)}`)}" rel="nofollow">${S.report}</a>
         </article>`;
-  const resenaHtml = (r) => `<article${isUuid(r.id) ? ` id="resena-${r.id}"` : ''}${isUuid(r.user_id) ? ` data-autor="${r.user_id}"` : ''}>
-          <header>${r.avatar_url ? `<img class="av" src="${esc(r.avatar_url)}" alt="" loading="lazy">` : `<span class="av">${esc((r.display_name || S.user).trim().charAt(0).toUpperCase())}</span>`}
-            <span><b>${esc(r.display_name || S.user)}</b><small class="muted">${esc(fmtWhen(r.created_at, lang, tz))}</small></span>
+  // Una reseña. Sin `data-autor` ni el enlace «Bloquear» (P10, A-21): la
+  // página va en caché y la ve cualquiera; quién la escribió y si se le puede
+  // bloquear lo pone /assets/amigos.js con la sesión (`review_viewer_marks`).
+  // En un sitio sensible sale «Persona usuaria», sin foto ni «Cliente
+  // verificado». La foto de Google no se pide desde aquí (A-53): la inicial
+  // hasta que la base la copia a nuestro almacenamiento.
+  const fotoGoogle = /^https:\/\/lh[3-6]\.googleusercontent\.com\//i;
+  const resenaHtml = (r) => {
+    const anon = r.anonymous === true;
+    const nombre = anon ? S.personUser : (r.display_name || S.user);
+    const foto = !anon && r.avatar_url && !fotoGoogle.test(r.avatar_url) ? r.avatar_url : '';
+    return `<article${isUuid(r.id) ? ` id="resena-${r.id}" data-resena="${r.id}"` : ''}>
+          <header>${foto ? `<img class="av" src="${esc(foto)}" alt="" loading="lazy">` : `<span class="av">${esc(String(nombre).trim().charAt(0).toUpperCase())}</span>`}
+            <span><b>${esc(nombre)}</b><small class="muted">${esc(fmtWhen(r.created_at, lang, tz))}</small></span>
             ${estrellas(Math.max(0, Math.min(5, r.rating | 0)))}</header>
-          ${r.verified ? `<details class="verificado"><summary>${icono('voy', 15)}<span>${S.verifiedCustomer}</span></summary>
+          ${r.verified && !anon ? `<details class="verificado"><summary>${icono('voy', 15)}<span>${S.verifiedCustomer}</span></summary>
             <p>${esc(S.verifiedWhat)} <a href="${rx(en, '/normas', '/en/community-guidelines')}#resenas">${S.howReviews}</a></p></details>` : ''}
           ${r.comment ? `<p>${esc(r.comment)}</p>` : ''}
           ${resenaMedios(r, lang)}
           ${r.reply ? `<div class="respuesta"><header>${icono('negocio', 16)}<b>${esc(S.replyFrom(b.name))}</b>${r.reply_at ? `<small class="muted">${esc(fmtWhen(r.reply_at, lang, tz))}</small>` : ''}</header>
-            <p>${esc(r.reply).replace(/\n/g, '<br>')}</p></div>` : ''}
-          <a class="denuncia" href="${cuenta(lang, `denunciar/review/${encodeURIComponent(r.id)}`)}" rel="nofollow">${S.report}</a>${isUuid(r.user_id) ? ` · <a class="denuncia" href="${cuenta(lang, `bloquear/${r.user_id}`)}" rel="nofollow">${S.block}</a>` : ''}
+            <p>${esc(r.reply).replace(/\n/g, '<br>')}</p>${r.edited_after_reply ? `<p class="muted"><small>${esc(S.replyOlder)}</small></p>` : ''}</div>` : ''}
+          <a class="denuncia" href="${cuenta(lang, `denunciar/review/${encodeURIComponent(r.id)}`)}" rel="nofollow">${S.report}</a>
         </article>`;
+  };
   // «Preguntas»: una contestada (nunca quién preguntó). «A mí también me
   // sirve» lo enseña /assets/preguntas.js con la sesión; sin JavaScript, el
   // número.

@@ -20,6 +20,10 @@ Object.assign(ERRORES, {
   message_too_short: 'Cuéntanos un poco más: al menos 5 caracteres.',
   invalid_rating: 'Elige de una a cinco estrellas.',
   own_business: 'No puedes valorar un negocio en el que trabajas.',
+  // P10 (migración 20261299801700 de la app): 10 reseñas nuevas al día y el
+  // negocio dado de baja.
+  review_daily_limit: 'Hoy ya has escrito 10 reseñas nuevas. Mañana podrás escribir más; las tuyas puedes cambiarlas cuando quieras.',
+  business_closed: 'Este negocio ya no está en Klendar: no se pueden escribir ni cambiar reseñas. La tuya puedes borrarla.',
   // Retirada tras una denuncia (migración 20261299800211 de la app).
   review_removed: 'Retiramos tu reseña de este negocio porque incumplía las Normas de la comunidad. Durante 6 meses no puedes escribir otra; si crees que es un error, escríbenos a info@klendar.app.',
   'Payload too large': 'La foto pesa demasiado. Prueba con otra más pequeña.',
@@ -142,6 +146,8 @@ function destinoWeb(ruta) {
   if (r.startsWith('/profile')) return '/cuenta/ajustes';
   // «Ana está en tus amigos»: tu lista de amigos.
   if (r.startsWith('/friends')) return '/cuenta/amigos';
+  // «Tus reseñas» de la app (P10, A-80).
+  if (r.startsWith('/my-reviews')) return '/cuenta/resenas';
   // «Te invitan a un equipo»: aceptarla o rechazarla.
   if (r.startsWith('/team-invites')) return '/cuenta/invitaciones';
   // «Te han pausado como RRPP», «Vuelves a ser RRPP»: tu lista de ese local.
@@ -2250,14 +2256,116 @@ const IC_MEDIO = {
 };
 const icMedio = (n, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path fill="currentColor" d="${IC_MEDIO[n]}"/></svg>`;
 
+// ── «Tus reseñas» (P10, A-80; como la app) ──────────────────────────────
+// Las que has escrito, con su estado, para cambiarlas o borrarlas. Con una
+// base sin `my_reviews` (prod antes de la migración), las tuyas leídas de la
+// tabla, sin el estado fino.
+const RESENAS_POR_PARTE = 30;
+async function misResenas(ultima) {
+  try {
+    const res = await llamar('my_reviews', {
+      p_limit: RESENAS_POR_PARTE,
+      ...(ultima ? { p_before: ultima.created_at, p_before_id: ultima.id } : {}),
+    });
+    if (res && res.ok === false) throw new Error(amable(res.error || ''));
+    return (res && res.reviews) || [];
+  } catch (e) {
+    if (!/my_reviews|PGRST202|Could not find the function/i.test(String(e?.clave || e?.message || ''))) throw e;
+  }
+  let q = sb.from('reviews').select('id, business_id, rating, comment, created_at, moderation_status, reply, businesses(name, slug, city)')
+    .eq('user_id', YO.id);
+  if (ultima) q = q.lt('created_at', ultima.created_at);
+  const filas = await tabla(q.order('created_at', { ascending: false }).limit(RESENAS_POR_PARTE));
+  return (filas || []).map((r) => ({
+    ...r,
+    business_name: r.businesses?.name, business_slug: r.businesses?.slug, business_city: r.businesses?.city,
+    has_reply: !!r.reply,
+    status: r.moderation_status === 'removed' ? 'removed' : r.moderation_status === 'pending' ? 'moderation' : 'published',
+  }));
+}
+
+RUTAS.resenas = async () => {
+  if (!exigeSesion('resenas')) return;
+  let lista = await misResenas(null);
+  let hayMas = lista.length >= RESENAS_POR_PARTE;
+  const dia = (iso) => fecha(iso, { day: 'numeric', month: 'long' });
+  const estado = (r) => ({
+    published: t('Publicada'),
+    moderation: t('En revisión'),
+    new_account: r.wait_until ? t('Se publica el {fecha}').replace('{fecha}', dia(r.wait_until)) : t('En revisión'),
+    team: t('Oculta: trabajas aquí'),
+    removed: t('Retirada'),
+  }[r.status] || t('Publicada'));
+  const notas = (r) => [
+    r.status === 'removed' && r.removed_until ? t('La retiramos porque incumplía las Normas de la comunidad. Se borra sola el {fecha}.').replace('{fecha}', dia(r.removed_until)) : '',
+    r.status === 'new_account' && r.wait_until ? t('Se publicará el {fecha}: las reseñas de cuentas nuevas esperan 7 días. Si antes canjeas algo aquí, sale en ese momento.').replace('{fecha}', dia(r.wait_until)) : '',
+    r.status === 'moderation' ? t('Solo la ves tú hasta que la revisemos.') : '',
+    r.status === 'team' ? t('No se ve ni cuenta en la nota mientras formes parte del equipo de este negocio.') : '',
+    r.business_closed ? t('El negocio ya no está en Klendar') : '',
+    r.anonymous ? t('Sale sin tu nombre (sitio sensible)') : '',
+    r.has_reply ? t('Con respuesta del negocio') : '',
+  ].filter(Boolean);
+  const tarjeta = (r) => {
+    const editable = !r.business_closed && r.status !== 'removed' && r.status !== 'team';
+    const borrable = r.status !== 'removed';
+    const sitio = `${pre}/b/${encodeURIComponent(r.business_slug || r.business_id)}`;
+    const n = Math.max(0, Math.min(5, Number(r.rating) || 0));
+    return `<article class="aviso resena-mia" data-id="${esc(r.id)}">
+      <h2 class="h3">${r.business_closed ? esc(r.business_name || '') : `<a href="${esc(sitio)}">${esc(r.business_name || '')}</a>`}</h2>
+      <p><span aria-label="${esc(t('{n} de 5 estrellas').replace('{n}', n))}">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span>
+        <small class="muted"> · ${esc(fecha(r.created_at, { day: 'numeric', month: 'short', year: 'numeric' }))} · <b>${esc(estado(r))}</b></small></p>
+      ${r.comment ? `<p>${esc(r.comment)}</p>` : ''}
+      ${notas(r).map((x) => `<p class="muted"><small>${esc(x)}</small></p>`).join('')}
+      <p class="botones">${editable ? `<a class="pill" href="/cuenta/opinar/${esc(r.business_id)}">${esc(t('Cambiar'))}</a>` : ''}
+        ${borrable ? `<button type="button" class="pill peligro" data-borra="${esc(r.business_id)}">${esc(t('Borrar mi reseña'))}</button>` : ''}</p>
+    </article>`;
+  };
+  const pintaLista = () => {
+    pinta(`
+      <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
+      <h1>${esc(t('Tus reseñas'))}</h1>
+      ${lista.length ? `<div class="avisos">${lista.map(tarjeta).join('')}</div>
+        ${hayMas ? `<p><button type="button" class="pill" id="mas">${esc(t('Ver más'))}</button></p>` : ''}`
+    : `<p class="empty">${esc(t('Aún no has escrito ninguna reseña. Las que escribas en la ficha de un sitio saldrán aquí.'))}</p>`}`);
+    $('#mas')?.addEventListener('click', (ev) => ocupado(ev.currentTarget, async () => {
+      const mas = await misResenas(lista[lista.length - 1]);
+      hayMas = mas.length >= RESENAS_POR_PARTE;
+      lista = lista.concat(mas);
+      pintaLista();
+    }));
+    document.querySelectorAll('[data-borra]').forEach((b) => b.addEventListener('click', async () => {
+      const ok = await confirma({
+        titulo: t('¿Borrar tu reseña?'),
+        texto: t('Se borran también sus fotos y vídeos. No se puede deshacer.'),
+        aceptar: t('Borrar'), peligro: true, cancelar: t('Mantenerla'),
+      });
+      if (!ok) return;
+      const negocio = b.getAttribute('data-borra');
+      ocupado(b, async () => {
+        const res = await llamar('delete_my_review', { p_business: negocio });
+        if (!res || res.ok !== true) throw new Error(amable(res?.error || ''));
+        const ficheros = Array.isArray(res.files) ? res.files : [];
+        if (ficheros.length) await sb.storage.from('business-images').remove(ficheros).catch(() => {});
+        lista = lista.filter((r) => r.business_id !== negocio);
+        pintaLista();
+        toast(t('Reseña borrada.'));
+      });
+    }));
+  };
+  pintaLista();
+};
+
 RUTAS.opinar = async ([id], params) => {
   if (!exigeSesion(`opinar/${id}`)) return;
-  const [fila, propia, miNombre] = await Promise.all([
+  const [fila, propia, miNombre, , sensible] = await Promise.all([
     llamar('business_profile', { p_id: id }),
     // La tuya con sus fotos y vídeos; sin `my_review` (base anterior), de la lista.
     llamar('my_review', { p_business: id }).catch(() => undefined),
     nombrePublico(),
     limitesMedios(),
+    // Sitio sensible (P10, A-21): saldrá como «Persona usuaria». Sin la
+    // función o sin red, como siempre.
+    llamar('business_is_sensitive', { p_business: id }).then((x) => x === true).catch(() => false),
   ]);
   const b = Array.isArray(fila) ? fila[0] : fila;
   if (!b) { pinta(pantallaVacia({ icono: 'storefront', titulo: t('Ese sitio ya no está en Klendar.'), h: 'h1', botones: botonTuCuenta() })); return; }
@@ -2295,8 +2403,11 @@ RUTAS.opinar = async ([id], params) => {
         <p class="muted pie-form">${esc(t('Hasta 6 fotos y vídeos; cada vídeo, de 30 segundos como mucho. Les quitamos dónde se hicieron y con qué móvil.'))}</p>
         <p class="sr" id="mVivo" aria-live="polite"></p>
       </fieldset>
-      ${miNombre === null ? campoNombrePublico() : ''}
-      <p class="muted">${esc(t('Tu nombre y tu foto de perfil salen junto a la reseña. Sigue las normas de la comunidad: sin insultos ni datos de nadie.'))}</p>
+      ${miNombre === null && !sensible ? campoNombrePublico() : ''}
+      <p class="muted">${esc(sensible
+    ? t('Es un sitio sensible: tu reseña saldrá como «Persona usuaria», sin tu nombre ni tu foto de perfil y sin «Cliente verificado». No subas fotos en las que se te reconozca.')
+    : t('Tu nombre y tu foto de perfil salen junto a la reseña. Sigue las normas de la comunidad: sin insultos ni datos de nadie.'))}</p>
+      ${mia.team ? `<p class="muted nota">${esc(t('No se ve ni cuenta en la nota mientras formes parte del equipo de este negocio.'))}</p>` : ''}
       <p class="muted" id="avisoIaResena" hidden>${esc(t('El negocio puede usar una IA para prepararte una respuesta: se envía el texto de tu reseña, sin tu nombre. Puedes evitarlo en Ajustes.'))}</p>
       <p class="err" id="err" role="alert"></p>
       <button class="pill accent" id="publicar">${esc(t('Publicar'))}</button>
@@ -2485,6 +2596,17 @@ RUTAS.opinar = async ([id], params) => {
       });
       medios.forEach((m) => { if (m.local) URL.revokeObjectURL(m.local); });
       publicada = true;
+      // Cuenta de menos de 7 días (P10, A-71): se publica ese día.
+      if (res && res.wait_until && !res.moderation) {
+        hecho({
+          titulo: t('Reseña guardada'),
+          texto: t('Se publicará el {fecha}: las reseñas de cuentas nuevas esperan 7 días. Si antes canjeas algo aquí, sale en ese momento.')
+            .replace('{fecha}', fecha(res.wait_until, { day: 'numeric', month: 'long' })),
+          volver: `${pre}/b/${encodeURIComponent(id)}#resenas`, volverTxt: t('Volver al sitio'),
+          lista: '/cuenta/resenas', listaTxt: t('Tus reseñas'),
+        });
+        return;
+      }
       // Con lenguaje ofensivo queda en revisión: hasta entonces solo la ves tú.
       const enRevision = res && typeof res === 'object' && 'in_review' in res ? Boolean(res.in_review)
         : (await tabla(sb.from('reviews').select('moderation_status')
