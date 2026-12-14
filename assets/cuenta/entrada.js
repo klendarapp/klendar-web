@@ -372,7 +372,7 @@ RUTAS.entrada = async ([id]) => {
   // El negocio lo ha cancelado (P05, A-149; migración 20261299801030 de la
   // app): se dice y no se añaden más. Sin la migración no viene.
   const cancelada = !borrado && mias.some((x) => x.offer_cancelled === true);
-  const puede = encendido && !pasada && !borrado && !cancelada && vivas.length < 10 && (mias.length > 0 || (conEnlace && of?.kind === 'future_event'));
+  const puede = encendido && !pasada && !cancelada && !borrado && vivas.length < 10 && (mias.length > 0 || (conEnlace && of?.kind === 'future_event'));
   if (!mias.length && !of) {
     pinta(pantallaVacia({ icono: 'link', titulo: t('Esta publicación ya no está disponible.'), h: 'h1', botones: botonTuCuenta() }));
     return;
