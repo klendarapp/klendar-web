@@ -377,11 +377,43 @@ async function llamar(fn, args = {}) {
   // Cortada por el tope de 25 s (`KL_FETCH_CON_TOPE`): supabase-js lo dice en
   // `details`, y el `message` puede llegar vacío según el navegador.
   if (res.error && /Request was aborted/.test(res.error.details || '')) throw falla('timed out');
+  // Suspendida hasta una fecha, cerrada o «sin denuncias» hasta una fecha
+  // (P03 · A-27): la base pone el fin en `details`. Sin P03, como antes.
+  const conFecha = res.error && sancionConFecha(res.error.message, res.error.details);
+  if (conFecha) throw Object.assign(new Error(apuntaAviso(res.error.message, conFecha)), { clave: String(res.error.message), datos: { until: res.error.details } });
   // Un 5xx sin texto útil (la base o la red de Supabase caídas).
   if (res.error) throw falla(res.error.message || (res.status >= 500 ? 'server_error' : ''));
   const d = res.data;
   if (d && typeof d === 'object' && !Array.isArray(d) && d.ok === false) throw falla(d.error, d);
   return d;
+}
+
+/** «Hasta el 21 de diciembre a las 20:30» (hora de Madrid). */
+function sancionCuando(iso) {
+  return {
+    dia: fecha(iso, { day: 'numeric', month: 'long', year: 'numeric' }),
+    hora: fecha(iso, { hour: '2-digit', minute: '2-digit' }),
+  };
+}
+/** El error de una cuenta suspendida, cerrada o «sin denuncias», con su
+ * fecha (P03); null si no lo es o no trae fecha (base sin P03). */
+function sancionConFecha(msg, detalle) {
+  const m = String(msg || '');
+  const d = String(detalle || '');
+  if (m.includes('account_suspended') && d === 'ban') {
+    return t('Tu cuenta está cerrada: ya no puedes reservar, canjear, publicar, reseñar ni denunciar. Si crees que es un error, escribe a info@klendar.app.');
+  }
+  if (!/^\d{4}-\d{2}-\d{2}T/.test(d)) return null;
+  const { dia, hora } = sancionCuando(d);
+  if (m.includes('account_suspended')) {
+    return t('Tu cuenta está suspendida hasta el {fecha} a las {hora}: hasta entonces no puedes reservar, canjear, publicar, reseñar ni denunciar. Lo que ya tenías reservado sigue en pie.')
+      .replace('{fecha}', dia).replace('{hora}', hora);
+  }
+  if (m.includes('reports_blocked')) {
+    return t('No tramitamos denuncias desde tu cuenta hasta el {fecha} a las {hora}. Lo ilegal y grave puedes denunciarlo sin cuenta desde klendar.app.')
+      .replace('{fecha}', dia).replace('{hora}', hora);
+  }
+  return null;
 }
 
 /** El mismo patrón de correo que la app (AuthForm.email). */
@@ -1223,6 +1255,7 @@ RUTAS[''] = async () => {
 
     <div id="aviso-permiso-ia"></div>
     <div id="aviso-retenido"></div>
+    <div id="aviso-sancion"></div>
     <div id="aviso-correo"></div>
 
     <!-- Lo que más se usa, en filas como «Negocio» y «Preferencias» y en el
@@ -1278,6 +1311,8 @@ RUTAS[''] = async () => {
   cuantoSigues().then((n) => { const caja = $('#sigues-n'); if (caja && n != null) caja.textContent = ` · ${n}`; });
   if (typeof pintaAhorroFila === 'function') pintaAhorroFila();
   $('#legal').onclick = abreLegal;
+  // Una sanción en vigor: hasta cuándo, el motivo y «Pedir revisión» (P03).
+  sancionAvisoPortada($('#aviso-sancion'));
   // Su correo nos devuelve los mensajes: que lo revise o lo cambie.
   correoAvisoPortada($('#aviso-correo'));
   // Lo que has subido y el filtro ha retenido («Lo estamos revisando»).

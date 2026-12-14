@@ -3,6 +3,10 @@
 'use strict';
 
 const I18N = makeI18N({
+  // P03 · sanciones (14-12)
+  "Pausado por Klendar hasta el {fecha}": "Paused by Klendar until {fecha}",
+  "Tu cuenta está suspendida hasta el {fecha} y el negocio no se ve mientras tanto. Ese día vuelve a verse solo.": "Your account is suspended until {fecha} and the business isn’t shown meanwhile. On that day it will be shown again on its own.",
+  "Klendar ha pausado el negocio por una suspensión de la cuenta del propietario. Mientras tanto no se ve; ese día vuelve a verse solo.": "Klendar has paused the business because the owner’s account is suspended. Meanwhile it isn’t shown; on that day it will be shown again on its own.",
   // P07 · equipo, alta del negocio y traspaso (14-12)
   "valida códigos y bonos, da sellos y usos de bono (también con «Dar en el momento»), lleva la cola, los encargos y la puerta, y ve las cifras (sin importes) y las reseñas.": "validates codes and passes, gives stamps and pass uses (also with “Give on the spot”), runs the queue, pre-orders and the door, and sees the numbers (without amounts) and reviews.",
   "además publica, edita la ficha y las herramientas, da «algo del momento» e invita o quita empleados.": "also publishes, edits the page and the tools, gives “Something on the spot” and invites or removes staff.",

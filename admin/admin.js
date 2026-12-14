@@ -252,6 +252,10 @@ const RPC_ERRORS = {
   free_end_too_soon: 'El «Gratis de lanzamiento» se avisa con un mes: pon un fin dentro de 30 días como pronto (alargar uno ya avisado sí se puede).',
   block_from_too_soon: 'El bloqueo tiene que empezar con margen para los avisos de 7 días y 1 día: elige un día más tarde.',
   stripe_managed: 'Este negocio paga con tarjeta (Stripe): cancela antes su suscripción en Stripe o desde su panel.', invalid_config: 'Algún ajuste del cobro no es válido (días o ids de Stripe).', invalid_tiers: 'El precio no es válido.', one_price_per_location: 'Un solo precio por local: sin escalera (los descuentos, con un código en Stripe).', invalid_price_id: 'Ese id de precio de Stripe no es válido (price_…).',
+  // P03 · A-28: antes de suspender (o «sin denuncias»), un aviso de menos de 12 meses, salvo lo grave.
+  warning_required: 'Antes hace falta un aviso de menos de 12 meses. Sin aviso previo solo se puede con «Contenido ilegal», «Fraude o trampas» o «Acoso o amenazas».',
+  bad_reason_code: 'Elige un motivo de la lista.', bad_days: 'De 7 a 30 días.', bad_kind: 'Ese tipo de sanción no existe.',
+  already_suspended: 'Ya tiene una suspensión o un cierre en vigor.', already_no_reports: 'Ya tiene «Sin denuncias» en vigor.',
   not_found: 'No encontrado.', invalid_type: 'Tipo de cuenta no válido.', invalid_birth_date: 'Esa fecha de nacimiento no es válida.', account_suspended: 'Tu cuenta está suspendida. Si crees que es un error, escríbenos a info@klendar.app.',
 };
 
@@ -3447,6 +3451,9 @@ async function userDetail(v, id) {
   // Sanciones con escala y fecha de fin (TANDA 2, migración 20261299800000
   // de la app; sin ella, null y queda el «Suspender…» de siempre).
   const sanciones = await rpc('admin_user_sanctions', { p_user: id }).catch(() => null);
+  // P03 (migración 20261299801300 de la app): motivo de la lista, «Anular» y
+  // la regla del aviso previo. Sin ella (prod antes de subirla), como antes.
+  const p03 = !!(sanciones && 'has_live_warning' in sanciones);
   const u = d.user;
   if (!u) throw noEncontrado('Usuario no encontrado.');
   const prefs = d.notification_prefs;
@@ -3468,7 +3475,7 @@ async function userDetail(v, id) {
       </div>
     </div>
     ${u.banned_reason ? `<div class="card"><b>Motivo de la suspensión:</b> ${esc(u.banned_reason)}</div>` : ''}
-    ${sanciones ? tarjetaSanciones(sanciones, u) : ''}
+    ${sanciones ? tarjetaSanciones(sanciones, u, p03) : ''}
     ${(pausas || []).length ? tarjetaPausas(pausas.map((x) => ({ ...x, owner_banned_at: u.banned_at })), false) : ''}
     <div class="grid2">
       <div class="card"><h2>Cuenta</h2><dl class="kv">
@@ -3503,10 +3510,14 @@ async function userDetail(v, id) {
       <div class="card"><h2>Últimas notificaciones</h2>${d.notifications.length ? `<ul style="margin:0;padding-left:18px;font-size:14px">${d.notifications.map((n) => `<li>${esc(n.title)} <span class="muted small">· ${esc(tipoAviso(n.kind))} · ${ago(n.created_at)}${n.read_at ? (en ? ' · read' : ' · leída') : ''}</span></li>`).join('')}</ul>` : '<p class="muted">Ninguna.</p>'}</div>
       <div class="card"><h2>Registro de cambios</h2>${auditList(d.audit)}</div>
     </div>
-    ${zonaDelicada(`<button class="btn ${u.banned_at ? 'ok' : 'bad ghost'}" data-a="ban">${u.banned_at ? 'Reactivar cuenta…' : 'Suspender…'}</button>
-      <button class="btn bad" data-a="delete">Eliminar cuenta…</button>`, en
-      ? '<b>Suspend</b> asks for a reason, which they receive with how to appeal; it can be lifted at any time. <b>Delete</b> can’t be undone: you type DELETE and confirm your password.'
-      : '<b>Suspender</b> pide un motivo, que le llega con la vía de recurso; se puede levantar cuando quieras. <b>Eliminar</b> no se puede deshacer: pide escribir ELIMINAR y tu contraseña.')}`;
+    ${zonaDelicada(`${u.banned_at ? `<button class="btn ok" data-a="ban">${en ? 'Reactivate account…' : 'Reactivar cuenta…'}</button>` : (sanciones ? '' : '<button class="btn bad ghost" data-a="ban">Suspender…</button>')}
+      <button class="btn bad" data-a="delete">Eliminar cuenta…</button>`, sanciones
+      ? (en
+        ? 'Warnings, suspensions and closures are in <b>Sanctions</b> (“Sanction…”), with a reason from the list. <b>Delete</b> can’t be undone: you type DELETE and confirm your password.'
+        : 'Avisos, suspensiones y cierres, en <b>Sanciones</b> («Sancionar…»), con un motivo de la lista. <b>Eliminar</b> no se puede deshacer: pide escribir ELIMINAR y tu contraseña.')
+      : (en
+        ? '<b>Suspend</b> asks for a reason, which they receive with how to appeal; it can be lifted at any time. <b>Delete</b> can’t be undone: you type DELETE and confirm your password.'
+        : '<b>Suspender</b> pide un motivo, que le llega con la vía de recurso; se puede levantar cuando quieras. <b>Eliminar</b> no se puede deshacer: pide escribir ELIMINAR y tu contraseña.'))}`;
   $$('[data-delreview]').forEach((btn) => { btn.onclick = () => esperando(btn, () => deleteReview(btn.dataset.delreview)); });
   $$('[data-a]').forEach((btn) => { btn.onclick = () => esperando(btn, async () => {
     try {
@@ -3514,6 +3525,7 @@ async function userDetail(v, id) {
       if (a === 'ban') {
         if (u.banned_at) {
           if (!await confirmDlg(en ? 'Reactivate account' : 'Reactivar cuenta', en ? 'They will be able to use Klendar normally again (redeem, review, report, join a team…).' : 'Podrá volver a usar Klendar con normalidad (canjear, reseñar, denunciar, entrar en un equipo…).', { submit: en ? 'Reactivate' : 'Reactivar' })) return;
+          // Con P03 avisa «Hemos revisado tu caso y quitado la sanción».
           await rpc('admin_set_user_ban', { p_id: u.id, p_banned: false });
           toast((pausas || []).length
             ? (en ? 'Account reactivated. Their businesses are still paused: decide below whether to reopen them.' : 'Cuenta reactivada. Sus negocios siguen en pausa: decide abajo si los reabres.')
@@ -3527,9 +3539,12 @@ async function userDetail(v, id) {
       }
       if (a === 'sancion') {
         const next = sanciones?.next || 'warning';
-        const r = await modal({ title: en ? 'Sanction' : 'Sancionar', intro: en
+        const r = await modal({ title: en ? 'Sanction' : 'Sancionar', intro: (en
           ? 'Step by step: warning → temporary suspension (7 to 30 days) → closure. They get the reason and how to ask for a review. A temporary suspension blocks like the usual one and pauses their businesses; it is lifted on its own on the date and the businesses are shown again. “No reports” is for repeated unfounded reports, after a warning.'
-          : 'De menos a más: aviso → suspensión temporal (de 7 a 30 días) → cierre. Le llega el motivo y cómo pedir que se revise. La suspensión temporal bloquea como la de siempre y pausa sus negocios; se levanta sola en su fecha y los negocios vuelven a verse. «Sin denuncias», para denuncias sin fundamento repetidas, tras un aviso.',
+          : 'De menos a más: aviso → suspensión temporal (de 7 a 30 días) → cierre. Le llega el motivo y cómo pedir que se revise. La suspensión temporal bloquea como la de siempre y pausa sus negocios; se levanta sola en su fecha y los negocios vuelven a verse. «Sin denuncias», para denuncias sin fundamento repetidas, tras un aviso.')
+          + (p03 ? (en
+            ? ' Suspension and “no reports” need a warning in the last 12 months, except for illegal content, fraud or harassment. What they had already booked stays valid during a suspension; a <b>closure</b> cancels their unused bookings and codes, and annulling it later doesn’t bring them back.'
+            : ' La suspensión y «Sin denuncias» piden un aviso de menos de 12 meses, salvo contenido ilegal, fraude o acoso. Durante una suspensión lo que ya tenía reservado sigue valiendo; el <b>cierre</b> anula sus reservas y códigos sin usar, y anularlo después no los devuelve.') : ''),
         fields: [
           { name: 'kind', label: en ? 'What' : 'Qué', type: 'select', value: next, options: [
             ['warning', en ? 'Warning' : 'Aviso'],
@@ -3538,18 +3553,39 @@ async function userDetail(v, id) {
             ['no_reports', en ? 'No reports for some days' : 'Sin denuncias unos días'],
           ] },
           { name: 'days', label: en ? 'Days (7 to 30; suspension and no reports)' : 'Días (de 7 a 30; suspensión y sin denuncias)', type: 'number', value: 7 },
-          { name: 'reason', label: en ? 'Reason (they receive it)' : 'Motivo (lo recibe)', type: 'textarea', required: true },
+          ...(p03 ? [
+            { name: 'code', label: en ? 'Reason (they receive it translated)' : 'Motivo (lo recibe en su idioma)', type: 'select', value: 'offensive', options: MOTIVOS_SANCION.map(([k, es_, en_]) => [k, en ? en_ : es_]) },
+            { name: 'reason', label: en ? 'Note (optional; required with “Another reason”; they receive it as written)' : 'Nota (opcional; obligatoria con «Otro motivo»; la recibe tal cual)', type: 'textarea' },
+          ] : [
+            { name: 'reason', label: en ? 'Reason (they receive it)' : 'Motivo (lo recibe)', type: 'textarea', required: true },
+          ]),
         ], submit: en ? 'Sanction' : 'Sancionar', danger: true });
         if (!r) return;
         const dias = ['suspension', 'no_reports'].includes(r.kind) ? Number(r.days) : null;
         if (dias !== null && !(dias >= 7 && dias <= 30)) throw new Error(en ? 'From 7 to 30 days.' : 'De 7 a 30 días.');
-        await rpc('admin_sanction_user', { p_user: u.id, p_kind: r.kind, p_reason: r.reason, p_days: dias });
+        await rpc('admin_sanction_user', p03
+          ? { p_user: u.id, p_kind: r.kind, p_reason: (r.reason || '').trim() || null, p_days: dias, p_reason_code: r.code }
+          : { p_user: u.id, p_kind: r.kind, p_reason: r.reason, p_days: dias });
         toast(en ? 'Done: they have been told' : 'Hecho: se le ha avisado');
       }
       if (a === 'liftsancion') {
-        if (!await confirmDlg(en ? 'Lift' : 'Quitar', en ? 'They will be able to send reports again.' : 'Podrá volver a enviar denuncias.', { submit: en ? 'Lift' : 'Quitar' })) return;
+        const k = btn.dataset.kind;
+        const texto = k === 'no_reports'
+          ? (en ? 'They will be able to send reports again. They get “We have reviewed your case and lifted the sanction”.' : 'Podrá volver a enviar denuncias. Le llega «Hemos revisado tu caso y quitado la sanción».')
+          : (en ? 'Their account works again and they get “We have reviewed your case and lifted the sanction”. Their businesses stay paused: decide below whether to reopen them.' : 'La cuenta vuelve a funcionar y le llega «Hemos revisado tu caso y quitado la sanción». Sus negocios siguen en pausa: decide abajo si los reabres.');
+        if (!await confirmDlg(en ? 'Lift' : 'Quitar', texto, { submit: en ? 'Lift' : 'Quitar' })) return;
         await rpc('admin_lift_sanction', { p_id: btn.dataset.id });
         toast(en ? 'Lifted' : 'Quitada');
+      }
+      // P03 · A-29: «Anular (fue un error)»: no cuenta para la escala y se le dice.
+      if (a === 'anularsancion') {
+        const r = await modal({ title: en ? 'Annul (it was a mistake)' : 'Anular (fue un error)', intro: en
+          ? 'It no longer counts for the next step and they get “We have withdrawn a sanction: it was a mistake”. If it was a suspension or closure in force, the account works again and their businesses are shown again. Bookings and codes cancelled by a closure don’t come back. It stays in the log.'
+          : 'Deja de contar para el paso siguiente y le llega «Hemos retirado una sanción: fue un error». Si era una suspensión o un cierre en vigor, la cuenta vuelve a funcionar y sus negocios vuelven a verse. Las reservas y códigos que anuló un cierre no vuelven. Queda en el registro.',
+        fields: [{ name: 'note', label: en ? 'Note for the log (optional; they don’t see it)' : 'Nota para el registro (opcional; no la ve)', type: 'textarea' }], submit: en ? 'Annul' : 'Anular' });
+        if (!r) return;
+        await rpc('admin_annul_sanction', { p_id: btn.dataset.id, p_note: (r.note || '').trim() || null });
+        toast(en ? 'Annulled: they have been told' : 'Anulada: se le ha avisado');
       }
       if (a === 'premium') {
         const r = await modal({ title: 'Premium', intro: 'Sin fecha = quitar premium.', fields: [{ name: 'until', label: 'Premium hasta', type: 'date', value: u.premium_until ? new Date(u.premium_until).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }) : '' }] });
@@ -3615,16 +3651,46 @@ async function userDetail(v, id) {
   }); });
 }
 
-/** Sanciones de la cuenta: historial, denuncias sin fundamento y el paso
- *  siguiente de la escala (aviso → suspensión temporal → cierre). */
-function tarjetaSanciones(x, u) {
+/** Los motivos de la lista (P03 · A-11): código, español, inglés. Los
+ *  mismos que la app y los correos traducen a los 8 idiomas. */
+const MOTIVOS_SANCION = [
+  ['offensive', 'Insultos o contenido ofensivo', 'Insults or offensive content'],
+  ['harassment', 'Acoso o amenazas (grave)', 'Harassment or threats (serious)'],
+  ['illegal_content', 'Contenido ilegal (grave)', 'Illegal content (serious)'],
+  ['fraud', 'Fraude o trampas (grave)', 'Fraud or cheating (serious)'],
+  ['fake_reviews', 'Reseñas o valoraciones falsas', 'Fake reviews or ratings'],
+  ['false_closed', 'Avisos falsos de «Estaba cerrado»', 'False “It was closed” reports'],
+  ['spam', 'Spam o mensajes para molestar', 'Spam or messages meant to annoy'],
+  ['impersonation', 'Hacerse pasar por otra persona o negocio', 'Pretending to be another person or business'],
+  ['unfounded_reports', 'Denuncias sin fundamento repetidas', 'Repeated unfounded reports'],
+  ['other', 'Otro motivo (con nota)', 'Another reason (with a note)'],
+];
+
+/** Sanciones de la cuenta: historial (con lo anulado), denuncias sin
+ *  fundamento y el paso siguiente de la escala (aviso → suspensión temporal →
+ *  cierre). Con P03: el motivo de la lista, «Quitar…» en lo que está en
+ *  vigor y «Anular (fue un error)…» en todo lo no anulado. */
+function tarjetaSanciones(x, u, p03 = false) {
   const en = I18N.lang === 'en';
   const nombre = { warning: en ? 'Warning' : 'Aviso', suspension: en ? 'Temporary suspension' : 'Suspensión temporal', ban: en ? 'Closure' : 'Cierre', no_reports: en ? 'No reports' : 'Sin denuncias' };
-  const filas = (x.rows || []).map((s) => `<li><b>${esc(nombre[s.kind] || s.kind)}</b> <span class="muted small">· ${fmtDate(s.created_at)}${s.ends_at ? ` → ${fmtDate(s.ends_at)}` : ''}${s.lifted_at ? ` · ${en ? 'lifted' : 'levantada'} ${fmtDate(s.lifted_at)}` : ''}${s.live ? ` · <span class="tag warn">${en ? 'in force' : 'en vigor'}</span>` : ''}</span><div class="muted small">${esc(s.reason)}</div>${s.live && s.kind === 'no_reports' ? `<button class="btn sm" data-a="liftsancion" data-id="${esc(s.id)}">${en ? 'Lift…' : 'Quitar…'}</button>` : ''}</li>`).join('');
+  const motivo = (s) => {
+    const m = MOTIVOS_SANCION.find(([k]) => k === s.reason_code);
+    const etiqueta = m ? (en ? m[2] : m[1]).replace(/ \((grave|serious|con nota|with a note)\)$/, '') : (s.reason_code === 'carried' ? (en ? 'From an earlier account with this email' : 'De una cuenta anterior con este correo') : '');
+    const nota = (s.reason || '').trim();
+    return [etiqueta, nota && nota !== s.reason_label ? nota : ''].filter(Boolean).join(' · ');
+  };
+  const fin = (s) => s.annulled_at
+    ? ` · <span class="tag dim">${en ? 'annulled' : 'anulada'} ${fmtDate(s.annulled_at)}</span>${s.annul_note ? ` <span class="muted">(${esc(s.annul_note)})</span>` : ''}`
+    : s.lifted_at ? ` · ${s.end_kind === 'replaced' ? (en ? 'replaced by a closure' : 'sustituida por un cierre') : (en ? 'lifted' : 'levantada')} ${fmtDate(s.lifted_at)}` : '';
+  const filas = (x.rows || []).map((s) => `<li${s.annulled_at ? ' style="opacity:.7"' : ''}><b>${esc(nombre[s.kind] || s.kind)}</b> <span class="muted small">· ${fmtDate(s.created_at)}${s.ends_at ? ` → ${fmtDate(s.ends_at)}` : ''}${fin(s)}${s.live ? ` · <span class="tag warn">${en ? 'in force' : 'en vigor'}</span>` : ''}</span><div class="muted small">${esc(motivo(s))}</div>${
+    (s.live && (p03 || s.kind === 'no_reports') && s.kind !== 'ban') ? `<button class="btn sm" data-a="liftsancion" data-kind="${esc(s.kind)}" data-id="${esc(s.id)}">${en ? 'Lift…' : 'Quitar…'}</button> ` : ''}${
+    (p03 && !s.annulled_at && s.end_kind !== 'replaced') ? `<button class="btn sm ghost" data-a="anularsancion" data-id="${esc(s.id)}">${en ? 'Annul (it was a mistake)…' : 'Anular (fue un error)…'}</button>` : ''}</li>`).join('');
   const n = x.unfounded_reports_90d || 0;
+  const aviso = p03 && !x.has_live_warning
+    ? ` · <span class="tag dim">${en ? 'no warning in 12 months: only a warning, or a serious reason' : 'sin aviso en 12 meses: solo aviso, o un motivo grave'}</span>` : '';
   return `<div class="card"><h2>${en ? 'Sanctions' : 'Sanciones'}</h2>
     ${filas ? `<ul style="margin:0 0 10px;padding-left:18px;font-size:14px">${filas}</ul>` : `<p class="muted" style="margin:0 0 10px">${en ? 'None so far.' : 'Ninguna hasta ahora.'}</p>`}
-    <p class="muted small" style="margin:0 0 10px">${en ? `Unfounded reports in 90 days: ${n}` : `Denuncias sin fundamento en 90 días: ${n}`} · ${en ? 'next step' : 'paso siguiente'}: <b>${esc(nombre[x.next] || x.next)}</b></p>
+    <p class="muted small" style="margin:0 0 10px">${en ? `Unfounded reports in 90 days: ${n}` : `Denuncias sin fundamento en 90 días: ${n}`} · ${en ? 'next step' : 'paso siguiente'}: <b>${esc(nombre[x.next] || x.next)}</b>${aviso}</p>
     ${u.is_admin ? '' : `<button class="btn bad ghost" data-a="sancion">${en ? 'Sanction…' : 'Sancionar…'}</button>`}</div>`;
 }
 

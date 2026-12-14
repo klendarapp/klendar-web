@@ -2,6 +2,29 @@
 'use strict';
 
 const APP_EN = {
+  // P03 · sanciones (14-12)
+  "Tu cuenta está cerrada: ya no puedes reservar, canjear, publicar, reseñar ni denunciar. Si crees que es un error, escribe a info@klendar.app.": "Your account is closed: you can no longer book, redeem, publish, review or report. If you think it’s a mistake, write to info@klendar.app.",
+  "Tu cuenta está suspendida hasta el {fecha} a las {hora}: hasta entonces no puedes reservar, canjear, publicar, reseñar ni denunciar. Lo que ya tenías reservado sigue en pie.": "Your account is suspended until {fecha} at {hora}: until then you can’t book, redeem, publish, review or report. What you had already booked still stands.",
+  "No tramitamos denuncias desde tu cuenta hasta el {fecha} a las {hora}. Lo ilegal y grave puedes denunciarlo sin cuenta desde klendar.app.": "We won’t process reports from your account until {fecha} at {hora}. Serious illegal content can still be reported without an account at klendar.app.",
+  "Cuenta cerrada": "Account closed",
+  "Sin denuncias desde tu cuenta hasta el {fecha} a las {hora}": "No reports from your account until {fecha} at {hora}",
+  "Cuenta suspendida hasta el {fecha} a las {hora}": "Account suspended until {fecha} at {hora}",
+  "Ya no puedes reservar, canjear, publicar, reseñar ni denunciar. Puedes seguir entrando para descargar tus datos o eliminar la cuenta.": "You can no longer book, redeem, publish, review or report. You can still log in to download your data or delete the account.",
+  "Lo demás sigue igual. Lo ilegal y grave puedes denunciarlo sin cuenta desde klendar.app.": "Everything else stays the same. Serious illegal content can still be reported without an account at klendar.app.",
+  "Hasta entonces no puedes reservar, canjear, publicar, reseñar ni denunciar. Lo que ya tenías reservado sigue en pie. Ese día la cuenta vuelve a funcionar sola.": "Until then you can’t book, redeem, publish, review or report. What you had already booked still stands. On that day your account will work again on its own.",
+  "Motivo: {motivo}": "Reason: {motivo}",
+  "Puedes pedir que lo revise una persona en 6 meses en info@klendar.app; también puedes acudir a los tribunales.": "You can ask for a person to review it within 6 months at info@klendar.app; you can also go to the courts.",
+  "Pedir revisión": "Ask for a review",
+  "Klendar · pedir que revisen la sanción de mi cuenta": "Klendar · review the sanction on my account",
+  "Insultos o contenido ofensivo": "Insults or offensive content",
+  "Acoso o amenazas": "Harassment or threats",
+  "Fraude o trampas": "Fraud or cheating",
+  "Reseñas o valoraciones falsas": "Fake reviews or ratings",
+  "Avisos falsos de «Estaba cerrado»": "False “It was closed” reports",
+  "Spam o mensajes para molestar": "Spam or messages meant to annoy",
+  "Hacerse pasar por otra persona o negocio": "Pretending to be another person or business",
+  "Denuncias sin fundamento repetidas": "Repeated unfounded reports",
+  "Sanción de una cuenta anterior con este correo": "A sanction on an earlier account with this email",
   // P07 · equipo, alta del negocio y traspaso (14-12)
   "Además, podrás publicar, editar la ficha y las herramientas, dar «algo del momento» e invitar o quitar empleados.": "You’ll also be able to publish, edit the page and the tools, give “Something on the spot” and invite or remove staff.",
   "Podrás validar códigos y bonos, dar sellos y llevar la cola, los encargos y la puerta.": "You’ll be able to validate codes and passes, give stamps and run the queue, pre-orders and the door.",

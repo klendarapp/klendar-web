@@ -542,6 +542,13 @@ const I18N = makeI18N({
     "Solo cuentas dadas de alta como administradoras.": "Only accounts registered as administrators.",
   // ── Errores del servidor y confirmaciones ─────────────────────────────
   "No se puede suspender a un administrador.": "An administrator can't be suspended.",
+  // P03 · sanciones (admin.js, RPC_ERRORS)
+  "Antes hace falta un aviso de menos de 12 meses. Sin aviso previo solo se puede con «Contenido ilegal», «Fraude o trampas» o «Acoso o amenazas».": "A warning in the last 12 months is needed first. Without one, only with “Illegal content”, “Fraud or cheating” or “Harassment or threats”.",
+  "Elige un motivo de la lista.": "Choose a reason from the list.",
+  "De 7 a 30 días.": "From 7 to 30 days.",
+  "Ese tipo de sanción no existe.": "That kind of sanction doesn't exist.",
+  "Ya tiene una suspensión o un cierre en vigor.": "They already have a suspension or closure in force.",
+  "Ya tiene «Sin denuncias» en vigor.": "They already have “No reports” in force.",
   // ── Condiciones para negocios (admin/condiciones.js) ──────────────
   "El identificador es la fecha de publicación (AAAA-MM-DD), y si hay dos el mismo día, con un sufijo: 2026-11-02-b.": "The identifier is the publication date (YYYY-MM-DD) and, if there are two on the same day, a suffix: 2026-11-02-b.",
   "Faltan las fechas.": "The dates are missing.",

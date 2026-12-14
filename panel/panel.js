@@ -2203,7 +2203,15 @@ function avisoCerrado() {
  *  hasta cuándo, el motivo (a quien toca) y qué hacer. Como la app. */
 function avisoKlendar(n) {
   const dia = n.delete_at ? diaLargoFecha(n.delete_at) : '';
-  const [icono, titulo, texto] = n.kind === 'leaving'
+  // P03 · A-30: pausado porque Klendar ha suspendido la cuenta del
+  // propietario hasta una fecha (antes salía «Cerrado hasta nuevo aviso»).
+  const hasta = n.until ? new Intl.DateTimeFormat(LOC(), { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }).format(new Date(n.until)) : '';
+  const [icono, titulo, texto] = n.kind === 'paused'
+    ? ['schedule', I18N.t('Pausado por Klendar hasta el {fecha}').replace('{fecha}', hasta),
+      n.is_owner
+        ? I18N.t('Tu cuenta está suspendida hasta el {fecha} y el negocio no se ve mientras tanto. Ese día vuelve a verse solo.').replace('{fecha}', hasta)
+        : I18N.t('Klendar ha pausado el negocio por una suspensión de la cuenta del propietario. Mientras tanto no se ve; ese día vuelve a verse solo.')]
+    : n.kind === 'leaving'
     ? ['event_busy', I18N.t('Este negocio deja Klendar el {fecha}').replace('{fecha}', dia),
       I18N.t('Hasta ese día sigue a la vista y funcionando. Ya no se pueden vender bonos nuevos, sumar a nadie al equipo ni publicar nada para después de esa fecha.')]
     : n.kind === 'suspended'
@@ -2216,13 +2224,13 @@ function avisoKlendar(n) {
   return `<div class="help aviso-klendar" role="status" data-aviso-klendar="${esc(n.kind)}"><b>${ms(icono)} ${esc(titulo)}</b>
     <p style="margin:6px 0 0">${esc(texto)}</p>
     ${n.reason ? `<p style="margin:6px 0 0">${esc(I18N.t('Motivo:'))} <span translate="no">${esc(n.reason)}</span></p>` : ''}
-    <p class="botones-iguales" style="margin:10px 0 0">${n.is_owner && n.kind !== 'deactivated'
+    <p class="botones-iguales" style="margin:10px 0 0">${n.is_owner && (n.kind === 'leaving' || n.kind === 'suspended')
       ? `<a class="btn sm" href="/panel/baja">${ms('download')}${esc(I18N.t('Ver la baja y descargar los datos'))}</a> ` : ''}<a class="btn sm" href="mailto:info@klendar.app?subject=${asunto}&body=${cuerpo}">${ms('mail')}${esc(I18N.t('Pedir que lo revisemos'))}</a></p></div>`;
 }
 
 /** `business_klendar_notice` (null si no hay nada o sin la migración). */
 const avisoKlendarDe = () => rpc('business_klendar_notice', { p_business: BIZ.id })
-  .then((n) => (n && ['leaving', 'suspended', 'deactivated'].includes(n.kind) ? n : null), () => null);
+  .then((n) => (n && (['leaving', 'suspended', 'deactivated'].includes(n.kind) || (n.kind === 'paused' && n.until)) ? n : null), () => null);
 
 /** Pago pendiente del plan (aún en el margen): una línea y a «Tu plan». */
 function avisoCobro() {

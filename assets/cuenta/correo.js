@@ -269,3 +269,55 @@ async function cuentaVivaLineas() {
   lineas.bonos = (v.passes || []).length > 0;
   return lineas;
 }
+
+// ── Sanciones (P03 · A-29) ────────────────────────────────────────────────
+/** Los motivos de la lista (los mismos que la app, el admin y los correos). */
+const SANCION_MOTIVOS = {
+  offensive: 'Insultos o contenido ofensivo',
+  harassment: 'Acoso o amenazas',
+  illegal_content: 'Contenido ilegal',
+  fraud: 'Fraude o trampas',
+  fake_reviews: 'Reseñas o valoraciones falsas',
+  false_closed: 'Avisos falsos de «Estaba cerrado»',
+  spam: 'Spam o mensajes para molestar',
+  impersonation: 'Hacerse pasar por otra persona o negocio',
+  unfounded_reports: 'Denuncias sin fundamento repetidas',
+  carried: 'Sanción de una cuenta anterior con este correo',
+  other: 'Otro motivo',
+};
+
+/** En la portada: «Cuenta suspendida hasta el X a las HH:MM» (o «Cuenta
+ * cerrada», o «Sin denuncias desde tu cuenta hasta…»), el motivo, qué se
+ * puede hacer y «Pedir revisión». Nada sin sanción, sin red o contra una
+ * base sin P03 (`my_sanctions` no existe). Como la franja de la app. */
+async function sancionAvisoPortada(caja) {
+  if (!caja) return;
+  let lista = null;
+  try { lista = await llamar('my_sanctions', {}); } catch { return; }
+  if (!Array.isArray(lista) || !lista.length || !caja.isConnected) return;
+  const orden = { ban: 0, suspension: 1, no_reports: 2 };
+  const s = [...lista].sort((a, b) => (orden[a.kind] ?? 3) - (orden[b.kind] ?? 3))[0];
+  const { dia, hora } = s.ends_at ? sancionCuando(s.ends_at) : { dia: '', hora: '' };
+  const titulo = s.kind === 'ban' ? t('Cuenta cerrada')
+    : s.kind === 'no_reports' ? t('Sin denuncias desde tu cuenta hasta el {fecha} a las {hora}').replace('{fecha}', dia).replace('{hora}', hora)
+    : t('Cuenta suspendida hasta el {fecha} a las {hora}').replace('{fecha}', dia).replace('{hora}', hora);
+  const cuerpo = s.kind === 'ban'
+    ? t('Ya no puedes reservar, canjear, publicar, reseñar ni denunciar. Puedes seguir entrando para descargar tus datos o eliminar la cuenta.')
+    : s.kind === 'no_reports'
+      ? t('Lo demás sigue igual. Lo ilegal y grave puedes denunciarlo sin cuenta desde klendar.app.')
+      : t('Hasta entonces no puedes reservar, canjear, publicar, reseñar ni denunciar. Lo que ya tenías reservado sigue en pie. Ese día la cuenta vuelve a funcionar sola.');
+  const etiqueta = SANCION_MOTIVOS[s.reason_code] ? t(SANCION_MOTIVOS[s.reason_code]) : '';
+  const nota = String(s.reason || '').trim();
+  const motivo = etiqueta && nota ? `${etiqueta} (${nota})` : (etiqueta || nota);
+  const asunto = encodeURIComponent(t('Klendar · pedir que revisen la sanción de mi cuenta'));
+  caja.innerHTML = `<div class="invitacion aviso-sancion" role="status">
+      <span class="inv-ic" aria-hidden="true">${ic(s.kind === 'ban' ? 'block' : 'gavel')}</span>
+      <span class="fila-t"><b>${esc(titulo)}</b>
+        ${motivo ? `<small>${esc(t('Motivo: {motivo}').replace('{motivo}', motivo))}</small>` : ''}
+        <small>${esc(cuerpo)}</small>
+        <small>${esc(t('Puedes pedir que lo revise una persona en 6 meses en info@klendar.app; también puedes acudir a los tribunales.'))}</small>
+        <span class="acciones">
+          <a class="pill" href="mailto:info@klendar.app?subject=${asunto}">${esc(t('Pedir revisión'))}</a>
+        </span></span>
+    </div>`;
+}
