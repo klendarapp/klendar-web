@@ -61,6 +61,10 @@ const bandeja = lee('admin/bandeja.js');
   const cuerpo = funcionTexto(app, 'faltaConsentimiento');
   const crea = new Function('env', `
     const SIN_PASOS = ${sinPasos};
+    // P04 · A-33: se vuelve a pedir pasado un minuto, y «Qué cambia» va en
+    // el idioma de la pantalla.
+    const CONSENTIMIENTO_MS = 60e3;
+    const LANG = 'es';
     let CONSENTIMIENTO = { ...SIN_PASOS };
     const YO = env.yo;
     const llamar = env.llamar;
