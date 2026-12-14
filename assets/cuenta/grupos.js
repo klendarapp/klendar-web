@@ -92,7 +92,8 @@ async function grupoPedir(params) {
       <label>${esc(S.howMany)}<input type="number" name="people" inputmode="numeric" min="2" max="${maxPersonas}" required></label>
       <label>${esc(S.budget)}<input name="budget" inputmode="decimal" maxlength="9" placeholder="${EN ? '25.00' : '25,00'}"></label>
       <label>${esc(S.note)} <small>${esc(S.noteHelp)}</small>
-        <textarea name="note" rows="4" maxlength="500"></textarea></label>
+        <textarea name="note" rows="4" maxlength="500" aria-describedby="grupo-nota-salud"></textarea></label>
+      ${S.noteHealth ? `<p class="muted nota" id="grupo-nota-salud">${esc(S.noteHealth)}</p>` : ''}
       <p class="muted nota">${esc(S.privacy)}</p>
       <p class="err" id="grupo-err" role="alert"></p>
       <button class="pill accent" id="grupo-enviar">${esc(S.send)}</button>
@@ -132,6 +133,14 @@ async function grupoPedir(params) {
       return;
     }
     ocupado($('#grupo-enviar'), async () => {
+      // A-184: nada de salud en la nota, con la lista de la base (la base lo
+      // mira igual; sin la lista, la base contesta health_in_note).
+      const terminos = typeof terminosSalud === 'function' ? await terminosSalud() : [];
+      if (typeof KlPreguntas !== 'undefined' && KlPreguntas.palabrasSalud(el.note.value || '', terminos).length) {
+        err.textContent = KGr.error('health_in_note', L);
+        el.note.focus();
+        return;
+      }
       try {
         const r = await llamar('create_group_request', {
           p_businesses: validos.map((n) => n.id), p_kind: kind, p_date: fecha, p_people: people,
