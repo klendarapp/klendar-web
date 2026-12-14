@@ -2,6 +2,13 @@
 'use strict';
 
 const APP_EN = {
+  // P07 · equipo, alta del negocio y traspaso (14-12)
+  "Además, podrás publicar, editar la ficha y las herramientas, dar «algo del momento» e invitar o quitar empleados.": "You’ll also be able to publish, edit the page and the tools, give “Something on the spot” and invite or remove staff.",
+  "Podrás validar códigos y bonos, dar sellos y llevar la cola, los encargos y la puerta.": "You’ll be able to validate codes and passes, give stamps and run the queue, pre-orders and the door.",
+  "Esta invitación ya no está: la han cancelado o ha caducado.": "This invitation is no longer available: it was cancelled or has expired.",
+  "Quien te lo ofreció tiene la cuenta suspendida, así que el traspaso no puede seguir.": "The person who offered it has a suspended account, so the transfer can’t go ahead.",
+  "Este negocio deja Klendar pronto: ya no se pueden vender bonos nuevos, sumar a nadie ni publicar nada para después de su último día.": "This business is leaving Klendar soon: new passes can no longer be sold, no one can be added and nothing can be published for after its last day.",
+  "Hemos avisado al propietario actual: le damos 7 días para contestar y después la revisamos. Te avisaremos con lo que decidamos.": "We’ve let the current owner know: they have 7 days to reply and then we’ll review it. We’ll let you know what we decide.",
   // P08 · A-49 y A-206: el tope de 3 compartido; «Estuvo en Klendar»
   "Como mucho 3 al día, junto con «Avísame si…»": "At most 3 a day, together with “Tell me when…”",
   "Te avisamos cuando algo a {km} encaje (la distancia de «Ofertas cerca de ti»). Como mucho 3 al día, contando también «Ofertas cerca de ti».": "We’ll let you know when something within {km} matches (your “Offers near you” distance). At most 3 a day, counting “Offers near you” too.",

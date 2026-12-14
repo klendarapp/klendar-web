@@ -255,8 +255,8 @@
   },
   "equipo": {
    "q": "Mon équipe peut-elle valider des codes ?",
-   "a": "Oui. Dans « Équipe », tu invites les personnes qui sont au comptoir : en tant qu’employé, on valide les codes sans accès au reste ; en tant que responsable, on peut aussi publier et gérer. Chaque personne accepte l’invitation depuis son compte.",
-   "v": "8189cb3eea"
+   "a": "Oui. Dans « Équipe », tu invites les personnes qui sont au comptoir : en tant qu’employé, on valide les codes et les carnets, on donne des tampons et on gère la file d’attente, sans accès au reste ; en tant que responsable, on peut aussi publier, modifier la fiche, offrir « Un petit extra » et inviter des employés (seul le propriétaire invite les responsables). Chaque personne accepte l’invitation depuis son compte.",
+   "v": "0e580f49cf"
   },
   "cifras": {
    "q": "Comment savoir ce qui a marché ?",

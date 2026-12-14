@@ -255,8 +255,8 @@
   },
   "equipo": {
    "q": "Nire taldeak kodeak balidatu ditzake?",
-   "a": "Bai. «Taldea» atalean barran dagoena gonbidatzen duzu: langile gisa, kodeak balidatzen ditu gainerakorako sarbiderik gabe; arduradun gisa, argitaratu eta kudeatu ere egiten du. Pertsona bakoitzak bere kontutik onartzen du gonbidapena.",
-   "v": "8189cb3eea"
+   "a": "Bai. «Taldea» atalean barran dagoena gonbidatzen duzu: langile gisa, kodeak eta bonuak balidatzen ditu, zigiluak ematen ditu eta ilara eramaten du, gainerakorako sarbiderik gabe; arduradun gisa, argitaratu, fitxa editatu, «une horretako zerbait» eman eta langileak gonbidatzen ditu (arduradunak jabeak bakarrik gonbidatzen ditu). Pertsona bakoitzak bere kontutik onartzen du gonbidapena.",
+   "v": "0e580f49cf"
   },
   "cifras": {
    "q": "Nola jakin zerk funtzionatu duen?",

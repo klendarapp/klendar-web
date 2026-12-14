@@ -255,8 +255,8 @@
   },
   "equipo": {
    "q": "Il mio team può convalidare i codici?",
-   "a": "Sì. In «Team» inviti chi sta al banco: come dipendente convalida i codici senza accesso al resto; come responsabile può anche pubblicare e gestire. Ogni persona accetta l’invito dal proprio account.",
-   "v": "8189cb3eea"
+   "a": "Sì. In «Team» inviti chi sta al banco: come dipendente convalida codici e carnet, dà timbri e gestisce la coda, senza accesso al resto; come responsabile può anche pubblicare, modificare la scheda, dare «Qualcosa sul momento» e invitare dipendenti (i responsabili li invita solo il titolare). Ogni persona accetta l’invito dal proprio account.",
+   "v": "0e580f49cf"
   },
   "cifras": {
    "q": "Come so cosa ha funzionato?",

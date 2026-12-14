@@ -1,5 +1,5 @@
 {
- "version": "89bf4de0b188",
+ "version": "9ccb65c12cfa",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -694,7 +694,7 @@
     "q": "¿Puede mi equipo validar códigos?",
     "a": [
      {
-      "t": "Sí. En «Equipo» invitas a quien esté en barra: como empleado valida códigos sin acceso a lo demás; como encargado también publica y gestiona. Cada persona acepta la invitación desde su cuenta."
+      "t": "Sí. En «Equipo» invitas a quien esté en barra: como empleado valida códigos y bonos, da sellos y lleva la cola, sin acceso a lo demás; como encargado también publica, edita la ficha, da «algo del momento» e invita empleados (a los encargados solo los invita el propietario). Cada persona acepta la invitación desde su cuenta."
      }
     ]
    },
@@ -1506,7 +1506,7 @@
     "q": "Can my team validate codes?",
     "a": [
      {
-      "t": "Yes. In “Team” you invite whoever is behind the bar: as staff they validate codes without access to anything else; as a manager they can also publish and manage. Each person accepts the invitation from their own account."
+      "t": "Yes. In “Team” you invite whoever is behind the bar: as staff they validate codes and passes, give stamps and run the queue, without access to anything else; as a manager they also publish, edit the page, give “Something on the spot” and invite staff (only the owner invites managers). Each person accepts the invitation from their own account."
      }
     ]
    },
@@ -2318,7 +2318,7 @@
     "q": "El meu equip pot validar codis?",
     "a": [
      {
-      "t": "Sí. A «Equip» convides qui sigui a la barra: com a empleat valida codis sense accés a la resta; com a encarregat també publica i gestiona. Cada persona accepta la invitació des del seu compte."
+      "t": "Sí. A «Equip» convides qui sigui a la barra: com a empleat valida codis i bons, dona segells i porta la cua, sense accés a la resta; com a encarregat també publica, edita la fitxa, dona «alguna cosa del moment» i convida empleats (els encarregats només els convida el propietari). Cada persona accepta la invitació des del seu compte."
      }
     ]
    },
@@ -3130,7 +3130,7 @@
     "q": "Pode o meu equipo validar códigos?",
     "a": [
      {
-      "t": "Si. En «Equipo» invitas a quen estea na barra: como empregado valida códigos sen acceso ao demais; como encargado tamén publica e xestiona. Cada persoa acepta a invitación desde a súa conta."
+      "t": "Si. En «Equipo» invitas a quen estea na barra: como empregado valida códigos e bonos, dá selos e leva a cola, sen acceso ao demais; como encargado tamén publica, edita a ficha, dá «algo do momento» e invita empregados (aos encargados só os invita o propietario). Cada persoa acepta a invitación desde a súa conta."
      }
     ]
    },
@@ -3942,7 +3942,7 @@
     "q": "Nire taldeak kodeak balidatu ditzake?",
     "a": [
      {
-      "t": "Bai. «Taldea» atalean barran dagoena gonbidatzen duzu: langile gisa, kodeak balidatzen ditu gainerakorako sarbiderik gabe; arduradun gisa, argitaratu eta kudeatu ere egiten du. Pertsona bakoitzak bere kontutik onartzen du gonbidapena."
+      "t": "Bai. «Taldea» atalean barran dagoena gonbidatzen duzu: langile gisa, kodeak eta bonuak balidatzen ditu, zigiluak ematen ditu eta ilara eramaten du, gainerakorako sarbiderik gabe; arduradun gisa, argitaratu, fitxa editatu, «une horretako zerbait» eman eta langileak gonbidatzen ditu (arduradunak jabeak bakarrik gonbidatzen ditu). Pertsona bakoitzak bere kontutik onartzen du gonbidapena."
      }
     ]
    },
@@ -4754,7 +4754,7 @@
     "q": "Mon équipe peut-elle valider des codes ?",
     "a": [
      {
-      "t": "Oui. Dans « Équipe », tu invites les personnes qui sont au comptoir : en tant qu’employé, on valide les codes sans accès au reste ; en tant que responsable, on peut aussi publier et gérer. Chaque personne accepte l’invitation depuis son compte."
+      "t": "Oui. Dans « Équipe », tu invites les personnes qui sont au comptoir : en tant qu’employé, on valide les codes et les carnets, on donne des tampons et on gère la file d’attente, sans accès au reste ; en tant que responsable, on peut aussi publier, modifier la fiche, offrir « Un petit extra » et inviter des employés (seul le propriétaire invite les responsables). Chaque personne accepte l’invitation depuis son compte."
      }
     ]
    },
@@ -5566,7 +5566,7 @@
     "q": "Kann mein Team Codes prüfen?",
     "a": [
      {
-      "t": "Ja. Unter „Team“ lädst du ein, wer an der Bar steht: Als Mitarbeiter prüft die Person Codes, ohne Zugriff auf den Rest; als Leitung kann sie auch veröffentlichen und verwalten. Jede Person nimmt die Einladung in ihrem eigenen Konto an."
+      "t": "Ja. Unter „Team“ lädst du ein, wer an der Bar steht: Als Mitarbeiter prüft die Person Codes und Mehrfachkarten, vergibt Stempel und kümmert sich um die Warteschlange, ohne Zugriff auf den Rest; als Leitung kann sie auch veröffentlichen, die Seite bearbeiten, „Etwas spontan“ vergeben und Mitarbeiter einladen (die Leitung lädt nur der Inhaber ein). Jede Person nimmt die Einladung in ihrem eigenen Konto an."
      }
     ]
    },
@@ -6378,7 +6378,7 @@
     "q": "Il mio team può convalidare i codici?",
     "a": [
      {
-      "t": "Sì. In «Team» inviti chi sta al banco: come dipendente convalida i codici senza accesso al resto; come responsabile può anche pubblicare e gestire. Ogni persona accetta l’invito dal proprio account."
+      "t": "Sì. In «Team» inviti chi sta al banco: come dipendente convalida codici e carnet, dà timbri e gestisce la coda, senza accesso al resto; come responsabile può anche pubblicare, modificare la scheda, dare «Qualcosa sul momento» e invitare dipendenti (i responsabili li invita solo il titolare). Ogni persona accetta l’invito dal proprio account."
      }
     ]
    },

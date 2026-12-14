@@ -255,8 +255,8 @@
   },
   "equipo": {
    "q": "El meu equip pot validar codis?",
-   "a": "Sí. A «Equip» convides qui sigui a la barra: com a empleat valida codis sense accés a la resta; com a encarregat també publica i gestiona. Cada persona accepta la invitació des del seu compte.",
-   "v": "8189cb3eea"
+   "a": "Sí. A «Equip» convides qui sigui a la barra: com a empleat valida codis i bons, dona segells i porta la cua, sense accés a la resta; com a encarregat també publica, edita la fitxa, dona «alguna cosa del moment» i convida empleats (els encarregats només els convida el propietari). Cada persona accepta la invitació des del seu compte.",
+   "v": "0e580f49cf"
   },
   "cifras": {
    "q": "Com sé què ha funcionat?",

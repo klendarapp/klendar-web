@@ -255,8 +255,8 @@
   },
   "equipo": {
    "q": "Pode o meu equipo validar códigos?",
-   "a": "Si. En «Equipo» invitas a quen estea na barra: como empregado valida códigos sen acceso ao demais; como encargado tamén publica e xestiona. Cada persoa acepta a invitación desde a súa conta.",
-   "v": "8189cb3eea"
+   "a": "Si. En «Equipo» invitas a quen estea na barra: como empregado valida códigos e bonos, dá selos e leva a cola, sen acceso ao demais; como encargado tamén publica, edita a ficha, dá «algo do momento» e invita empregados (aos encargados só os invita o propietario). Cada persoa acepta a invitación desde a súa conta.",
+   "v": "0e580f49cf"
   },
   "cifras": {
    "q": "Como sei que funcionou?",

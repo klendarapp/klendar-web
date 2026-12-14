@@ -2467,6 +2467,7 @@ Object.assign(ERRORES, {
   business_busy: 'Este negocio ya tiene varias reclamaciones en revisión. Escríbenos a info@klendar.app.',
   already_pending: 'Ya tienes una reclamación de este negocio en revisión.',
   already_owner: 'Ya eres el propietario de este negocio.',
+  account_suspended: 'Tu cuenta está suspendida. Si crees que es un error, escribe a info@klendar.app.',
   code_wrong: 'Ese código no es. Compruébalo y vuelve a intentarlo.',
   code_expired: 'El código ha caducado. Pide otro.',
   too_many_attempts: 'Demasiados intentos. Pide otro código.',
@@ -2665,7 +2666,10 @@ RUTAS.reclamar = async ([id]) => {
       if (hayCodigo?.code) { navegar(); return; }
       hecho({
         titulo: t('Reclamación enviada'),
-        texto: t('La revisamos a mano, normalmente en unos días. Te avisaremos con lo que decidamos.'),
+        // P07 (A-98): con propietario, se le avisa y tiene 7 días.
+        texto: hayCodigo?.owner_notified
+          ? t('Hemos avisado al propietario actual: le damos 7 días para contestar y después la revisamos. Te avisaremos con lo que decidamos.')
+          : t('La revisamos a mano, normalmente en unos días. Te avisaremos con lo que decidamos.'),
         volver: ficha, volverTxt: t('Volver al sitio'),
         lista: '/cuenta', listaTxt: t('Tu cuenta'),
       });
@@ -3325,8 +3329,8 @@ RUTAS.invitaciones = async () => {
           ? (EN ? `As ${papel(i.role)} · invited by ${i.invited_by_name}` : `Como ${papel(i.role)} · te invita ${i.invited_by_name}`)
           : (EN ? `As ${papel(i.role)}` : `Como ${papel(i.role)}`))}</p>
         <p class="muted">${esc(i.role === 'manager'
-          ? t('Podrás publicar ofertas y eventos, validar códigos y llevar el equipo.')
-          : t('Podrás validar los códigos de los clientes.'))}</p>
+          ? t('Además, podrás publicar, editar la ficha y las herramientas, dar «algo del momento» e invitar o quitar empleados.')
+          : t('Podrás validar códigos y bonos, dar sellos y llevar la cola, los encargos y la puerta.'))}</p>
         ${i.expires_at ? `<p class="muted">${esc(EN ? `Expires on ${dia(i.expires_at)}` : `Caduca el ${dia(i.expires_at)}`)}</p>` : ''}
         <p class="dos-pills">
           <button class="pill" type="button" data-no="${esc(i.id)}">${esc(t('Rechazar'))}</button>
@@ -3347,6 +3351,10 @@ RUTAS.invitaciones = async () => {
         const negocio = r?.business_name || (lista || []).find((x) => x.id === id)?.business_name || '';
         const motivo = {
           expired: t('Esta invitación ha caducado.'),
+          // P07: cancelada mientras la tenía a la vista (A-84) o el negocio
+          // deja Klendar (A-161).
+          not_found: t('Esta invitación ya no está: la han cancelado o ha caducado.'),
+          business_leaving: t('Este negocio deja Klendar pronto: ya no se pueden vender bonos nuevos, sumar a nadie ni publicar nada para después de su último día.'),
           account_suspended: t('Tu cuenta está suspendida. Si crees que es un error, escribe a info@klendar.app.'),
         }[r?.error];
         toast(motivo || t('No se ha podido. Vuelve a probar.'), true);
@@ -3371,9 +3379,13 @@ RUTAS.invitaciones = async () => {
         throw e;
       });
       if (!r?.ok) {
-        toast(r?.error === 'adult_required'
-          ? t('Para ser propietario de un negocio hace falta tener 18 años y la fecha de nacimiento en tu perfil. Ponla en Ajustes y vuelve a aceptarlo.')
-          : t('Esta invitación ha caducado.'), true);
+        // P07 (A-31): con la baja en marcha o alguien suspendido, no sigue.
+        toast({
+          adult_required: t('Para ser propietario de un negocio hace falta tener 18 años y la fecha de nacimiento en tu perfil. Ponla en Ajustes y vuelve a aceptarlo.'),
+          business_leaving: t('Este negocio deja Klendar pronto: ya no se pueden vender bonos nuevos, sumar a nadie ni publicar nada para después de su último día.'),
+          account_suspended: t('Tu cuenta está suspendida. Si crees que es un error, escribe a info@klendar.app.'),
+          owner_suspended: t('Quien te lo ofreció tiene la cuenta suspendida, así que el traspaso no puede seguir.'),
+        }[r?.error] || t('Esta invitación ha caducado.'), true);
       } else if (acepta) {
         toast(EN ? `You’re now the owner of ${r.business_name}.` : `Ahora eres propietario de ${r.business_name}.`);
         location.href = `/panel/hoy?biz=${r.business_id}`;

@@ -238,6 +238,10 @@ const RPC_ERRORS = {
   owner_change_separate: 'El propietario se cambia con «Cambiar propietario…» (motivo, «Confirma que eres tú» y aviso a los dos). Recarga la página.',
   already_owner: 'Esa persona ya es la propietaria.',
   adult_required: 'Para ser propietario hace falta tener 18 años y la fecha de nacimiento en el perfil.',
+  // P07 · A-98: con propietario activo, 7 días para que conteste antes de aprobar.
+  owner_notice_pending: 'Al propietario actual se le avisó de la reclamación y tiene 7 días para contestar: aún no se puede aprobar.',
+  // P07 · A-100: cambiar «sitio sensible» de una categoría se confirma con lo que cambia.
+  sensitive_confirm: 'Cambiar «sitio sensible» en esta categoría cambia negocios: confírmalo.',
   member_suspended: 'Esa cuenta está suspendida y no puede entrar en un equipo.',
   owner_suspended: 'El propietario sigue suspendido: levanta antes la suspensión.',
   paused_by_klendar: 'Klendar pausó este negocio al suspender a su propietario: quita la pausa desde su ficha.',
@@ -5023,6 +5027,8 @@ PAGES.categorias = async (v) => {
   const byId = Object.fromEntries(cats.map((c) => [c.id, c]));
   // Sin la migración (prod hasta que se suba), no hay herramientas por tipo.
   const conHerr = cats.some((c) => c.features_effective);
+  // Sin la migración P07 las categorías no traen `sensitive`: ni se enseña.
+  const conSensible = cats.some((c) => 'sensitive' in c);
   const herrDe = (c) => {
     const ef = c.features_effective || {};
     const n = CAT_HERRAMIENTAS.filter(([k]) => ef[k]).length;
@@ -5055,6 +5061,9 @@ PAGES.categorias = async (v) => {
         { name: 'parent_id', label: 'Categoría superior', type: 'select', value: c?.parent_id || '', options: [['', '— (principal)'], ...cats.filter((x) => x.id !== c?.id).map((x) => [x.id, x.names?.[I18N.lang] || x.names?.es || x.slug])] },
         { name: 'position', label: 'Orden', type: 'number', value: c?.position ?? 99 },
         { name: 'usually_indoor', label: 'Suele ser bajo techo', type: 'checkbox', value: !!c?.usually_indoor, help: 'Sus planes cuentan como «bajo techo» si el negocio no dice nada (filtro y el tiempo).' },
+        // P07 · A-100: la marca vive en la categoría (antes, por el slug y el grupo).
+        ...(conSensible ? [{ name: 'sensitive', label: 'Sitio sensible', type: 'checkbox', value: nueva ? false : !!c?.sensitive,
+          help: 'Sin lista de habituales ni quién viene (centros sanitarios y parecidos). Al cambiarlo se dice cuántos negocios cambian.' }] : []),
       ] },
       { grupo: 'Nombre en cada idioma', cols: 2, nota: 'El español es obligatorio. Si falta uno, se ve el inglés (francés, alemán, italiano) o el español (catalán, gallego, euskera).',
         campos: CAT_IDIOMAS.map(([l, nombre]) => ({ name: `n_${l}`, label: `${I18N.t(nombre)} (${l.toUpperCase()})`, value: c?.names?.[l], required: l === 'es' })) },
@@ -5075,6 +5084,24 @@ PAGES.categorias = async (v) => {
       position: +r.position || 99, category_group: r.category_group, usually_indoor: !!r.usually_indoor };
     // Sin la migración la base no conoce `features`: no se manda.
     if (conHerr) p.features = features;
+    // P07 · A-100: cambiar «sitio sensible» dice antes cuántos negocios cambian.
+    if (conSensible && (nueva || !!r.sensitive !== !!c?.sensitive)) {
+      p.sensitive = !!r.sensitive;
+      if (!nueva) {
+        const imp = await rpc('admin_category_sensitive_impact', { p_category: c.id, p_sensitive: p.sensitive }).catch(() => null);
+        const n = imp ? (p.sensitive ? imp.to_sensitive : imp.to_not_sensitive) || 0 : null;
+        if (n !== null && n > 0 && !await confirmDlg(p.sensitive ? 'Pasar a sitio sensible' : 'Dejar de ser sitio sensible',
+          I18N.lang === 'en'
+            ? (p.sensitive
+              ? `${n} business(es) become a sensitive place: they lose the regulars list and are notified.`
+              : `${n} business(es) stop being a sensitive place: they get the regulars list back. Check none of them handles health data.`)
+            : (p.sensitive
+              ? `${n} negocio(s) pasan a ser sitio sensible: dejan de tener lista de habituales y se les avisa.`
+              : `${n} negocio(s) dejan de ser sitio sensible: vuelven a tener lista de habituales. Revisa que ninguno trate datos de salud.`),
+          { submit: 'Confirmar', danger: !p.sensitive })) return;
+        p.confirm_sensitive = true;
+      }
+    }
     try { await rpc('admin_upsert_category', { p }); toast('Categoría guardada'); route(); } catch (e) { toast(e.message, true); }
   };
   $('#new').onclick = () => edit(null);

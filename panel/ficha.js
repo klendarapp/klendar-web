@@ -254,6 +254,25 @@ function editorHorario(caja, inicial, alCambiar = () => {}, { vacio = false } = 
 const obligatorioTxt = () => (I18N.lang === 'en' ? KL_VALIDA.MSG.en : KL_VALIDA.MSG.es).obligatorio;
 const pareceCorreo = (v) => !v || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
 
+/** «¿Es tu negocio?» al dar de alta (P07, A-98, como la app): con uno
+ * verificado parecido muy cerca, se ofrece reclamarlo. True si se sigue. Una
+ * base sin P07 (o sin red) no frena el alta. */
+async function sigueSinParecidos(A) {
+  const clave = `${A.name}|${A.punto?.lat}|${A.punto?.lng}|${A.city}`;
+  if (A.parecidosVistos === clave) return true;
+  const lista = await rpc('business_signup_similar', { p_name: A.name.trim(), p_lat: A.punto?.lat ?? null, p_lng: A.punto?.lng ?? null, p_city: A.city.trim() }).catch(() => []);
+  A.parecidosVistos = clave;
+  if (!lista?.length) return true;
+  const r = await modal({
+    title: I18N.t('¿Es tu negocio?'),
+    intro: esc(I18N.t('Ya hay en Klendar un negocio parecido muy cerca. Si es el tuyo, reclámalo en vez de dar de alta otro.')),
+    html: `<ul class="lista-parecidos">${lista.map((b) => `<li><b>${esc(b.name)}</b> <span class="muted">${esc([b.address, b.city].filter(Boolean).join(' · '))}${b.has_owner ? ` · ${esc(I18N.t('Ya tiene propietario: al reclamarlo le avisamos.'))}` : ''}</span>
+      <a class="btn sm ghost" href="/cuenta/reclamar/${encodeURIComponent(b.id)}${I18N.lang === 'es' ? '' : `?lang=${I18N.lang}`}">${esc(I18N.t('Es el mío'))}</a></li>`).join('')}</ul>`,
+    submit: I18N.t('No, es otro'),
+  });
+  return r !== null;
+}
+
 /** Nombre, categoría (el selector de toda la web) y de qué va. */
 const htmlBasico = (d) => `
   <label class="f full"><span>Nombre del negocio *</span><input name="name" maxlength="80" required placeholder="Ej. La Taberna del Gato" value="${esc(d.name || '')}"></label>
@@ -894,6 +913,15 @@ async function parteFicha(v, parte, b, cats) {
         },
       });
       campoOtrasCategorias($('[data-campo-cat-extra]', v), d, cats);
+      // Sitio sensible por la categoría: cambiarla no lo quita sin revisión
+      // (P07, A-100). Una base sin P07 no dice nada.
+      rpc('business_sensitive_info', { p_business: BIZ.id }).then((i) => {
+        const txt = !i || i.ok === false ? ''
+          : i.in_review ? 'Revisamos el cambio de categoría. Mientras, tu negocio sigue como sitio sensible.'
+            : i.by_category ? 'Tu categoría es de las de sitio sensible: no hay lista de habituales ni se cuenta quién viene. Si la cambias a otra que no lo es, sigue así hasta que lo revisemos.' : '';
+        const sitio = $('[data-campo-cat]', v)?.closest('.f');
+        if (txt && sitio && !$('[data-sensible]', v)) sitio.insertAdjacentHTML('beforeend', `<small class="muted" data-sensible>${esc(I18N.t(txt))}</small>`);
+      }, () => null);
     }
     if (parte === 'donde') {
       activaDonde($('[data-punto-caja]', v), f(), d);
@@ -1215,7 +1243,9 @@ PAGES.alta = async (v, param) => {
       ])) return;
       if (!(await aseguraPunto($('[data-punto-caja]', v), f, A))) return;
       const mal = A.sin_local ? [] : diasMalHorario(A.horas);
-      if (mal.length) { toast(avisoHorarioMal(mal), true); $('.hdia.mal input', v)?.focus(); return; }
+      if (mal.length) { toast(avisoHorarioMal(mal), true); $('.hdia.mal input', v)?.focus(); return; }      // «¿Es tu negocio?» (P07, A-98): si ya hay uno verificado parecido muy
+      // cerca, se ofrece reclamarlo en vez de dar de alta otro.
+      if (!A.sin_local && !(await sigueSinParecidos(A))) return;
     }
     if (paso === 3) {
       if (!marcaFaltan([

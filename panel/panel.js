@@ -223,6 +223,11 @@ const ERRORS = {
   user_not_found: 'No hay ninguna cuenta con ese correo.',
   owner_untouchable: 'Al propietario no se le cambia el rol desde aquí.',
   not_a_member: 'Esa persona ya no está en el equipo.',
+  // P07 · equipo y traspaso (migraciones 20261299800900… de la app).
+  owner_only: 'Solo el propietario puede hacer encargado a alguien.',
+  managers_only: '«Algo del momento» lo dan el propietario y los encargados.',
+  session_closed: 'Este QR ya no vale: quien lo abrió ya no está en el equipo del negocio.',
+  owner_suspended: 'Quien te lo ofreció tiene la cuenta suspendida, así que el traspaso no puede seguir.',
   invalid_role: 'Ese rol no existe.',
   plan_limit_reached: 'Has llegado al máximo de publicaciones activas de tu plan. Espera a que termine alguna o escríbenos.',
   // 50 plantillas por negocio (migración 20261280500000).
@@ -6456,6 +6461,10 @@ async function deshazValidacion(code) {
 
 /** Por qué no vale un código («Este código es de otro negocio.»). */
 function textoErrorValidar(res) {
+  // P07 (A-85): si es de este mismo negocio, es que ya no estás en su equipo.
+  if (res.error === 'not_authorized' && BIZ && ((res.business_id && res.business_id === BIZ.id) || (res.business_name && res.business_name === BIZ.name))) {
+    return I18N.t('Ya no estás en el equipo de este negocio: pide que te vuelvan a invitar.');
+  }
   return I18N.t(ERR_VALIDAR[res.error] || friendly(res.error));
 }
 
@@ -8725,20 +8734,38 @@ function planCard(sub) {
  * (`panelTeamIntro`), un párrafo por papel. */
 function quienPuedeQue() {
   const papel = (rol, txt) => `<p><b>${esc(I18N.t(rol))}</b>: ${esc(I18N.t(txt))}</p>`;
-  return helpBox(I18N.t('¿Quién puede qué?'), papel('Empleado', 'valida códigos y bonos, suma sellos, lleva la cola, los encargos y la puerta, y ve las cifras (sin importes) y las reseñas.')
-    + papel('Encargado', 'además publica, edita la ficha y las herramientas, e invita o quita empleados.')
+  // P07 (A-162): lo mismo que dice el aviso al cambiar de papel.
+  return helpBox(I18N.t('¿Quién puede qué?'), papel('Empleado', 'valida códigos y bonos, da sellos y usos de bono (también con «Dar en el momento»), lleva la cola, los encargos y la puerta, y ve las cifras (sin importes) y las reseñas.')
+    + papel('Encargado', 'además publica, edita la ficha y las herramientas, da «algo del momento» e invita o quita empleados.')
     + papel('Propietario', 'todo, también el plan, los datos del negocio y los encargados.'));
+}
+
+/** Invita (o vuelve a invitar) y dice lo que ha pasado. False si no se pudo. */
+async function invita(email, papel) {
+  const res = await rpc('add_business_member', { p_business_id: BIZ.id, p_email: email, p_role: papel });
+  if (!res.ok) { toast(friendly(res.error), true); return false; }
+  // Siempre es una invitación que la persona acepta (antes, con cuenta,
+  // entraba sin que se le preguntara). Con una viva, «Volver a invitar».
+  const texto = res.too_soon ? I18N.t('Acabas de enviarla. Podrás volver a enviarla dentro de unos minutos.')
+    : res.resend_limit ? I18N.t('Ya se la has enviado varias veces. Pídele que mire su correo (también el spam) o la app de Klendar.')
+      : res.resent ? I18N.t('Invitación enviada otra vez a {email}.').replace('{email}', email)
+        : res.invited ? I18N.t('Invitación enviada: entrará en el equipo cuando la acepte') : I18N.t('Añadido al equipo');
+  toast(res.email_held ? `${texto} ${I18N.t('Le llega en la app. Hoy ya se han enviado muchas invitaciones por correo desde este negocio, así que esta no va por correo.')}` : texto, !!(res.too_soon || res.resend_limit));
+  return !(res.too_soon || res.resend_limit);
 }
 
 // Equipo, como la app: primero quién está (lo de cada día), las
 // invitaciones sin contestar y, debajo, añadir a alguien con «¿Quién puede
 // qué?» junto al rol.
 PAGES.equipo = async (v) => {
-  const [team, invites] = await Promise.all([
+  const canManage = ['owner', 'manager'].includes(BIZ.role);
+  const esPropietario = BIZ.role === 'owner';
+  const [team, invites, abiertos] = await Promise.all([
     rpc('business_team', { p_id: BIZ.id }),
     rpc('business_invites_list', { p_business_id: BIZ.id }).catch(() => []),
+    // «QR abiertos ahora» (P07, A-85); una base sin P07, nada.
+    canManage ? rpc('business_open_spot_sessions', { p_business: BIZ.id }).catch(() => []) : [],
   ]);
-  const canManage = ['owner', 'manager'].includes(BIZ.role);
   v.innerHTML = `
     <div class="page-head"><h1>Equipo</h1></div>
     <div id="list"></div>
@@ -8749,12 +8776,24 @@ PAGES.equipo = async (v) => {
         { h: 'Rol', r: (i) => tag(i.role) },
         { h: 'Fecha de invitación', r: (i) => fmtDate(i.created_at) },
         { h: 'Caduca', r: (i) => (i.expires_at ? fmtDate(i.expires_at) : '—') },
-        { h: '', r: (i) => canManage ? `<button class="btn sm ghost" type="button" data-cancel="${esc(i.id)}">Cancelar</button>` : '' },
+        // «Volver a invitar» la reenvía de verdad (P07, A-84).
+        { h: '', r: (i) => canManage ? `<div class="actions"><button class="btn sm ghost" type="button" data-reinvita="${esc(i.email)}" data-papel="${esc(i.role)}">Volver a invitar</button>
+          <button class="btn sm ghost" type="button" data-cancel="${esc(i.id)}">Cancelar</button></div>` : '' },
       ], rows: invites })}</div>` : ''}
+    ${(abiertos || []).length ? `<div class="card" style="margin-top:14px" id="qr-abiertos"><h2>QR abiertos ahora</h2>
+      <p class="muted">Los de «Dar en el momento». Si alguien se ha ido y ha dejado uno abierto, ciérralo aquí.</p>
+      ${table({ cols: [
+        { h: 'Qué da', r: (q) => esc(q.label || '') },
+        { h: 'Quién lo abrió', r: (q) => (q.opener_in_team === false
+          ? `<span class="err">${esc(I18N.t('Lo abrió alguien que ya no está en el equipo (ya no da nada)'))}</span>`
+          : esc(q.opened_by || '')) },
+        { h: '', r: (q) => `<button class="btn sm ghost" type="button" data-cierra-qr="${esc(q.id)}">Cerrar</button>` },
+      ], rows: abiertos })}</div>` : ''}
     ${canManage ? `<div class="card" style="margin-top:14px"><h2>Añadir a alguien al equipo</h2>
       <form class="form" id="anadir" novalidate>
       <label class="f"><span>Correo</span><input name="email" type="email" autocomplete="off" required></label>
-      <label class="f"><span>Rol</span><select name="role"><option value="staff">Empleado</option><option value="manager">Encargado</option></select></label>
+      <label class="f"><span>Rol</span><select name="role"><option value="staff">Empleado</option>${esPropietario ? '<option value="manager">Encargado</option>' : ''}</select></label>
+      ${esPropietario ? '' : '<p class="muted full" style="margin:0">Los encargados los invita el propietario.</p>'}
       ${quienPuedeQue()}
       <p class="muted full" style="margin:0">${esc(I18N.t('Le llega una invitación (en la app y por correo) que tiene que aceptar. Si aún no tiene cuenta, la verá al crearla con ese correo. Caduca a los 14 días.'))}</p>
       <div class="actions full"><button class="btn primary" type="submit">Añadir</button></div>
@@ -8765,8 +8804,9 @@ PAGES.equipo = async (v) => {
       { h: 'Rol', r: (m) => tag(m.role) },
       // A uno mismo no (como la app): para irse, «Salir del equipo».
       // A un encargado solo lo cambia o lo quita el propietario (la base dice que no igualmente; 20261284500020).
+      // Hacer encargado, solo el propietario (P07, A-83).
       { h: '', r: (m) => canManage && m.role !== 'owner' && m.user_id !== ME?.id && (BIZ.role === 'owner' || m.role !== 'manager') ? `<div class="actions">
-          <button class="btn sm ghost" data-role="${m.role === 'manager' ? 'staff' : 'manager'}" data-user="${esc(m.user_id)}">${m.role === 'manager' ? 'Hacer empleado' : 'Hacer encargado'}</button>
+          ${esPropietario ? `<button class="btn sm ghost" data-role="${m.role === 'manager' ? 'staff' : 'manager'}" data-user="${esc(m.user_id)}" data-nombre="${esc(m.display_name || m.email || '')}">${m.role === 'manager' ? 'Hacer empleado' : 'Hacer encargado'}</button>` : ''}
           <button class="btn sm ghost" data-remove="${esc(m.user_id)}">Quitar</button></div>` : '' },
     ],
     rows: team,
@@ -8786,16 +8826,37 @@ PAGES.equipo = async (v) => {
       if (boton.disabled) return;
       boton.disabled = true;
       try {
-        const res = await rpc('add_business_member', { p_business_id: BIZ.id, p_email: email, p_role: form.elements.role.value });
-        if (!res.ok) { toast(friendly(res.error), true); boton.disabled = false; return; }
-        // Siempre es una invitación que la persona acepta (antes, con cuenta,
-        // entraba sin que se le preguntara).
-        toast(res.invited ? 'Invitación enviada: entrará en el equipo cuando la acepte' : 'Añadido al equipo');
+        if (!await invita(email, esPropietario ? form.elements.role.value : 'staff')) { boton.disabled = false; return; }
         route();
       } catch (e) { toast(friendly(e.message), true); boton.disabled = false; }
     };
+    // «Volver a invitar» (P07, A-84): la base la reenvía (correo y aviso) si
+    // hace más de 10 minutos, como mucho 3 veces.
+    $$('[data-reinvita]', v).forEach((b) => {
+      b.onclick = async () => {
+        if (b.disabled) return;
+        b.disabled = true;
+        try { if (await invita(b.dataset.reinvita, b.dataset.papel)) route(); else b.disabled = false; } catch (e) { toast(friendly(e.message), true); b.disabled = false; }
+      };
+    });
+    $$('[data-cierra-qr]', v).forEach((b) => {
+      b.onclick = async () => {
+        if (b.disabled) return;
+        b.disabled = true;
+        try { await rpc('spot_give_end', { p_session: b.dataset.cierraQr }); toast('QR cerrado'); route(); } catch (e) { toast(friendly(e.message), true); b.disabled = false; }
+      };
+    });
     $$('[data-role]', v).forEach((b) => {
       b.onclick = async () => {
+        // Cambiar el papel cambia lo que puede hacer: se dice antes (C112).
+        const aEncargado = b.dataset.role === 'manager';
+        const n = b.dataset.nombre || '';
+        if (!await confirmDlg(
+          aEncargado ? I18N.t('¿Hacer encargado a {name}?').replace('{name}', n) : I18N.t('¿Hacer empleado a {name}?').replace('{name}', n),
+          I18N.t(aEncargado
+            ? 'Podrá publicar, editar la ficha y las herramientas, dar «algo del momento» e invitar o quitar empleados.'
+            : 'Dejará de publicar, editar la ficha y las herramientas, dar «algo del momento» e invitar o quitar empleados. Si tiene abierto «algo del momento», se cierra.'),
+          { submit: I18N.t(aEncargado ? 'Hacer encargado' : 'Hacer empleado') })) return;
         try {
           const res = await rpc('set_business_member_role', { p_business_id: BIZ.id, p_user_id: b.dataset.user, p_role: b.dataset.role });
           if (!res.ok) { toast(friendly(res.error), true); return; }
@@ -8807,7 +8868,7 @@ PAGES.equipo = async (v) => {
     // momento y, para volver, tiene que aceptar otra invitación.
     $$('[data-remove]', v).forEach((b) => {
       b.onclick = async () => {
-        if (!await confirmDlg('Quitar del equipo', 'Dejará de poder validar códigos y de ver el panel.', { danger: true, submit: 'Quitar' })) return;
+        if (!await confirmDlg('Quitar del equipo', `${I18N.t('Dejará de poder validar códigos y de ver el panel.')} ${I18N.t('Si tiene abierto «Dar en el momento», se cierra. Lo que ya validó o dio sigue en tus cifras.')}`, { danger: true, submit: 'Quitar' })) return;
         try {
           const res = await rpc('remove_business_member', { p_business_id: BIZ.id, p_user_id: b.dataset.remove });
           if (res && res.ok === false) { toast(friendly(res.error), true); return; }
@@ -9915,7 +9976,7 @@ async function descargaDatos(formato) {
 /** La tarjeta de «Descargar los datos del negocio» (en la ficha, aquí y al
  * eliminar). Dos botones del mismo ancho. */
 const tarjetaDescarga = () => `<div class="card"><h2>Descargar los datos del negocio</h2>
-  <p class="muted" style="margin:0 0 10px">Tu ficha, las publicaciones con sus cifras, las cifras por meses, las tarjetas de sellos (sin datos de los clientes), las reseñas y los pagos. En JSON va todo; en CSV, las publicaciones para abrirlas en una hoja de cálculo.</p>
+  <p class="muted" style="margin:0 0 10px">Tu ficha, las publicaciones con sus cifras, las cifras por meses, las tarjetas de sellos, los mensajes que has enviado, las reseñas y los pagos desde que eres el propietario. Incluye los nombres de clientes que ya ves en el panel, pero no sus correos ni teléfonos. En JSON va todo; en CSV, las publicaciones para abrirlas en una hoja de cálculo.</p>
   <div class="dos-botones"><button class="btn" type="button" data-descarga="json">JSON</button>
     <button class="btn" type="button" data-descarga="csv">CSV</button></div></div>`;
 function activaDescarga(v) {
@@ -10023,7 +10084,11 @@ PAGES.baja = async (v, param) => {
     },
     async traspaso() {
       const team = (await rpc('business_team', { p_id: BIZ.id })).filter((m) => m.user_id !== ME.id);
-      if (!team.length) { toast('Primero invita a esa persona a tu equipo, en Equipo.', true); return; }
+      // Sin nadie en el equipo, el aviso lleva a Equipo (C115).
+      if (!team.length) {
+        if (await confirmDlg(I18N.t('¿A quién se lo traspasas?'), I18N.t('Primero invita a esa persona a tu equipo, en Equipo.'), { submit: I18N.t('Ir a Equipo') })) go('/panel/equipo');
+        return;
+      }
       const nombre = (m) => m.display_name || m.email || '';
       const r = await modal({
         title: I18N.t('¿A quién se lo traspasas?'),

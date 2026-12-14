@@ -255,8 +255,8 @@
   },
   "equipo": {
    "q": "Kann mein Team Codes prüfen?",
-   "a": "Ja. Unter „Team“ lädst du ein, wer an der Bar steht: Als Mitarbeiter prüft die Person Codes, ohne Zugriff auf den Rest; als Leitung kann sie auch veröffentlichen und verwalten. Jede Person nimmt die Einladung in ihrem eigenen Konto an.",
-   "v": "8189cb3eea"
+   "a": "Ja. Unter „Team“ lädst du ein, wer an der Bar steht: Als Mitarbeiter prüft die Person Codes und Mehrfachkarten, vergibt Stempel und kümmert sich um die Warteschlange, ohne Zugriff auf den Rest; als Leitung kann sie auch veröffentlichen, die Seite bearbeiten, „Etwas spontan“ vergeben und Mitarbeiter einladen (die Leitung lädt nur der Inhaber ein). Jede Person nimmt die Einladung in ihrem eigenen Konto an.",
+   "v": "0e580f49cf"
   },
   "cifras": {
    "q": "Woran sehe ich, was funktioniert hat?",
