@@ -194,7 +194,9 @@ for (const [nombre, w, h, lateral] of [['escritorio', 1440, 900, true], ['tablet
   ok(!peticiones.includes('rpc/business_stats') && !peticiones.includes('rpc/business_loyalty') && !peticiones.includes('rpc/my_business_offers_page'), 'Hoy: sin lo del resumen de antes (stats, loyalty, publicaciones)');
   console.log(`   peticiones al entrar en Hoy: ${peticiones.length} (${[...new Set(peticiones)].join(', ')})`);
   // El resumen de antes pedía 36 al entrar (23-11, con estos mismos datos).
-  ok(peticiones.length <= 26, `Hoy: menos peticiones que el resumen de antes (${peticiones.length}; antes, 36)`);
+  // 27 desde P06 (14-12): `business_klendar_notice`, el aviso de una baja o
+  // desactivación decidida por Klendar (A-15, A-16), que no viene en ninguna otra.
+  ok(peticiones.length <= 27, `Hoy: menos peticiones que el resumen de antes (${peticiones.length}; antes, 36)`);
   await p.click('a[href="/panel/validar?recientes=1"]');
   await p.waitForSelector('#recientesT');
   await p.waitForTimeout(500);
