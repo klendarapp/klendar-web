@@ -250,6 +250,48 @@ async function cerradoPage(lang, ref, path) {
   }), 410, 'public, max-age=300');
 }
 
+/** Una publicación que el negocio ha cancelado (P05, A-149;
+ * `offer_cancelled_info`, migración 20261299801030 de la app): «Este evento
+ * se ha cancelado», de quién y cuándo era, y a dónde ir. Un evento lleva su
+ * `EventCancelled` (Google lo enseña así y no como «ya no está»). null si no
+ * es eso o la base aún no tiene la función (y sale el «ya no está» de
+ * siempre). */
+async function canceladaPage(lang, id, path) {
+  let c = null;
+  try { c = await rpc('offer_cancelled_info', { p_id: id }); } catch { c = null; }
+  if (!c || !c.title) return null;
+  const en = enDe(lang);
+  const evento = c.kind === 'future_event';
+  const titulo = evento ? tx(en, 'Este evento se ha cancelado', 'This event has been cancelled')
+    : tx(en, 'Esta oferta se ha cancelado', 'This offer has been cancelled');
+  const cuando = evento && c.event_at ? fmtWhen(c.event_at, lang, c.time_zone) : '';
+  const texto = [c.title, c.business_name, cuando].filter(Boolean).join(' · ');
+  const bHref = bizPath(lang, c.business_slug || c.business_id);
+  const lugar = c.venue_name || c.venue_address
+    ? { '@type': 'Place', name: c.venue_name || c.business_name, address: c.venue_address || c.business_address || undefined }
+    : { '@type': 'Place', name: c.business_name, address: [c.business_address, c.business_city].filter(Boolean).join(', ') || undefined };
+  const ld = evento && c.event_at ? ldScript({
+    '@context': 'https://schema.org', '@type': 'Event', name: c.title, url: `${BASE}${path}`,
+    startDate: c.event_at, endDate: c.event_end_at || undefined,
+    eventStatus: 'https://schema.org/EventCancelled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: lugar,
+    organizer: { '@type': 'Organization', name: c.business_name, url: `${BASE}${bHref}` },
+  }) : '';
+  const body = `
+  <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a></p>
+  <section class="vacio" id="cancelada">
+    <h1>${esc(titulo)}</h1>
+    <p>${esc(texto)}</p>
+    <div class="vacio-botones"><a class="pill accent" href="${exploreBase(lang)}">${esc(tx(en, 'Ver qué hay ahora', "See what's on now"))}</a>
+      <a class="pill" href="${esc(bHref)}">${esc(tx(en, 'Ver el negocio', 'See the business'))}</a></div>
+  </section>${ld}`;
+  // Sin «noindex» en un evento: así el buscador ve que se ha cancelado.
+  return html(publicPage({
+    lang, path, body, title: titulo, description: texto, head: evento ? '' : '<meta name="robots" content="noindex">',
+  }), 200, 'public, max-age=0, s-maxage=120');
+}
+
 // ── Publicación ────────────────────────────────────────────────────────────
 /**
  * Traducción a petición (Iván, 2026-10-28): debajo de lo que está en otro
@@ -309,7 +351,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   // tenga no existe (el 404 de siempre).
   const rp = KR.codigoValido(rpRaw);
   const o = await rpc('offer_detail', { p_id: id, p_rp: rp || null }, H);
-  if (!o) return notFound(lang, path, 'o', conSesion ? '' : fichaConCodigo(id));
+  if (!o) return (await canceladaPage(lang, id, path)) || notFound(lang, path, 'o', conSesion ? '' : fichaConCodigo(id));
   // En pausa: solo llega aquí quien tiene su código o su reserva (con su
   // sesión). Se dice que sigue valiendo y no se comparte.
   const enPausa = o.status === 'draft';

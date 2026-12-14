@@ -307,7 +307,7 @@ RUTAS.cola = async ([code]) => {
         const boton = ev.currentTarget;
         const ok = await confirma({
           titulo: t('¿Salir de la cola?'),
-          texto: t('Perderás tu número y hoy no podrás volver a cogerlo.'),
+          texto: t('Perderás tu número; si la cola sigue abierta, podrás coger otro.'),
           aceptar: t('Salir'), cancelar: t('Seguir en la cola'), peligro: true,
         });
         if (!ok) return;

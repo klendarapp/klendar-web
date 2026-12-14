@@ -90,5 +90,58 @@ const panel = lee('panel/panel.js');
     '{n} amigos van con tus plazas: tienen que soltarlas ellos antes de quitarlas.'], 'cuenta');
 }
 
+// ── A-19 · el sitio; A-158 · la edad; A-68 · quitar las reservas ──────────
+{
+  ok('A-19/A-158. «¿Guardar los cambios?» también con otro sitio o más edad',
+    panel.includes("...(sitio ? ['sitio'] : []),") && panel.includes("...(edad ? ['edad'] : []),"));
+  ok('A-68. quitar las reservas pregunta si siguen o se cancelan',
+    panel.includes('const quitaReservas = evento') && panel.includes("cancelaReservas = r.que === 'cancel';"));
+  ok('A-68. «Cancelarlas y avisar» llama a cancel_offer_bookings y, si falla, lo dice',
+    panel.includes("rpc('cancel_offer_bookings', { p_offer: offerId })")
+    && panel.includes("'Guardado, pero no hemos podido cancelar las reservas: siguen en pie.'"));
+  ochoIdiomas(['Les contamos el sitio nuevo. Su reserva o código sigue valiendo.',
+    'Les avisamos de la edad mínima nueva: en la puerta pueden pedirles el DNI.', 'Hay 1 reserva', 'Hay {n} reservas',
+    '¿Siguen en pie o las cancelas y avisamos a cada persona? Si siguen, valen en la puerta como hasta ahora.',
+    'Siguen en pie', 'Cancelarlas y avisar', 'Guardado, pero no hemos podido cancelar las reservas: siguen en pie.']);
+}
+
+// ── A-149 · los pequeños: «No vienen los demás», teléfono, agotada, cola,
+// grupos; A-55 · lo cancelado (ficha y entrada) ───────────────────────────
+{
+  const app = lee('assets/cuenta/app.js');
+  ok('A-149. «No vienen los demás» tras entrar una parte',
+    app.includes("$('#no-vienen')?.addEventListener") && app.includes("llamar('redemption_rest_not_coming', { p_code: tk.code })"));
+  ok('A-149. el teléfono que no se guardó se dice', app.includes("if (tk.phone === 'failed') toast("));
+  const tarjeta = lee('assets/tarjeta.js');
+  ok('A-149 (C1). una oferta agotada no dice «Conseguir el código»',
+    tarjeta.includes("if (agotado) return `<span class=\"tj-cta\" aria-hidden=\"true\">${ic('oferta', 18)}<span>${esc(S.agotadoEspera)}</span></span>`;"));
+  ok('A-149 (C54). salir de la cola no dice que no puedes volver',
+    !lee('assets/cuenta/cola.js').includes('hoy no podrás volver a cogerlo'));
+  ok('A-149 (C61). grupos: «hasta 72 horas (menos si la fecha está cerca)»',
+    !/tienen 72 horas|Tienes <b>72 horas<\/b>/.test(lee('assets/textos-grupos.js') + lee('panel/grupos.js')));
+  const views = lee('functions/_lib/views.js');
+  ok('A-55. la ficha de algo cancelado (EventCancelled) antes del «ya no está»',
+    views.includes("rpc('offer_cancelled_info', { p_id: id })") && views.includes('(await canceladaPage(lang, id, path)) || notFound(')
+    && views.includes("eventStatus: 'https://schema.org/EventCancelled',"));
+  ok('A-55. «Ya tengo entrada» de un evento cancelado lo dice y no deja añadir',
+    lee('assets/cuenta/entrada.js').includes("const cancelada = !borrado && mias.some((x) => x.offer_cancelled === true);"));
+  ochoIdiomas(['No vienen los demás', '¿Soltar la plaza que falta?', '¿Soltar las {n} plazas que faltan?',
+    'Pasan a quien espera y ya no se puede entrar con ellas. No se puede deshacer.', 'Soltarlas',
+    'Hecho: la reserva se queda con los que habéis entrado.',
+    'Ya no se pueden soltar: han entrado todos o ha pasado el plazo.',
+    'Tu reserva está hecha, pero no hemos podido guardar tu teléfono. Puedes ponerlo en tu perfil.',
+    'Perderás tu número; si la cola sigue abierta, podrás coger otro.',
+    'Petición enviada. Te avisamos cuando contesten (tienen hasta 72 horas, menos si la fecha está cerca).',
+    'Evento cancelado. Consulta con quien te vendió la entrada (devolución o fecha nueva).',
+    'Agotado: lista de espera'], 'cuenta');
+  ochoIdiomas(['hasta 72 horas (menos si la fecha está cerca)', 'Agotado: lista de espera']);
+  const web8 = (l) => lee(`functions/_lib/i18n/${l}.js`);
+  for (const f of ['Este evento se ha cancelado', 'Esta oferta se ha cancelado', 'Ver el negocio', 'Agotado: lista de espera',
+    'Petición enviada. Te avisamos cuando contesten (tienen hasta 72 horas, menos si la fecha está cerca).']) {
+    const faltan = IDIOMAS.filter((l) => !web8(l).includes(JSON.stringify(f)));
+    ok(`en los 8 idiomas (web): «${f.slice(0, 50)}…»`, !faltan.length, faltan.join(', '));
+  }
+}
+
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo bien');
 process.exit(fallos ? 1 : 0);

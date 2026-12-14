@@ -53,9 +53,9 @@ PAGES.grupos = async (v) => {
     <div class="page-head"><h1>${esc(S.title)}</h1></div>
     ${helpBox(bi('¿Cómo funciona?', 'How does it work?'), bi(
       `<p>Marca «Aceptamos grupos» y saldrás en «Grupos y empresas»: la gente elige hasta 3 negocios y les pide presupuesto a la vez (fecha, personas, presupuesto por persona y una nota).</p>
-      <p>Tienes <b>72 horas</b> para contestar con una propuesta o decir que no puedes. Hasta que acepten tu propuesta no sabes quién lo pide; al aceptarla te compartimos su correo o su teléfono para cerrarlo. Klendar no cobra nada.</p>`,
+      <p>Tienes <b>hasta 72 horas (menos si la fecha está cerca)</b> para contestar con una propuesta o decir que no puedes. Hasta que acepten tu propuesta no sabes quién lo pide; al aceptarla te compartimos su correo o su teléfono para cerrarlo. Klendar no cobra nada.</p>`,
       `<p>Tick “We take groups” and you'll appear in “Groups and companies”: people pick up to 3 places and ask them all for a quote (date, people, budget per person and a note).</p>
-      <p>You have <b>72 hours</b> to reply with a proposal or say you can't. Until they accept your proposal you don't know who's asking; when they do, we share their email or phone number so you can confirm it. Klendar doesn't charge anything.</p>`))}
+      <p>You have <b>up to 72 hours (less if the date is close)</b> to reply with a proposal or say you can't. Until they accept your proposal you don't know who's asking; when they do, we share their email or phone number so you can confirm it. Klendar doesn't charge anything.</p>`))}
     <h2 class="grupo-h">${esc(S.requests)}</h2>
     <div class="pills grupo-chips" role="group" aria-label="${esc(S.requests)}">
       ${['open', 'done'].map((f) => `<button type="button"${GRUPO_CHIPS.has(f) ? ' class="on"' : ''} aria-pressed="${GRUPO_CHIPS.has(f)}" data-filtro="${f}">${esc(S.segs[f])}</button>`).join('')}

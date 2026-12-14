@@ -57,7 +57,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       noteHelp: 'Horario, menú, alergias, si hace falta un espacio aparte…',
       privacy: 'Hasta que aceptes una propuesta, los negocios no ven quién eres.',
       send: 'Enviar petición',
-      sent: 'Petición enviada. Te avisamos cuando contesten (tienen 72 horas).',
+      sent: 'Petición enviada. Te avisamos cuando contesten (tienen hasta 72 horas, menos si la fecha está cerca).',
       noBusinesses: 'Elige al menos un negocio en «Grupos y empresas».',
       seeRequest: 'Ver la petición',
       // «Tus peticiones»
@@ -144,7 +144,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       noteHelp: 'Time, menu, allergies, whether a separate space is needed…',
       privacy: "Until you accept a proposal, the places can't see who you are.",
       send: 'Send request',
-      sent: "Request sent. We'll let you know when they reply (they have 72 hours).",
+      sent: "Request sent. We'll let you know when they reply (they have up to 72 hours, less if the date is close).",
       noBusinesses: 'Pick at least one place in “Groups and companies”.',
       seeRequest: 'See the request',
       requestsEmptyTitle: "You haven't asked for a quote yet",

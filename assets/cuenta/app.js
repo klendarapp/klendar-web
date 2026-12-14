@@ -294,6 +294,8 @@ const ERRORES = {
   offer_not_found: 'Esta publicación ya no está.',
   // Un evento sin reserva o una oferta «Sin código» (§4zzz-sincodigo).
   not_redeemable: 'Esta publicación no lleva código.',
+  // «No vienen los demás» (P05, A-149).
+  not_partly_in: 'Ya no se pueden soltar: han entrado todos o ha pasado el plazo.',
   offer_not_active: 'Esta oferta ya no está activa.',
   not_started: 'Esta oferta todavía no ha empezado.',
   outside_window: 'Esta oferta ya ha terminado.',
@@ -3730,6 +3732,9 @@ RUTAS.codigo = async ([id], params, crudo) => {
     const pendR = typeof tomaRespuestas === 'function' ? tomaRespuestas(id) : null;
     if (pendC?.saveToProfile) llamar('set_my_contact_phone', { p_phone: pendC.saveToProfile }).catch(() => null);
     if (pendR && tk.answers && tk.answers !== 'ok' && typeof guardaFaltan === 'function') guardaFaltan(id, pendR);
+    // El teléfono no se ha podido guardar (A34): la reserva está, y se dice
+    // (antes, nada; P05, A-149).
+    if (tk.phone === 'failed') toast(t('Tu reserva está hecha, pero no hemos podido guardar tu teléfono. Puedes ponerlo en tu perfil.'), true);
   } else {
     // Una base sin `start_booking`: aparte, como antes.
     // El teléfono que dio antes de reservar (una copia, con esta reserva).
@@ -3810,6 +3815,7 @@ RUTAS.codigo = async ([id], params, crudo) => {
       ${largo && tk.seats_in == null && (tk.offer_kind ?? 'future_event') === 'future_event' && (tk.seats || 1) > 1 ? `<p id="unaMenosCaja" hidden><button class="pill" id="una-menos" type="button">${esc(t('Una plaza menos'))}</button></p>` : ''}
       ${largo && tk.seats_in == null && (tk.offer_kind ?? 'future_event') === 'future_event' ? `<p><button class="pill" id="anular" type="button">${esc(t('Ya no voy: anular la reserva'))}</button></p>` : ''}
       ${tk.seats_in == null && (tk.offer_kind ?? 'future_event') !== 'future_event' ? `<p><button class="pill" id="ya-no" type="button">${esc(t('Ya no lo quiero'))}</button></p>` : ''}
+      ${tk.seats_in != null && tk.seats_in < (tk.seats || 1) ? `<p><button class="pill" id="no-vienen" type="button">${esc(t('No vienen los demás'))}</button></p>` : ''}
       </div>
     </div>`);
   // «Tus respuestas» (preguntas al reservar), en un evento con reserva.
@@ -3828,6 +3834,27 @@ RUTAS.codigo = async ([id], params, crudo) => {
   if ($('#unaMenosCaja')) {
     puedeQuitarPlaza().then((si) => { const c = $('#unaMenosCaja'); if (c) c.hidden = !si; });
   }
+  // Tras «Entran 2 de 4» (A35), los que faltan no vienen: sus plazas pasan a
+  // quien espera (P05, A-149; migración 20261299801040 de la app).
+  $('#no-vienen')?.addEventListener('click', async (ev) => {
+    const boton = ev.currentTarget;
+    const faltan = (tk.seats || 1) - tk.seats_in;
+    if (!(await confirma({
+      titulo: faltan === 1 ? t('¿Soltar la plaza que falta?') : t('¿Soltar las {n} plazas que faltan?').replace('{n}', faltan),
+      texto: t('Pasan a quien espera y ya no se puede entrar con ellas. No se puede deshacer.'),
+      aceptar: t('Soltarlas'),
+      cancelar: t('Mantenerla'),
+    }))) return;
+    boton.disabled = true;
+    try {
+      await llamar('redemption_rest_not_coming', { p_code: tk.code });
+      toast(t('Hecho: la reserva se queda con los que habéis entrado.'));
+      navegar();
+    } catch (e) {
+      toast(e.message, true);
+      if (boton.isConnected) boton.disabled = false;
+    }
+  });
   $('#una-menos')?.addEventListener('click', async (ev) => {
     const boton = ev.currentTarget;
     if (boton.disabled) return;

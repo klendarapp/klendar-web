@@ -369,7 +369,10 @@ RUTAS.entrada = async ([id]) => {
   // El negocio borró el evento (TANDA 2, 11-12): la entrada se queda hasta
   // 30 días después, pero no se añaden más. Sin la migración no viene.
   const borrado = mias.some((x) => x.offer_gone === true);
-  const puede = encendido && !pasada && !borrado && vivas.length < 10 && (mias.length > 0 || (conEnlace && of?.kind === 'future_event'));
+  // El negocio lo ha cancelado (P05, A-149; migración 20261299801030 de la
+  // app): se dice y no se añaden más. Sin la migración no viene.
+  const cancelada = !borrado && mias.some((x) => x.offer_cancelled === true);
+  const puede = encendido && !pasada && !borrado && !cancelada && vivas.length < 10 && (mias.length > 0 || (conEnlace && of?.kind === 'future_event'));
   if (!mias.length && !of) {
     pinta(pantallaVacia({ icono: 'link', titulo: t('Esta publicación ya no está disponible.'), h: 'h1', botones: botonTuCuenta() }));
     return;
@@ -401,7 +404,8 @@ RUTAS.entrada = async ([id]) => {
     <p class="crumbs"><a href="/cuenta/planes">${esc(t('Tus planes'))}</a></p>
     <h1>${esc(titulo)}</h1>
     <p class="muted">${esc([negocio, empieza ? fecha(empieza) : ''].filter(Boolean).join(' · '))}</p>
-    ${mias.length ? `<p><span class="tag${pasada ? ' off' : ''}">${esc(pasada ? t('Tenías entrada') : t('Tienes entrada'))}</span></p>` : ''}
+    ${cancelada && vivas.length ? `<div class="aviso-caja" role="status"><p>${esc(t('Evento cancelado. Consulta con quien te vendió la entrada (devolución o fecha nueva).'))}</p></div>` : ''}
+    ${mias.length && !cancelada ? `<p><span class="tag${pasada ? ' off' : ''}">${esc(pasada ? t('Tenías entrada') : t('Tienes entrada'))}</span></p>` : ''}
     ${borrado && vivas.length ? `<div class="aviso-caja" role="status"><p>${esc(t('El negocio ha borrado este evento. Tu entrada se queda aquí hasta el {date}.').replace('{date}', dia(borra)))}</p></div>` : ''}
     ${pronto ? `<div class="aviso-caja" role="status"><p><b>${esc(t('Tu entrada se borra de Klendar el {date}. Descárgala o añádela a tu monedero si la quieres guardar.').replace('{date}', dia(borra)))}</b></p></div>` : ''}
     ${!mias.length ? `<p>${esc(t('¿Compraste la entrada fuera de Klendar? Guárdala aquí para enseñarla en la puerta, también sin conexión. Solo la ves tú.'))}</p>`

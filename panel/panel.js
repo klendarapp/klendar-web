@@ -3339,11 +3339,20 @@ async function confirmaAvisos(n, evento, motivos, titulo, boton) {
       "We'll tell them about the new date; their booking is still valid and they can cancel it."),
     pausa: bi('Su reserva sigue valiendo; les avisamos de que está en pausa.',
       "Their booking is still valid; we'll tell them it's paused."),
+    // P05 (A-19, A-158): el sitio y la edad mínima también se avisan.
+    sitio: bi('Les contamos el sitio nuevo. Su reserva o código sigue valiendo.',
+      "We'll tell them about the new place. Their booking or code is still valid."),
+    edad: bi('Les avisamos de la edad mínima nueva: en la puerta pueden pedirles el DNI.',
+      "We'll tell them about the new minimum age: they may be asked for ID at the door."),
   } : {
     fechas: bi('Les avisamos del cambio de fecha; su código sigue valiendo y lo pueden anular.',
       "We'll tell them about the new date; their code is still valid and they can cancel it."),
     pausa: bi('Su código sigue valiendo; les avisamos de que está en pausa.',
       "Their code is still valid; we'll tell them it's paused."),
+    sitio: bi('Les contamos el sitio nuevo. Su reserva o código sigue valiendo.',
+      "We'll tell them about the new place. Their booking or code is still valid."),
+    edad: bi('Les avisamos de la edad mínima nueva: en la puerta pueden pedirles el DNI.',
+      "We'll tell them about the new minimum age: they may be asked for ID at the door."),
   };
   const html = `<p style="margin:0"><b>${esc(quien)}</b></p>${motivos.map((m) => `<p class="muted" style="margin:0">${esc(QUE[m])}</p>`).join('')}`;
   return (await modal({ title: titulo, html, submit: boton })) !== null;
@@ -5574,6 +5583,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     if (entidadPub) {
       Object.assign(data, { discount: null, price_cents: null, audience: 'all', first_visit_only: false, adults_only: false, ...(paraIrOk ? { min_age: null } : {}) });
     }
+    let cancelaReservas = false;
     if (id && !['cancelled', 'archived'].includes(data.status)) {
       const min = (s) => (s ? Math.floor(new Date(s).getTime() / 6e4) : null);
       const evento = data.kind === 'future_event';
@@ -5582,14 +5592,36 @@ async function offerForm(v, id, kindDefault, desde = null) {
           || min(data.event_end_at || data.event_at) < min(o.event_end_at || o.event_at)
         : min(data.redeem_start_at) !== min(o.redeem_start_at)
           || min(data.redeem_end_at) < min(o.redeem_end_at));
+      // P05 (A-19): otro sitio (nombre o dirección, o volver al del local).
+      const firma = (n, d) => [n, d].map((x) => String(x || '').trim().toLowerCase().replace(/\s+/g, ' ')).join('|');
+      const sitio = 'venue_name' in data && firma(data.venue_name, data.venue_address) !== firma(o.venue_name, o.venue_address);
+      // P05 (A-158): sube la edad mínima (marcar +18 ya lo avisa la base).
+      const edad = paraIrOk && 'min_age' in data && !(data.adults_only && !o.adults_only)
+        && Number(data.min_age || 0) > Number(o.min_age || 0);
       const motivos = [
         ...(fechas ? ['fechas'] : []),
+        ...(sitio ? ['sitio'] : []),
+        ...(edad ? ['edad'] : []),
         ...(data.status === 'draft' && ['active', 'sold_out'].includes(o.status) ? ['pausa'] : []),
       ];
-      if (motivos.length) {
+      // P05 (A-68): quita las reservas de un evento que las tenía.
+      const quitaReservas = evento && o.kind === 'future_event' && o.reservations_enabled && data.reservations_enabled === false;
+      if (motivos.length || quitaReservas) {
         let vivos = 0;
         try { vivos = await rpc('offer_pending_codes', { p_offer: id }); } catch (e2) { $('#formErr').textContent = I18N.t(friendly(e2.message)); return; }
-        if (vivos > 0 && !await confirmaAvisos(vivos, evento, motivos, bi('¿Guardar los cambios?', 'Save the changes?'), 'Guardar cambios')) return;
+        if (vivos > 0 && motivos.length && !await confirmaAvisos(vivos, evento, motivos, bi('¿Guardar los cambios?', 'Save the changes?'), 'Guardar cambios')) return;
+        if (vivos > 0 && quitaReservas) {
+          const r = await modal({
+            title: bi(vivos === 1 ? 'Hay 1 reserva' : `Hay ${vivos} reservas`, vivos === 1 ? 'There is 1 booking' : `There are ${vivos} bookings`),
+            intro: esc(bi('¿Siguen en pie o las cancelas y avisamos a cada persona? Si siguen, valen en la puerta como hasta ahora.',
+              'Do they still stand, or do you cancel them and we tell each person? If they stand, they work at the door as before.')),
+            fields: [{ type: 'select', name: 'que', label: bi('Las reservas', 'The bookings'), value: 'keep',
+              options: [['keep', bi('Siguen en pie', 'They still stand')], ['cancel', bi('Cancelarlas y avisar', 'Cancel them and notify')]] }],
+            submit: 'Guardar cambios',
+          });
+          if (!r) return;
+          cancelaReservas = r.que === 'cancel';
+        }
       }
     }
     // A76 (revisión 3-12): al publicar algo nuevo con varios locales,
@@ -5640,6 +5672,12 @@ async function offerForm(v, id, kindDefault, desde = null) {
       // «Quién actúa», con la publicación ya guardada. Si falla, ella queda
       // guardada y se dice qué nombre no se ha podido poner.
       await artistas.guarda(offerId, kind === 'future_event', teniaArtistas);
+      // P05 (A-68): «Cancelarlas y avisar» (`cancel_offer_bookings`, migración
+      // 20261299801040 de la app). Si falla, lo guardado se queda y se dice.
+      if (cancelaReservas) {
+        const rc = await rpc('cancel_offer_bookings', { p_offer: offerId }).catch(() => null);
+        if (!rc?.ok) toast(bi('Guardado, pero no hemos podido cancelar las reservas: siguen en pie.', "Saved, but we couldn't cancel the bookings: they still stand."), true);
+      }
       // «¿Se repite?» (también lo que decía la foto): la regla (en un borrador o
       // programada, en pausa hasta que se publique) o las otras fechas. Si
       // falla, la publicación está hecha.

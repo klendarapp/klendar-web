@@ -122,7 +122,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       flash: 'Oferta', event: 'Evento', verOferta: 'Conseguir el código', aunNo: 'Aún no disponible', verEvento: 'Ver evento',
       // Oferta «Sin código: solo informa» (§4zzz-sincodigo): «Voy», como en la app.
       voy: 'Voy',
-      seats: (n) => (n === 1 ? 'Queda 1 plaza' : `Quedan ${n} plazas`), soldOut: 'Agotado',
+      seats: (n) => (n === 1 ? 'Queda 1 plaza' : `Quedan ${n} plazas`), soldOut: 'Agotado', agotadoEspera: 'Agotado: lista de espera',
       antes: 'Antes de cerrar', bolsas: (n) => (n === 1 ? 'Queda 1 bolsa' : `Quedan ${n} bolsas`),
       primera: 'Primera visita', menu: 'Menú del día',
       en: (l) => `en ${l}`, entradas: (p) => `Entradas en ${p}`, video: 'Vídeo',
@@ -140,7 +140,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     en: {
       flash: 'Offer', event: 'Event', verOferta: 'Get the code', aunNo: 'Not available yet', verEvento: 'View event',
       voy: "I'm going",
-      seats: (n) => (n === 1 ? '1 place left' : `${n} places left`), soldOut: 'Sold out',
+      seats: (n) => (n === 1 ? '1 place left' : `${n} places left`), soldOut: 'Sold out', agotadoEspera: 'Sold out: waiting list',
       antes: 'Before closing', bolsas: (n) => (n === 1 ? '1 bag left' : `${n} bags left`),
       primera: 'First visit', menu: 'Daily menu',
       en: (l) => `at ${l}`, entradas: (p) => `Tickets on ${p}`, video: 'Video',
@@ -671,6 +671,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
         if (!flash) return `<span class="tj-cta" aria-hidden="true">${ic('cal', 18)}${esc(S.verEvento)}</span>`;
         // Sin código: «Voy» (se marca en la ficha), como en la app.
         if (o.style?.no_code === true) return `<span class="tj-cta" aria-hidden="true">${ic('voy', 18)}<span>${esc(S.voy)}</span></span>`;
+        // Agotada: la ficha, con su lista de espera; no «Conseguir el código»
+        // (P05, A-149, C1; como la app).
+        if (agotado) return `<span class="tj-cta" aria-hidden="true">${ic('oferta', 18)}<span>${esc(S.agotadoEspera)}</span></span>`;
         const ahora = Date.now();
         const puede = (!ini || Date.parse(ini) <= ahora) && (!o.redeem_end_at || Date.parse(o.redeem_end_at) > ahora);
         return `<span class="tj-cta" aria-hidden="true"${o.redeem_end_at ? ` data-cta-ini="${esc(ini || '')}" data-cta-fin="${esc(o.redeem_end_at)}" data-si="${esc(S.verOferta)}" data-no="${esc(S.aunNo)}"` : ''}>${ic('oferta', 18)}<span>${esc(puede ? S.verOferta : S.aunNo)}</span></span>`;

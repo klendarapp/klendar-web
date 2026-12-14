@@ -1,2 +1,2 @@
 // La huella de assets/web-i18n/*.js y assets/web-idioma.js (python tools/web8_dic.py --web).
-export const WEB_I18N_V = 'bb804ab4cd';
+export const WEB_I18N_V = 'd6c38b2022';
