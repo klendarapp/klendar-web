@@ -1026,7 +1026,7 @@ export async function businessPage(param, lang, search = '') {
   // ¿Ayer fue uno de sus días cerrados? (migración 20261284500030 de la app): la
   // madrugada de después sigue cerrada. Sin la función, como antes.
   const ayerCerradoP = rpc('business_closed_yesterday', { p_business: id }).then((x) => x === true).catch(() => false);
-  const [offers, cuentas, sellos, carta, opinionesRes, novedades, cierres, nVerificadas, local, partidosBar, grupoInfo, sorteos, organizador, enlacesNeg, fichaInfo, preguntasRes, preguntasLista, muni, catNeg, paraIrNeg] = await Promise.all([
+  const [offers, cuentas, sellos, carta, opinionesRes, novedades, cierres, nVerificadas, local, partidosBar, grupoInfo, sorteos, organizador, enlacesNeg, fichaInfo, preguntasRes, preguntasLista, muni, catNeg, paraIrNeg, bonosVenta] = await Promise.all([
     ver ? [] : rpcAll('business_offers_page', { p_id: id, p_limit: POR_PAGINA_FICHA, p_offset: desde }),
     ver ? null : rpc('business_offer_counts', { p_id: id }).catch(() => null),
     rpcAll('stamp_cards_of', { p_business: id }).catch(() => []), // opcional: sin ella, la ficha sale igual
@@ -1070,6 +1070,9 @@ export async function businessPage(param, lang, search = '') {
     // «Para ir» de siempre del local (migración 20261293100000 de la app):
     // vestimenta, «No se permite…», música y edad mínima. Sin ella, nada.
     rpc('business_para_ir', { p_business: id }).catch(() => null),
+    // Los bonos que vende (P09 · A-79, C64; migración 20261299801810 de la
+    // app). Sin ella, nada.
+    rpcAll('business_passes_for_sale', { p_business: id }).catch(() => []),
   ]);
   const tipoCarta = cartaDeCategoria(catNeg);
   // El negocio de revisión de las tiendas (`review_only`, migración
@@ -1111,6 +1114,10 @@ export async function businessPage(param, lang, search = '') {
         stamps: 'Tarjeta de sellos', allergens: 'Alérgenos',
         menuNote: 'Los alérgenos son los que declara el negocio. Si tienes alergia, pregúntalo en el sitio.',
         stampsMany: 'Tarjetas de sellos',
+        passes: 'Bonos', passUses: (n) => (Number(n) === 1 ? '1 uso' : `${n} usos`),
+        passMonths: (m) => `Caduca ${m} meses después de comprarlo`, passNoExpiry: 'Sin caducidad',
+        passAll: 'Vale en todos sus locales',
+        passesNote: 'Se compran y se pagan en el local. Allí te los cargan con tu QR de cliente, en «Tarjetas y bonos».',
         stampsBody: (n, r) => `${n} sellos: «${r}»`,
         stampsNote: 'Cada canje que cuenta deja un sello, como mucho uno al día por tarjeta, y la app lleva la cuenta.',
         stampsAll: 'Cuentan todas las publicaciones', stampsFlash: 'Solo cuentan las ofertas', stampsEvents: 'Solo cuentan los eventos',
@@ -1163,6 +1170,10 @@ export async function businessPage(param, lang, search = '') {
         stamps: 'Stamp card', allergens: 'Allergens',
         menuNote: 'Allergens are the ones the business declares. If you have an allergy, ask at the venue.',
         stampsMany: 'Stamp cards',
+        passes: 'Passes', passUses: (n) => (Number(n) === 1 ? '1 use' : `${n} uses`),
+        passMonths: (m) => `Expires ${m} months after purchase`, passNoExpiry: 'No expiry',
+        passAll: 'Valid at all its venues',
+        passesNote: 'You buy and pay for them at the venue. They’re loaded onto your customer QR there, in “Stamp cards and passes”.',
         stampsBody: (n, r) => `${n} stamps: “${r}”`,
         stampsNote: 'Each redemption that counts earns a stamp (at most one a day per card), and the app keeps count.',
         stampsAll: 'Every publication counts', stampsFlash: 'Only offers count', stampsEvents: 'Only events count',
@@ -1638,6 +1649,10 @@ ${traducir(lang, `business:${b.id}`, '')}${ver === 'preguntas' ? `\n${PREGUNTAS_
       ${sellos.length ? `<h2>${sellos.length > 1 ? S.stampsMany : S.stamps}</h2>
         ${sellos.map((c) => `<p class="callout"${isUuid(c.id) ? ` data-tarjeta="${c.id}"` : ''}>${mismoNombre(c.name) ? '' : `<b>${esc(c.name)}</b> · `}${esc(S.stampsBody(c.goal, c.reward))}<br><small>${esc(queSellaTarjeta(c, S, en))}</small></p>`).join('')}
         <p class="muted">${esc(sellos.some((c) => c.by_visit) ? S.stampsNoteVisit : S.stampsNote)}</p>` : ''}
+      ${(bonosVenta || []).length ? `<h2>${esc(S.passes)}</h2>
+        ${bonosVenta.map((t) => `<p class="callout"><b>${esc(t.name)}</b> · ${esc([S.passUses(t.uses), money(t.price_cents, t.currency || 'EUR', lang),
+    t.valid_months ? S.passMonths(Math.max(3, Number(t.valid_months))) : S.passNoExpiry, t.all_venues ? S.passAll : ''].filter(Boolean).join(' · '))}${t.includes ? `<br><small>${esc(t.includes)}</small>` : ''}</p>`).join('')}
+        <p class="muted">${esc(S.passesNote)}</p>` : ''}
       ${isUuid(b.id) ? `<div id="puntos-ficha" data-puntos-biz="${b.id}" hidden></div>` : ''}
       ${exclusivas}
       ${novedades.length ? `<h2 id="novedades">${S.news}</h2>

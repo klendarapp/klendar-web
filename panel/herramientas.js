@@ -334,6 +334,11 @@ function herrFilas(o, demanda, { cajaFilas, cajaPendiente }) {
         : bi('{n} reseñas', '{n} reviews').replace('{n}', fmtNum(resenas))] : null,
       !ent && gestiona() && herrSi(o, 'groups', 'enabled') && pend > 0 ? ['/panel/grupos', pend === 1 ? bi('1 grupo', '1 group')
         : bi('{n} grupos', '{n} groups').replace('{n}', fmtNum(pend))] : null,
+      // Puntos pendientes de aprobar (P09 · A-23): solo con el programa
+      // encendido y una base que lo diga (en prod sin la migración, nada).
+      !ent && gestiona() && o?.points?.on && Number(o?.points?.pending) > 0 ? ['/panel/puntos', Number(o.points.pending) === 1
+        ? bi('1 pendiente en Puntos', '1 pending in Points')
+        : bi('{n} pendientes en Puntos', '{n} pending in Points').replace('{n}', fmtNum(Number(o.points.pending)))] : null,
     ].filter(Boolean);
     const titulo = bi('Por contestar', 'To answer');
     cajaPendiente.innerHTML = trozos.length ? `<p class="por-contestar">${icono('reviews')}<span><b>${esc(titulo)}:</b> ${trozos

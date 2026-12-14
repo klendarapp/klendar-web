@@ -19,7 +19,7 @@
 'use strict';
 
 const BONO_ERR = {
-  qr_expired: 'Ese QR ya no vale: pide que lo vuelva a enseñar desde «Tus códigos».',
+  qr_expired: 'Ese QR ya no vale: pide que lo vuelva a enseñar desde «Tarjetas y bonos».',
   qr_invalid: 'No es un QR de cliente de Klendar.',
   own_qr: 'Es tu propio QR: no puedes cargarte ni usar un bono a ti mismo.',
   pass_used_up: 'No le quedan usos.',
@@ -41,6 +41,10 @@ const BONO_ERR = {
   too_many_passes: 'Como mucho 20 bonos. Quita alguno que ya no vendas.',
   rate_limited: 'Vas muy rápido. Espera un momento y vuelve a probar.',
   not_authorized: 'No tienes permiso para esto. Pídeselo a quien lleve el negocio.',
+  // P09: sitio sensible (A-81), del equipo (A-88), un solo local (A-150).
+  sensitive_business: 'En este tipo de negocio no se pueden ofrecer tarjetas, bonos, puntos, cupones ni regalos nuevos.',
+  team: 'Es del equipo del negocio: a sí mismo o a un compañero no se le dan sellos ni premios.',
+  one_venue: 'Necesitas al menos dos locales en Klendar para que un bono valga en todos.',
 };
 const bonoError = (code) => I18N.t(BONO_ERR[code] || friendly(code));
 /** Llama a la base; si dice que no, lanza el error ya en palabras. */
@@ -87,11 +91,16 @@ const bonoFecha = (iso) => (iso ? new Date(iso).toLocaleDateString(LOC(), { day:
 /** «Quedan 7 de 10». */
 const bonoQuedan = (left, total) => bi(left === 1 ? `Queda 1 de ${total}` : `Quedan ${left} de ${total}`, `${left} of ${total} left`);
 const bonoUsos = (n) => bi(n === 1 ? '1 uso' : `${n} usos`, n === 1 ? '1 use' : `${n} uses`);
-const bonoValidez = (m) => (m ? bi(m === 1 ? 'Caduca 1 mes después de comprarlo' : `Caduca ${m} meses después de comprarlo`,
-  m === 1 ? 'Expires 1 month after purchase' : `Expires ${m} months after purchase`) : I18N.t('Sin caducidad'));
+// Uno de antes con 1 o 2 meses se vende con 3 (A-150): se dice lo que vale.
+const bonoValidez = (m) => (m ? bi(`Caduca ${Math.max(3, m)} meses después de comprarlo`,
+  `Expires ${Math.max(3, m)} months after purchase`) : I18N.t('Sin caducidad'));
 function bonoEstado(p) {
   switch (p.state) {
     case 'used_up': return I18N.t('Gastado: no quedan usos');
+    // A-22: la venta anulada se queda en la lista, con cuándo y quién.
+    case 'undone': return p.undone_by
+      ? I18N.t('Venta anulada el {fecha} por {nombre}').replace('{fecha}', bonoFecha(p.undone_at)).replace('{nombre}', p.undone_by)
+      : I18N.t('Venta anulada el {fecha}').replace('{fecha}', bonoFecha(p.undone_at));
     case 'expired': return bi(`Caducó el ${bonoFecha(p.expires_at)}`, `Expired on ${bonoFecha(p.expires_at)}`);
     default: return p.expires_at ? bi(`Caduca el ${bonoFecha(p.expires_at)}`, `Expires on ${bonoFecha(p.expires_at)}`) : I18N.t('Sin caducidad');
   }
@@ -113,12 +122,14 @@ PAGES.bonos = async (v, param) => {
     frase: bi('Para vender en tu local bonos de varios usos (5 cafés, 10 clases…). Cada uso se descuenta con el QR del cliente.', 'To sell multi-use passes at your venue (5 coffees, 10 classes…). Each use is taken off with the customer’s QR.'),
     ayuda: bi(
       `<p>Vende bonos en tu local («10 cafés por 12 €», «5 clases por 40 €»): <b>el cliente te paga a ti, como siempre</b>, y Klendar lleva la cuenta de los usos. Klendar no cobra nada.</p>
-      <p>Para cargar un bono o descontar un uso, escanea su <b>QR de cliente</b> (lo tiene en «Tus códigos») desde «Validar códigos». Durante 10 minutos puedes cargar o descontar sin volver a escanear, y deshacer si te equivocas.</p>
+      <p>Para cargar un bono o descontar un uso, escanea su <b>QR de cliente</b> (lo tiene en «Tarjetas y bonos») desde «Validar códigos». Durante 10 minutos puedes cargar o descontar sin volver a escanear, y deshacer si te equivocas.</p>
       <p>Pausar un bono deja de venderlo, pero <b>los vendidos siguen valiendo</b>: tienes que cumplirlos.</p>`,
       `<p>Sell passes at your venue (“10 coffees for €12”, “5 classes for €40”): <b>the customer pays you, as usual</b>, and Klendar keeps count of the uses. Klendar doesn't charge anything.</p>
-      <p>To add a pass or use one, scan their <b>customer QR code</b> (it's in “Your codes”) from “Validate codes”. For 10 minutes you can add or use passes without scanning again, and undo if you make a mistake.</p>
+      <p>To add a pass or use one, scan their <b>customer QR code</b> (it's in “Stamp cards and passes”) from “Validate codes”. For 10 minutes you can add or use passes without scanning again, and undo if you make a mistake.</p>
       <p>Pausing a pass stops selling it, but <b>passes already sold are still valid</b>: you have to honour them.</p>`),
-    cifras: [[tt.sold, I18N.t('Bonos vendidos')], [tt.uses, I18N.t('Usos')], [tt.active, I18N.t('Bonos activos')]],
+    cifras: [[tt.sold, I18N.t('Bonos vendidos')], [tt.uses, I18N.t('Usos')], [tt.active, I18N.t('Bonos activos')],
+      // A-22: las anuladas, aparte (sin la migración no llega y no sale).
+      ...(Number(tt.undone) > 0 ? [[tt.undone, I18N.t('Ventas anuladas')]] : [])],
     // Quitados todos, lo vendido sigue contando y usándose.
     cifrasSinNada: !!algo,
     periodo: I18N.t('Vendidos y usos: últimos 30 días. Activos: ahora.'),
@@ -136,7 +147,9 @@ PAGES.bonos = async (v, param) => {
         ? bi('Crea uno, por ejemplo «10 cafés por 12 €» o «5 clases por 40 €». Lo cobras tú en el local y Klendar lleva la cuenta de los usos.', 'Create one, for example “10 coffees for €12” or “5 classes for €40”. You charge for it at your venue and Klendar keeps count of the uses.')
         : I18N.t('Cuando quien lleva el negocio cree un bono, lo verás aquí para venderlo.'),
     },
-    crear: d.can_manage ? {
+    // Sitio sensible (A-81): no se crean bonos nuevos; los vendidos siguen.
+    trasLista: d.sensitive ? `<p class="muted">${esc(I18N.t('Por el tipo de negocio (salud, ONG…), aquí no se ofrecen tarjetas, bonos, puntos, cupones ni regalos nuevos: dirían a qué sitio va cada persona. Lo que ya tenían tus clientes sigue valiendo.'))}</p>` : '',
+    crear: d.can_manage && !d.sensitive ? {
       texto: I18N.t('Crear un bono'), href: '/panel/bonos/nuevo', desactivado: tipos.length >= 20,
       nota: tipos.length >= 20 ? I18N.t(BONO_ERR.too_many_passes) : '',
     } : null,
@@ -175,6 +188,8 @@ async function bonoForm(v, id) {
         ${meses.sort((a, b) => a - b).map((m) => `<option value="${m}"${t?.valid_months === m || (m === 3 && t?.valid_months > 0 && t.valid_months < 3) ? ' selected' : ''}>${esc(bi(m === 1 ? '1 mes desde la compra' : `${m} meses desde la compra`, m === 1 ? '1 month from purchase' : `${m} months from purchase`))}</option>`).join('')}
       </select></label>
       <label class="f"><span>Condiciones (opcional)</span><textarea name="terms" rows="3" maxlength="500" placeholder="Uno por visita. No se cambia por dinero.">${esc(t?.terms || '')}</textarea></label>
+      ${t && d.is_owner && Number(d.owner_venues) >= 2 ? `<label class="f full casilla"><input type="checkbox" id="bono-todos"${t.all_venues ? ' checked' : ''}>
+        <span><b>${esc(I18N.t('Vale en todos mis locales'))}</b> <small class="muted">${esc(I18N.t('Se puede usar en cualquier local tuyo en Klendar. Afecta a los que se vendan desde ahora.'))}</small></span></label>` : ''}
       <p class="err" id="bono-err" role="alert"></p>
       <div class="foot"><button class="btn primary" type="submit">${esc(I18N.t(t ? 'Guardar' : 'Crear el bono'))}</button></div>
     </form>
@@ -208,6 +223,18 @@ async function bonoForm(v, id) {
       go('/panel/bonos');
     } catch (e2) { err.textContent = e2.message; }
   };
+  // «Vale en todos mis locales» (A-150): se guarda al marcarlo.
+  const todos = $('#bono-todos', v);
+  if (todos) {
+    todos.onchange = async () => {
+      todos.disabled = true;
+      try {
+        await bonoRpc('set_pass_type_venues', { p_id: t.id, p_all: todos.checked });
+        toast(todos.checked ? 'Vale en todos tus locales' : 'Vale solo en este local');
+      } catch (e) { todos.checked = !todos.checked; toast(e.message, true); }
+      todos.disabled = false;
+    };
+  }
   const pausa = $('#bono-pausa', v);
   if (pausa) {
     pausa.onclick = () => enBoton(pausa, async () => {
@@ -245,13 +272,28 @@ function bonoListaUsos(p) {
 
 /** «Bonos vendidos» (propietario y encargado), por partes: 50 y «Ver más». */
 const BONOS_POR_PARTE = 50;
-const bonosVendidosParte = (soloActivos, ultimo) => rpc('business_sold_passes', {
-  p_business: BIZ.id, p_state: soloActivos ? 'active' : null, p_limit: BONOS_POR_PARTE, ...cursorDe(ultimo, 'sold_at'),
-}).then((x) => x || []);
-async function bonoVendidos(v, soloActivos = true, cargados = null, masPrevio = null) {
+// Buscar por bono o cliente (A-22, `p_q`). Sin la migración la base no lo
+// tiene: se busca en lo ya cargado.
+let BONOS_SIN_BUSCAR = false;
+const bonosCasa = (p, q) => {
+  const n = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return n(p.name).includes(n(q)) || n(p.customer).includes(n(q));
+};
+async function bonosVendidosParte(soloActivos, ultimo, q = '') {
+  const args = { p_business: BIZ.id, p_state: soloActivos ? 'active' : null, p_limit: BONOS_POR_PARTE, ...cursorDe(ultimo, 'sold_at') };
+  if (q && !BONOS_SIN_BUSCAR) {
+    try { return (await rpc('business_sold_passes', { ...args, p_q: q })) || []; } catch (e) {
+      if (!/PGRST202|Could not find|function .* does not exist/i.test(String(e?.clave || e?.code || e?.message))) throw e;
+      BONOS_SIN_BUSCAR = true;
+    }
+  }
+  const x = (await rpc('business_sold_passes', args)) || [];
+  return q ? x.filter((p) => bonosCasa(p, q)) : x;
+}
+async function bonoVendidos(v, soloActivos = true, cargados = null, masPrevio = null, q = '') {
   if (!gestiona()) { go('/panel/bonos'); return; }
   // Al volver a pintar tras descontar o deshacer, los que ya se veían.
-  const lista = cargados || await bonosVendidosParte(soloActivos, null);
+  const lista = cargados || await bonosVendidosParte(soloActivos, null, q);
   const hayMas = masPrevio ?? lista.length >= BONOS_POR_PARTE;
   v.innerHTML = `
     <div class="page-head"><h1>Bonos vendidos</h1><span class="spacer"></span><a class="btn sm ghost" href="/panel/bonos">← Bonos</a></div>
@@ -260,6 +302,8 @@ async function bonoVendidos(v, soloActivos = true, cargados = null, masPrevio = 
     <div class="pills" role="group" aria-label="${esc(I18N.t('Bonos vendidos'))}">
       <button type="button"${soloActivos ? ' class="on"' : ''} aria-pressed="${soloActivos}" data-f="activos">Activos</button>
     </div>
+    <label class="f bonos-busca"><span class="sr-only">Buscar por bono o cliente</span>
+      <input type="search" id="bonos-q" maxlength="60" placeholder="Buscar por bono o cliente" value="${esc(q)}"></label>
     ${table({
     cols: [
       { h: 'Cliente', r: (p) => `<b class="title">${esc(p.customer || I18N.t('Usuario de Klendar'))}</b><span class="sub">${esc(p.name)}</span>` },
@@ -269,12 +313,23 @@ async function bonoVendidos(v, soloActivos = true, cargados = null, masPrevio = 
       { h: '', r: (p) => (p.state === 'active' ? `<button class="btn sm" type="button" data-a-mano="${esc(p.id)}" data-nombre="${esc(p.customer || '')}">Descontar un uso a mano</button>` : '') },
     ],
     rows: lista || [],
-    empty: 'Cuando vendas un bono, lo verás aquí con quién lo vendió y cada uso.',
+    empty: q ? I18N.t('Nada con «{q}».').replace('{q}', q) : 'Cuando vendas un bono, lo verás aquí con quién lo vendió y cada uso.',
   })}${hayMas ? botonVerMas('bonos') : ''}`;
+  const caja = $('#bonos-q', v);
+  if (caja) {
+    if (q) { caja.focus(); caja.setSelectionRange(q.length, q.length); }
+    let espera = null;
+    caja.oninput = () => {
+      clearTimeout(espera);
+      espera = setTimeout(async () => {
+        try { await bonoVendidos(v, soloActivos, null, null, caja.value.trim()); } catch (e) { toast(friendly(e.message), true); }
+      }, 350);
+    };
+  }
   $$('[data-f]', v).forEach((b) => {
     b.onclick = async () => {
       b.disabled = true;
-      try { await bonoVendidos(v, !soloActivos); I18N.translate(v); $('[data-f="activos"]', v)?.focus(); } catch (e) { toast(friendly(e.message), true); b.disabled = false; }
+      try { await bonoVendidos(v, !soloActivos, null, null, q); I18N.translate(v); $('[data-f="activos"]', v)?.focus(); } catch (e) { toast(friendly(e.message), true); b.disabled = false; }
     };
   });
   const mas = $('[data-ver-mas="bonos"]', v);
@@ -282,8 +337,8 @@ async function bonoVendidos(v, soloActivos = true, cargados = null, masPrevio = 
     mas.onclick = async () => {
       mas.disabled = true;
       try {
-        const parte = await bonosVendidosParte(soloActivos, lista[lista.length - 1]);
-        await bonoVendidos(v, soloActivos, [...lista, ...parte], parte.length >= BONOS_POR_PARTE);
+        const parte = await bonosVendidosParte(soloActivos, lista[lista.length - 1], q);
+        await bonoVendidos(v, soloActivos, [...lista, ...parte], parte.length >= BONOS_POR_PARTE, q);
       } catch (e) { toast(friendly(e.message), true); mas.disabled = false; }
     };
   }
@@ -298,7 +353,7 @@ async function bonoVendidos(v, soloActivos = true, cargados = null, masPrevio = 
         try {
           const r = await bonoRpc('use_pass', { p_pass: b.dataset.aMano, p_scan: null });
           toast(bi(`Uso descontado. ${r.uses_left === 1 ? 'Queda 1' : `Quedan ${r.uses_left}`} de ${r.uses_total}.`, `Use recorded. ${r.uses_left} of ${r.uses_total} left.`));
-          bonoVendidos(v, soloActivos);
+          bonoVendidos(v, soloActivos, null, null, q);
         } catch (e) { toast(e.message, true); }
       });
     };
@@ -308,7 +363,7 @@ async function bonoVendidos(v, soloActivos = true, cargados = null, masPrevio = 
       try {
         await bonoRpc('undo_pass_use', { p_use: b.dataset.deshazUso });
         toast('Uso deshecho');
-        bonoVendidos(v, soloActivos);
+        bonoVendidos(v, soloActivos, null, null, q);
       } catch (e) { toast(e.message, true); }
     });
   });

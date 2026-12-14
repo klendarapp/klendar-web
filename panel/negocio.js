@@ -53,7 +53,9 @@ const NEG_PALABRAS = {
   closedReports: {"es":["estaba cerrado","avisos","quejas"],"en":["it was closed","reports","complaints"],"ca":["estava tancat","avisos","queixes"],"gl":["estaba pechado","avisos","queixas"],"eu":["itxita zegoen","abisuak","kexak"],"fr":["c'etait ferme","signalements","plaintes"],"de":["war geschlossen","meldungen","beschwerden"],"it":["era chiuso","segnalazioni","reclami"]},
   loyalty: {"es":["fidelizar","fidelidad","clientes habituales","que vuelvan"],"en":["loyalty","regulars","repeat customers"],"ca":["fidelitzar","fidelitat","clients habituals"],"gl":["fidelizar","fidelidade","clientes habituais"],"eu":["fidelizatu","leialtasuna","bezero ohikoak"],"fr":["fideliser","fidelite","habitues"],"de":["treue","kundenbindung","stammkunden"],"it":["fidelizzare","fedelta","clienti abituali"]},
   stamps: {"es":["sellos","tarjeta","tarjeta de sellos","fidelizar","fidelidad","puntos","cliente habitual"],"en":["stamps","stamp card","loyalty card","loyalty","points","punch card"],"ca":["segells","targeta","fidelitzar","fidelitat","punts"],"gl":["selos","tarxeta","fidelizar","fidelidade","puntos"],"eu":["zigiluak","txartela","fidelizatu","leialtasuna","puntuak"],"fr":["tampons","carte de fidelite","fideliser","fidelite","points"],"de":["stempel","stempelkarte","treuekarte","treue","punkte"],"it":["timbri","tessera","carta fedelta","fidelizzare","punti"]},
+  points: {"es":["puntos","programa de puntos","premios","canjear","pendientes","fidelizar"],"en":["points","points program","rewards","redeem","pending","loyalty"],"ca":["punts","programa de punts","premis","bescanviar","pendents"],"gl":["puntos","programa de puntos","premios","cambiar","pendentes"],"eu":["puntuak","puntu programa","sariak","trukatu","zain"],"fr":["points","programme de points","recompenses","echanger","en attente"],"de":["punkte","punkteprogramm","pramien","einlosen","ausstehend"],"it":["punti","programma punti","premi","riscattare","in attesa"]},
   passes: {"es":["bonos","bono","abono","pack","sesiones","prepago","clases"],"en":["passes","pass","bundle","prepaid","sessions","classes"],"ca":["bons","bo","abonament","paquet","sessions","classes"],"gl":["bonos","bono","abono","paquete","sesions","clases"],"eu":["bonuak","bonua","abonamendua","saioak","klaseak"],"fr":["carnets","carnet","forfait","abonnement","seances","cours"],"de":["passe","mehrfachkarte","zehnerkarte","abo","sitzungen","kurse"],"it":["carnet","abbonamento","pacchetto","sessioni","lezioni"]},
+  spot: {"es":["dar en el momento","momento","chupito","invitar","invitacion","regalo","qr","al momento"],"en":["give on the spot","on the spot","shot","treat","on the house","gift","qr"],"ca":["donar al moment","moment","xopet","convidar","regal","qr"],"gl":["dar no momento","momento","chupito","convidar","agasallo","qr"],"eu":["une berean eman","une berean","txupitoa","gonbidatu","oparia","qr"],"fr":["donner sur le moment","sur le moment","shot","offrir","cadeau","qr"],"de":["sofort geben","sofort","kurzer","einladen","geschenk","qr"],"it":["dare al momento","al momento","cicchetto","offrire","omaggio","qr"]},
   coupon: {"es":["cupon","descuento","proxima visita","vale","que vuelvan"],"en":["coupon","discount","next visit","voucher"],"ca":["cupo","descompte","propera visita","val"],"gl":["cupon","desconto","proxima visita","vale"],"eu":["kupoia","deskontua","hurrengo bisita","bonua"],"fr":["coupon","reduction","prochaine visite","bon"],"de":["gutschein","rabatt","nachster besuch","coupon"],"it":["coupon","sconto","prossima visita","buono"]},
   birthday: {"es":["cumpleanos","cumple","regalo"],"en":["birthday","gift","present"],"ca":["aniversari","regal"],"gl":["aniversario","cumpreanos","agasallo"],"eu":["urtebetetzea","oparia"],"fr":["anniversaire","cadeau"],"de":["geburtstag","geschenk"],"it":["compleanno","regalo"]},
   thanks: {"es":["agradecer","gracias","habituales","premiar"],"en":["thank","thanks","regulars","reward"],"ca":["agrair","gracies","habituals","premiar"],"gl":["agradecer","grazas","habituais","premiar"],"eu":["eskertu","eskerrik asko","ohikoak","saritu"],"fr":["remercier","merci","habitues","recompenser"],"de":["danken","dankeschon","stammgaste","belohnen"],"it":["ringraziare","grazie","abituali","premiare"]},
@@ -94,6 +96,8 @@ function negContexto() {
   return {
     o: herrAhora(), edit: gestiona(), owner: esPropietario(), staff: !gestiona(),
     ent, venue: !org && !ent, sorteos: NEG_SORTEOS === true,
+    // P09 · A-81: sitio sensible (salud, ONG…). Sin la migración, no.
+    sens: herrAhora()?.loyalty_sensitive === true,
   };
 }
 /** ¿Su tipo lleva [k] o ya lo usa? Sin datos aún, no (como la app). Con
@@ -133,12 +137,23 @@ function negHerramientas(c) {
     // ── Que vuelvan (nada para una entidad). «Fidelizar» entero, solo al
     // personal: lo mira todo ahí, también lo que no abre. ──
     ['loyalty', 'que-vuelvan', 'favorite', bi('Fidelizar', 'Loyalty'), null, '/panel/fidelizar', !c.ent && c.staff],
-    ['stamps', 'que-vuelvan', 'approval', bi('Sellos', 'Stamps'), bi('Tarjetas de sellos', 'Stamp cards'), '/panel/sellos', !c.ent],
-    ['passes', 'que-vuelvan', 'confirmation_number', bi('Bonos', 'Passes'), null, '/panel/bonos', !c.ent],
-    ['coupon', 'que-vuelvan', 'redeem', bi('Cupón', 'Coupon'), bi('Cupón para la próxima visita', 'Coupon for the next visit'), '/panel/cupon', !c.ent],
-    ['birthday', 'que-vuelvan', 'cake', bi('Cumpleaños', 'Birthday'), bi('Regalo de cumpleaños', 'Birthday gift'), '/panel/cumpleanos', !c.ent],
-    ['thanks', 'que-vuelvan', 'volunteer_activism', bi('Agradecer', 'Thank'), bi('Agradecer a los habituales', 'Thank your regulars'), '/panel/habituales', !c.ent && c.edit],
-    ['message', 'que-vuelvan', 'campaign', bi('Avisar', 'Notify'), bi('Avisar a mis clientes', 'Message my customers'), '/panel/mensajes', !c.ent && c.edit],
+    // P09 · A-81: en un sitio sensible, sellos, bonos y cumpleaños solo si
+    // ya se usan (para cerrarlos); cupón, agradecer y avisar, no.
+    ['stamps', 'que-vuelvan', 'approval', bi('Sellos', 'Stamps'), bi('Tarjetas de sellos', 'Stamp cards'), '/panel/sellos',
+      !c.ent && (!c.sens || herrNum(c.o, 'stamps', 'active') > 0 || herrNum(c.o, 'stamps', 'cards') > 0)],
+    // P09 · A-23: «Puntos» para quien gestiona, con el programa encendido
+    // (en prod sin la migración, `points` no llega: sin baldosa).
+    ['points', 'que-vuelvan', 'stars', bi('Puntos', 'Points'), null, '/panel/puntos',
+      !c.ent && c.edit && !!c.o?.points?.on && (!c.sens || !!c.o?.points?.enabled)],
+    ['passes', 'que-vuelvan', 'confirmation_number', bi('Bonos', 'Passes'), null, '/panel/bonos',
+      !c.ent && (!c.sens || herrNum(c.o, 'passes', 'on_sale') > 0 || herrNum(c.o, 'passes', 'sold_30d') > 0)],
+    // P09 · A-153: «Dar en el momento» también en el buscador.
+    ['spot', 'que-vuelvan', 'qr_code_2', bi('Dar ahora', 'Give now'), bi('Dar en el momento', 'Give on the spot'), '/panel/momento', !c.ent],
+    ['coupon', 'que-vuelvan', 'redeem', bi('Cupón', 'Coupon'), bi('Cupón para la próxima visita', 'Coupon for the next visit'), '/panel/cupon', !c.ent && !c.sens],
+    ['birthday', 'que-vuelvan', 'cake', bi('Cumpleaños', 'Birthday'), bi('Regalo de cumpleaños', 'Birthday gift'), '/panel/cumpleanos',
+      !c.ent && (!c.sens || herrSi(c.o, 'birthday', 'enabled'))],
+    ['thanks', 'que-vuelvan', 'volunteer_activism', bi('Agradecer', 'Thank'), bi('Agradecer a los habituales', 'Thank your regulars'), '/panel/habituales', !c.ent && c.edit && !c.sens],
+    ['message', 'que-vuelvan', 'campaign', bi('Avisar', 'Notify'), bi('Avisar a mis clientes', 'Message my customers'), '/panel/mensajes', !c.ent && c.edit && !c.sens],
     ['firstVisit', 'que-vuelvan', 'waving_hand', bi('Primera visita', 'First visit'), bi('Ofertas de primera visita', 'First-visit offers'), '/panel/publicaciones/nueva-flash?primera=1', !c.ent && c.edit],
     ['exclusives', 'que-vuelvan', 'lock', bi('Exclusivas', 'Exclusives'), bi('Exclusivas para favoritos o clientes', 'Exclusives for favourites or customers'), '/panel/publicaciones/nueva-flash?exclusiva=1', !c.ent && c.edit],
     ['giveaways', 'que-vuelvan', 'celebration', bi('Sorteos', 'Giveaways'), null, '/panel/sorteos', !c.ent && c.sorteos],

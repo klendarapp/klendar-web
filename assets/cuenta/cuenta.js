@@ -1660,6 +1660,10 @@ async function ajustesNotificaciones() {
     llamar('my_businesses', {}).catch(() => []),
   ]);
   const sorteosOn = await sorteosEnCuenta();
+  // Puntos (P09 · A-121): su fila, con el programa encendido y si la base ya
+  // tiene `notify_points` (en prod sin la migración, no sale).
+  const puntosFila = 'notify_points' in prefs && typeof puntosEncendidos === 'function'
+    && await puntosEncendidos().catch(() => false);
   // El resumen del negocio solo le llega a quien lo lleva (dueño o encargado).
   const llevaNegocio = Array.isArray(negocios) && negocios.some((b) => ['owner', 'manager'].includes(b.role));
   const hora = (v) => (v ? String(v).slice(0, 5) : '');
@@ -1698,6 +1702,7 @@ async function ajustesNotificaciones() {
     sw('fidelizar', 'Cupones y regalos', prefs.notify_loyalty !== false),
     sw('sellos', 'Sellos y premios', prefs.notify_stamps !== false),
     sw('bonos', 'Tus bonos', prefs.notify_passes !== false, 'Pocos usos, caducidad y usos a mano'),
+    puntosFila ? sw('puntos', 'Puntos', prefs.notify_points !== false, 'Lo que sumas y tus premios. Si unos puntos van a caducar, se avisa siempre.') : '',
   ].join(''))}
       ${grupo('De tus amigos', [
     sw('amigos', 'Te invitan a un plan', prefs.notify_friend_invites !== false, prefs.notify_friend_invites === false ? 'Apagado, no te pueden invitar' : ''),
@@ -1774,6 +1779,7 @@ async function ajustesNotificaciones() {
         notify_loyalty: el.fidelizar.checked,
         notify_stamps: el.sellos.checked,
         notify_passes: el.bonos.checked,
+        ...(el.puntos ? { notify_points: el.puntos.checked } : {}),
         notify_friend_invites: el.amigos.checked,
         notify_friend_plans: el.planesAmigos.checked,
         notify_series: el.series.checked,

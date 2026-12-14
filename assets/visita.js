@@ -30,7 +30,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   var T = KLW.o(en, {
     added: function (c, n, m) { return '+1 sello en «' + c + '» · ' + n + '/' + m; },
     already: function (c, n, m) { return '«' + c + '»: ya tenías el sello de hoy · ' + n + '/' + m; },
-    reward: '¡Te toca premio! Pídelo en Tarjetas de sellos.',
+    reward: '¡Te toca premio! Pídelo en Tarjetas y bonos.',
     far: function (d) { return 'Sin sello: parece que estás a ' + d + ' del local. Si estás dentro, activa la ubicación precisa y vuelve a probar.'; },
     noLoc: 'Sin sello: para darlo tenemos que comprobar que estás en el local, y no tenemos tu ubicación.',
     blocked: 'Permite la ubicación a klendar.app en los ajustes del navegador y vuelve a probar.',
@@ -43,7 +43,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   }, {
     added: function (c, n, m) { return '+1 stamp on “' + c + '” · ' + n + '/' + m; },
     already: function (c, n, m) { return '“' + c + "”: you already have today's stamp · " + n + '/' + m; },
-    reward: "You've earned the reward! Ask for it in Stamp cards.",
+    reward: "You've earned the reward! Ask for it in Stamp cards and passes.",
     far: function (d) { return "No stamp: you seem to be " + d + " from the venue. If you're inside, turn on precise location and try again."; },
     noLoc: "No stamp: we need to check you're at the venue, and we don't have your location.",
     blocked: 'Allow location for klendar.app in your browser settings and try again.',

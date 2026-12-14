@@ -39,20 +39,27 @@ const MOMENTO_ERR = {
   account_suspended: 'Tu cuenta está suspendida.',
   full: 'Ya lo han recibido todos',
   too_far: 'Tienes que estar en el local para aceptarlo',
+  // «Sin tope» con sitio (P09 · A-75): hace falta la ubicación.
+  location_required: 'Para recibirlo hace falta tu ubicación: así se sabe que estás en el local.',
 };
 
 /** Dónde estás, solo si ya hay permiso (nunca se pide): `{p_lat, p_lng,
  * p_accuracy}` o `{}`. Como la app: con lo que el navegador ya sepa (hasta
  * 1 minuto), sin alta precisión y como mucho unos 4 segundos. No se guarda. */
-async function momentoDonde() {
+async function momentoDonde(pedir = false) {
   try {
-    if (!navigator.geolocation || !navigator.permissions?.query) return {};
-    const permiso = await navigator.permissions.query({ name: 'geolocation' });
-    if (permiso?.state !== 'granted') return {};
+    if (!navigator.geolocation) return {};
+    // [pedir]: al pulsar «Aceptar» en un «sin tope» (A-75), el navegador
+    // pregunta si hace falta; si no, solo con el permiso ya dado.
+    if (!pedir) {
+      if (!navigator.permissions?.query) return {};
+      const permiso = await navigator.permissions.query({ name: 'geolocation' });
+      if (permiso?.state !== 'granted') return {};
+    }
     const pos = await Promise.race([
       new Promise((ok, mal) => navigator.geolocation.getCurrentPosition(ok, mal,
         { timeout: 4000, maximumAge: 60000, enableHighAccuracy: false })),
-      new Promise((_, mal) => { setTimeout(() => mal(new Error('timeout')), 4500); }),
+      new Promise((_, mal) => { setTimeout(() => mal(new Error('timeout')), pedir ? 30000 : 4500); }),
     ]);
     const { latitude: lat, longitude: lng, accuracy } = pos?.coords || {};
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return {};
@@ -97,12 +104,14 @@ RUTAS.momento = async ([token]) => {
       titulo: t(MOMENTO_ERR[clave] || 'Algo no ha ido bien. Si vuelve a pasar, escríbenos a info@klendar.app.'),
       h: 'h1',
       texto: clave === 'qr_expired' ? t('Pide que te lo enseñen otra vez: cambia cada 30 segundos.')
-        : clave === 'too_far' ? t('Acércate y vuelve a escanear el QR.') : (d?.business?.name || ''),
+        : clave === 'too_far' ? t('Acércate y vuelve a escanear el QR.')
+          : clave === 'location_required' ? t('Activa la ubicación y vuelve a escanear el QR. Solo se mira una vez, al recibirlo.')
+            : (d?.business?.name || ''),
       botones: `<a class="pill accent" href="/cuenta/codigos">${esc(t('Tus códigos'))}</a>`,
     }));
   };
   // La ubicación, solo si ya hay permiso (para «Aceptar», la misma).
-  const donde = await momentoDonde();
+  let donde = await momentoDonde();
   let d;
   try {
     d = await llamar('spot_give_info', { p_token: token || '', ...donde });
@@ -126,6 +135,9 @@ RUTAS.momento = async ([token]) => {
     boton.disabled = true;
     let r;
     try {
+      // «Sin tope» (A-75; `needs_location`, sin la migración no llega): sin
+      // ubicación no se recibe, así que se pide ahora y solo en este caso.
+      if (d.needs_location && donde.p_lat == null) donde = await momentoDonde(true);
       r = await llamar('spot_give_accept', { p_token: token || '', ...donde });
     } catch (e) {
       fuera(e.clave, e.datos || d);
@@ -135,7 +147,7 @@ RUTAS.momento = async ([token]) => {
     if (navigator.vibrate) navigator.vibrate(120);
     const premio = r.kind === 'stamps' && r.card && r.card.stamps >= r.card.goal;
     const lineas = [
-      r.kind === 'stamps' ? (premio ? '¡Premio listo! Pídelo en Tarjetas de sellos.' : momentoLleva(r).split(' · ')[0]) : '',
+      r.kind === 'stamps' ? (premio ? '¡Premio listo! Pídelo en Tarjetas y bonos.' : momentoLleva(r).split(' · ')[0]) : '',
       r.kind === 'pass_use' ? momentoLleva(r) : '',
       r.kind === 'gift' ? 'Lo tienes en Tus códigos. Si te lo piden, enséñalo.' : '',
       r.kind === 'points' && r.points_balance != null ? t('Llevas {n} aquí.').replace('{n}', r.points_balance) : '',

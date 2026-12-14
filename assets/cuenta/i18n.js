@@ -26,6 +26,11 @@ const APP_EN = {
   "Entendido": "Got it",
   "Hecho: ya has aceptado los términos nuevos.": "Done: you’ve accepted the new terms.",
   "Si cierras sesión, lo que tienes reservado sigue en pie. Te lo volveremos a preguntar al entrar.": "If you log out, everything you’ve booked stays in place. We’ll ask you again when you log back in.",
+  // P09 · sellos, bonos y puntos (14-12)
+  "¡Premio listo! Pídelo en Tarjetas y bonos.": "Reward ready! Ask for it in Stamp cards and passes.",
+  "Para recibirlo hace falta tu ubicación: así se sabe que estás en el local.": "Your location is needed to receive it: that’s how we know you’re at the venue.",
+  "Activa la ubicación y vuelve a escanear el QR. Solo se mira una vez, al recibirlo.": "Turn on location and scan the QR again. It’s only checked once, when you receive it.",
+  "Lo que sumas y tus premios. Si unos puntos van a caducar, se avisa siempre.": "What you earn and your rewards. If points are about to expire, you’re always told.",
   // P03 · sanciones (14-12)
   "Tu cuenta está cerrada: ya no puedes reservar, canjear, publicar, reseñar ni denunciar. Si crees que es un error, escribe a info@klendar.app.": "Your account is closed: you can no longer book, redeem, publish, review or report. If you think it’s a mistake, write to info@klendar.app.",
   "Tu cuenta está suspendida hasta el {fecha} a las {hora}: hasta entonces no puedes reservar, canjear, publicar, reseñar ni denunciar. Lo que ya tenías reservado sigue en pie.": "Your account is suspended until {fecha} at {hora}: until then you can’t book, redeem, publish, review or report. What you had already booked still stands.",

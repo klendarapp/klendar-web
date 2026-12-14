@@ -180,7 +180,9 @@ async function puntosNegocio(id) {
   // El nombre, de la ficha pública (points_program_of no lo trae).
   const nombre = await sb.from('businesses').select('name').eq('id', id).maybeSingle().then((r) => r.data?.name || '', () => '');
   const premios = p.prizes || [];
-  const puede = p.live && !p.team && !p.blocked_until;
+  // Como en la app (A-120): en el plazo final (programa apagado, sin
+  // «live») lo ganado se sigue canjeando; solo el equipo y el bloqueo no.
+  const puede = !p.team && !p.blocked_until;
   pinta(`
     <p class="crumbs"><a href="/cuenta/puntos">${esc(t('Tus puntos'))}</a></p>
     <div class="pl-titulo"><h1>${esc(nombre || t('Puntos'))}</h1>

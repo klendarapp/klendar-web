@@ -5,6 +5,21 @@
 const I18N = makeI18N({
   // P04 · RRPP que eliminó su cuenta (14-12)
   "RRPP eliminado": "Deleted promoter",
+  // P09 · sellos, bonos y puntos (14-12)
+  "Ese QR ya no vale: pide que lo vuelva a enseñar desde «Tarjetas y bonos».": "That QR code is no longer valid: ask them to show it again from “Stamp cards and passes”.",
+  "En este tipo de negocio no se pueden ofrecer tarjetas, bonos, puntos, cupones ni regalos nuevos.": "This kind of business can’t offer new stamp cards, passes, points, coupons or gifts.",
+  "Es del equipo del negocio: a sí mismo o a un compañero no se le dan sellos ni premios.": "They’re on the business team: you can’t give stamps or rewards to yourself or a teammate.",
+  "Necesitas al menos dos locales en Klendar para que un bono valga en todos.": "You need at least two venues on Klendar for a pass to be valid at all of them.",
+  "Venta anulada el {fecha} por {nombre}": "Sale undone on {fecha} by {nombre}",
+  "Venta anulada el {fecha}": "Sale undone on {fecha}",
+  "Ventas anuladas": "Sales undone",
+  "Por el tipo de negocio (salud, ONG…), aquí no se ofrecen tarjetas, bonos, puntos, cupones ni regalos nuevos: dirían a qué sitio va cada persona. Lo que ya tenían tus clientes sigue valiendo.": "Because of the kind of business (health, NGO…), no new stamp cards, passes, points, coupons or gifts are offered here: they would reveal where each person goes. What your customers already have still counts.",
+  "Vale en todos mis locales": "Valid at all my venues",
+  "Se puede usar en cualquier local tuyo en Klendar. Afecta a los que se vendan desde ahora.": "It can be used at any of your venues on Klendar. Applies to passes sold from now on.",
+  "Vale en todos tus locales": "Valid at all your venues",
+  "Vale solo en este local": "Valid at this venue only",
+  "Buscar por bono o cliente": "Search by pass or customer",
+  "Nada con «{q}».": "Nothing matching “{q}”.",
   // P03 · sanciones (14-12)
   "Pausado por Klendar hasta el {fecha}": "Paused by Klendar until {fecha}",
   "Tu cuenta está suspendida hasta el {fecha} y el negocio no se ve mientras tanto. Ese día vuelve a verse solo.": "Your account is suspended until {fecha} and the business isn’t shown meanwhile. On that day it will be shown again on its own.",

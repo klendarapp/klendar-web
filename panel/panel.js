@@ -6699,6 +6699,8 @@ const queValidado = (r) => (r.kind === 'stamp_reward'
     : r.kind === 'visit_coupon' ? bi('Cupón próxima visita', 'Next-visit coupon')
       : r.kind === 'thanks_gift' ? bi('Regalo a habituales', "Regulars' gift")
         : r.kind === 'points_prize' ? bi('Premio de puntos', 'Points reward')
+        // P09 · A-89: un encargo recogido (con su «Deshacer»).
+        : r.kind === 'preorder' ? bi('Encargo', 'Pre-order')
         : r.kind === 'spot' ? momentoDetalle(r)
           : I18N.t(r.kind === 'future_event' ? 'Evento' : 'Oferta'));
 /** Lo dado con «Dar en el momento» (panel/momento.js): «Del momento · 2
