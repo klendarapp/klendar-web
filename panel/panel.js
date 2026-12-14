@@ -6271,6 +6271,7 @@ async function enviaColas() {
   if (window.KL_COLA_ENVIANDO || !navigator.onLine || !pendientesSinRed()) return;
   window.KL_COLA_ENVIANDO = true;
   let ok = 0; let mal = 0; let espera = false;
+  const rechazados = [];
   try {
     for (const biz of colasGuardadas()) {
       const c = leeCola(biz);
@@ -6280,10 +6281,23 @@ async function enviaColas() {
         try {
           // Con la hora del escaneo: la base lo acepta si valía entonces (hasta
           // 6 h antes). Las entradas viejas, sin hora, van como siempre.
-          const r = await rpc('validate_redemption', item.at
-            ? { p_code: item.code, p_scanned_at: item.at } : { p_code: item.code });
+          // Con `p_any_day`: ya entró por la puerta; si era de otro día, se
+          // gasta igual (si no, volvía a valer ese día; P05, A-86). Una base
+          // sin él (antes de 20261297100000), sin él.
+          const r = item.at
+            ? await rpc('validate_redemption', { p_code: item.code, p_scanned_at: item.at, p_any_day: true }).catch((e) => {
+              if (/could not find the function|p_any_day/i.test(e.message || '')) {
+                return rpc('validate_redemption', { p_code: item.code, p_scanned_at: item.at });
+              }
+              throw e;
+            })
+            : await rpc('validate_redemption', { p_code: item.code });
           if (r?.ok) ok++;
-          else if (COLA_REINTENTA.has(r?.error)) { quedan.push(item); espera = r.error !== 'not_authenticated'; } else mal++;
+          else if (COLA_REINTENTA.has(r?.error)) { quedan.push(item); espera = r.error !== 'not_authenticated'; } else {
+            mal++;
+            // Cuál y por qué (antes solo «1 rechazado»; P05, A-86).
+            rechazados.push({ code: String(item.code).split('.')[0], error: r?.error, title: r?.offer_title || r?.title || '' });
+          }
         } catch {
           // Sin red, sin internet o la base que no contesta: se queda.
           quedan.push(item);
@@ -6301,7 +6315,21 @@ async function enviaColas() {
     toast(I18N.lang === 'en' ? `Pending codes sent: ${ok} valid, ${mal} rejected.`
       : I18N.t(`Pendientes enviados: ${ok} validados, ${mal} rechazados.`), mal > 0);
     document.dispatchEvent(new CustomEvent('kl-cola-enviada'));
+    if (rechazados.length) colaRechazados(rechazados);
   }
+}
+/** Lo rechazado al mandar lo escaneado sin conexión: qué código, de qué y
+ * por qué (P05, A-86). */
+function colaRechazados(lista) {
+  const cuatro = (c) => String(c || '').toUpperCase().replace(/(.{4})(?=.)/g, '$1 ');
+  const html = `${lista.map((x) => `<p style="margin:0 0 10px"><b translate="no">${esc(cuatro(x.code))}</b>${x.title ? `<br><span translate="no">${esc(x.title)}</span>` : ''}<br><span class="muted">${esc(textoErrorValidar({ error: x.error }))}</span></p>`).join('')}
+    <p class="muted" style="margin:0">${esc(bi('Si ya se había usado en otro móvil, avisamos al encargado y sale en «Últimos validados».',
+    'If it had already been used on another phone, we tell the manager and it shows in “Recently validated”.'))}</p>`;
+  modal({
+    title: bi(lista.length === 1 ? '1 código rechazado' : `${lista.length} códigos rechazados`,
+      lista.length === 1 ? '1 code rejected' : `${lista.length} codes rejected`),
+    html, submit: 'Entendido', cancel: null,
+  });
 }
 /** Una vez al entrar en el panel: al volver la red y cada minuto. */
 /** Lo que esta cuenta dejó sin mandar al cerrar sesión (A59), otra vez en
@@ -6422,7 +6450,7 @@ async function detalleValidado(r, recarga) {
     <dl class="det-validado">
       ${codigo ? linea(bi('Código', 'Code'), codigo) : ''}
       ${linea(bi('Persona', 'Person'), quien)}
-      ${linea(bi('Cuándo', 'When'), [fmtDate(r.at), r.offline ? bi('sin conexión', 'offline') : ''].filter(Boolean).join(' · '))}
+      ${linea(bi('Cuándo', 'When'), [fmtDate(r.at), r.offline ? bi('sin conexión', 'offline') : '', r.by_hand ? bi('a mano', 'by hand') : ''].filter(Boolean).join(' · '))}
       ${Number(r.seats) > 1 && r.kind !== 'spot' ? linea(bi('Plazas', 'Places'), String(r.seats)) : ''}
       ${r.by ? linea(r.undone ? bi('Deshecha por', 'Undone by') : bi('Validado por', 'Validated by'), r.by) : ''}
       ${ticket ? linea(bi('Importe del ticket', 'Receipt total'), importe, editable ? '' : bi('Ya no se puede cambiar', 'Can no longer be changed')) : ''}
@@ -6654,7 +6682,9 @@ const momentoDetalle = (r) => I18N.t(r.detail === 'stamps'
   : r.detail === 'pass_use' ? 'Del momento · Uso de bono' : 'Del momento');
 /** «sin conexión»: se escaneó sin red y se validó después, a la hora del
  * escaneo (`offline` en `business_recent_validations` y `business_report`). */
-const etiquetaSinConexion = (r) => (r.offline ? ` <span class="tag dim">${esc(bi('sin conexión', 'offline'))}</span>` : '');
+const etiquetaSinConexion = (r) => (r.offline ? ` <span class="tag dim">${esc(bi('sin conexión', 'offline'))}</span>` : '')
+  // «Dar entrada» sin código (P05, A-159; `by_hand`, sin la migración no viene).
+  + (r.by_hand ? ` <span class="tag dim">${esc(bi('a mano', 'by hand'))}</span>` : '');
 /** Quién lo usó: su nombre, «Usuario de Klendar» sin nombre o «Cuenta
  * eliminada» si ya no tiene cuenta (el canje se queda, sin nadie detrás). */
 /** «Entran 3 personas» (con más de una plaza; no en «Dar en el momento»). */
@@ -7326,9 +7356,21 @@ PAGES.asistentes = async (v, offerId) => {
         b.disabled = true;
         const a = list.find((x) => x.code === b.dataset.code) || {};
         const nombre = a.user_name || I18N.t('Invitada');
+        // Sin escanear su código: se pregunta y queda «a mano» en «Últimos
+        // validados» (P05, A-159; `attendee_admit`).
+        if (!await confirmDlg(bi(`¿Dar entrada a ${nombre}?`, `Let ${nombre} in?`),
+          esc(bi('Sin escanear su código. Queda marcado «a mano» en «Últimos validados».',
+            'Without scanning their code. It\'s marked “by hand” in “Recently validated”.')), { submit: 'Dar entrada' })) {
+          b.disabled = false;
+          return;
+        }
         try {
-          // Lo mismo que el escáner: las cifras cuadran igual.
-          const res = await rpc('validate_redemption', { p_code: b.dataset.code });
+          // Lo mismo que el escáner: las cifras cuadran igual. Sin la
+          // función (prod sin la migración), con el código, como antes.
+          const res = a.id ? await rpc('attendee_admit', { p_redemption: a.id }).catch((e) => {
+            if (/could not find the function|attendee_admit/i.test(e.message || '')) return rpc('validate_redemption', { p_code: b.dataset.code });
+            throw e;
+          }) : await rpc('validate_redemption', { p_code: b.dataset.code });
           if (!res?.ok) { toast(textoErrorValidar(res || {}), true); b.disabled = false; return; }
           toast(bi(`${nombre} ha entrado`, `${nombre} is in`));
           route();

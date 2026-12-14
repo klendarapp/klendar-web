@@ -89,7 +89,7 @@ function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = []
     pp.checked = !!q.per_person;
     pp.disabled = s || fija;
     fs.querySelector('.persona-ayuda').textContent = s
-      ? tr('Las de salud, no: cada persona da su consentimiento.')
+      ? tr('Las de salud, no: se responden una vez por reserva, en general y sin nombres.')
       : tr('Si reservan para varios, se pregunta por cada uno (tallas, menús…).');
     const rv = fs.querySelector('.revision');
     rv.hidden = !revisa || !s;

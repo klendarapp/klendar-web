@@ -143,5 +143,32 @@ const panel = lee('panel/panel.js');
   }
 }
 
+// ── A-86 · sin red: p_any_day y cuál se rechazó; A-87 · el total de la
+// lista; A-159 · «Dar entrada» pregunta y queda «a mano» ─────────────────
+{
+  const rrpp = lee('panel/rrpp.js');
+  ok('A-86. lo escaneado sin red va con p_any_day (y sin él si la base no lo tiene)',
+    panel.includes("p_scanned_at: item.at, p_any_day: true })") && panel.includes("/could not find the function|p_any_day/i"));
+  ok('A-86. dice qué códigos se rechazaron', panel.includes('if (rechazados.length) colaRechazados(rechazados);'));
+  ok('A-87. «Enseñando 200 de 340: busca por nombre» en las listas',
+    rrpp.includes("I18N.t('Enseñando {n} de {total}: busca por nombre.')") && rrpp.includes('total = r.total ?? null;'));
+  ok('A-159. «Dar entrada» en Asistentes pregunta y usa attendee_admit (con lo de antes si falta)',
+    panel.includes("rpc('attendee_admit', { p_redemption: a.id })") && panel.includes("bi(`¿Dar entrada a ${nombre}?`"));
+  ok('A-159. las listas de RRPP lo explican al validar', rrpp.includes("'Sin escanear su código. Queda marcado «a mano» en «Últimos validados».'"));
+  ok('A-159. «Últimos validados» dice «a mano»', panel.includes("(r.by_hand ? ` <span class=\"tag dim\">${esc(bi('a mano', 'by hand'))}</span>` : '')"));
+  ochoIdiomas(['Sin escanear su código. Queda marcado «a mano» en «Últimos validados».', '¿Dar entrada a {nombre}?',
+    '¿Validar el código de {persona}?', 'Enseñando {n} de {total}: busca por nombre.',
+    'Si ya se había usado en otro móvil, avisamos al encargado y sale en «Últimos validados».',
+    '1 código rechazado', '{n} códigos rechazados', 'a mano']);
+}
+
+// ── A-178 · salud: «una vez por reserva, en general y sin nombres» ────────
+{
+  ok('A-178. el panel ya no dice «cada persona da su consentimiento»',
+    !lee('panel/preguntas_reservar.js').includes('cada persona da su consentimiento')
+    && lee('panel/preguntas_reservar.js').includes("tr('Las de salud, no: se responden una vez por reserva, en general y sin nombres.')"));
+  ochoIdiomas(['Las de salud, no: se responden una vez por reserva, en general y sin nombres.']);
+}
+
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo bien');
 process.exit(fallos ? 1 : 0);

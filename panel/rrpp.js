@@ -713,8 +713,12 @@ async function rrppPuerta(caja, alValidar) {
     <div class="toolbar"><input id="rrppBusca" class="grow" type="search" autocomplete="off"
       placeholder="${esc(bi('Nombre de la persona o del RRPP', "Person's or promoter's name"))}" aria-label="${esc(bi('Buscar en las listas de esta noche', "Search tonight's lists"))}"></div>
     <p class="rrpp-copia muted" id="rrppCopia" role="status" hidden></p>
+    <p class="muted" id="rrppTotal" hidden></p>
     <div id="rrppPuertaLista"></div></div>`;
   let items = primera.items;
+  // La base enseña 200 como mucho (P05, A-87): «Enseñando 200 de 340».
+  // Sin la migración (o con la copia sin red), no viene.
+  let total = copia ? null : primera.total ?? null;
   const avisoCopia = () => {
     const p = $('#rrppCopia', caja);
     if (!p) return;
@@ -727,6 +731,12 @@ async function rrppPuerta(caja, alValidar) {
   const pinta = () => {
     const lugar = $('#rrppPuertaLista', caja);
     if (!lugar) return;
+    const nota = $('#rrppTotal', caja);
+    if (nota) {
+      nota.hidden = !(total > items.length);
+      nota.textContent = nota.hidden ? '' : I18N.t('Enseñando {n} de {total}: busca por nombre.')
+        .replace('{n}', items.length).replace('{total}', total);
+    }
     lugar.innerHTML = table({
       cols: [
         // Con cuántas veces ha venido (contando esta), como al validar.
@@ -743,7 +753,11 @@ async function rrppPuerta(caja, alValidar) {
       b.onclick = async () => {
         const x = items.find((i) => i.id === b.dataset.rrppValida) || {};
         const persona = x.name || I18N.t('Usuario de Klendar');
-        if (!await confirmDlg(bi(`¿Validar el código de ${persona}?`, `Validate ${persona}'s code?`), '', { submit: bi('Validar', 'Validate') })) return;
+        // Sin escanear su código: queda «a mano» en «Últimos validados»
+        // (P05, A-159).
+        if (!await confirmDlg(bi(`¿Validar el código de ${persona}?`, `Validate ${persona}'s code?`),
+          esc(bi('Sin escanear su código. Queda marcado «a mano» en «Últimos validados».',
+            'Without scanning their code. It\'s marked “by hand” in “Recently validated”.')), { submit: bi('Validar', 'Validate') })) return;
         b.disabled = true;
         try {
           const res = await rpc('door_validate', { p_redemption: x.id });
@@ -762,6 +776,7 @@ async function rrppPuerta(caja, alValidar) {
       const r = rrppOk(await rpc('door_list', { p_business: BIZ.id, p_query: q || null }));
       if (n !== pedida) return; // ya hay otra búsqueda más nueva
       items = r.items || [];
+      total = r.total ?? null;
       if (!q) rrppGuardaCopia(BIZ.id, items);
       copia = null;
     } catch (e) {
@@ -770,6 +785,7 @@ async function rrppPuerta(caja, alValidar) {
       if (!c) { toast(rrppError(e), true); return; }
       // Sin red: se busca en la copia, aquí mismo (nombre o RRPP).
       copia = c;
+      total = null;
       const qq = rrppPliega(q);
       items = c.items.filter((x) => !qq || rrppPliega(x.name).includes(qq) || rrppPliega(x.promoter_name).includes(qq));
     }
