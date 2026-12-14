@@ -256,7 +256,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
 .selcat-x { width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--soft, rgba(127,127,127,.15)); color: inherit; font-size: 22px; cursor: pointer; }
 .selcat-n { margin: 2px 20px 0; font-size: 13px; color: var(--ink-2, inherit); min-height: 1em; }
 .selcat-buscar { display: block; margin: 12px 20px 4px; }
-.selcat-buscar input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--glass-border, rgba(127,127,127,.35));
+.selcat-buscar input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--field-border, var(--glass-border, rgba(127,127,127,.35)));
   background: var(--glass, transparent); color: inherit; font: inherit; font-size: 16px; }
 .selcat-grupos { overflow-y: auto; padding: 4px 20px 12px; overscroll-behavior: contain; }
 .selcat-grupos section { display: block; margin: 0; padding: 0; min-height: 0; border: 0; background: none; }
