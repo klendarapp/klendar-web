@@ -3447,6 +3447,7 @@ KL_DIC('it', {
   "RRPP": "PR",
   "RRPP de {name}": "PR di {name}",
   "RRPP desde el {accepted_at}": "PR dal {accepted_at}",
+  "RRPP eliminado": "PR eliminato",
   "Ruta al atardecer": "Escursione al tramonto",
   "Ruta en kayak al atardecer": "Giro in kayak al tramonto",
   "Ruta guiada: plazas de última hora −30 %": "Escursione guidata: posti last minute −30%",

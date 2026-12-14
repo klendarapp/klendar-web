@@ -47,8 +47,9 @@ function rrppError(e, enlaces = false) {
   return I18N.t(friendly(e?.message || k));
 }
 
-/** Sin nombre en el perfil: «Usuario de Klendar» (nunca el correo). */
-const rrppNombre = (p) => (p && String(p.name || '').trim()) || I18N.t('Usuario de Klendar');
+/** Sin nombre en el perfil: «Usuario de Klendar» (nunca el correo). Si
+ * eliminó su cuenta, «RRPP eliminado» (P04 · A-36: sus cifras siguen). */
+const rrppNombre = (p) => (p?.gone ? I18N.t('RRPP eliminado') : (p && String(p.name || '').trim()) || I18N.t('Usuario de Klendar'));
 /** La foto o la inicial (redonda), para la primera columna de una tabla. */
 const rrppAvatar = (p) => (/^https:\/\//.test(p?.avatar || '')
   ? `<img class="thumb rrpp-av" src="${esc(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer">`

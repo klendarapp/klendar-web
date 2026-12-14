@@ -100,6 +100,9 @@ const enPausaCierre = () => bloqueado() && cobro().hold === 'paused';
 /** Lo único que se abre con el negocio parado (lo demás, a Hoy, que enseña
  * el aviso; Publicar y Negocio, con el mismo aviso, como la app). `alta` es
  * otro negocio. */
+/** Solo le faltan los términos nuevos y viene a «Dar de baja el negocio» para
+ * poder eliminar su cuenta (P04 · A-33): entra ahí y a nada más. */
+let SOLO_BAJA = false;
 const RUTAS_BLOQUEO = ['hoy', 'validar', 'publicar', 'negocio', 'momento', 'plan', 'baja', 'alta', 'ayuda'];
 async function cargaCobro() {
   const negocio = BIZ?.id;
@@ -1450,8 +1453,15 @@ async function boot() {
     // sin fecha de nacimiento (A-07): Klendar es solo para mayores de 18.
     if (!c.terms_accepted_at || c.terms_outdated === true || c.has_birth_date === false
         || (c.has_display_name === false && !c.name_asked_at)) {
-      location.href = `/cuenta/ultimo-paso?volver=${encodeURIComponent(rutaDeVuelta())}`;
-      return;
+      // Solo los términos nuevos sin aceptar y viene a «Dar de baja el
+      // negocio» (desde «Eliminar mi cuenta»): entra ahí, y a nada más.
+      const soloTerminos = c.terms_accepted_at && c.terms_outdated === true && c.has_birth_date !== false
+        && !(c.has_display_name === false && !c.name_asked_at);
+      if (soloTerminos && currentRoute()[0] === 'baja') SOLO_BAJA = true;
+      else {
+        location.href = `/cuenta/ultimo-paso?volver=${encodeURIComponent(rutaDeVuelta())}`;
+        return;
+      }
     }
     try { localStorage.setItem('klendar_cuenta_completa', ME.id); } catch { /* sin almacenamiento */ }
   } catch {
@@ -2003,6 +2013,11 @@ async function route() {
   // Con la barra de abajo del móvil, que el formulario de publicación esconde.
   document.body.classList.remove('con-barra-pub');
   let [page, param] = currentRoute();
+  // Sin aceptar los términos nuevos, solo «Dar de baja el negocio» (P04).
+  if (SOLO_BAJA && page !== 'baja') {
+    location.href = `/cuenta/ultimo-paso?volver=${encodeURIComponent(rutaDeVuelta())}`;
+    return;
+  }
   // La lista de lo publicado pasa a Negocio › Publicaciones (§4zzz-pubfacil):
   // `/panel/publicar?estado=…` (enlaces de avisos y de antes), a su sitio.
   if (page === 'publicar' && !param && ['estado', 'extend'].some((k) => new URLSearchParams(location.search).has(k))) {

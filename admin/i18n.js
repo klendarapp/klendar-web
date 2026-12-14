@@ -1265,6 +1265,8 @@ const I18N = makeI18N({
   "Esa persona ya es la propietaria.": "That person is already the owner.",
   "Eliminar negocio…": "Delete business…",
   "Negocio eliminado por su propietario": "Business deleted by its owner",
+  "Cuenta eliminada por su titular": "Account deleted by its holder",
+  "La propia persona": "The person themselves",
   "Negocio eliminado (admin)": "Business deleted (admin)",
   // TANDA 2 (11-12): baja decidida por Klendar y sanciones con fecha de fin
   "Baja decidida por Klendar": "Removal decided by Klendar",

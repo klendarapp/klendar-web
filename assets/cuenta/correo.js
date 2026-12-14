@@ -220,7 +220,11 @@ const PIE_BONOS = 'Los usos que te quedan de tus bonos también se pierden.';
 /** El pie de la lista: el de siempre y, con bonos, el de los bonos. */
 // El justificante de cada bono, antes (decisión de Iván n.º 6, 9-12; T25).
 const PIE_BONOS_JUSTIFICANTE = 'Antes, descarga el justificante de cada bono (Tarjetas y bonos → el bono → «Descargar justificante») para reclamárselos al negocio.';
-const pieVivo = (vivo) => [t(PIE_VIVO), vivo.bonos ? t(PIE_BONOS) : '', vivo.bonos ? t(PIE_BONOS_JUSTIFICANTE) : ''].filter(Boolean).join(' ');
+/** Con encargos o peticiones de grupo, y con entradas guardadas (P04 · A-35). */
+const PIE_ENCARGOS = 'Los encargos se anulan y avisamos al negocio. Si tienes peticiones de grupo, también avisamos a los negocios.';
+const PIE_ENTRADAS = 'Las entradas que guardaste en «Ya tengo entrada» se borran: descárgalas antes.';
+const pieVivo = (vivo) => [t(PIE_VIVO), vivo.bonos ? t(PIE_BONOS) : '', vivo.bonos ? t(PIE_BONOS_JUSTIFICANTE) : '',
+  vivo.encargos ? t(PIE_ENCARGOS) : '', vivo.entradas ? t(PIE_ENTRADAS) : ''].filter(Boolean).join(' ');
 
 /** Lo que se deja al eliminar la cuenta (revisión 3-12, A85): «Dejarás el
  * equipo de X.» y «Dejarás de ser RRPP de Y.» ('' si nada). Antes solo se
@@ -241,33 +245,89 @@ async function cuentaDejaTexto() {
   ].filter(Boolean).join(' ');
 }
 
-/** Lo que se pierde al eliminar la cuenta, en líneas (vacío si nada). */
+/** Lo que se pierde al eliminar la cuenta, en líneas (vacío si nada). En los
+ * 8 idiomas con `t()` (P04 · A-35; antes, solo español e inglés) y con lo
+ * que se añadió en P04: encargos, entradas guardadas, colas, listas de espera,
+ * peticiones de grupo y premios de sorteos (sin la migración no llegan). */
 async function cuentaVivaLineas() {
   let v = null;
   try { v = await llamar('my_account_live_items', {}); } catch { return []; }
   if (!v) return [];
   const cuando = (iso, tz) => fecha(iso, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }, tz);
+  const dia = (iso) => (iso ? fecha(`${iso}T12:00:00`, { weekday: 'short', day: 'numeric', month: 'short' }, 'Europe/Madrid') : '');
   const q = (s) => (EN ? `“${s}”` : `«${s}»`);
+  /** El texto traducido con sus huecos rellenos. */
+  const tx = (clave, huecos) => Object.entries(huecos).reduce((x, [k, val]) => x.split(`{${k}}`).join(String(val ?? '')), t(clave));
+  const lista = (k) => (Array.isArray(v[k]) ? v[k] : []);
   const lineas = [
-    ...(v.reservations || []).map((r) => (EN ? `A booking for ${q(r.title)} (${r.business}), ${cuando(r.at, r.time_zone)}`
-      : `Reserva en ${q(r.title)} (${r.business}), ${cuando(r.at, r.time_zone)}`)),
-    ...(v.codes || []).map((c) => (EN ? `An unused code for ${q(c.title)} (${c.business})` : `Un código sin usar de ${q(c.title)} (${c.business})`)),
-    ...(v.rewards || []).map((r) => (r.kind === 'birthday_gift'
-      ? (EN ? `A birthday gift: ${r.reward} (${r.business})` : `Un regalo de cumpleaños: ${r.reward} (${r.business})`)
+    ...lista('reservations').map((r) => tx('Reserva en {title} ({business}), {time_zone}', { title: q(r.title), business: r.business, time_zone: cuando(r.at, r.time_zone) })),
+    ...lista('codes').map((c) => tx('Un código sin usar de {title} ({business})', { title: q(c.title), business: c.business })),
+    ...lista('rewards').map((r) => (r.kind === 'birthday_gift'
+      ? tx('Un regalo de cumpleaños: {reward} ({business})', r)
       // Cupón de visita o regalo a habituales: como la app (`profileDeleteLiveCoupon`).
       : r.kind === 'visit_coupon' || r.kind === 'thanks_gift'
-        ? (EN ? `An unused coupon or gift: ${r.reward} (${r.business})` : `Un cupón o regalo sin usar: ${r.reward} (${r.business})`)
-        : (EN ? `A reward to collect: ${r.reward} (${r.business})` : `Un premio por recoger: ${r.reward} (${r.business})`))),
-    ...(v.stamps || []).map((s) => (EN ? `${s.count} of ${s.goal} stamps on ${q(s.card)} (${s.business})`
-      : `${s.count} de ${s.goal} sellos en ${q(s.card)} (${s.business})`)),
+        ? tx('Un cupón o regalo sin usar: {reward} ({business})', r)
+        : tx('Un premio por recoger: {reward} ({business})', r))),
+    ...lista('stamps').map((s) => tx('{count} de {goal} sellos en {card} ({business})', { ...s, card: q(s.card) })),
     // Los bonos en uso, con sus usos (A90; como la app, `profileDeleteLivePass`).
-    ...(v.passes || []).map((p) => (EN ? `Pass ${q(p.name)} at ${p.business}: ${p.uses_left === 1 ? '1 use left' : `${p.uses_left} uses left`}`
-      : p.uses_left === 1 ? `Bono ${q(p.name)} en ${p.business}: te queda 1 uso` : `Bono ${q(p.name)} en ${p.business}: te quedan ${p.uses_left} usos`)),
+    ...lista('passes').map((p) => (p.uses_left === 1
+      ? tx('Bono {name} en {business}: te queda 1 uso', { name: q(p.name), business: p.business })
+      : tx('Bono {name} en {business}: te quedan {n} usos', { name: q(p.name), business: p.business, n: p.uses_left }))),
+    // P04 · A-35.
+    ...lista('preorders').map((p) => tx('Un encargo: {item} en {business}, {when}', { item: p.item, business: p.business, when: cuando(p.at, p.time_zone) })),
+    ...lista('tickets').map((x) => tx('Una entrada guardada de {title} ({business})', { title: q(x.title), business: x.business })),
+    ...lista('queue').map((x) => tx('Un turno en la cola de {business}', x)),
+    ...lista('waitlist').map((x) => tx('La lista de espera de {title} ({business})', { title: q(x.title), business: x.business })),
+    ...lista('group_requests').map((g) => (g.people === 1
+      ? tx('Una petición de grupo para 1 persona, {date}', { date: dia(g.date) })
+      : tx('Una petición de grupo para {n} personas, {date}', { n: g.people, date: dia(g.date) }))),
+    ...lista('giveaway_prizes').map((g) => tx('Un premio de sorteo por recoger: {prize} ({business})', g)),
   ];
   // Los puntos en cada negocio (assets/cuenta/puntos.js; apagado, nada).
   if (typeof puntosBorrarLineas === 'function') lineas.push(...(await puntosBorrarLineas()));
-  lineas.bonos = (v.passes || []).length > 0;
+  lineas.bonos = lista('passes').length > 0;
+  lineas.encargos = lista('preorders').length > 0 || lista('group_requests').length > 0;
+  lineas.entradas = lista('tickets').length > 0;
   return lineas;
+}
+
+/** «Los términos y la privacidad cambian el X» en la portada (P04 · A-34):
+ * unos días antes de que valga una versión anunciada (`my_consents.terms_next`)
+ * y hasta que se acepta o se dice «Entendido» (en este navegador, por
+ * versión). «Aceptar ya» la guarda; ese día no se pregunta nada. Sin la
+ * migración o sin próxima versión, nada. */
+async function terminosProximosAviso(caja) {
+  const n = typeof CONSENTIMIENTO === 'object' ? CONSENTIMIENTO.proxima : null;
+  if (!caja || !n || n.accepted || !n.applies_on) return;
+  const clave = 'klendar.terminos_proximos';
+  try { if (localStorage.getItem(clave) === n.version) return; } catch { /* sin almacenamiento: se enseña */ }
+  const diaTxt = fecha(`${n.applies_on}T12:00:00`, { day: 'numeric', month: 'long' }, 'Europe/Madrid');
+  const cambios = (n.changes && (n.changes[LANG] || n.changes.es)) || '';
+  const titulo = t('Los términos y la privacidad cambian el {date}').replace('{date}', diaTxt);
+  caja.innerHTML = `<div class="invitacion aviso-terminos" role="status">
+      <span class="inv-ic" aria-hidden="true">${ic('description')}</span>
+      <span class="fila-t"><b>${esc(titulo)}</b>
+        ${cambios ? `<small><strong>${esc(t('Qué cambia'))}:</strong> ${esc(cambios)}</small>` : ''}
+        <small>${esc(t('Desde el {date} te pediremos que los aceptes para seguir usando Klendar. Si los aceptas ahora, ese día no te preguntaremos nada. Si no estás de acuerdo, puedes descargar tus datos y eliminar tu cuenta en Ajustes.').replace('{date}', diaTxt))}</small>
+        <small><a href="${I18N.web('/terminos', '/en/terms')}" target="_blank" rel="noopener">${esc(t('Términos de uso'))}</a> ·
+          <a href="${I18N.web('/privacidad', '/en/privacy')}" target="_blank" rel="noopener">${esc(t('Política de privacidad'))}</a></small>
+        <span class="acciones">
+          <button type="button" class="pill accent" id="terminos-aceptar">${esc(t('Aceptar ya'))}</button>
+          <button type="button" class="pill ghost" id="terminos-luego">${esc(t('Entendido'))}</button>
+        </span></span>
+    </div>`;
+  caja.querySelector('#terminos-luego').addEventListener('click', () => {
+    try { localStorage.setItem(clave, n.version); } catch { /* sin almacenamiento */ }
+    caja.innerHTML = '';
+  });
+  caja.querySelector('#terminos-aceptar').addEventListener('click', (ev) => {
+    ocupado(ev.currentTarget, async () => {
+      await llamar('accept_terms', { p_version: n.version, p_birth_date: null });
+      CONSENTIMIENTO = { ...CONSENTIMIENTO, proxima: { ...n, accepted: true } };
+      caja.innerHTML = '';
+      toast(t('Hecho: ya has aceptado los términos nuevos.'));
+    });
+  });
 }
 
 // ── Sanciones (P03 · A-29) ────────────────────────────────────────────────

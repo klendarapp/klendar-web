@@ -3,6 +3,8 @@
 'use strict';
 
 const I18N = makeI18N({
+  // P04 · RRPP que eliminó su cuenta (14-12)
+  "RRPP eliminado": "Deleted promoter",
   // P03 · sanciones (14-12)
   "Pausado por Klendar hasta el {fecha}": "Paused by Klendar until {fecha}",
   "Tu cuenta está suspendida hasta el {fecha} y el negocio no se ve mientras tanto. Ese día vuelve a verse solo.": "Your account is suspended until {fecha} and the business isn’t shown meanwhile. On that day it will be shown again on its own.",

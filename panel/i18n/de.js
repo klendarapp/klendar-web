@@ -3448,6 +3448,7 @@ KL_DIC('de', {
   "RRPP": "Promoter",
   "RRPP de {name}": "Promoter von {name}",
   "RRPP desde el {accepted_at}": "Promoter seit {accepted_at}",
+  "RRPP eliminado": "Gelöschter Promoter",
   "Ruta al atardecer": "Tour zum Sonnenuntergang",
   "Ruta en kayak al atardecer": "Kajaktour bei Sonnenuntergang",
   "Ruta guiada: plazas de última hora −30 %": "Geführte Tour: Last-Minute-Plätze −30 %",

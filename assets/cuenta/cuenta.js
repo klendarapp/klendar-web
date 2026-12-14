@@ -1311,48 +1311,81 @@ RUTAS.ajustes = async ([sub]) => {
   });
   filaHuellas();
   $('#fila-historial').addEventListener('click', (ev) => hojaHistorial(ev.currentTarget));
-  $('#borrar').addEventListener('click', async (ev) => {
-    const boton = ev.currentTarget;
-    // Dueño de un negocio: antes se borraba en cascada sin avisar a nadie. La
-    // base ya no lo deja (`owns_business`); aquí se explica y se lleva allí.
-    const propios = ((await llamar('my_businesses', {}).catch(() => [])) || []).filter((b) => b.role === 'owner');
-    if (propios.length) {
-      const nombres = propios.map((b) => b.name).join(', ');
-      if (await confirma({
-        titulo: t('Primero, tu negocio'),
-        texto: EN ? `You own ${nombres}. Before deleting your account, take the business off Klendar or hand it over to someone on your team, under “Leave Klendar” in the dashboard.`
-          : `Eres propietario de ${nombres}. Antes de eliminar tu cuenta, da de baja el negocio o traspásalo a alguien de tu equipo, en «Dar de baja el negocio» del panel.`,
-        aceptar: t('Ir a mi negocio'),
-      })) location.href = propios.length === 1 ? `/panel/baja?biz=${propios[0].id}` : '/panel';
-      return;
-    }
-    // Lo que sigue vivo y se pierde (reservas, códigos, premios, sellos): se
-    // dice antes. Al eliminar, la base anula las reservas y avisa a la lista
-    // de espera (correo.js).
-    const [vivo, deja] = await Promise.all([cuentaVivaLineas(), cuentaDejaTexto()]);
-    if (!(await confirma({
-      ...(vivo.length ? { lista: [`${t('Ahora mismo tienes')}:`, ...vivo] } : {}),
-      pie: [vivo.length ? pieVivo(vivo) : '', deja].filter(Boolean).join(' '),
-      titulo: t('¿Eliminar tu cuenta?'),
-      texto: t('Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'),
-      aceptar: t('Eliminar'),
-      peligro: true,
-    }))) return;
-    // La base no elimina sin «Confirma que eres tú» reciente.
-    const id = await confirmaIdentidad();
-    if (!id) return;
-    await id.cerrar();
-    ocupado(boton, async () => {
-      await llamar('delete_my_account', {});
-      try { await sb.auth.signOut({ scope: 'local' }); } catch { /* la sesión ya no existe */ }
-      pinta(`<div class="ticket"><p class="hecho-ic" aria-hidden="true">${MARCA_HECHO}</p>
-        <h1>${esc(t('Tu cuenta se ha eliminado'))}</h1>
-        <p class="muted">${esc(t('Gracias por haber usado Klendar. Si algún día vuelves, aquí estaremos.'))}</p>
-        <p><a class="pill accent" href="${pre || '/'}">${esc(t('Ir al inicio'))}</a></p></div>`);
-      I18N.translate(view);
-    });
-  });
+  $('#borrar').addEventListener('click', (ev) => eliminarMiCuenta(ev.currentTarget));
 };
+
+/** «Tu cuenta se ha eliminado». */
+function pintaCuentaEliminada() {
+  CONSENTIMIENTO = { ...SIN_PASOS };
+  pinta(`<div class="ticket"><p class="hecho-ic" aria-hidden="true">${MARCA_HECHO}</p>
+    <h1>${esc(t('Tu cuenta se ha eliminado'))}</h1>
+    <p class="muted">${esc(t('Gracias por haber usado Klendar. Si algún día vuelves, aquí estaremos.'))}</p>
+    <p><a class="pill accent" href="${pre || '/'}">${esc(t('Ir al inicio'))}</a></p></div>`);
+  I18N.translate(view);
+}
+
+/** Sin respuesta de `delete_my_account` (se cortó la red, P04 · A-35): ¿ya
+ * no existe la cuenta? Solo `true` si el servidor lo dice; sin red se
+ * reintenta un par de veces y, si sigue sin saberse, `false` (mejor un error
+ * de más que dar por borrada una cuenta que no lo está). Como la app
+ * (`accountGone`). */
+async function cuentaYaBorrada() {
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise((r) => { setTimeout(r, 1500 * i); });
+    try {
+      const { data, error } = await sb.auth.getUser();
+      if (!error) return !data?.user;
+      if (error.code === 'user_not_found' || /does not exist|not found/i.test(error.message || '')) return true;
+      if (error.status && error.status < 500) return false;
+    } catch { /* sin red: otra vez */ }
+  }
+  return false;
+}
+
+/** «Eliminar mi cuenta»: el mismo flujo desde Ajustes y desde «Hemos
+ * actualizado los términos» (P04 · A-35), como la app. */
+async function eliminarMiCuenta(boton) {
+  // Dueño de un negocio: antes se borraba en cascada sin avisar a nadie. La
+  // base no lo deja (`owns_business`); aquí se explica antes de «Confirma que
+  // eres tú» y se lleva a «Dar de baja el negocio» (el panel deja entrar ahí
+  // aunque falte aceptar los términos nuevos).
+  const propios = ((await llamar('my_businesses', {}).catch(() => [])) || []).filter((b) => b.role === 'owner');
+  if (propios.length) {
+    let nombres = propios.map((b) => b.name).join(', ');
+    try { nombres = new Intl.ListFormat(LOC, { type: 'conjunction' }).format(propios.map((b) => b.name)); } catch { /* como antes */ }
+    if (await confirma({
+      titulo: t('Primero, tu negocio'),
+      texto: t('Eres propietario de {nombres}. Antes de eliminar tu cuenta, da de baja el negocio o traspásalo a alguien de tu equipo, en «Dar de baja el negocio» del panel.').replace('{nombres}', nombres),
+      aceptar: t('Ir a mi negocio'),
+    })) location.href = `/panel/baja?biz=${propios[0].id}`;
+    return;
+  }
+  // Lo que sigue vivo y se pierde (reservas, códigos, premios, sellos,
+  // encargos, entradas…): se dice antes. Al eliminar, la base anula lo vivo
+  // y avisa a quien toca (correo.js).
+  const [vivo, deja] = await Promise.all([cuentaVivaLineas(), cuentaDejaTexto()]);
+  if (!(await confirma({
+    ...(vivo.length ? { lista: [`${t('Ahora mismo tienes')}:`, ...vivo] } : {}),
+    pie: [vivo.length ? pieVivo(vivo) : '', deja].filter(Boolean).join(' '),
+    titulo: t('¿Eliminar tu cuenta?'),
+    texto: t('Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'),
+    aceptar: t('Eliminar'),
+    peligro: true,
+  }))) return;
+  // La base no elimina sin «Confirma que eres tú» reciente.
+  const id = await confirmaIdentidad();
+  if (!id) return;
+  await id.cerrar();
+  ocupado(boton, async () => {
+    try {
+      await llamar('delete_my_account', {});
+    } catch (e) {
+      if (!(await cuentaYaBorrada())) throw e;
+    }
+    try { await sb.auth.signOut({ scope: 'local' }); } catch { /* la sesión ya no existe */ }
+    pintaCuentaEliminada();
+  });
+}
 
 // Las capturas de «Sugerencias y mejoras» están en un Storage privado:
 // export_my_data da sus rutas (`media`) y aquí se piden enlaces firmados de
@@ -1389,10 +1422,25 @@ async function enlacesDeEntradas(datos) {
   } catch { /* sin red: los datos salen igual, con las rutas */ }
 }
 
+// Lo tuyo retenido por la moderación (P04 · A-37): fotos y vídeos que esperan
+// revisión en el Storage privado `media-held`, con un enlace firmado de 24
+// horas (`file_link`). Sin red o sin la migración (no hay `media_held`), igual.
+async function enlacesDeRetenidos(datos) {
+  const filas = (Array.isArray(datos?.media_held) ? datos.media_held : []).filter((x) => x && x.file);
+  if (!filas.length) return;
+  try {
+    const { data, error } = await sb.storage.from('media-held').createSignedUrls(filas.map((x) => x.file), 86400);
+    if (error || !data) return;
+    const enlaces = new Map(data.filter((d) => d.signedUrl && !d.error).map((d) => [d.path, d.signedUrl]));
+    for (const x of filas) if (enlaces.get(x.file)) x.file_link = enlaces.get(x.file);
+    if (enlaces.size) datos.media_held_links_expire_at = new Date(Date.now() + 86400e3).toISOString();
+  } catch { /* sin red: los datos salen igual, con las rutas */ }
+}
+
 /** «Descargar mis datos»: el JSON de `export_my_data` (en «Tus datos»). */
 async function descargaMisDatos() {
   const datos = await llamar('export_my_data', {});
-  await Promise.all([enlacesDeCapturas(datos), enlacesDeEntradas(datos)]);
+  await Promise.all([enlacesDeCapturas(datos), enlacesDeEntradas(datos), enlacesDeRetenidos(datos)]);
   const blob = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -3084,14 +3132,7 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
   // equipo) se borra sin más con discard_unfinished_signup; si la base no la
   // borra (es de antes, tiene un negocio…), como en Ajustes: «Confirma que
   // eres tú» y delete_my_account.
-  const eliminada = () => {
-    CONSENTIMIENTO = { ...SIN_PASOS };
-    pinta(`<div class="ticket"><p class="hecho-ic" aria-hidden="true">${MARCA_HECHO}</p>
-      <h1>${esc(t('Tu cuenta se ha eliminado'))}</h1>
-      <p class="muted">${esc(t('Gracias por haber usado Klendar. Si algún día vuelves, aquí estaremos.'))}</p>
-      <p><a class="pill accent" href="${pre || '/'}">${esc(t('Ir al inicio'))}</a></p></div>`);
-    I18N.translate(view);
-  };
+  const eliminada = pintaCuentaEliminada;
   /** Borra el alta a medias: true si ya no está, false si la base no la
    * borra y null sin red. Sin la migración de P02 la función no dice nada:
    * entonces se mira si la cuenta sigue. */
@@ -3102,25 +3143,8 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
       return !(await llamar('my_consents', {}));
     } catch { return null; }
   };
-  const borrarEntera = async (boton) => {
-    const [vivo, deja] = await Promise.all([cuentaVivaLineas(), cuentaDejaTexto()]);
-    if (!(await confirma({
-      ...(vivo.length ? { lista: [`${t('Ahora mismo tienes')}:`, ...vivo] } : {}),
-      pie: [vivo.length ? pieVivo(vivo) : '', deja].filter(Boolean).join(' '),
-      titulo: t('¿Eliminar tu cuenta?'),
-      texto: t('Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'),
-      aceptar: t('Eliminar'),
-      peligro: true,
-    }))) return;
-    const id = await confirmaIdentidad();
-    if (!id) return;
-    await id.cerrar();
-    ocupado(boton, async () => {
-      await llamar('delete_my_account', {});
-      try { await sb.auth.signOut({ scope: 'local' }); } catch { /* la sesión ya no existe */ }
-      eliminada();
-    });
-  };
+  // El mismo flujo que en Ajustes (P04 · A-35).
+  const borrarEntera = eliminarMiCuenta;
   const borrarAlta = async (boton) => {
     if (!CONSENTIMIENTO.alta || CONSENTIMIENTO.antigua) { await borrarEntera(boton); return; }
     if (!(await confirma({
@@ -3199,7 +3223,7 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
         <h1>${esc(t('Hemos actualizado los términos y la privacidad'))}</h1>
         <p class="muted">${esc(t('Hemos cambiado los términos de uso y la política de privacidad. Léelos y, si estás de acuerdo, acéptalos para seguir usando Klendar.'))}</p>
         ${CONSENTIMIENTO.cambios ? `<h2>${esc(t('Qué cambia'))}</h2><p>${esc(CONSENTIMIENTO.cambios)}</p>` : ''}
-        <ul>
+        <ul class="docs-legales">
           ${doc('/terminos', '/en/terms', 'Términos de uso')}
           ${doc('/privacidad', '/en/privacy', 'Política de privacidad')}
           ${/^\/panel([/?#]|$)/.test(volverSeguro) ? doc('/negocios', '/en/business-terms', 'Condiciones para negocios') : ''}
@@ -3207,9 +3231,13 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
         <p id="err" class="err" role="alert"></p>
         <p><button class="pill accent" id="seguir">${esc(t('Aceptar y seguir'))}</button></p>
         <p class="muted">${esc(t('Si no estás de acuerdo, puedes cerrar sesión o eliminar tu cuenta.'))}</p>
-        <p class="acciones"><button class="pill" id="salir">${esc(t('Cerrar sesión'))}</button>
+        <p class="acciones"><button class="pill" id="salir">${esc(t('Cerrar sesión'))}</button></p>
+        <p class="muted">${esc(t('Si cierras sesión, lo que tienes reservado sigue en pie. Te lo volveremos a preguntar al entrar.'))}</p>
+        <p class="acciones"><button class="pill" id="descargar">${esc(t('Descargar mis datos'))}</button>
           <button class="pill peligro" id="borrar">${esc(t('Eliminar mi cuenta'))}</button></p>
       </div>`);
+    // Llevarse los datos antes de irse (A-33): lo mismo que en «Tus datos».
+    $('#descargar').addEventListener('click', (ev) => ocupado(ev.currentTarget, descargaMisDatos));
     $('#seguir').addEventListener('click', (ev) => {
       ocupado(ev.currentTarget, async () => {
         await llamar('accept_terms', { p_version: CONSENTIMIENTO.vigente || TERMINOS_VERSION, p_birth_date: null });
@@ -3230,6 +3258,7 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
       <p class="muted">${esc(t(pideFecha
         ? 'Para usar Klendar hay que tener 18 años o más y aceptar los términos. Solo te lo preguntamos una vez.'
         : 'Para seguir usando Klendar, acepta los términos y la política de privacidad. Solo te lo preguntamos una vez.'))}</p>
+      ${CONSENTIMIENTO.nueva && CONSENTIMIENTO.cambios ? `<h2>${esc(t('Qué cambia'))}</h2><p>${esc(CONSENTIMIENTO.cambios)}</p>` : ''}
       <form id="f" class="formu" novalidate>
         ${pideFecha ? `<label>${esc(t('Fecha de nacimiento'))}${campoNacimiento()}</label>` : ''}
         ${casillaTerminos()}

@@ -657,9 +657,15 @@ const TERMINOS_VERSION = '2026-09-29';
 // términos o sin fecha), y entonces el nombre es obligatorio.
 const SIN_PASOS = { id: null, ok: true, fecha: true, nueva: false, vigente: null, nombre: false, alta: false };
 let CONSENTIMIENTO = { ...SIN_PASOS };
+// P04 · A-33: se vuelve a pedir al cambiar de pantalla si ha pasado más de
+// un minuto y al volver a la pestaña. Antes solo al entrar: unos términos
+// nuevos que entraban en vigor con la pestaña abierta no se pedían hasta
+// recargar. (La base no bloquea reservar ni canjear por esto: decidido en P8a.)
+const CONSENTIMIENTO_MS = 60e3;
 async function faltaConsentimiento() {
   if (!YO) return false;
-  if (CONSENTIMIENTO.id !== YO.id) {
+  const caducado = CONSENTIMIENTO.id === YO.id && Date.now() - (CONSENTIMIENTO.at || 0) > CONSENTIMIENTO_MS;
+  if (CONSENTIMIENTO.id !== YO.id || caducado) {
     try {
       const c = await llamar('my_consents', {});
       if (!c) {
@@ -668,15 +674,22 @@ async function faltaConsentimiento() {
         YO = null;
         return false;
       }
+      // «Qué cambia» en el idioma de la pantalla (P04 · A-34; sin la
+      // migración, el del perfil).
+      const todos = c.terms_changes_all && typeof c.terms_changes_all === 'object' ? c.terms_changes_all : {};
+      const enSuIdioma = (typeof todos[LANG] === 'string' && todos[LANG].trim()) || '';
       CONSENTIMIENTO = {
         id: YO.id,
+        at: Date.now(),
+        // La próxima versión anunciada, antes de su fecha (aviso suave).
+        proxima: c.terms_next && typeof c.terms_next === 'object' && c.terms_next.version ? c.terms_next : null,
         ok: Boolean(c.terms_accepted_at) && c.terms_outdated !== true,
         fecha: c.has_birth_date !== false,
         // Ya los aceptó una vez: lo que falta es aceptar la versión nueva.
         nueva: Boolean(c.terms_accepted_at) && c.terms_outdated === true,
         vigente: c.terms_current || null,
         // Qué cambia en la versión vigente (TANDA 2; sin resumen, null).
-        cambios: (typeof c.terms_changes === 'string' && c.terms_changes.trim()) || null,
+        cambios: enSuIdioma || (typeof c.terms_changes === 'string' && c.terms_changes.trim()) || null,
         // Sin nombre (entró con un código, o Apple no lo dio): «¿Cómo te llamas?».
         nombre: c.has_display_name === false && !c.name_asked_at,
         alta: !c.terms_accepted_at || c.has_birth_date === false,
@@ -686,6 +699,12 @@ async function faltaConsentimiento() {
         antigua: Boolean(c.account_created_at) && Date.now() - new Date(c.account_created_at).getTime() > 864e5,
       };
     } catch {
+      // Al volver a comprobarla (P04) sin red: lo que ya se sabía sigue, y se
+      // prueba otra vez en un minuto.
+      if (caducado) {
+        CONSENTIMIENTO = { ...CONSENTIMIENTO, at: Date.now() };
+        return !CONSENTIMIENTO.ok || !CONSENTIMIENTO.fecha || CONSENTIMIENTO.nombre;
+      }
       // Sin red o un error (A-07): una cuenta que este navegador ya vio
       // completa sigue; otra, no pasa (podría ser un alta a medias sin fecha
       // de nacimiento): «No hemos podido comprobar tu cuenta». Sin `id`, se
@@ -705,6 +724,14 @@ async function faltaConsentimiento() {
   // comprobarla igual (como en la app).
   return falta;
 }
+
+// Al volver a la pestaña (P04 · A-33): si mientras tanto han entrado en vigor
+// unos términos nuevos, «Hemos actualizado los términos…» sale ya.
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !YO || rutaActual().partes[0] === 'ultimo-paso') return;
+  CONSENTIMIENTO = { ...CONSENTIMIENTO, at: 0 };
+  try { if (await faltaConsentimiento()) navegar(); } catch { /* sin red: en la siguiente pantalla */ }
+});
 
 // ── Rutas ─────────────────────────────────────────────────────────────────
 const RUTAS = {};
@@ -1256,6 +1283,7 @@ RUTAS[''] = async () => {
     <div id="aviso-permiso-ia"></div>
     <div id="aviso-retenido"></div>
     <div id="aviso-sancion"></div>
+    <div id="aviso-terminos"></div>
     <div id="aviso-correo"></div>
 
     <!-- Lo que más se usa, en filas como «Negocio» y «Preferencias» y en el
@@ -1313,6 +1341,9 @@ RUTAS[''] = async () => {
   $('#legal').onclick = abreLegal;
   // Una sanción en vigor: hasta cuándo, el motivo y «Pedir revisión» (P03).
   sancionAvisoPortada($('#aviso-sancion'));
+  // «Los términos cambian el…» (P04 · A-34), unos días antes; sin la
+  // migración, nada.
+  terminosProximosAviso($('#aviso-terminos'));
   // Su correo nos devuelve los mensajes: que lo revise o lo cambie.
   correoAvisoPortada($('#aviso-correo'));
   // Lo que has subido y el filtro ha retenido («Lo estamos revisando»).

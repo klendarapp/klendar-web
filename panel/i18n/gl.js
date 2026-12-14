@@ -3447,6 +3447,7 @@ KL_DIC('gl', {
   "RRPP": "RRPP",
   "RRPP de {name}": "RRPP de {name}",
   "RRPP desde el {accepted_at}": "RRPP desde o {accepted_at}",
+  "RRPP eliminado": "RRPP eliminado",
   "Ruta al atardecer": "Ruta ao solpor",
   "Ruta en kayak al atardecer": "Ruta en kaiak ao solpor",
   "Ruta guiada: plazas de última hora −30 %": "Ruta guiada: prazas de última hora −30 %",

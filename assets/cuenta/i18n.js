@@ -2,6 +2,30 @@
 'use strict';
 
 const APP_EN = {
+  // P04 · términos nuevos, eliminar la cuenta y descargar (14-12)
+  "Reserva en {title} ({business}), {time_zone}": "A booking for {title} ({business}), {time_zone}",
+  "Un código sin usar de {title} ({business})": "An unused code for {title} ({business})",
+  "Un regalo de cumpleaños: {reward} ({business})": "A birthday gift: {reward} ({business})",
+  "Un premio por recoger: {reward} ({business})": "A reward to collect: {reward} ({business})",
+  "{count} de {goal} sellos en {card} ({business})": "{count} of {goal} stamps on {card} ({business})",
+  "Bono {name} en {business}: te queda 1 uso": "Pass {name} at {business}: 1 use left",
+  "Bono {name} en {business}: te quedan {n} usos": "Pass {name} at {business}: {n} uses left",
+  "Eres propietario de {nombres}. Antes de eliminar tu cuenta, da de baja el negocio o traspásalo a alguien de tu equipo, en «Dar de baja el negocio» del panel.": "You own {nombres}. Before deleting your account, take the business off Klendar or hand it over to someone on your team, under “Leave Klendar” in the dashboard.",
+  "Un encargo: {item} en {business}, {when}": "A pre-order: {item} at {business}, {when}",
+  "Una entrada guardada de {title} ({business})": "A saved ticket for {title} ({business})",
+  "Un turno en la cola de {business}": "A place in the queue at {business}",
+  "La lista de espera de {title} ({business})": "The waiting list for {title} ({business})",
+  "Una petición de grupo para 1 persona, {date}": "A group request for 1 person, {date}",
+  "Una petición de grupo para {n} personas, {date}": "A group request for {n} people, {date}",
+  "Un premio de sorteo por recoger: {prize} ({business})": "A giveaway prize to collect: {prize} ({business})",
+  "Los encargos se anulan y avisamos al negocio. Si tienes peticiones de grupo, también avisamos a los negocios.": "Pre-orders are cancelled and we let the business know. If you have group requests, we let those businesses know too.",
+  "Las entradas que guardaste en «Ya tengo entrada» se borran: descárgalas antes.": "The tickets you saved in “I already have a ticket” are deleted: download them first.",
+  "Los términos y la privacidad cambian el {date}": "The terms and privacy policy change on {date}",
+  "Desde el {date} te pediremos que los aceptes para seguir usando Klendar. Si los aceptas ahora, ese día no te preguntaremos nada. Si no estás de acuerdo, puedes descargar tus datos y eliminar tu cuenta en Ajustes.": "From {date} we’ll ask you to accept them to keep using Klendar. If you accept them now, we won’t ask you anything that day. If you don’t agree, you can download your data and delete your account in Settings.",
+  "Aceptar ya": "Accept now",
+  "Entendido": "Got it",
+  "Hecho: ya has aceptado los términos nuevos.": "Done: you’ve accepted the new terms.",
+  "Si cierras sesión, lo que tienes reservado sigue en pie. Te lo volveremos a preguntar al entrar.": "If you log out, everything you’ve booked stays in place. We’ll ask you again when you log back in.",
   // P03 · sanciones (14-12)
   "Tu cuenta está cerrada: ya no puedes reservar, canjear, publicar, reseñar ni denunciar. Si crees que es un error, escribe a info@klendar.app.": "Your account is closed: you can no longer book, redeem, publish, review or report. If you think it’s a mistake, write to info@klendar.app.",
   "Tu cuenta está suspendida hasta el {fecha} a las {hora}: hasta entonces no puedes reservar, canjear, publicar, reseñar ni denunciar. Lo que ya tenías reservado sigue en pie.": "Your account is suspended until {fecha} at {hora}: until then you can’t book, redeem, publish, review or report. What you had already booked still stands.",

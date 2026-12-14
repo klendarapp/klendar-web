@@ -3093,7 +3093,7 @@ const ACTIONS = {
   'business_message_approve': 'Mensaje a clientes aprobado', 'business_message_reject': 'Mensaje a clientes rechazado', 'collection_save': 'Colección guardada', 'collection_delete': 'Colección borrada',
   'feedback.update': 'Sugerencia actualizada', 'feedback.delete': 'Sugerencia borrada',
   'web_error.resolve': 'Error de la web resuelto', 'giveaway.remove': 'Sorteo retirado',
-  'business.delete': 'Negocio eliminado (admin)', 'business.self_delete': 'Negocio eliminado por su propietario', 'subscription.cancel_handled': 'Cancelación de suscripción gestionada',
+  'business.delete': 'Negocio eliminado (admin)', 'business.self_delete': 'Negocio eliminado por su propietario', 'user.self_delete': 'Cuenta eliminada por su titular', 'subscription.cancel_handled': 'Cancelación de suscripción gestionada',
   // Las demás que escribe la base (revisión del admin, 20-11: el Registro ya no enseña códigos).
   'agenda.removed': 'Agenda importada retirada', agenda_source: 'Fuente de agenda cambiada', 'billing.run': 'Cobro comprobado a mano', 'billing.price': 'Precio del plan cambiado',
   'business_terms.launch': 'Aviso de condiciones enviado', 'business_terms.withdraw_part': 'Parte de las condiciones retirada',
@@ -5762,7 +5762,7 @@ PAGES.actividad = async (v) => {
     rows = r.rows;
     const pg = pager(s, r.total, load);
     $('#list').innerHTML = table({ cols: [
-      { h: 'Fecha', r: (l) => `<span class="nowrap">${fmtDate(l.created_at)}</span>` }, { h: 'Administrador', r: (l) => esc(l.admin_email || '—') },
+      { h: 'Fecha', r: (l) => `<span class="nowrap">${fmtDate(l.created_at)}</span>` }, { h: 'Administrador', r: (l) => esc(l.admin_email || (l.action === 'user.self_delete' ? 'La propia persona' : '—')) },
       { h: 'Acción', r: (l) => `<b>${esc(accionRegistro(l))}</b>` },
       { h: 'Sobre', r: (l) => { const obj = objetoRegistro(l.target_type); const nombre = l.details?.name || l.details?.title || ''; const txt = `${obj}${nombre ? ` «${nombre}»` : ''}`; return linkFor(l) ? `<a class="link" href="${linkFor(l)}">${esc(txt || (I18N.lang === 'en' ? 'Open' : 'Abrir'))}</a>` : esc(txt || '—'); } },
       { h: 'Detalles', r: (l) => `<span class="small">${esc(detalleRegistro(l.details))}</span>` },

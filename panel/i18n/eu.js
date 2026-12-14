@@ -3447,6 +3447,7 @@ KL_DIC('eu', {
   "RRPP": "RRPP",
   "RRPP de {name}": "RRPP: {name}",
   "RRPP desde el {accepted_at}": "RRPP noiztik: {accepted_at}",
+  "RRPP eliminado": "Ezabatutako RRPPa",
   "Ruta al atardecer": "Ilunabarreko ibilbidea",
   "Ruta en kayak al atardecer": "Kayak-ibilbidea ilunabarrean",
   "Ruta guiada: plazas de última hora −30 %": "Ibilbide gidatua: azken orduko plazak −% 30",
