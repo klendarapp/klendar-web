@@ -34,8 +34,8 @@
   },
   "canjear": {
    "q": "Wie löse ich ein Angebot ein?",
-   "a": "Tipp auf „Code holen“, und du bekommst einen QR-Code, der nur einmal gilt. Zeig ihn dem Geschäft, das ihn scannt oder den Code eintippt. Achtung: Manche Codes laufen nach wenigen Minuten ab, also hol ihn dir erst, wenn du schon im Lokal bist. Steht beim Angebot „Kein Code nötig“, gibt es nichts einzulösen: einfach hingehen und danach fragen.",
-   "v": "893e6b766d"
+   "a": "Tipp auf „Code holen“, und du bekommst einen QR-Code, der nur einmal gilt. Zeig ihn dem Geschäft, das ihn scannt oder den Code eintippt. Manche gelten nur kurz (das entscheidet das Geschäft), also hol ihn dir erst, wenn du schon im Lokal bist; die anderen gelten bis zum Ende des Angebots. Steht beim Angebot „Kein Code nötig“, gibt es nichts einzulösen: einfach hingehen und danach fragen.",
+   "v": "d8eee96eba"
   },
   "no-me-deja-canjear": {
    "q": "Ich kann ein Angebot nicht einlösen",
@@ -49,8 +49,8 @@
   },
   "codigo-caducado": {
    "q": "Der QR-Code ist abgelaufen",
-   "a": "Codes laufen nach einer Weile ab (meist nach wenigen Minuten; das legt jedes Geschäft fest). Tipp auf demselben Bildschirm auf „Neuen Code erstellen“.",
-   "v": "788141ea7a"
+   "a": "Jedes Geschäft legt fest, wie lange sein Code gilt: ein paar Minuten bei einem Angebot an der Theke oder bis zum Ende des Angebots. Nach dem Ende des Angebots gilt er nie. Ist er abgelaufen und läuft das Angebot noch, tipp auf demselben Bildschirm auf „Neuen Code erstellen“.",
+   "v": "4cf9141ce4"
   },
   "reservar-plaza": {
    "q": "Kann ich einen Platz bei einem Event reservieren?",

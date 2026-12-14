@@ -37,6 +37,12 @@ const I18N = makeI18N({
   "Ya tiene propietario: al reclamarlo le avisamos.": "It already has an owner: we’ll let them know if you claim it.",
   "Es el mío": "It’s mine",
   "No, es otro": "No, it’s a different one",
+  // P05 · reservas, códigos, lista de espera y la puerta (14-12)
+  "¿Cuánto dura el código?": "How long does the code last?",
+  "La reserva vale hasta que acaba el evento.": "The booking is valid until the event ends.",
+  "Hasta el final": "Until the end",
+  "Desde que la persona lo consigue; como mucho, hasta que acaba la oferta.": "From when the person gets it; at most, until the offer ends.",
+  "Desde que la persona lo consigue y, como mucho, hasta que acaba la oferta. Para una oferta de barra, pocos minutos; si no, «Hasta el final». En un evento con reserva no se elige: la reserva vale hasta que acaba el evento.": "From when the person gets it and, at most, until the offer ends. For an offer at the bar, a few minutes; otherwise, “Until the end”. For an event with bookings you don’t choose: the booking is valid until the event ends.",
   // P06 · baja de negocio, desactivar y cobro (14-12)
   "Sigue viéndose y funcionando hasta el {fecha}, cuando se eliminará.": "It stays visible and working until {fecha}, when it will be deleted.",
   "Desde el día del aviso no te cobramos el plan y, si tenías días pagados, te devolvemos la parte que no uses.": "From the day of the notice we stop charging you for the plan and, if you had paid days left, we refund the part you won’t use.",

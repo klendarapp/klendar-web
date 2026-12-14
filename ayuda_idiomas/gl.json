@@ -34,8 +34,8 @@
   },
   "canjear": {
    "q": "Como se canxea unha oferta?",
-   "a": "Tocas «Conseguir o código» e sáeche un código QR dun só uso. Ensínasllo ao negocio, que o escanea ou escribe o código. Ollo: algúns códigos caducan aos poucos minutos, así que pídeo cando xa esteas no local. Se a oferta di «Non fai falta código», non hai nada que canxear: vai e pídea.",
-   "v": "893e6b766d"
+   "a": "Tocas «Conseguir o código» e sáeche un código QR dun só uso. Ensínasllo ao negocio, que o escanea ou escribe o código. Algúns duran pouco (escólleo o negocio), así que pídeo cando xa esteas no local; os demais valen ata que remata a oferta. Se a oferta di «Non fai falta código», non hai nada que canxear: vai e pídea.",
+   "v": "d8eee96eba"
   },
   "no-me-deja-canjear": {
    "q": "Non me deixa canxear unha oferta",
@@ -49,8 +49,8 @@
   },
   "codigo-caducado": {
    "q": "O código QR caducou",
-   "a": "Os códigos caducan ao cabo dun anaco (normalmente poucos minutos; escólleo cada negocio). Toca «Xerar outro código» na mesma pantalla.",
-   "v": "788141ea7a"
+   "a": "Cada negocio escolle canto dura o seu código: uns minutos nunha oferta de barra ou ata que remata a oferta. Nunca vale despois de que remate. Se caducou e a oferta segue, toca «Xerar outro código» na mesma pantalla.",
+   "v": "4cf9141ce4"
   },
   "reservar-plaza": {
    "q": "Podo reservar unha praza nun evento?",

@@ -34,8 +34,8 @@
   },
   "canjear": {
    "q": "Comment utiliser une offre ?",
-   "a": "Touche « Obtenir le code » et un code QR à usage unique s’affiche. Montre-le à l’établissement, qui le scanne ou saisit le code. Attention : certains codes expirent au bout de quelques minutes, alors demande-le une fois sur place. Si l’offre indique « Pas besoin de code », il n’y a rien à utiliser : vas-y et demande-la.",
-   "v": "893e6b766d"
+   "a": "Touche « Obtenir le code » et un code QR à usage unique s’affiche. Montre-le à l’établissement, qui le scanne ou saisit le code. Certains ne durent pas longtemps (c’est l’établissement qui choisit), alors demande-le une fois sur place ; les autres sont valables jusqu’à la fin de l’offre. Si l’offre indique « Pas besoin de code », il n’y a rien à utiliser : vas-y et demande-la.",
+   "v": "d8eee96eba"
   },
   "no-me-deja-canjear": {
    "q": "Je n’arrive pas à utiliser une offre",
@@ -49,8 +49,8 @@
   },
   "codigo-caducado": {
    "q": "Le code QR a expiré",
-   "a": "Les codes expirent au bout d’un moment (en général quelques minutes ; chaque établissement choisit). Touche « Générer un autre code » sur le même écran.",
-   "v": "788141ea7a"
+   "a": "Chaque établissement choisit combien de temps dure son code : quelques minutes pour une offre au comptoir, ou jusqu’à la fin de l’offre. Il n’est jamais valable après la fin de l’offre. S’il a expiré et que l’offre continue, touche « Générer un autre code » sur le même écran.",
+   "v": "4cf9141ce4"
   },
   "reservar-plaza": {
    "q": "Je peux réserver une place pour un événement ?",

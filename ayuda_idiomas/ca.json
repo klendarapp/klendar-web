@@ -34,8 +34,8 @@
   },
   "canjear": {
    "q": "Com es bescanvia una oferta?",
-   "a": "Prems «Aconsegueix el codi» i et surt un codi QR d'un sol ús. L'ensenyes al negoci, que l'escaneja o escriu el codi. Compte: alguns codis caduquen al cap de pocs minuts, així que demana'l quan ja siguis al local. Si l'oferta diu «No cal cap codi», no hi ha res a bescanviar: ves-hi i demana-la.",
-   "v": "893e6b766d"
+   "a": "Prems «Aconsegueix el codi» i et surt un codi QR d'un sol ús. L'ensenyes al negoci, que l'escaneja o escriu el codi. Alguns duren poc (ho tria el negoci), així que demana'l quan ja siguis al local; els altres valen fins que s'acaba l'oferta. Si l'oferta diu «No cal cap codi», no hi ha res a bescanviar: ves-hi i demana-la.",
+   "v": "d8eee96eba"
   },
   "no-me-deja-canjear": {
    "q": "No em deixa bescanviar una oferta",
@@ -49,8 +49,8 @@
   },
   "codigo-caducado": {
    "q": "El codi QR ha caducat",
-   "a": "Els codis caduquen al cap d'una estona (normalment pocs minuts; ho tria cada negoci). Prem «Genera un altre codi» a la mateixa pantalla.",
-   "v": "788141ea7a"
+   "a": "Cada negoci tria quant dura el seu codi: uns minuts en una oferta de barra o fins que s'acaba l'oferta. Mai no val després que s'acabi. Si ha caducat i l'oferta continua, prem «Genera un altre codi» a la mateixa pantalla.",
+   "v": "4cf9141ce4"
   },
   "reservar-plaza": {
    "q": "Puc reservar una plaça en un esdeveniment?",

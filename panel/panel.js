@@ -3997,10 +3997,11 @@ async function offerForm(v, id, kindDefault, desde = null) {
         </div>
         ${rrppHtml.codigo}
         <div id="ttlRow" class="bl-fila">
-          <p class="etq">¿Cuánto vale el código?</p>
-          ${elige('code_ttl_minutes', [[5, I18N.t('5 minutos')], [30, I18N.t('30 minutos')], [180, I18N.t('3 horas')], [1440, I18N.t('1 día')], ['', I18N.t('Sin caducidad')]], o.code_ttl_minutes ?? '', I18N.t('¿Cuánto vale el código?'))}
-          <p class="hint">Desde que la persona lo consigue.</p>
+          <p class="etq">¿Cuánto dura el código?</p>
+          ${elige('code_ttl_minutes', [[5, I18N.t('5 minutos')], [30, I18N.t('30 minutos')], [180, I18N.t('3 horas')], [1440, I18N.t('1 día')], ['', I18N.t('Hasta el final')]], o.code_ttl_minutes ?? '', I18N.t('¿Cuánto dura el código?'))}
+          <p class="hint">Desde que la persona lo consigue; como mucho, hasta que acaba la oferta.</p>
         </div>
+        <p class="hint" id="ttlReservaNota" hidden>La reserva vale hasta que acaba el evento.</p>
         <div id="porPersonaRow">${Deslizador.html({
     name: 'max_per_user', etiqueta: I18N.t('Canjes por persona'), valor: Math.min(20, Math.max(1, Number(o.max_per_user ?? 1))),
     min: 1, max: 20, texto: (n) => (n === 1 ? bi('1 canje por persona', '1 redemption per person') : bi(`Hasta ${n} canjes por persona`, `Up to ${n} redemptions per person`)),
@@ -4012,7 +4013,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
           [I18N.t('Lista de espera'), I18N.t('Cuando se acaban las plazas, la gente puede apuntarse. Si se libera una, avisamos por orden y cada persona tiene un rato para cogerla (30 minutos en una oferta, 2 horas en un evento).')],
           [I18N.t('Reserva de plaza (sin pago)'), I18N.t('La gente reserva desde la app y enseña su código en la puerta. Si el evento se paga, se cobra allí como siempre. A un evento no se va solo: con un mismo código se reservan varias plazas.')],
           ...(preguntasOn ? [[I18N.t('Preguntas al reservar'), I18N.t('Quien reserva ve tus preguntas al reservar y puede cambiar sus respuestas mientras su reserva siga en pie. Las ves en Asistentes, con un resumen, y en el CSV. Se borran 7 días después del evento. Cuando ya hay respuestas, las preguntas que hay no se cambian: puedes añadir otras al final. Las preguntas de salud solo se responden con consentimiento y esas respuestas se borran al día siguiente del evento.')]] : []),
-          [I18N.t('¿Cuánto vale el código?'), I18N.t('Desde que la persona lo genera. Para una oferta de barra, pocos minutos; para una entrada que se guarda hasta el día del evento, «sin caducidad».')],
+          [I18N.t('¿Cuánto dura el código?'), I18N.t('Desde que la persona lo consigue y, como mucho, hasta que acaba la oferta. Para una oferta de barra, pocos minutos; si no, «Hasta el final». En un evento con reserva no se elige: la reserva vale hasta que acaba el evento.')],
           [I18N.t('Canjes por persona'), I18N.t('Cada canje genera un código QR de un solo uso. Sube el número si quieres que la misma persona pueda repetir (por ejemplo, un café al día).')],
         ])}`)}
 
@@ -4212,7 +4213,8 @@ async function offerForm(v, id, kindDefault, desde = null) {
     $('#nominativasAyuda', v).textContent = val('named_tickets') === 'si'
       ? I18N.t('Solo para quien reserva. Su QR cambia cada 30 segundos (una captura no sirve) y en la puerta ves su nombre, su foto si la tiene y cuántas veces ha venido.')
       : I18N.t('Se pueden pasar a otra persona.');
-    $('#ttlRow', v).hidden = !conCodigo || deRrpp;
+    $('#ttlRow', v).hidden = !conCodigo || deRrpp || conReserva;
+    $('#ttlReservaNota', v).hidden = !conCodigo || deRrpp || !conReserva;
     $('#porPersonaRow', v).hidden = !flash || sinCod;
     // «Antes de cerrar»: solo en una oferta para todo el mundo (y de un
     // local: «hasta el cierre» no va con un organizador sin local fijo).
@@ -4226,10 +4228,9 @@ async function offerForm(v, id, kindDefault, desde = null) {
       ? I18N.t('Entran los primeros en llegar.') : I18N.t('Quien tiene código tiene sitio.');
   };
   campo('reservations_enabled').addEventListener('change', () => {
-    // Una reserva de evento se guarda hasta el día: con los 5 minutos de las
-    // ofertas (lo que viene marcado), la plaza se perdía al rato de
-    // reservarla. Lo mismo que la app.
-    if (campo('reservations_enabled').checked && val('code_ttl_minutes') === '5') pon('code_ttl_minutes', '');
+    // Una reserva de evento vale hasta que acaba el evento: no se elige
+    // cuánto dura el código (P05, A-17; la base no lo mira). Lo mismo que la app.
+    if (campo('reservations_enabled').checked) pon('code_ttl_minutes', '');
     syncKind();
   });
   $$('[name=entrada]', v).forEach((r) => r.addEventListener('change', () => { entradaElegida = val('entrada'); syncKind(); pintaPrevia(); resumenes(); }));
@@ -4953,7 +4954,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       ...(rrpp ? [validez === 'hasta' ? bi(`el código vale hasta las ${hasta}`, `the code lasts until ${hasta}`)
         : validez === 'horas' ? bi(horas === 1 ? 'el código vale 1 hora' : `el código vale ${horas} horas`, horas === 1 ? 'the code lasts 1 hour' : `the code lasts ${horas} hours`)
           : bi('el código vale hasta el final', 'the code lasts until the end')]
-        : (flash || reserva) ? [ttl === '' ? bi('el código no caduca', "the code doesn't expire") : bi(`el código vale ${ttlTxt}`, `the code lasts ${ttlTxt}`)] : []),
+        : (flash || reserva) ? [ttl === '' || reserva ? bi('el código vale hasta el final', 'the code lasts until the end') : bi(`el código vale ${ttlTxt}`, `the code lasts ${ttlTxt}`)] : []),
       ...(flash ? [bi(porPersona === 1 ? '1 por persona' : `hasta ${porPersona} por persona`, porPersona === 1 ? '1 per person' : `up to ${porPersona} per person`)] : []),
       ...(reserva ? [bi(asientos === 1 ? '1 plaza por código' : `hasta ${asientos} plazas por código`, asientos === 1 ? '1 place per code' : `up to ${asientos} places per code`)] : []),
       ...(reserva && !rrpp && val('named_tickets') === 'si' ? [bi('entradas nominativas', 'named tickets')] : []),
@@ -5272,7 +5273,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       ...marcasDe(),
       ...paraIrDe(),
       style: estiloJson(),
-      code_ttl_minutes: val('code_ttl_minutes') ? Number(val('code_ttl_minutes')) : null,
+      code_ttl_minutes: val('code_ttl_minutes') && !(kind !== 'flash_offer' && campo('reservations_enabled').checked) ? Number(val('code_ttl_minutes')) : null,
       reservations_enabled: kind !== 'flash_offer' && campo('reservations_enabled').checked,
       named_tickets: kind !== 'flash_offer' && campo('reservations_enabled').checked && val('named_tickets') === 'si',
       images,
@@ -5534,7 +5535,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       max_redemptions: !sinCodigo() && f.get('max_redemptions') ? Number(f.get('max_redemptions')) : null,
       holds_seats: val('holds_seats') !== 'no',
       max_per_user: sinCodigo() ? 1 : Number(f.get('max_per_user') || 1),
-      code_ttl_minutes: val('code_ttl_minutes') ? Number(val('code_ttl_minutes')) : null,
+      code_ttl_minutes: val('code_ttl_minutes') && !reservas ? Number(val('code_ttl_minutes')) : null,
       reservations_enabled: reservas,
       max_seats: reservas ? Number(f.get('max_seats') || 1) : 1,
       // Entradas nominativas: solo con reserva y no de RRPP.

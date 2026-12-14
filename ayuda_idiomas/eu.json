@@ -34,8 +34,8 @@
   },
   "canjear": {
    "q": "Nola trukatzen da eskaintza bat?",
-   "a": "«Lortu kodea» sakatzen duzu, eta erabilera bakarreko QR kode bat agertzen zaizu. Negozioari erakusten diozu, eta hark eskaneatu edo kodea idatzi egiten du. Kontuz: kode batzuk minutu gutxiren buruan iraungitzen dira; beraz, eskatu lokalean zaudela. Eskaintzak «Ez da koderik behar» badio, ez dago ezer trukatzeko: joan eta eskatu.",
-   "v": "893e6b766d"
+   "a": "«Lortu kodea» sakatzen duzu, eta erabilera bakarreko QR kode bat agertzen zaizu. Negozioari erakusten diozu, eta hark eskaneatu edo kodea idatzi egiten du. Batzuek gutxi irauten dute (negozioak aukeratzen du); beraz, eskatu lokalean zaudela. Besteek eskaintza amaitu arte balio dute. Eskaintzak «Ez da koderik behar» badio, ez dago ezer trukatzeko: joan eta eskatu.",
+   "v": "d8eee96eba"
   },
   "no-me-deja-canjear": {
    "q": "Ezin dut eskaintza bat trukatu",
@@ -49,8 +49,8 @@
   },
   "codigo-caducado": {
    "q": "QR kodea iraungi da",
-   "a": "Kodeak denbora baten buruan iraungitzen dira (normalean minutu gutxitan; negozio bakoitzak erabakitzen du). Sakatu «Sortu beste kode bat» pantaila berean.",
-   "v": "788141ea7a"
+   "a": "Negozio bakoitzak erabakitzen du bere kodeak zenbat irauten duen: minutu batzuk barrako eskaintza batean, edo eskaintza amaitu arte. Eskaintza amaitu ondoren ez du inoiz balio. Iraungi bada eta eskaintzak jarraitzen badu, sakatu «Sortu beste kode bat» pantaila berean.",
+   "v": "4cf9141ce4"
   },
   "reservar-plaza": {
    "q": "Ekitaldi batean plaza erreserba dezaket?",
