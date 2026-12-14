@@ -89,6 +89,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     notifyOn: 'Ya te aviso', notifyOnHint: 'Te avisaremos cuando abran. Toca para quitar el aviso.',
     usedUp: 'Ya has canjeado esta oferta', usedUpEvent: 'Ya has entrado con esta reserva',
     waitIn: function (n) { return n > 1 ? 'Estás en la lista de espera, con ' + n + ' personas en total' : 'Estás en la lista de espera'; },
+    waitPlace: function (n) { return n === 1 ? 'Estás en la lista de espera: eres el siguiente' : 'Estás en la lista de espera: eres el ' + n + '.º'; },
+    takeSeat: function (h) { return 'Coger mi plaza (hasta las ' + h + ')'; },
     waitCount: function (n) { return n === 1 ? '1 persona esperando' : n + ' personas esperando'; },
     waitHint: 'Sin compromiso: solo te avisamos si se libera una plaza.',
     notified: function (h) { return 'Te hemos avisado de una plaza libre y te la guardamos hasta las ' + h + '. Si no la coges, vuelves a la lista.'; },
@@ -136,6 +138,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     notifyOn: 'You’ll be notified', notifyOnHint: 'We’ll notify you when reservations open. Tap to cancel.',
     usedUp: "You've already redeemed this offer", usedUpEvent: "You've already got in with this reservation",
     waitIn: function (n) { return n > 1 ? 'You\'re on the waiting list (' + n + ' people in total)' : 'You\'re on the waiting list'; },
+    waitPlace: function (n) { return n === 1 ? 'You\'re on the waiting list: you\'re next' : 'You\'re on the waiting list: you\'re number ' + n; },
+    takeSeat: function (h) { return 'Take my place (until ' + h + ')'; },
     waitCount: function (n) { return n === 1 ? '1 person waiting' : n + ' people waiting'; },
     waitHint: 'No commitment: we\'ll only notify you if a place opens up.',
     notified: function (h) { return 'We’ve told you a place is free and we’re holding it for you until ' + h + '. If you don’t take it, you go back on the list.'; },
@@ -374,19 +378,34 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
         if (nota) nota.hidden = true;
         return;
       }
-      if (o.in_waitlist) {
+      var hora = espera && espera.notified_until
+        ? new Date(espera.notified_until).toLocaleTimeString(KLW.t(en, 'es-ES', 'en-GB'), { hour: '2-digit', minute: '2-digit' }) : '';
+      if (espera && espera.state === 'notified' && hora) {
+        // Avisada: la plaza está guardada para ella. El botón la coge (lleva
+        // a reservar, como «Reservar plaza») y «Salir de la lista» va debajo;
+        // antes solo había «Salir…» y la plaza caducaba sin poder cogerla
+        // (P05, A-18).
+        principal.textContent = T.takeSeat(hora);
+        principal.setAttribute('href', cuenta(((Number(o.max_seats) || 1) > 1 || o.kind === 'future_event' ? 'reservar' : 'codigo') + '/' + id));
+        var salir = document.createElement('a');
+        salir.className = 'pill';
+        salir.id = 'espera-salir';
+        salir.setAttribute('href', cuenta('espera/' + id + '?quitar=1'));
+        salir.textContent = T.waitLeave;
+        (nota || principal).after(salir);
+      } else if (o.in_waitlist) {
         principal.textContent = T.waitLeave;
         principal.classList.remove('accent');
         principal.classList.add('on');
         principal.setAttribute('href', cuenta('espera/' + id + '?quitar=1'));
       }
       if (!nota) return;
-      var hora = espera && espera.notified_until
-        ? new Date(espera.notified_until).toLocaleTimeString(KLW.t(en, 'es-ES', 'en-GB'), { hour: '2-digit', minute: '2-digit' }) : '';
+      // Tu puesto, no el total de la lista (P05, A-149, C53).
       nota.textContent = espera && espera.state === 'notified' && hora
         ? (espera.notices >= 2 ? T.notifiedLast(hora) : T.notified(hora))
         : espera && espera.state === 'waiting' && espera.notices > 0 ? T.secondChance
-          : o.in_waitlist ? T.waitIn(n) : n > 0 ? T.waitCount(n) : T.waitHint;
+          : o.in_waitlist && espera && Number(espera.position) > 0 ? T.waitPlace(Number(espera.position))
+            : o.in_waitlist ? T.waitIn(1) : n > 0 ? T.waitCount(n) : T.waitHint;
     });
   }
 

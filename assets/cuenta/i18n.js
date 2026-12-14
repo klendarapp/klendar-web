@@ -9,6 +9,8 @@ const APP_EN = {
   "Quien te lo ofreció tiene la cuenta suspendida, así que el traspaso no puede seguir.": "The person who offered it has a suspended account, so the transfer can’t go ahead.",
   "Este negocio deja Klendar pronto: ya no se pueden vender bonos nuevos, sumar a nadie ni publicar nada para después de su último día.": "This business is leaving Klendar soon: new passes can no longer be sold, no one can be added and nothing can be published for after its last day.",
   "Hemos avisado al propietario actual: le damos 7 días para contestar y después la revisamos. Te avisaremos con lo que decidamos.": "We’ve let the current owner know: they have 7 days to reply and then we’ll review it. We’ll let you know what we decide.",
+  // P05 · reservas, códigos, lista de espera y la puerta (14-12)
+  "Estás en la lista de espera para {n} personas": "You're on the waiting list for {n} people",
   // P08 · A-49 y A-206: el tope de 3 compartido; «Estuvo en Klendar»
   "Como mucho 3 al día, junto con «Avísame si…»": "At most 3 a day, together with “Tell me when…”",
   "Te avisamos cuando algo a {km} encaje (la distancia de «Ofertas cerca de ti»). Como mucho 3 al día, contando también «Ofertas cerca de ti».": "We’ll let you know when something within {km} matches (your “Offers near you” distance). At most 3 a day, counting “Offers near you” too.",

@@ -1013,6 +1013,7 @@ KL_DIC('ca', {
   "Estudiantes": "Estudiants",
   "Estuvo en Klendar": "Va ser a Klendar",
   "Estás en la lista de espera": "Ets a la llista d'espera",
+  "Estás en la lista de espera para {n} personas": "Ets a la llista d'espera per a {n} persones",
   "Estás en la lista de espera, con {n} personas en total": "Ets a la llista d’espera, amb {n} persones en total",
   "eventos": "esdeveniments",
   "Eventos": "Esdeveniments",

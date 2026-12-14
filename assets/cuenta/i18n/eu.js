@@ -1013,6 +1013,7 @@ KL_DIC('eu', {
   "Estudiantes": "Ikasleak",
   "Estuvo en Klendar": "Klendarren egon zen",
   "Estás en la lista de espera": "Itxaron-zerrendan zaude",
+  "Estás en la lista de espera para {n} personas": "Itxaron-zerrendan zaude {n} pertsonarentzat",
   "Estás en la lista de espera, con {n} personas en total": "Itxaron-zerrendan zaude, guztira {n} pertsona",
   "eventos": "ekitaldi",
   "Eventos": "Ekitaldiak",

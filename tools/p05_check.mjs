@@ -62,5 +62,22 @@ const panel = lee('panel/panel.js');
     lee('ayuda.py').includes('Nunca vale después de que acabe.'));
 }
 
+// ── A-18 · avisada de la lista de espera: «Coger mi plaza» ────────────────
+// y A-149 (C53): tu puesto en la lista, no el total.
+{
+  const amigos = lee('assets/amigos.js');
+  ok('A-18. la ficha avisada ofrece coger la plaza (y «Salir…» debajo)',
+    amigos.includes('principal.textContent = T.takeSeat(hora);') && amigos.includes("salir.id = 'espera-salir';"));
+  ok('A-149. la ficha dice tu puesto (position de my_waitlist_status)',
+    amigos.includes('T.waitPlace(Number(espera.position))'));
+  const web8 = (l) => lee(`functions/_lib/i18n/${l}.js`);
+  for (const f of ['Coger mi plaza (hasta las {0})', 'Estás en la lista de espera: eres el siguiente',
+    'Estás en la lista de espera: eres el {0}.º', 'Te hemos avisado de una plaza libre y te la guardamos hasta las {0}. Si no la coges, vuelves a la lista.']) {
+    const faltan = IDIOMAS.filter((l) => !web8(l).includes(JSON.stringify(f)));
+    ok(`en los 8 idiomas (web): «${f.slice(0, 50)}…»`, !faltan.length, faltan.join(', '));
+  }
+  ochoIdiomas(['Estás en la lista de espera para {n} personas'], 'cuenta');
+}
+
 console.log(fallos ? `\n${fallos} fallo(s)` : '\nTodo bien');
 process.exit(fallos ? 1 : 0);

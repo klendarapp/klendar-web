@@ -2471,7 +2471,7 @@ function filaEsperaPlan(w, tz) {
     ? fecha(w.notified_until, { hour: '2-digit', minute: '2-digit' }, tz) : '';
   const estado = hora
     ? t('Te hemos avisado de una plaza libre y te la guardamos hasta las {time}. Si no la coges, vuelves a la lista.').replace('{time}', hora)
-    : (Number(w.party) > 1 ? t('Estás en la lista de espera, con {n} personas en total').replace('{n}', w.party) : t('Estás en la lista de espera'));
+    : (Number(w.party) > 1 ? t('Estás en la lista de espera para {n} personas').replace('{n}', w.party) : t('Estás en la lista de espera'));
   return `<a class="ocard" href="${pre}/o/${esc(w.offer_id)}" data-plan-espera="${esc(w.offer_id)}">
     <span class="ocard-body"><b>${esc(w.title)}</b>
       <span class="muted">${esc(w.business_name || '')}${esperaCuando(w) ? ` · ${esc(fecha(esperaCuando(w), undefined, tz))}` : ''}</span>
