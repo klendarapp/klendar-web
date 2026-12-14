@@ -1916,9 +1916,15 @@ function urgenteTexto(x) {
       : (en ? `${Math.round(x.pct)} % of the free limit: ${x.title}` : `Al ${Math.round(x.pct)} % del límite gratis: ${x.title}`), '/', 'speed'];
     case 'media': return [x.title === 'error'
       ? (en ? 'The photo filter can’t analyse: files held back' : 'El filtro de fotos no puede analizar: archivos retenidos')
-      : (en ? 'Photos or videos held back are waiting for you' : 'Fotos o vídeos retenidos esperan tu decisión'), '/medios', 'imagesmode'];
+      // P11 (A-25): lo grave ya no se rechaza solo: retenido y sin borrar hasta que decidas.
+      : x.title === 'grave'
+        ? (en ? 'Serious photo or video held back: you decide (it isn’t deleted)' : 'Foto o vídeo grave retenido: decides tú (no se borra)')
+        : (en ? 'Photos or videos held back are waiting for you' : 'Fotos o vídeos retenidos esperan tu decisión'), '/medios', x.title === 'grave' ? 'report' : 'imagesmode'];
     case 'content': return [x.title === 'grave'
       ? (en ? 'Serious content hidden by the moderator: you decide' : 'Contenido grave oculto por el moderador: decides tú')
+      // P11 (A-133): el moderador y su uso de IA, uno encendido y otro apagado.
+      : x.title === 'switch'
+        ? (en ? 'The moderator and its AI use aren’t both on or both off: check Settings' : 'El moderador y su uso de IA no están igual (uno encendido y otro apagado): míralo en Configuración')
       : x.title === 'lists'
         ? (en ? 'The moderator is using the word lists: the AI isn’t answering or its limit has run out' : 'El moderador está usando las listas: la IA no contesta o se ha acabado su tope')
         : (en ? 'Texts held back are waiting for you' : 'Textos retenidos esperan tu decisión'), '/medios', x.title === 'grave' ? 'report' : 'imagesmode'];

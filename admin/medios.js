@@ -18,18 +18,24 @@ const MEDIO_MOTIVO = {
   cap: ['Tope del mes', 'warn'],
   error: ['El servicio no contesta', 'warn'],
   no_frames: ['Vídeo sin fotogramas', 'dim'],
-  too_big: ['Demasiado grande para analizar', 'dim'],
+  too_big: ['No se puede analizar', 'dim'],
   report: ['Por denuncias', 'bad'],
   no_consent: ['Sin permiso para la IA', 'dim'],
+  // P11 (A-25, A-133): lo grave no se rechaza solo; lo que esperaba al apagar el filtro.
+  grave: ['Grave: decides tú', 'bad'],
+  off: ['Filtro apagado', 'dim'],
 };
 const MEDIO_PISTA = {
   doubt: 'El filtro no lo tiene claro: decide tú.',
   cap: 'No se ha analizado: se ha llegado al tope del mes. Si no decides, el mes que viene lo analiza solo.',
   error: 'No se ha podido analizar. Se reintenta solo; también puedes decidir ahora.',
   no_frames: 'Quien lo subió usa una versión de la app que no manda fotogramas: míralo tú.',
-  too_big: 'Pesa más de lo que se puede mandar a analizar: míralo tú.',
+  // A-182: también un formato que la IA no lee (HEIC, por ejemplo), no solo el peso.
+  too_big: 'Pesa demasiado o está en un formato que no se puede mandar a analizar (HEIC, por ejemplo): míralo tú.',
   report: 'Varias personas lo han denunciado. Decide aquí o en «Denuncias».',
   no_consent: 'Quien lo subió no ha dado permiso para mandarlo a una IA: míralo tú.',
+  grave: 'El filtro lo ve como contenido ilegal o abuso sexual infantil. No se ha borrado ni se borra mientras no decidas o conste el aviso a la Policía.',
+  off: 'Se apagó el filtro antes de mirarlo y aún no se veía: míralo tú (o apruébalo en bloque).',
 };
 
 // Los textos.
@@ -51,6 +57,65 @@ const TEXTO_CATEGORIA = {
 const TEXTO_A_LA_VISTA = ['giveaway', 'series', 'artist', 'stamp_card', 'birthday_gift', 'pass_type', 'loyalty', 'loyalty_thanks', 'spot', 'venue_request', 'menu_section'];
 const quienDecide = (x) => (x.decided_by === 'lists' ? 'Listas de palabras' : x.decided_by === 'ai' ? 'IA' : '');
 
+/** A-25: «Avisado a la Policía: fecha y referencia», en lo grave (o si ya consta).
+ *  Mientras conste, no se purga; «Ya no hace falta guardarlo» lo devuelve a su plazo. */
+const lineaPolicia = (x, tipo, i) => {
+  if (!x.grave && !x.police_reported_at) return '';
+  const consta = x.police_reported_at && !x.police_released_at;
+  const texto = x.police_reported_at
+    ? `${I18N.t('Avisado a la Policía')}: ${fmtDate(x.police_reported_at)}${x.police_ref ? ` · ${esc(x.police_ref)}` : ''}${x.police_released_at ? ` · ${I18N.t('ya no hace falta guardarlo')}` : ''}`
+    : I18N.t('No se borra mientras no lo decidas. Si avisas a la Policía, apúntalo aquí.');
+  return `<div class="meta small">${esc(texto)}</div>
+    <div class="actions"><button class="btn ghost" type="button" data-poli="${tipo}:${i}">${esc(I18N.t(x.police_reported_at ? 'Cambiar el aviso a la Policía' : 'Avisado a la Policía…'))}</button>
+    ${consta ? `<button class="btn ghost" type="button" data-polisuelta="${tipo}:${i}">${esc(I18N.t('Ya no hace falta guardarlo'))}</button>` : ''}</div>`;
+};
+function pideAvisoPolicia(x) {
+  return new Promise((resolve) => {
+    const d = $('#modal');
+    d.classList.remove('ancho');
+    d.setAttribute('aria-labelledby', 'modalTit');
+    const hoy = new Date().toISOString().slice(0, 10);
+    d.innerHTML = `<form method="dialog">
+      <h2 id="modalTit">${esc(I18N.t('Avisado a la Policía'))}</h2>
+      <p class="muted" style="margin:0">${esc(I18N.t('Mientras conste, no se borra: ni a los 180 días ni al irse quien lo subió.'))}</p>
+      <label class="f"><span>${esc(I18N.t('Fecha'))}</span><input type="date" name="fecha" required max="${hoy}" value="${esc((x.police_reported_at || '').slice(0, 10) || hoy)}"></label>
+      <label class="f ancho"><span>${esc(I18N.t('Referencia (atestado, denuncia…)'))}</span><input name="ref" maxlength="200" value="${esc(x.police_ref || '')}"></label>
+      <div class="foot"><button type="button" class="btn ghost" data-cancel>${esc(I18N.t('Cancelar'))}</button><button type="submit" class="btn">${esc(I18N.t('Guardar'))}</button></div>
+    </form>`;
+    const cerrar = (v) => { d.close(); resolve(v); };
+    $('[data-cancel]', d).onclick = () => cerrar(null);
+    d.oncancel = (e) => { e.preventDefault(); cerrar(null); };
+    $('form', d).onsubmit = (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      cerrar({ fecha: f.get('fecha').toString(), ref: f.get('ref').toString().trim() });
+    };
+    d.showModal();
+    $('[data-cancel]', d).focus();
+  });
+}
+async function guardaAvisoPolicia(tipo, x, soltar) {
+  let datos = null;
+  if (!soltar) {
+    datos = await pideAvisoPolicia(x);
+    if (!datos) return false;
+  } else if (!(await confirmDlg(I18N.t('¿Ya no hace falta guardarlo?'), I18N.t('Vuelve a su plazo normal: si está rechazado, se borra a su hora.')))) {
+    return false;
+  }
+  try {
+    const res = await rpc('admin_police_note', soltar
+      ? { p_target: tipo, p_id: x.id, p_release: true }
+      : { p_target: tipo, p_id: x.id, p_reported_on: datos.fecha, p_ref: datos.ref || null });
+    if (!res?.ok) { toast(res?.error || 'Error', true); return false; }
+  } catch (e) {
+    if (e?.obsoleta || !faltaFirma(e)) throw e;
+    toast(I18N.t('Esta base aún no lo tiene: falta subir la migración.'), true);
+    return false;
+  }
+  toast(I18N.t('Guardado'));
+  return true;
+}
+
 const filaTexto = (x, i, tab) => {
   const en = I18N.lang === 'en';
   const tags = [];
@@ -67,8 +132,9 @@ const filaTexto = (x, i, tab) => {
     <div>${tags.join(' ')}</div>
     <p class="med-cita">${esc(x.text || '')}</p>
     ${x.reason ? `<p class="muted small" style="margin:6px 0">${esc(x.reason)}</p>` : ''}
-    ${TEXTO_A_LA_VISTA.includes(x.kind) ? `<p class="muted small" style="margin:6px 0">${esc(I18N.t('Sigue a la vista: mira el negocio si hay que quitarlo.'))}</p>` : ''}
+    ${TEXTO_A_LA_VISTA.includes(x.kind) || (x.kind === 'business_name' && !x.previous) ? `<p class="muted small" style="margin:6px 0">${esc(I18N.t('Sigue a la vista: mira el negocio si hay que quitarlo.'))}</p>` : ''}
     <div class="meta">${quien}</div>
+    ${lineaPolicia(x, 'content', i)}
     <div class="actions"><button class="btn ok" type="button" data-tok="${i}">${esc(I18N.t(tab === 'rejected' ? 'Recuperar' : 'Aprobar'))}</button>
       ${tab === 'rejected' ? '' : `<button class="btn bad" type="button" data-tno="${i}">${esc(I18N.t('Rechazar'))}</button>`}</div>
   </div>`;
@@ -151,7 +217,9 @@ function eligeMotivoMedio(lista = MEDIO_RAZONES) {
       <div class="foot"><button type="button" class="btn ghost" data-cancel>${esc(I18N.t('Cancelar'))}</button><button type="submit" class="btn bad">${esc(I18N.t('Rechazar'))}</button></div>
     </form>`;
     const cerrar = (v) => { d.close(); resolve(v); };
-    $$('[data-r]', d).forEach((b) => { b.onclick = () => cerrar(I18N.t(lista[+b.dataset.r])); });
+    // En español, como está en la lista: la base lo pone en inglés en el aviso en
+    // inglés (P11, A-182, `content_reason_en`).
+    $$('[data-r]', d).forEach((b) => { b.onclick = () => cerrar(lista[+b.dataset.r]); });
     $('[data-cancel]', d).onclick = () => cerrar(null);
     d.oncancel = (e) => { e.preventDefault(); cerrar(null); };
     $('form', d).onsubmit = (e) => {
@@ -198,6 +266,7 @@ const filaMedio = async (x, i, tab) => {
       <div class="meta">${quien}</div>
       <div class="meta">${en ? 'Used in' : 'Dónde'}: ${usos}</div>
       ${x.last_error ? `<div class="meta mono small" style="word-break:break-word">${esc(String(x.last_error).slice(0, 160))}</div>` : ''}
+      ${lineaPolicia(x, 'media', i)}
       <div class="actions"><button class="btn ok" type="button" data-ok="${i}">${esc(I18N.t(tab === 'rejected' ? 'Recuperar' : 'Aprobar'))}</button>
         ${tab === 'rejected' ? '' : `<button class="btn bad" type="button" data-no="${i}">${esc(I18N.t('Rechazar'))}</button>`}</div>
     </div>
@@ -206,16 +275,38 @@ const filaMedio = async (x, i, tab) => {
 
 /** Aprobar o rechazar (con su motivo) un texto retenido por el moderador. true si se hizo.
  * Lo usan «Filtro automático» y la bandeja del Resumen. */
+/** A-127: se decide lo que se ha visto (el estado y, en los textos, su huella); si ha
+ *  cambiado entretanto, la base dice 'outdated' y no toca nada. Con la base de antes
+ *  (sin esos parámetros), como siempre. */
+const conVersion = (x, conHuella) => {
+  const v = {};
+  if (x.state) v.p_expected_state = x.state;
+  if (conHuella && x.text_hash) v.p_expected_hash = x.text_hash;
+  return v;
+};
+const haCambiado = (res) => {
+  if (res?.error !== 'outdated') return false;
+  toast(I18N.t('Ha cambiado mientras lo mirabas: vuelve a mirarlo.'), true);
+  refreshBadges();
+  return true;
+};
 async function decideContenido(x, aprobar, motivo) {
-  const res = await rpc('admin_content_decide', { p_id: x.id, p_approve: aprobar, p_reason: motivo ?? null });
+  const base = { p_id: x.id, p_approve: aprobar, p_reason: motivo ?? null };
+  const res = await rpcParte('admin_content_decide', { ...base, ...conVersion(x, true) }, base);
+  if (haCambiado(res)) return true;
   if (!res?.ok) { toast(res?.error || 'Error', true); return false; }
-  toast(I18N.t(aprobar ? 'Aprobado: vuelve a verse en un minuto' : 'Rechazado: quien lo subió recibe el motivo'));
+  // A-128: lo que no se puede quitar (el nombre de un negocio nuevo, un sorteo…) sigue a la vista.
+  toast(I18N.t(aprobar ? 'Aprobado: vuelve a verse en un minuto'
+    : res.visible ? 'Rechazado, pero sigue a la vista: cámbialo o quítalo desde el negocio. Quien lo subió recibe el motivo.'
+      : 'Rechazado: quien lo subió recibe el motivo'));
   refreshBadges();
   return true;
 }
 /** Lo mismo con una foto o un vídeo retenido. */
 async function decideMedio(x, aprobar, motivo) {
-  const res = await rpc('admin_media_decide', { p_id: x.id, p_approve: aprobar, p_reason: motivo ?? null });
+  const base = { p_id: x.id, p_approve: aprobar, p_reason: motivo ?? null };
+  const res = await rpcParte('admin_media_decide', { ...base, ...conVersion(x, false) }, base);
+  if (haCambiado(res)) return true;
   if (!res?.ok) { toast(res?.error || 'Error', true); return false; }
   toast(I18N.t(aprobar ? 'Aprobado: vuelve a verse en un minuto' : 'Rechazado: quien lo subió recibe el motivo'));
   refreshBadges();
@@ -259,10 +350,18 @@ PAGES.medios = async (v) => {
     }
     const en = I18N.lang === 'en';
     const c = r.config || {};
-    const cifras = `${fmtNum(c.used || 0)} / ${fmtNum(c.cap || 0)}`;
+    // P11 (A-133): el interruptor es el del moderador (content_moderation) y el gasto, en
+    // euros (`eur_used`); con la base de antes, las imágenes del filtro viejo.
+    const cifras = c.eur_cap != null
+      ? `${Number(c.eur_used || 0).toFixed(2)} € / ${Number(c.eur_cap || 0).toFixed(2)} €`
+      : `${fmtNum(c.used || 0)} / ${fmtNum(c.cap || 0)}`;
+    const desparejo = c.ai_enabled != null && c.enabled !== c.ai_enabled
+      ? ` <b>${esc(I18N.t('Ojo: el uso de IA del moderador no está igual que el interruptor del moderador.'))}</b>` : '';
     $('#medEstado').innerHTML = c.enabled
-      ? `<p class="muted" style="margin:0 0 12px">${en ? `The filter is on. Used this month: ${cifras} images.` : `El filtro está encendido. Este mes: ${cifras} imágenes.`}</p>`
-      : `<div class="card"><p style="margin:0"><b>${esc(I18N.t('El filtro con IA está apagado.'))}</b> ${esc(I18N.t('Mientras tanto, aquí llega lo que paran las listas de palabras y lo que se denuncia.'))}${c.test_users ? ` ${en ? `Active for ${c.test_users} test account(s).` : `Activo para ${c.test_users} cuenta(s) de prueba.`}` : ''}</p></div>`;
+      ? `<p class="muted" style="margin:0 0 12px">${c.eur_cap != null
+        ? (en ? `The filter is on. Spent this month: ${cifras}.` : `El filtro está encendido. Gastado este mes: ${cifras}.`)
+        : (en ? `The filter is on. Used this month: ${cifras} images.` : `El filtro está encendido. Este mes: ${cifras} imágenes.`)}${desparejo}</p>`
+      : `<div class="card"><p style="margin:0"><b>${esc(I18N.t('El filtro con IA está apagado.'))}</b> ${esc(I18N.t('Mientras tanto, aquí llega lo que paran las listas de palabras y lo que se denuncia.'))}${c.test_users ? ` ${en ? `Active for ${c.test_users} test account(s).` : `Activo para ${c.test_users} cuenta(s) de prueba.`}` : ''}${desparejo}</p></div>`;
     $('#medTabs').innerHTML = [['held', 'Por decidir', (r.counts?.held || 0) + (txt.counts?.held || 0) + (tab === 'held' ? Number(leg?.total) || 0 : TEXTOS_N)], ['rejected', 'Rechazado por el filtro', (r.counts?.rejected || 0) + (txt.counts?.rejected || 0)]]
       .map(([k, t, n]) => `<button type="button" data-t="${k}" aria-pressed="${tab === k}" class="${tab === k ? 'on' : ''}">${esc(I18N.t(t))}${n ? ` <span class="badge">${fmtNum(n)}</span>` : ''}</button>`).join('');
     $$('#medTabs button').forEach((b) => { b.onclick = () => { tab = b.dataset.t; s.offset = 0; load(); }; });
@@ -274,7 +373,9 @@ PAGES.medios = async (v) => {
     const pg = pager(s, Math.max(total, totalTxt, tab === 'held' ? Number(leg?.total) || 0 : 0), load);
     const textos = txt.rows || [];
     // Si el servicio lleva tiempo sin contestar o se ha acabado el tope, aprobar todo de una vez.
-    const nBloque = rows.filter((x) => ['cap', 'error'].includes(x.hold_reason)).length;
+    // Con el filtro apagado (A-133), también lo que esperaba y no se veía.
+    const EN_BLOQUE = ['cap', 'error', 'off'];
+    const nBloque = rows.filter((x) => EN_BLOQUE.includes(x.hold_reason)).length;
     // Aprobar en bloque coge todas las de esos motivos, también las de otras
     // páginas: el número solo se enseña si caben todas en esta.
     const todasAqui = s.offset === 0 && total <= rows.length;
@@ -289,7 +390,8 @@ PAGES.medios = async (v) => {
     if (bb) {
       bb.onclick = () => esperando(bb, async () => {
         if (!(await confirmDlg(I18N.t('¿Aprobar todas sin mirarlas una a una?'), `${I18N.t('Se publican sin que las haya mirado nadie más: mira antes las que puedas.')}${todasAqui ? '' : ` ${I18N.t('Son todas las que el servicio no ha podido mirar, también las de las otras páginas.')}`}`))) return;
-        const b = await rpc('admin_media_approve_bulk', { p_reasons: ['cap', 'error'] });
+        // Con la base de antes, 'off' no vale: solo lo de siempre.
+        const b = await rpc('admin_media_approve_bulk', { p_reasons: rows.some((x) => x.hold_reason === 'off') ? EN_BLOQUE : ['cap', 'error'] });
         toast(`${I18N.t('Aprobadas')}: ${fmtNum(b.approved || 0)}`);
         refreshBadges();
         await load();
@@ -305,6 +407,9 @@ PAGES.medios = async (v) => {
         if (motivo) await esperando(b, () => decideTxt(textos[+b.dataset.tno], false, motivo));
       };
     });
+    const dePolicia = (v) => { const [tipo, i] = v.split(':'); return [tipo, (tipo === 'media' ? rows : textos)[+i]]; };
+    $$('#list [data-poli]').forEach((b) => { b.onclick = () => esperando(b, async () => { const [t, x] = dePolicia(b.dataset.poli); if (await guardaAvisoPolicia(t, x, false)) await load(); }); });
+    $$('#list [data-polisuelta]').forEach((b) => { b.onclick = () => esperando(b, async () => { const [t, x] = dePolicia(b.dataset.polisuelta); if (await guardaAvisoPolicia(t, x, true)) await load(); }); });
     const decide = async (x, aprobar, motivo) => { if (await decideMedio(x, aprobar, motivo)) await load(); };
     $$('#list [data-ok]').forEach((b) => { b.onclick = () => esperando(b, () => decide(rows[+b.dataset.ok], true)); });
     $$('#list [data-no]').forEach((b) => {

@@ -26,9 +26,15 @@
       const conFoto = await Promise.all(data.slice(0, 12).map(async (x) => ({ ...x, src: await firma(x) })));
       const revisando = conFoto.filter((x) => x.state === 'held');
       const fuera = conFoto.filter((x) => x.state === 'rejected');
-      const miniatura = (x) => (x.src
-        ? `<img src="${esc(x.src)}" alt="" loading="lazy">`
-        : '<span class="retenido-video" aria-hidden="true"></span>');
+      // P11 (A-125): con el título de dónde está, si la base lo dice (`where`, migración
+      // 20261299801110 de la app; sin ella, solo la foto).
+      const donde = (x) => (x.where && x.where.title ? String(x.where.title) : '');
+      const miniatura = (x) => {
+        const img = x.src
+          ? `<img src="${esc(x.src)}" alt="" loading="lazy">`
+          : '<span class="retenido-video" aria-hidden="true"></span>';
+        return donde(x) ? `<figure class="retenido-donde">${img}<figcaption>${esc(donde(x))}</figcaption></figure>` : img;
+      };
       const bloque = (lista, titulo, texto) => (lista.length
         ? `<div class="retenido-bloque"><b>${esc(t(titulo))}</b><p>${esc(t(texto))}</p>
             <div class="retenido-fotos">${lista.map(miniatura).join('')}</div></div>`

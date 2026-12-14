@@ -3251,8 +3251,11 @@ function accionesPub(o) {
   const asistentes = o.kind === 'future_event' && o.reservations_enabled ? `<a class="btn sm ghost" href="/panel/asistentes/${esc(o.id)}">Asistentes</a>` : '';
   const cifras = `<button type="button" class="btn sm ghost" data-act="stats" data-id="${esc(o.id)}">Cifras</button>`;
   // Archivada: solo sus cifras y, a quien publica, crear otra igual.
+  // Rechazada (P11, A-20): no se copia, no se repite ni se publica en otros
+  // locales; se edita (vuelve a «En revisión») o se borra.
+  const rechazada = o.moderation_status === 'rejected';
   if (o.status === 'archived') {
-    return `<div class="actions">${cifras}${gestiona() ? `<a class="btn sm ghost" href="${crear}">Crear a partir de esta</a>` : ''}</div>`;
+    return `<div class="actions">${cifras}${gestiona() && !rechazada ? `<a class="btn sm ghost" href="${crear}">Crear a partir de esta</a>` : ''}</div>`;
   }
   // Solo se comparte lo que se ve: activa o agotada (una programada, un
   // borrador o una terminada daban «Ya no está»); una oferta de RRPP tampoco
@@ -3274,7 +3277,7 @@ function accionesPub(o) {
   // «Repetir» con una sola regla (como la app): agotada, terminada o
   // cancelada. Una oferta, mañana a la misma hora; un evento, el mismo
   // día de la semana siguiente a la misma hora.
-  const repetir = estadoPub(o) === 'agotada' || estadoPub(o) === 'terminada' || estadoPub(o) === 'cancelada';
+  const repetir = !rechazada && (estadoPub(o) === 'agotada' || estadoPub(o) === 'terminada' || estadoPub(o) === 'cancelada');
   // El botón según el estado (§4zzz-pubfacil): Repetir (agotada, terminada o
   // cancelada), Activar (un borrador por venir) o Editar; lo demás, en «Más».
   const activable = o.status === 'draft' && !o.publish_at && !(finDe(o) && new Date(finDe(o)) < new Date());
@@ -3289,9 +3292,9 @@ function accionesPub(o) {
       <button type="button" data-act="stats" data-id="${esc(o.id)}">Cifras</button>
       ${o.kind === 'future_event' && o.reservations_enabled ? `<a href="/panel/asistentes/${esc(o.id)}">Asistentes</a>` : ''}
       ${sePuedePausar(o) ? `<button type="button" data-act="pause" data-id="${esc(o.id)}">Pausar</button>` : ''}
-      <a href="${crear}">Crear a partir de esta</a>
+      ${rechazada ? '' : `<a href="${crear}">Crear a partir de esta</a>`}
       ${o.kind === 'flash_offer' && o.status === 'active' && new Date(o.redeem_end_at) > new Date() ? `<button type="button" data-act="extend" data-id="${esc(o.id)}">Ampliar 1 h</button>` : ''}
-      ${OTROS_LOCALES.length && o.status !== 'cancelled' ? `<button type="button" data-act="locales" data-id="${esc(o.id)}">Publicar en otros locales…</button>` : ''}
+      ${OTROS_LOCALES.length && o.status !== 'cancelled' && !rechazada ? `<button type="button" data-act="locales" data-id="${esc(o.id)}">Publicar en otros locales…</button>` : ''}
       ${difundir}
       <button type="button" class="bad" data-act="delete" data-id="${esc(o.id)}">Borrar</button>
     </div></details>
