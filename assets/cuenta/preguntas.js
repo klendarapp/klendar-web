@@ -21,6 +21,8 @@ const PREG_ERR = {
   too_short: 'Escribe al menos 8 caracteres.',
   too_long: 'Como mucho 300 caracteres.',
   offensive_text: 'Tiene palabras que no se pueden publicar. Cámbialo y vuelve a enviarlo.',
+  // Sitio de salud: nada de datos de salud en la pregunta (P17, A-204).
+  health_in_question: 'Parece un dato de salud. Quítalo de la pregunta: aquí la ve todo el mundo.',
   pending: 'Ya tienes una pregunta esperando respuesta aquí.',
   daily_limit: 'Por hoy ya está: mañana puedes preguntar más.',
   unavailable: 'Este negocio no recibe preguntas ahora mismo.',
@@ -79,7 +81,9 @@ RUTAS.preguntar = async ([id]) => {
     formulario = `<form class="formu" id="f" novalidate>
       <label>${esc(t('Tu pregunta'))}
         <textarea name="texto" rows="3" minlength="8" maxlength="300" placeholder="${esc(t('¿Se puede ir con perro? ¿Hay que reservar?'))}"></textarea></label>
-      <p class="muted pie-form">${esc(t('La verá todo el mundo cuando el negocio conteste, sin tu nombre. No pongas datos personales.'))}</p>
+      <p class="muted pie-form">${esc(s.sensitive === true
+    ? t('La verá todo el mundo cuando el negocio conteste, sin tu nombre. Es un sitio de salud: no escribas datos de salud (tuyos ni de nadie) ni otros datos personales.')
+    : t('La verá todo el mundo cuando el negocio conteste, sin tu nombre. No pongas datos personales.'))}</p>
       <p class="err" id="err" role="alert"></p>
       <button class="pill accent" id="enviar">${esc(t('Enviar'))}</button>
     </form>`;

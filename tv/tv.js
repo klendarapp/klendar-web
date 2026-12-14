@@ -34,13 +34,19 @@
   var CADA_POLL = 4 * 1000;
 
   var consulta = new URLSearchParams(location.search);
-  // Solo español e inglés: francés, alemán e italiano, en inglés (como la web pública).
-  var EN = /^(en|fr|de|it)(?![a-z])/.test(String(consulta.get('lang')
-    || (navigator.languages && navigator.languages[0]) || navigator.language || 'es').toLowerCase());
-  var LOC = EN ? 'en-GB' : 'es-ES';
-  document.documentElement.lang = EN ? 'en' : 'es';
+  // Los ocho idiomas de Klendar (P17, A-205): `?lang=` o el del navegador;
+  // otro idioma, en español.
+  var pedido = String(consulta.get('lang')
+    || (navigator.languages && navigator.languages[0]) || navigator.language || 'es').toLowerCase();
+  var LANG = 'es';
+  ['en', 'ca', 'gl', 'eu', 'fr', 'de', 'it'].forEach(function (l) {
+    if (pedido.indexOf(l) === 0 && !/[a-z]/.test(pedido.charAt(2))) LANG = l;
+  });
+  var EN = LANG === 'en';
+  var LOC = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES', gl: 'gl-ES', eu: 'eu-ES', fr: 'fr-FR', de: 'de-DE', it: 'it-IT' }[LANG];
+  document.documentElement.lang = LANG;
 
-  var T = EN ? {
+  var T_EN = {
     titulo: 'Show your publications on this TV',
     paso1: 'On your phone, open Klendar: <b>My business → Show on TV</b>.',
     paso1b: 'Or on a computer: <b>klendar.app/panel</b> → Show on TV.',
@@ -68,7 +74,8 @@
     offline: 'No connection · showing the latest we had',
     pantalla: 'Press OK or click to go full screen',
     gratis: 'Free',
-  } : {
+  };
+  var T_ES = {
     titulo: 'Pon tus publicaciones en esta tele',
     paso1: 'En el móvil, abre Klendar: <b>Mi negocio → Poner en la tele</b>.',
     paso1b: 'O en el ordenador: <b>klendar.app/panel</b> → Poner en la tele.',
@@ -97,6 +104,183 @@
     pantalla: 'Pulsa OK o haz clic para verla a pantalla completa',
     gratis: 'Gratis',
   };
+  // Los otros seis idiomas de Klendar (P17, A-205): los nombres de la app
+  // («El meu negoci → Posa-ho a la tele»…) como en sus ARB.
+  var T_CA = {
+    titulo: 'Posa les teves publicacions en aquesta tele',
+    paso1: 'Al mòbil, obre Klendar: <b>El meu negoci → Posa-ho a la tele</b>.',
+    paso1b: 'O a l’ordinador: <b>klendar.app/panel</b> → Posa-ho a la tele.',
+    paso2: 'Escriu aquest codi o escaneja el QR.',
+    caduca: function (t) { return 'El codi canvia d’aquí a ' + t; },
+    pidiendo: 'Demanant un codi…',
+    sinRed: 'Sense connexió. Ho tornem a provar d’aquí a uns segons.',
+    lista: function (n) { return 'Fet! Aquesta tele ja mostra ' + n + '.'; },
+    flash: 'Oferta', evento: 'Esdeveniment', antes: 'Abans de tancar',
+    empieza: function (h) { return 'Comença a les ' + h; },
+    empiezaDia: function (d, h) { return 'Comença el ' + d + ' a les ' + h; },
+    empiezaEn: function (m) { return 'Comença d’aquí a ' + m + ' min'; },
+    termina: function (h) { return 'Fins a les ' + h; },
+    terminaManana: function (h) { return 'Fins demà a les ' + h; },
+    terminaDia: function (d, h) { return 'Fins al ' + d + ' a les ' + h; },
+    quedan: function (t) { return 'Queden ' + t; },
+    ahora: 'Està passant ara', hoy: 'Avui', manana: 'Demà',
+    plazas: function (n) { return n === 1 ? 'Queda 1 plaça' : 'Queden ' + n + ' places'; },
+    bolsas: function (n) { return n === 1 ? 'Queda 1 bossa' : 'Queden ' + n + ' bosses'; },
+    agotado: 'Exhaurit', organiza: function (x) { return 'a ' + x; },
+    qrFlash: 'Aconsegueix el codi aquí', qrEvento: 'Mira-ho a Klendar',
+    qrFav: 'Afegeix-nos als preferits', qrFavSub: 'i assabenta’t del proper',
+    vacio: 'Ara mateix no hi ha res', vacioSub: 'Afegeix-nos als preferits a Klendar per assabentar-te del proper.',
+    sitio: 'Hi ha lloc ara?', crowd: { quiet: 'Hi ha lloc', lively: 'Gairebé ple', full: 'Ple' },
+    offline: 'Sense connexió · mostrant l’últim que teníem',
+    pantalla: 'Prem OK o fes clic per veure-la a pantalla completa',
+    gratis: 'Gratis',
+  };
+  var T_GL = {
+    titulo: 'Pon as túas publicacións nesta tele',
+    paso1: 'No móbil, abre Klendar: <b>O meu negocio → Pór na tele</b>.',
+    paso1b: 'Ou no ordenador: <b>klendar.app/panel</b> → Pór na tele.',
+    paso2: 'Escribe este código ou escanea o QR.',
+    caduca: function (t) { return 'O código cambia en ' + t; },
+    pidiendo: 'Pedindo un código…',
+    sinRed: 'Sen conexión. Volvemos tentalo nuns segundos.',
+    lista: function (n) { return 'Lista! Esta tele xa amosa ' + n + '.'; },
+    flash: 'Oferta', evento: 'Evento', antes: 'Antes de pechar',
+    empieza: function (h) { return 'Comeza ás ' + h; },
+    empiezaDia: function (d, h) { return 'Comeza o ' + d + ' ás ' + h; },
+    empiezaEn: function (m) { return 'Comeza en ' + m + ' min'; },
+    termina: function (h) { return 'Ata as ' + h; },
+    terminaManana: function (h) { return 'Ata mañá ás ' + h; },
+    terminaDia: function (d, h) { return 'Ata o ' + d + ' ás ' + h; },
+    quedan: function (t) { return 'Quedan ' + t; },
+    ahora: 'Está pasando agora', hoy: 'Hoxe', manana: 'Mañá',
+    plazas: function (n) { return n === 1 ? 'Queda 1 praza' : 'Quedan ' + n + ' prazas'; },
+    bolsas: function (n) { return n === 1 ? 'Queda 1 bolsa' : 'Quedan ' + n + ' bolsas'; },
+    agotado: 'Esgotado', organiza: function (x) { return 'en ' + x; },
+    qrFlash: 'Consegue o código aquí', qrEvento: 'Véo en Klendar',
+    qrFav: 'Engádenos a favoritos', qrFavSub: 'e entérate do próximo',
+    vacio: 'Agora mesmo non hai nada', vacioSub: 'Engádenos a favoritos en Klendar para enterarte do próximo.',
+    sitio: 'Hai sitio agora?', crowd: { quiet: 'Hai sitio', lively: 'Case cheo', full: 'Cheo' },
+    offline: 'Sen conexión · amosando o último que tiñamos',
+    pantalla: 'Preme OK ou fai clic para vela a pantalla completa',
+    gratis: 'De balde',
+  };
+  var T_EU = {
+    titulo: 'Jarri zure argitalpenak telebista honetan',
+    paso1: 'Mugikorrean, ireki Klendar: <b>Nire negozioa → Jarri telebistan</b>.',
+    paso1b: 'Edo ordenagailuan: <b>klendar.app/panel</b> → Jarri telebistan.',
+    paso2: 'Idatzi kode hau edo eskaneatu QR kodea.',
+    caduca: function (t) { return 'Kodea ' + t + ' barru aldatuko da'; },
+    pidiendo: 'Kode bat eskatzen…',
+    sinRed: 'Konexiorik ez. Segundo batzuk barru saiatuko gara berriro.',
+    lista: function (n) { return 'Prest! Telebista honek ' + n + ' erakusten du orain.'; },
+    flash: 'Eskaintza', evento: 'Ekitaldia', antes: 'Itxi aurretik',
+    empieza: function (h) { return 'Hasiera: ' + h; },
+    empiezaDia: function (d, h) { return 'Hasiera: ' + d + ', ' + h; },
+    empiezaEn: function (m) { return m + ' min barru hasiko da'; },
+    termina: function (h) { return 'Noiz arte: ' + h; },
+    terminaManana: function (h) { return 'Noiz arte: bihar, ' + h; },
+    terminaDia: function (d, h) { return 'Noiz arte: ' + d + ', ' + h; },
+    quedan: function (t) { return t + ' falta'; },
+    ahora: 'Orain gertatzen ari da', hoy: 'Gaur', manana: 'Bihar',
+    plazas: function (n) { return n === 1 ? 'Leku 1 geratzen da' : n + ' leku geratzen dira'; },
+    bolsas: function (n) { return n === 1 ? 'Poltsa 1 geratzen da' : n + ' poltsa geratzen dira'; },
+    agotado: 'Agortuta', organiza: function (x) { return x; },
+    qrFlash: 'Lortu kodea hemen', qrEvento: 'Ikusi Klendarren',
+    qrFav: 'Gehitu gaitzazu gogokoetara', qrFavSub: 'eta jakin hurrengoa',
+    vacio: 'Une honetan ez dago ezer', vacioSub: 'Gehitu gaitzazu gogokoetara Klendarren hurrengoaren berri izateko.',
+    sitio: 'Ba al dago lekurik orain?', crowd: { quiet: 'Badago lekua', lively: 'Ia beteta', full: 'Beteta' },
+    offline: 'Konexiorik ez · genuen azkena erakusten',
+    pantalla: 'Sakatu OK edo egin klik pantaila osoan ikusteko',
+    gratis: 'Doan',
+  };
+  var T_FR = {
+    titulo: 'Affiche tes publications sur cette télé',
+    paso1: 'Sur ton téléphone, ouvre Klendar : <b>Mon établissement → Afficher à la télé</b>.',
+    paso1b: 'Ou sur un ordinateur : <b>klendar.app/panel</b> → Afficher à la télé.',
+    paso2: 'Saisis ce code ou scanne le QR code.',
+    caduca: function (t) { return 'Le code change dans ' + t; },
+    pidiendo: 'Demande d’un code…',
+    sinRed: 'Pas de connexion. Nouvel essai dans quelques secondes.',
+    lista: function (n) { return 'C’est prêt ! Cette télé affiche maintenant ' + n + '.'; },
+    flash: 'Offre', evento: 'Événement', antes: 'Avant la fermeture',
+    empieza: function (h) { return 'Commence à ' + h; },
+    empiezaDia: function (d, h) { return 'Commence le ' + d + ' à ' + h; },
+    empiezaEn: function (m) { return 'Commence dans ' + m + ' min'; },
+    termina: function (h) { return 'Jusqu’à ' + h; },
+    terminaManana: function (h) { return 'Jusqu’à demain ' + h; },
+    terminaDia: function (d, h) { return 'Jusqu’au ' + d + ' à ' + h; },
+    quedan: function (t) { return 'Plus que ' + t; },
+    ahora: 'En ce moment', hoy: 'Aujourd’hui', manana: 'Demain',
+    plazas: function (n) { return n === 1 ? 'Plus qu’1 place' : 'Plus que ' + n + ' places'; },
+    bolsas: function (n) { return n === 1 ? 'Plus qu’1 panier' : 'Plus que ' + n + ' paniers'; },
+    agotado: 'Complet', organiza: function (x) { return 'chez ' + x; },
+    qrFlash: 'Obtiens le code ici', qrEvento: 'Voir sur Klendar',
+    qrFav: 'Ajoute-nous à tes favoris', qrFavSub: 'pour être au courant de la suite',
+    vacio: 'Rien en ce moment', vacioSub: 'Ajoute-nous à tes favoris sur Klendar pour être au courant de la suite.',
+    sitio: 'Il y a de la place ?', crowd: { quiet: 'Il y a de la place', lively: 'Presque plein', full: 'Complet' },
+    offline: 'Pas de connexion · affichage des dernières infos reçues',
+    pantalla: 'Appuie sur OK ou clique pour passer en plein écran',
+    gratis: 'Gratuit',
+  };
+  var T_DE = {
+    titulo: 'Zeig deine Beiträge auf diesem Fernseher',
+    paso1: 'Öffne Klendar auf dem Handy: <b>Mein Geschäft → Auf dem Fernseher zeigen</b>.',
+    paso1b: 'Oder am Computer: <b>klendar.app/panel</b> → Auf dem Fernseher zeigen.',
+    paso2: 'Gib diesen Code ein oder scanne den QR-Code.',
+    caduca: function (t) { return 'Der Code ändert sich in ' + t; },
+    pidiendo: 'Code wird angefordert…',
+    sinRed: 'Keine Verbindung. Wir versuchen es in ein paar Sekunden erneut.',
+    lista: function (n) { return 'Fertig! Dieser Fernseher zeigt jetzt ' + n + '.'; },
+    flash: 'Angebot', evento: 'Event', antes: 'Vor Ladenschluss',
+    empieza: function (h) { return 'Beginnt um ' + h; },
+    empiezaDia: function (d, h) { return 'Beginnt am ' + d + ' um ' + h; },
+    empiezaEn: function (m) { return 'Beginnt in ' + m + ' Min.'; },
+    termina: function (h) { return 'Bis ' + h; },
+    terminaManana: function (h) { return 'Bis morgen um ' + h; },
+    terminaDia: function (d, h) { return 'Bis ' + d + ' um ' + h; },
+    quedan: function (t) { return 'Noch ' + t; },
+    ahora: 'Läuft gerade', hoy: 'Heute', manana: 'Morgen',
+    plazas: function (n) { return n === 1 ? 'Noch 1 Platz' : 'Noch ' + n + ' Plätze'; },
+    bolsas: function (n) { return n === 1 ? 'Noch 1 Tüte' : 'Noch ' + n + ' Tüten'; },
+    agotado: 'Ausgebucht', organiza: function (x) { return 'bei ' + x; },
+    qrFlash: 'Hol dir hier den Code', qrEvento: 'Auf Klendar ansehen',
+    qrFav: 'Füg uns zu deinen Favoriten hinzu', qrFavSub: 'und erfahre vom Nächsten',
+    vacio: 'Gerade läuft nichts', vacioSub: 'Füg uns auf Klendar zu deinen Favoriten hinzu, um vom Nächsten zu erfahren.',
+    sitio: 'Ist gerade Platz?', crowd: { quiet: 'Platz frei', lively: 'Fast voll', full: 'Voll' },
+    offline: 'Keine Verbindung · es wird das Letzte gezeigt, was wir hatten',
+    pantalla: 'Drück OK oder klick für den Vollbildmodus',
+    gratis: 'Gratis',
+  };
+  var T_IT = {
+    titulo: 'Mostra le tue pubblicazioni su questa TV',
+    paso1: 'Sul telefono, apri Klendar: <b>La mia attività → Mostra in TV</b>.',
+    paso1b: 'Oppure dal computer: <b>klendar.app/panel</b> → Mostra in TV.',
+    paso2: 'Scrivi questo codice o scansiona il QR.',
+    caduca: function (t) { return 'Il codice cambia tra ' + t; },
+    pidiendo: 'Richiesta di un codice…',
+    sinRed: 'Nessuna connessione. Riproviamo tra qualche secondo.',
+    lista: function (n) { return 'Fatto! Questa TV ora mostra ' + n + '.'; },
+    flash: 'Offerta', evento: 'Evento', antes: 'Prima della chiusura',
+    empieza: function (h) { return 'Inizia alle ' + h; },
+    empiezaDia: function (d, h) { return 'Inizia il ' + d + ' alle ' + h; },
+    empiezaEn: function (m) { return 'Inizia tra ' + m + ' min'; },
+    termina: function (h) { return 'Fino alle ' + h; },
+    terminaManana: function (h) { return 'Fino a domani alle ' + h; },
+    terminaDia: function (d, h) { return 'Fino al ' + d + ' alle ' + h; },
+    quedan: function (t) { return 'Mancano ' + t; },
+    ahora: 'Sta succedendo ora', hoy: 'Oggi', manana: 'Domani',
+    plazas: function (n) { return n === 1 ? 'Resta 1 posto' : 'Restano ' + n + ' posti'; },
+    bolsas: function (n) { return n === 1 ? 'Resta 1 sacchetto' : 'Restano ' + n + ' sacchetti'; },
+    agotado: 'Esaurito', organiza: function (x) { return 'da ' + x; },
+    qrFlash: 'Ottieni il codice qui', qrEvento: 'Guardalo su Klendar',
+    qrFav: 'Aggiungici ai preferiti', qrFavSub: 'e scopri il prossimo',
+    vacio: 'Al momento non c’è niente', vacioSub: 'Aggiungici ai preferiti su Klendar per scoprire il prossimo.',
+    sitio: 'C’è posto ora?', crowd: { quiet: 'C’è posto', lively: 'Quasi pieno', full: 'Pieno' },
+    offline: 'Nessuna connessione · mostriamo gli ultimi dati ricevuti',
+    pantalla: 'Premi OK o fai clic per vederla a schermo intero',
+    gratis: 'Gratis',
+  };
+  var T = { es: T_ES, en: T_EN, ca: T_CA, gl: T_GL, eu: T_EU, fr: T_FR, de: T_DE, it: T_IT }[LANG];
 
   var reducido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (window.matchMedia) {
@@ -166,7 +350,7 @@
 
   // ── Precio y color (lo mismo que assets/tarjeta.js) ──────────────────────
   function dinero(c, moneda) {
-    return (c / 100).toLocaleString(EN ? 'en-IE' : 'es-ES', { style: 'currency', currency: moneda || 'EUR' });
+    return (c / 100).toLocaleString(EN ? 'en-IE' : LOC, { style: 'currency', currency: moneda || 'EUR' });
   }
   function beneficio(d, precio, moneda) {
     if (d) {

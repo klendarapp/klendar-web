@@ -5,7 +5,8 @@
  *   <script src="https://klendar.app/widget.js" data-klendar="TU-ID"></script>
  *
  * y ahí aparece lo que tengas vivo: ofertas y eventos, con su enlace.
- * Se actualiza solo. Opcionales: data-lang="en" y data-limit="3".
+ * Se actualiza solo. Opcionales: data-lang (es, en, ca, gl, eu, fr, de o it;
+ * el panel ya lo pone en el idioma de quien copia el código) y data-limit="3".
  *
  * Por dentro es un iframe, que es lo único que dejan meter casi todos los
  * gestores de webs. El iframe nos dice cuánto mide y aquí se le hace sitio.
@@ -15,7 +16,8 @@
   if (!me) return;
   var id = me.getAttribute('data-klendar') || me.getAttribute('data-negocio') || me.getAttribute('data-business');
   if (!id) return;
-  var lang = me.getAttribute('data-lang') === 'en' ? 'en' : 'es';
+  var pedido = String(me.getAttribute('data-lang') || '').toLowerCase();
+  var lang = /^(es|en|ca|gl|eu|fr|de|it)$/.test(pedido) ? pedido : 'es';
   var limit = me.getAttribute('data-limit') || '3';
 
   var f = document.createElement('iframe');

@@ -68,8 +68,10 @@ export async function sorteosEncendidos() {
   return KS.encendidos(valor, 'web');
 }
 
-/** «Los sorteos no están disponibles», con salida a Descubre. */
-function apagados(lang, path, id = null) {
+/** «Los sorteos no están disponibles», con salida a Descubre. Con [mine]
+ * («En los que participas»), /assets/sorteo.js pinta con tu sesión los que
+ * ya tenías (P17, A-192: apagado solo impide crear y participar). */
+function apagados(lang, path, id = null, mine = false) {
   const en = enDe(lang);
   const S = KS.t(lang);
   // La página de un sorteo: si quien mira ha ganado, /assets/sorteo.js
@@ -85,17 +87,17 @@ function apagados(lang, path, id = null) {
   return html(publicPage({
     lang, path, title: S.offTitle, description: S.offText,
     head: `<meta name="robots" content="noindex">
-${GRUPOS_CSS}${id ? `
+${GRUPOS_CSS}${id || mine ? `
 ${sorteoScript(lang)}` : ''}`,
     actual: 'explorar',
     body: `<p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a></p>
-  ${ganador}
+  ${ganador}${mine ? `<div id="mis-sorteos" data-vacio-t="${esc(S.offTitle)}" data-vacio-p="${esc(S.offText)}" data-cerca="${esc(rx(en, '/descubre', '/en/discover'))}" data-cerca-t="${esc(S.offGo)}">` : ''}
   <section class="vacio" id="sorteos-apagados">
     <span class="vacio-ic" aria-hidden="true">${icSorteo(30)}</span>
     <h1>${esc(S.offTitle)}</h1>
     <p>${esc(S.offText)}</p>
     <div class="vacio-botones"><a class="pill accent" href="${rx(en, '/descubre', '/en/discover')}">${esc(S.offGo)}</a></div>
-  </section>`,
+  </section>${mine ? '</div>' : ''}`,
   }), 200, 'public, max-age=60');
 }
 
@@ -149,7 +151,7 @@ export async function sorteosPage(url, lang) {
   const en = enDe(lang);
   const S = KS.t(lang);
   const base = sorteosBase(lang);
-  if (!(await sorteosEncendidos())) return apagados(lang, `${base}`);
+  if (!(await sorteosEncendidos())) return apagados(lang, `${base}`, null, leeEstado(url.searchParams).mine);
   const e = leeEstado(url.searchParams);
   // Un enlace de antes con tu punto (`?lat=&lng=`): a su celda.
   if (e.celdaVieja) return aSuCelda(url, lang, e.celda);

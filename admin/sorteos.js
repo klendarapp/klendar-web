@@ -12,6 +12,13 @@
  *
  * También en la ficha de cada negocio (`sorteosDelNegocioAdmin`).
  *
+ * «Participantes…» (P17, A-203; `admin_giveaway_entries`) enseña quién
+ * participa en uno abierto, con la marca «Cuenta nueva» (de menos de 7 días
+ * al participar), y «Anular» quita una participación concreta
+ * (`admin_void_giveaway_entry`): ya no entra en el sorteo, se avisa a esa
+ * persona y queda en el registro (`giveaway.void_entry`). Contra una base
+ * sin la migración, «aún no disponible».
+ *
  * Va después de admin.js (y de artistas.js, de donde toma `bi`) y usa lo
  * suyo (`PAGES`, `rpc`, `modal`, `toast`, `esperando`, `pager`, `helpBox`,
  * `coincide`, `filtrosEnUrl`…). Los nombres de aquí empiezan por `sorteoAdm`.
@@ -36,6 +43,8 @@ const sorteoAdmErr = (e) => {
   const k = Object.keys(SORTEO_ADM_ERR).find((x) => String(e?.codigo || e?.message || '').includes(x));
   return k ? bi(...SORTEO_ADM_ERR[k]) : e?.message;
 };
+// La línea del registro de actividad (admin.js no se toca: lo cambia P03).
+if (typeof ACTIONS === 'object' && ACTIONS && !ACTIONS['giveaway.void_entry']) ACTIONS['giveaway.void_entry'] = 'Participación en un sorteo anulada';
 const sorteoAdmPub = (id) => `${APP_URL}${I18N.lang === 'en' ? '/en/giveaway/' : '/sorteo/'}${id}`;
 
 /** Una fila: premio, negocio, estado, fechas, participantes y, si se retiró,
@@ -60,8 +69,10 @@ function sorteoAdmFila(g, conNegocio = true) {
     ${g.status === 'cancelled' && g.cancel_reason ? `<div class="meta">${esc(bi(`Motivo del negocio: ${g.cancel_reason}`, `Business’s reason: ${g.cancel_reason}`))}</div>` : ''}
     <div class="actions">
       ${g.status !== 'removed' ? `<a class="btn sm ghost" href="${esc(sorteoAdmPub(g.id))}" target="_blank" rel="noopener">${esc(bi('Abrir en la web', 'Open on the website'))} ↗</a>` : ''}
+      ${abierto ? `<button class="btn sm ghost" data-gente-sorteo="${esc(g.id)}" aria-expanded="false">${esc(bi('Participantes…', 'Entries…'))}</button>` : ''}
       ${abierto ? `<button class="btn sm bad" data-retira-sorteo="${esc(g.id)}">${esc(bi('Retirar…', 'Remove…'))}</button>` : ''}
     </div>
+    <div class="sorteo-adm-gente" hidden></div>
   </div></div>`;
 }
 
@@ -87,9 +98,59 @@ async function sorteoAdmRetira(boton) {
   } catch (e) { toast(sorteoAdmErr(e), true); return false; }
 }
 
-/** Engancha los «Retirar…» de una caja; `luego` repinta. */
+/** «Participantes…»: quién participa (número, nombre, cuándo y «Cuenta
+ * nueva») con «Anular» en cada uno. */
+async function sorteoAdmGente(boton) {
+  const fila = boton.closest('[data-sorteo-adm]');
+  const caja = $('.sorteo-adm-gente', fila);
+  if (!caja.hidden) { caja.hidden = true; boton.setAttribute('aria-expanded', 'false'); return; }
+  let lista;
+  try {
+    lista = await rpc('admin_giveaway_entries', { p_giveaway: fila.dataset.sorteoAdm });
+  } catch (e) {
+    toast(/admin_giveaway_entries|PGRST202|Could not find/i.test(String(e?.message || ''))
+      ? bi('Aún no disponible: falta la migración de P17.', 'Not available yet: the P17 migration is missing.') : (e?.message || ''), true);
+    return;
+  }
+  const filas = Array.isArray(lista) ? lista : [];
+  caja.innerHTML = filas.length ? `<table class="tbl"><thead><tr><th>${esc(bi('Nº', 'No.'))}</th><th>${esc(bi('Persona', 'Person'))}</th><th>${esc(bi('Desde', 'Since'))}</th><th></th></tr></thead><tbody>
+    ${filas.map((x) => `<tr>
+      <td class="num">${fmtNum(x.number)}</td>
+      <td>${esc(x.name || bi('Sin nombre', 'No name'))}${x.new_account ? ` <span class="tag bad">${esc(bi('Cuenta nueva', 'New account'))}</span>` : ''}${x.withdrawn ? ` <span class="tag dim">${esc(bi('Lo dejó', 'Left'))}</span>` : ''}</td>
+      <td>${esc(fmtDate(x.created_at))}</td>
+      <td>${x.voided_at ? `<span class="tag dim">${esc(bi('Anulada', 'Voided'))}</span>`
+    : x.withdrawn ? '' : `<button class="btn sm bad" data-anula-numero="${esc(String(x.number))}">${esc(bi('Anular', 'Void'))}</button>`}</td>
+    </tr>`).join('')}</tbody></table>
+    <p class="muted small">${esc(bi('«Cuenta nueva»: tenía menos de 7 días cuando participó. Anula solo con motivo (cuentas repetidas, trampas…): esa persona recibe un aviso.', '“New account”: it was less than 7 days old when it entered. Only void with a reason (duplicate accounts, cheating…): the person gets a notification.'))}</p>`
+    : `<p class="muted">${esc(bi('Aún no participa nadie.', 'Nobody has entered yet.'))}</p>`;
+  caja.hidden = false;
+  boton.setAttribute('aria-expanded', 'true');
+  $$('[data-anula-numero]', caja).forEach((b) => { b.onclick = () => esperando(b, async () => {
+    const r = await modal({
+      title: bi('Anular la participación', 'Void the entry'),
+      intro: esc(bi(`Nº ${b.dataset.anulaNumero} de «${fila.dataset.premio}». Ya no entra en el sorteo y recibe un aviso. No se puede deshacer.`,
+        `No. ${b.dataset.anulaNumero} in “${fila.dataset.premio}”. It no longer takes part in the draw and the person gets a notification. This can’t be undone.`)),
+      fields: [{ name: 'reason', label: bi('Motivo (queda en el registro)', 'Reason (kept in the log)'), type: 'textarea', required: true }],
+      submit: bi('Anular', 'Void'),
+      danger: true,
+    });
+    if (!r) return;
+    if ((r.reason || '').trim().length < 5) { toast(bi(...SORTEO_ADM_ERR.reason_required), true); return; }
+    try {
+      const res = await rpc('admin_void_giveaway_entry', { p_giveaway: fila.dataset.sorteoAdm, p_number: Number(b.dataset.anulaNumero), p_reason: r.reason.trim() });
+      if (res && res.ok === false) { toast(sorteoAdmErr({ message: res.error === 'ended' ? 'not_active' : res.error }), true); return; }
+      toast(bi('Participación anulada. Se lo hemos dicho a esa persona.', 'Entry voided. We’ve told the person.'));
+      caja.hidden = true;
+      await sorteoAdmGente(boton);
+    } catch (e) { toast(sorteoAdmErr(e), true); }
+  }); });
+  I18N.translate(caja);
+}
+
+/** Engancha los «Retirar…» y «Participantes…» de una caja; `luego` repinta. */
 function sorteoAdmEngancha(caja, luego) {
   $$('[data-retira-sorteo]', caja).forEach((b) => { b.onclick = () => esperando(b, async () => { if (await sorteoAdmRetira(b)) await luego(); }); });
+  $$('[data-gente-sorteo]', caja).forEach((b) => { b.onclick = () => esperando(b, () => sorteoAdmGente(b)); });
 }
 
 /** La tarjeta «Sorteos» de la ficha de un negocio (vacía si no tiene). */

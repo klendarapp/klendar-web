@@ -190,6 +190,9 @@ async function grupoPeticiones() {
 // ── Una petición ──────────────────────────────────────────────────────────
 function grupoEstadoTarget(x, r, S, L) {
   const pend = x.status === 'pending' && new Date(x.respond_by) > new Date();
+  // El negocio se ha ido, se ha pausado o lo han cerrado (P17, A-193). Sin la
+  // migración, `gone` no llega y todo sigue como antes.
+  if (x.gone) return x.status === 'accepted' ? S.goneAccepted : S.gone;
   switch (x.status) {
     case 'pending': return pend ? S.waiting(KGr.cuando(x.respond_by, L)) : S.noReply;
     case 'proposed': return S.proposal;
@@ -238,7 +241,8 @@ async function grupoDetalle(id) {
     ${r.budget_cents != null ? `<p class="muted">${esc(S.about(KGr.dinero(r.budget_cents, L)))}</p>` : ''}
     ${r.note ? `<p class="muted">«${esc(r.note)}»</p>` : ''}
     <div class="grupo-resps">${(r.targets || []).map(tarjeta).join('')}</div>
-    ${abierta ? `<p class="acciones"><button type="button" class="pill" id="grupo-retira">${esc(S.withdraw)}</button></p>` : ''}`);
+    ${abierta ? `<p class="acciones"><button type="button" class="pill" id="grupo-retira">${esc(S.withdraw)}</button></p>` : ''}
+    ${r.can_drop ? `<p class="acciones"><button type="button" class="pill peligro" id="grupo-deja">${esc(S.drop)}</button></p>` : ''}`);
 
   $$('[data-acepta]').forEach((b) => b.addEventListener('click', () => grupoAcepta(b.dataset.acepta, b.dataset.nombre, id)));
   $('#grupo-retira')?.addEventListener('click', async () => {
@@ -246,6 +250,17 @@ async function grupoDetalle(id) {
     try {
       await llamar('cancel_group_request', { p_request: id });
       toast(S.withdrawn2);
+      navegar();
+    } catch (e) { toast(grupoError(e), true); }
+  });
+  // «Ya no lo necesitamos» en una aceptada (P17, A-204): se cierra, se avisa
+  // al negocio y se borra el contacto que se le dio.
+  $('#grupo-deja')?.addEventListener('click', async () => {
+    const acep = (r.targets || []).find((x) => x.status === 'accepted');
+    if (!await confirma({ titulo: S.dropQ, texto: S.dropBody(acep?.business?.name || ''), aceptar: S.drop, peligro: true })) return;
+    try {
+      await llamar('cancel_group_request', { p_request: id });
+      toast(S.dropped);
       navegar();
     } catch (e) { toast(grupoError(e), true); }
   });

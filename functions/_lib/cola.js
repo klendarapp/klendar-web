@@ -78,16 +78,23 @@ export async function queuePublicPage(rawCode, lang) {
 // para coger número. Se vuelve a pedir cada 5 s. Oscura y a pantalla
 // completa: se lee de lejos.
 
+// En los ocho idiomas (P17, A-205): los textos pasan por los diccionarios de
+// la web pública (`trObj`); la espera y el «Nº», también (antes iban fijos en
+// español o inglés en assets/cola-pantalla.js). `stale`: sin conexión más de
+// un minuto, la pantalla lo dice en vez de quedarse con números viejos sin
+// avisar (como la tele).
 const TP = {
   es: {
     title: 'Pantalla de la cola', now: 'Ahora', next: 'Siguientes', none: 'Nadie esperando',
     closed: 'La cola está cerrada', noQueue: 'Hoy no hay cola virtual', join: 'Escanea para coger número',
-    bad: 'Este cartel ya no funciona', wait: (m) => (m <= 1 ? 'Espera aproximada: 1 min' : `Espera aproximada: unos ${m} min`),
+    bad: 'Este cartel ya no funciona', waitOne: 'Espera aproximada: 1 min', waitMany: 'Espera aproximada: unos {0} min',
+    no: 'Nº', stale: 'Sin conexión · estos números pueden no estar al día',
   },
   en: {
     title: 'Queue screen', now: 'Now', next: 'Next', none: 'Nobody waiting',
     closed: 'The queue is closed', noQueue: 'No virtual queue today', join: 'Scan to get a number',
-    bad: 'This poster no longer works', wait: (m) => (m <= 1 ? 'Approximate wait: 1 min' : `Approximate wait: about ${m} min`),
+    bad: 'This poster no longer works', waitOne: 'Approximate wait: 1 min', waitMany: 'Approximate wait: about {0} min',
+    no: 'No.', stale: 'No connection · these numbers may be out of date',
   },
 };
 
@@ -122,18 +129,20 @@ export async function queueScreenPage(rawCode, lang) {
   .lado .qr svg { width: 100%; height: auto; display: block; }
   .lado p { font-weight: 700; font-size: clamp(14px, 1.6vw, 24px); margin: 1vw 0 0; }
   @media (max-aspect-ratio: 1/1) { .pantalla { grid-template-columns: 1fr; } .lado { margin: 0 auto; } }
+  .viejo { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 1vw 5vw; background: #B3261E; color: #FFFFFF; font-weight: 700; font-size: clamp(14px, 1.8vw, 28px); text-align: center; }
 </style>
 </head>
 <body>
+<p class="viejo" id="viejo" role="status" hidden></p>
 <main class="pantalla" id="pantalla" data-code="${esc(code)}">
   <div id="numeros">${vale ? '' : `<h1>${esc(S.bad)}</h1>`}</div>
   ${vale && !info.unavailable ? `<aside class="lado"><div class="qr" role="img" aria-label="QR ${esc(joinUrl)}"></div><p>${esc(S.join)}</p></aside>` : ''}
 </main>
 ${vale ? `<script type="application/json" id="cola-pantalla-datos">${jsonEnScript({
-  S: { ...S, wait: undefined }, en, joinUrl, info, url: sp.url, key: sp.key, code,
+  S, en, joinUrl, info, url: sp.url, key: sp.key, code,
 })}</script>
 <script src="/assets/vendor/qrcode.js?v=1"></script>
-<script src="/assets/cola-pantalla.js?v=1"></script>` : ''}
+<script src="/assets/cola-pantalla.js?v=2"></script>` : ''}
 </body>
 </html>`, vale ? 200 : 404, 'private, no-store');
 }

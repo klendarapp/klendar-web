@@ -130,7 +130,9 @@ async function herrCrearHtml({ dia = null, diaTexto = '' } = {}) {
   const conDia = (destino) => (dia ? `${destino}${destino.includes('?') ? '&' : '?'}dia=${dia}` : destino);
   const ent = esEntidad();
   const local = !esOrganizador() && !ent;
-  const conSorteos = !ent && typeof sorteosEnPanel === 'function' && await sorteosEnPanel().catch(() => false);
+  // «Crear un sorteo», solo encendidos y si su tipo puede (P17, A-203).
+  const conSorteos = !ent && typeof sorteosEnPanel === 'function' && await sorteosEnPanel().catch(() => false)
+    && o?.giveaways?.allowed !== false;
   const cosas = herrNum(o, 'preorders', 'items_all');
   const conEncargos = !ent && herrSi(o, 'preorders', 'enabled') && herrLleva(o, 'preorders', cosas > 0);
   // El menú del día y antes de cerrar son de hoy.

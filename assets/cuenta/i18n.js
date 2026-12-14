@@ -1659,6 +1659,8 @@ const APP_EN = {
   "Escribe al menos 8 caracteres.": "Write at least 8 characters.",
   "Como mucho 300 caracteres.": "300 characters at most.",
   "Tiene palabras que no se pueden publicar. Cámbialo y vuelve a enviarlo.": "It has words that can't be published. Change it and send it again.",
+  "Parece un dato de salud. Quítalo de la pregunta: aquí la ve todo el mundo.": "This looks like health information. Remove it from the question: everyone can see it here.",
+  "La verá todo el mundo cuando el negocio conteste, sin tu nombre. Es un sitio de salud: no escribas datos de salud (tuyos ni de nadie) ni otros datos personales.": "Everyone will see it once the business replies, without your name. This is a health service: don’t include health information (yours or anyone else’s) or other personal details.",
   "Ya tienes una pregunta esperando respuesta aquí.": "You already have a question waiting for a reply here.",
   "Por hoy ya está: mañana puedes preguntar más.": "That's enough for today: you can ask more tomorrow.",
   "Este negocio no recibe preguntas ahora mismo.": "This business isn't taking questions right now.",

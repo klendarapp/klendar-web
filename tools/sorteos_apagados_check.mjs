@@ -8,11 +8,15 @@
 //       Explorar sin el acceso a «Sorteos»; el sitemap de negocios sin
 //       sorteos;
 //     · encendido: /sorteos es la lista y Explorar tiene el acceso.
-//  2. «Tu cuenta»: apagado, /panel/sorteos y /cuenta/sorteo/<id> con el mismo vacío; la
-//     bandeja pide sin los avisos de sorteos (`kind=neq.giveaway`) y los
-//     ajustes de notificaciones no tienen «Sorteos»; encendido, sí.
-//  3. Panel: apagado, /panel/sorteos dice que no están disponibles con «Volver al
-//     resumen» y Fidelizar no tiene la tarjeta; encendido, sí.
+//  2. «Tu cuenta»: desde P17 (A-192, 14-12) «apagado» solo impide crear y
+//     participar: /cuenta/sorteos lleva a «En los que participas» y
+//     /cuenta/sorteo/<id> a la página del sorteo sin participar; la bandeja
+//     enseña también los avisos de sorteos («¡Has ganado!» no se esconde) y
+//     los ajustes de notificaciones no tienen «Sorteos»; encendido, sí.
+//  3. Panel: apagado y sin sorteos, /panel/sorteos dice que no están
+//     disponibles con «Volver al resumen» y Fidelizar no tiene la tarjeta;
+//     apagado con uno abierto o un premio sin entregar, la tarjeta y la
+//     lista siguen (para gestionarlo) sin «Crear un sorteo»; encendido, todo.
 //  4. Admin › Configuración › «Sorteos»: por qué están apagados, y encender
 //     pide confirmación y guarda `{enabled, platforms}`.
 //
@@ -100,6 +104,9 @@ async function contexto(nav, vp, giveaways, rpc) {
   // La lista pública de «En los que participas» (adonde lleva /panel/sorteos
   // encendido): no hace falta pintarla, solo ver que se llega.
   await ctx.route(/\/sorteos\?mios=1/, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>lista</p>' }));
+  // La página pública del sorteo (adonde lleva /cuenta/sorteo/<id> apagado,
+  // P17): tampoco hace falta pintarla.
+  await ctx.route(new RegExp(`/sorteo/${GID}$`), (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Sorteo</title><p>sorteo</p>' }));
   const p = await ctx.newPage();
   const errores = [];
   p.on('pageerror', (e) => errores.push(e.message));
@@ -116,23 +123,26 @@ const CUENTA = {
 };
 async function cuenta(nav, nombre, t, vp) {
   let { ctx, p, estado, errores } = await contexto(nav, vp, OFF, CUENTA);
-  await p.goto(`${BASE}/cuenta/sorteos`);
-  await p.waitForFunction(() => /Los sorteos no están disponibles/.test(document.querySelector('#view')?.innerText || ''));
-  let txt = await vista(p);
-  ok(/Por ahora no hay sorteos en Klendar/.test(txt) && await p.locator('#view a[href="/descubre"]').count() === 1, `${nombre}/${t} cuenta apagado: /panel/sorteos, vacío con «Ir a Descubre»`);
-  ok(await sinScroll(p), `${nombre}/${t} cuenta apagado: sin desplazamiento horizontal`);
-  await p.screenshot({ path: `${OUT}/cuenta-sorteos-apagados-${nombre}-${t}.png`, fullPage: true });
-  await p.goto(`${BASE}/cuenta/sorteo/${GID}`);
-  await p.waitForFunction(() => /Los sorteos no están disponibles/.test(document.querySelector('#view')?.innerText || ''));
-  ok(!estado.llamadas.some(([f]) => f === 'giveaway_enter' || f === 'giveaway_detail'), `${nombre}/${t} cuenta apagado: /cuenta/sorteo/<id> no pide el sorteo ni participa`);
   await p.goto(`${BASE}/cuenta/notificaciones`);
   await p.waitForTimeout(1200);
-  ok(estado.avisos.length > 0 && estado.avisos.every((q) => /kind=neq\.giveaway/.test(q)), `${nombre}/${t} cuenta apagado: la bandeja sin avisos de sorteos (${estado.avisos.join(' ; ')})`);
+  ok(estado.avisos.length > 0 && !estado.avisos.some((q) => /neq\.giveaway/.test(q)), `${nombre}/${t} cuenta apagado: la bandeja con los avisos de sorteos (${estado.avisos.join(' ; ')})`);
   await p.goto(`${BASE}/cuenta/ajustes/notificaciones`);
   await p.waitForFunction(() => /Grupos y empresas/.test(document.querySelector('#view')?.innerText || ''));
-  txt = await vista(p);
+  const txt = await vista(p);
   ok(!/Resultados de los sorteos/.test(txt), `${nombre}/${t} cuenta apagado: ajustes sin «Sorteos»`);
   ok(errores.length === 0, `${nombre}/${t} cuenta apagado: sin errores de JavaScript (${errores.join(' | ')})`);
+  await p.goto(`${BASE}/cuenta/sorteos`);
+  await p.waitForURL(/\/sorteos\?mios=1/);
+  await p.waitForLoadState('load');
+  ok(true, `${nombre}/${t} cuenta apagado: /cuenta/sorteos lleva a «En los que participas» (P17, A-192)`);
+  await p.goto(`${BASE}/cuenta/sorteo/${GID}`);
+  await p.waitForURL(new RegExp(`/sorteo/${GID}`));
+  await p.waitForLoadState('load');
+  ok(!estado.llamadas.some(([f]) => f === 'giveaway_enter'), `${nombre}/${t} cuenta apagado: /cuenta/sorteo/<id> lleva al sorteo y no participa`);
+  // Las dos se van solas a otra página (location.replace): lo que el
+  // navegador corta al irse (la transición de vista, una petición a medias)
+  // no es un error de la página.
+  errores.length = 0;
   await ctx.close();
 
   ({ ctx, p, estado, errores } = await contexto(nav, vp, ON, CUENTA));
@@ -167,12 +177,22 @@ const PANEL = {
   business_recent_validations: [],
   business_giveaways: { can_manage: true, tax_id: 'B12345674', giveaways: [] },
 };
+// Apagados y sin nada que gestionar (ningún abierto ni premio sin entregar).
+const PANEL_SIN = { ...PANEL, business_tools_overview: { ...PANEL.business_tools_overview, giveaways: { active: 0, prizes: 0 } } };
+// Apagados con uno ya sorteado y su premio sin entregar (P17, A-192).
+const PANEL_CON = {
+  ...PANEL,
+  business_tools_overview: { ...PANEL.business_tools_overview, giveaways: { active: 0, prizes: 1 } },
+  business_giveaways: { can_manage: true, tax_id: 'B12345674', giveaways: [
+    { id: GID, prize: 'Cena para dos', status: 'drawn', ends_at: '2026-12-01T20:00:00Z', winners: 1, stats: { participants: 3 }, winners_list: [] },
+  ] },
+};
 async function panel(nav, nombre, t, vp) {
-  let { ctx, p, estado, errores } = await contexto(nav, vp, OFF, PANEL);
+  let { ctx, p, estado, errores } = await contexto(nav, vp, OFF, PANEL_SIN);
   await p.goto(`${BASE}/panel/sorteos`);
   await p.waitForFunction(() => /Los sorteos no están disponibles/.test(document.querySelector('#view')?.innerText || ''));
   ok(/Lo demás de Fidelizar funciona como siempre/.test(await vista(p)) && await p.locator('#view a[href="/panel/hoy"]').count() === 1, `${nombre}/${t} panel apagado: /panel/sorteos con «Volver al resumen»`);
-  ok(!estado.llamadas.some(([f]) => f === 'business_giveaways'), `${nombre}/${t} panel apagado: no pide los sorteos`);
+  ok(!/Crear un sorteo/.test(await vista(p)), `${nombre}/${t} panel apagado: sin «Crear un sorteo»`);
   ok(await sinScroll(p), `${nombre}/${t} panel apagado: sin desplazamiento horizontal`);
   await p.screenshot({ path: `${OUT}/panel-sorteos-apagados-${nombre}-${t}.png`, fullPage: true });
   await p.goto(`${BASE}/panel/sorteos/nuevo`);
@@ -183,6 +203,17 @@ async function panel(nav, nombre, t, vp) {
   ok(await p.locator('a[href="/panel/sorteos"]').count() === 0 && !/Sorteos/.test(await vista(p)), `${nombre}/${t} panel apagado: Fidelizar sin «Sorteos»`);
   await p.screenshot({ path: `${OUT}/panel-fidelizar-apagados-${nombre}-${t}.png`, fullPage: true });
   ok(errores.length === 0, `${nombre}/${t} panel apagado: sin errores de JavaScript (${errores.join(' | ')})`);
+  await ctx.close();
+
+  // Apagados con un premio sin entregar: se sigue gestionando (P17, A-192).
+  ({ ctx, p, estado, errores } = await contexto(nav, vp, OFF, PANEL_CON));
+  await p.goto(`${BASE}/panel/fidelizar`);
+  await p.waitForSelector('.fiel-lista a[href="/panel/sorteos"]');
+  ok(true, `${nombre}/${t} panel apagado con un premio sin entregar: Fidelizar con «Sorteos»`);
+  await p.goto(`${BASE}/panel/sorteos`);
+  await p.waitForFunction(() => /Cena para dos/.test(document.querySelector('#view')?.innerText || ''));
+  ok(!/Crear un sorteo/.test(await vista(p)), `${nombre}/${t} panel apagado con un premio sin entregar: la lista, sin «Crear un sorteo»`);
+  ok(errores.length === 0, `${nombre}/${t} panel apagado con premio: sin errores de JavaScript (${errores.join(' | ')})`);
   await ctx.close();
 
   ({ ctx, p, estado, errores } = await contexto(nav, vp, ON, PANEL));

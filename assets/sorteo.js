@@ -154,11 +154,12 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   function recarga() {
     return sb.rpc('giveaway_detail', { p_id: caja.getAttribute('data-id') }).then(function (r) {
       if (r.error || !r.data || !r.data.me) return;
-      // Con los sorteos apagados, la base solo se lo da a quien ha ganado:
-      // su caja, en vez de «Los sorteos no están disponibles».
+      // Con los sorteos apagados, la base solo se lo da a quien participa o
+      // ha ganado (P17, A-192): su caja, en vez de «Los sorteos no están
+      // disponibles».
       var ganador = document.getElementById('sorteo-ganador');
       if (ganador) {
-        if (!r.data.me.prize) return;
+        if (!r.data.me.prize && !r.data.me.entered) return;
         var t = document.getElementById('sorteo-ganador-t');
         var n = document.getElementById('sorteo-ganador-n');
         if (t) t.textContent = r.data.prize || '';

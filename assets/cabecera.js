@@ -68,30 +68,14 @@
     }
     antes = n;
   }
-  // Con los sorteos apagados, sus avisos no cuentan (como «Tu cuenta»): el
-  // interruptor (`app_config.giveaways`), una vez por sesión de navegador.
-  function sorteos(env) {
-    try {
-      const g = sessionStorage.getItem('klendar.sorteosWeb');
-      if (g === '1' || g === '0') return Promise.resolve(g === '1');
-    } catch { /* se pregunta */ }
-    return fetch(`${env.url}/rest/v1/app_config?select=value&key=eq.giveaways`, { headers: { apikey: env.key } })
-      .then((r) => (r.ok ? r.json() : []))
-      .then((l) => {
-        const v = Array.isArray(l) && l[0] ? l[0].value : null;
-        const on = Boolean(v && v.enabled === true && (!Array.isArray(v.platforms) || v.platforms.includes('web')));
-        try { sessionStorage.setItem('klendar.sorteosWeb', on ? '1' : '0'); } catch { /* nada */ }
-        return on;
-      })
-      .catch(() => false);
-  }
   function pregunta() {
     const t = token();
     if (!boton || boton.hidden || !t || document.hidden) return;
-    conf().then((env) => (env ? sorteos(env).then((on) => [env, on]) : [null])).then(([env, on]) => {
+    // Los avisos de sorteos cuentan también con los sorteos apagados: «¡Has
+    // ganado!» y lo demás de lo que ya había no se esconden (P17, A-192).
+    conf().then((env) => {
       if (!env) return null;
-      const sinSorteos = on ? '' : '&kind=neq.giveaway';
-      return fetch(`${env.url}/rest/v1/notifications?select=id&read_at=is.null${sinSorteos}`, {
+      return fetch(`${env.url}/rest/v1/notifications?select=id&read_at=is.null`, {
         method: 'HEAD',
         headers: { apikey: env.key, Authorization: `Bearer ${t}`, Prefer: 'count=exact' },
       });

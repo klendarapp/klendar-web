@@ -43,6 +43,12 @@ const SORTEO_ERR = () => ({
   bad_status: bi('Ese premio ya no se puede marcar como entregado.', "That prize can't be marked as handed over any more."),
   not_authorized: bi('No tienes permiso para esto. Pídeselo a quien lleve el negocio.', "You don't have permission for this. Ask whoever runs the business."),
   giveaways_disabled: bi('Los sorteos no están disponibles ahora mismo.', "Giveaways aren't available right now."),
+  // P17 (A-203): «Entregado» solo si lo aceptó, 10 minutos para deshacer, los
+  // de salud no (salvo veterinarios) y un contacto para las bases.
+  not_claimed: bi('Aún no ha aceptado el premio: márcalo como entregado cuando lo acepte.', 'They haven’t accepted the prize yet: mark it as handed over once they have.'),
+  too_late: bi('Han pasado más de 10 minutos: ya no se puede deshacer.', 'More than 10 minutes have passed: it can’t be undone now.'),
+  health_business: bi('Los sitios de salud no pueden hacer sorteos (los veterinarios, sí).', 'Health services can’t run giveaways (vets can).'),
+  contact_required: bi('Pon un correo o un teléfono de contacto en tu ficha: sale en las bases del sorteo.', 'Add a contact email or phone number to your page: it goes in the giveaway rules.'),
 });
 const sorteoError = (code) => SORTEO_ERR()[code] || friendly(code);
 async function sorteoRpc(fn, args) {
@@ -78,6 +84,16 @@ function sorteosEnPanel() {
   return SORTEOS_EN_PANEL;
 }
 
+/** ¿Sale la baldosa «Sorteos»? Encendidos y si su tipo puede (P17, A-203:
+ * los de salud no, salvo veterinarios); apagados o sin poder crear, mientras
+ * tenga uno abierto o un premio sin entregar, para gestionarlo (A-192). [o]:
+ * `business_tools_overview`; sin `allowed` ni `prizes` (prod sin la
+ * migración), como antes. */
+function sorteosMostrar(o, on) {
+  const g = o?.giveaways || {};
+  return (on === true && g.allowed !== false) || (Number(g.active) || 0) > 0 || (Number(g.prizes) || 0) > 0;
+}
+
 // Los terminados llegan por partes: 20 y «Ver más» (los abiertos, siempre
 // todos; `business_giveaways` con `p_limit` y cursor `p_before`, migración
 // 20261280500000). Contra una base sin las partes, la llamada de antes.
@@ -95,15 +111,19 @@ async function sorteosDelNegocio(extra = {}) {
 }
 
 PAGES.sorteos = async (v, param) => {
-  if (!(await sorteosEnPanel())) {
+  const apagados = () => {
     const S = KSp.t(sorteoL());
     v.innerHTML = `<section class="vacio"><h2>${esc(S.offTitle)}</h2><p>${esc(S.offTextBiz)}</p>
       <div class="vacio-botones"><a class="btn primary" href="/panel/hoy">${esc(S.offGoBiz)}</a></div></section>`;
-    return;
-  }
+  };
+  // «Apagado» solo impide crear y participar (P17, A-192): lo que ya hay se
+  // sigue viendo y gestionando (entregar premios, cancelar uno abierto).
+  const on = await sorteosEnPanel();
+  if (!on && (param === 'nuevo' || new URLSearchParams(location.search).get('editar') === '1')) { apagados(); return; }
   const d = await sorteosDelNegocio();
   const lista = d.giveaways || [];
   let hayMas = d.has_more === true;
+  if (!on && !param && !lista.length) { apagados(); return; }
   if (param === 'nuevo') return sorteoForm(v, d, null);
   if (param) {
     // Uno antiguo (de una parte sin cargar o de un aviso): se pide aparte.
@@ -148,7 +168,7 @@ PAGES.sorteos = async (v, param) => {
         ? bi('Sortea algo entre quienes te tienen en favoritos, por ejemplo «una cena para dos»: es gratis para ellos y te trae gente nueva.', 'Give something away to people who have you in their favourites, for example “dinner for two”: it’s free for them and brings you new people.')
         : bi('Cuando quien lleva el negocio cree un sorteo, lo verás aquí.', 'When whoever runs the business creates a giveaway, you’ll see it here.'),
     },
-    crear: d.can_manage ? {
+    crear: d.can_manage && on ? {
       texto: bi('Crear un sorteo', 'Create a giveaway'), href: '/panel/sorteos/nuevo', desactivado: abiertos >= 3,
       nota: abiertos >= 3 ? bi('Puedes tener 3 sorteos abiertos a la vez.', 'You can have 3 open giveaways at a time.') : '',
     } : null,
@@ -192,7 +212,8 @@ async function sorteoDetalle(v, d, g) {
     return `<li class="sorteo-ganador">
       ${w.avatar_url && /^https:\/\//.test(w.avatar_url) ? `<img src="${esc(w.avatar_url)}" alt="" width="36" height="36">` : '<span class="ph" aria-hidden="true"></span>'}
       <span><b>${esc(linea)}</b><small class="muted">${esc(sorteoEstadoGanador(w))}</small></span>
-      ${['pending', 'claimed'].includes(w.status) ? `<button type="button" class="btn sm" data-entregado="${esc(w.id)}" data-nombre="${esc(w.name || '')}">${esc(bi('Marcar como entregado', 'Mark as handed over'))}</button>` : ''}
+      ${w.status === 'claimed' ? `<button type="button" class="btn sm" data-entregado="${esc(w.id)}" data-nombre="${esc(w.name || '')}">${esc(bi('Marcar como entregado', 'Mark as handed over'))}</button>` : ''}
+      ${w.status === 'delivered' && w.undo_until && new Date(w.undo_until) > new Date() ? `<button type="button" class="btn sm ghost" data-deshace="${esc(w.id)}">${esc(bi('Deshacer', 'Undo'))}</button>` : ''}
     </li>`;
   }).join('');
   const acciones = [
@@ -216,7 +237,7 @@ async function sorteoDetalle(v, d, g) {
       <div class="kpi"><b>${fmtNum(s.left)}</b><span>${esc(bi('Lo dejaron', 'Left'))}</span></div>
     </div>
     ${ganadores.length ? `<div class="card"><h2>${esc(bi('Ganadores', 'Winners'))}</h2><ul class="sorteo-ganadores">${filas}</ul>
-      <p class="muted">${esc(bi('Entrégale el premio en tu local a quien lo acepte: te enseñará la pantalla del sorteo en su móvil.', 'Hand over the prize at your venue to whoever accepts it: they’ll show you the giveaway screen on their phone.'))}</p></div>`
+      <p class="muted">${esc(bi('Entrégale el premio en tu local a quien lo acepte: te enseñará la pantalla del sorteo en su móvil. Márcalo como entregado cuando lo haya aceptado y se lo des.', 'Hand over the prize at your venue to whoever accepts it: they’ll show you the giveaway screen on their phone. Mark it as handed over once they’ve accepted it and you’ve given it to them.'))}</p></div>`
     : g.status === 'drawn' ? `<div class="empty">${esc(bi('No participó nadie: el premio queda desierto.', 'Nobody entered: the prize is left unawarded.'))}</div>` : ''}
     <div class="sorteo-acciones">${acciones.join('')}</div>`;
 
@@ -227,10 +248,24 @@ async function sorteoDetalle(v, d, g) {
         { submit: bi('Marcar como entregado', 'Mark as handed over') });
       if (!ok) return;
       try {
-        await sorteoRpc('mark_giveaway_delivered', { p_winner: b.dataset.entregado });
-        toast(bi('Premio entregado', 'Prize handed over'));
+        const r = await sorteoRpc('mark_giveaway_delivered', { p_winner: b.dataset.entregado });
+        // Con la migración de P17 trae `undo_until`: se avisa a quien ganó y
+        // hay 10 minutos para deshacer.
+        toast(r?.undo_until
+          ? bi('Marcado como entregado. Se lo hemos dicho a quien ganó; puedes deshacerlo durante 10 minutos.', 'Marked as handed over. We’ve told the winner; you can undo it for 10 minutes.')
+          : bi('Premio entregado', 'Prize handed over'));
         PAGES.sorteos(v, g.id).then(() => I18N.translate(v));
       } catch (e) { toast(e.message, true); }
+    };
+  });
+  $$('[data-deshace]', v).forEach((b) => {
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        await sorteoRpc('undo_giveaway_delivered', { p_winner: b.dataset.deshace });
+        toast(bi('Hecho: vuelve a estar pendiente de entrega.', 'Done: it’s waiting to be handed over again.'));
+        PAGES.sorteos(v, g.id).then(() => I18N.translate(v));
+      } catch (e) { toast(e.message, true); b.disabled = false; }
     };
   });
   const cancela = $('#sorteo-cancela', v);

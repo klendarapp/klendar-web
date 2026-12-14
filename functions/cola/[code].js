@@ -1,4 +1,5 @@
 import { configure, pickLang } from '../_lib/page.js';
+import { TODOS } from '../_lib/idioma.js';
 import { guard } from '../_lib/public.js';
 import { queuePublicPage, queueScreenPage } from '../_lib/cola.js';
 
@@ -11,8 +12,10 @@ import { queuePublicPage, queueScreenPage } from '../_lib/cola.js';
 export const onRequestGet = (ctx) => {
   configure(ctx.env);
   const url = new URL(ctx.request.url);
-  const pedido = url.searchParams.get('lang');
-  const lang = pedido === 'en' || pedido === 'es' ? pedido : pickLang(ctx.request);
+  // `?lang=` de los ocho (P17, A-205: la pantalla de la puerta, también en
+  // catalán, gallego, euskera, francés, alemán e italiano).
+  const pedido = String(url.searchParams.get('lang') || '').toLowerCase();
+  const lang = TODOS.includes(pedido) ? pedido : pickLang(ctx.request);
   // `?pantalla=1`: la pantalla de la puerta (tele o tablet), no la página.
   if (url.searchParams.has('pantalla')) return guard(lang, url.pathname, () => queueScreenPage(String(ctx.params.code || ''), lang));
   return guard(lang, url.pathname, () => queuePublicPage(String(ctx.params.code || ''), lang));

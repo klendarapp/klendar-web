@@ -173,8 +173,8 @@ async function sinLeer() {
   if (!YO) return 0;
   await MARCA_LEIDAS;
   let q = sb.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null);
-  // Con los sorteos apagados, sin sus avisos (assets/cuenta/sorteos.js).
-  if (!(await sorteosEnCuenta())) q = q.neq('kind', 'giveaway');
+  // Los avisos de sorteos, también apagados: «¡Has ganado!» y los demás de
+  // lo que ya había no se esconden (P17, A-192).
   const { count } = await q;
   return count || 0;
 }
@@ -242,7 +242,6 @@ function filaAviso(n) {
 const AVISOS_POR_PARTE = 30;
 const avisosParte = async (ultima) => {
   let q = sb.from('notifications').select('id, kind, title, body, route, data, read_at, created_at');
-  if (!(await sorteosEnCuenta())) q = q.neq('kind', 'giveaway');
   if (ultima) q = q.or(`created_at.lt.${ultima.created_at},and(created_at.eq.${ultima.created_at},id.lt.${ultima.id})`);
   return tabla(q.order('created_at', { ascending: false }).order('id', { ascending: false }).limit(AVISOS_POR_PARTE));
 };

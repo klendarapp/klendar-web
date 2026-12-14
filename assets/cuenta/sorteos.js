@@ -10,10 +10,11 @@
  * - `/cuenta/sorteos`: a «En los que participas» de la lista pública.
  *
  * Con los sorteos apagados (`app_config.giveaways`, migración 20261243100000
- * de la app; al lanzar, apagados por la norma 5.3 de Apple) las dos dicen
- * «Los sorteos no están disponibles» con salida a Descubre, y la bandeja y
- * los ajustes de notificaciones no enseñan los de sorteos
- * (`sorteosEnCuenta`, que también usa cuenta.js).
+ * de la app; al lanzar, apagados por la norma 5.3 de Apple) no se participa,
+ * pero lo que ya había se sigue viendo (P17, A-192): las dos llevan a la
+ * página pública, que enseña lo tuyo a quien participa o ganó, y la bandeja
+ * enseña los avisos de sorteos. Los ajustes de notificaciones no enseñan el
+ * de sorteos (`sorteosEnCuenta`, que también usa cuenta.js).
  *
  * Va después de app.js y usa lo suyo. Los textos, de
  * /assets/textos-sorteos.js (los mismos que la web pública).
@@ -44,12 +45,17 @@ function sorteosApagadosCuenta() {
 }
 
 RUTAS.sorteos = async () => {
-  if (!(await sorteosEnCuenta())) { sorteosApagadosCuenta(); return; }
   location.replace(I18N.web('/sorteos?mios=1', '/en/giveaways?mine=1'));
 };
 
 RUTAS.sorteo = async ([id]) => {
-  if (!(await sorteosEnCuenta())) { sorteosApagadosCuenta(); return; }
+  if (!(await sorteosEnCuenta())) {
+    // Apagados: a la página del sorteo, que enseña lo tuyo si participas o
+    // has ganado (P17, A-192); sin participar.
+    if (SORTEO_UUID.test(id || '')) location.replace(sorteoPagina(String(id).toLowerCase()));
+    else sorteosApagadosCuenta();
+    return;
+  }
   const S = KSo.t(sorteoLang());
   const lista = I18N.web('/sorteos', '/en/giveaways');
   if (!SORTEO_UUID.test(id || '')) {

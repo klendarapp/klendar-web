@@ -452,7 +452,7 @@ export function siteHeader(pedido, esPath = '/', enPath = '/en', actual = '', ex
 </div></header>
 <script src="/assets/cabecera-yo.js?v=20261211idiomas"></script>
 <nav class="tabbar" aria-label="${T.secciones}">${pestanas('tab')}</nav>
-<script src="/assets/cabecera.js?v=20261202web8b" defer></script><script src="/assets/sin-red.js?v=20261129sinred" defer></script>`;
+<script src="/assets/cabecera.js?v=20261214p17" defer></script><script src="/assets/sin-red.js?v=20261129sinred" defer></script>`;
 }
 
 /**

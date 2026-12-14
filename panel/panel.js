@@ -10228,6 +10228,10 @@ async function eliminarNegocio(v) {
     ['stars', 'Clientes con puntos o un premio sin canjear', s.points_customers || 0],
     ['shopping_bag', 'Encargos pendientes', s.preorders || 0],
     ['hourglass_empty', 'Personas en lista de espera', s.waitlist || 0],
+    // P17 (A-191): sorteos y «Grupos y empresas». Sin la migración no llegan: 0.
+    ['celebration', 'Personas en sorteos abiertos', s.giveaway_people || 0],
+    ['card_giftcard', 'Premios de sorteos sin entregar (los tienes que dar igual)', s.giveaway_prizes || 0],
+    ['groups', 'Peticiones de grupo abiertas y planes de grupo aceptados', (s.open_group_requests || 0) + (s.group_plans || 0)],
     ['person', 'Personas que lo tienen en favoritos', s.favorites],
     ['reviews', 'Reseñas', s.reviews],
     ['bolt', 'Publicaciones', s.publications],

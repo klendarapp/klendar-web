@@ -383,11 +383,13 @@ function negCabecera(b, pct) {
  * (antes, una tarjeta de «Más herramientas»; en la app, una hoja). */
 function negWidget(boton) {
   const d = $('#modal');
-  const codigo = `<script src="${APP_URL}/widget.js" data-klendar="${BIZ.id}"></script>`;
+  // En el idioma del panel (P17, A-205): el recuadro sale en ese idioma.
+  const lang = /^(es|en|ca|gl|eu|fr|de|it)$/.test(I18N.lang || '') ? I18N.lang : 'es';
+  const codigo = `<script src="${APP_URL}/widget.js" data-klendar="${BIZ.id}" data-lang="${lang}"></script>`;
   d.innerHTML = `<form method="dialog"><h2>${esc(bi('Klendar en tu web', 'Klendar on your website'))}</h2>
     <p class="muted" style="margin:0">${esc(bi('Pega esta línea en tu web y saldrá lo que tienes publicado. Se actualiza sola.', 'Paste this line on your website and what you’ve published will show there. It updates itself.'))}</p>
     <pre class="code" style="margin:10px 0 0">${esc(codigo)}</pre>
-    <div class="foot"><a class="btn ghost" href="${esc(`${APP_URL}/widget/${BIZ.id}`)}" target="_blank" rel="noopener">${esc(bi('Ver cómo queda', 'See how it looks'))}<span class="sr-only"> (${esc(bi('se abre en otra pestaña', 'opens in a new tab'))})</span></a>
+    <div class="foot"><a class="btn ghost" href="${esc(`${APP_URL}/widget/${BIZ.id}?lang=${lang}`)}" target="_blank" rel="noopener">${esc(bi('Ver cómo queda', 'See how it looks'))}<span class="sr-only"> (${esc(bi('se abre en otra pestaña', 'opens in a new tab'))})</span></a>
       <button type="button" class="btn" data-copiar>${esc(bi('Copiar', 'Copy'))}</button>
       <button type="button" class="btn primary" data-cancel>${esc(bi('Cerrar', 'Close'))}</button></div></form>`;
   const cerrar = () => { d.close(); boton?.focus(); };
@@ -490,7 +492,9 @@ PAGES.negocio = async (v, grupo) => {
     edit ? rpc('my_business_offer_counts', { p_business: negocio }).catch(() => null) : null,
   ]);
   if (BIZ?.id !== negocio) return;
-  NEG_SORTEOS = sorteos === true;
+  // P17 (A-192/A-203): también apagados si hay algo que gestionar; no a los de
+  // salud (salvo veterinarios).
+  NEG_SORTEOS = typeof sorteosMostrar === 'function' ? sorteosMostrar(o, sorteos === true) : sorteos === true;
   const ficha = fichaR;
   if (ficha && ficha.category_id !== undefined) BIZ.category_id = ficha.category_id ?? null;
   let pct = null;

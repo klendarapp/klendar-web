@@ -73,6 +73,9 @@ PAGES.preguntas = async (v) => {
       ${q.reported ? ` <span class="tag st-pending">${esc(bi('Denunciada', 'Reported'))}</span>` : ''}
       ${q.hidden_reason ? `<p class="muted" style="margin:6px 0 0">${esc(pregMotivo(q.hidden_reason) ? `${bi('Oculta', 'Hidden')}: ${pregMotivo(q.hidden_reason)}` : bi('Oculta', 'Hidden'))}</p>` : ''}
       ${q.answer ? `<div class="respuesta"><b>${esc(bi('Respuesta de', 'Reply from'))} <span>${esc(BIZ.name)}</span></b>${q.answered_at ? `<small class="muted"> · ${esc(fmtDate(q.answered_at))}${q.edited ? ` · ${esc(bi('editada', 'edited'))}` : ''}</small>` : ''}<p>${esc(q.answer).replace(/\n/g, '<br>')}</p></div>` : ''}
+      ${puede && PREG_TAB === 'hidden' ? `<div class="pie">
+        <button class="btn sm" type="button" data-mostrar="${i}">${esc(bi('Volver a enseñar', 'Show again'))}</button>
+      </div>` : ''}
       ${puede && PREG_TAB !== 'hidden' ? `<div class="pie">
         <button class="btn sm" type="button" data-ocultar="${i}">${esc(bi('Ocultar', 'Hide'))}</button>
         <button class="btn sm" type="button" data-contestar="${i}">${ms(q.answer ? 'edit' : 'reply')}${esc(q.answer ? bi('Editar respuesta', 'Edit reply') : bi('Contestar', 'Answer'))}</button>
@@ -132,6 +135,16 @@ PAGES.preguntas = async (v) => {
       const res = await rpc('hide_business_question', { p_id: q.id, p_reason: out.reason }).catch((e) => ({ ok: false, error: e.clave || e.message }));
       if (!res?.ok) { toast(pregError(res?.error), true); return; }
       toast(bi('Pregunta oculta. Se lo hemos dicho a quien preguntó.', "Question hidden. We've told the person who asked."));
+      route();
+    }; });
+    // «Volver a enseñar» una oculta (P17, A-204; `unhide_business_question`).
+    // Contra una base sin la migración, el error de siempre.
+    $$('[data-mostrar]', v).forEach((b) => { b.onclick = async () => {
+      const q = lista[+b.dataset.mostrar];
+      b.disabled = true;
+      const res = await rpc('unhide_business_question', { p_id: q.id }).catch((e) => ({ ok: false, error: e.clave || e.message }));
+      if (!res?.ok) { b.disabled = false; toast(pregError(res?.error), true); return; }
+      toast(bi('Se vuelve a ver donde estaba.', 'It shows where it was again.'));
       route();
     }; });
   };

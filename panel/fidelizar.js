@@ -181,7 +181,7 @@ PAGES.fidelizar = async (v) => {
     boton: configurar,
     href: '/panel/bonos',
   })}
-      ${conSorteos ? fielTarjeta({
+      ${typeof sorteosMostrar === 'function' && sorteosMostrar(o, conSorteos) ? fielTarjeta({
     icono: 'celebration',
     titulo: bi('Sorteos', 'Giveaways'),
     frase: bi('Para darte a conocer: un sorteo gratis en el que participa quien te añade a favoritos.', 'To get known: a free giveaway people enter by adding you to their favourites.'),
