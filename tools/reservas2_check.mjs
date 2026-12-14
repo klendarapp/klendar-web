@@ -6,7 +6,8 @@
 //   1. La plaza avisada de la lista de espera se guarda: la ficha y «Tu
 //      cuenta» lo dicen («te la guardamos hasta las…»), sin «Si ya no queda».
 //   2. Al cerrar («Cerrado por hoy», «Días cerrados», un festivo cerrado o
-//      «Cerrar hasta nuevo aviso») con eventos con reservas o lista de
+//      «Pausar mi plan»; «Cerrar hasta nuevo aviso» ya no existe, P06 ·
+//      A-102, y en su lugar pregunta la pausa, A-90) con eventos con reservas o lista de
 //      espera: «Cancelar y avisar» (cancel_offer de los elegidos) o «Dejarlo».
 //   3. Asistentes: «No vino» en vez de «Caducada» con el evento ya pasado.
 //   4. «Dar entrada» en tinta, no en coral.
@@ -37,7 +38,8 @@ ok('1. «Tu cuenta», igual', cuenta.includes('te la guardamos hasta las ${hora}
 // 2: los cuatro sitios desde los que se cierra.
 ok('2. «Cerrado por hoy»', panel.includes('if (cerrar && deshacer) await avisaEventosDelCierre({ p_until: hasta.toISOString() });'));
 ok('2. «Días cerrados»', panel.includes('await avisaEventosDelCierre({ p_starts: r.from, p_ends: to });'));
-ok('2. «Cerrar hasta nuevo aviso»', panel.includes('await avisaEventosDelCierre({});'));
+ok('2. «Pausar mi plan» (antes, «Cerrar hasta nuevo aviso»)', lee('panel/plan.js').includes('await avisaEventosDelCierre({ p_until: vuelta });')
+  && !panel.includes('await avisaEventosDelCierre({});'));
 ok('2. un festivo cerrado', /answer === 'closed'[^\n]*\n\s*await avisaEventosDelCierre\(\{ p_starts: q\.day, p_ends: q\.day \}\)/.test(pedir));
 
 // 2: la hoja, con una base de mentira.
