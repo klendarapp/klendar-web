@@ -13,6 +13,7 @@
 //   A-97  La descarga dice lo que lleva (nombres sí, correos y teléfonos no).
 //   A-98  «¿Es tu negocio?» al dar de alta; reclamar con propietario: 7 días.
 //   A-100 «Sitio sensible» en la ficha y en el admin (con lo que cambia).
+//   Edad 18 Entrar en un equipo o ser RRPP: 18 años y la fecha (adult_required).
 //
 // Sin Supabase ni navegador: el código y los diccionarios.
 //
@@ -76,6 +77,9 @@ ok('A-98: «Es el mío» lleva a reclamar', ficha.includes('href="/cuenta/reclam
 ok('A-84/A-161: invitación cancelada o negocio de baja',
   cuenta.includes("not_found: t('Esta invitación ya no está") && cuenta.includes("business_leaving: t('Este negocio deja Klendar pronto"));
 ok('A-31: traspaso con quien lo ofreció suspendido', cuenta.includes("owner_suspended: t('Quien te lo ofreció tiene la cuenta suspendida"));
+// Edad 18 (20261299800991): equipo y RRPP piden 18 y la fecha, con su texto.
+ok('Edad 18: entrar en un equipo sin 18 o sin fecha, dicho', cuenta.includes("adult_required: t('Para entrar hace falta tener 18 años"));
+ok('Edad 18: ser RRPP sin 18 o sin fecha, dicho', lee('assets/cuenta/rrpp.js').includes("adult_required: t('Para entrar hace falta tener 18 años"));
 ok('A-98: reclamar con propietario: 7 días', cuenta.includes('hayCodigo?.owner_notified'));
 ok('A-162: lo que podrá hacer, como la app', cuenta.includes("t('Podrás validar códigos y bonos, dar sellos y llevar la cola, los encargos y la puerta.')"));
 

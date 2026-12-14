@@ -1181,6 +1181,7 @@ const APP_EN = {
     "Ahora mismo tienes": "Right now you have",
     "Las reservas y los códigos se anulan (si hay lista de espera, la plaza pasa a otra persona) y los premios, los regalos y los sellos se pierden.": "Bookings and codes are cancelled (if there is a waiting list, the place goes to someone else) and rewards, gifts and stamps are lost.",
     // ── Dar de baja el negocio (2026-10-25) ───────────────────────────
+    "Para entrar hace falta tener 18 años y la fecha de nacimiento en tu perfil. Ponla en Ajustes y vuelve a aceptarlo.": "To join you need to be 18 and have your date of birth in your profile. Add it in Settings and accept again.",
     "Para ser propietario de un negocio hace falta tener 18 años y la fecha de nacimiento en tu perfil. Ponla en Ajustes y vuelve a aceptarlo.": "To own a business you need to be 18 and have your date of birth in your profile. Add it in Settings and accept again.",
     // ── Edad y suspensión en las invitaciones (2026-10-28) ──────────
     "Tu cuenta está suspendida. Si crees que es un error, escribe a info@klendar.app.": "Your account is suspended. If you think this is a mistake, email info@klendar.app.",

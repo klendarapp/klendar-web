@@ -3356,6 +3356,8 @@ RUTAS.invitaciones = async () => {
           not_found: t('Esta invitación ya no está: la han cancelado o ha caducado.'),
           business_leaving: t('Este negocio deja Klendar pronto: ya no se pueden vender bonos nuevos, sumar a nadie ni publicar nada para después de su último día.'),
           account_suspended: t('Tu cuenta está suspendida. Si crees que es un error, escribe a info@klendar.app.'),
+          // 18 años y la fecha en el perfil (20261299800991).
+          adult_required: t('Para entrar hace falta tener 18 años y la fecha de nacimiento en tu perfil. Ponla en Ajustes y vuelve a aceptarlo.'),
         }[r?.error];
         toast(motivo || t('No se ha podido. Vuelve a probar.'), true);
       } else if (acepta) {

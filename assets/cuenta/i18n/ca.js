@@ -1607,6 +1607,7 @@ KL_DIC('ca', {
   "Para conciertos y sesiones: un enlace de Spotify, YouTube, SoundCloud, Apple Music o Bandcamp. En la ficha sale un botón para escucharlo.": "Per a concerts i sessions: un enllaç de Spotify, YouTube, SoundCloud, Apple Music o Bandcamp. A la fitxa surt un botó per escoltar-ho.",
   "Para confirmarte que la hemos recibido y contarte qué decidimos.": "Per confirmar-te que l'hem rebuda i explicar-te què hem decidit.",
   "Para entrar en el equipo de {negocio} hace falta tener 16 años y la fecha de nacimiento en tu perfil.": "Per entrar a l'equip de {negocio} cal tenir 16 anys i la data de naixement al teu perfil.",
+  "Para entrar hace falta tener 18 años y la fecha de nacimiento en tu perfil. Ponla en Ajustes y vuelve a aceptarlo.": "Per entrar-hi cal tenir 18 anys i la data de naixement al teu perfil. Posa-la a Configuració i torna-ho a acceptar.",
   "Para favoritos": "Per a preferits",
   "Para guardar planes, tener favoritos y conseguir códigos.": "Per desar plans, tenir preferits i aconseguir codis.",
   "Para ir": "Per anar-hi",

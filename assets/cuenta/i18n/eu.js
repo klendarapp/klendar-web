@@ -1607,6 +1607,7 @@ KL_DIC('eu', {
   "Para conciertos y sesiones: un enlace de Spotify, YouTube, SoundCloud, Apple Music o Bandcamp. En la ficha sale un botón para escucharlo.": "Kontzertu eta saioetarako: Spotify, YouTube, SoundCloud, Apple Music edo Bandcampeko esteka bat. Fitxan botoi bat agertzen da entzuteko.",
   "Para confirmarte que la hemos recibido y contarte qué decidimos.": "Jaso dugula berresteko eta zer erabaki dugun kontatzeko.",
   "Para entrar en el equipo de {negocio} hace falta tener 16 años y la fecha de nacimiento en tu perfil.": "{negocio} negozioaren taldean sartzeko, 16 urte izan behar dituzu eta jaiotze-data zure profilean izan.",
+  "Para entrar hace falta tener 18 años y la fecha de nacimiento en tu perfil. Ponla en Ajustes y vuelve a aceptarlo.": "Sartzeko, 18 urte izan behar dituzu eta jaiotze-data zure profilean izan. Jarri «Ezarpenak» atalean eta onartu berriro.",
   "Para favoritos": "Gogokoentzat",
   "Para guardar planes, tener favoritos y conseguir códigos.": "Planak gordetzeko, gogokoak izateko eta kodeak lortzeko.",
   "Para ir": "Joan aurretik",
