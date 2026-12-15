@@ -227,7 +227,14 @@ PAGES.automatico = async (v) => {
       if (on && !await confirmDlg(en ? `Switch on: ${p[2]}` : `Encender: ${p[1]}`, esc(ayuda
         ? (en ? 'It checks and helps you: nothing is decided without you. Are the AI texts published (RUNBOOK §4zm)?' : 'Comprueba y te ayuda: nada se decide sin ti. ¿Están publicados los textos de IA (RUNBOOK §4zm)?')
         : (en ? 'From now on Klendar decides this alone. Are the AI texts published (RUNBOOK §4zm) and the lawyer’s questions answered?' : 'A partir de ahora Klendar lo decide solo. ¿Están publicados los textos de IA (RUNBOOK §4zm) y contestadas las preguntas al abogado?')), { submit: en ? 'Switch on' : 'Encender' })) return;
-      await rpc('admin_piloto_set', { p_part: b.dataset.parte, p_enabled: on });
+      // P13 · A-181 · Encender un traspaso automático pide «Confirma que eres tú» (la base también lo pide).
+      if (on && b.dataset.parte.startsWith('claim') && !await confirmaIdentidad()) return;
+      try {
+        await rpc('admin_piloto_set', { p_part: b.dataset.parte, p_enabled: on });
+      } catch (x) {
+        if ((x.codigo || x.message) === 'not_before') { toast(en ? 'Not before 27-11-2026.' : 'No antes del 27-11-2026.', true); return; }
+        throw x;
+      }
       toast(on ? (en ? 'On' : 'Encendido') : (en ? 'Off' : 'Apagado'));
       route();
     });
@@ -260,6 +267,11 @@ PAGES.automatico = async (v) => {
       });
     };
     $$('[data-quita]', caja).forEach((q) => { q.onclick = () => esperando(q, async () => {
+      // P13 · A-181 · Quitar una marca o un dominio cambia lo que el piloto da por bueno: se pregunta.
+      const valor = q.closest('.tag')?.textContent.replace('×', '').trim() || '';
+      if (!await confirmDlg(en ? `Remove «${valor}»?` : `¿Quitar «${valor}»?`, esc(kind === 'brand'
+        ? (en ? 'Names with this brand will no longer be flagged.' : 'Los nombres con esta marca dejarán de marcarse.')
+        : (en ? 'Organisations with this domain will no longer pass the domain check.' : 'Las entidades con este dominio dejarán de pasar la comprobación del dominio.')), { submit: en ? 'Remove' : 'Quitar' })) return;
       try {
         await rpc('admin_piloto_list_remove', { p_id: q.dataset.quita });
         toast(en ? 'Removed' : 'Quitado');

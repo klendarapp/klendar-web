@@ -1994,6 +1994,14 @@ function urgenteTexto(x) {
         : `${n} ${n === 1 ? 'contenido denunciado lleva' : 'contenidos denunciados llevan'} más de ${tarde ? '72' : '48'} horas sin decidir${tarde ? ' (atrasado)' : ''}`, '/denuncias', 'schedule'];
     }
     case 'dispute': return [en ? `Stripe: payment dispute or return${x.livemode === false ? ' (test)' : ''}` : `Stripe: disputa o devolución de un cobro${x.livemode === false ? ' (pruebas)' : ''}`, '/planes', 'gavel'];
+    // P13 · A-113, A-111 y A-114 (migraciones 20261299802100 y …2120 de la app).
+    case 'cron_paused': {
+      const job = String(x.key || '').replace(/^cron_paused:/, '') || x.title;
+      return [en ? `Scheduled task “${job}” is paused` : `La tarea «${job}» está pausada`, '/errores', 'pause_circle'];
+    }
+    case 'cron_error': return [en ? `Task “${x.title}” catches an error and carries on` : `La tarea «${x.title}» atrapa un error y sigue`, '/errores', 'bug_report'];
+    case 'mail': return [en ? 'An email with a deadline hasn’t gone out in 3 days: write by hand if needed' : x.title, '/', 'mail'];
+    case 'backup': return [en ? 'Weekly backup: none in 8 days, or the last one is untested' : x.title, '/', 'backup'];
     default: return [x.title, '/', 'warning'];
   }
 }
