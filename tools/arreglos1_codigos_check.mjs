@@ -120,13 +120,19 @@ async function prueba(nav, t, vp) {
     // 1. «Tus códigos»
     await p.goto(`${BASE}/cuenta/codigos`, { waitUntil: 'networkidle' });
     await p.waitForSelector('.olist');
+    // A-153 (C49): arriba solo lo de hoy; las reservas de otro día, en
+    // «Próximos», plegado (con lo de hoy, cerrado) y con cuántos hay.
+    const cerrado = await p.locator('main, body').first().innerText();
+    ok(cerrado.indexOf('Flash que caduca ya') > 0 && !cerrado.includes('Reserva de pasado mañana'), `${t} 1. «Para usar», solo lo de hoy`);
+    ok(await p.locator('#plegado-proximos:not([open]) .plegado-n').innerText() === '2', `${t} 1. «Próximos» plegado, con 2`);
+    await p.click('#plegado-proximos > summary');
     const txt = await p.locator('main, body').first().innerText();
     const iFlash = txt.indexOf('Flash que caduca ya');
     const iPasado = txt.indexOf('Reserva de pasado mañana');
     const iConc = txt.indexOf('Concierto de la semana que viene');
-    const iRegalo = txt.indexOf('Regalos y cupones');
-    ok(iFlash > 0 && iFlash < iPasado && iPasado < iConc, `${t} 1. «Para usar» por lo que toca antes`);
-    ok(iRegalo > iConc, `${t} 1. «Para usar» antes que los regalos`);
+    const iRegalo = txt.indexOf('Regalos y premios');
+    ok(iFlash > 0 && iFlash < iPasado && iPasado < iConc, `${t} 1. «Para usar» y «Próximos» por lo que toca antes`);
+    ok(iRegalo < 0 || iRegalo > iConc, `${t} 1. «Para usar» antes que los regalos`);
     await foto('codigos', p);
     // 2. La píldora
     await p.goto(`${BASE}/cuenta`, { waitUntil: 'networkidle' });
@@ -135,6 +141,7 @@ async function prueba(nav, t, vp) {
     ok(/y 2 códigos más/.test(await p.locator('.arriba-codigo').getAttribute('aria-label')), `${t} 2. el lector lo dice`);
     // 3. «Tu código»
     await p.goto(`${BASE}/cuenta/codigos`, { waitUntil: 'networkidle' });
+    await p.click('#plegado-proximos > summary');
     await p.click(`a[href*="${OF(2)}"]`);
     await p.waitForSelector('.codigo-nav');
     ok(/Código 2 de 3/.test(await p.locator('.codigo-nav').innerText()), `${t} 3. «Código 2 de 3»`);

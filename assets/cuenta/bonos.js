@@ -208,4 +208,49 @@ RUTAS.bono = async ([id]) => {
     <p><button type="button" class="pill" id="bono-justificante">${ic('download')} ${esc(t('Descargar justificante'))}</button></p>
     <p class="muted nota">${esc(t('El bono lo vende y lo cumple el negocio, y lo pagaste allí. Klendar solo lleva la cuenta de los usos. Si tienes algún problema con él, habla con el negocio.'))}</p>`);
   $('#bono-justificante').addEventListener('click', () => bonoJustificante(p));
+  if (p.state === 'active') bonoNav(p.id);
 };
+
+/** Con dos o más bonos en uso: «‹ Bono 2 de 3 ›» con los puntos encima del
+ * bono, flechas con su nombre para el lector y deslizar de lado sobre él
+ * (A-150, B14; como `navCodigos` de «Tu código» y `PassSwitcher` de la app).
+ * Los en uso, en el orden de «Tarjetas y bonos». Sin red o con uno, nada. */
+async function bonoNav(id) {
+  let activos = [];
+  try {
+    activos = ((await llamar('my_passes', { p_part: 'active' })) || []).filter((x) => x.state === 'active');
+  } catch {
+    try { activos = ((await llamar('my_passes', {})) || []).filter((x) => x.state === 'active'); } catch { return; }
+  }
+  const i = activos.findIndex((x) => x.id === id);
+  const caja = $('.bono-caja');
+  // Ya se ha ido a otra pantalla mientras contestaba: nada.
+  if (activos.length < 2 || i < 0 || !caja || $('.codigo-nav')) return;
+  const ir = (j) => (j >= 0 && j < activos.length ? `bono/${encodeURIComponent(activos[j].id)}` : null);
+  const ant = ir(i - 1);
+  const sig = ir(i + 1);
+  const flecha = (ruta, icono, nombre) => (ruta
+    ? `<a class="pill icono" href="/cuenta/${ruta}" aria-label="${esc(nombre)}" title="${esc(nombre)}">${ic(icono)}</a>`
+    : `<span class="pill icono" aria-disabled="true" aria-label="${esc(nombre)}">${ic(icono)}</span>`);
+  const nav = document.createElement('nav');
+  nav.className = 'codigo-nav';
+  nav.setAttribute('aria-label', t('Bonos'));
+  nav.innerHTML = `${flecha(ant, 'chevron_left', t('Bono anterior'))}
+    <span class="codigo-nav-t"><b aria-live="polite">${esc(t('Bono {n} de {m}').replace('{n}', i + 1).replace('{m}', activos.length))}</b>
+      <span class="puntos" aria-hidden="true">${activos.slice(0, 8).map((_, k) => `<i${k === i ? ' class="si"' : ''}></i>`).join('')}</span></span>
+    ${flecha(sig, 'chevron_right', t('Bono siguiente'))}`;
+  $('h1', view)?.before(nav);
+  // Deslizar de lado sobre el bono: al siguiente (hacia la izquierda) o al anterior.
+  let x0 = null;
+  let y0 = null;
+  caja.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
+  caja.addEventListener('pointerup', (e) => {
+    if (x0 == null) return;
+    const dx = e.clientX - x0;
+    const dy = e.clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
+    const destino = dx < 0 ? sig : ant;
+    if (destino) irA(destino);
+  });
+}

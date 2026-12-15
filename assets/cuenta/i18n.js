@@ -1079,6 +1079,17 @@ const APP_EN = {
     "Solo cuentan algunas categorías": "Only some categories count",
     "Solo cuentan algunas publicaciones": "Only some publications count",
     "Cuentan todas las publicaciones": "Every publication counts",
+    // A-150 (C66): con las palabras de quien lo lee; B14: pasar de bono en bono
+    "Un sello con cada código que canjees aquí": "One stamp for every code you redeem here",
+    "Solo con las ofertas": "Only with offers",
+    "Solo con los eventos": "Only with events",
+    "Solo con algunas categorías": "Only with some categories",
+    "Solo con algunas ofertas y eventos": "Only with some offers and events",
+    "Bono {n} de {m}": "Pass {n} of {m}",
+    "Bono anterior": "Previous pass",
+    "Bono siguiente": "Next pass",
+    // A-153 (C49): «Tus códigos» plegado
+    "Regalos y premios": "Gifts and rewards",
     "También por visita con el QR del local": "Also per visit with the venue QR code",
     "Tarjeta de sellos": "Stamp card",
     // Exclusivas, mensajes de los negocios y regalo de cumpleaños

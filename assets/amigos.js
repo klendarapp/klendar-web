@@ -425,6 +425,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
 
   // ── Tus sellos en cada tarjeta del negocio ──────────────────────────────
   function misSellos(sb) {
+    // Con sesión, «Entra para ir sumando sellos» sobra (A-150, C45).
+    Array.prototype.forEach.call(document.querySelectorAll('.sellos-entra'), function (p) { p.remove(); });
     var biz = equipoEl && equipoEl.getAttribute('data-equipo-biz');
     if (!UUID.test(biz || '')) return;
     sb.rpc('stamp_cards_of', { p_business: biz }).then(function (r) {
@@ -442,6 +444,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
           : esc(T.missing(Math.max(0, g - n))));
         el.appendChild(document.createElement('br'));
         el.appendChild(linea);
+        // Una de las plegadas con el premio listo: a la vista (B13).
+        var mas = listo && el.closest && el.closest('details.sellos-mas');
+        if (mas) mas.open = true;
       });
     }, function () { /* sin red: la tarjeta tal cual */ });
   }

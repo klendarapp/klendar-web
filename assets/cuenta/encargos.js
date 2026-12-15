@@ -122,8 +122,13 @@ function encargosHtml(lista, quitar) {
       <span class="muted">${esc(p.business_name)} · ${esc(encargoDia(p.pickup_day))} · ${esc(p.slot_start)}–${esc(p.slot_end)}</span>
       <span>${esc(encargoEstado(p.status))}</span></span>
       ${ic(encargoVivo(p) ? 'qr_code_2' : 'chevron_right')}</a>`;
-  return `${seccionQuitable(EN ? 'Your pre-orders' : t('Tus encargos'), quitar && lista.some((p) => !encargoVivo(p)) ? 'preorders' : '')}
-    <div class="olist" id="codigosEncargos">${lista.map((p) => quitable(fila(p), p.id, quitar && !encargoVivo(p))).join('')}</div>`;
+  // Plegado, con cuántos hay; los que aún valen, primero (A-153, C49; como la app).
+  const orden = [...lista.filter(encargoVivo), ...lista.filter((p) => !encargoVivo(p))];
+  return plegadoHtml({
+    id: 'plegado-encargos', titulo: EN ? 'Your pre-orders' : t('Tus encargos'), n: lista.length,
+    tipo: quitar && lista.some((p) => !encargoVivo(p)) ? 'preorders' : '',
+    cuerpo: `<div class="olist" id="codigosEncargos">${orden.map((p) => quitable(fila(p), p.id, quitar && !encargoVivo(p))).join('')}</div>`,
+  });
 }
 
 RUTAS.encargo = async ([id]) => {

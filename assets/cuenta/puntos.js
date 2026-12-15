@@ -2,7 +2,7 @@
  * migraciones 20261299600000…20261299600030). Como la app:
  *
  * - `/cuenta/puntos`: tus puntos en cada negocio y los premios por usar
- *   («Tus puntos» de «Tus códigos»).
+ *   («Tus puntos» de «Tarjetas y bonos»).
  * - `/cuenta/puntos/<negocio>`: el saldo, cómo se ganan (por euro con el
  *   redondeo hacia abajo dicho, por visita una al día o por reserva a la que
  *   vas), la caducidad y lo próximo que caduca, el plazo si el negocio lo
@@ -12,7 +12,8 @@
  *   app (`/points/<negocio>`) llevan aquí.
  * - `/cuenta/puntos/<negocio>/<canje>`: el código del premio con su QR; pasa
  *   a «¡Canjeado!» al validarlo; «Ya no lo quiero» devuelve los puntos.
- * - En «Tus códigos» (`puntosCodigosHtml`) y al eliminar la cuenta
+ * - En «Tarjetas y bonos» (`puntosCodigosHtml`; antes en «Tus códigos»,
+ *   A-153, C49) y al eliminar la cuenta
  *   (`puntosBorrarLineas`), lo mismo que la app.
  *
  * Detrás de `app_config.loyalty_points`: apagado, nada. Sin las migraciones
@@ -113,7 +114,7 @@ RUTAS.puntos = async ([negocio, canje]) => {
   ]);
   const vivos = codigos.filter((c) => c.status === 'pending' && c.code);
   pinta(`
-    <p class="crumbs"><a href="/cuenta/codigos">${esc(t('Tus códigos'))}</a></p>
+    <p class="crumbs"><a href="/cuenta/tarjetas">${esc(t('Tarjetas y bonos'))}</a></p>
     <h1>${esc(t('Tus puntos'))}</h1>
     ${!saldos.length && !vivos.length ? pantallaVacia({
     icono: 'redeem',
@@ -148,7 +149,8 @@ function puntosFilaCodigo(c) {
       </span></a>`;
 }
 
-/** «Tus puntos» en «Tus códigos»: los premios por usar y un enlace a todo. */
+/** «Tus puntos» en «Tarjetas y bonos», junto a los sellos (antes en «Tus
+ * códigos»; A-153, C49): los premios por usar y un enlace a todo. */
 async function puntosCodigosHtml() {
   try {
     if (!(await puntosEncendidos())) return '';

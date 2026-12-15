@@ -3,8 +3,9 @@
 // - «Tu cuenta»: /cuenta/puntos con el saldo en cada negocio y los premios
 //   por usar; /cuenta/puntos/<negocio> con el saldo, cómo se ganan (euros
 //   enteros hacia abajo), los premios y «Canjear» (con su confirmación) y los
-//   movimientos; el código del premio con su QR y «Ya no lo quiero»; «Tus
-//   códigos» con «Tus puntos». Apagado o sin la migración: nada.
+//   movimientos; el código del premio con su QR y «Ya no lo quiero»;
+//   «Tarjetas y bonos» con «Tus puntos» (antes en «Tus códigos»; A-153, C49).
+//   Apagado o sin la migración: nada.
 // - Panel: /panel/puntos con la forma de ganarlos, el tope del día, los
 //   pendientes, los premios y las cifras; guardar llama a save_points_program;
 //   apagado, nada (ni la tarjeta en Fidelizar).
@@ -117,12 +118,15 @@ for (const lang of ['es', 'en']) {
         await p.locator('dialog.dialogo button[value=si]').click();
         await p.waitForTimeout(400);
         ok(anulados.length === 1 && anulados[0] === CLAIM, `${tag}: «Ya no lo quiero» devuelve los puntos`, JSON.stringify(anulados));
+        // En «Tarjetas y bonos», junto a los sellos (A-153, C49), y ya no en «Tus códigos».
+        texto = await abre('/cuenta/tarjetas');
+        ok(texto.includes(E('Tus puntos', 'Your points')), `${tag}: «Tarjetas y bonos» con «Tus puntos»`, texto);
         texto = await abre('/cuenta/codigos');
-        ok(texto.includes(E('Tus puntos', 'Your points')), `${tag}: «Tus códigos» con «Tus puntos»`, texto);
+        ok(!texto.includes(E('Tus puntos', 'Your points')), `${tag}: «Tus códigos» sin «Tus puntos»`, texto);
       } else {
         ok(texto.includes(E('Esto ya no está disponible.', 'This is no longer available.')), `${tag}: apagado, nada`, texto);
-        texto = await abre('/cuenta/codigos');
-        ok(!texto.includes(E('Tus puntos', 'Your points')), `${tag}: «Tus códigos» sin puntos`, texto);
+        texto = await abre('/cuenta/tarjetas');
+        ok(!texto.includes(E('Tus puntos', 'Your points')), `${tag}: «Tarjetas y bonos» sin puntos`, texto);
       }
       ok(await sinLado(p), `${tag}: sin desplazamiento de lado`);
       ok(errores.length === 0, `${tag}: sin errores`, errores.join(' | '));

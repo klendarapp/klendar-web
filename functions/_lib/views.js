@@ -1120,9 +1120,12 @@ export async function businessPage(param, lang, search = '') {
         passesNote: 'Se compran y se pagan en el local. Allí te los cargan con tu QR de cliente, en «Tarjetas y bonos».',
         stampsBody: (n, r) => `${n} sellos: «${r}»`,
         stampsNote: 'Cada canje que cuenta deja un sello, como mucho uno al día por tarjeta, y la app lleva la cuenta.',
-        stampsAll: 'Cuentan todas las publicaciones', stampsFlash: 'Solo cuentan las ofertas', stampsEvents: 'Solo cuentan los eventos',
-        stampsSomeCats: 'Solo cuentan algunas categorías', stampsSomeOffers: 'Solo cuentan algunas publicaciones',
-        stampsOnly: (l) => `Solo cuentan: ${l}`, stampsMore: (l, n) => `${l} y ${n} más`,
+        // Con las palabras de quien lo lee (A-150, C66; antes «Cuentan todas
+        // las publicaciones», que es como lo dice el negocio). Como la app.
+        stampsAll: 'Un sello con cada código que canjees aquí', stampsFlash: 'Solo con las ofertas', stampsEvents: 'Solo con los eventos',
+        stampsSomeCats: 'Solo con algunas categorías', stampsSomeOffers: 'Solo con algunas ofertas y eventos',
+        stampsOnly: (l) => `Solo con: ${l}`, stampsMore: (l, n) => `${l} y ${n} más`,
+        stampsSeeAll: (n) => `Ver las ${n} tarjetas`, stampsSignIn: 'Entra para ir sumando sellos',
         stampsByVisit: 'También por visita con el QR del local',
         stampsNoteVisit: 'Cada canje que cuenta deja un sello, y también escanear el QR del local si la tarjeta lo dice: como mucho uno al día por tarjeta. La app lleva la cuenta.',
         hours: 'Horario', kitchen: 'Cocina', closed: 'Cerrado', today: 'hoy',
@@ -1176,9 +1179,10 @@ export async function businessPage(param, lang, search = '') {
         passesNote: 'You buy and pay for them at the venue. They’re loaded onto your customer QR there, in “Stamp cards and passes”.',
         stampsBody: (n, r) => `${n} stamps: “${r}”`,
         stampsNote: 'Each redemption that counts earns a stamp (at most one a day per card), and the app keeps count.',
-        stampsAll: 'Every publication counts', stampsFlash: 'Only offers count', stampsEvents: 'Only events count',
-        stampsSomeCats: 'Only some categories count', stampsSomeOffers: 'Only some publications count',
-        stampsOnly: (l) => `Only these count: ${l}`, stampsMore: (l, n) => `${l} and ${n} more`,
+        stampsAll: 'One stamp for every code you redeem here', stampsFlash: 'Only with offers', stampsEvents: 'Only with events',
+        stampsSomeCats: 'Only with some categories', stampsSomeOffers: 'Only with some offers and events',
+        stampsOnly: (l) => `Only with: ${l}`, stampsMore: (l, n) => `${l} and ${n} more`,
+        stampsSeeAll: (n) => `See all ${n} cards`, stampsSignIn: 'Log in to start collecting stamps',
         stampsByVisit: 'Also per visit with the venue QR code',
         stampsNoteVisit: 'Each redemption that counts earns a stamp, and so does scanning the venue QR code when the card says so: at most one a day per card. The app keeps count.',
         hours: 'Opening hours', kitchen: 'Kitchen', closed: 'Closed', today: 'today',
@@ -1658,9 +1662,19 @@ ${traducir(lang, `business:${b.id}`, '')}${ver === 'preguntas' ? `\n${PREGUNTAS_
       ${grupoHtml}
       ${partidos}
       ${sorteosHtml}
-      ${sellos.length ? `<h2>${sellos.length > 1 ? S.stampsMany : S.stamps}</h2>
-        ${sellos.map((c) => `<p class="callout"${isUuid(c.id) ? ` data-tarjeta="${c.id}"` : ''}>${mismoNombre(c.name) ? '' : `<b>${esc(c.name)}</b> · `}${esc(S.stampsBody(c.goal, c.reward))}<br><small>${esc(queSellaTarjeta(c, S, en))}</small></p>`).join('')}
-        <p class="muted">${esc(sellos.some((c) => c.by_visit) ? S.stampsNoteVisit : S.stampsNote)}</p>` : ''}
+      ${sellos.length ? (() => {
+    // Con tres o más (hasta 5), las dos primeras y «Ver las N tarjetas»
+    // plegado (A-150, B13; como la app). Sin sesión, «Entra para ir sumando
+    // sellos» (C45); con ella, /assets/amigos.js lo cambia por tus sellos.
+    const tarjeta = (c) => `<p class="callout"${isUuid(c.id) ? ` data-tarjeta="${c.id}"` : ''}>${mismoNombre(c.name) ? '' : `<b>${esc(c.name)}</b> · `}${esc(S.stampsBody(c.goal, c.reward))}<br><small>${esc(queSellaTarjeta(c, S, en))}</small></p>`;
+    const primeras = sellos.length > 2 ? sellos.slice(0, 2) : sellos;
+    const resto = sellos.length > 2 ? sellos.slice(2) : [];
+    return `<h2>${sellos.length > 1 ? S.stampsMany : S.stamps}</h2>
+        ${primeras.map(tarjeta).join('')}
+        ${resto.length ? `<details class="sellos-mas" id="sellos-mas"><summary class="pill">${esc(S.stampsSeeAll(sellos.length))}</summary>${resto.map(tarjeta).join('')}</details>` : ''}
+        <p class="muted">${esc(sellos.some((c) => c.by_visit) ? S.stampsNoteVisit : S.stampsNote)}</p>
+        <p class="sellos-entra"><a class="pill" href="${cuenta(lang, 'tarjetas')}" rel="nofollow">${esc(S.stampsSignIn)}</a></p>`;
+  })() : ''}
       ${(bonosVenta || []).length ? `<h2>${esc(S.passes)}</h2>
         ${bonosVenta.map((t) => `<p class="callout"><b>${esc(t.name)}</b> · ${esc([S.passUses(t.uses), money(t.price_cents, t.currency || 'EUR', lang),
     t.valid_months ? S.passMonths(Math.max(3, Number(t.valid_months))) : S.passNoExpiry, t.all_venues ? S.passAll : ''].filter(Boolean).join(' · '))}${t.includes ? `<br><small>${esc(t.includes)}</small>` : ''}</p>`).join('')}

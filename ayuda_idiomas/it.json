@@ -209,8 +209,8 @@
   },
   "regalo-cumpleanos": {
    "q": "C’è un regalo di compleanno?",
-   "a": "Se un’attività che hai tra i preferiti lo offre, sì: il giorno del tuo compleanno, dalle 9:00, ti arrivano un avviso e un codice regalo, che trovi in I tuoi codici → «Regali e coupon» e mostri nel locale. Uno all’anno per attività, e vale per i giorni indicati dall’attività. Devi avere la tua data di nascita nel profilo e l’attività tra i preferiti già prima di quel giorno. Se disattivi «Regalo di compleanno» in Impostazioni → Notifiche, non ti arriva.",
-   "v": "43e82f8bcd"
+   "a": "Se un’attività che hai tra i preferiti lo offre, sì: il giorno del tuo compleanno, dalle 9:00, ti arrivano un avviso e un codice regalo, che trovi in I tuoi codici → «Regali e premi» e mostri nel locale. Uno all’anno per attività, e vale per i giorni indicati dall’attività. Devi avere la tua data di nascita nel profilo e l’attività tra i preferiti già prima di quel giorno. Se disattivi «Regalo di compleanno» in Impostazioni → Notifiche, non ti arriva.",
+   "v": "76b9704f47"
   },
   "alta-negocio": {
    "q": "Ho un’attività, come mi registro?",
@@ -331,8 +331,8 @@
   },
   "bonos-negocio": {
    "q": "Cos’è un carnet?",
-   "a": "Un pacchetto di più utilizzi che vendi nel tuo locale, come «10 caffè» o «5 lezioni». Lo crei in La mia attività → «Carnet» (anche nel <a href=\"/panel\">pannello web</a>) con i suoi utilizzi, la sua scadenza (o senza scadenza) e le sue condizioni. Lo incassi tu nel locale, come sempre: Klendar non incassa nulla e tiene solo il conto degli utilizzi. Per caricarlo o scalare un utilizzo, scansiona con «Convalida codici» il QR cliente della persona (lo trova in Tessere e carnet). Ogni vendita e ogni utilizzo si possono annullare entro 10 minuti. Se metti in pausa o togli un carnet, non si vende più, ma quelli venduti restano validi e devi onorarli.",
-   "v": "8e525a2638"
+   "a": "Un pacchetto di più utilizzi che vendi nel tuo locale, come «10 caffè» o «5 lezioni». Lo crei in La mia attività → «Carnet» (anche nel <a href=\"/panel\">pannello web</a>) con i suoi utilizzi, la sua scadenza (o senza scadenza) e le sue condizioni. Lo incassi tu nel locale, come sempre: Klendar non incassa nulla e tiene solo il conto degli utilizzi. Per caricarlo o scalare un utilizzo, scansiona con «Convalida codici» il QR cliente della persona (lo trova in Tessere e carnet). Se non puoi scansionarlo (per esempio da un computer senza fotocamera), usa «Dare sul momento» → «Un utilizzo di un carnet»: la persona scansiona il tuo QR e accetta. Ogni vendita e ogni utilizzo si possono annullare entro 10 minuti. Se metti in pausa o togli un carnet, non si vende più, ma quelli venduti restano validi e devi onorarli.",
+   "v": "41b6b60171"
   },
   "cupon-proxima-visita": {
    "q": "Cos’è il coupon per la prossima visita?",
@@ -398,7 +398,7 @@
   },
   "puntos": {
    "q": "Come funzionano i punti?",
-   "a": "Alcuni locali danno punti: per quello che spendi (in euro interi, arrotondati per difetto), per ogni visita (una al giorno) o per ogni prenotazione a cui vai. Li trovi nella scheda del locale e in «I tuoi codici» (sul sito, in «Il tuo account» → I tuoi punti), con tutti i movimenti. Per usarli, scegli un premio e tocca «Riscattare»: ti diamo un codice da mostrare nel locale entro 30 giorni; se non lo usi o tocchi «Non lo voglio più», ti restituiamo i punti. Ogni locale decide se scadono, e ti avvisiamo prima. Non sono denaro, non si possono passare ad altri e si perdono se elimini l’account.",
+   "a": "Alcuni locali danno punti: per quello che spendi (in euro interi, arrotondati per difetto), per ogni visita (una al giorno) o per ogni prenotazione a cui vai. Li trovi nella scheda del locale e in Account → «Tessere e carnet», accanto ai tuoi timbri, con tutti i movimenti. Per usarli, scegli un premio e tocca «Riscattare»: ti diamo un codice da mostrare nel locale entro 30 giorni; se non lo usi o tocchi «Non lo voglio più», ti restituiamo i punti. Ogni locale decide se scadono, e ti avvisiamo prima. Non sono denaro, non si possono passare ad altri e si perdono se elimini l’account.",
    "v": "a81efc0ea1"
   },
   "puntos-negocio": {

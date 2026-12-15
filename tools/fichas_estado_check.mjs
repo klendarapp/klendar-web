@@ -34,6 +34,8 @@ const VIVA = 'a1000000-0000-4000-8000-0000000097c1';
 const AGOTADA = 'a1000000-0000-4000-8000-0000000097c2';
 const EVENTO = 'a1000000-0000-4000-8000-0000000097c3';
 const TARJETA = 'c1000000-0000-4000-8000-0000000097c1';
+const TARJETA2 = 'c1000000-0000-4000-8000-0000000097c2';
+const TARJETA3 = 'c1000000-0000-4000-8000-0000000097c3';
 let fallos = 0;
 const ok = (c, m) => { if (!c) { fallos++; console.log('FALLO:', m); } else console.log('ok:', m); };
 
@@ -82,7 +84,12 @@ function supabaseFicha() {
           is_verified: true, redemptions_total: 12, member_since: '2026-01-01T00:00:00Z', time_zone: 'Europe/Madrid',
           description: 'Un bar de prueba.', closed_indefinitely: false, social: {}, rating: null, ratings: 0 }]);
       }
-      if (p === '/rest/v1/rpc/stamp_cards_of') return json([{ id: TARJETA, name: 'Cafés', goal: 10, card_goal: 10, reward: 'Un café', applies_to: 'all', stamps: 0 }]);
+      // Tres tarjetas: las dos primeras y «Ver las 3 tarjetas» (A-150, B13).
+      if (p === '/rest/v1/rpc/stamp_cards_of') {
+        return json([{ id: TARJETA, name: 'Cafés', goal: 10, card_goal: 10, reward: 'Un café', applies_to: 'all', stamps: 0 },
+          { id: TARJETA2, name: 'Tostadas', goal: 5, card_goal: 5, reward: 'Una tostada', applies_to: 'all', stamps: 0 },
+          { id: TARJETA3, name: 'Copas', goal: 4, card_goal: 4, reward: 'Una copa', applies_to: 'future_event', stamps: 0 }]);
+      }
       if (p === '/rest/v1/rpc/resolve_business_slug') return json([{ id: BIZ, slug: 'bar-sonda-madrid' }]);
       if (p.startsWith('/rest/v1/rpc/')) return json([]);
       return json([]);
@@ -106,7 +113,12 @@ function supabaseNavegador(estado) {
       if (fn === 'offer_detail') return json([{ ...OFERTAS[body.p_id], ...(estado.oferta || {}) }]);
       if (fn === 'my_waitlist_status') return json(estado.espera || null);
       if (fn === 'offer_friends') return json({ ok: true, visible: true, going: false, friends: [], invites: [] });
-      if (fn === 'stamp_cards_of') return json([{ id: TARJETA, name: 'Cafés', goal: 10, reward: 'Un café', stamps: 3 }]);
+      // La tercera (plegada), con el premio listo: se abre sola (B13).
+      if (fn === 'stamp_cards_of') {
+        return json([{ id: TARJETA, name: 'Cafés', goal: 10, reward: 'Un café', stamps: 3 },
+          { id: TARJETA2, name: 'Tostadas', goal: 5, reward: 'Una tostada', stamps: 1 },
+          { id: TARJETA3, name: 'Copas', goal: 4, reward: 'Una copa', stamps: 4 }]);
+      }
       if (fn === 'my_blocks') return json({ blocks: [] });
       return json([]);
     }
@@ -197,6 +209,14 @@ async function negocio(nav, nombre, t, vp) {
   const txt = await p.locator('.detail').innerText();
   ok(/Comprobado por Klendar/.test(txt) && /12 canjes hasta ahora/.test(txt), `${tag} b/: «Comprobado por Klendar» y «12 canjes hasta ahora»`);
   ok(/Sin valoraciones todavía/.test(txt), `${tag} b/: «Sin valoraciones todavía»`);
+  // A-150 (C45): sin sesión, la tarjeta no es tuya todavía.
+  ok(/Entra para ir sumando sellos/.test(txt), `${tag} b/: «Entra para ir sumando sellos»`);
+  // B13: con tres, las dos primeras y «Ver las 3 tarjetas», plegado. C66: con
+  // las palabras de quien lo lee.
+  ok(await p.locator('details.sellos-mas:not([open])').count() === 1 && /Ver las 3 tarjetas/.test(await p.locator('details.sellos-mas > summary').innerText()), `${tag} b/: «Ver las 3 tarjetas», plegado`);
+  ok(/Un sello con cada código que canjees aquí/.test(txt) && !/Cuentan todas/.test(txt), `${tag} b/: «Un sello con cada código que canjees aquí»`);
+  await p.click('details.sellos-mas > summary');
+  ok(/Solo con los eventos/.test(await p.locator(`[data-tarjeta="${TARJETA3}"]`).innerText()), `${tag} b/: abierto, la tercera con «Solo con los eventos»`);
   ok(await p.locator('[data-compartir]').count() === 1 && await p.locator('.toques a', { hasText: 'Cómo llegar' }).count() === 1, `${tag} b/: «Compartir» y «Cómo llegar»`);
   ok(/Escribir una reseña/.test(await p.locator('[data-opinar]').innerText()), `${tag} b/: «Escribir una reseña»`);
   await p.screenshot({ path: `${OUT}/web-b-sin-sesion-${nombre}-${t}.png`, fullPage: true });
@@ -208,6 +228,8 @@ async function negocio(nav, nombre, t, vp) {
   await p.waitForSelector('.sellos-mios', { timeout: 8000 }).catch(() => {});
   ok(/Editar mi reseña/.test(await p.locator('[data-opinar]').innerText()), `${tag} b/ con sesión: «Editar mi reseña»`);
   ok(/3 de 10 sellos · Te faltan 7 sellos/.test(await p.locator(`[data-tarjeta="${TARJETA}"]`).innerText()), `${tag} b/ con sesión: «3 de 10 sellos · Te faltan 7 sellos»`);
+  ok(await p.locator('.sellos-entra').count() === 0, `${tag} b/ con sesión: sin «Entra para ir sumando sellos»`);
+  ok(await p.locator('details.sellos-mas[open]').count() === 1, `${tag} b/ con sesión: la plegada con el premio listo, a la vista`);
   await p.locator(`[data-tarjeta="${TARJETA}"]`).scrollIntoViewIfNeeded();
   await p.screenshot({ path: `${OUT}/web-b-con-sesion-${nombre}-${t}.png`, fullPage: false });
   ok(errores.length === 0, `${tag} b/ con sesión sin errores ${errores.join(' | ')}`);

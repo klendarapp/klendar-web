@@ -209,8 +209,8 @@
   },
   "regalo-cumpleanos": {
    "q": "Ba al dago urtebetetze-oparirik?",
-   "a": "Gogokoetan duzun negozio batek eskaintzen badu, bai: zure urtebetetze egunean, 9:00etatik aurrera, abisu bat eta opari-kode bat iristen zaizkizu; Zure kodeak → «Opariak eta kupoiak» atalean dituzu, eta lokalean erakusten duzu. Bat urtean negozio bakoitzeko, eta negozioak esaten dituen egunetan balio du. Zure jaiotze-data profilean eta negozioa gogokoetan izan behar dituzu egun hori baino lehenagotik. Ezarpenak → Jakinarazpenak atalean «Urtebetetze-oparia» itzaltzen baduzu, ez zaizu iristen.",
-   "v": "43e82f8bcd"
+   "a": "Gogokoetan duzun negozio batek eskaintzen badu, bai: zure urtebetetze egunean, 9:00etatik aurrera, abisu bat eta opari-kode bat iristen zaizkizu; Zure kodeak → «Opariak eta sariak» atalean dituzu, eta lokalean erakusten duzu. Bat urtean negozio bakoitzeko, eta negozioak esaten dituen egunetan balio du. Zure jaiotze-data profilean eta negozioa gogokoetan izan behar dituzu egun hori baino lehenagotik. Ezarpenak → Jakinarazpenak atalean «Urtebetetze-oparia» itzaltzen baduzu, ez zaizu iristen.",
+   "v": "76b9704f47"
   },
   "alta-negocio": {
    "q": "Negozio bat naiz: nola erregistratzen naiz?",
@@ -331,8 +331,8 @@
   },
   "bonos-negocio": {
    "q": "Zer da bonu bat?",
-   "a": "Zure lokalean saltzen duzun hainbat erabilerako pakete bat, «10 kafe» edo «5 klase» bezalakoa. Nire negozioa → «Bonuak» atalean sortzen duzu (baita <a href=\"/panel\">web-panelean</a> ere), erabilerekin, iraungitze-datarekin (edo iraungitzerik gabe) eta baldintzekin. Zuk kobratzen duzu lokalean, beti bezala: Klendarrek ez du ezer kobratzen, eta erabileren kontua bakarrik eramaten du. Kargatzeko edo erabilera bat deskontatzeko, eskaneatu «Balidatu kodeak» aukerarekin pertsonaren bezero-QRa (Txartelak eta bonuak atalean du). Salmenta eta erabilera bakoitza 10 minutuz desegin daitezke. Bonu bat pausatzen edo kentzen baduzu, ez da gehiago saltzen, baina saldutakoek balio dute oraindik, eta bete egin behar dituzu.",
-   "v": "8e525a2638"
+   "a": "Zure lokalean saltzen duzun hainbat erabilerako pakete bat, «10 kafe» edo «5 klase» bezalakoa. Nire negozioa → «Bonuak» atalean sortzen duzu (baita <a href=\"/panel\">web-panelean</a> ere), erabilerekin, iraungitze-datarekin (edo iraungitzerik gabe) eta baldintzekin. Zuk kobratzen duzu lokalean, beti bezala: Klendarrek ez du ezer kobratzen, eta erabileren kontua bakarrik eramaten du. Kargatzeko edo erabilera bat deskontatzeko, eskaneatu «Balidatu kodeak» aukerarekin pertsonaren bezero-QRa (Txartelak eta bonuak atalean du). Ezin baduzu eskaneatu (adibidez, kamerarik gabeko ordenagailu batetik), erabili «Une horretan eman» → «Bonu baten erabilera bat»: pertsonak zure QRa eskaneatu eta onartzen du. Salmenta eta erabilera bakoitza 10 minutuz desegin daitezke. Bonu bat pausatzen edo kentzen baduzu, ez da gehiago saltzen, baina saldutakoek balio dute oraindik, eta bete egin behar dituzu.",
+   "v": "41b6b60171"
   },
   "cupon-proxima-visita": {
    "q": "Zer da hurrengo bisitarako kupoia?",
@@ -398,7 +398,7 @@
   },
   "puntos": {
    "q": "Nola dabiltza puntuak?",
-   "a": "Negozio batzuek puntuak ematen dituzte: gastatzen duzunagatik (euro osoetan, beherantz), bisita bakoitzeko (bat egunean) edo joaten zaren erreserba bakoitzeko. Negozioaren fitxan eta «Zure kodeak» atalean dituzu (webean, «Zure kontua» → Zure puntuak), mugimendu guztiekin. Erabiltzeko, aukeratu sari bat eta sakatu «Trukatu»: kode bat emango dizugu lokalean 30 egunez erakusteko; erabiltzen ez baduzu edo «Ez dut nahi jada» sakatzen baduzu, puntuak itzuliko dizkizugu. Negozio bakoitzak erabakitzen du iraungitzen diren ala ez, eta lehenago abisatuko dizugu. Ez dira dirua, ezin zaizkio beste bati pasatu eta galdu egiten dira kontua ezabatzen baduzu.",
+   "a": "Negozio batzuek puntuak ematen dituzte: gastatzen duzunagatik (euro osoetan, beherantz), bisita bakoitzeko (bat egunean) edo joaten zaren erreserba bakoitzeko. Negozioaren fitxan eta Kontua → «Txartelak eta bonuak» atalean dituzu, zure zigiluen ondoan, mugimendu guztiekin. Erabiltzeko, aukeratu sari bat eta sakatu «Trukatu»: kode bat emango dizugu lokalean 30 egunez erakusteko; erabiltzen ez baduzu edo «Ez dut nahi jada» sakatzen baduzu, puntuak itzuliko dizkizugu. Negozio bakoitzak erabakitzen du iraungitzen diren ala ez, eta lehenago abisatuko dizugu. Ez dira dirua, ezin zaizkio beste bati pasatu eta galdu egiten dira kontua ezabatzen baduzu.",
    "v": "a81efc0ea1"
   },
   "puntos-negocio": {

@@ -41,10 +41,11 @@ ok('1. la ficha pide preorder_menu y lleva a encargar', ficha.includes('/rest/v1
 const ini = cuenta.indexOf('function encargosHtml(');
 const fin = cuenta.indexOf('\n}\n', ini) + 2;
 const piezas = cuenta.slice(cuenta.indexOf('const ENCARGO_ESTADO'), cuenta.indexOf('/** «Tus encargos»'));
-const html = new Function('EN', 't', 'esc', 'ic', 'pre', 'LOC', 'seccionQuitable', 'quitable',
+// Plegado en «Tus códigos» (A-153, C49): `plegadoHtml` de app.js.
+const html = new Function('EN', 't', 'esc', 'ic', 'pre', 'LOC', 'plegadoHtml', 'quitable',
   `${piezas}\n${cuenta.slice(ini, fin)}; return encargosHtml;`)(
   false, (x) => x, (s) => String(s), (n) => `<i>${n}</i>`, '', 'es-ES',
-  (titulo, tipo) => `<h2 data-tipo="${tipo}">${titulo}</h2>`,
+  ({ titulo, n, tipo, cuerpo }) => `<details><summary data-tipo="${tipo}">${titulo} ${n}</summary>${cuerpo}</details>`,
   (h, id, si) => (si ? `<div class="quitable" data-id="${id}">${h}</div>` : h))([
   { id: 'a', status: 'accepted', quantity: 2, item_name: 'Tarta', business_name: 'Obrador', pickup_day: '2026-11-21', slot_start: '10:00', slot_end: '13:00' },
   { id: 'b', status: 'picked_up', quantity: 1, item_name: 'Ramo', business_name: 'Flores', pickup_day: '2026-11-10', slot_start: '09:00', slot_end: '12:00' },
@@ -74,9 +75,9 @@ ok('4. la tarjeta en «Más herramientas»', herr.includes("herrSi(o, 'preorders
 ok('4. la hoja de cierre con los encargos', panelJs.includes("rpc('closure_preorders'") && panelJs.includes("rpc('cancel_closure_preorders'"));
 
 // 5. Varios productos en un encargo (migración 20261299500000 de la app).
-const html2 = new Function('EN', 't', 'esc', 'ic', 'pre', 'LOC', 'seccionQuitable', 'quitable',
+const html2 = new Function('EN', 't', 'esc', 'ic', 'pre', 'LOC', 'plegadoHtml', 'quitable',
   `${piezas}\n${cuenta.slice(ini, fin)}; return [encargosHtml, encargoLineasHtml, encargoTotal, encargoLineas];`)(
-  false, (x) => x, (s) => String(s), (n) => `<i>${n}</i>`, '', 'es-ES', () => '', (h) => h);
+  false, (x) => x, (s) => String(s), (n) => `<i>${n}</i>`, '', 'es-ES', ({ cuerpo }) => cuerpo, (h) => h);
 const multi = { id: 'm', status: 'pending', quantity: 1, item_name: 'Tarta, 2 × Bandeja', business_name: 'Obrador',
   pickup_day: '2026-12-21', slot_start: '09:00', slot_end: '13:00',
   lines: [{ item_name: 'Tarta', quantity: 1, price_from_cents: 1800, options: [{ group: 'Tamaño', value: 'Grande' }] },

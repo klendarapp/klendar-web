@@ -1,5 +1,5 @@
 {
- "version": "457b58754db2",
+ "version": "fccdc00cd1ce",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -304,7 +304,7 @@
     "q": "¿Hay regalo de cumpleaños?",
     "a": [
      {
-      "t": "Si un negocio que tienes en favoritos lo ofrece, sí: el día de tu cumpleaños, a partir de las 9:00, te llega un aviso y un código de regalo, que tienes en Tus códigos → «Regalos y cupones» y enseñas en el local. Uno al año por negocio, y vale los días que diga el negocio. Hace falta tener tu fecha de nacimiento en el perfil y el negocio en favoritos desde antes de ese día. Si apagas «Regalo de cumpleaños» en Ajustes → Notificaciones, no te llega."
+      "t": "Si un negocio que tienes en favoritos lo ofrece, sí: el día de tu cumpleaños, a partir de las 9:00, te llega un aviso y un código de regalo, que tienes en Tus códigos → «Regalos y premios» y enseñas en el local. Uno al año por negocio, y vale los días que diga el negocio. Hace falta tener tu fecha de nacimiento en el perfil y el negocio en favoritos desde antes de ese día. Si apagas «Regalo de cumpleaños» en Ajustes → Notificaciones, no te llega."
      }
     ]
    },
@@ -731,7 +731,7 @@
     "q": "¿Qué es un bono?",
     "a": [
      {
-      "t": "Un paquete de varios usos que vendes en tu local, como «10 cafés» o «5 clases». Lo creas en Mi negocio → «Bonos» (también en el panel web) con sus usos, su caducidad (o sin caducidad) y sus condiciones. Lo cobras tú en el local, como siempre: Klendar no cobra nada y solo lleva la cuenta de los usos. Para cargarlo o descontar un uso, escanea con «Validar códigos» el QR de cliente de la persona (lo tiene en Tarjetas y bonos). Cada venta y cada uso se pueden deshacer durante 10 minutos. Si pausas o quitas un bono, deja de venderse, pero los vendidos siguen valiendo y tienes que cumplirlos."
+      "t": "Un paquete de varios usos que vendes en tu local, como «10 cafés» o «5 clases». Lo creas en Mi negocio → «Bonos» (también en el panel web) con sus usos, su caducidad (o sin caducidad) y sus condiciones. Lo cobras tú en el local, como siempre: Klendar no cobra nada y solo lleva la cuenta de los usos. Para cargarlo o descontar un uso, escanea con «Validar códigos» el QR de cliente de la persona (lo tiene en Tarjetas y bonos). Si no puedes escanearlo (por ejemplo, desde un ordenador sin cámara), usa «Dar en el momento» → «Un uso de un bono»: la persona escanea tu QR y lo acepta. Cada venta y cada uso se pueden deshacer durante 10 minutos. Si pausas o quitas un bono, deja de venderse, pero los vendidos siguen valiendo y tienes que cumplirlos."
      }
     ]
    },
@@ -1116,7 +1116,7 @@
     "q": "Is there a birthday gift?",
     "a": [
      {
-      "t": "If a business in your favourites offers one, yes: on your birthday, from 9:00, you get an alert and a gift code, which you'll find in Your codes → “Gifts and coupons” and show at the venue. One a year per business, valid for the days the business chooses. You need your date of birth in your profile and the business in your favourites since before that day. If you turn off “Birthday gift” in Settings → Notifications, you won't get it."
+      "t": "If a business in your favourites offers one, yes: on your birthday, from 9:00, you get an alert and a gift code, which you'll find in Your codes → “Gifts and rewards” and show at the venue. One a year per business, valid for the days the business chooses. You need your date of birth in your profile and the business in your favourites since before that day. If you turn off “Birthday gift” in Settings → Notifications, you won't get it."
      }
     ]
    },
@@ -1543,7 +1543,7 @@
     "q": "What is a pass?",
     "a": [
      {
-      "t": "A bundle of several uses that you sell at your venue, like “10 coffees” or “5 classes”. You create it in My business → “Passes” (also on the web dashboard) with its uses, its expiry (or none) and its conditions. You charge for it at your venue, as always: Klendar charges nothing and only keeps count of the uses. To add one or take off a use, scan the person's customer QR code (they have it in Stamp cards and passes) with “Validate codes”. Each sale and each use can be undone for 10 minutes. If you pause or remove a pass, it stops being sold, but the ones already sold are still valid and you have to honour them."
+      "t": "A bundle of several uses that you sell at your venue, like “10 coffees” or “5 classes”. You create it in My business → “Passes” (also on the web dashboard) with its uses, its expiry (or none) and its conditions. You charge for it at your venue, as always: Klendar charges nothing and only keeps count of the uses. To add one or take off a use, scan the person's customer QR code (they have it in Stamp cards and passes) with “Validate codes”. If you cannot scan it (say, on a computer with no camera), use “Give on the spot” → “One use of a pass”: the person scans your QR code and accepts. Each sale and each use can be undone for 10 minutes. If you pause or remove a pass, it stops being sold, but the ones already sold are still valid and you have to honour them."
      }
     ]
    },
@@ -1928,7 +1928,7 @@
     "q": "Hi ha regal d'aniversari?",
     "a": [
      {
-      "t": "Si un negoci que tens als preferits l'ofereix, sí: el dia del teu aniversari, a partir de les 9:00, t'arriba un avís i un codi de regal, que tens a Els teus codis → «Regals i cupons» i ensenyes al local. Un a l'any per negoci, i val els dies que digui el negoci. Cal tenir la teva data de naixement al perfil i el negoci als preferits des d'abans d'aquell dia. Si desactives «Regal d'aniversari» a Configuració → Notificacions, no t'arriba."
+      "t": "Si un negoci que tens als preferits l'ofereix, sí: el dia del teu aniversari, a partir de les 9:00, t'arriba un avís i un codi de regal, que tens a Els teus codis → «Regals i premis» i ensenyes al local. Un a l'any per negoci, i val els dies que digui el negoci. Cal tenir la teva data de naixement al perfil i el negoci als preferits des d'abans d'aquell dia. Si desactives «Regal d'aniversari» a Configuració → Notificacions, no t'arriba."
      }
     ]
    },
@@ -2355,7 +2355,7 @@
     "q": "Què és un bo?",
     "a": [
      {
-      "t": "Un paquet de diversos usos que vens al teu local, com «10 cafès» o «5 classes». El crees a El meu negoci → «Bons» (també al tauler web) amb els seus usos, la seva caducitat (o sense caducitat) i les seves condicions. El cobres tu al local, com sempre: Klendar no cobra res i només porta el compte dels usos. Per carregar-lo o descomptar-ne un ús, escaneja amb «Valida codis» el QR de client de la persona (el té a Targetes i bons). Cada venda i cada ús es poden desfer durant 10 minuts. Si poses en pausa o retires un bo, deixa de vendre's, però els venuts continuen valent i els has de complir."
+      "t": "Un paquet de diversos usos que vens al teu local, com «10 cafès» o «5 classes». El crees a El meu negoci → «Bons» (també al tauler web) amb els seus usos, la seva caducitat (o sense caducitat) i les seves condicions. El cobres tu al local, com sempre: Klendar no cobra res i només porta el compte dels usos. Per carregar-lo o descomptar-ne un ús, escaneja amb «Valida codis» el QR de client de la persona (el té a Targetes i bons). Si no el pots escanejar (per exemple, des d’un ordinador sense càmera), fes servir «Donar al moment» → «Un ús d’un bo»: la persona escaneja el teu QR i l’accepta. Cada venda i cada ús es poden desfer durant 10 minuts. Si poses en pausa o retires un bo, deixa de vendre's, però els venuts continuen valent i els has de complir."
      }
     ]
    },
@@ -2740,7 +2740,7 @@
     "q": "Hai agasallo de aniversario?",
     "a": [
      {
-      "t": "Se un negocio que tes en favoritos o ofrece, si: o día do teu aniversario, a partir das 9:00, chégache un aviso e un código de agasallo, que tes en Os teus códigos → «Agasallos e cupóns» e ensinas no local. Un ao ano por negocio, e vale os días que diga o negocio. Fai falta ter a túa data de nacemento no perfil e o negocio en favoritos desde antes dese día. Se apagas «Agasallo de aniversario» en Axustes → Notificacións, non che chega."
+      "t": "Se un negocio que tes en favoritos o ofrece, si: o día do teu aniversario, a partir das 9:00, chégache un aviso e un código de agasallo, que tes en Os teus códigos → «Agasallos e premios» e ensinas no local. Un ao ano por negocio, e vale os días que diga o negocio. Fai falta ter a túa data de nacemento no perfil e o negocio en favoritos desde antes dese día. Se apagas «Agasallo de aniversario» en Axustes → Notificacións, non che chega."
      }
     ]
    },
@@ -3167,7 +3167,7 @@
     "q": "Que é un bono?",
     "a": [
      {
-      "t": "Un paquete de varios usos que vendes no teu local, como «10 cafés» ou «5 clases». Créalo en O meu negocio → «Bonos» (tamén no panel web) cos seus usos, a súa caducidade (ou sen caducidade) e as súas condicións. Cóbralo ti no local, coma sempre: Klendar non cobra nada e só leva a conta dos usos. Para cargalo ou descontar un uso, escanea con «Validar códigos» o QR de cliente da persoa (teno en Tarxetas e bonos). Cada venda e cada uso pódense desfacer durante 10 minutos. Se pausas ou quitas un bono, deixa de venderse, pero os vendidos seguen valendo e tes que cumprilos."
+      "t": "Un paquete de varios usos que vendes no teu local, como «10 cafés» ou «5 clases». Créalo en O meu negocio → «Bonos» (tamén no panel web) cos seus usos, a súa caducidade (ou sen caducidade) e as súas condicións. Cóbralo ti no local, coma sempre: Klendar non cobra nada e só leva a conta dos usos. Para cargalo ou descontar un uso, escanea con «Validar códigos» o QR de cliente da persoa (teno en Tarxetas e bonos). Se non podes escanealo (por exemplo, desde un ordenador sen cámara), usa «Dar no momento» → «Un uso dun bono»: a persoa escanea o teu QR e acéptao. Cada venda e cada uso pódense desfacer durante 10 minutos. Se pausas ou quitas un bono, deixa de venderse, pero os vendidos seguen valendo e tes que cumprilos."
      }
     ]
    },
@@ -3552,7 +3552,7 @@
     "q": "Ba al dago urtebetetze-oparirik?",
     "a": [
      {
-      "t": "Gogokoetan duzun negozio batek eskaintzen badu, bai: zure urtebetetze egunean, 9:00etatik aurrera, abisu bat eta opari-kode bat iristen zaizkizu; Zure kodeak → «Opariak eta kupoiak» atalean dituzu, eta lokalean erakusten duzu. Bat urtean negozio bakoitzeko, eta negozioak esaten dituen egunetan balio du. Zure jaiotze-data profilean eta negozioa gogokoetan izan behar dituzu egun hori baino lehenagotik. Ezarpenak → Jakinarazpenak atalean «Urtebetetze-oparia» itzaltzen baduzu, ez zaizu iristen."
+      "t": "Gogokoetan duzun negozio batek eskaintzen badu, bai: zure urtebetetze egunean, 9:00etatik aurrera, abisu bat eta opari-kode bat iristen zaizkizu; Zure kodeak → «Opariak eta sariak» atalean dituzu, eta lokalean erakusten duzu. Bat urtean negozio bakoitzeko, eta negozioak esaten dituen egunetan balio du. Zure jaiotze-data profilean eta negozioa gogokoetan izan behar dituzu egun hori baino lehenagotik. Ezarpenak → Jakinarazpenak atalean «Urtebetetze-oparia» itzaltzen baduzu, ez zaizu iristen."
      }
     ]
    },
@@ -3979,7 +3979,7 @@
     "q": "Zer da bonu bat?",
     "a": [
      {
-      "t": "Zure lokalean saltzen duzun hainbat erabilerako pakete bat, «10 kafe» edo «5 klase» bezalakoa. Nire negozioa → «Bonuak» atalean sortzen duzu (baita web-panelean ere), erabilerekin, iraungitze-datarekin (edo iraungitzerik gabe) eta baldintzekin. Zuk kobratzen duzu lokalean, beti bezala: Klendarrek ez du ezer kobratzen, eta erabileren kontua bakarrik eramaten du. Kargatzeko edo erabilera bat deskontatzeko, eskaneatu «Balidatu kodeak» aukerarekin pertsonaren bezero-QRa (Txartelak eta bonuak atalean du). Salmenta eta erabilera bakoitza 10 minutuz desegin daitezke. Bonu bat pausatzen edo kentzen baduzu, ez da gehiago saltzen, baina saldutakoek balio dute oraindik, eta bete egin behar dituzu."
+      "t": "Zure lokalean saltzen duzun hainbat erabilerako pakete bat, «10 kafe» edo «5 klase» bezalakoa. Nire negozioa → «Bonuak» atalean sortzen duzu (baita web-panelean ere), erabilerekin, iraungitze-datarekin (edo iraungitzerik gabe) eta baldintzekin. Zuk kobratzen duzu lokalean, beti bezala: Klendarrek ez du ezer kobratzen, eta erabileren kontua bakarrik eramaten du. Kargatzeko edo erabilera bat deskontatzeko, eskaneatu «Balidatu kodeak» aukerarekin pertsonaren bezero-QRa (Txartelak eta bonuak atalean du). Ezin baduzu eskaneatu (adibidez, kamerarik gabeko ordenagailu batetik), erabili «Une horretan eman» → «Bonu baten erabilera bat»: pertsonak zure QRa eskaneatu eta onartzen du. Salmenta eta erabilera bakoitza 10 minutuz desegin daitezke. Bonu bat pausatzen edo kentzen baduzu, ez da gehiago saltzen, baina saldutakoek balio dute oraindik, eta bete egin behar dituzu."
      }
     ]
    },
@@ -4364,7 +4364,7 @@
     "q": "Y a-t-il un cadeau d’anniversaire ?",
     "a": [
      {
-      "t": "Si un établissement que tu as en favoris en propose un, oui : le jour de ton anniversaire, à partir de 9 h, tu reçois une alerte et un code cadeau, que tu trouves dans Tes codes → « Cadeaux et coupons » et que tu montres sur place. Un par an et par établissement, valable le nombre de jours fixé par l’établissement. Il faut que ta date de naissance soit dans ton profil et que l’établissement soit dans tes favoris avant ce jour-là. Si tu désactives « Cadeau d’anniversaire » dans Réglages → Notifications, tu ne le reçois pas."
+      "t": "Si un établissement que tu as en favoris en propose un, oui : le jour de ton anniversaire, à partir de 9 h, tu reçois une alerte et un code cadeau, que tu trouves dans Tes codes → « Cadeaux et récompenses » et que tu montres sur place. Un par an et par établissement, valable le nombre de jours fixé par l’établissement. Il faut que ta date de naissance soit dans ton profil et que l’établissement soit dans tes favoris avant ce jour-là. Si tu désactives « Cadeau d’anniversaire » dans Réglages → Notifications, tu ne le reçois pas."
      }
     ]
    },
@@ -4791,7 +4791,7 @@
     "q": "Qu’est-ce qu’un carnet ?",
     "a": [
      {
-      "t": "Un lot de plusieurs utilisations que tu vends dans ton établissement, comme « 10 cafés » ou « 5 cours ». Tu le crées dans Mon établissement → « Carnets » (aussi sur le tableau de bord web) avec ses utilisations, sa date d’expiration (ou sans expiration) et ses conditions. C’est toi qui l’encaisses sur place, comme d’habitude : Klendar ne facture rien et ne fait que tenir le compte des utilisations. Pour le charger ou décompter une utilisation, scanne avec « Valider les codes » le QR client de la personne (elle l’a dans Cartes et carnets). Chaque vente et chaque utilisation peuvent être annulées pendant 10 minutes. Si tu mets un carnet en pause ou le retires, il n’est plus vendu, mais ceux déjà vendus restent valables et tu dois les honorer."
+      "t": "Un lot de plusieurs utilisations que tu vends dans ton établissement, comme « 10 cafés » ou « 5 cours ». Tu le crées dans Mon établissement → « Carnets » (aussi sur le tableau de bord web) avec ses utilisations, sa date d’expiration (ou sans expiration) et ses conditions. C’est toi qui l’encaisses sur place, comme d’habitude : Klendar ne facture rien et ne fait que tenir le compte des utilisations. Pour le charger ou décompter une utilisation, scanne avec « Valider les codes » le QR client de la personne (elle l’a dans Cartes et carnets). Si tu ne peux pas le scanner (par exemple sur un ordinateur sans caméra), utilise « Offrir sur le moment » → « Une utilisation d’un carnet » : la personne scanne ton QR et accepte. Chaque vente et chaque utilisation peuvent être annulées pendant 10 minutes. Si tu mets un carnet en pause ou le retires, il n’est plus vendu, mais ceux déjà vendus restent valables et tu dois les honorer."
      }
     ]
    },
@@ -5176,7 +5176,7 @@
     "q": "Gibt es ein Geburtstagsgeschenk?",
     "a": [
      {
-      "t": "Ja, wenn ein Geschäft in deinen Favoriten eins anbietet: An deinem Geburtstag bekommst du ab 9:00 eine Mitteilung und einen Geschenkcode, den du unter Deine Codes → „Geschenke und Gutscheine“ findest und im Lokal zeigst. Eins pro Jahr und Geschäft, gültig so viele Tage, wie das Geschäft festlegt. Dafür muss dein Geburtsdatum im Profil stehen und das Geschäft schon vor diesem Tag in deinen Favoriten sein. Schaltest du „Geburtstagsgeschenk“ unter Einstellungen → Mitteilungen aus, bekommst du es nicht."
+      "t": "Ja, wenn ein Geschäft in deinen Favoriten eins anbietet: An deinem Geburtstag bekommst du ab 9:00 eine Mitteilung und einen Geschenkcode, den du unter Deine Codes → „Geschenke und Prämien“ findest und im Lokal zeigst. Eins pro Jahr und Geschäft, gültig so viele Tage, wie das Geschäft festlegt. Dafür muss dein Geburtsdatum im Profil stehen und das Geschäft schon vor diesem Tag in deinen Favoriten sein. Schaltest du „Geburtstagsgeschenk“ unter Einstellungen → Mitteilungen aus, bekommst du es nicht."
      }
     ]
    },
@@ -5603,7 +5603,7 @@
     "q": "Was ist eine Mehrfachkarte?",
     "a": [
      {
-      "t": "Ein Paket aus mehreren Nutzungen, das du in deinem Lokal verkaufst, etwa „10 Kaffees“ oder „5 Kurse“. Du erstellst sie unter Mein Geschäft → „Mehrfachkarten“ (auch im Web-Dashboard) mit Nutzungen, Ablaufdatum (oder ohne) und Bedingungen. Bezahlt wird bei dir im Lokal, wie immer: Klendar verlangt nichts und zählt nur die Nutzungen mit. Um sie aufzubuchen oder eine Nutzung abzuziehen, scann mit „Codes prüfen“ den Kunden-QR-Code der Person (sie hat ihn unter Stempel- und Mehrfachkarten). Jeder Verkauf und jede Nutzung lassen sich 10 Minuten lang rückgängig machen. Pausierst oder entfernst du eine Mehrfachkarte, wird sie nicht mehr verkauft, aber die bereits verkauften gelten weiter, und du musst sie annehmen."
+      "t": "Ein Paket aus mehreren Nutzungen, das du in deinem Lokal verkaufst, etwa „10 Kaffees“ oder „5 Kurse“. Du erstellst sie unter Mein Geschäft → „Mehrfachkarten“ (auch im Web-Dashboard) mit Nutzungen, Ablaufdatum (oder ohne) und Bedingungen. Bezahlt wird bei dir im Lokal, wie immer: Klendar verlangt nichts und zählt nur die Nutzungen mit. Um sie aufzubuchen oder eine Nutzung abzuziehen, scann mit „Codes prüfen“ den Kunden-QR-Code der Person (sie hat ihn unter Stempel- und Mehrfachkarten). Kannst du ihn nicht scannen (etwa am Computer ohne Kamera), nimm „Direkt vergeben“ → „Eine Nutzung einer Mehrfachkarte“: Die Person scannt deinen QR-Code und nimmt an. Jeder Verkauf und jede Nutzung lassen sich 10 Minuten lang rückgängig machen. Pausierst oder entfernst du eine Mehrfachkarte, wird sie nicht mehr verkauft, aber die bereits verkauften gelten weiter, und du musst sie annehmen."
      }
     ]
    },
@@ -5988,7 +5988,7 @@
     "q": "C’è un regalo di compleanno?",
     "a": [
      {
-      "t": "Se un’attività che hai tra i preferiti lo offre, sì: il giorno del tuo compleanno, dalle 9:00, ti arrivano un avviso e un codice regalo, che trovi in I tuoi codici → «Regali e coupon» e mostri nel locale. Uno all’anno per attività, e vale per i giorni indicati dall’attività. Devi avere la tua data di nascita nel profilo e l’attività tra i preferiti già prima di quel giorno. Se disattivi «Regalo di compleanno» in Impostazioni → Notifiche, non ti arriva."
+      "t": "Se un’attività che hai tra i preferiti lo offre, sì: il giorno del tuo compleanno, dalle 9:00, ti arrivano un avviso e un codice regalo, che trovi in I tuoi codici → «Regali e premi» e mostri nel locale. Uno all’anno per attività, e vale per i giorni indicati dall’attività. Devi avere la tua data di nascita nel profilo e l’attività tra i preferiti già prima di quel giorno. Se disattivi «Regalo di compleanno» in Impostazioni → Notifiche, non ti arriva."
      }
     ]
    },
@@ -6415,7 +6415,7 @@
     "q": "Cos’è un carnet?",
     "a": [
      {
-      "t": "Un pacchetto di più utilizzi che vendi nel tuo locale, come «10 caffè» o «5 lezioni». Lo crei in La mia attività → «Carnet» (anche nel pannello web) con i suoi utilizzi, la sua scadenza (o senza scadenza) e le sue condizioni. Lo incassi tu nel locale, come sempre: Klendar non incassa nulla e tiene solo il conto degli utilizzi. Per caricarlo o scalare un utilizzo, scansiona con «Convalida codici» il QR cliente della persona (lo trova in Tessere e carnet). Ogni vendita e ogni utilizzo si possono annullare entro 10 minuti. Se metti in pausa o togli un carnet, non si vende più, ma quelli venduti restano validi e devi onorarli."
+      "t": "Un pacchetto di più utilizzi che vendi nel tuo locale, come «10 caffè» o «5 lezioni». Lo crei in La mia attività → «Carnet» (anche nel pannello web) con i suoi utilizzi, la sua scadenza (o senza scadenza) e le sue condizioni. Lo incassi tu nel locale, come sempre: Klendar non incassa nulla e tiene solo il conto degli utilizzi. Per caricarlo o scalare un utilizzo, scansiona con «Convalida codici» il QR cliente della persona (lo trova in Tessere e carnet). Se non puoi scansionarlo (per esempio da un computer senza fotocamera), usa «Dare sul momento» → «Un utilizzo di un carnet»: la persona scansiona il tuo QR e accetta. Ogni vendita e ogni utilizzo si possono annullare entro 10 minuti. Se metti in pausa o togli un carnet, non si vende più, ma quelli venduti restano validi e devi onorarli."
      }
     ]
    },

@@ -209,8 +209,8 @@
   },
   "regalo-cumpleanos": {
    "q": "Hai agasallo de aniversario?",
-   "a": "Se un negocio que tes en favoritos o ofrece, si: o día do teu aniversario, a partir das 9:00, chégache un aviso e un código de agasallo, que tes en Os teus códigos → «Agasallos e cupóns» e ensinas no local. Un ao ano por negocio, e vale os días que diga o negocio. Fai falta ter a túa data de nacemento no perfil e o negocio en favoritos desde antes dese día. Se apagas «Agasallo de aniversario» en Axustes → Notificacións, non che chega.",
-   "v": "43e82f8bcd"
+   "a": "Se un negocio que tes en favoritos o ofrece, si: o día do teu aniversario, a partir das 9:00, chégache un aviso e un código de agasallo, que tes en Os teus códigos → «Agasallos e premios» e ensinas no local. Un ao ano por negocio, e vale os días que diga o negocio. Fai falta ter a túa data de nacemento no perfil e o negocio en favoritos desde antes dese día. Se apagas «Agasallo de aniversario» en Axustes → Notificacións, non che chega.",
+   "v": "76b9704f47"
   },
   "alta-negocio": {
    "q": "Son un negocio, como me dou de alta?",
@@ -331,8 +331,8 @@
   },
   "bonos-negocio": {
    "q": "Que é un bono?",
-   "a": "Un paquete de varios usos que vendes no teu local, como «10 cafés» ou «5 clases». Créalo en O meu negocio → «Bonos» (tamén no <a href=\"/panel\">panel web</a>) cos seus usos, a súa caducidade (ou sen caducidade) e as súas condicións. Cóbralo ti no local, coma sempre: Klendar non cobra nada e só leva a conta dos usos. Para cargalo ou descontar un uso, escanea con «Validar códigos» o QR de cliente da persoa (teno en Tarxetas e bonos). Cada venda e cada uso pódense desfacer durante 10 minutos. Se pausas ou quitas un bono, deixa de venderse, pero os vendidos seguen valendo e tes que cumprilos.",
-   "v": "8e525a2638"
+   "a": "Un paquete de varios usos que vendes no teu local, como «10 cafés» ou «5 clases». Créalo en O meu negocio → «Bonos» (tamén no <a href=\"/panel\">panel web</a>) cos seus usos, a súa caducidade (ou sen caducidade) e as súas condicións. Cóbralo ti no local, coma sempre: Klendar non cobra nada e só leva a conta dos usos. Para cargalo ou descontar un uso, escanea con «Validar códigos» o QR de cliente da persoa (teno en Tarxetas e bonos). Se non podes escanealo (por exemplo, desde un ordenador sen cámara), usa «Dar no momento» → «Un uso dun bono»: a persoa escanea o teu QR e acéptao. Cada venda e cada uso pódense desfacer durante 10 minutos. Se pausas ou quitas un bono, deixa de venderse, pero os vendidos seguen valendo e tes que cumprilos.",
+   "v": "41b6b60171"
   },
   "cupon-proxima-visita": {
    "q": "Que é o cupón para a próxima visita?",
@@ -398,7 +398,7 @@
   },
   "puntos": {
    "q": "Como funcionan os puntos?",
-   "a": "Algúns negocios dan puntos: polo que gastas (en euros enteiros, cara abaixo), por cada visita (unha ao día) ou por cada reserva á que vas. Tes os puntos na ficha do negocio e en «Os teus códigos» (na web, en «A túa conta» → Os teus puntos), con todos os movementos. Para usalos, escolle un premio e toca «Canxear»: dámosche un código para amosalo no local durante 30 días; se non o usas ou tocas «Xa non o quero», devolvémosche os puntos. Cada negocio decide se caducan, e avisámoste antes. Non son diñeiro, non se poden pasar a outra persoa e pérdense se eliminas a conta.",
+   "a": "Algúns negocios dan puntos: polo que gastas (en euros enteiros, cara abaixo), por cada visita (unha ao día) ou por cada reserva á que vas. Tes os puntos na ficha do negocio e en Conta → «Tarxetas e bonos», xunto aos teus selos, con todos os movementos. Para usalos, escolle un premio e toca «Canxear»: dámosche un código para amosalo no local durante 30 días; se non o usas ou tocas «Xa non o quero», devolvémosche os puntos. Cada negocio decide se caducan, e avisámoste antes. Non son diñeiro, non se poden pasar a outra persoa e pérdense se eliminas a conta.",
    "v": "a81efc0ea1"
   },
   "puntos-negocio": {

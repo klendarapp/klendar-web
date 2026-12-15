@@ -209,8 +209,8 @@
   },
   "regalo-cumpleanos": {
    "q": "Hi ha regal d'aniversari?",
-   "a": "Si un negoci que tens als preferits l'ofereix, sí: el dia del teu aniversari, a partir de les 9:00, t'arriba un avís i un codi de regal, que tens a Els teus codis → «Regals i cupons» i ensenyes al local. Un a l'any per negoci, i val els dies que digui el negoci. Cal tenir la teva data de naixement al perfil i el negoci als preferits des d'abans d'aquell dia. Si desactives «Regal d'aniversari» a Configuració → Notificacions, no t'arriba.",
-   "v": "43e82f8bcd"
+   "a": "Si un negoci que tens als preferits l'ofereix, sí: el dia del teu aniversari, a partir de les 9:00, t'arriba un avís i un codi de regal, que tens a Els teus codis → «Regals i premis» i ensenyes al local. Un a l'any per negoci, i val els dies que digui el negoci. Cal tenir la teva data de naixement al perfil i el negoci als preferits des d'abans d'aquell dia. Si desactives «Regal d'aniversari» a Configuració → Notificacions, no t'arriba.",
+   "v": "76b9704f47"
   },
   "alta-negocio": {
    "q": "Soc un negoci, com em dono d'alta?",
@@ -331,8 +331,8 @@
   },
   "bonos-negocio": {
    "q": "Què és un bo?",
-   "a": "Un paquet de diversos usos que vens al teu local, com «10 cafès» o «5 classes». El crees a El meu negoci → «Bons» (també al <a href=\"/panel\">tauler web</a>) amb els seus usos, la seva caducitat (o sense caducitat) i les seves condicions. El cobres tu al local, com sempre: Klendar no cobra res i només porta el compte dels usos. Per carregar-lo o descomptar-ne un ús, escaneja amb «Valida codis» el QR de client de la persona (el té a Targetes i bons). Cada venda i cada ús es poden desfer durant 10 minuts. Si poses en pausa o retires un bo, deixa de vendre's, però els venuts continuen valent i els has de complir.",
-   "v": "8e525a2638"
+   "a": "Un paquet de diversos usos que vens al teu local, com «10 cafès» o «5 classes». El crees a El meu negoci → «Bons» (també al <a href=\"/panel\">tauler web</a>) amb els seus usos, la seva caducitat (o sense caducitat) i les seves condicions. El cobres tu al local, com sempre: Klendar no cobra res i només porta el compte dels usos. Per carregar-lo o descomptar-ne un ús, escaneja amb «Valida codis» el QR de client de la persona (el té a Targetes i bons). Si no el pots escanejar (per exemple, des d’un ordinador sense càmera), fes servir «Donar al moment» → «Un ús d’un bo»: la persona escaneja el teu QR i l’accepta. Cada venda i cada ús es poden desfer durant 10 minuts. Si poses en pausa o retires un bo, deixa de vendre's, però els venuts continuen valent i els has de complir.",
+   "v": "41b6b60171"
   },
   "cupon-proxima-visita": {
    "q": "Què és el cupó per a la propera visita?",
@@ -398,7 +398,7 @@
   },
   "puntos": {
    "q": "Com funcionen els punts?",
-   "a": "Alguns negocis donen punts: pel que gastes (en euros sencers, arrodonits a la baixa), per cada visita (una al dia) o per cada reserva a la qual vas. Els tens a la fitxa del negoci i a «Els teus codis» (al web, a «El teu compte» → Els teus punts), amb tots els moviments. Per fer-los servir, tria un premi i toca «Bescanviar»: et donem un codi per ensenyar-lo al local durant 30 dies; si no el fas servir o toques «Ja no el vull», et retornem els punts. Cada negoci decideix si caduquen, i t’avisem abans. No són diners, no es poden passar a una altra persona i es perden si elimines el compte.",
+   "a": "Alguns negocis donen punts: pel que gastes (en euros sencers, arrodonits a la baixa), per cada visita (una al dia) o per cada reserva a la qual vas. Els tens a la fitxa del negoci i a Compte → «Targetes i bons», al costat dels teus segells, amb tots els moviments. Per fer-los servir, tria un premi i toca «Bescanviar»: et donem un codi per ensenyar-lo al local durant 30 dies; si no el fas servir o toques «Ja no el vull», et retornem els punts. Cada negoci decideix si caduquen, i t’avisem abans. No són diners, no es poden passar a una altra persona i es perden si elimines el compte.",
    "v": "a81efc0ea1"
   },
   "puntos-negocio": {

@@ -2688,8 +2688,22 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
   const zona = await zonaP;
   const ahora = Date.now();
   const pasado = (o) => { const m = momentoPlan(o); return m != null && m < ahora; };
-  const enCurso = reds.filter((r) => r.status === 'pending' && new Date(r.expires_at).getTime() > ahora);
-  const proximos = saved.filter((o) => !pasado(o));
+  const vivos = reds.filter((r) => r.status === 'pending' && new Date(r.expires_at).getTime() > ahora);
+  // «Para usar ahora», solo lo de hoy (el día va hasta las 6:00); una reserva
+  // para otro día va en «Próximos», por fecha, y lo guardado con un código
+  // vivo sale una vez, con su código (A-153, C46; como la app).
+  const hoyN = diaNoche(new Date(ahora - 1));
+  const otroDia = (r) => !!r.event_at && diaNoche(r.event_at) > hoyN;
+  const enCurso = vivos.filter((r) => !otroDia(r));
+  const conCodigo = new Set(vivos.map((r) => r.offer_id));
+  const inicioPlan = (o) => {
+    const ms = Date.parse(o.kind === 'future_event' ? o.event_at : o.redeem_start_at);
+    return Number.isFinite(ms) ? ms : (momentoPlan(o) ?? ahora);
+  };
+  const proximos = [
+    ...saved.filter((o) => !pasado(o) && !conCodigo.has(o.id)).map((o) => ({ cuando: inicioPlan(o), html: tarjeta(o, zona(o)) })),
+    ...vivos.filter(otroDia).map((r) => ({ cuando: Date.parse(r.event_at), html: filaCanje(r, zona(r)) })),
+  ].map((x, i) => ({ ...x, i })).sort((x, y) => x.cuando - y.cuando || x.i - y.i);
   const pasados = [
     ...reds.filter((r) => r.status === 'validated')
       .map((r) => ({ cuando: new Date(r.validated_at || r.created_at).getTime(), html: filaCanje(r, zona(r)) })),
@@ -2729,7 +2743,7 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
     ${bloque(t('Listas de espera'), extras.esperas.map((w) => filaEsperaPlan(w, zona(w))))}
     ${bloque(t('Tus grupos'), extras.grupos.map(filaGrupoPlan))}
     ${bloque(t('Para usar ahora'), enCurso.map((r) => filaCanje(r, zona(r))), '', `<a href="/cuenta/codigos">${esc(t('Ver todos'))}</a>`)}
-    ${bloque(t('Próximos'), proximos.map((o) => tarjeta(o, zona(o))))}
+    ${bloque(t('Próximos'), proximos.map((x) => x.html))}
     ${bloque(t('Pasados'), pasados.map((p) => p.html), ' pasado')}
     ${savedPast.length >= PASADOS_POR_PARTE ? `<p class="ver-mas"><button type="button" class="pill" data-ver-mas="pasados">${esc(t('Ver más'))}</button></p>` : ''}`);
   // «Ver más»: lo guardado más antiguo, al final de «Pasados».
@@ -3176,6 +3190,15 @@ const seccionQuitable = (titulo, tipo) => (tipo
   ? `<div class="seccion-quitar"><h2 class="seccion-t">${esc(titulo)}</h2>
       <button type="button" class="pill ghost" data-quitar-todos="${tipo}">${esc(t('Quitar todos'))}</button></div>`
   : `<h2 class="seccion-t">${esc(titulo)}</h2>`);
+/** Un apartado plegado de «Tus códigos» (A-153, C49; como `ListFold` de la
+ * app): el título con cuántos hay y, abierto, «Quitar todos» si `tipo`. Es
+ * un <details> (teclado y lector de pantalla, sin JavaScript). */
+const plegadoHtml = ({ id, titulo, n, cuerpo, abierto = false, tipo = '' }) => (n
+  ? `<details class="plegado-bonos plegado-codigos" id="${esc(id)}"${abierto ? ' open' : ''}>
+      <summary><span class="plegado-t">${esc(titulo)}</span><span class="plegado-n">${n}</span>${ic('chevron_right')}</summary>
+      ${tipo ? `<p class="plegado-acc"><button type="button" class="pill ghost" data-quitar-todos="${tipo}">${esc(t('Quitar todos'))}</button></p>` : ''}
+      ${cuerpo}
+    </details>` : '');
 const deshacerQuitar = (tipo, at, msg) => toastDeshacer(msg, async () => {
   try { await llamar('unhide_my_history', { p_kind: tipo, p_at: at }); } catch (e) { toast(e.message || String(e), true); return; }
   navegar();
@@ -3234,7 +3257,7 @@ RUTAS.codigos = async (_partes, params) => {
   // salen igual.
   // Los bonos y «Tu QR de cliente» ya no están aquí: en «Tarjetas y bonos»
   // (`/cuenta/tarjetas`; Iván, 30-11).
-  const [listaBase, regalos, premios, turnos, dados, pedidosListo, encargos, puntosCaja] = await Promise.all([
+  const [listaBase, regalos, premios, turnos, dados, pedidosListo, encargos] = await Promise.all([
     llamar('my_redemptions', { p_limit: CODIGOS_POR_PARTE }),
     misRegalos().catch(() => []),
     // Los premios de las tarjetas de sellos, también aparte.
@@ -3247,8 +3270,8 @@ RUTAS.codigos = async (_partes, params) => {
     llamar('my_orders', {}).catch(() => []),
     // Los encargos (assets/cuenta/encargos.js).
     llamar('my_preorders', { p_limit: 100, p_offset: 0 }).catch(() => []),
-    // Tus puntos y los premios por usar (assets/cuenta/puntos.js; apagado, '').
-    typeof puntosCodigosHtml === 'function' ? puntosCodigosHtml() : '',
+    // Los puntos ya no están aquí: en «Tarjetas y bonos», junto a los sellos
+    // (A-153, C49; como la app).
     // ¿Se puede quitar de la lista? (la base de antes, no: sin botones).
     quitarEnBase(),
     quitarPremiosEnBase(),
@@ -3270,7 +3293,7 @@ RUTAS.codigos = async (_partes, params) => {
   const conDados = Array.isArray(dados) && dados.length > 0;
   // Con un turno o un pedido a la vista no está vacío (como la app).
   const encargosCaja = typeof encargosHtml === 'function' ? encargosHtml(encargos, quitar) : '';
-  const nada = !(lista || []).length && !conRegalos && !conPremios && !conDados && !turnoHtml && !encargosCaja && !puntosCaja;
+  const nada = !(lista || []).length && !conRegalos && !conPremios && !conDados && !turnoHtml && !encargosCaja;
   // Desde una notificación (`/cuenta/codigos?offer=<id>`: cambio de fecha,
   // cancelación…): el código de esa publicación, a la vista y resaltado. El
   // vivo si hay varios; si no, el más reciente (la lista llega ordenada).
@@ -3282,22 +3305,33 @@ RUTAS.codigos = async (_partes, params) => {
   // Lo que toca antes, primero (la base ya lo manda así; aquí, también con
   // una lista de antes).
   const ahoraMs = Date.now();
-  const paraUsar = (lista || []).filter(vivo).sort((a, b) => focoCodigo(a, ahoraMs) - focoCodigo(b, ahoraMs));
+  const vivos = (lista || []).filter(vivo).sort((a, b) => focoCodigo(a, ahoraMs) - focoCodigo(b, ahoraMs));
+  // Arriba, solo lo de hoy (el día va hasta las 6:00); lo demás, plegado y
+  // con cuántos hay; lo terminado, al final (A-153, C49; como la app). Una
+  // reserva para otro día, en «Próximos» (abierto si no hay nada para hoy o
+  // si se viene a ver una de ellas).
+  const hoyN = diaNoche(new Date(ahoraMs - 1));
+  const otroDia = (r) => !!r.event_at && diaNoche(r.event_at) > hoyN;
+  const paraUsar = vivos.filter((r) => !otroDia(r));
+  const lejos = vivos.filter(otroDia);
+  const premiosQuitar = quitarPremios && conPremios && premios.some((p) => !premioVivo(p)) ? 'rewards' : '';
   pinta(`
     <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
     <div class="pl-titulo"><h1>${esc(t('Tus códigos'))}</h1>
       ${navigator.mediaDevices?.getUserMedia ? `<a class="pill" href="/cuenta/escanear">${ic('qr_code_scanner')} ${esc(t('Escanear un QR'))}</a>` : ''}</div>
     ${turnoHtml}
-    ${encargosCaja}
     ${paraUsar.length ? `${seccionQuitable(t('Para usar'), '')}
       <div class="olist">${paraUsar.map((r) => filaCanje(r, zona(r), r === resaltado)).join('')}</div>` : ''}
-    ${conRegalos ? `<h2 class="seccion-t">${esc(t('Regalos y cupones'))}</h2>
-      <div class="olist">${regalos.map(filaRegalo).join('')}</div>` : ''}
-    ${conPremios ? `${seccionQuitable(t('Premios de tarjetas de sellos'), quitarPremios && premios.some((p) => !premioVivo(p)) ? 'rewards' : '')}
-      <div class="olist" id="codigosPremios">${premios.map((p) => quitable(filaPremio(p), p.id, quitarPremios && !premioVivo(p))).join('')}</div>` : ''}
-    ${puntosCaja || ''}
-    ${conDados ? `<h2 class="seccion-t">${esc(t('Te dieron'))}</h2>
-      <div class="olist">${dados.map(momentoFila).join('')}</div>` : ''}
+    ${plegadoHtml({ id: 'plegado-proximos', titulo: t('Próximos'), n: lejos.length,
+    abierto: !paraUsar.length || lejos.includes(resaltado),
+    cuerpo: `<div class="olist">${lejos.map((r) => filaCanje(r, zona(r), r === resaltado)).join('')}</div>` })}
+    ${encargosCaja}
+    ${plegadoHtml({ id: 'plegado-regalos', titulo: t('Regalos y premios'), n: (conRegalos ? regalos.length : 0) + (conPremios ? premios.length : 0),
+    tipo: premiosQuitar,
+    cuerpo: `${conRegalos ? `<div class="olist">${regalos.map(filaRegalo).join('')}</div>` : ''}
+      ${conPremios ? `<div class="olist" id="codigosPremios">${premios.map((p) => quitable(filaPremio(p), p.id, quitarPremios && !premioVivo(p))).join('')}</div>` : ''}` })}
+    ${plegadoHtml({ id: 'plegado-dados', titulo: t('Te dieron'), n: conDados ? dados.length : 0,
+    cuerpo: `<div class="olist">${dados.map(momentoFila).join('')}</div>` })}
     ${(lista || []).length ? [
     // Los que aún se pueden usar van arriba (justo después de la cola y los
     // encargos; revisión 3-12, A28); aquí, los pasados (usados, caducados o
@@ -4402,25 +4436,27 @@ RUTAS.recibo = async ([id]) => {
 };
 
 // ── Tarjetas de sellos ────────────────────────────────────────────────────
-/** Qué da sello en una tarjeta, con las mismas palabras que la app; y, si
- * también sella por visita con el QR del local, dicho. */
+/** Qué da sello en una tarjeta, con las mismas palabras que la app y las de
+ * quien lo lee (A-150, C66: antes «Cuentan todas las publicaciones», que es
+ * como lo dice el negocio); y, si también sella por visita con el QR del
+ * local, dicho. */
 function queSella(c) {
   const base = queSellaBase(c);
   return c.by_visit ? `${base} · ${t('También por visita con el QR del local')}` : base;
 }
 function queSellaBase(c) {
-  if (c.applies_to === 'flash_offer') return t('Solo cuentan las ofertas');
-  if (c.applies_to === 'future_event') return t('Solo cuentan los eventos');
+  if (c.applies_to === 'flash_offer') return t('Solo con las ofertas');
+  if (c.applies_to === 'future_event') return t('Solo con los eventos');
   if (c.applies_to === 'categories' || c.applies_to === 'offers') {
     const nombres = c.applies_to === 'categories'
       ? (c.category_names || []).map((n) => n[LANG] || n[I18N.pub] || n.es || '').filter(Boolean)
       : (c.offer_titles || []);
-    if (!nombres.length) return t(c.applies_to === 'categories' ? 'Solo cuentan algunas categorías' : 'Solo cuentan algunas publicaciones');
+    if (!nombres.length) return t(c.applies_to === 'categories' ? 'Solo con algunas categorías' : 'Solo con algunas ofertas y eventos');
     const resto = nombres.length - 3;
     const lista = nombres.slice(0, 3).join(', ') + (resto > 0 ? (EN ? ` and ${resto} more` : ` y ${resto} más`) : '');
-    return EN ? `Only these count: ${lista}` : `Solo cuentan: ${lista}`;
+    return EN ? `Only with: ${lista}` : `Solo con: ${lista}`;
   }
-  return t('Cuentan todas las publicaciones');
+  return t('Un sello con cada código que canjees aquí');
 }
 
 /** Las direcciones de antes (`/cuenta/sellos`, `?premio=` incluido): a
@@ -4459,10 +4495,13 @@ function selloHtml(c) {
 RUTAS.tarjetas = async (_partes, params = new URLSearchParams()) => {
   if (!exigeSesion('tarjetas')) return;
   const premio = params.get('premio') || '';
-  const [lista, misBonos, quitar] = await Promise.all([
+  const [lista, misBonos, quitar, puntosCaja] = await Promise.all([
     llamar('my_stamp_cards', {}),
     bonosMios(),
     quitarEnBase(),
+    // Tus puntos, junto a los sellos (antes en «Tus códigos»; A-153, C49;
+    // como la app). Apagados (assets/cuenta/puntos.js), ''.
+    typeof puntosCodigosHtml === 'function' ? puntosCodigosHtml() : '',
   ]);
   await zonasDe(lista); // la hora del canje, en la del negocio
   const bonos = misBonos.bonos;
@@ -4483,6 +4522,7 @@ RUTAS.tarjetas = async (_partes, params = new URLSearchParams()) => {
         <p class="muted apartado-vacio">${esc(t('Funcionan como las de cartón: cada canje en un sitio con tarjeta suma un sello y, al completarla, tienes tu premio. Se abren solas con el primero, o escaneando el QR del local.'))}</p>
         ${camara ? `<p class="acciones"><a class="pill" href="/cuenta/escanear">${ic('qr_code_scanner')} ${esc(t('Escanear un QR'))}</a></p>` : ''}`}
     </section>
+    ${puntosCaja ? `<section class="apartado" id="ap-puntos">${puntosCaja}</section>` : ''}
 
     <section class="apartado" id="ap-bonos" aria-labelledby="ap-bonos-t">
       <h2 class="seccion-t" id="ap-bonos-t">${esc(t('Bonos'))}</h2>

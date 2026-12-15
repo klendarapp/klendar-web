@@ -123,9 +123,11 @@ PAGES.bonos = async (v, param) => {
     ayuda: bi(
       `<p>Vende bonos en tu local («10 cafés por 12 €», «5 clases por 40 €»): <b>el cliente te paga a ti, como siempre</b>, y Klendar lleva la cuenta de los usos. Klendar no cobra nada.</p>
       <p>Para cargar un bono o descontar un uso, escanea su <b>QR de cliente</b> (lo tiene en «Tarjetas y bonos») desde «Validar códigos». Durante 10 minutos puedes cargar o descontar sin volver a escanear, y deshacer si te equivocas.</p>
+      <p>Si no puedes escanearlo (sin cámara, desde un ordenador), usa <b>«Dar en el momento» → «Un uso de un bono»</b>: el cliente escanea tu QR y lo acepta.</p>
       <p>Pausar un bono deja de venderlo, pero <b>los vendidos siguen valiendo</b>: tienes que cumplirlos.</p>`,
       `<p>Sell passes at your venue (“10 coffees for €12”, “5 classes for €40”): <b>the customer pays you, as usual</b>, and Klendar keeps count of the uses. Klendar doesn't charge anything.</p>
       <p>To add a pass or use one, scan their <b>customer QR code</b> (it's in “Stamp cards and passes”) from “Validate codes”. For 10 minutes you can add or use passes without scanning again, and undo if you make a mistake.</p>
+      <p>If you can’t scan it (no camera, on a computer), use <b>“Give on the spot” → “One use of a pass”</b>: the customer scans your QR code and accepts.</p>
       <p>Pausing a pass stops selling it, but <b>passes already sold are still valid</b>: you have to honour them.</p>`),
     cifras: [[tt.sold, I18N.t('Bonos vendidos')], [tt.uses, I18N.t('Usos')], [tt.active, I18N.t('Bonos activos')],
       // A-22: las anuladas, aparte (sin la migración no llega y no sale).

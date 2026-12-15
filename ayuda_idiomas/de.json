@@ -209,8 +209,8 @@
   },
   "regalo-cumpleanos": {
    "q": "Gibt es ein Geburtstagsgeschenk?",
-   "a": "Ja, wenn ein Geschäft in deinen Favoriten eins anbietet: An deinem Geburtstag bekommst du ab 9:00 eine Mitteilung und einen Geschenkcode, den du unter Deine Codes → „Geschenke und Gutscheine“ findest und im Lokal zeigst. Eins pro Jahr und Geschäft, gültig so viele Tage, wie das Geschäft festlegt. Dafür muss dein Geburtsdatum im Profil stehen und das Geschäft schon vor diesem Tag in deinen Favoriten sein. Schaltest du „Geburtstagsgeschenk“ unter Einstellungen → Mitteilungen aus, bekommst du es nicht.",
-   "v": "43e82f8bcd"
+   "a": "Ja, wenn ein Geschäft in deinen Favoriten eins anbietet: An deinem Geburtstag bekommst du ab 9:00 eine Mitteilung und einen Geschenkcode, den du unter Deine Codes → „Geschenke und Prämien“ findest und im Lokal zeigst. Eins pro Jahr und Geschäft, gültig so viele Tage, wie das Geschäft festlegt. Dafür muss dein Geburtsdatum im Profil stehen und das Geschäft schon vor diesem Tag in deinen Favoriten sein. Schaltest du „Geburtstagsgeschenk“ unter Einstellungen → Mitteilungen aus, bekommst du es nicht.",
+   "v": "76b9704f47"
   },
   "alta-negocio": {
    "q": "Ich habe ein Geschäft: Wie trage ich es ein?",
@@ -331,8 +331,8 @@
   },
   "bonos-negocio": {
    "q": "Was ist eine Mehrfachkarte?",
-   "a": "Ein Paket aus mehreren Nutzungen, das du in deinem Lokal verkaufst, etwa „10 Kaffees“ oder „5 Kurse“. Du erstellst sie unter Mein Geschäft → „Mehrfachkarten“ (auch im <a href=\"/panel\">Web-Dashboard</a>) mit Nutzungen, Ablaufdatum (oder ohne) und Bedingungen. Bezahlt wird bei dir im Lokal, wie immer: Klendar verlangt nichts und zählt nur die Nutzungen mit. Um sie aufzubuchen oder eine Nutzung abzuziehen, scann mit „Codes prüfen“ den Kunden-QR-Code der Person (sie hat ihn unter Stempel- und Mehrfachkarten). Jeder Verkauf und jede Nutzung lassen sich 10 Minuten lang rückgängig machen. Pausierst oder entfernst du eine Mehrfachkarte, wird sie nicht mehr verkauft, aber die bereits verkauften gelten weiter, und du musst sie annehmen.",
-   "v": "8e525a2638"
+   "a": "Ein Paket aus mehreren Nutzungen, das du in deinem Lokal verkaufst, etwa „10 Kaffees“ oder „5 Kurse“. Du erstellst sie unter Mein Geschäft → „Mehrfachkarten“ (auch im <a href=\"/panel\">Web-Dashboard</a>) mit Nutzungen, Ablaufdatum (oder ohne) und Bedingungen. Bezahlt wird bei dir im Lokal, wie immer: Klendar verlangt nichts und zählt nur die Nutzungen mit. Um sie aufzubuchen oder eine Nutzung abzuziehen, scann mit „Codes prüfen“ den Kunden-QR-Code der Person (sie hat ihn unter Stempel- und Mehrfachkarten). Kannst du ihn nicht scannen (etwa am Computer ohne Kamera), nimm „Direkt vergeben“ → „Eine Nutzung einer Mehrfachkarte“: Die Person scannt deinen QR-Code und nimmt an. Jeder Verkauf und jede Nutzung lassen sich 10 Minuten lang rückgängig machen. Pausierst oder entfernst du eine Mehrfachkarte, wird sie nicht mehr verkauft, aber die bereits verkauften gelten weiter, und du musst sie annehmen.",
+   "v": "41b6b60171"
   },
   "cupon-proxima-visita": {
    "q": "Was ist der Gutschein für den nächsten Besuch?",
@@ -398,7 +398,7 @@
   },
   "puntos": {
    "q": "Wie funktionieren Punkte?",
-   "a": "Manche Läden geben Punkte: für das, was du ausgibst (in vollen Euro, abgerundet), für jeden Besuch (einer pro Tag) oder für jede Reservierung, zu der du gehst. Du findest sie auf der Seite des Ladens und unter „Deine Codes“ (auf der Website unter „Dein Konto“ → Deine Punkte), mit dem ganzen Verlauf. Um sie zu nutzen, wähl eine Prämie und tipp auf „Einlösen“: Du bekommst einen Code, den du 30 Tage lang vor Ort zeigen kannst; nutzt du ihn nicht oder tippst auf „Ich will sie nicht mehr“, bekommst du die Punkte zurück. Jeder Laden entscheidet, ob sie verfallen, und wir erinnern dich vorher. Punkte sind kein Geld, lassen sich nicht an andere weitergeben und gehen verloren, wenn du dein Konto löschst.",
+   "a": "Manche Läden geben Punkte: für das, was du ausgibst (in vollen Euro, abgerundet), für jeden Besuch (einer pro Tag) oder für jede Reservierung, zu der du gehst. Du findest sie auf der Seite des Ladens und unter Konto → „Stempel- und Mehrfachkarten“, neben deinen Stempeln, mit dem ganzen Verlauf. Um sie zu nutzen, wähl eine Prämie und tipp auf „Einlösen“: Du bekommst einen Code, den du 30 Tage lang vor Ort zeigen kannst; nutzt du ihn nicht oder tippst auf „Ich will sie nicht mehr“, bekommst du die Punkte zurück. Jeder Laden entscheidet, ob sie verfallen, und wir erinnern dich vorher. Punkte sind kein Geld, lassen sich nicht an andere weitergeben und gehen verloren, wenn du dein Konto löschst.",
    "v": "a81efc0ea1"
   },
   "puntos-negocio": {

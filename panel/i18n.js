@@ -1990,6 +1990,8 @@ const I18N = makeI18N({
   "{n} sellos": "{n} stamps",
   "¿De qué bono?": "Which pass?",
   "Se descuenta un uso del bono que ya tiene el cliente.": "One use is taken from the pass the customer already has.",
+  // A-150 (C69): escanear es lo normal; «Dar en el momento», para cuando no se puede
+  "Para cuando no puedes escanear su QR de cliente (lo normal): el cliente escanea tu QR y se descuenta un uso del bono que ya tiene.": "For when you can’t scan their customer QR code (the usual way): the customer scans your QR code and one use is taken from the pass they already have.",
   "Qué das": "What you’re giving",
   "Chupito de la casa, 10 % en tu cuenta, Postre invitado…": "Drink on the house, 10% off your bill, Free dessert…",
   "Lo último que has dado": "What you gave recently",

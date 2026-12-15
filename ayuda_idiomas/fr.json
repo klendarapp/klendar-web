@@ -209,8 +209,8 @@
   },
   "regalo-cumpleanos": {
    "q": "Y a-t-il un cadeau d’anniversaire ?",
-   "a": "Si un établissement que tu as en favoris en propose un, oui : le jour de ton anniversaire, à partir de 9 h, tu reçois une alerte et un code cadeau, que tu trouves dans Tes codes → « Cadeaux et coupons » et que tu montres sur place. Un par an et par établissement, valable le nombre de jours fixé par l’établissement. Il faut que ta date de naissance soit dans ton profil et que l’établissement soit dans tes favoris avant ce jour-là. Si tu désactives « Cadeau d’anniversaire » dans Réglages → Notifications, tu ne le reçois pas.",
-   "v": "43e82f8bcd"
+   "a": "Si un établissement que tu as en favoris en propose un, oui : le jour de ton anniversaire, à partir de 9 h, tu reçois une alerte et un code cadeau, que tu trouves dans Tes codes → « Cadeaux et récompenses » et que tu montres sur place. Un par an et par établissement, valable le nombre de jours fixé par l’établissement. Il faut que ta date de naissance soit dans ton profil et que l’établissement soit dans tes favoris avant ce jour-là. Si tu désactives « Cadeau d’anniversaire » dans Réglages → Notifications, tu ne le reçois pas.",
+   "v": "76b9704f47"
   },
   "alta-negocio": {
    "q": "J’ai un établissement, comment m’inscrire ?",
@@ -331,8 +331,8 @@
   },
   "bonos-negocio": {
    "q": "Qu’est-ce qu’un carnet ?",
-   "a": "Un lot de plusieurs utilisations que tu vends dans ton établissement, comme « 10 cafés » ou « 5 cours ». Tu le crées dans Mon établissement → « Carnets » (aussi sur le <a href=\"/panel\">tableau de bord web</a>) avec ses utilisations, sa date d’expiration (ou sans expiration) et ses conditions. C’est toi qui l’encaisses sur place, comme d’habitude : Klendar ne facture rien et ne fait que tenir le compte des utilisations. Pour le charger ou décompter une utilisation, scanne avec « Valider les codes » le QR client de la personne (elle l’a dans Cartes et carnets). Chaque vente et chaque utilisation peuvent être annulées pendant 10 minutes. Si tu mets un carnet en pause ou le retires, il n’est plus vendu, mais ceux déjà vendus restent valables et tu dois les honorer.",
-   "v": "8e525a2638"
+   "a": "Un lot de plusieurs utilisations que tu vends dans ton établissement, comme « 10 cafés » ou « 5 cours ». Tu le crées dans Mon établissement → « Carnets » (aussi sur le <a href=\"/panel\">tableau de bord web</a>) avec ses utilisations, sa date d’expiration (ou sans expiration) et ses conditions. C’est toi qui l’encaisses sur place, comme d’habitude : Klendar ne facture rien et ne fait que tenir le compte des utilisations. Pour le charger ou décompter une utilisation, scanne avec « Valider les codes » le QR client de la personne (elle l’a dans Cartes et carnets). Si tu ne peux pas le scanner (par exemple sur un ordinateur sans caméra), utilise « Offrir sur le moment » → « Une utilisation d’un carnet » : la personne scanne ton QR et accepte. Chaque vente et chaque utilisation peuvent être annulées pendant 10 minutes. Si tu mets un carnet en pause ou le retires, il n’est plus vendu, mais ceux déjà vendus restent valables et tu dois les honorer.",
+   "v": "41b6b60171"
   },
   "cupon-proxima-visita": {
    "q": "Qu’est-ce que le coupon pour la prochaine visite ?",
@@ -398,7 +398,7 @@
   },
   "puntos": {
    "q": "Comment fonctionnent les points ?",
-   "a": "Certains commerces donnent des points : pour ce que tu dépenses (en euros entiers, arrondis à l’inférieur), pour chaque visite (une par jour) ou pour chaque réservation à laquelle tu vas. Tu les trouves sur la fiche du commerce et dans « Tes codes » (sur le site, dans « Ton compte » → Tes points), avec tout l’historique. Pour les utiliser, choisis une récompense et touche « Échanger » : on te donne un code à montrer sur place pendant 30 jours ; si tu ne l’utilises pas ou touches « Je n’en veux plus », on te rend les points. Chaque commerce décide s’ils expirent, et on te prévient avant. Ce n’est pas de l’argent, ils ne peuvent pas être donnés à quelqu’un d’autre et ils sont perdus si tu supprimes ton compte.",
+   "a": "Certains commerces donnent des points : pour ce que tu dépenses (en euros entiers, arrondis à l’inférieur), pour chaque visite (une par jour) ou pour chaque réservation à laquelle tu vas. Tu les trouves sur la fiche du commerce et dans Compte → « Cartes et carnets », à côté de tes tampons, avec tout l’historique. Pour les utiliser, choisis une récompense et touche « Échanger » : on te donne un code à montrer sur place pendant 30 jours ; si tu ne l’utilises pas ou touches « Je n’en veux plus », on te rend les points. Chaque commerce décide s’ils expirent, et on te prévient avant. Ce n’est pas de l’argent, ils ne peuvent pas être donnés à quelqu’un d’autre et ils sont perdus si tu supprimes ton compte.",
    "v": "a81efc0ea1"
   },
   "puntos-negocio": {

@@ -123,7 +123,7 @@ PAGES.momento = async (v) => {
       </div>
       <div data-para="pass_use" hidden>
         <label class="f"><span>¿De qué bono?</span><select name="pass">${passes.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(momentoTienen(p.active))}</option>`).join('')}</select></label>
-        <p class="hint">Se descuenta un uso del bono que ya tiene el cliente.</p>
+        <p class="hint">Para cuando no puedes escanear su QR de cliente (lo normal): el cliente escanea tu QR y se descuenta un uso del bono que ya tiene.</p>
       </div>
       ${pts ? `<div data-para="points" hidden>
         ${pts.earn_mode === 'euro' ? `<label class="f"><span>${esc(I18N.t('Importe del ticket'))}</span>
