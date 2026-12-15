@@ -2,6 +2,10 @@
 'use strict';
 
 const APP_EN = {
+  // R1 · A-91: correo de encargos por aceptar (15-12)
+  "Encargos por aceptar": "Pre-orders to accept",
+  "No tienes avisos en el móvil: te escribimos si un encargo lleva 5 minutos sin aceptar. Como mucho uno por hora y nunca en tus horas de silencio.": "You don’t have notifications on your phone: we email you if a pre-order has waited 5 minutes without being accepted. One an hour at most, never during your quiet hours.",
+  "Solo si un día no tienes avisos en el móvil: te escribimos si un encargo lleva 5 minutos sin aceptar.": "Only if one day you don’t have notifications on your phone: we email you if a pre-order has waited 5 minutes without being accepted.",
   // P14 · encargos, avisos del negocio y cifras (15-12)
   "Encargos": "Pre-orders",
   "Nuevos, anulados y recordatorios (de 10:00 a 21:00). De serie, al propietario y a los encargados.": "New, cancelled and reminders (10:00 to 21:00). By default, to owners and managers.",

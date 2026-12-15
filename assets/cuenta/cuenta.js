@@ -1678,11 +1678,13 @@ RUTAS.perfil = async () => {
  * línea por fila y cada cambio se guarda solo (como el resto de Ajustes). */
 async function ajustesNotificaciones() {
   if (!exigeSesion('ajustes/notificaciones')) return;
-  const [prefs, cons, cats, negocios] = await Promise.all([
+  const [prefs, cons, cats, negocios, correoEnc] = await Promise.all([
     llamar('my_notification_preferences', {}),
     llamar('my_consents', {}).catch(() => null),
     categorias(),
     llamar('my_businesses', {}).catch(() => []),
+    // R1 · A-91: «Encargos por correo» (base sin la migración 20261299802800: null, sin fila).
+    llamar('my_preorder_email', {}).catch(() => null),
   ]);
   const sorteosOn = await sorteosEnCuenta();
   // Puntos (P09 · A-121): su fila, con el programa encendido y si la base ya
@@ -1788,6 +1790,11 @@ async function ajustesNotificaciones() {
       ${grupo('Por correo', [
     sw('semanal', 'Correo semanal (jueves)', prefs.weekly_email),
     llevaNegocio ? sw('negocio', 'Resumen de tu negocio (lunes)', prefs.business_email !== false) : '',
+    // R1 · A-91: a quien le llegan los encargos (según su papel o «Encargos»).
+    correoEnc && correoEnc.applies ? sw('correoEncargos', 'Encargos por aceptar', correoEnc.on !== false,
+      correoEnc.no_push
+        ? 'No tienes avisos en el móvil: te escribimos si un encargo lleva 5 minutos sin aceptar. Como mucho uno por hora y nunca en tus horas de silencio.'
+        : 'Solo si un día no tienes avisos en el móvil: te escribimos si un encargo lleva 5 minutos sin aceptar.') : '',
   ].join(''))}
       ${grupo('Cuándo', `${sw('silencio', 'Horas de silencio', silencio)}
         <div id="silencio-mas"${silencio ? '' : ' hidden'}>
@@ -1846,6 +1853,11 @@ async function ajustesNotificaciones() {
         // EIPD PA-27: solo con la migración 20261299000030 de la app.
         ...(el.bloqueo ? { hide_lock_details: el.bloqueo.checked } : {}),
       } });
+      // R1 · A-91: aparte (su propia función en la base).
+      if (el.correoEncargos && el.correoEncargos.dataset.tocado) {
+        await llamar('set_preorder_email', { p_on: el.correoEncargos.checked });
+        delete el.correoEncargos.dataset.tocado;
+      }
       toast(t('Guardado'));
     } catch (e) { toast(e.message, true); }
   };
@@ -1881,6 +1893,7 @@ async function ajustesNotificaciones() {
     if (ev.target === el.cerca) { $('#cerca-mas').hidden = !el.cerca.checked; notaCerca(); }
     if (ev.target === el.silencio) $('#silencio-mas').hidden = !el.silencio.checked;
     if (el.bizEncargos && ev.target === el.bizEncargos) el.bizEncargos.dataset.tocado = '1';
+    if (el.correoEncargos && ev.target === el.correoEncargos) el.correoEncargos.dataset.tocado = '1';
     if (ev.target === el.amigos) {
       const det = $('#det-amigos');
       det.textContent = el.amigos.checked ? '' : t('Apagado, no te pueden invitar');
