@@ -145,9 +145,10 @@ const edadJs = lee('assets/edad.js');
   // EIPD parte 2, D (T25): con bonos, también que descargue antes el justificante.
   ok('A90. con bonos, «descarga el justificante» antes', /Descargar justificante/.test(pie({ bonos: true })) && !/justificante/.test(pie({ bonos: false })));
   // Desde P04 Ajustes y «Hemos actualizado los términos» usan el mismo
-  // `eliminarMiCuenta` (un solo pie, con pieVivo).
+  // `eliminarMiCuenta` (un solo pie, con pieVivo); desde «Un último paso»,
+  // con `puerta` (con varios negocios, a la baja del primero, como la app).
   ok('A90. los dos pies de «Eliminar la cuenta» usan pieVivo', (lee('assets/cuenta/cuenta.js').match(/pieVivo\(vivo\)/g) || []).length >= 1
-    && /const borrarEntera = eliminarMiCuenta;/.test(lee('assets/cuenta/cuenta.js')) && /eliminarMiCuenta\(ev\.currentTarget\)/.test(lee('assets/cuenta/cuenta.js'))
+    && /const borrarEntera = \(boton\) => eliminarMiCuenta\(boton, \{ puerta: true \}\);/.test(lee('assets/cuenta/cuenta.js')) && /eliminarMiCuenta\(ev\.currentTarget\)/.test(lee('assets/cuenta/cuenta.js'))
     && !/pie: t\(PIE_VIVO\)/.test(lee('assets/cuenta/cuenta.js')));
 }
 
