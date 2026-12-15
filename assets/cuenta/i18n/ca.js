@@ -1917,6 +1917,7 @@ KL_DIC('ca', {
   "Quitar de tus amigos": "Treu dels teus amics",
   "Quitar el punto": "Treu el punt",
   "Quitar filtros": "Treu els filtres",
+  "Quitar foto": "Treu la foto",
   "Quitar la foto": "Treu la foto",
   "Quitar la oferta": "Treu l'oferta",
   "Quitar todas": "Treu-les totes",

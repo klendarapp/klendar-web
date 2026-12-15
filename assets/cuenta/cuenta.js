@@ -1624,6 +1624,7 @@ RUTAS.perfil = async () => {
       <div class="avatar-fila">
         <span id="avatarCaja">${fotoTocable(p.avatar_url, p.display_name || t('Usuario de Klendar'), `<span class="avatar" id="avatar">${p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="">` : esc(inicial)}</span>`)}</span>
         <label class="pill">${esc(t('Cambiar foto'))}<input type="file" name="foto" accept="image/*" hidden></label>
+        ${p.avatar_url ? `<button type="button" class="pill" id="quitaFoto">${esc(t('Quitar foto'))}</button>` : ''}
       </div>
       <label>${esc(t('Nombre'))} <small>${esc(t('Cómo quieres que te vean en las reseñas'))}</small>
         <input name="nombre" maxlength="100" required value="${esc(p.display_name || '')}"></label>
@@ -1639,9 +1640,25 @@ RUTAS.perfil = async () => {
   const fp = $('#f-perfil');
   activaNacimiento(fp.elements.birth);
   let foto = null;
+  // R1 · A-177 · C128: «Quitar foto» (se borra al guardar, también el
+  // fichero de avatars/<cuenta>/; si eso falla, ya no se ve en ningún sitio).
+  let quitar = false;
+  const quita = $('#quitaFoto');
+  if (quita) {
+    quita.onclick = () => {
+      quitar = true;
+      foto = null;
+      fp.foto.value = '';
+      $('#avatar').textContent = inicial;
+      const grande = $('#avatarCaja .foto-persona');
+      if (grande) delete grande.dataset.fotoGrande;
+      quita.hidden = true;
+    };
+  }
   fp.foto.addEventListener('change', () => {
     foto = fp.foto.files[0] || null;
     if (!foto) return;
+    quitar = false;
     const nueva = URL.createObjectURL(foto);
     $('#avatar').innerHTML = `<img src="${nueva}" alt="">`;
     // En grande, la que se ve (aún sin guardar).
@@ -1660,9 +1677,18 @@ RUTAS.perfil = async () => {
       const avatar = foto ? await subeFoto('avatars', foto, KFotos.TAM.avatar) : undefined;
       const cambio = { display_name: nombre };
       if (avatar) cambio.avatar_url = avatar;
+      else if (quitar) cambio.avatar_url = null;
       await tabla(sb.from('profiles').update(cambio).eq('id', YO.id));
       const { error: eCuenta } = await sb.auth.updateUser({ data: cambio });
       if (eCuenta) throw new Error(errAuth(eCuenta));
+      if (quitar && !avatar) {
+        try {
+          const caja = sb.storage.from('business-images');
+          const { data: suyas } = await caja.list(`avatars/${YO.id}`);
+          if (suyas?.length) await caja.remove(suyas.map((f) => `avatars/${YO.id}/${f.name}`));
+        } catch { /* ya no se ve; el fichero, la próxima vez */ }
+      }
+      quitar = false;
       foto = null;
       toast(t('Perfil guardado'));
       // Ya puesta, la fecha se vuelve a pintar de solo lectura.

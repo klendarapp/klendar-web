@@ -1917,6 +1917,7 @@ KL_DIC('eu', {
   "Quitar de tus amigos": "Kendu zure lagunetatik",
   "Quitar el punto": "Kendu puntua",
   "Quitar filtros": "Kendu iragazkiak",
+  "Quitar foto": "Kendu argazkia",
   "Quitar la foto": "Kendu argazkia",
   "Quitar la oferta": "Kendu eskaintza",
   "Quitar todas": "Kendu guztiak",

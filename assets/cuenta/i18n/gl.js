@@ -1917,6 +1917,7 @@ KL_DIC('gl', {
   "Quitar de tus amigos": "Quitar dos teus amigos",
   "Quitar el punto": "Quitar o punto",
   "Quitar filtros": "Quitar filtros",
+  "Quitar foto": "Quitar foto",
   "Quitar la foto": "Quitar a foto",
   "Quitar la oferta": "Quitar a oferta",
   "Quitar todas": "Quitar todas",

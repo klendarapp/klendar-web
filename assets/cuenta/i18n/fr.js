@@ -1917,6 +1917,7 @@ KL_DIC('fr', {
   "Quitar de tus amigos": "Retirer de tes amis",
   "Quitar el punto": "Retirer le point",
   "Quitar filtros": "Retirer les filtres",
+  "Quitar foto": "Retirer la photo",
   "Quitar la foto": "Retirer la photo",
   "Quitar la oferta": "Retirer l’offre",
   "Quitar todas": "Tout retirer",

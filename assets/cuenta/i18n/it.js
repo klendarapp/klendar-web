@@ -1917,6 +1917,7 @@ KL_DIC('it', {
   "Quitar de tus amigos": "Rimuovi dagli amici",
   "Quitar el punto": "Togli il punto",
   "Quitar filtros": "Togli i filtri",
+  "Quitar foto": "Rimuovi foto",
   "Quitar la foto": "Rimuovi la foto",
   "Quitar la oferta": "Togli l’offerta",
   "Quitar todas": "Togli tutte",

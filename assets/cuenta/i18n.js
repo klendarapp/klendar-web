@@ -758,6 +758,7 @@ const APP_EN = {
   "Aviso guardado": "Alert saved",
   "Tu perfil": "Your profile",
   "Cambiar foto": "Change photo",
+  "Quitar foto": "Remove photo",
   "Cómo te ven en las reseñas": "How people see you in reviews",
   "Idioma": "Language",
   "De la web, la app y las notificaciones y correos que te enviamos": "For the website, the app and the notifications and emails we send you",

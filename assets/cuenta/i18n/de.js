@@ -1918,6 +1918,7 @@ KL_DIC('de', {
   "Quitar de tus amigos": "Aus Freunden entfernen",
   "Quitar el punto": "Markierung entfernen",
   "Quitar filtros": "Filter entfernen",
+  "Quitar foto": "Foto entfernen",
   "Quitar la foto": "Foto entfernen",
   "Quitar la oferta": "Angebot entfernen",
   "Quitar todas": "Alle entfernen",
