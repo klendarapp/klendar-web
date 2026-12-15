@@ -251,6 +251,90 @@ function negOtras(c = negContexto()) {
   return negHerramientas({ ...c, cualquierTipo: true }).filter((t) => t[6] && !ya.has(t[0]));
 }
 
+// ── «Lo que más usas» (R1 · A-166 · C103) ─────────────────────────────────
+/* Como la app (`tool_usage.dart`, §4zzc): cuántas veces abre esta persona
+ * cada herramienta de Negocio en este local y la última vez; nada más. Se
+ * cuenta en este navegador (`klendar.herr.usos.<cuenta>.<negocio>`: se borra
+ * al cerrar sesión, prefijo `klendar.herr.` de assets/cabecera-yo.js) y, con
+ * `app_config.tool_usage_account` encendido, también en la cuenta
+ * (`merge_tool_usage`: el mayor de cada una, sin sumar), así sale lo mismo en
+ * la app y en otro navegador. Sin la migración o apagado, solo aquí. */
+const NEG_USOS_MAX = 6;
+const NEG_USOS_MIN_BALDOSAS = 15;
+let NEG_USOS_CUENTA = null;
+const negUsosClave = () => (ME?.id && BIZ?.id ? `klendar.herr.usos.${ME.id}.${BIZ.id}` : null);
+function negUsosLee() {
+  const k = negUsosClave();
+  if (!k) return {};
+  try {
+    const m = JSON.parse(localStorage.getItem(k) || '{}');
+    const out = {};
+    for (const [t, v] of Object.entries(m && typeof m === 'object' ? m : {})) {
+      if (/^[a-zA-Z]{1,40}$/.test(t) && Array.isArray(v) && Number.isFinite(v[0]) && Number.isFinite(v[1])) out[t] = [v[0], v[1]];
+    }
+    return out;
+  } catch { return {}; }
+}
+function negUsosGuarda(m) {
+  const k = negUsosClave();
+  if (!k) return;
+  try { localStorage.setItem(k, JSON.stringify(m)); } catch { /* sin sitio o sin permisos */ }
+}
+/** Junta lo de este navegador con la cuenta (con el interruptor). */
+async function negUsosJunta() {
+  const local = negUsosLee();
+  const negocio = BIZ?.id;
+  let r = null;
+  try { r = await rpc('merge_tool_usage', { p_business: negocio, p_usage: local }); } catch { r = null; }
+  if (BIZ?.id !== negocio) return local;
+  NEG_USOS_CUENTA = r && typeof r === 'object' && !Array.isArray(r) ? negocio : null;
+  if (!NEG_USOS_CUENTA) return local;
+  const junto = { ...local };
+  for (const [t, v] of Object.entries(r)) {
+    if (!Array.isArray(v) || !/^[a-zA-Z]{1,40}$/.test(t)) continue;
+    const mio = junto[t] || [0, 0];
+    junto[t] = [Math.max(Number(v[0]) || 0, mio[0]), Math.max(Number(v[1]) || 0, mio[1])];
+  }
+  negUsosGuarda(junto);
+  return junto;
+}
+/** Una vez más (al tocar su baldosa). */
+function negUsosCuenta(t) {
+  if (!/^[a-zA-Z]{1,40}$/.test(t || '')) return;
+  const m = negUsosLee();
+  m[t] = [((m[t] || [0])[0] || 0) + 1, Date.now()];
+  negUsosGuarda(m);
+  if (NEG_USOS_CUENTA && NEG_USOS_CUENTA === BIZ?.id) {
+    rpc('merge_tool_usage', { p_business: BIZ.id, p_usage: { [t]: m[t] } }).catch(() => {});
+  }
+}
+/** Las típicas de su tipo y papel, mientras no hay uso (`typicalTools`). */
+function negTipicas(c) {
+  if (c.ent) return ['profileEdit', 'series', 'calendar', 'report', 'tv', 'webWidget', ...(c.staff ? [] : ['team'])];
+  if (c.staff) return ['queue', 'capacity', 'orders', 'preorders', 'door', 'stamps', 'passes', 'reviews', 'report', 'viewPublic'];
+  if (!c.venue) return ['series', 'calendar', 'promoters', 'message', 'report', 'profileEdit', 'reviews'];
+  return ['dailyMenu', 'beforeClosing', 'broadcasts', 'preorders', 'stamps', 'message', 'queue', 'reviews', 'report', 'profileEdit'];
+}
+/** La fila (`mostUsedTools`): lo que más usa (más veces; a igualdad, lo
+ * último) y luego las típicas, hasta 6; con menos de 3, nada. Solo de lo que
+ * ya sale en sus grupos, y solo con más de 15 baldosas (con menos ya se ven
+ * todas). [titulo, baldosas] o null. */
+function negUsosFila(grupos, usos, c) {
+  const todas = grupos.filter(([g]) => g !== 'delicado').flatMap(([, , l]) => l);
+  if (todas.length <= NEG_USOS_MIN_BALDOSAS) return null;
+  const por = new Map(todas.filter((t) => t[0] !== 'help').map((t) => [t[0], t]));
+  const usadas = Object.entries(usos).filter(([k, v]) => v[0] > 0 && por.has(k))
+    .sort((a, b) => (b[1][0] - a[1][0]) || (b[1][1] - a[1][1])).map(([k]) => k);
+  const out = [...usadas];
+  for (const k of negTipicas(c)) {
+    if (out.length >= NEG_USOS_MAX) break;
+    if (!out.includes(k) && por.has(k)) out.push(k);
+  }
+  if (out.length < 3) return null;
+  return [usadas.length ? bi('Lo que más usas', 'What you use most') : bi('Para empezar', 'To get started'),
+    out.slice(0, NEG_USOS_MAX).map((k) => por.get(k))];
+}
+
 // ── El buscador: «Buscar herramienta: cola, bono, cartel…» ─────────────────
 /** Sin tildes y en minúsculas (la «ñ», «n»). */
 const negPliega = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -352,6 +436,11 @@ function negPintaBusqueda(v, q) {
   todo.hidden = true;
   $$('[data-neg="webWidget"]', caja).forEach((b) => { b.onclick = () => negWidget(b); });
 }
+
+/** C103: la fila de arriba (o nada). */
+const negUsosHtml = (fila) => (fila ? `<section class="neg-grupo neg-usos" id="g-usos" aria-labelledby="gt-usos">
+      <h2 id="gt-usos">${esc(fila[0])}</h2>
+      <ul class="neg-tiles baldosas">${fila[1].map(negBaldosa).join('')}</ul></section>` : '');
 
 /** Una baldosa: el icono y el nombre corto; el lector lee el completo (que
  * lleva dentro el corto, para quien habla al ordenador: WCAG 2.5.3). La de
@@ -517,6 +606,8 @@ PAGES.negocio = async (v, grupo) => {
     edit ? rpc('business_links', { p_id: negocio }).catch(() => null) : null,
     edit ? rpc('my_business_offer_counts', { p_business: negocio }).catch(() => null) : null,
   ]);
+  // C103: «Lo que más usas», junto con la cuenta (sin esperar a pintar).
+  const usosYa = negUsosLee();
   if (BIZ?.id !== negocio) return;
   // P17 (A-192/A-203): también apagados si hay algo que gestionar; no a los de
   // salud (salvo veterinarios).
@@ -556,12 +647,27 @@ PAGES.negocio = async (v, grupo) => {
     ${sinEstado ? `<div class="help">${esc(bi('Algunas herramientas no se han podido cargar.', 'Some tools couldn’t be loaded.'))}
       <button type="button" class="linkbtn" data-neg-otra>${esc(I18N.t('Reintentar'))}</button></div>` : ''}
     ${primeros.html}
+    <div id="negUsos">${negUsosHtml(negUsosFila(grupos, usosYa, c))}</div>
     ${grupos.map(pintaGrupo).join('')}
     ${negOtrasHtml(otras)}
     ${delicado ? negDelicado(delicado[1]) : ''}
     ${negFinal(c)}
     </div>`;
   negActiva(v);
+  // C103: cada baldosa tocada cuenta (también las del buscador).
+  for (const zona of [$('#negTodo', v), $('#negResultados', v)]) {
+    zona?.addEventListener('click', (e) => {
+      const t = e.target.closest?.('.neg-tile[data-neg]');
+      if (t) negUsosCuenta(t.dataset.neg);
+    });
+  }
+  negUsosJunta().then((junto) => {
+    const caja = $('#negUsos', v);
+    if (caja && BIZ?.id === negocio && JSON.stringify(junto) !== JSON.stringify(usosYa)) {
+      caja.innerHTML = negUsosHtml(negUsosFila(grupos, junto, c));
+      $$('[data-neg="webWidget"]', caja).forEach((b) => { b.onclick = () => negWidget(b); });
+    }
+  });
   const busca = $('#negBusca', v);
   busca.addEventListener('input', () => { NEG_BUSQUEDA = busca.value; negPintaBusqueda(v, busca.value); });
   // Intro: cierra el teclado del móvil (lo encontrado ya está debajo).
