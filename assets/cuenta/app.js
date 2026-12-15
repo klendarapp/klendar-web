@@ -1559,6 +1559,30 @@ const casillaTerminos = ({ estadisticas = false } = {}) => `<label class="check"
   <span data-estadisticas>${esc(t('¿Nos ayudas a mejorar Klendar? Estadísticas de uso e informes de errores (opcional; se quita en Ajustes → Privacidad y datos).'))}</span></label>` : ''}${notaLegal()}`;
 // Desde A-14 (P02, 11-12) la casilla de las estadísticas es siempre también la
 // de los informes de errores (sin el interruptor `app_config.crash_consent`).
+
+/** R2 (P-14): ¿la casilla de novedades da también el permiso de las
+ *  notificaciones? (`app_config.news_push`, migración 20261299802850 de la
+ *  app). Una vez por carga; sin respuesta o sin la migración (prod hasta que
+ *  se aplique), no: la casilla de siempre, «…por correo». */
+let NOVEDADES_PUSH = null;
+function novedadesPush() {
+  if (!NOVEDADES_PUSH) {
+    NOVEDADES_PUSH = sb.from('app_config').select('value').eq('key', 'news_push').limit(1)
+      .then(({ data }) => data?.[0]?.value?.enabled === true, () => false);
+  }
+  return NOVEDADES_PUSH;
+}
+/** Con `news_push` encendido, la casilla dice lo de P-14 y lo marca en
+ *  `data-push` (lo que se manda va con lo que se ve). */
+function casillaNovedades(form) {
+  novedadesPush().then((on) => {
+    const caja = form?.elements?.marketing;
+    if (!on || !caja) return;
+    caja.dataset.push = '1';
+    const texto = caja.closest('label')?.querySelector('span');
+    if (texto) texto.textContent = t('Quiero recibir novedades de Klendar por correo o con una notificación en la app (opcional).');
+  });
+}
 function errorCampo(el, msg) {
   const label = el.closest('label') || el.parentElement;
   const id = `err-${el.name}`;
@@ -2191,6 +2215,7 @@ RUTAS.registro = async (_p, params) => {
     <p class="muted">${esc(t('¿Ya tienes cuenta?'))} <a href="${conSiguiente('entrar', siguiente)}">${esc(t('Entra'))}</a></p>`);
   botonGoogle(negocio ? '' : siguiente, negocio ? '/panel?alta=1' : '/cuenta');
   activaNacimiento($('#f').elements.birth);
+  casillaNovedades($('#f'));
   preCaptcha();
 
   $('#f').onsubmit = (e) => {
@@ -2232,6 +2257,8 @@ RUTAS.registro = async (_p, params) => {
             terms_accepted: true,
             terms_version: TERMINOS_VERSION,
             marketing_consent: form.marketing.checked,
+            // R2 (P-14): solo si la casilla lo decía (news_push encendido).
+            ...(form.marketing.checked && form.marketing.dataset.push === '1' ? { marketing_push_consent: true } : {}),
             analytics_consent: form.estadisticas.checked,
             user_type: 'user',
             locale: LANG,

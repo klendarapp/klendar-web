@@ -837,7 +837,7 @@ async function filaHuellas() {
 /** «Historial de permisos» (A-176, como la app): lo que has dado o quitado,
  * cuándo y desde dónde (`consent_log`, con `my_consent_history`). */
 const TIPO_PERMISO = {
-  terms: 'Condiciones y privacidad', marketing: 'Comunicaciones comerciales',
+  terms: 'Condiciones y privacidad', marketing: 'Comunicaciones comerciales', marketing_push: 'Novedades con una notificación',
   analytics: '¿Nos ayudas a mejorar Klendar? Estadísticas de uso e informes de errores',
   push: 'Notificaciones en el móvil', location: 'Ubicación', nearby: 'Ofertas cerca de ti',
   weekly_email: 'Correo semanal (jueves)', business_email: 'Resumen de tu negocio (lunes)',
@@ -1051,7 +1051,8 @@ RUTAS.ajustes = async ([sub]) => {
       </div>
       <!-- Los permisos, cada uno con su interruptor. -->
       <div class="lista" id="permisos-filas">
-        ${filaInterruptor({ id: 'marketing', icono: ic('mail'), titulo: t('Comunicaciones comerciales'), encendido: cons?.marketing_consent, detalle: desde(cons?.marketing_consent, cons?.marketing_consent_at, 'No recibes novedades de Klendar por correo') })}
+        ${filaInterruptor({ id: 'marketing', icono: ic('mail'), titulo: t(cons?.marketing_push_consent == null ? 'Comunicaciones comerciales' : 'Novedades por correo'), encendido: cons?.marketing_consent, detalle: desde(cons?.marketing_consent, cons?.marketing_consent_at, 'No recibes novedades de Klendar por correo') })}
+        ${cons?.marketing_push_consent != null ? filaInterruptor({ id: 'novedades-push', icono: ic('notifications'), titulo: t('Novedades con una notificación'), encendido: cons.marketing_push_consent === true, detalle: desde(cons.marketing_push_consent, cons.marketing_push_consent_at, 'No recibes novedades de Klendar con una notificación en la app') }) : ''}
         ${cons && 'hide_from_regulars' in cons ? filaInterruptor({ id: 'habituales', icono: ic('visibility_off'), titulo: t('No aparecer en las listas de habituales'), encendido: cons.hide_from_regulars === true, detalle: t(cons.hide_from_regulars ? 'No sales en la lista de habituales de ningún negocio' : 'Los negocios a los que más vas pueden verte entre sus 10 habituales del mes, para darte las gracias') }) : ''}
         ${filaInterruptor({ id: 'estadisticas', icono: ic('smartphone'), titulo: t('¿Nos ayudas a mejorar Klendar? Estadísticas de uso e informes de errores'), encendido: cons?.analytics_consent, detalle: desde(cons?.analytics_consent, cons?.analytics_consent_at, 'No mandamos estadísticas de uso ni informes de errores') })}
         ${filaIa('', 'permiso-ia', 'rule', 'Revisar con IA lo que publico', 'Lo analiza Claude, de Anthropic (EE. UU. y otros países). Sin esto, tus fotos pueden tardar más en publicarse.')}
@@ -1231,6 +1232,17 @@ RUTAS.ajustes = async ([sub]) => {
       toast(caja.checked ? t('Te mandaremos novedades de vez en cuando') : t('No te mandaremos más novedades'));
       const texto = caja.closest('label')?.querySelector('small');
       if (texto) texto.textContent = caja.checked ? `${t('Desde el')} ${dia(new Date().toISOString())}` : t('No recibes novedades de Klendar por correo');
+    } catch (e) { caja.checked = !caja.checked; toast(e.message, true); }
+  });
+  // «Novedades» con una notificación en la app (R2, P-14), aparte del correo:
+  // solo si `my_consents` la trae (news_push encendido o ya dada). Como en la app.
+  $('#novedades-push')?.addEventListener('change', async (ev) => {
+    const caja = ev.currentTarget;
+    try {
+      await llamar('set_marketing_push_consent', { p_value: caja.checked });
+      toast(caja.checked ? t('Te mandaremos novedades de vez en cuando') : t('No te mandaremos más novedades'));
+      const texto = caja.closest('label')?.querySelector('small');
+      if (texto) texto.textContent = caja.checked ? `${t('Desde el')} ${dia(new Date().toISOString())}` : t('No recibes novedades de Klendar con una notificación en la app');
     } catch (e) { caja.checked = !caja.checked; toast(e.message, true); }
   });
   // «No aparecer en las listas de habituales» (EIPD PA-28): solo con la
@@ -3531,6 +3543,7 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
       </div>`);
   };
   activaNacimiento(f.elements.birth);
+  casillaNovedades(f);
   f.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const err = $('#err');
@@ -3553,7 +3566,11 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
         await menor();
         return;
       }
-      if (f.marketing.checked) await llamar('set_marketing_consent', { p_value: true });
+      if (f.marketing.checked) {
+        await llamar('set_marketing_consent', { p_value: true });
+        // R2 (P-14): con news_push encendido la casilla da los dos permisos.
+        if (f.marketing.dataset.push === '1') await llamar('set_marketing_push_consent', { p_value: true });
+      }
       CONSENTIMIENTO = { ...CONSENTIMIENTO, id: YO.id, ok: true, fecha: true, nueva: false };
       toast(t('¡Listo! Ya puedes usar Klendar.'));
       if (volverSeguro) { location.href = volverSeguro; return; }

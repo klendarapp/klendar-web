@@ -269,6 +269,7 @@ const RPC_ERRORS = {
   category_cycle: 'Una categoría no puede colgar de sí misma ni de una de sus subcategorías.', invalid_city_id: 'El id de la ciudad: letras minúsculas y guiones, sin números.',
   too_long: 'El texto es demasiado largo.', city_required: 'Escribe la ciudad.', already_done: 'Ya se ha enviado entera: no se puede parar.',
   invalid_kind: 'Tipo de notificación no válido.', invalid_audience: 'Destinatarios no válidos.',
+  news_push_off: 'Las «Novedades» están apagadas hasta publicar su texto de privacidad (P-14) y encender news_push: de momento, solo avisos de servicio.',
   not_found: 'No encontrado.', invalid_type: 'Tipo de cuenta no válido.', invalid_birth_date: 'Esa fecha de nacimiento no es válida.', account_suspended: 'Tu cuenta está suspendida. Si crees que es un error, escríbenos a info@klendar.app.',
 };
 
@@ -3488,7 +3489,7 @@ PAGES.usuarios = async (v, id) => {
   };
   $('#q').oninput = debounce(() => { s.q = $('#q').value.trim(); s.offset = 0; load(); });
   ['type', 'banned', 'sort'].forEach((k) => { $('#' + k).onchange = () => { s[k] = $('#' + k).value; s.offset = 0; aUrl(); load(); }; });
-  $('#csv').onclick = () => exportaTodo($('#csv'), 'usuarios', 'admin_users', ultimos, [['id', 'id'], ['email', 'email'], ['display_name', 'nombre'], ['user_type', 'tipo'], ['locale', 'idioma'], [(u) => u.is_premium ? 'sí' : 'no', 'premium'], [(u) => u.banned_at ? 'sí' : 'no', 'suspendido'], [(u) => u.marketing_consent ? 'sí' : 'no', 'consentimiento marketing'], ['memberships', 'negocios'], ['redemptions', 'canjes'], ['created_at', 'alta'], ['last_sign_in_at', 'último acceso']]);
+  $('#csv').onclick = () => exportaTodo($('#csv'), 'usuarios', 'admin_users', ultimos, [['id', 'id'], ['email', 'email'], ['display_name', 'nombre'], ['user_type', 'tipo'], ['locale', 'idioma'], [(u) => u.is_premium ? 'sí' : 'no', 'premium'], [(u) => u.banned_at ? 'sí' : 'no', 'suspendido'], [(u) => u.marketing_consent ? 'sí' : 'no', 'consentimiento marketing'], [(u) => u.marketing_push_consent ? 'sí' : 'no', 'novedades por notificación'], ['memberships', 'negocios'], ['redemptions', 'canjes'], ['created_at', 'alta'], ['last_sign_in_at', 'último acceso']]);
   await load();
 };
 
@@ -3544,7 +3545,8 @@ async function userDetail(v, id) {
       </dl></div>
       <div class="card"><h2>Consentimientos (RGPD)</h2><dl class="kv">
         <dt>Términos</dt><dd>${u.terms_accepted_at ? `${en ? 'accepted' : 'aceptados'} ${fmtDate(u.terms_accepted_at)} (v${esc(u.terms_version || '?')})` : '<span class="tag warn">sin registro</span>'}</dd>
-        <dt>Comunicaciones comerciales</dt><dd>${u.marketing_consent ? `${en ? 'yes' : 'sí'}, ${fmtDate(u.marketing_consent_at)}` : 'no'}</dd>
+        <dt>Comunicaciones comerciales</dt><dd>${u.marketing_consent ? `${en ? 'yes' : 'sí'}, ${fmtDate(u.marketing_consent_at)}` : 'no'}</dd>${'marketing_push_consent' in u ? `
+        <dt>Novedades con una notificación</dt><dd>${u.marketing_push_consent ? `${en ? 'yes' : 'sí'}, ${fmtDate(u.marketing_push_consent_at)}` : 'no'}</dd>` : ''}
         <dt>Ubicación</dt><dd>${u.location_consent_at ? (en ? `given ${fmtDate(u.location_consent_at)} · last ${ago(u.last_location_at)}` : `consentida ${fmtDate(u.location_consent_at)} · última ${ago(u.last_location_at)}`) : (en ? 'not given' : 'no consentida')}</dd>
         <dt>Notificaciones</dt><dd>${prefs ? (en ? `favourites: ${prefs.notify_favorites ? 'yes' : 'no'} · nearby: ${prefs.notify_nearby ? `yes (${prefs.nearby_radius_m} m)` : 'no'}${prefs.quiet_hours_start ? ` · quiet hours ${esc(prefs.quiet_hours_start)}–${esc(prefs.quiet_hours_end)}` : ''}` : `favoritos: ${prefs.notify_favorites ? 'sí' : 'no'} · cerca: ${prefs.notify_nearby ? `sí (${prefs.nearby_radius_m} m)` : 'no'}${prefs.quiet_hours_start ? ` · silencio ${esc(prefs.quiet_hours_start)}–${esc(prefs.quiet_hours_end)}` : ''}`) : 'por defecto'}</dd>
       </dl><p class="muted small" style="margin:10px 0 0">Para atender un derecho de acceso, usa «Exportar» en cada listado o pide el volcado en Supabase; para supresión, «Eliminar cuenta».</p></div>
@@ -5081,7 +5083,7 @@ PAGES.avisos = async (v) => {
     if (tab === 'send') {
       tv.innerHTML = `<div class="card"><form id="sendf" style="display:grid;gap:12px">
         <fieldset class="grupo"><legend>Destinatarios</legend><div class="grupo-campos c2">
-          <label class="f"><span>Tipo</span><select name="kind"><option value="service">Aviso de servicio (a todos)</option><option value="news">Novedad (solo a quien acepta recibirlas)</option></select></label>
+          <label class="f"><span>Tipo</span><select name="kind"><option value="service">Aviso de servicio (a todos)</option><option value="news">Novedad (solo a quien acepta recibirlas por notificación)</option></select></label>
           <label class="f"><span>A quién</span><select name="audience"><option value="all">Todos los usuarios</option><option value="users">Solo usuarios (no negocios)</option><option value="business_owners">Propietarios y encargados de negocios</option><option value="city">Negocios de una ciudad…</option></select></label>
           <label class="f" id="cityf" hidden><span>Ciudad</span><input name="city" placeholder="Madrid"></label>
         </div></fieldset>
@@ -5089,7 +5091,7 @@ PAGES.avisos = async (v) => {
           <label class="f"><span>Título</span><input name="title" required maxlength="80"></label>
           <label class="f"><span>Texto</span><textarea name="body" required maxlength="300"></textarea></label>
         </div></fieldset>
-        <p class="muted small" style="margin:0">${I18N.lang === 'en' ? '<b>Service notice</b>: something about how Klendar works (an incident, a change to the terms…); it reaches everyone. <b>News</b>: anything promotional; it only reaches people who accepted receiving news (by law, LSSI art. 21). Suspended accounts get neither. Up to 50 people it goes out at once; more than that, in batches over the next minutes (you can stop it in “Sent”).' : '<b>Aviso de servicio</b>: algo sobre cómo funciona Klendar (una incidencia, un cambio en las condiciones…); llega a todos. <b>Novedad</b>: cualquier cosa promocional; solo llega a quien aceptó recibir novedades (lo pide la ley, LSSI art. 21). A las cuentas suspendidas no les llega ninguna. Hasta 50 personas sale al momento; si son más, por tandas en los minutos siguientes (se puede parar en «Enviados»).'}</p>
+        <p class="muted small" style="margin:0">${I18N.lang === 'en' ? '<b>Service notice</b>: something about how Klendar works (an incident, a change to the terms…); it reaches everyone. <b>News</b>: anything promotional; it only reaches people who accepted receiving news as a notification in the app (by law, LSSI art. 21; saying yes to news by email doesn’t count), and only once the privacy text P-14 is published and news_push is on. Suspended accounts get neither. Up to 50 people it goes out at once; more than that, in batches over the next minutes (you can stop it in “Sent”).' : '<b>Aviso de servicio</b>: algo sobre cómo funciona Klendar (una incidencia, un cambio en las condiciones…); llega a todos. <b>Novedad</b>: cualquier cosa promocional; solo llega a quien aceptó recibir novedades con una notificación en la app (lo pide la ley, LSSI art. 21; el «sí» a las novedades por correo no cuenta), y solo cuando esté publicado el texto de privacidad P-14 y encendido news_push. A las cuentas suspendidas no les llega ninguna. Hasta 50 personas sale al momento; si son más, por tandas en los minutos siguientes (se puede parar en «Enviados»).'}</p>
         <details class="grupo"><summary>En inglés (opcional)</summary>
           <p class="muted small grupo-nota">Lo recibe quien tiene la app en inglés, francés, alemán o italiano; quien la tiene en español, catalán, gallego o euskera recibe el español. Si lo dejas vacío, a todos les llega el español.</p>
           <div class="grupo-campos">
