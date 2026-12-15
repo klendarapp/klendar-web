@@ -77,6 +77,7 @@ function destinoWeb(ruta) {
   const r = String(ruta || '');
   let m;
   if ((m = r.match(/^\/offer\/([0-9a-f-]{36})/i))) return `${pre}/o/${m[1]}`;
+  if (/^\/my-reports/.test(r)) return '/cuenta/denuncias';
   // La reseña. Desde el aviso «¿Qué tal en …?» (`&from=quetal`), con
   // «Ahora no».
   if ((m = r.match(/^\/business\/([0-9a-f-]{36})\?review=1(&from=quetal)?/i))) {
@@ -1041,6 +1042,7 @@ RUTAS.ajustes = async ([sub]) => {
       <div class="lista" id="privacidad-filas">
         ${fila({ href: '/cuenta/tus-datos', icono: 'privacy_tip', titulo: t('Tus datos'), detalle: t('Qué guardamos, descargarlo y borrar tus historiales'), id: 'fila-tus-datos' })}
         ${filaBoton({ id: 'fila-ubicacion', icono: ic('my_location'), titulo: t('Ubicación'), detalle: lineaUbicacion(), idDetalle: 'ubicacion-linea' })}
+        ${fila({ href: '/cuenta/denuncias', icono: 'description', titulo: t('Tus denuncias'), detalle: t('Lo que has denunciado y cómo va'), id: 'fila-denuncias' })}
         <a class="fila" href="/cuenta/ajustes/bloqueadas" id="fila-bloqueadas">${ic('block')}
           <span class="fila-t"><b>${esc(t('Personas bloqueadas'))}</b><small id="bloqueadas-linea">${esc(t('Un momento…'))}</small></span>${ic('chevron_right')}</a>
         ${filaBoton({ id: 'fila-planes', icono: ic('group'), titulo: t('Planes con amigos'), detalle: lineaPlanes(), idDetalle: 'planes-linea' })}
@@ -2974,27 +2976,56 @@ RUTAS.denunciar = async ([tipo, id], params) => {
     ${que ? `<p class="denuncia-que"><b>${esc(que)}</b></p>` : ''}`;
 
   if (YO) {
+    // P12 · A-43: «Contenido ilegal» pide explicación (10 caracteres) y la
+    // declaración de buena fe, como sin cuenta; una sola denuncia abierta por
+    // persona y contenido («Ya nos lo has denunciado»).
     pinta(`${cabecera}
     <p class="muted">${esc(t('Cuéntanos qué pasa. Lo revisamos lo antes posible y nadie sabrá que has sido tú.'))}</p>
     <form class="formu" id="f" novalidate>${campoUrl}
-      <fieldset class="motivos"><legend>${esc(t('Motivo'))}</legend>${motivos(listaMotivos)}</fieldset>
-      <label>${esc(t('Detalles'))} <small>${esc(t('(opcional)'))}</small>
+      <fieldset class="motivos" id="motivos"><legend>${esc(t('Motivo'))}</legend>${motivos(listaMotivos)}</fieldset>
+      <label>${esc(t('Detalles'))} <small id="det-opc">${esc(t('(opcional)'))}</small>
+        <small id="det-ilegal" hidden>${esc(t('Qué es exactamente y por qué crees que es ilegal o incumple las normas. Si es ilegal, di qué ley crees que incumple si lo sabes.'))}</small>
         <textarea name="det" rows="4" maxlength="2000">${esc(detalle ? `${detalle}
 ` : '')}</textarea></label>
+      <label class="check" id="fe-ilegal" hidden><input type="checkbox" name="fe"> ${esc(t('Declaro de buena fe que la información y las afirmaciones de esta denuncia son exactas y completas.'))}</label>
       <p class="err" id="err" role="alert"></p>
       <button class="pill accent" id="enviar">${esc(t('Enviar denuncia'))}</button>
-    </form>`);
+    </form>
+    <p class="muted pie-form"><a href="/cuenta/denuncias">${esc(t('Tus denuncias'))}</a></p>`);
     const f = $('#f');
+    const el = f.elements;
+    const ilegal = () => f.motivo.value === 'illegal';
+    $('#motivos').addEventListener('change', () => {
+      $('#det-opc').hidden = ilegal();
+      $('#det-ilegal').hidden = !ilegal();
+      $('#fe-ilegal').hidden = !ilegal();
+      if (!ilegal()) KL_CAMPO(el.det, null);
+    });
     f.addEventListener('submit', (ev) => {
       ev.preventDefault();
       if (!f.motivo.value) { $('#err').textContent = t('Elige un motivo.'); return; }
       $('#err').textContent = '';
+      const det = el.det.value.trim();
+      if (ilegal() && det.length < 10) { KL_CAMPO(el.det, t(ERR_DENUNCIA.details_required)); el.det.focus(); return; }
+      KL_CAMPO(el.det, null);
+      if (ilegal() && !el.fe.checked) { $('#err').textContent = t(ERR_DENUNCIA.good_faith_required); el.fe.focus(); return; }
       ocupado($('#enviar'), async () => {
         const destino = conContenido ? { tipo, id } : await contenidoDeUrl(f.elements.url.value);
         if (!destino) { KL_CAMPO(f.elements.url, t(ERR_DENUNCIA.bad_target)); f.elements.url.focus(); return; }
-        await llamar('report_target', {
-          p_type: destino.tipo, p_id: destino.id, p_reason: f.motivo.value, p_details: f.det.value.trim() || null,
-        });
+        const args = { p_type: destino.tipo, p_id: destino.id, p_reason: f.motivo.value, p_details: det || null };
+        try {
+          // Sin la migración 20261299801920 de la app, la base no conoce `p_good_faith`: como antes.
+          try { await llamar('report_target', { ...args, p_good_faith: ilegal() ? el.fe.checked : null }); } catch (e) {
+            if (!/Could not find the function|PGRST202/i.test(`${e.clave || ''} ${e.message || ''}`)) throw e;
+            await llamar('report_target', args);
+          }
+        } catch (e) {
+          const clave = e.clave || '';
+          if (clave === 'already_reported') { $('#err').textContent = t('Ya nos lo has denunciado y lo estamos revisando. Lo ves en «Tus denuncias».'); return; }
+          if (clave === 'details_required' || clave === 'details_too_long') { KL_CAMPO(el.det, t(ERR_DENUNCIA[clave])); el.det.focus(); return; }
+          if (clave === 'good_faith_required') { $('#err').textContent = t(ERR_DENUNCIA.good_faith_required); return; }
+          throw e;
+        }
         hecho({
           titulo: t('Denuncia enviada'),
           texto: t('Gracias por avisar. Si hace falta, lo quitamos y hablamos con quien lo publicó.'),
@@ -3108,6 +3139,69 @@ RUTAS.denunciar = async ([tipo, id], params) => {
       });
     });
   });
+};
+
+// ── Tus denuncias (P12 · A-173) ─────────────────────────────────────────────
+// Lo que la persona ha denunciado con su cuenta y cómo ha acabado; mientras
+// esté abierta, «Retirar la denuncia» (no cuenta en su contra). Como la app
+// (`my_reports_screen.dart`). Sin la migración 20261299801920 de la app,
+// `my_reports` no existe y sale la pantalla vacía.
+const ESTADO_MI_DENUNCIA = {
+  open: 'Abierta: la estamos revisando',
+  withdrawn: 'Retirada por ti',
+  gone: 'Ya no estaba en Klendar',
+  removed: 'Lo hemos retirado',
+  kept: 'Lo hemos revisado y sigue publicado',
+};
+RUTAS.denuncias = async () => {
+  if (!exigeSesion('denuncias')) return;
+  const filas = [];
+  let hayMas = false;
+  const parte = async () => {
+    const ultima = filas[filas.length - 1];
+    const d = await llamar('my_reports', { p_limit: 30, p_before: ultima ? ultima.created_at : null });
+    filas.push(...(d?.rows || []));
+    hayMas = !!d?.has_more;
+  };
+  try { await parte(); } catch {
+    pinta(pantallaVacia({ icono: 'description', titulo: t('Tus denuncias'), h: 'h1', texto: t('No has denunciado nada.'), botones: botonTuCuenta() }));
+    return;
+  }
+  const dia = (iso) => fecha(iso, { day: 'numeric', month: 'long', year: 'numeric' });
+  const motivo = (r) => t((MOTIVOS.find(([v]) => v === r) || [r, r])[1]);
+  const pintaLista = () => {
+    pinta(`
+    <p class="crumbs"><a href="/cuenta/ajustes#sec-privacidad">${esc(t('Ajustes'))}</a></p>
+    <h1>${esc(t('Tus denuncias'))}</h1>
+    <p class="muted">${esc(t('Lo que has denunciado con tu cuenta y cómo ha acabado. Si denunciaste algo por error, puedes retirar la denuncia mientras la revisamos: no cuenta en tu contra.'))}</p>
+    ${filas.length ? `<div class="lista">${filas.map((x) => `
+      <div class="fila fila-dato"><span class="fila-t">
+        <b>${esc(x.title || t(QUE_SE_DENUNCIA[x.target_type] || 'Denunciar contenido'))}</b>
+        <small>${esc([x.business, motivo(x.reason), dia(x.created_at), x.ref ? `ref. ${x.ref}` : ''].filter(Boolean).join(' · '))}</small>
+        <small>${esc(t(ESTADO_MI_DENUNCIA[x.outcome] || ESTADO_MI_DENUNCIA.open))}</small>
+        ${x.can_withdraw ? `<button type="button" class="pill" data-retira="${esc(x.id)}">${esc(t('Retirar la denuncia'))}</button>` : ''}
+      </span></div>`).join('')}</div>
+      ${hayMas ? `<p class="ver-mas"><button type="button" class="pill" id="den-mas">${esc(t('Ver más'))}</button></p>` : ''}`
+    : `<p class="muted">${esc(t('No has denunciado nada.'))}</p>`}`);
+    $('#den-mas')?.addEventListener('click', () => ocupado($('#den-mas'), async () => { await parte(); pintaLista(); }));
+    for (const b of document.querySelectorAll('[data-retira]')) {
+      b.addEventListener('click', async () => {
+        if (!(await confirma({ titulo: t('Retirar la denuncia'), texto: t('La cerramos sin decidir nada y no cuenta en tu contra. Si vuelves a verlo mal, puedes denunciarlo otra vez.'), aceptar: t('Retirar') }))) return;
+        b.disabled = true;
+        try {
+          await llamar('withdraw_my_report', { p_id: b.dataset.retira });
+          const x = filas.find((f) => f.id === b.dataset.retira);
+          if (x) { x.outcome = 'withdrawn'; x.can_withdraw = false; }
+          toast(t('Denuncia retirada'));
+          pintaLista();
+        } catch (e) {
+          b.disabled = false;
+          toast(e.clave === 'already_resolved' ? t('Ya la hemos decidido: no se puede retirar.') : e.message, true);
+        }
+      });
+    }
+  };
+  pintaLista();
 };
 
 // ── Bloquear a una persona ────────────────────────────────────────────────

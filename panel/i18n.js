@@ -3,6 +3,13 @@
 'use strict';
 
 const I18N = makeI18N({
+  // P12 · respuestas de salud con motivo (15-12)
+  "Ver las respuestas de salud (administración)…": "See the health answers (Klendar admin)…",
+  "Ver las respuestas de salud": "See the health answers",
+  "Como administración de Klendar, solo para moderar o atender una reclamación. El motivo queda en el registro y el propietario ve que Klendar las ha consultado.": "As Klendar’s administration, only to moderate or handle a complaint. The reason is logged and the owner sees that Klendar has viewed them.",
+  "Motivo (queda en el registro)": "Reason (it is logged)",
+  "Ver": "See",
+  "Escribe un motivo de 5 letras como mínimo.": "Write a reason of at least 5 characters.",
   // P04 · RRPP que eliminó su cuenta (14-12)
   "RRPP eliminado": "Deleted promoter",
   // P09 · sellos, bonos y puntos (14-12)

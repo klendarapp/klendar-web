@@ -7343,10 +7343,22 @@ PAGES.asistentes = async (v, offerId) => {
         `${fmtNum(dentro.length)} of ${fmtNum(nCodigos)} checked in · ${fmtNum(personasDentro)} of ${fmtNum(personas)} ${personas === 1 ? 'person' : 'people'}${offer?.max_redemptions ? ` · capacity ${fmtNum(offer.max_redemptions)}` : ''}`))}</p></div>
     ${esperaHtml}
     ${respuestasHtml}
+    ${respuestasP?.health_reason_required ? `<p><button class="btn sm" id="saludAdmin" type="button">${esc(I18N.t('Ver las respuestas de salud (administración)…'))}</button></p>` : ''}
     <div class="toolbar"><input id="q" class="grow" placeholder="Buscar por nombre o código"></div>
     <div id="list"></div>
     ${conContacto ? `<p class="muted nota-contacto">${ms('lock')} <span>Úsalos solo para avisar de esta reserva. Se dejan de ver 7 días después del evento.</span> <span>Nunca para publicidad ni para copiarlos fuera de Klendar.</span></p>` : ''}
     ${preguntas ? `<p class="muted nota-contacto">${ms('lock')} Usa las respuestas solo para este evento. Se borran 7 días después. Las de salud, al día siguiente.</p>` : ''}`;
+  // P12 · A-26: la administración de Klendar (sin ser propietaria ni
+  // encargada) ve las de salud solo con un motivo, que queda en el registro
+  // (`admin_health_access`) y vale 30 minutos.
+  const saludAdmin = $('#saludAdmin', v);
+  if (saludAdmin) saludAdmin.onclick = async () => {
+    const r = await modal({ title: I18N.t('Ver las respuestas de salud'), intro: I18N.t('Como administración de Klendar, solo para moderar o atender una reclamación. El motivo queda en el registro y el propietario ve que Klendar las ha consultado.'),
+      fields: [{ name: 'reason', label: I18N.t('Motivo (queda en el registro)'), type: 'textarea', required: true }], submit: I18N.t('Ver') });
+    if (!r) return;
+    if (String(r.reason || '').trim().length < 5) { toast(I18N.t('Escribe un motivo de 5 letras como mínimo.'), true); return; }
+    try { await rpc('admin_health_access', { p_offer: offerId, p_reason: r.reason.trim() }); route(); } catch (e) { toast(e.message, true); }
+  };
   const render = () => {
     const rows = list;
     $('#list', v).innerHTML = table({

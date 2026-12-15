@@ -741,7 +741,7 @@ const RUTAS = {};
 const ESQUELETO_DE = {
   tarjetas: ['', 'codigos', 'favoritos', 'planes', 'tarjetas', 'sellos', 'sorteos', 'series', 'pedidos', 'listo', 'cola', 'rrpp', 'guardar',
     'seguir', 'sugerencias'],
-  lista: ['ayuda', 'alertas', 'amigos', 'invitaciones', 'sigues', 'equipos', 'artistas', 'grupos', 'invitar', 'no-fui', 'resenas'],
+  lista: ['ayuda', 'alertas', 'amigos', 'invitaciones', 'sigues', 'equipos', 'artistas', 'grupos', 'invitar', 'no-fui', 'resenas', 'denuncias'],
   filas: ['avisos', 'notificaciones'],
   formulario: ['ajustes', 'alerta', 'avisame', 'avisame-palabra', 'bloquear', 'denunciar', 'entrar', 'codigo-correo', 'idioma',
     'movil', 'nueva-clave', 'opinar', 'pedir-local', 'perfil', 'preguntar', 'reclamar', 'recuperar', 'registro', 'tus-datos',

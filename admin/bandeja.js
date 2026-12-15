@@ -168,8 +168,9 @@ function tarjetasBandeja(d, k, ctx) {
       sub: [[(en ? b.category_en : b.category) || '', [b.address, b.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '), [b.owner_email, datos.join(' · ')].filter(Boolean).join(' · ')],
       lineas: [c.linea].filter(Boolean),
       acciones: [
-        { t: en ? 'Approve…' : 'Aprobar…', fn: () => verificarNegocio(b) },
-        { t: en ? 'Reject…' : 'Rechazar…', cls: 'bad ghost', fn: () => rechazarNegocio(b) },
+        // P12 · A-168: lo que se veía (pendiente): si otra persona ya lo decidió, no se pisa.
+        { t: en ? 'Approve…' : 'Aprobar…', fn: () => verificarNegocio({ ...b, verification_status: b.verification_status || 'pending' }) },
+        { t: en ? 'Reject…' : 'Rechazar…', cls: 'bad ghost', fn: () => rechazarNegocio({ ...b, verification_status: b.verification_status || 'pending' }) },
       ],
       abrir: `/negocios/${b.id}`,
     });
@@ -251,6 +252,8 @@ function tarjetasBandeja(d, k, ctx) {
       acciones: [
         { t: g.state === 'removed' ? (en ? 'Close (already taken down)…' : 'Cerrar (ya retirado)…') : (en ? 'Take down and close…' : 'Retirar y cerrar…'), cls: 'bad ghost', fn: () => decideDenuncias(g.target_type, g.target_id, 'remove', g.open_count), off: g.state === 'deleted' },
         { t: en ? 'Close without taking down…' : 'Cerrar sin retirar…', fn: () => decideDenuncias(g.target_type, g.target_id, 'keep', g.open_count) },
+        // P12 · A-108: lo que ya no se ve (borrado, oculto o negocio cerrado de verdad).
+        ...(yaNoEstaDen({ ...g, nuevo: 'gravity' in g }) ? [{ t: en ? 'It’s no longer there…' : 'Ya no está…', cls: 'ghost', fn: () => decideDenuncias(g.target_type, g.target_id, 'gone', g.open_count) }] : []),
       ],
       abrir: `/denuncias/${g.target_type}/${g.target_id}`,
     });
@@ -462,6 +465,11 @@ function tarjetasBandeja(d, k, ctx) {
     });
   }
 
+  // P12 · A-168: si otra persona ya la decidió, la base no la pisa y lo dice.
+  const saludDecidida = (res) => {
+    if (res && res.ok === false && res.error === 'already_decided') { toast(RPC_ERRORS.already_decided, true); return true; }
+    return true;
+  };
   // EIPD PA-06: las preguntas de salud de eventos con reserva, antes de que
   // las vea quien reserva. Se aprueba lo de la lista; lo demás, con el motivo
   // (le llega al propietario del negocio). Una por negocio y pregunta: vale
@@ -479,8 +487,7 @@ function tarjetasBandeja(d, k, ctx) {
         'Yes: food allergies and intolerances, accessibility or mobility, what’s essential for a physical activity. No: diagnoses, medication, mental health, unrelated disability, pregnancy (unless a physical activity requires it), vaccines or anything not needed.'))],
       acciones: [
         { t: en ? 'Approve' : 'Aprobar', fn: async () => {
-          await rpc('admin_review_health_question', { p_business: x.business_id, p_fp: x.fp, p_approve: true, p_reason: null });
-          return true;
+          return saludDecidida(await rpcEsperado('admin_review_health_question', { p_business: x.business_id, p_fp: x.fp, p_approve: true, p_reason: null }, 'pending'));
         } },
         { t: en ? 'Don’t approve…' : 'No aprobar…', cls: 'ghost', fn: async () => {
           const r = await modal({
@@ -492,8 +499,7 @@ function tarjetasBandeja(d, k, ctx) {
             submit: en ? 'Don’t approve' : 'No aprobar', danger: true,
           });
           if (!r || !r.reason) return false;
-          await rpc('admin_review_health_question', { p_business: x.business_id, p_fp: x.fp, p_approve: false, p_reason: r.reason.slice(0, 300) });
-          return true;
+          return saludDecidida(await rpcEsperado('admin_review_health_question', { p_business: x.business_id, p_fp: x.fp, p_approve: false, p_reason: r.reason.slice(0, 300) }, 'pending'));
         } },
       ],
       abrir: x.business_id ? `/negocios/${x.business_id}` : null,

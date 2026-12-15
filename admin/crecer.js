@@ -42,7 +42,7 @@ const CR_ERR = {
   business_not_found: () => bi('Ese negocio ya no existe.', 'That business no longer exists.'),
   same_group: () => bi('Es el mismo sitio.', "It's the same place."),
   invalid_name: () => bi('El nombre tiene que tener al menos 2 letras, sin correos, enlaces ni teléfonos.', 'The name needs at least 2 letters, with no emails, links or phone numbers.'),
-  invalid_city_id: () => bi('El identificador va en minúsculas, sin espacios ni tildes (2 a 32 letras): «teruel», «sansebastian».', 'The id is lowercase letters only, no spaces or accents (2 to 32): “teruel”, “sansebastian”.'),
+  invalid_city_id: () => bi('El identificador va en minúsculas, sin espacios, tildes ni números (2 a 32 letras; puede llevar guiones entre palabras): «teruel», «san-sebastian».', 'The id is lowercase letters, no spaces, accents or numbers (2 to 32 letters; hyphens between words are fine): “teruel”, “san-sebastian”.'),
   invalid_point: () => bi('La latitud o la longitud no valen.', "The latitude or longitude isn't valid."),
   invalid_zone: () => bi('Esa zona no vale.', "That area isn't valid."),
   free_end_too_soon: () => bi('Para adelantar el fin del «Gratis de lanzamiento» hace falta un mes de aviso: la fecha, como pronto dentro de 30 días. Alargarlo se puede siempre.', 'Bringing the end of “Free launch” forward needs a month’s notice: the date must be at least 30 days away. Extending it is always possible.'),
@@ -433,6 +433,10 @@ const crRegionCerca = (C, lat, lng) => {
   return conReg.reduce((a, c) => ((c.lat - la) ** 2 + (c.lng - lo) ** 2 < (a.lat - la) ** 2 + (a.lng - lo) ** 2 ? c : a)).region;
 };
 const crIdCiudad = (s) => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 32);
+/** El que escribe el admin: igual, pero respeta los guiones entre palabras
+ *  (P12 · A-169: «vitoria-gasteiz»). Las versiones de la app anteriores a la
+ *  que los acepta no ven una ciudad con guion: por eso el propuesto va sin. */
+const crIdEscrito = (s) => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 32).replace(/-$/, '');
 
 PAGES.crecer = async (v) => {
   const [zonas, ciudades, gratis] = await Promise.all([rpc('admin_city_waitlist'), rpc('admin_klendar_cities'), rpc('admin_launch_free_provinces')]);
@@ -590,10 +594,10 @@ PAGES.crecer = async (v) => {
       `The city goes live and everyone waiting within 40 km gets one notice (a notification if they have an account, and an email)${zona ? `: “${zona.zone}” alone has ${fmtNum(enZona)}` : ''}. Notices go out now and can't be taken back.`)),
     { submit: bi('Activar y avisar', 'Activate and notify') })) return;
     try {
-      const x = await rpc('admin_activate_city', { p_id: crIdCiudad(r.id), p_name: r.name, p_lat: Number(String(r.lat).replace(',', '.')), p_lng: Number(String(r.lng).replace(',', '.')) });
+      const x = await rpc('admin_activate_city', { p_id: crIdEscrito(r.id), p_name: r.name, p_lat: Number(String(r.lat).replace(',', '.')), p_lng: Number(String(r.lng).replace(',', '.')) });
       toast(bi(`Ciudad activada. Avisadas: ${fmtNum(x?.notified || 0)}.`, `City activated. Notified: ${fmtNum(x?.notified || 0)}.`));
       // Comunidad y código postal, y si le faltan los festivos locales.
-      const f = await rpc('admin_set_city_holiday_info', { p_id: x?.id || crIdCiudad(r.id), p_region: r.region, p_postal_prefix: r.cp || null }).catch(() => null);
+      const f = await rpc('admin_set_city_holiday_info', { p_id: x?.id || crIdEscrito(r.id), p_region: r.region, p_postal_prefix: r.cp || null }).catch(() => null);
       const faltan = f?.holidays?.missing_years || [];
       if (!f?.ok) toast(bi('No se ha podido guardar la comunidad: ponla en Festivos.', "Couldn't save the region: set it in Public holidays."), true);
       else if (faltan.length) {
@@ -698,7 +702,12 @@ PAGES.crecer = async (v) => {
   $$('[data-apaga]', v).forEach((b) => {
     b.onclick = () => esperando(b, async () => {
       const c = C[Number(b.dataset.apaga)];
-      if (!await confirmDlg(bi(`¿Apagar «${c.name}»?`, `Switch off “${c.name}”?`), esc(bi('Deja de salir en las listas de ciudades. No se borra nada y se puede volver a encender (al encenderla se avisa a quien espere).', "It stops showing in city lists. Nothing is deleted and it can be switched back on (switching it on notifies anyone waiting).")), { submit: bi('Apagar', 'Switch off'), danger: true })) return;
+      // P12 · A-169: cuántos negocios tiene (sin la migración, sin cifras).
+      const imp = await rpc('admin_city_impact', { p_id: c.id }).catch((e) => { if (e?.obsoleta) throw e; return null; });
+      const cifras = imp ? bi(
+        ` Tiene ${fmtNum(imp.businesses || 0)} ${imp.businesses === 1 ? 'negocio' : 'negocios'} (${fmtNum(imp.businesses_visible || 0)} a la vista): siguen publicados y se ven por cercanía, y quien la tenía elegida en la app la conserva.`,
+        ` It has ${fmtNum(imp.businesses || 0)} ${imp.businesses === 1 ? 'business' : 'businesses'} (${fmtNum(imp.businesses_visible || 0)} visible): they stay up and show by distance, and anyone who had it chosen in the app keeps it.`) : '';
+      if (!await confirmDlg(bi(`¿Apagar «${c.name}»?`, `Switch off “${c.name}”?`), esc(bi('Deja de salir en las listas de ciudades. No se borra nada y se puede volver a encender (al encenderla se avisa a quien espere).', "It stops showing in city lists. Nothing is deleted and it can be switched back on (switching it on notifies anyone waiting).") + cifras), { submit: bi('Apagar', 'Switch off'), danger: true })) return;
       try { await rpc('admin_deactivate_city', { p_id: c.id }); toast(bi('Apagada', 'Switched off')); route(); } catch (e) { toast(crError(e), true); }
     });
   });

@@ -2,6 +2,21 @@
 'use strict';
 
 const APP_EN = {
+  // P12 · denuncias con cuenta y «Tus denuncias» (15-12)
+  "No has denunciado nada.": "You haven't reported anything.",
+  "Tus denuncias": "Your reports",
+  "Lo que has denunciado y cómo va": "What you've reported and how it's going",
+  "Ya nos lo has denunciado y lo estamos revisando. Lo ves en «Tus denuncias».": "You've already reported this and we're looking into it. You can see it in “Your reports”.",
+  "Abierta: la estamos revisando": "Open: we're looking into it",
+  "Retirada por ti": "Withdrawn by you",
+  "Ya no estaba en Klendar": "It was no longer on Klendar",
+  "Lo hemos retirado": "We took it down",
+  "Lo hemos revisado y sigue publicado": "We reviewed it and it stays up",
+  "Lo que has denunciado con tu cuenta y cómo ha acabado. Si denunciaste algo por error, puedes retirar la denuncia mientras la revisamos: no cuenta en tu contra.": "What you've reported with your account and how it ended. If you reported something by mistake, you can withdraw the report while we review it: it doesn't count against you.",
+  "Retirar la denuncia": "Withdraw the report",
+  "La cerramos sin decidir nada y no cuenta en tu contra. Si vuelves a verlo mal, puedes denunciarlo otra vez.": "We close it without deciding anything and it doesn't count against you. If you see it as a problem again, you can report it again.",
+  "Denuncia retirada": "Report withdrawn",
+  "Ya la hemos decidido: no se puede retirar.": "We've already decided it: it can't be withdrawn.",
   // P04 · términos nuevos, eliminar la cuenta y descargar (14-12)
   "Reserva en {title} ({business}), {time_zone}": "A booking for {title} ({business}), {time_zone}",
   "Un código sin usar de {title} ({business})": "An unused code for {title} ({business})",

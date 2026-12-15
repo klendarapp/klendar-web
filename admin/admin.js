@@ -158,7 +158,7 @@ class Obsoleta extends Error {
 }
 // Las RPC que escriben: aunque se cambie de pantalla mientras van, terminan y
 // dicen si ha ido bien (las que solo leen se cortan con `Obsoleta`).
-const ESCRIBE = /^admin_(set|record|send|delete|upsert|resolve|review|add|remove|push_retry|save|hide|collection_(add|remove|move)|run|update|dismiss|merge|handle_cancellation|mark_business_closed|release_suspension_pause|change_user_email)|^set_business_amenities$|^admin_((un)?link_venue|rename_venue|(de)?activate_city|notify_city)/;
+const ESCRIBE = /^admin_(set|record|send|delete|upsert|resolve|review|add|remove|push_retry|save|hide|collection_(add|remove|move)|run|update|dismiss|merge|handle_cancellation|mark_business_closed|release_suspension_pause|change_user_email|transfer_ownership|health_access|broadcast_cancel)|^set_business_amenities$|^admin_((un)?link_venue|rename_venue|(de)?activate_city|notify_city)/;
 /** Una lista que se vuelve a pedir (buscador, «Siguiente», filtros): nunca dos
  *  a la vez. Si se pide otra mientras va una, se hace una sola más al acabar
  *  (con lo último escrito o pulsado): la respuesta vieja ya no puede pintarse
@@ -184,7 +184,8 @@ async function rpc(fn, args = {}) {
     const msg = /Request was aborted/.test(error.details || '') ? 'timed out' : (error.message || '');
     // Suspendida y «no es administradora» llegan con el mismo código (42501):
     // se distinguen por el mensaje.
-    if (msg.includes('account_suspended')) throw new Error(RPC_ERRORS.account_suspended);
+    // (`account_suspended_target`, P12: la cuenta que se quiere hacer admin, no la tuya.)
+    if (/account_suspended(?!_target)/.test(msg)) throw new Error(RPC_ERRORS.account_suspended);
     // La base pide el código (se ha vuelto obligatorio con el panel abierto):
     // se enseña la pantalla del código.
     if (msg.includes('mfa_required')) { setTimeout(boot, 0); throw new Error('Escribe el código de tu app de verificación para seguir.'); }
@@ -256,6 +257,18 @@ const RPC_ERRORS = {
   warning_required: 'Antes hace falta un aviso de menos de 12 meses. Sin aviso previo solo se puede con «Contenido ilegal», «Fraude o trampas» o «Acoso o amenazas».',
   bad_reason_code: 'Elige un motivo de la lista.', bad_days: 'De 7 a 30 días.', bad_kind: 'Ese tipo de sanción no existe.',
   already_suspended: 'Ya tiene una suspensión o un cierre en vigor.', already_no_reports: 'Ya tiene «Sin denuncias» en vigor.',
+  // P12 · A-170 y lo nuevo de P12 (administradores, ajustes, denuncias y notificaciones).
+  owner_only: 'Solo la persona propietaria del panel puede hacerlo.', already_admin: 'Esa persona ya es administradora.',
+  account_suspended_target: 'Esa cuenta está suspendida: no puede ser administradora.', mfa_missing: 'Esa persona aún no tiene activada la verificación en dos pasos.',
+  claimant_suspended: 'Quien reclama el negocio está suspendido: no se puede aprobar.', system_account: 'Es una cuenta del sistema: no se cambia desde aquí.',
+  same_email: 'Es el mismo correo que ya tiene.', invalid_email: 'Ese correo no es válido.', email_in_use: 'Ese correo ya lo usa otra cuenta.',
+  invalid_value: 'Algún valor no es válido.', invalid_url: 'Esa dirección no es válida.', invalid_route: 'La ruta al pulsar no es válida: empieza por / y sin espacios.',
+  config_changed: 'Otra persona ha cambiado este ajuste mientras lo editabas: recarga la página y vuelve a hacerlo.',
+  min_above_latest: 'La versión mínima no puede ser mayor que la última publicada.', latest_below_min: 'La última versión no puede ser menor que la mínima.',
+  already_decided: 'Otra persona ya lo ha decidido: recarga la página.', still_published: 'Sigue publicado: no se puede cerrar como «Ya no está».',
+  category_cycle: 'Una categoría no puede colgar de sí misma ni de una de sus subcategorías.', invalid_city_id: 'El id de la ciudad: letras minúsculas y guiones, sin números.',
+  too_long: 'El texto es demasiado largo.', city_required: 'Escribe la ciudad.', already_done: 'Ya se ha enviado entera: no se puede parar.',
+  invalid_kind: 'Tipo de notificación no válido.', invalid_audience: 'Destinatarios no válidos.',
   not_found: 'No encontrado.', invalid_type: 'Tipo de cuenta no válido.', invalid_birth_date: 'Esa fecha de nacimiento no es válida.', account_suspended: 'Tu cuenta está suspendida. Si crees que es un error, escríbenos a info@klendar.app.',
 };
 
@@ -423,6 +436,20 @@ function pager(state, total, onChange) {
 const POR_PARTE = 50;
 const SIN_PARTES = new Set();
 const faltaFirma = (e) => /PGRST202|Could not find the function|schema cache/i.test(`${e?.codigo || ''} ${e?.message || ''}`);
+// P12 · A-106 y A-168: se manda lo que se veía al abrir (`p_expected`); si
+// otra persona lo ha cambiado o decidido entretanto, la base dice
+// `config_changed` o `already_decided` y no pisa lo suyo. Una base sin la
+// migración (prod hasta subir la 20261299801910 de la app) no conoce el
+// parámetro: entonces se manda como antes.
+const SIN_ESPERADO = new Set();
+async function rpcEsperado(fn, args, esperado) {
+  if (esperado == null || SIN_ESPERADO.has(fn)) return rpc(fn, args);
+  try { return await rpc(fn, { ...args, p_expected: esperado }); } catch (e) {
+    if (e?.obsoleta || !faltaFirma(e)) throw e;
+    SIN_ESPERADO.add(fn);
+    return rpc(fn, args);
+  }
+}
 /** `fn` con los parámetros de la parte (`extra`); si la base no los conoce, `antes` (lo de siempre). */
 async function rpcParte(fn, extra, antes) {
   if (!SIN_PARTES.has(fn)) {
@@ -1213,7 +1240,9 @@ function totalPendiente(k) {
     + (BADGES.reclamaciones || 0) + (BADGES.entidades || 0) + (BADGES.duplicados || 0)
     + (k?.reports_open || 0) + (k?.offers_pending || 0) + (TEXTOS_N || 0) + (BADGES.mensajes || 0) + (ap.media_held || 0) + (ap.content_held || 0)
     + (BADGES.sugerencias || 0) + (ap.subs_past_due || 0) + ((tk.billing || {})['charge.dispute.created'] || 0)
-    + (tk.crons || []).length + (tk.leagues || []).length;
+    + (tk.crons || []).length + (tk.leagues || []).length
+    // P12 · A-169: también las preguntas de salud y los «No vino» (los cuenta la base; sin la migración, 0).
+    + (ap.health_questions || 0) + (ap.no_show_reviews || 0);
 }
 function renderNav(current) {
   // (al final se traduce; la lista se arma igual en los dos idiomas)
@@ -1956,6 +1985,14 @@ function urgenteTexto(x) {
       return [en ? (n === 1 ? '1 health question is waiting for your review' : `${n} health questions are waiting for your review`)
         : (n === 1 ? '1 pregunta de salud espera tu revisión' : `${n} preguntas de salud esperan tu revisión`), '/', 'health_and_safety'];
     }
+    // P12 · A-109: contenidos denunciados sin decidir desde hace 48 h, o atrasados (72 h).
+    case 'report_late': {
+      const n = x.count || 1;
+      const tarde = String(x.title) === '72';
+      return [en
+        ? `${n} reported ${n === 1 ? 'item has' : 'items have'} been waiting over ${tarde ? '72' : '48'} hours for a decision${tarde ? ' (late)' : ''}`
+        : `${n} ${n === 1 ? 'contenido denunciado lleva' : 'contenidos denunciados llevan'} más de ${tarde ? '72' : '48'} horas sin decidir${tarde ? ' (atrasado)' : ''}`, '/denuncias', 'schedule'];
+    }
     case 'dispute': return [en ? `Stripe: payment dispute or return${x.livemode === false ? ' (test)' : ''}` : `Stripe: disputa o devolución de un cobro${x.livemode === false ? ' (pruebas)' : ''}`, '/planes', 'gavel'];
     default: return [x.title, '/', 'warning'];
   }
@@ -2321,7 +2358,7 @@ PAGES.negocios = async (v, id) => {
     ${avisoTodoRevisado('negocios')}
     ${helpBox('¿Qué hago aquí?', I18N.lang === 'en' ? `<p>Here you see every registered business. <b>Pending</b> ones are new sign-ups you need to review: check that the business exists (website, phone, Google Maps) and press <b>Verify</b>; if it doesn't qualify, <b>Reject</b> it with a reason (the business gets it as a notification). Click a row to see the full business page, change the plan or record a payment.</p>` : '<p>Aquí ves todos los negocios dados de alta. Los <b>pendientes</b> son altas nuevas que tienes que revisar: comprueba que el negocio existe (web, teléfono, Google Maps) y pulsa <b>Verificar</b>; si no procede, <b>Rechazar</b> indicando el motivo (el negocio lo recibe como notificación). Pulsa en una fila para ver la ficha completa, cambiar el plan o registrar un pago.</p>')}
     <div class="toolbar">
-      <input id="q" class="grow" placeholder="Buscar por nombre, ciudad, email del dueño, CIF o id…" value="${esc(s.q || '')}">
+      <input id="q" class="grow" type="search" aria-label="Buscar por nombre, ciudad, email del dueño, CIF o id" placeholder="Buscar por nombre, ciudad, email del dueño, CIF o id…" value="${esc(s.q || '')}">
       <select id="status">${[['all', 'Todos los estados'], ['pending', 'Pendientes'], ['verified', 'Verificados'], ['rejected', 'Rechazados']].map((o) => `<option value="${o[0]}" ${s.status === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
       <select id="plan">${[['all', 'Todos los planes'], ['free', 'Gratis de lanzamiento'], ['standard', 'Klendar']].map((o) => `<option value="${o[0]}" ${(s.plan || 'all') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
       <select id="active">${[['', 'Activos e inactivos'], ['true', 'Solo activos'], ['false', 'Solo desactivados']].map((o) => `<option value="${o[0]}" ${(s.active ?? '') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
@@ -2736,7 +2773,7 @@ function activaPausas(caja) {
  * ficha y la bandeja del Resumen (admin/bandeja.js). */
 async function verificarNegocio(b) {
   if (!await confirmDlg('Verificar negocio', I18N.lang === 'en' ? `“${esc(b.name)}” will become verified and active: its publications will appear in the app and the owner will get a notification.` : `«${esc(b.name)}» pasará a verificado y activo: sus publicaciones aparecerán en la app y el propietario recibirá una notificación.`, { submit: 'Verificar' })) return false;
-  await rpc('admin_set_verification', { p_id: b.id, p_status: 'verified' }); toast('Negocio verificado');
+  await rpcEsperado('admin_set_verification', { p_id: b.id, p_status: 'verified' }, b.verification_status ?? null); toast('Negocio verificado');
   refreshBadges();
   return true;
 }
@@ -2747,7 +2784,7 @@ async function rechazarNegocio(b) {
     { name: 'reason_en', label: 'En inglés (opcional)', type: 'textarea', help: 'Lo recibe quien tiene la app en inglés. Si lo dejas vacío, le llega el español.' },
   ], submit: 'Rechazar', danger: true });
   if (!r) return false;
-  await rpc('admin_set_verification', { p_id: b.id, p_status: 'rejected', p_reason: r.reason, p_reason_en: r.reason_en || null }); toast('Negocio rechazado');
+  await rpcEsperado('admin_set_verification', { p_id: b.id, p_status: 'rejected', p_reason: r.reason, p_reason_en: r.reason_en || null }, b.verification_status ?? null); toast('Negocio rechazado');
   refreshBadges();
   return true;
 }
@@ -2998,7 +3035,7 @@ async function businessAction(a, b, d) {
       const r = await modal({ title: 'Notificación al equipo del negocio', intro: 'Lo reciben el propietario y los encargados como notificación (y push si la tienen activada).', fields: CAMPOS_AVISO, submit: 'Enviar' });
       if (!r) return;
       const ids = d.members.filter((m) => ['owner', 'manager'].includes(m.role)).map((m) => m.user_id);
-      const n = await rpc('admin_send_notification', { p_audience: 'ids', p_user_ids: ids, ...textosAviso(r), p_route: '/my-business/' + b.id }); toast(I18N.lang === 'en' ? `Notification sent to ${n} ${n === 1 ? 'person' : 'people'}` : `Notificación enviada a ${n} ${n === 1 ? 'persona' : 'personas'}`);
+      const n = await enviaAviso({ p_audience: 'ids', p_user_ids: ids, ...textosAviso(r), p_route: '/my-business/' + b.id }); toast(I18N.lang === 'en' ? `Notification sent to ${n} ${n === 1 ? 'person' : 'people'}` : `Notificación enviada a ${n} ${n === 1 ? 'persona' : 'personas'}`);
     }
     if (a === 'owner') { await cambiarPropietario(b, d); return; }
     if (a === 'addmember') {
@@ -3111,6 +3148,9 @@ const ACTIONS = {
   'piloto.mode': 'Modo de Automático cambiado', 'piloto.set': 'Automático cambiado', 'piloto.undo': 'Deshecho lo de Automático', 'piloto.verify_business': 'Negocio verificado solo', 'piloto.verify_entity': 'Entidad aprobada sola',
   'post.approve': 'Novedad aprobada', 'reply.approve': 'Respuesta aprobada', 'reply.remove': 'Respuesta retirada', 'review.approve': 'Reseña aprobada',
   'review_media.approve': 'Foto de reseña aprobada', 'review_media.remove': 'Foto de reseña retirada', 'text.approve': 'Texto aprobado', 'text.remove': 'Texto retirado',
+  // P12
+  'admin.owner': 'Propiedad del panel traspasada', 'config.outside': 'Configuración cambiada fuera del panel', 'notification.cancel': 'Notificación parada',
+  'health_answers.view': 'Respuestas de salud consultadas', health_question_approve: 'Pregunta de salud aprobada', health_question_reject: 'Pregunta de salud no aprobada',
   'user.inactive_delete': 'Cuenta inactiva eliminada', venue_request_link: 'Local pedido enlazado', venue_request_merge: 'Locales pedidos unidos', venue_request_rename: 'Local pedido renombrado', venue_request_unlink: 'Enlace de local pedido quitado',
 };
 // Sobre qué es cada fila del Registro (`target_type`), en llano.
@@ -3141,6 +3181,8 @@ const CAMPO_REGISTRO = {
   expired: ['Caducadas', 'Expired'], changed: ['Han cambiado', 'Changed'], businesses: ['Negocios', 'Businesses'], businesses_deleted: ['Negocios borrados', 'Businesses deleted'], offers: ['Publicaciones', 'Publications'],
   replied: ['Respondida', 'Replied'], count: ['Veces', 'Times'], message: ['Mensaje', 'Message'], area: ['Área', 'Area'], applies_on: ['Se aplica desde', 'Applies from'],
   days_notice: ['Días de aviso', 'Days of notice'], converted: ['Pasados al plan', 'Moved to the plan'], moved: ['Movidos', 'Moved'], was: ['Antes', 'Before'], slug: ['Dirección', 'Address'],
+  changes: ['Cambios', 'Changes'], tax_id_changed: ['NIF cambiado', 'Tax ID changed'], before: ['Antes', 'Before'], before_at: ['Guardado antes el', 'Previously saved on'],
+  queued: ['En cola', 'Queued'], sent: ['Enviadas', 'Sent'], total: ['Total', 'Total'], impact: ['Afectados', 'Affected'], offer_title: ['Publicación', 'Publication'],
   patch: ['Cambios', 'Changes'], value: ['Valor', 'Value'], amount_cents: ['Importe', 'Amount'], withdrawn: ['Retirado', 'Withdrawn'], approved: ['Aprobados', 'Approved'], mode: ['Modo', 'Mode'],
 };
 // Lo que no se enseña: ids, claves y lo que no dice nada a una persona.
@@ -3156,7 +3198,8 @@ function detalleRegistro(d) {
     if (typeof v === 'object') {
       // Una ficha editada: qué campos (con su nombre, si lo tiene); un ajuste: que ha cambiado.
       const claves = Object.keys(v).filter((x) => !SIN_REGISTRO.test(x));
-      if (k === 'patch') return claves.map((x) => (CAMPO_REGISTRO[x] ? CAMPO_REGISTRO[x][en ? 1 : 0].toLowerCase() : x.replace(/_/g, ' '))).join(', ');
+      // P12 · A-103: la ficha editada trae `changes` {campo: {from, to}}: qué campos.
+      if (k === 'patch' || k === 'changes') return claves.map((x) => (CAMPO_REGISTRO[x] ? CAMPO_REGISTRO[x][en ? 1 : 0].toLowerCase() : x.replace(/_/g, ' '))).join(', ');
       return en ? 'changed' : 'cambiado';
     }
     const t = String(v);
@@ -3226,7 +3269,7 @@ PAGES.publicaciones = async (v, id) => {
     ${avisoTodoRevisado('publicaciones')}
     ${helpBox('¿Qué hago aquí?', I18N.lang === 'en' ? `<p>Offers and events from every business. The ones <b>pending moderation</b> come from businesses that haven't been verified yet or have been flagged for review: if they meet the <a class="link" href="${APP_URL}/en/community-guidelines" target="_blank">Community guidelines</a> (nothing misleading, their own photos, no alcohol aimed at minors…) press <b>Approve</b>; if not, <b>Take down</b> with a reason, which the business receives along with how to appeal (required by the DSA). The system automatically puts under review the ones that mention <b>tobacco/vaping</b> (advertising is banned: take it down), <b>gambling</b> or <b>offensive language</b> (insults, swear words, explicit sexual content, hate or threats), even if they also mention alcohol; you'll see a tag with the reason. The ones that only mention <b>alcohol</b> don't wait: they go live straight away, with their tag (Klendar is for over-18s only).</p>` : '<p>Ofertas y eventos de todos los negocios. Las <b>pendientes de moderar</b> son de negocios que aún no han sido verificados o que han sido marcadas para revisión: si cumplen las <a class="link" href="${APP_URL}/normas" target="_blank">Normas de la comunidad</a> (sin contenido engañoso, fotos propias, sin alcohol a menores…) pulsa <b>Aprobar</b>; si no, <b>Retirar</b> con un motivo, que el negocio recibe junto con la vía de recurso (obligatorio por el DSA). El sistema pone en revisión automáticamente las que mencionan <b>tabaco/vapeo</b> (publicidad prohibida: retirar), <b>apuestas</b> o <b>lenguaje ofensivo</b> (insultos, palabras malsonantes, contenido sexual explícito, odio o amenazas), también si además hablan de alcohol; verás la etiqueta del motivo. Las que solo mencionan <b>alcohol</b> no esperan: salen al momento, con su etiqueta (Klendar es solo para mayores de 18).</p>')}
     <div class="toolbar">
-      <input id="q" class="grow" placeholder="Buscar por título, negocio o id…" value="${esc(s.q || '')}">
+      <input id="q" class="grow" type="search" aria-label="Buscar por título, negocio o id" placeholder="Buscar por título, negocio o id…" value="${esc(s.q || '')}">
       <select id="moderation">${[['all', 'Toda moderación'], ['pending', 'Por moderar'], ['approved', 'Aprobadas'], ['rejected', 'Retiradas']].map((o) => `<option value="${o[0]}" ${s.moderation === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
       <select id="status">${[['all', 'Todos los estados'], ['active', 'Activas'], ['draft', 'Borradores'], ['expired', 'Caducadas'], ['sold_out', 'Agotadas'], ['cancelled', 'Canceladas'], ['archived', 'Archivadas']].map((o) => `<option value="${o[0]}" ${(s.status || 'all') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
       <select id="kind">${[['all', 'Ofertas y eventos'], ['flash_offer', 'Solo ofertas'], ['future_event', 'Solo eventos']].map((o) => `<option value="${o[0]}" ${(s.kind || 'all') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
@@ -3375,7 +3418,7 @@ PAGES.canjes = async (v) => {
     <div class="page-head"><h1>Canjes</h1><span class="spacer"></span><button class="btn sm ghost" id="csv">Exportar todo</button></div>
     ${helpBox('¿Qué hago aquí?', I18N.lang === 'en' ? `<p>Every time someone taps “Get the code”, a single-use code is created (<b>pending</b>) that expires when the business decides (5 minutes for a bar offer, the day of the event for a ticket); when the business scans it, it becomes <b>validated</b>; if not, it <b>expires</b>. Use it to handle complaints (“they charged me and didn't apply the discount”) and to spot abuse: search by email, business, title or code.</p>` : '<p>Cada vez que alguien pulsa «Conseguir el código» se genera un código de un solo uso (<b>pendiente</b>), que caduca cuando decide el negocio (5 minutos en una oferta de barra, hasta el día del evento en una entrada); cuando el negocio lo escanea pasa a <b>validado</b>; si no, <b>caduca</b>. Sirve para atender reclamaciones («me cobraron y no aplicaron el descuento») y detectar abusos: busca por email, negocio, título o código.</p>')}
     <div class="toolbar">
-      <input id="q" class="grow" placeholder="Buscar por email, negocio, título o código…" value="${esc(s.q || '')}">
+      <input id="q" class="grow" type="search" aria-label="Buscar por email, negocio, título o código" placeholder="Buscar por email, negocio, título o código…" value="${esc(s.q || '')}">
       <select id="status">${[['all', 'Todos'], ['validated', 'Validados'], ['pending', 'Pendientes'], ['expired', 'Caducados'], ['cancelled', 'Cancelados']].map((o) => `<option value="${o[0]}" ${(s.status || 'all') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
       <label class="f f-linea">Desde <input type="date" id="from" value="${esc(s.from || '')}"></label>
       <label class="f f-linea">Hasta <input type="date" id="to" value="${esc(s.to || '')}"></label>
@@ -3413,7 +3456,7 @@ PAGES.usuarios = async (v, id) => {
     <div class="page-head"><h1>Usuarios</h1><span class="spacer"></span><button class="btn sm ghost" id="csv">Exportar todo</button></div>
     ${helpBox('¿Qué hago aquí?', I18N.lang === 'en' ? `<p>Every account in the app. Click one to see its details: consents (GDPR), businesses, redemptions, reviews and reports; from there you can <b>suspend</b> anyone who breaks the rules, give <b>premium</b>, or <b>delete the account</b> if the user asks by email (right to erasure; they can also do it themselves from the app).</p>` : '<p>Todas las cuentas de la app. Pulsa en una para ver su ficha: consentimientos (RGPD), negocios, canjes, reseñas y denuncias; desde allí puedes <b>suspender</b> a quien incumpla las normas, dar <b>premium</b>, o <b>borrar la cuenta</b> si el usuario lo pide por email (derecho de supresión; también puede hacerlo él mismo desde la app).</p>')}
     <div class="toolbar">
-      <input id="q" class="grow" placeholder="Buscar por email, nombre o id…" value="${esc(s.q || '')}">
+      <input id="q" class="grow" type="search" aria-label="Buscar por email, nombre o id" placeholder="Buscar por email, nombre o id…" value="${esc(s.q || '')}">
       <select id="type">${[['all', 'Todos los tipos'], ['user', 'Usuarios'], ['business', 'Cuentas de negocio']].map((o) => `<option value="${o[0]}" ${(s.type || 'all') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
       <select id="banned">${[['', 'Todos'], ['true', 'Suspendidos'], ['false', 'No suspendidos']].map((o) => `<option value="${o[0]}" ${(s.banned ?? '') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
       <select id="sort">${[['created_desc', 'Más recientes'], ['created_asc', 'Más antiguos'], ['last_sign_in', 'Último acceso'], ['email', 'Por email']].map((o) => `<option value="${o[0]}" ${(s.sort || 'created_desc') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
@@ -3592,8 +3635,16 @@ async function userDetail(v, id) {
         if (!r) return; await rpc('admin_set_premium', { p_id: u.id, p_until: r.until || null }); toast('Premium actualizado');
       }
       if (a === 'type') {
-        const r = await modal({ title: 'Tipo de cuenta', fields: [{ name: 'type', label: 'Tipo', type: 'select', value: u.user_type, options: [['user', 'Usuario'], ['business', 'Cuenta de negocio']] }] });
-        if (!r) return; await rpc('admin_set_user_type', { p_id: u.id, p_type: r.type }); toast('Tipo actualizado');
+        // P12 · A-170: con motivo (queda en el registro). Sin la migración, como antes.
+        const r = await modal({ title: 'Tipo de cuenta', fields: [{ name: 'type', label: 'Tipo', type: 'select', value: u.user_type, options: [['user', 'Usuario'], ['business', 'Cuenta de negocio']] },
+          { name: 'reason', label: 'Motivo (queda en el registro)', type: 'textarea', required: true }] });
+        if (!r) return;
+        if (r.type === u.user_type) { toast(I18N.lang === 'en' ? 'Nothing has changed.' : 'No has cambiado nada.'); return; }
+        try { await rpc('admin_set_user_type', { p_id: u.id, p_type: r.type, p_reason: r.reason }); } catch (e) {
+          if (e?.obsoleta || !faltaFirma(e)) throw e;
+          await rpc('admin_set_user_type', { p_id: u.id, p_type: r.type });
+        }
+        toast('Tipo actualizado');
       }
       if (a === 'birth') {
         // La persona no puede cambiarla (así no adelanta el regalo de
@@ -3639,7 +3690,7 @@ async function userDetail(v, id) {
       }
       if (a === 'notify') {
         const r = await modal({ title: 'Notificación al usuario', fields: CAMPOS_AVISO, submit: 'Enviar' });
-        if (!r) return; await rpc('admin_send_notification', { p_audience: 'ids', p_user_ids: [u.id], ...textosAviso(r) }); toast('Notificación enviada');
+        if (!r) return; await enviaAviso({ p_audience: 'ids', p_user_ids: [u.id], ...textosAviso(r) }); toast('Notificación enviada');
       }
       if (a === 'delete') {
         const r = await modal({ title: 'Eliminar la cuenta definitivamente', warn: en ? `Everything is deleted: profile, redemptions, reviews and favourites. If they own a business, hand it over or delete it first (from its page). This can't be undone. Only do it at the user's request (right to erasure) or for a serious breach.` : 'Se borra todo: perfil, canjes, reseñas y favoritos. Si es propietaria de un negocio, primero hay que traspasarlo o eliminarlo (desde su ficha). No se puede deshacer. Hazlo solo a petición del usuario (derecho de supresión) o por incumplimiento grave.', fields: [{ name: 'reason', label: 'Motivo (queda en el registro)', type: 'textarea', required: true }], submit: 'Eliminar para siempre', danger: true, confirmWord: en ? 'DELETE' : 'ELIMINAR' });
@@ -3765,7 +3816,7 @@ PAGES.resenas = async (v) => {
     ${helpBox('¿Qué hago aquí?', I18N.lang === 'en' ? `<p><b>Reviews</b> are written by users about businesses; <b>news posts</b> are published by businesses on their page. Only delete them if they break the rules (insults, personal data, spam, content that isn't about the venue). The author gets the reason.</p>` : '<p>Las <b>reseñas</b> las escriben usuarios sobre negocios; las <b>novedades</b> las publican los negocios en su perfil. Bórralos solo si incumplen las normas (insultos, datos personales, spam, contenido que no es del local). El autor recibe el motivo.</p>')}
     ${TEXTOS_N ? `<p class="muted small" style="margin:0 0 12px">${I18N.lang === 'en' ? `${fmtNum(TEXTOS_N)} ${TEXTOS_N === 1 ? 'text is' : 'texts are'} waiting for a decision in <a class="link" href="/medios">Automatic filter</a>.` : `${fmtNum(TEXTOS_N)} ${TEXTOS_N === 1 ? 'texto espera' : 'textos esperan'} una decisión en <a class="link" href="/medios">Filtro automático</a>.`}</p>` : ''}
     <div class="tabs"><button type="button" data-t="reviews" aria-pressed="${tab === 'reviews'}" class="${tab === 'reviews' ? 'on' : ''}">Reseñas</button><button type="button" data-t="posts" aria-pressed="${tab === 'posts'}" class="${tab === 'posts' ? 'on' : ''}">Novedades</button></div>
-    <div class="toolbar"><input id="q" class="grow" placeholder="Buscar por texto, negocio o email…" value="${esc((tab === 'posts' ? sP.q : sR.q) || '')}"><select id="rating" ${tab === 'posts' ? 'hidden' : ''}>${[['', 'Cualquier puntuación'], ['1', 'Solo 1 ★'], ['2', '≤ 2 ★'], ['3', '≤ 3 ★']].map((o) => `<option value="${o[0]}" ${String(sR.rating || '') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+    <div class="toolbar"><input id="q" class="grow" type="search" aria-label="Buscar por texto, negocio o email" placeholder="Buscar por texto, negocio o email…" value="${esc((tab === 'posts' ? sP.q : sR.q) || '')}"><select id="rating" ${tab === 'posts' ? 'hidden' : ''}>${[['', 'Cualquier puntuación'], ['1', 'Solo 1 ★'], ['2', '≤ 2 ★'], ['3', '≤ 3 ★']].map((o) => `<option value="${o[0]}" ${String(sR.rating || '') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
     <div id="list"><div class="loading" role="status">Cargando…</div></div>`;
   const load = enOrden(() => cargaLista());
   const cargaLista = async () => {
@@ -3805,7 +3856,11 @@ const motivoDen = (r) => I18N.t(MOTIVOS_DENUNCIA[r] || r);
 // Cómo está lo denunciado (report_target_state).
 const ESTADO_DEN = { published: ['publicado', 'ok'], review: ['en revisión', 'warn'], removed: ['retirado', 'bad'], hidden: ['no visible', 'dim'], deleted: ['borrado', 'dim'] };
 const estadoDen = (s) => { const e = ESTADO_DEN[s]; return e ? `<span class="tag ${e[1]}">${esc(I18N.t(e[0]))}</span>` : ''; };
-const RESOLUCION_DEN = { removed: 'contenido retirado', no_action: 'cerrada sin retirar', dismissed: 'desestimada' };
+const RESOLUCION_DEN = { removed: 'contenido retirado', no_action: 'cerrada sin retirar', dismissed: 'desestimada', gone: 'ya no estaba', withdrawn: 'retirada por quien denunció' };
+// P12 · A-109: lo que lleva días sin decidir (48 h, o 24 h si es grave → «atrasada» a las 72 h).
+const plazoDen = (g) => (g?.overdue === 'late' ? `<span class="tag bad">${esc(I18N.t('atrasada'))}</span>` : g?.overdue === 'due' ? `<span class="tag warn">${esc(I18N.t('más de 48 h'))}</span>` : '');
+// P12 · A-108: «Ya no está» si ya no se ve (lo borró quien lo publicó, se ocultó o el negocio cerró de verdad).
+const yaNoEstaDen = (g) => !!g?.nuevo && (['deleted', 'removed', 'hidden'].includes(g.state) || !!g.closed_permanently);
 const TIPO_DEN = { offer: 'Publicación', business: 'Negocio', review: 'Reseña', post: 'Novedad', review_media: 'Foto o vídeo de una reseña', group_request: 'Petición de grupo', question: 'Pregunta de una ficha', question_answer: 'Respuesta a una pregunta', profile: 'Perfil' };
 // Una petición de grupo («Grupos y empresas»): la denuncia un negocio que la
 // ha recibido; no se ve en la web pública (solo quien pide y los negocios).
@@ -3879,6 +3934,10 @@ async function decideDenuncias(tipo, id, decision, abiertas) {
     if (!r) return false;
     reason = r.reason;
     if (!reason) { toast('Hace falta indicar un motivo.', true); return false; }
+  } else if (decision === 'gone') {
+    if (!await confirmDlg(en ? 'It’s no longer there' : 'Ya no está', en
+      ? `The ${abiertas} open reports are closed and each reporter is told it is no longer on Klendar (whoever posted it deleted it, or it no longer exists). It does not count against anyone.`
+      : `Se cierran las ${abiertas} denuncias abiertas y a cada denunciante se le dice que ya no está en Klendar (lo borró quien lo publicó o ya no existe). No cuenta en contra de nadie.`, { submit: en ? 'Close' : 'Cerrar' })) return false;
   } else if (decision !== 'reviewing') {
     // «Cerrar sin retirar» y «Desestimar» acaban igual para quien denunció
     // (el mismo aviso y el mismo correo: lo hemos revisado, no incumple las
@@ -3890,8 +3949,8 @@ async function decideDenuncias(tipo, id, decision, abiertas) {
         ? `The ${abiertas} open reports are closed and the content stays up. Each reporter gets the same message either way: we have reviewed it, it doesn't break the Community guidelines and it stays up (in the app, or by email if they reported without an account).`
         : `Se cierran las ${abiertas} denuncias abiertas y el contenido sigue publicado. A cada denunciante le llega lo mismo en los dos casos: que lo hemos revisado, que no incumple las Normas de la comunidad y que sigue publicado (en la app, o por correo si denunció sin cuenta).`),
       fields: [{ name: 'motivo', label: en ? 'Why it stays up' : 'Por qué sigue publicado', type: 'select', value: decision === 'dismiss' ? 'dismiss' : 'keep',
-        help: en ? 'It only changes how it is recorded.' : 'Solo cambia cómo queda anotado.',
-        options: [['keep', en ? 'It complies with the rules (closed without taking down)' : 'Cumple las normas (cerrada sin retirar)'], ['dismiss', en ? 'The reports are unfounded (dismissed)' : 'Las denuncias no tienen fundamento (desestimadas)']] }],
+        help: en ? 'Only “manifestly unfounded” counts against the reporter (several of those and they may lose the ability to report for a while). Use it only for reports that clearly make no sense or are abusive.' : 'Solo «Manifiestamente infundadas» cuenta en contra de quien denunció (si acumula varias, puede quedarse un tiempo sin poder denunciar). Úsalo solo para denuncias que no tienen ningún sentido o son abusivas.',
+        options: [['keep', en ? 'It complies with the rules (does not count against the reporter)' : 'Cumple las normas (no cuenta en contra de quien denunció)'], ['dismiss', en ? 'Manifestly unfounded (counts against the reporter)' : 'Manifiestamente infundadas (cuenta en contra de quien denunció)']] }],
       submit: en ? 'Close without taking down' : 'Cerrar sin retirar',
     });
     if (!r) return false;
@@ -3909,7 +3968,7 @@ async function decideDenuncias(tipo, id, decision, abiertas) {
 const botonesDen = (g, extra = []) => `${g.open_count > 0 ? `
   <button class="btn sm bad" data-dec="remove" ${g.state === 'deleted' ? 'disabled' : ''}>${g.state === 'removed' ? 'Cerrar (ya retirado)…' : 'Retirar y cerrar todas…'}</button>
   <button class="btn sm ok" data-dec="keep">Cerrar sin retirar…</button>` : ''}
-  ${menuAcciones([g.open_count > 0 && !g.reviewing ? itemMenu('data-dec="reviewing"', 'Marcar en revisión') : '', ...extra], { icono: true, sm: true })}`;
+  ${menuAcciones([g.open_count > 0 && !g.reviewing ? itemMenu('data-dec="reviewing"', 'Marcar en revisión') : '', g.open_count > 0 && yaNoEstaDen(g) ? itemMenu('data-dec="gone"', 'Ya no está…') : '', ...extra], { icono: true, sm: true })}`;
 
 /** Las cifras de un grupo: denuncias, personas, con y sin cuenta, fechas. */
 function cifrasDen(g, abiertas = true) {
@@ -4048,10 +4107,11 @@ PAGES.denuncias = async (v, tipoRuta) => {
       const t = g.target || {};
       const url = urlDenunciado(g.target_type, g.target_id, t);
       const det = `/denuncias/${g.target_type}/${g.target_id}`;
+      g.nuevo = 'gravity' in g;
       return `
       <div class="item den-grupo${g.open_count >= 3 ? ' den-caliente' : ''}" data-tipo="${esc(g.target_type)}" data-id="${esc(g.target_id)}" data-abiertas="${g.open_count}">${miniDen(g.target_type, t)}<div style="min-width:0">
         <h3><a class="link" href="${det}">${esc(tituloDen(g.target_type, g.target))}</a></h3>
-        <div class="meta">${tag(g.target_type, 'dim')} ${estadoDen(g.state)} ${g.reviewing ? tag('reviewing') : ''} ${deQuienDen(g.target_type, t)}${t.city ? ` · ${esc(t.city)}` : ''}</div>
+        <div class="meta">${tag(g.target_type, 'dim')} ${estadoDen(g.state)} ${g.reviewing ? tag('reviewing') : ''} ${abiertas ? plazoDen(g) : ''} ${g.changed ? `<span class="tag warn">${esc(I18N.t('editado después'))}</span>` : ''} ${deQuienDen(g.target_type, t)}${t.city ? ` · ${esc(t.city)}` : ''}</div>
         ${cifrasDen(g, abiertas)}
         ${typeof lineaDenunciaIA === 'function' ? lineaDenunciaIA(g.ai) : ''}
         <div class="den-motivos">${(g.reasons || []).map((m) => `<span class="tag ${m.reason === 'child_abuse' || m.reason === 'illegal' ? 'bad' : 'dim'}">${esc(motivoDen(m.reason))} · ${m.n}</span>`).join(' ')}</div>
@@ -4093,7 +4153,10 @@ async function denunciasDe(v, tipo, id) {
     first_at: (abiertas.length ? abiertas : reps).reduce((m, r) => (!m || r.created_at < m ? r.created_at : m), null),
     last_at: (abiertas.length ? abiertas : reps).reduce((m, r) => (!m || r.created_at > m ? r.created_at : m), null),
     state: d.state, reviewing: abiertas.some((r) => r.status === 'reviewing'),
+    nuevo: 'snapshot' in d, closed_permanently: !!d.closed_permanently,
   };
+  // P12 · A-108: un negocio denunciado por «ya no existe»: atajo a su ficha para marcarlo cerrado.
+  const porCerrado = tipo === 'business' && !d.closed_permanently && abiertas.some((r) => r.reason === 'closed');
   const quien = (r) => {
     const p = r.reporter || {};
     if (p.kind === 'account') return `${en ? 'Account' : 'Cuenta'}: <a class="link" href="/usuarios/${esc(p.id)}">${esc(p.email || p.name || (en ? 'user' : 'usuario'))}</a>${p.name && p.email ? ` <span class="muted">(${esc(p.name)})</span>` : ''}`;
@@ -4119,16 +4182,20 @@ async function denunciasDe(v, tipo, id) {
           ${botonesDen(g, [
             url && d.live ? enlaceMenu(`${APP_URL}${url}`, `${en ? 'Open on the website' : 'Abrir en la web'} ↗`, true) : '',
             ficha ? enlaceMenu(ficha, tipo === 'offer' ? (en ? 'Publication in the admin' : 'Publicación en el admin') : (en ? 'Business in the admin' : 'Negocio en el admin')) : '',
+            porCerrado ? enlaceMenu(`/negocios/${id}`, en ? 'Mark the business as closed (on its page)…' : 'Marcar el negocio como cerrado (en su ficha)…') : '',
           ])}
         </div>
       </div></div>
     </div>
+    ${d.changed && d.snapshot ? `<div class="card"><h2>${en ? 'How it was when it was reported' : 'Así estaba al denunciarlo'}</h2>
+      <p class="meta">${en ? 'It has been edited since the first report: decide on what was reported and on what it shows now.' : 'Se ha editado después de la primera denuncia: decide sobre lo que se denunció y sobre lo que se ve ahora.'}</p>
+      <div class="item" style="border:0;padding:0">${miniDen(tipo, d.snapshot)}<div style="min-width:0"><h3>${esc(tituloDen(tipo, d.snapshot))}</h3>${d.snapshot.body ? `<p class="den-texto">${esc(String(d.snapshot.body).slice(0, 600))}</p>` : ''}</div></div></div>` : ''}
     ${d.takedown ? `<div class="card" id="retirada">${tarjetaRetirada(d.takedown)}</div>` : ''}
     ${reps.some((r) => r.reason === 'child_abuse' && ['open', 'reviewing'].includes(r.status)) ? `<div class="card den-aviso">${en ? '<b>Child sexual abuse.</b> If the report looks credible, take the content down straight away and report it to the Police (Policía Nacional, <a class="link" href="https://www.policia.es/_es/colabora.php" target="_blank" rel="noopener">policia.es</a>) or the Guardia Civil: the DSA (art. 18) requires informing the authorities of any suspected offence that threatens someone’s life or safety. Do not download or forward the material.' : '<b>Abuso sexual infantil.</b> Si la denuncia parece creíble, retira el contenido en el acto y avisa a la Policía Nacional (<a class="link" href="https://www.policia.es/_es/colabora.php" target="_blank" rel="noopener">policia.es</a>) o a la Guardia Civil: el DSA (art. 18) obliga a informar a las autoridades de cualquier sospecha de delito que amenace la vida o la seguridad de alguien. No descargues ni reenvíes el material.'}</div>` : ''}
     <div class="card"><h2>${en ? `Reports (${reps.length})` : `Denuncias (${reps.length})`}</h2>
       ${reps.map((r) => `<div class="item den-fila" style="grid-template-columns:1fr" data-rep="${esc(r.id)}"><div>
         <h3>${esc(motivoDen(r.reason))} ${tag(r.status)} ${r.resolution && r.resolution !== 'dismissed' ? `<span class="tag dim">${esc(I18N.t(RESOLUCION_DEN[r.resolution] || r.resolution))}</span>` : ''} <span class="muted small">${en ? 'ref.' : 'ref.'} ${esc(r.ref)}</span></h3>
-        <div class="meta">${fmtDate(r.created_at)}${r.resolved_at ? ` · ${en ? 'closed' : 'cerrada'} ${fmtDate(r.resolved_at)}` : ''}</div>
+        <div class="meta">${fmtDate(r.created_at)}${r.resolved_at ? ` · ${en ? 'closed' : 'cerrada'} ${fmtDate(r.resolved_at)}` : ''}${r.withdrawn_at ? ` · ${en ? 'withdrawn by the reporter' : 'retirada por quien denunció'}` : ''}${r.good_faith && r.channel === 'account' ? ` · ${en ? 'good-faith statement ✓' : 'declaración de buena fe ✓'}` : ''}</div>
         <div class="meta">${quien(r)}</div>
         ${r.details ? `<p class="den-texto">${esc(r.details)}</p>` : `<p class="meta">${en ? 'No explanation.' : 'Sin explicación.'}</p>`}
         ${['open', 'reviewing'].includes(r.status) ? `<div class="actions"><button class="btn sm ghost" data-una="dismissed">${en ? 'Dismiss this one' : 'Desestimar esta'}</button></div>` : ''}
@@ -4614,7 +4681,7 @@ PAGES.sugerencias = async (v) => {
     ${helpBox('¿Qué hago aquí?', I18N.lang === 'en' ? `<p>What people write from the app (Account → “Ideas and feedback”) or the website: ideas, bugs and messages from businesses. <b>Bugs</b> also reach your phone as a notification. Mark each one with what you're going to do —<b>we're looking into it</b>, <b>we'll do it</b>, <b>done</b> or <b>not for now</b>— and, if you like, <b>reply</b>: the person gets your reply as a notification. Nobody outside sees the internal notes.</p>` : '<p>Lo que la gente escribe desde la app (Cuenta → «Sugerencias y mejoras») o la web: ideas, fallos y mensajes de negocios. Los <b>fallos</b> te llegan además como notificación al móvil. Marca cada una con lo que vas a hacer —<b>la estamos viendo</b>, <b>la haremos</b>, <b>hecho</b> o <b>de momento no</b>— y, si quieres, <b>responde</b>: la persona recibe tu respuesta como notificación. Las notas internas no las ve nadie de fuera.</p>')}
     <div id="counts"></div>
     <div class="toolbar">
-      <input id="q" class="grow" placeholder="Buscar en el texto o por email…" value="${esc(s.q || '')}">
+      <input id="q" class="grow" type="search" aria-label="Buscar en el texto o por email" placeholder="Buscar en el texto o por email…" value="${esc(s.q || '')}">
       <select id="status">${[['open', 'Sin resolver'], ['new', 'Sin leer'], ['reviewing', 'En revisión'], ['planned', 'Las haremos'], ['done', 'Hechas'], ['declined', 'Descartadas'], ['all', 'Todas']].map((o) => `<option value="${o[0]}" ${s.status === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
       <select id="kind">${[['all', 'De todo'], ['suggestion', 'Sugerencias'], ['bug', 'Fallos'], ['business', 'De negocios'], ['other', 'Otros']].map((o) => `<option value="${o[0]}" ${(s.kind || 'all') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
     </div>
@@ -4972,6 +5039,21 @@ const textosAviso = (r) => ({
   p_title: String(r.title || '').trim(), p_body: String(r.body || '').trim(),
   p_title_en: String(r.title_en || '').trim() || null, p_body_en: String(r.body_en || '').trim() || null,
 });
+/** `admin_send_notification` con su tipo (P12 · A-105: «service» a todos,
+ *  «news» solo con consentimiento). Una base sin la migración 20261299801930
+ *  no conoce `p_kind`: un aviso de servicio sale como antes y una novedad no
+ *  sale (no se puede filtrar por consentimiento). */
+async function enviaAviso(args, kind = 'service') {
+  try { return await rpc('admin_send_notification', { ...args, p_kind: kind }); } catch (e) {
+    if (e?.obsoleta || !faltaFirma(e)) throw e;
+    if (kind !== 'service') throw new Error(I18N.lang === 'en' ? 'This database does not have the app’s migration 20261299801930 yet: only service notices can be sent.' : 'Falta la migración 20261299801930 de la app en esta base: de momento solo se pueden enviar avisos de servicio.');
+    return rpc('admin_send_notification', args);
+  }
+}
+/** «Enviada a N» o, si son más de 50, «sale por tandas». */
+const avisoEnviado = (n) => (I18N.lang === 'en'
+  ? (n > 50 ? `Sending to ${n} people over the next few minutes` : `Notification sent to ${n} ${n === 1 ? 'person' : 'people'}`)
+  : (n > 50 ? `Se está enviando a ${n} personas en los próximos minutos` : `Notificación enviada a ${n} ${n === 1 ? 'persona' : 'personas'}`));
 
 // ── Notificaciones y push ───────────────────────────────────────────────────────────
 PAGES.avisos = async (v) => {
@@ -4991,6 +5073,7 @@ PAGES.avisos = async (v) => {
     if (tab === 'send') {
       tv.innerHTML = `<div class="card"><form id="sendf" style="display:grid;gap:12px">
         <fieldset class="grupo"><legend>Destinatarios</legend><div class="grupo-campos c2">
+          <label class="f"><span>Tipo</span><select name="kind"><option value="service">Aviso de servicio (a todos)</option><option value="news">Novedad (solo a quien acepta recibirlas)</option></select></label>
           <label class="f"><span>A quién</span><select name="audience"><option value="all">Todos los usuarios</option><option value="users">Solo usuarios (no negocios)</option><option value="business_owners">Propietarios y encargados de negocios</option><option value="city">Negocios de una ciudad…</option></select></label>
           <label class="f" id="cityf" hidden><span>Ciudad</span><input name="city" placeholder="Madrid"></label>
         </div></fieldset>
@@ -4998,14 +5081,15 @@ PAGES.avisos = async (v) => {
           <label class="f"><span>Título</span><input name="title" required maxlength="80"></label>
           <label class="f"><span>Texto</span><textarea name="body" required maxlength="300"></textarea></label>
         </div></fieldset>
+        <p class="muted small" style="margin:0">${I18N.lang === 'en' ? '<b>Service notice</b>: something about how Klendar works (an incident, a change to the terms…); it reaches everyone. <b>News</b>: anything promotional; it only reaches people who accepted receiving news (by law, LSSI art. 21). Suspended accounts get neither. Up to 50 people it goes out at once; more than that, in batches over the next minutes (you can stop it in “Sent”).' : '<b>Aviso de servicio</b>: algo sobre cómo funciona Klendar (una incidencia, un cambio en las condiciones…); llega a todos. <b>Novedad</b>: cualquier cosa promocional; solo llega a quien aceptó recibir novedades (lo pide la ley, LSSI art. 21). A las cuentas suspendidas no les llega ninguna. Hasta 50 personas sale al momento; si son más, por tandas en los minutos siguientes (se puede parar en «Enviados»).'}</p>
         <details class="grupo"><summary>En inglés (opcional)</summary>
-          <p class="muted small grupo-nota">Lo recibe quien tiene la app en inglés. Si lo dejas vacío, le llega el español.</p>
+          <p class="muted small grupo-nota">Lo recibe quien tiene la app en inglés, francés, alemán o italiano; quien la tiene en español, catalán, gallego o euskera recibe el español. Si lo dejas vacío, a todos les llega el español.</p>
           <div class="grupo-campos">
             <label class="f"><span>Título en inglés</span><input name="title_en" maxlength="80" lang="en"></label>
             <label class="f"><span>Texto en inglés</span><textarea name="body_en" maxlength="300" lang="en"></textarea></label>
           </div></details>
         <details class="grupo"><summary>Al pulsarla (opcional)</summary>
-          <div class="grupo-campos"><label class="f"><span>Ruta al pulsar <small>(opcional, p. ej. /explore)</small></span><input name="route" placeholder="/explore"></label></div></details>
+          <div class="grupo-campos"><label class="f"><span>Ruta al pulsar <small>(opcional, p. ej. /explore)</small></span><input name="route" placeholder="/explore" maxlength="200"></label></div></details>
         <div><button class="btn primary" type="submit">Enviar notificación…</button></div></form></div>`;
       const f = $('#sendf');
       abrePlegadosAlFallar(f);
@@ -5017,12 +5101,18 @@ PAGES.avisos = async (v) => {
         e.preventDefault();
         const aud = c.audience.value;
         if (aud === 'city' && !c.city.value.trim()) { toast('Escribe la ciudad.', true); c.city.focus(); return; }
+        // La misma regla que la base (P12 · A-105): una ruta de la app, sin espacios ni «//».
+        const ruta = c.route.value.trim();
+        if (ruta && (!/^\/[A-Za-z0-9/_?=&.%:+,-]*$/.test(ruta) || ruta.includes('//'))) { toast(RPC_ERRORS.invalid_route, true); c.route.focus(); return; }
         const boton = f.querySelector('[type=submit]');
         if (boton.disabled) return;
         if (!await confirmDlg('Enviar notificación', I18N.lang === 'en' ? `“${esc(c.title.value)}” will be sent to: <b>${esc($('option:checked', c.audience).textContent)}${aud === 'city' ? ' ' + esc(c.city.value) : ''}</b>. This can't be undone.` : `Se enviará «${esc(c.title.value)}» a: <b>${esc($('option:checked', c.audience).textContent)}${aud === 'city' ? ' ' + esc(c.city.value) : ''}</b>. No se puede deshacer.`, { submit: 'Enviar' })) return;
         // Bloqueado mientras va: un segundo clic lo mandaría dos veces a todos.
         await esperando(boton, async () => {
-          try { const n = await rpc('admin_send_notification', { p_audience: aud, ...textosAviso({ title: c.title.value, body: c.body.value, title_en: c.title_en.value, body_en: c.body_en.value }), p_route: c.route.value.trim() || null, p_city: aud === 'city' ? c.city.value.trim() : null }); toast(I18N.lang === 'en' ? `Notification sent to ${n} ${n === 1 ? 'person' : 'people'}` : `Notificación enviada a ${n} ${n === 1 ? 'persona' : 'personas'}`); f.reset(); $('#cityf').hidden = true; } catch (err) { toast(err.message, true); }
+          try {
+          const n = await enviaAviso({ p_audience: aud, ...textosAviso({ title: c.title.value, body: c.body.value, title_en: c.title_en.value, body_en: c.body_en.value }), p_route: c.route.value.trim() || null, p_city: aud === 'city' ? c.city.value.trim() : null }, c.kind.value);
+          toast(avisoEnviado(n)); f.reset(); $('#cityf').hidden = true;
+        } catch (err) { toast(err.message, true); }
         });
       };
     }
@@ -5037,6 +5127,27 @@ PAGES.avisos = async (v) => {
       };
       await partes.primera();
       pinta();
+      // P12 · A-105: los envíos por tandas, con «Parar» mientras queden.
+      let envios = null;
+      try { envios = await rpc('admin_broadcasts_list', { p_limit: 20 }); } catch (e) { if (e?.obsoleta) throw e; envios = null; }
+      if (Array.isArray(envios) && envios.length) {
+        const en = I18N.lang === 'en';
+        const caja = document.createElement('div');
+        caja.className = 'card';
+        caja.innerHTML = `<h2>${en ? 'Sent in batches' : 'Envíos por tandas'}</h2>${table({ cols: [
+          { h: 'Fecha', r: (x) => `<span class="nowrap">${fmtDate(x.created_at)}</span>` },
+          { h: 'Notificación', r: (x) => `<span class="title">${esc(x.title)}<span class="sub">${esc(x.kind === 'news' ? (en ? 'News' : 'Novedad') : (en ? 'Service notice' : 'Aviso de servicio'))}</span></span>` },
+          { h: 'Enviadas', r: (x) => `${fmtNum(x.sent || 0)} / ${fmtNum(x.total || 0)}${x.skipped ? ` <span class="muted small">(${fmtNum(x.skipped)} ${en ? 'skipped' : 'omitidas'})</span>` : ''}` },
+          { h: 'Estado', r: (x) => x.cancelled_at ? `<span class="tag dim">${en ? 'stopped' : 'parada'}</span>` : x.done_at ? `<span class="tag ok">${en ? 'done' : 'terminada'}</span>` : `<span class="tag warn">${en ? 'sending' : 'enviándose'}</span>` },
+          { h: '', r: (x) => (!x.cancelled_at && !x.done_at ? `<button class="btn sm bad ghost" data-parar="${esc(x.id)}">${en ? 'Stop' : 'Parar'}</button>` : '') },
+        ], rows: envios })}`;
+        tv.prepend(caja);
+        $$('[data-parar]', caja).forEach((b) => { b.onclick = () => esperando(b, async () => {
+          if (!await confirmDlg(en ? 'Stop sending' : 'Parar el envío', en ? 'Whoever has already received it keeps it; nobody else will get it.' : 'A quien ya le ha llegado, se le queda; a nadie más le llegará.', { danger: true, submit: en ? 'Stop' : 'Parar' })) return;
+          try { await rpc('admin_broadcast_cancel', { p_id: b.dataset.parar }); toast(en ? 'Stopped' : 'Parado'); load(); } catch (e) { toast(e.message, true); }
+        }); });
+        I18N.translate(caja);
+      }
     }
     if (tab === 'push') {
       tv.innerHTML = `<div class="toolbar"><select id="pstatus" aria-label="${esc(I18N.t('Estado'))}">${[['all', 'Todos'], ['pending', 'Pendientes'], ['sent', 'Enviados'], ['failed', 'Fallidos'], ['skipped', 'Omitidos']].map((o) => `<option value="${o[0]}" ${st.push.status === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div><div id="list"></div>`;
@@ -5125,7 +5236,7 @@ PAGES.categorias = async (v) => {
     const r = await modal({ title: nueva ? 'Nueva categoría' : 'Editar categoría', fields: [
       { grupo: 'La categoría', cols: 2, campos: [
         { name: 'slug', label: 'Slug', value: c?.slug, required: true },
-        { name: 'icon', label: 'Icono (nombre de Material Icons, como en la app: local_bar, restaurant…)', value: c?.icon },
+        { name: 'icon', label: 'Icono (nombre de Material Symbols, como en la app: local_bar, restaurant…)', value: c?.icon },
         // El grupo del selector de categorías (app y web): sin él, una nueva
         // caía en «Servicios».
         { name: 'category_group', label: 'Grupo (en el selector de categorías)', type: 'select', value: nueva ? '' : KlendarCategorias.grupoDe(c),
@@ -5519,7 +5630,7 @@ PAGES.configuracion = async (v) => {
     I18N.translate(caja);
   };
   pintaLimites();
-  const save = (key, value) => rpc('admin_set_config', { p_key: key, p_value: value }).then(() => { toast('Guardado'); route(); }).catch((e) => toast(e.message, true));
+  const save = (key, value) => rpcEsperado('admin_set_config', { p_key: key, p_value: value }, cfg[key]?.updated_at ?? null).then(() => { toast('Guardado'); route(); }).catch((e) => toast(e.message, true));
   // Cada formulario bloquea su botón mientras pregunta y guarda. Los campos,
   // por `elements` (un campo llamado como una propiedad del formulario, tipo
   // `name` o `title`, choca con ella).
@@ -5554,7 +5665,7 @@ PAGES.configuracion = async (v) => {
     const bajo = ['android', 'ios'].find((p) => v[p] && mv[p] && menor(v[p], mv[p]));
     if (bajo) { toast(en ? `The latest version for ${bajo === 'ios' ? 'iOS' : 'Android'} can't be lower than the minimum (${mv[bajo]}).` : `La última versión de ${bajo === 'ios' ? 'iOS' : 'Android'} no puede ser menor que la mínima (${mv[bajo]}).`, true); return; }
     try {
-      await rpc('admin_set_config', { p_key: 'latest_version', p_value: { android: v.android || null, ios: v.ios || null } });
+      await rpcEsperado('admin_set_config', { p_key: 'latest_version', p_value: { android: v.android || null, ios: v.ios || null } }, cfg.latest_version?.updated_at ?? null);
       toast(en ? 'Saved' : 'Guardado'); route();
     } catch (e) {
       toast(/unknown_key|desconocida/i.test(e.message || '')
@@ -5728,19 +5839,54 @@ PAGES.administradores = async (v) => {
   const [list, m] = await Promise.all([rpc('admin_admins'), mfaEstado().catch(() => null)]);
   if (m) MFA = m;
   const f = MFA?.factor;
+  const en = I18N.lang === 'en';
+  // P12 · A-26: una persona propietaria del panel (`is_owner`) es la única que
+  // añade y quita administradores, con «Confirma que eres tú», y avisa a todos.
+  // Una base sin la migración 20261299801900 de la app no trae `is_owner`:
+  // entonces todo sigue como antes.
+  const conDueno = list.some((a) => 'is_owner' in a);
+  const dueno = list.find((a) => a.is_owner);
+  const soyDueno = !conDueno || !!dueno && dueno.user_id === ME.id;
+  const ayuda = conDueno
+    ? (en
+      ? `<p>Who can get into this panel. An administrator can do everything, so only give access to people you trust. Only the panel's <b>owner</b> (${esc(dueno?.email || '—')}) adds and removes administrators, after confirming their password; every administrator gets a notification. A new administrator has to set up two-step verification the first time they sign in. The person must already have an account in the app with that email. Everything they do is in the Activity log.</p>`
+      : `<p>Quién puede entrar en este panel. Un administrador puede hacerlo todo, así que da acceso solo a personas de confianza. Solo la persona <b>propietaria</b> del panel (${esc(dueno?.email || '—')}) añade y quita administradores, después de confirmar su contraseña; a todos los administradores les llega un aviso. Un administrador nuevo tiene que activar la verificación en dos pasos la primera vez que entra. La persona tiene que haber creado antes su cuenta en la app con ese email. Todo lo que hace queda en el registro de actividad.</p>`)
+    : '<p>Quién puede entrar en este panel. Un administrador puede hacerlo todo, así que da acceso solo a personas de confianza, con contraseña fuerte y la verificación en dos pasos activada (columna «2FA»). La persona tiene que haber creado antes su cuenta en la app con ese email. Todas sus acciones quedan en el registro de actividad.</p>';
+  const acciones = (a) => {
+    if (a.user_id === ME.id) return `<span class="muted small">${en ? 'you' : 'tú'}</span>`;
+    if (!soyDueno) return '';
+    return `${conDueno ? `<button class="btn sm ghost" data-own="${a.user_id}" data-mfa="${a.mfa ? '1' : ''}">${en ? 'Make owner…' : 'Pasar la propiedad…'}</button> ` : ''}<button class="btn sm bad ghost" data-rm="${a.user_id}">${en ? 'Remove' : 'Quitar'}</button>`;
+  };
   v.innerHTML = `
-    <div class="page-head"><h1>Administradores</h1><span class="spacer"></span><button class="btn primary sm" id="add">Añadir administrador…</button></div>
-    ${helpBox('¿Qué hago aquí?', '<p>Quién puede entrar en este panel. Un administrador puede hacerlo todo, así que da acceso solo a personas de confianza, con contraseña fuerte y la verificación en dos pasos activada (columna «2FA»). La persona tiene que haber creado antes su cuenta en la app con ese email. Todas sus acciones quedan en el registro de actividad.</p>')}
+    <div class="page-head"><h1>Administradores</h1><span class="spacer"></span>${soyDueno ? '<button class="btn primary sm" id="add">Añadir administrador…</button>' : ''}</div>
+    ${helpBox('¿Qué hago aquí?', ayuda)}
     <div class="card"><h2>Tu verificación en dos pasos</h2>
-      <p style="margin:0 0 10px">${f ? `<span class="tag ok">Activada</span> <span class="muted small">${I18N.lang === 'en' ? 'since' : 'desde'} ${esc(fmtDay(f.created_at))}</span>` : '<span class="tag warn">Sin activar</span>'}</p>
+      <p style="margin:0 0 10px">${f ? `<span class="tag ok">Activada</span> <span class="muted small">${en ? 'since' : 'desde'} ${esc(fmtDay(f.created_at))}</span>` : '<span class="tag warn">Sin activar</span>'}</p>
       <p class="muted small" style="margin:0 0 10px">${MFA?.required ? 'Obligatoria para administrar.' : 'Recomendada (todavía no es obligatoria).'}</p>
       <p style="margin:0">${f ? '<button class="btn sm" id="mfaCambiar" type="button">Cambiar de móvil o de app…</button><button class="btn sm bad ghost" id="mfaQuitar" type="button">Quitar…</button>' : '<button class="btn sm primary" id="mfaActivar" type="button">Activar ahora</button>'}</p></div>
-    ${table({ cols: [{ h: 'Administrador', r: (a) => `<span class="title">${esc(a.display_name || '—')}<span class="sub"><a class="link" href="/usuarios/${a.user_id}">${esc(a.email)}</a></span></span>` }, { h: '2FA', r: (a) => a.mfa ? '<span class="tag ok">activada</span>' : '<span class="tag warn">sin activar</span>' }, { h: 'Desde', r: (a) => fmtDay(a.created_at) }, { h: 'Último acceso', r: (a) => ago(a.last_sign_in_at) }, { h: 'Acciones', num: true, r: (a) => fmtNum(a.actions) }, { h: '', r: (a) => a.user_id === ME.id ? '<span class="muted small">tú</span>' : `<button class="btn sm bad ghost" data-rm="${a.user_id}">Quitar</button>` }], rows: list })}`;
+    ${conDueno && !soyDueno ? `<p class="muted small">${en ? `Only the owner (${esc(dueno?.email || '—')}) can add or remove administrators.` : `Solo la persona propietaria (${esc(dueno?.email || '—')}) puede añadir o quitar administradores.`}</p>` : ''}
+    ${table({ cols: [{ h: 'Administrador', r: (a) => `<span class="title">${esc(a.display_name || '—')}${a.is_owner ? ` <span class="tag ok">${en ? 'owner' : 'propietaria'}</span>` : ''}<span class="sub"><a class="link" href="/usuarios/${a.user_id}">${esc(a.email)}</a></span></span>` }, { h: '2FA', r: (a) => a.mfa ? '<span class="tag ok">activada</span>' : `<span class="tag warn">sin activar</span>${a.mfa_from_start ? ` <span class="muted small">${en ? '(asked on first sign-in)' : '(se le pide al entrar)'}</span>` : ''}` }, { h: 'Desde', r: (a) => fmtDay(a.created_at) }, { h: 'Último acceso', r: (a) => ago(a.last_sign_in_at) }, { h: 'Acciones', num: true, r: (a) => fmtNum(a.actions) }, { h: '', r: acciones }], rows: list })}`;
   if ($('#mfaActivar')) $('#mfaActivar').onclick = () => pantallaAlta({ cancelar: true });
   if ($('#mfaCambiar')) $('#mfaCambiar').onclick = () => cambiarFactor(false);
   if ($('#mfaQuitar')) $('#mfaQuitar').onclick = () => cambiarFactor(true);
-  $('#add').onclick = () => esperando($('#add'), async () => { const r = await modal({ title: 'Añadir administrador', fields: [{ name: 'email', label: 'Email (tiene que existir como usuario)', type: 'email', required: true }] }); if (!r) return; try { await rpc('admin_add_admin', { p_email: r.email }); toast('Administrador añadido'); route(); } catch (e) { toast(e.message, true); } });
-  $$('[data-rm]').forEach((b) => { b.onclick = () => esperando(b, async () => { if (!await confirmDlg('Quitar administrador', 'Dejará de poder entrar en el panel.', { danger: true, submit: 'Quitar' })) return; try { await rpc('admin_remove_admin', { p_user_id: b.dataset.rm }); toast('Quitado'); route(); } catch (e) { toast(e.message, true); } }); });
+  // Con la migración, la base pide haber confirmado la contraseña hace poco.
+  const identidad = () => (conDueno ? confirmaIdentidad() : Promise.resolve(true));
+  if ($('#add')) $('#add').onclick = () => esperando($('#add'), async () => {
+    const r = await modal({ title: 'Añadir administrador', intro: conDueno ? esc(en ? 'Every administrator will be notified. The new administrator will have to set up two-step verification when they first sign in.' : 'Se avisará a todos los administradores. El nuevo tendrá que activar la verificación en dos pasos al entrar por primera vez.') : '', fields: [{ name: 'email', label: 'Email (tiene que existir como usuario)', type: 'email', required: true }] });
+    if (!r || !await identidad()) return;
+    try { await rpc('admin_add_admin', { p_email: r.email }); toast('Administrador añadido'); route(); } catch (e) { toast(e.message, true); }
+  });
+  $$('[data-rm]').forEach((b) => { b.onclick = () => esperando(b, async () => {
+    if (!await confirmDlg('Quitar administrador', conDueno ? (en ? 'They will no longer be able to get into the panel. Every administrator will be notified.' : 'Dejará de poder entrar en el panel. Se avisará a todos los administradores.') : 'Dejará de poder entrar en el panel.', { danger: true, submit: 'Quitar' })) return;
+    if (!await identidad()) return;
+    try { await rpc('admin_remove_admin', { p_user_id: b.dataset.rm }); toast('Quitado'); route(); } catch (e) { toast(e.message, true); }
+  }); });
+  $$('[data-own]').forEach((b) => { b.onclick = () => esperando(b, async () => {
+    if (!b.dataset.mfa) { toast(RPC_ERRORS.mfa_missing, true); return; }
+    if (!await confirmDlg(en ? 'Make owner' : 'Pasar la propiedad', en ? 'This person will become the panel’s owner: only they will be able to add and remove administrators (you stay an administrator). Every administrator will be notified.' : 'Esa persona pasará a ser la propietaria del panel: solo ella podrá añadir y quitar administradores (tú sigues siendo administrador). Se avisará a todos los administradores.', { danger: true, submit: en ? 'Make owner' : 'Pasar la propiedad' })) return;
+    if (!await confirmaIdentidad()) return;
+    try { await rpc('admin_transfer_ownership', { p_user_id: b.dataset.own }); toast(en ? 'Ownership transferred' : 'Propiedad traspasada'); route(); } catch (e) { toast(e.message, true); }
+  }); });
 };
 
 // ── Registro de actividad ───────────────────────────────────────────────────
@@ -5751,7 +5897,7 @@ PAGES.actividad = async (v) => {
   v.innerHTML = `
     <div class="page-head"><h1>Registro de actividad</h1><span class="spacer"></span><button class="btn sm ghost" id="csv">Exportar todo</button></div>
     ${helpBox('¿Qué hago aquí?', '<p>Todo lo que hacen los administradores queda aquí con fecha, quién y sobre qué: verificaciones, moderación, pagos, cambios de configuración… Sirve para auditoría y para responder ante una reclamación («¿por qué se retiró mi oferta y cuándo?»).</p>')}
-    <div class="toolbar"><input id="q" class="grow" placeholder="Buscar por email del admin o por texto…" value="${esc(s.q || '')}"><select id="action">${[['all', 'Todas las acciones'], ['business', 'Negocios'], ['offer', 'Publicaciones'], ['report', 'Denuncias'], ['giveaway', 'Sorteos'], ['user', 'Usuarios'], ['review', 'Reseñas'], ['post', 'Novedades'], ['notification', 'Notificaciones'], ['config', 'Configuración'], ['plan', 'Planes'], ['category', 'Categorías'], ['admin', 'Administradores']].map((o) => `<option value="${o[0]}" ${(s.action || 'all') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+    <div class="toolbar"><input id="q" class="grow" type="search" aria-label="Buscar por email del admin o por texto" placeholder="Buscar por email del admin o por texto…" value="${esc(s.q || '')}"><select id="action">${[['all', 'Todas las acciones'], ['business', 'Negocios'], ['offer', 'Publicaciones'], ['report', 'Denuncias'], ['giveaway', 'Sorteos'], ['user', 'Usuarios'], ['review', 'Reseñas'], ['post', 'Novedades'], ['notification', 'Notificaciones'], ['config', 'Configuración'], ['plan', 'Planes'], ['category', 'Categorías'], ['admin', 'Administradores'], ['health', 'Datos de salud'], ['city', 'Ciudades y festivos'], ['sanction', 'Sanciones'], ['sanction.suspension', 'Sanciones: suspensiones'], ['sanction.closure', 'Sanciones: cierres']].map((o) => `<option value="${o[0]}" ${(s.action || 'all') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
     <div id="list"></div>`;
   let rows = [];
   let ultimos = null; // lo último que se pidió (para «Exportar todo»)
