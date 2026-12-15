@@ -6,7 +6,7 @@
 // que hay, cuándo y dónde se lee aquí. Eso es lo que Google indexa y lo que
 // se le puede enseñar a un ayuntamiento o a un bar que aún no se fía.
 
-import { enDe, nombreEn, rx, scriptsIdioma, trObj, tx } from './traduce.js';
+import { enDe, manifiestoHref, nombreEn, rx, scriptsIdioma, trObj, tx } from './traduce.js';
 import KZ from '../../assets/zona.js';
 // Dinero, fechas cortas y el beneficio: los mismos que pinta la tarjeta, en
 // un solo sitio (`assets/tarjeta.js`, que también usa el panel del negocio).
@@ -336,22 +336,30 @@ export const hreflangs = (path, lang, es) => [
  * ni se envía). La respuesta, en la cookie `klendar_18` de este navegador;
  * con sesión, nada. Sale oculto y lo decide /assets/edad.js: la página es la
  * misma para todos (caché) y los buscadores la leen entera.
+ * A-52 (P15, decisión de Iván del 11-12): también en las páginas privadas
+ * (enlace de un RRPP, la ficha con ?rp=, mesa, cola, listo, historias y
+ * avísame) y, para las personas, como en la app: tapa la página hasta
+ * contestar, con «Tengo 18 años o más» / «Soy menor». A los buscadores y a
+ * los navegadores automáticos, la tarjeta de abajo, sin tapar nada.
  */
 function puertaEdadHtml(en) {
   const S = trObj(en, {
-    q: '¿Tienes 18 años o más?', si: 'Tengo 18 años o más', no: 'No',
+    q: '¿Tienes 18 años o más?', si: 'Tengo 18 años o más', no: 'Soy menor',
+    cuerpo: 'Klendar es para mayores de 18. Solo te lo preguntamos esta vez y la respuesta se queda en este navegador.',
     t: 'Klendar es para mayores de 18', b: 'Cuando los cumplas, aquí te esperamos.',
     ayuda: 'Ayuda', terminos: 'Términos de uso', privacidad: 'Privacidad', aviso: 'Aviso legal',
     error: '¿Te has equivocado?', fecha: 'Escribe tu fecha de nacimiento. Si tienes 18 años o más, entras.',
     nacimiento: 'Fecha de nacimiento', entrar: 'Continuar', joven: 'Necesitas tener al menos 18 años para usar Klendar', falta: 'Revisa la fecha',
   }, {
-    q: 'Are you 18 or over?', si: 'I’m 18 or over', no: 'No',
+    q: 'Are you 18 or over?', si: 'I’m 18 or over', no: 'I’m under 18',
+    cuerpo: 'Klendar is for over-18s. We only ask once, and your answer stays in this browser.',
     t: 'Klendar is for over-18s', b: 'When you turn 18, we’ll be here waiting for you.',
     ayuda: 'Help', terminos: 'Terms of use', privacidad: 'Privacy policy', aviso: 'Legal notice',
     error: 'Made a mistake?', fecha: 'Enter your date of birth. If you’re 18 or over, you’re in.',
     nacimiento: 'Date of birth', entrar: 'Continue', joven: 'You need to be at least 18 to use Klendar', falta: 'Check the date',
   });
-  return `<div class="cerca-aviso edad-aviso" data-edad hidden><strong>${esc(S.q)}</strong>
+  return `<div class="cerca-aviso edad-aviso" data-edad hidden aria-labelledby="edad-q"><strong id="edad-q">${esc(S.q)}</strong>
+    <p data-edad-texto hidden>${esc(S.cuerpo)}</p>
     <button type="button" class="pill ink" data-edad-si>${esc(S.si)}</button>
     <button type="button" class="pill" data-edad-no>${esc(S.no)}</button></div>
   <section class="edad-fuera" data-edad-fuera hidden role="dialog" aria-modal="true" aria-labelledby="edad-fuera-t">
@@ -374,7 +382,7 @@ function puertaEdadHtml(en) {
       </form>
     </div>
   </section>
-  <script src="/assets/edad.js?v=7" defer></script>`;
+  <script src="/assets/edad.js?v=8" defer></script>`;
 }
 
 export function publicPage({ lang: pedido, path, title, description, head = '', body, image, contador = true, actual = '', bodyClass = '', privada = false, consulta = '', consultas = null }) {
@@ -441,7 +449,7 @@ ${privada ? '' : `<meta property="og:url" content="${BASE}${esc(path)}">
 <meta name="twitter:image" content="${esc(og)}">
 <meta name="twitter:image:alt" content="${esc(title)}">
 <meta name="theme-color" content="#0A0A0A">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png"><link rel="manifest" href="${manifiestoHref(enDe(lang) || 'es')}">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 ${preconectar}<link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -452,10 +460,10 @@ ${cabeza}
 </head>
 <body${bodyClass ? ` class="${esc(bodyClass)}"` : ''}>
 ${siteHeader(lang, esc(es + (consultas ? consultas.es : consulta)), esc(enPath + (consultas ? consultas.en : consulta)), actual)}
-<main class="pub wrap" id="contenido">${privada ? '' : puertaEdadHtml(en)}${body}</main>
+<main class="pub wrap" id="contenido">${puertaEdadHtml(en)}${body}</main>
 ${siteFooter(lang)}
 ${conTarjetas || conAmigos ? `<script src="/assets/celda.js?v=1" defer></script>
-` : ''}${conAmigos ? `<script src="/assets/amigos.js?v=20261215a150" defer data-lang="${en ? 'en' : 'es'}"></script>
+` : ''}${conAmigos ? `<script src="/assets/amigos.js?v=20261215p15" defer data-lang="${en ? 'en' : 'es'}"></script>
 ` : ''}${conVisor ? `<script src="/assets/tarjeta.js?v=20261203sincodigo" defer></script>
 ` : ''}${conTarjetas ? `<script src="/assets/tarjetas.js?v=20261208lupa" defer></script>
 ` : ''}${/class="detail[" ]/.test(body) ? `<script src="/assets/barra.js?v=5" defer></script>

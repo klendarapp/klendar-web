@@ -124,8 +124,8 @@
   },
   "notificaciones": {
    "q": "Non ricevo notifiche",
-   "a": "Controlla Account → Impostazioni → Notifiche e i permessi di notifica del sistema. «Vicino a te» avvisa solo di offerte entro il raggio scelto e al massimo 3 volte al giorno.",
-   "v": "ed73a472ad"
+   "a": "Controlla Account → Impostazioni → Notifiche e i permessi di notifica del sistema. Lì scegli cosa ti arriva: «Dai tuoi preferiti», «Dai tuoi amici», «Offerte vicino a te» (disattivato all’inizio; scegli la distanza e te ne arrivano al massimo 3 al giorno, insieme ad «Avvisami se…») e le tue «Ore di silenzio».",
+   "v": "3b29a748ba"
   },
   "avisame-hay-sitio": {
    "q": "Cos’è «Avvisami quando c’è posto»?",
@@ -134,8 +134,8 @@
   },
   "que-tal": {
    "q": "Perché mi arriva «Com’è andata?»?",
-   "a": "Il giorno dopo aver usato qualcosa in un locale ti chiediamo se vuoi recensirlo; se hai già una recensione vecchia, se vuoi aggiornarla. È facoltativo («Non ora») e non insistiamo. Si disattiva in Impostazioni → Notifiche.",
-   "v": "81a363535d"
+   "a": "Il giorno dopo aver usato qualcosa in un locale ti chiediamo se vuoi recensirlo; se hai già una recensione vecchia, se vuoi aggiornarla. È facoltativo («Non ora») e non insistiamo. Si disattiva in Impostazioni → Notifiche. Nei luoghi delicati (la salute, per esempio) non lo chiediamo.",
+   "v": "de8adcf368"
   },
   "no-puedo-entrar": {
    "q": "Non riesco ad accedere al mio account",
@@ -164,8 +164,8 @@
   },
   "borrar-cuenta": {
    "q": "Come elimino il mio account?",
-   "a": "Da Account → Impostazioni → Elimina il mio account, nell’app o in «Il tuo account» sul web. Si cancella tutto ciò che è tuo. Puoi anche chiederlo via email: <a href=\"/en/delete-account\">ecco come fare</a>.",
-   "v": "8f6754297c"
+   "a": "Da Account → Impostazioni → Elimina il mio account, nell’app o in «Il tuo account» sul web. Si cancella tutto ciò che è tuo. Puoi anche chiederlo via email: <a href=\"/en/delete-account\">ecco come fare</a>. Prima ti chiediamo di confermare che sei tu. Se sei titolare di un’attività, prima devi ritirarla o trasferirla: ti portiamo a «Ritira l’attività». Quando lo elimini annulliamo le tue prenotazioni e i codici non usati. Se avevi una sanzione o un blocco per assenza, teniamo solo un’impronta cifrata della tua email o del tuo telefono finché dura, perché non si possa aggirare creando un altro account.",
+   "v": "b5cb38e4ae"
   },
   "algo-que-no-deberia": {
    "q": "Ho visto qualcosa che non dovrebbe esserci",
@@ -174,8 +174,8 @@
   },
   "contenido-ilegal": {
    "q": "Segnalare contenuti illegali",
-   "a": "Se vedi qualcosa di illegale o che viola le <a href=\"/en/community-guidelines\">Regole della community</a>, tocca «Segnala» su quell’attività, pubblicazione, recensione o novità, oppure usa il <a href=\"/cuenta/denunciar?lang=en\">modulo di segnalazione</a> (anche in fondo a ogni pagina: «Segnala contenuti illegali»). Non serve avere un account. Ti confermiamo di aver ricevuto la segnalazione e ti diciamo cosa abbiamo deciso e perché. Se qualcuno è in pericolo in questo momento, chiama il 112.",
-   "v": "f01d8e7f0e"
+   "a": "Se vedi qualcosa di illegale o che viola le <a href=\"/en/community-guidelines\">Regole della community</a>, tocca «Segnala» su quell’attività, pubblicazione, recensione o novità, oppure usa il <a href=\"/cuenta/denunciar?lang=en\">modulo di segnalazione</a> (anche in fondo a ogni pagina: «Segnala contenuti illegali»). Non serve avere un account. Ti confermiamo di aver ricevuto la segnalazione e ti diciamo cosa abbiamo deciso e perché. Se qualcuno è in pericolo in questo momento, chiama il 112. Le tue segnalazioni e come sono finite le vedi in Impostazioni → «Privacy e dati» → «Le tue segnalazioni».",
+   "v": "20926c7f27"
   },
   "oferta-no-respetada": {
    "q": "Un’attività non ha rispettato la sua offerta",
@@ -189,8 +189,8 @@
   },
   "ya-no-lo-quiero": {
    "q": "Non voglio più il codice, come lo annullo?",
-   "a": "Nella schermata del codice (da I tuoi codici, nell’app o sul web), sotto il codice, tocca «Non lo voglio più». Smette di valere e non consuma il tuo utilizzo: puoi richiederlo finché l’offerta è attiva e ti restano utilizzi. Passa in «Passati» come «Annullato». Se è una prenotazione, il pulsante è «Non ci vado più: annulla la prenotazione», e i tuoi posti tornano liberi per qualcun altro.",
-   "v": "07882eb4f4"
+   "a": "Nella schermata del codice (da I tuoi codici, nell’app o sul web), sotto il codice, tocca «Non lo voglio più». Smette di valere e non consuma il tuo utilizzo: puoi richiederlo finché l’offerta è attiva e ti restano utilizzi. Passa in «Passati» come «Annullato». Se è una prenotazione, il pulsante è «Non ci vado più: annulla la prenotazione», e i tuoi posti tornano liberi per qualcun altro. Se hai prenotato più posti e ne avanza solo qualcuno, tocca «Un posto in meno».",
+   "v": "a33053c3c8"
   },
   "ya-la-canjeaste": {
    "q": "Cosa significa «Già riscattata»?",
@@ -204,13 +204,13 @@
   },
   "sellos-y-bonos": {
    "q": "Come funzionano i timbri e i carnet?",
-   "a": "I timbri funzionano come le tessere di cartone: in un posto con tessera, ogni riscatto (o ogni visita con il QR del locale, se ce l’ha) aggiunge un timbro e, quando la completi, tocchi «Richiedi il premio» e mostri il codice. Le trovi in Account → «Tessere e carnet». I carnet («10 caffè», «5 lezioni») li compri e li paghi nel locale: l’attività te lo carica scansionando «Il tuo QR cliente» (in Tessere e carnet) e ti scala un utilizzo ogni volta che lo mostri. Klendar tiene solo il conto: il carnet lo vende e lo onora l’attività. Gli avvisi si gestiscono in Impostazioni → Notifiche («Timbri e premi» e «I tuoi carnet»).",
-   "v": "168be42c4b"
+   "a": "I timbri funzionano come le tessere di cartone: in un posto con tessera, ogni riscatto (o ogni visita con il QR del locale, se ce l’ha) aggiunge un timbro e, quando la completi, tocchi «Richiedi il premio» e mostri il codice. Le trovi in Account → «Tessere e carnet». I carnet («10 caffè», «5 lezioni») li compri e li paghi nel locale: l’attività te lo carica scansionando «Il tuo QR cliente» (in Tessere e carnet) e ti scala un utilizzo ogni volta che lo mostri. Klendar tiene solo il conto: il carnet lo vende e lo onora l’attività. Gli avvisi si gestiscono in Impostazioni → Notifiche («Timbri e premi» e «I tuoi carnet»). Ogni tessera aggiunge al massimo un timbro al giorno (il giorno va dalle 6:00 alle 6:00).",
+   "v": "8c825d2ef2"
   },
   "regalo-cumpleanos": {
    "q": "C’è un regalo di compleanno?",
-   "a": "Se un’attività che hai tra i preferiti lo offre, sì: il giorno del tuo compleanno, dalle 9:00, ti arrivano un avviso e un codice regalo, che trovi in I tuoi codici → «Regali e premi» e mostri nel locale. Uno all’anno per attività, e vale per i giorni indicati dall’attività. Devi avere la tua data di nascita nel profilo e l’attività tra i preferiti già prima di quel giorno. Se disattivi «Regalo di compleanno» in Impostazioni → Notifiche, non ti arriva.",
-   "v": "76b9704f47"
+   "a": "Se un’attività che hai tra i preferiti lo offre, sì: il giorno del tuo compleanno, dalle 9:00, ti arrivano un avviso e un codice regalo, che trovi in I tuoi codici → «Regali e premi» e mostri nel locale. Uno all’anno per attività, e vale per i giorni indicati dall’attività. Devi avere la tua data di nascita nel profilo e l’attività tra i preferiti già prima di quel giorno. È disattivato all’inizio: te lo chiediamo quando salvi il primo preferito, e lo cambi in Impostazioni → Notifiche → «Dai tuoi preferiti» → «Regalo di compleanno».",
+   "v": "51ca8f8d2d"
   },
   "alta-negocio": {
    "q": "Ho un’attività, come mi registro?",
@@ -250,18 +250,18 @@
   },
   "validar-codigos": {
    "q": "Come convalido un codice?",
-   "a": "In «Convalida codici», con la fotocamera del telefono o digitando il codice (anche nel pannello web, con la webcam del computer). La capienza scende da sola.",
-   "v": "4c35bf7829"
+   "a": "In «Convalida codici», con la fotocamera del telefono o digitando il codice (anche nel pannello web, con la webcam del computer). La capienza scende da sola. Se il codice è per un altro giorno, compare «È per un altro giorno.» e puoi toccare «Convalida comunque». Se con un codice per più posti ne entrano meno, tocca «Ne entrano meno»: gli altri possono entrare dopo con lo stesso codice.",
+   "v": "ef340e62e4"
   },
   "equipo": {
    "q": "Il mio team può convalidare i codici?",
-   "a": "Sì. In «Team» inviti chi sta al banco: come dipendente convalida codici e carnet, dà timbri e gestisce la coda, senza accesso al resto; come responsabile può anche pubblicare, modificare la scheda, dare «Qualcosa sul momento» e invitare dipendenti (i responsabili li invita solo il titolare). Ogni persona accetta l’invito dal proprio account.",
-   "v": "0e580f49cf"
+   "a": "Sì. In «Team» inviti chi lavora con te, e ogni persona accetta l’invito dal suo account. Dipendente: convalida codici e carnet, dà timbri e utilizzi del carnet (anche con «Dare sul momento»), gestisce la coda, le ordinazioni e l’ingresso, e vede i numeri (senza importi) e le recensioni. Responsabile: in più pubblica, modifica la scheda e gli strumenti, dà «Qualcosa sul momento» e invita o toglie dipendenti. Titolare: tutto, anche il piano, i dati dell’attività e i responsabili.",
+   "v": "a242c58af1"
   },
   "cifras": {
    "q": "Come so cosa ha funzionato?",
-   "a": "In «La mia attività» › «Numeri» hai tutto in una schermata: in alto, quanto ti ha portato Klendar, le visite e i clienti nuovi e quelli che tornano; sotto, ogni pubblicazione (confrontata con quelle della tua zona), da dove arrivano i tuoi clienti e i riscatti convalidati, esportabili per il tuo commercialista. Se qualcuno condivide la tua pubblicazione nelle sue storie o nel suo stato di WhatsApp, vedrai quante visite arrivano da lì.",
-   "v": "4eb5e55364"
+   "a": "In «La mia attività» › «Numeri» hai tutto in una schermata: in alto, quanto ti ha portato Klendar, le visite e i clienti nuovi e quelli che tornano; sotto, ogni pubblicazione (confrontata con quelle della tua zona), da dove arrivano i tuoi clienti e i riscatti convalidati, esportabili per il tuo commercialista. Se qualcuno condivide la tua pubblicazione nelle sue storie o nel suo stato di WhatsApp, vedrai quante visite arrivano da lì. I giorni contano dalle 6:00 alle 6:00 e le settimane dal lunedì alle 6:00, nell’ora della tua attività.",
+   "v": "19b7909eba"
   },
   "cuanto-te-ha-traido": {
    "q": "Cos’è «Quanto ti ha portato Klendar»?",
@@ -321,18 +321,18 @@
   },
   "deshacer-validacion": {
    "q": "Ho sbagliato a convalidare, si può annullare?",
-   "a": "Sì, entro 10 minuti: sotto il codice appena convalidato o in «Ultimi convalidati», tocca «Annulla la convalida» (anche nel <a href=\"/panel\">pannello web</a>). Il codice torna valido (se l’offerta è già finita, resta scaduto), non conta più nei tuoi numeri e vengono tolti il timbro o il coupon che aveva generato. Si può fare una sola volta per codice, e non se quel timbro fa già parte di un premio richiesto o se il coupon è già stato usato. Può farlo chiunque del team che convalida, e resta registrato chi l’ha fatto. Nei carnet, anche ogni vendita e ogni utilizzo si annullano entro 10 minuti, e i timbri in eccesso si tolgono dalla tessera del cliente.",
-   "v": "ed08735fe5"
+   "a": "Sì, entro 10 minuti: sotto il codice appena convalidato o in «Ultimi convalidati», tocca «Annulla la convalida» (anche nel <a href=\"/panel\">pannello web</a>). Il codice torna valido (se l’offerta è già finita, resta scaduto), non conta più nei tuoi numeri e vengono tolti il timbro o il coupon che aveva generato. Si può fare una sola volta per codice, e non se quel timbro fa già parte di un premio richiesto o se il coupon è già stato usato. Può farlo chiunque del team che convalida, e resta registrato chi l’ha fatto. Nei carnet, anche ogni vendita e ogni utilizzo si annullano entro 10 minuti, e i timbri in eccesso si tolgono dalla tessera del cliente. Allo stesso modo si annullano, per 10 minuti, il premio dei timbri, il regalo di compleanno, i coupon e le ordinazioni ritirate (l’ordinazione torna a «Pronta»).",
+   "v": "7b307ddcdf"
   },
   "sellos-negocio": {
    "q": "Come funzionano i timbri?",
-   "a": "In La mia attività → «Tessere timbri» (anche nel <a href=\"/panel\">pannello web</a>) crei fino a 5 tessere, ognuna con il suo nome, quanti timbri servono e il suo premio, e scegli cosa dà diritto a un timbro: tutte le pubblicazioni, solo le offerte, solo gli eventi o certe categorie o pubblicazioni. Ogni riscatto che convalidi aggiunge un timbro da solo e, se lo attivi, anche ogni visita con il QR del cartello del locale (al massimo uno al giorno). Quando la completa, il cliente richiede il premio e ti mostra un codice, che convalidi come qualsiasi altro. Il tuo team può aggiungere o togliere timbri a mano (a chi ha già riscattato qualcosa da te), e resta registrato chi l’ha fatto; modificare la tessera, azzerarla o consegnare il premio senza codice spetta al titolare o a un responsabile.",
-   "v": "2c4402c339"
+   "a": "In La mia attività → «Tessere timbri» (anche nel <a href=\"/panel\">pannello web</a>) crei fino a 5 tessere, ognuna con il suo nome, quanti timbri servono e il suo premio, e scegli cosa dà diritto a un timbro: tutte le pubblicazioni, solo le offerte, solo gli eventi o certe categorie o pubblicazioni. Ogni riscatto che convalidi aggiunge un timbro da solo e, se lo attivi, anche ogni visita con il QR del cartello del locale (al massimo uno al giorno). Quando la completa, il cliente richiede il premio e ti mostra un codice, che convalidi come qualsiasi altro. Il tuo team può aggiungere o togliere timbri a mano (a chi ha già riscattato qualcosa da te), e resta registrato chi l’ha fatto; modificare la tessera, azzerarla o consegnare il premio senza codice spetta al titolare o a un responsabile. Ogni tessera dà al massimo un timbro al giorno a ogni persona (il giorno va dalle 6:00 alle 6:00, nell’ora della tua attività). Nei luoghi delicati (salute, ONG…) non ci sono tessere timbri, carnet, coupon né regalo di compleanno.",
+   "v": "8ba26ebcab"
   },
   "bonos-negocio": {
    "q": "Cos’è un carnet?",
-   "a": "Un pacchetto di più utilizzi che vendi nel tuo locale, come «10 caffè» o «5 lezioni». Lo crei in La mia attività → «Carnet» (anche nel <a href=\"/panel\">pannello web</a>) con i suoi utilizzi, la sua scadenza (o senza scadenza) e le sue condizioni. Lo incassi tu nel locale, come sempre: Klendar non incassa nulla e tiene solo il conto degli utilizzi. Per caricarlo o scalare un utilizzo, scansiona con «Convalida codici» il QR cliente della persona (lo trova in Tessere e carnet). Se non puoi scansionarlo (per esempio da un computer senza fotocamera), usa «Dare sul momento» → «Un utilizzo di un carnet»: la persona scansiona il tuo QR e accetta. Ogni vendita e ogni utilizzo si possono annullare entro 10 minuti. Se metti in pausa o togli un carnet, non si vende più, ma quelli venduti restano validi e devi onorarli.",
-   "v": "41b6b60171"
+   "a": "Un pacchetto di più utilizzi che vendi nel tuo locale, come «10 caffè» o «5 lezioni». Lo crei in La mia attività → «Carnet» (anche nel <a href=\"/panel\">pannello web</a>) con i suoi utilizzi, la sua scadenza (o senza scadenza) e le sue condizioni. Lo incassi tu nel locale, come sempre: Klendar non incassa nulla e tiene solo il conto degli utilizzi. Per caricarlo o scalare un utilizzo, scansiona con «Convalida codici» il QR cliente della persona (lo trova in Tessere e carnet). Se non puoi scansionarlo (per esempio da un computer senza fotocamera), usa «Dare sul momento» → «Un utilizzo di un carnet»: la persona scansiona il tuo QR e accetta. Ogni vendita e ogni utilizzo si possono annullare entro 10 minuti. Se metti in pausa o togli un carnet, non si vende più, ma quelli venduti restano validi e devi onorarli. La scadenza va da 3 a 36 mesi (o senza scadenza), e con «Vale in tutti i miei locali» vale in qualsiasi tuo locale.",
+   "v": "e3fd78d314"
   },
   "cupon-proxima-visita": {
    "q": "Cos’è il coupon per la prossima visita?",
@@ -372,14 +372,14 @@
   },
   "cerrar-unos-dias": {
    "q": "Come chiudo oggi o per qualche giorno (ferie, festivi, lavori)?",
-   "a": "Se oggi non apri, in Oggi tocca «Oggi non apro»: quello di oggi non compare più, la tua scheda dice «Chiuso · apre…» e domani tutto torna a comparire da solo. Per ferie, festivi o lavori, in La tua scheda → Orari → «Giorni di chiusura» (anche nel <a href=\"/panel\">pannello web</a>): in quei giorni non risulti aperto e non compaiono le tue offerte ed eventi di quei giorni; quelli degli altri giorni continuano a comparire. Se hai eventi con prenotazioni in quei giorni, ti chiediamo se annullarli e avvisiamo le persone. Con «Giorni di chiusura» si paga uguale; se salvi 30 giorni di fila o più, ti proponiamo «Metti in pausa il mio piano», in «Il tuo piano»: nel frattempo non paghi, ma la tua scheda non compare finché non torni.",
-   "v": "ad7be03eb3",
-   "a_app": "Se oggi non apri, in Oggi tocca «Oggi non apro»: quello di oggi non compare più, la tua scheda dice «Chiuso · apre…» e domani tutto torna a comparire da solo. Per ferie, festivi o lavori, in La tua scheda → Orari → «Giorni di chiusura» (anche nel <a href=\"/panel\">pannello web</a>): in quei giorni non risulti aperto e non compaiono le tue offerte ed eventi di quei giorni; quelli degli altri giorni continuano a comparire. Se hai eventi con prenotazioni in quei giorni, ti chiediamo se annullarli e avvisiamo le persone. Con «Giorni di chiusura» si paga uguale; se salvi 30 giorni di fila o più, ti proponiamo «Metti in pausa il mio piano»: nel frattempo non paghi, ma la tua scheda non compare finché non torni."
+   "a": "Se oggi non apri, in Oggi tocca «Oggi non apro»: quello di oggi non compare più, la tua scheda dice «Chiuso · apre…» e domani tutto torna a comparire da solo. Per ferie, festivi o lavori, in La tua scheda → Orari → «Giorni di chiusura» (anche nel <a href=\"/panel\">pannello web</a>): in quei giorni non risulti aperto e non compaiono le tue offerte ed eventi di quei giorni; quelli degli altri giorni continuano a comparire. Se hai eventi con prenotazioni in quei giorni, ti chiediamo se annullarli e avvisiamo le persone. Con «Giorni di chiusura» si paga uguale; se salvi 30 giorni di fila o più, ti proponiamo «Metti in pausa il mio piano», in «Il tuo piano»: nel frattempo non paghi, ma la tua scheda non compare finché non torni. «Oggi non apro» dura fino alle 6:00 del mattino dopo, nell’ora della tua attività.",
+   "v": "090c4faafa",
+   "a_app": "Se oggi non apri, in Oggi tocca «Oggi non apro»: quello di oggi non compare più, la tua scheda dice «Chiuso · apre…» e domani tutto torna a comparire da solo. Per ferie, festivi o lavori, in La tua scheda → Orari → «Giorni di chiusura» (anche nel <a href=\"/panel\">pannello web</a>): in quei giorni non risulti aperto e non compaiono le tue offerte ed eventi di quei giorni; quelli degli altri giorni continuano a comparire. Se hai eventi con prenotazioni in quei giorni, ti chiediamo se annullarli e avvisiamo le persone. Con «Giorni di chiusura» si paga uguale; se salvi 30 giorni di fila o più, ti proponiamo «Metti in pausa il mio piano»: nel frattempo non paghi, ma la tua scheda non compare finché non torni. «Oggi non apro» dura fino alle 6:00 del mattino dopo, nell’ora della tua attività."
   },
   "no-fui": {
    "q": "Cosa succede se prenoto e non vado?",
-   "a": "Se non vai, annulla la prenotazione dal tuo codice («Non ci vado più: annulla la prenotazione»): il posto passa a un’altra persona. Se non vai e non l’hai annullata, conta come «Non è venuto», ma solo negli eventi che ti tengono il posto (non in quelli «In ordine di arrivo») e se l’attività ha convalidato qualcuno all’ingresso: se non ha scansionato nessuno, non conta. Con 4 «Non è venuto» in 60 giorni, non puoi prenotare né iscriverti alle liste d’attesa per 30 giorni; ti avvisiamo al terzo. Ciò che avevi già prenotato resta valido. Se ci sei andato/a, apri «Prenotazioni a cui non sei andato/a» (dalla notifica o con «Vedi quali») e tocca «Ci sono andato/a: chiedi una revisione»: lo guarda una persona entro 72 ore e, nel frattempo, non conta. Le ordinazioni e le code non contano.",
-   "v": "0d8b4906d0"
+   "a": "Se non vai, annulla la prenotazione dal tuo codice («Non ci vado più: annulla la prenotazione»): il posto passa a un’altra persona. Se non vai e non l’hai annullata, conta come «Non è venuto», ma solo negli eventi che ti tengono il posto (non in quelli «In ordine di arrivo») e se l’attività ha convalidato qualcuno all’ingresso: se non ha scansionato nessuno, non conta. Con 4 «Non è venuto» in 60 giorni, non puoi prenotare né iscriverti alle liste d’attesa per 30 giorni; ti avvisiamo al terzo. Ciò che avevi già prenotato resta valido. Se ci sei andato/a, apri «Prenotazioni a cui non sei andato/a» (dalla notifica o con «Vedi quali») e tocca «Ci sono andato/a: chiedi una revisione»: lo guarda una persona entro 72 ore e, nel frattempo, non conta. Le ordinazioni e le code non contano. Eliminare l’account non toglie il blocco: torna se ti registri di nuovo con la stessa email o lo stesso telefono.",
+   "v": "05be9e999b"
   },
   "ya-tengo-entrada": {
    "q": "Posso salvare su Klendar un biglietto comprato altrove?",
@@ -405,6 +405,91 @@
    "q": "Come funziona il programma a punti?",
    "a": "In La mia attività → Fidelizza → «Punti» (anche nel <a href=\"/panel\">pannello web</a>) scegli un modo per dare punti: per euro speso (alla convalida, il prezzo dell’offerta per i posti; se scrivi l’importo dello scontrino, vale lo scontrino), per visita (un riscatto o il QR del locale, una al giorno) o per prenotazione a cui va. Decidi quanti, se scadono, un limite per persona al giorno (quello che lo supera lo approvi tu) e i premi. Per riscattare, la persona ti mostra un codice che convalidi come gli altri e vedi quanti punti ha. Puoi anche dare punti senza codice con «Dare sul momento». Il tuo team non accumula punti. Se lo disattivi o cambi il modo, chi ha punti ha 3 mesi per usarli e lo avvisiamo.",
    "v": "b365e21b31"
+  },
+  "encargos": {
+   "q": "Come faccio un’ordinazione?",
+   "a": "Se l’attività accetta ordinazioni, nella sua scheda tocca «Fai un’ordinazione»: scegli cosa e quanti, il giorno e la fascia di ritiro, e tocchi «Ordina». La trovi in I tuoi codici e ti avvisiamo quando l’attività la accetta, la rifiuta o l’ha pronta. Si paga nel locale al ritiro: il prezzo su Klendar è indicativo. Nella nota non scrivere dati sulla salute; per gli allergeni, guarda quelli di ogni prodotto o parla con l’attività.",
+   "v": "84440af29f"
+  },
+  "encargo-anular": {
+   "q": "Posso annullare un’ordinazione? Cosa vuol dire «Non confermata» o «Non ritirata»?",
+   "a": "Puoi annullarla con «Annulla l’ordinazione» entro il termine indicato per ogni prodotto; dopo, parla con l’attività. Se l’attività non l’ha ancora accettata quando si avvicina il ritiro, ti avvisiamo che non è ancora confermata; se la fascia passa senza che l’accetti, resta «Non confermata». «Non ritirata» è un’ordinazione accettata che nessuno ha ritirato. Le ordinazioni non contano per le assenze delle prenotazioni, e la nota e il tuo telefono si cancellano 7 giorni dopo il ritiro.",
+   "v": "224ae77946"
+  },
+  "lista-de-espera": {
+   "q": "Come funziona la lista d’attesa?",
+   "a": "Se non ci sono più posti, tocca «Mettimi in lista d’attesa» e di’ quanti siete: vedi la tua posizione e ti avvisiamo solo quando c’è posto per tutti. Dall’avviso hai un po’ di tempo per «Prendi il mio posto» (30 minuti per un’offerta e 2 ore per un evento); se non lo prendi, passa al successivo. Ti avvisiamo al massimo due volte; poi esci dalla lista. Per uscire, «Esci dalla lista d’attesa».",
+   "v": "41e34bff92"
+  },
+  "varias-plazas": {
+   "q": "Ho prenotato per più persone: e se alla fine siamo di meno?",
+   "a": "Con «Un posto in meno», nel tuo codice, liberi un posto (non l’ultimo: per quello c’è «Non ci vado più») e passa a chi aspetta; non si può annullare. Se alla porta entrate in meno, l’attività segna «Ne entrano meno» e gli altri entrano dopo con lo stesso codice; se non vengono più, tocca «Gli altri non vengono». Per invitare un amico a uno dei tuoi posti, quando lo inviti attiva «Ho già un posto per te»: entra con il tuo codice.",
+   "v": "017e10e100"
+  },
+  "precio-del-codigo": {
+   "q": "Ho ottenuto il codice e l’attività ha cambiato il prezzo: quale pago?",
+   "a": "Il più basso dei due. Se il prezzo sale dopo che hai ottenuto il codice, mantieni quello di quando l’hai ottenuto (lo dice la schermata del codice); se scende, vale quello di oggi. Se chiedi un altro codice perché il tuo è scaduto, conta il prezzo di quel momento.",
+   "v": "6ba491cf06"
+  },
+  "resenas": {
+   "q": "Come scrivo, modifico o elimino una recensione?",
+   "a": "Nella scheda dell’attività, scheda Recensioni, «Scrivi una recensione» (con il tuo account). Se ci sei stato con Klendar (un riscatto, un’ordinazione ritirata, un carnet, un timbro…), compare come «Cliente verificato». Puoi aggiungere fino a 6 foto o video e scrivere fino a 10 recensioni al giorno; se il tuo account ha meno di 7 giorni e non ci sei stato, la tua compare quando l’account li compie. Nei luoghi delicati (la salute, per esempio) compare come «Persona utente», senza il tuo nome. Le modifichi o le elimini in Account → «Le tue recensioni» (sul sito, in «Il tuo account»). Il titolare o un responsabile possono rispondere, e se entri nel team di quell’attività, la tua recensione non si vede finché ne fai parte.",
+   "v": "7e281268ec"
+  },
+  "amigos": {
+   "q": "Come aggiungo amici e cosa vedono di me?",
+   "a": "In Account → «Amici» hai il tuo link e il tuo QR: chi li apre ti aggiunge (non c’è una ricerca). Se attivi «I miei amici possono vedere i miei piani», vedono dove vai (un «Ci vado», un posto prenotato o un codice) e quanti piani avete fatto insieme, e in Scopri puoi filtrare per «Ci vanno i miei amici». Lo cambi lì o nelle Impostazioni. «Rimuovi dagli amici» non lo avvisa, e «Cambia link» rende inutilizzabile quello vecchio.",
+   "v": "72f5788f5c"
+  },
+  "favoritos": {
+   "q": "A cosa servono i preferiti?",
+   "a": "Con «Aggiungi ai preferiti», nella scheda di un’attività, la tieni a portata di mano in Account → «Preferiti» e ti avvisiamo quando pubblica qualcosa di nuovo. I messaggi dell’attività e il suo regalo di compleanno ti arrivano solo se dici di sì (te lo chiediamo quando salvi il primo preferito, con le caselle non spuntate). Tutto si cambia in Impostazioni → Notifiche → «Dai tuoi preferiti».",
+   "v": "e65879691b"
+  },
+  "avisame-si": {
+   "q": "Cos’è «Avvisami se…»?",
+   "a": "Avvisi per quello che cerchi: in Account → «Avvisami se…» (sul sito, in «Il tuo account») ne crei fino a 10, con filtri (cosa, offerte o eventi, a che distanza, prezzo massimo) o con parole. Ti arrivano al massimo 3 notifiche al giorno, contando quelle di «Offerte vicino a te». Ogni avviso ha il suo interruttore per metterlo in pausa, e si elimina da lì.",
+   "v": "5d5a1b9f07"
+  },
+  "widgets": {
+   "q": "Ci sono widget di Klendar?",
+   "a": "Sì. Su Android, «Vicino a te ora» (offerte che finiscono vicino) e «I tuoi piani di oggi» (i tuoi piani e il conto alla rovescia del prossimo codice). Su iPhone, «I tuoi piani di oggi» e, nella schermata di blocco, «Il tuo prossimo piano». Si aggiungono dalla schermata home del telefono, come qualsiasi widget. Non mostrano mai il codice: per quello apri l’app.",
+   "v": "c27010d579"
+  },
+  "sancion": {
+   "q": "Mi hanno sospeso l’account: cosa posso fare?",
+   "a": "In Account vedrai fino a quando e perché. Finché dura non puoi prenotare, riscattare, pubblicare, recensire né segnalare, ma quello che avevi già prenotato resta valido, e quel giorno l’account torna a funzionare da solo. Se pensi che sia un errore, tocca «Chiedi un riesame» (hai 6 mesi) e lo guarda una persona. Se l’account viene chiuso, puoi continuare ad accedere per scaricare i tuoi dati o eliminarlo. Eliminare l’account non cancella la sanzione: torna se ti registri di nuovo con la stessa email.",
+   "v": "d679496329"
+  },
+  "edad-18": {
+   "q": "Perché mi chiede l’età?",
+   "a": "Klendar è solo per maggiorenni. Senza account te lo chiediamo una volta e la risposta resta su quel telefono o browser; quando crei l’account ti chiediamo la data di nascita. Se hai risposto per sbaglio, tocca «Hai sbagliato?» e scrivi la tua data. Una volta salvata nel tuo account non si può cambiare dall’app: scrivici a info@klendar.app.",
+   "v": "c37806269c"
+  },
+  "idioma": {
+   "q": "Come cambio la lingua?",
+   "a": "In Account → Impostazioni → «Lingua» (sul sito, in «Il tuo account» → Impostazioni). Klendar è in spagnolo, inglese, catalano, galiziano, basco, francese, tedesco e italiano, e la lingua che scegli vale anche per le notifiche e le email. Quello che scrivono le attività compare come l’hanno scritto: tocca «Traduci» o attiva «Traduci sempre automaticamente» nelle Impostazioni.",
+   "v": "9f122664dd"
+  },
+  "terminos-actualizados": {
+   "q": "Mi compare «Abbiamo aggiornato i termini e la privacy»",
+   "a": "Quando cambiano i Termini o l’Informativa sulla privacy ti mostriamo un riassunto di cosa cambia e, per continuare a usare il tuo account, tocchi «Accetta e continua». Se non sei d’accordo, puoi uscire (quello che hai prenotato resta valido e te lo richiederemo quando accedi), scaricare i tuoi dati o eliminare l’account. Se il cambiamento ha una data, ti avvisiamo prima.",
+   "v": "8f673bc770"
+  },
+  "socios": {
+   "q": "Siamo più soci: possiamo essere tutti titolari?",
+   "a": "No: ogni attività ha un solo titolare. Gli altri soci entrano nel team come responsabili, e un responsabile può fare quasi tutto: pubblicare, modificare la scheda, convalidare, vedere i numeri e invitare dipendenti. Solo il titolare gestisce il piano dell’attività, nomina o rimuove i responsabili e ritira o trasferisce l’attività. Se il titolare cambia, l’attività si trasferisce (vedi «Se il titolare lascia»).",
+   "v": "9d954116a0"
+  },
+  "dueno-lo-deja": {
+   "q": "Se il titolare lascia",
+   "a": "Il titolare può trasferire l’attività a qualcuno del team in «Ritira l’attività» → «Trasferisci l’attività»: quella persona ha 14 giorni per accettarla in «Inviti» e il titolare precedente sceglie se restare come responsabile o uscire. Il titolare non può uscire dal team senza trasferirla o ritirarla, e se vuole eliminare il suo account, prima lo portiamo a «Ritira l’attività». Se il titolare sparisce, il suo account non si cancella da solo per inattività, e qualcuno del team può chiedere la titolarità con «È la tua attività?», in fondo alla scheda dell’attività: avvisiamo il titolare, che ha 7 giorni per rispondere, e decide l’amministrazione di Klendar.",
+   "v": "8698028597"
+  },
+  "huella": {
+   "q": "Posso proteggere Klendar con l’impronta o il volto?",
+   "a": "Sì, nell’app, se il tuo telefono ce l’ha configurato: in Account → Impostazioni, nella parte dell’impronta o del volto (con il suo nome: Face ID, Touch ID…). «All’apertura dell’app» lo chiede quando apri Klendar e quando torni dopo 5 minuti fuori: la sessione resta aperta, evita solo che la apra qualcun altro, e se non ti riconosce vale il codice del telefono. «All’accesso» ti fa rientrare con l’impronta o il volto dopo aver chiuso la sessione, senza scrivere email e password; non salviamo la tua password. Sul sito non c’è.",
+   "v": "ff23e58af4"
   }
  }
 }

@@ -3740,6 +3740,7 @@ KL_DIC('eu', {
   "Sin conexión: código guardado": "Konexiorik ez: kodea gorde da",
   "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Konexiorik gabe: {hora}etako zerrenda da. Norbait sartzen uzteko, eskaneatu bere QRa.",
   "Sin conexión: lo mandamos en cuanto vuelva.": "Konexiorik gabe: itzultzen denean bidaliko dugu.",
+  "Sin conexión: no recargues ni cierres el panel. Lo que valides se guarda aquí y se envía al volver la red.": "Konexiorik ez: ez kargatu berriro eta ez itxi panela. Balioztatzen duzuna hemen gordetzen da eta sarea itzultzean bidaltzen da.",
   "Sin conexión: {n} toques sin enviar. Se mandan solos en cuanto vuelva la red, aunque salgas de aquí.": "Konexiorik gabe: {n} ukitu bidali gabe. Sarea itzultzean berez bidaliko dira, hemendik irten arren.",
   "Sin confirmar": "Berretsi gabe",
   "Sin contestar": "Erantzun gabe",

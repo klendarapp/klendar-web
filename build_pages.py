@@ -853,7 +853,7 @@ if not PRECIOS:
 <ul>
   <li><strong>Nunca cobramos por canje.</strong> Ni porcentaje ni euros por código: lo que cobras en tu local es tuyo entero.</li>
   <li><strong>Sin permanencia.</strong> Lo dejas cuando quieras, sin penalización.</li>
-  <li><strong>Varios locales con un solo acceso.</strong> Publicar en varios a la vez va incluido.</li>
+  <li><strong>Varios locales con un solo acceso.</strong> Cada local tiene su propia suscripción; publicar en varios a la vez va incluido.</li>
 </ul>
 <p>Por correo: <a href="mailto:info@klendar.app">info@klendar.app</a>. ¿Ayuntamiento, asociación u ONG? <a href="/para-entidades">Gratis para siempre</a>.</p>
 <p class="note">Lo legal, en las <a href="/negocios">condiciones para negocios</a>.</p>
@@ -864,7 +864,7 @@ if not PRECIOS:
 <ul>
   <li><strong>We never charge per redemption.</strong> No percentage, no euros per code: what you charge at your venue is yours.</li>
   <li><strong>No lock-in.</strong> Leave whenever you like, with no penalty.</li>
-  <li><strong>Several venues, one login.</strong> Publishing to several at once is included.</li>
+  <li><strong>Several venues, one login.</strong> Each venue has its own subscription; publishing to several at once is included.</li>
 </ul>
 <p>By email: <a href="mailto:info@klendar.app">info@klendar.app</a>. Council, association or NGO? <a href="/en/for-organisations">Free, for good</a>.</p>
 <p class="note">The legal side is in the <a href="/en/business-terms">business terms</a>.</p>

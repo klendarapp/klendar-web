@@ -33,6 +33,12 @@ ALT = {
     '/como-funciona': '/en/how-it-works',
 }
 ALT_EN = {en: es for es, en in ALT.items()}
+# Páginas que sirve una función (no salen de aquí), para `relocaliza`: sin
+# esto, «la agenda» de la Ayuda iba a /agenda en catalán y a /fr (la portada)
+# en francés (P15 · A-116).
+DINAMICAS = {'/descubre': '/en/discover', '/explorar': '/en/explore', '/agenda': '/en/whats-on',
+             '/partidos': '/en/matches', '/grupos': '/en/groups'}
+DINAMICAS_EN = {en: es for es, en in DINAMICAS.items()}
 
 
 def alternates(path):
@@ -247,7 +253,8 @@ SUPPORT_EN = ('Support', 'Klendar help: how to redeem a deal, list your business
 def relocaliza(html_, lang):
     """Los enlaces de un texto de la Ayuda (escrito con los de la versión
     española en ca, gl y eu, y los de la inglesa en fr, de e it) a las páginas
-    de `lang`; los textos legales se quedan en la española o la inglesa."""
+    de `lang`, también los textos legales (traducción informativa en los 8
+    desde §4zzz-web8; antes se quedaban en la española o la inglesa)."""
     def cambia(m):
         h = m.group(2)
         ruta, _, resto = h.partition('#')
@@ -256,6 +263,10 @@ def relocaliza(html_, lang):
             if base.startswith('/cuenta') and 'lang=' in consulta:
                 h = _re_idioma.sub(r'lang=(es|en)\b', 'lang=' + lang, h)
             return m.group(1) + h + m.group(3)
+        if base in DINAMICAS or base in DINAMICAS_EN:
+            es_path, en_path = (base, DINAMICAS[base]) if base in DINAMICAS else (DINAMICAS_EN[base], base)
+            nueva = ruta_en(lang, es_path, en_path) + (q + consulta if q else '') + ('#' + resto if resto else '')
+            return m.group(1) + nueva + m.group(3)
         es_path, en_path = alternates(base)
         if base not in ALT and base not in ALT_EN and not base.startswith('/en'):
             return m.group(0)
@@ -338,7 +349,7 @@ def head(t, path, page_title=None, page_desc=None, extra=''):
 <meta property="og:locale" content="{OG_LOCALE[t['lang']]}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A0A0A">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png"><link rel="manifest" href="{'/site.webmanifest' if t['lang'] == 'es' else f"/assets/manifest/{t['lang']}.webmanifest"}">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -359,7 +370,7 @@ def head(t, path, page_title=None, page_desc=None, extra=''):
 # sin frenar el primer pintado (Lighthouse lo daba como bloqueante, ~0,4 s).
 # (cuenta.html, panel.html y admin.html lo llevan SIN `async`, a mano: con
 # sus 40 scripts tiene que estar escuchando antes de que falle el primero.)
-ERRORES = '<script src="/assets/errores.js?v=20261123admin" async></script>'
+ERRORES = '<script src="/assets/errores.js?v=20261215p15" async></script>'
 
 # Solo la portada trae contenido en vivo; los documentos no lo necesitan.
 LIVE_SCRIPTS = (

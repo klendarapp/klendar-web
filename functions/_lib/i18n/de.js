@@ -461,6 +461,7 @@ export default {
   "Jóvenes": "Jugendliche",
   "Klendar aún no ha llegado aquí": "Klendar ist noch nicht hier",
   "Klendar es para mayores de 18": "Klendar ist nur für Volljährige",
+  "Klendar es para mayores de 18. Solo te lo preguntamos esta vez y la respuesta se queda en este navegador.": "Klendar ist nur für Volljährige. Wir fragen nur einmal, und deine Antwort bleibt in diesem Browser.",
   "Klendar ha retirado esta petición porque incumplía las Normas de la comunidad. Te hemos mandado un aviso con el motivo.": "Klendar hat diese Anfrage entfernt, weil sie gegen die Community-Regeln verstoßen hat. Wir haben dir eine Mitteilung mit dem Grund geschickt.",
   "Klendar ha retirado este sorteo porque incumplía las Normas de la comunidad. No se sorteará.": "Klendar hat dieses Gewinnspiel entfernt, weil es gegen die Community-Regeln verstoßen hat. Es wird nicht ausgelost.",
   "Klendar la ha destacado unos días, sin cobrar al negocio.": "Klendar hebt diese Veröffentlichung ein paar Tage hervor, ohne dem Geschäft etwas zu berechnen.",

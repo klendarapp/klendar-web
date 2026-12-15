@@ -491,6 +491,7 @@ const APP_EN = {
   // En los idiomas sin textos legales propios (ver `notaLegal` en app.js).
   'Los textos legales están en español.': 'The legal texts are in Spanish.',
   'Los textos legales están en inglés.': 'The legal texts are in English.',
+  'Los textos legales en otros idiomas son una traducción informativa: si hay diferencias, vale la versión en español.': 'The legal texts are an informative translation: if there are differences, the Spanish version applies.',
   // Confirmar una acción que llega por enlace
   '¿Guardar en tus planes?': 'Save to your plans?',
   '¿Quitar de tus planes?': 'Remove from your plans?',
@@ -1918,6 +1919,7 @@ const APP_EN = {
   "Tienes entrada": "You have a ticket",
   "Tu entrada": "Your ticket",
   "Tu entrada se borra de Klendar el {date}. Descárgala o añádela a tu monedero si la quieres guardar.": "Your ticket will be deleted from Klendar on {date}. Download it or add it to your wallet if you want to keep it.",
+  "Tu entrada se borra de Klendar el {date}. Descárgala si la quieres guardar.": "Your ticket will be deleted from Klendar on {date}. Download it if you want to keep it.",
   "Ver la publicación": "See the post",
   "Ya tienes 10 entradas en este evento.": "You already have 10 tickets for this event.",
   "¿Compraste la entrada fuera de Klendar? Guárdala aquí para enseñarla en la puerta, también sin conexión. Solo la ves tú.": "Bought your ticket outside Klendar? Save it here to show it at the door, even offline. Only you can see it.",

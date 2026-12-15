@@ -3741,6 +3741,7 @@ KL_DIC('de', {
   "Sin conexión: código guardado": "Keine Verbindung: Code gespeichert",
   "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Offline: Das ist die Liste von {hora}. Um jemanden reinzulassen, scanne seinen QR-Code.",
   "Sin conexión: lo mandamos en cuanto vuelva.": "Keine Verbindung: Wir senden es, sobald sie wieder da ist.",
+  "Sin conexión: no recargues ni cierres el panel. Lo que valides se guarda aquí y se envía al volver la red.": "Keine Verbindung: Lade das Dashboard nicht neu und schließ es nicht. Was du prüfst, wird hier gespeichert und gesendet, sobald du wieder online bist.",
   "Sin conexión: {n} toques sin enviar. Se mandan solos en cuanto vuelva la red, aunque salgas de aquí.": "Offline: {n} Tipps noch nicht gesendet. Sie gehen von selbst raus, sobald du wieder online bist, auch wenn du diese Seite verlässt.",
   "Sin confirmar": "Nicht bestätigt",
   "Sin contestar": "Offen",

@@ -229,11 +229,18 @@ const pre = I18N.web('', '/en');
 // (`PRECIOS` en functions/_lib/chrome.js), que deja `data-precios` en la
 // cabecera de esta página al generarla (build_site.py).
 const PRECIOS_WEB = Boolean(document.querySelector('header.top[data-precios]'));
-/** Los textos legales solo están en español (el que vale) y en inglés: en
- * los demás idiomas, debajo de cada enlace a ellos, una línea lo dice. */
-const notaLegal = () => (NUEVO
-  ? `<p class="muted nota-legal">${esc(t(PUB_EN ? 'Los textos legales están en inglés.' : 'Los textos legales están en español.'))}</p>`
-  : '');
+/** Debajo de cada enlace a los textos legales, en ca, gl, eu, fr, de e it.
+ * Con el idioma encendido en la web pública (`data-idiomas`), `I18N.web`
+ * abre su traducción informativa y la línea lo dice (P15 · A-116, igual que
+ * la app); si no, se abren en español o en inglés, como antes. */
+const notaLegal = () => {
+  if (!NUEVO) return '';
+  const propia = (document.querySelector('header.top[data-idiomas]')?.dataset.idiomas || '').split(/\s+/).includes(LANG);
+  const txt = propia
+    ? 'Los textos legales en otros idiomas son una traducción informativa: si hay diferencias, vale la versión en español.'
+    : (PUB_EN ? 'Los textos legales están en inglés.' : 'Los textos legales están en español.');
+  return `<p class="muted nota-legal">${esc(t(txt))}</p>`;
+};
 
 // ── Avisos y errores, en cristiano ────────────────────────────────────────
 /** El aviso de abajo. Los de error, como los de la app (P3 de §4zzz-revfinal,

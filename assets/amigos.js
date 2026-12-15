@@ -306,6 +306,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       // ficha); `="empleado"`: el resto del equipo; vacío: todos.
       var grupo = yo.role === 'owner' || yo.role === 'manager' ? 'gestion' : 'empleado';
       document.querySelectorAll('[data-solo-publico]').forEach(function (e) { e.hidden = true; });
+      // «¿Es tu negocio?» (P15, Iván 15-12): el equipo también puede
+      // reclamarlo si el propietario ya no está; solo el propietario no lo ve.
+      if (yo.role === 'owner') document.querySelectorAll('[data-salvo-propietario]').forEach(function (e) { e.hidden = true; });
       document.querySelectorAll('[data-solo-equipo]').forEach(function (e) {
         var para = e.getAttribute('data-solo-equipo');
         if (!para || para === grupo) e.hidden = false;

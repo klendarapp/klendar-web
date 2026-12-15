@@ -42,7 +42,8 @@
    * al salir «Tu cuenta», el panel y las páginas públicas.
    * [deProyecto]: además, lo que solo vale para ese Supabase (las ciudades y
    * los sorteos), al cambiar de proyecto. */
-  var PREFIJOS = ['klendar.cola.', 'klendar.codigos.', 'klendar.herr.'];
+  // `klendar.puerta.`: la copia de la lista de la puerta de cada local (A-44).
+  var PREFIJOS = ['klendar.cola.', 'klendar.codigos.', 'klendar.herr.', 'klendar.puerta.'];
   var LOCALES = ['klendar.biz', 'klendar.gustos', 'klendar.busquedas', 'klendar.vuelta'];
   var DE_SESION = ['klendar.intencion', 'klendar.contacto', 'klendar.preguntas', 'klendar.grupos.elegidos'];
   /** Lo validado sin conexión que aún no se ha mandado no se tira al salir

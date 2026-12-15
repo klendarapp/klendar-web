@@ -24,6 +24,8 @@ const I18N = makeI18N({
   "Motivo (queda en el registro)": "Reason (it is logged)",
   "Ver": "See",
   "Escribe un motivo de 5 letras como mínimo.": "Write a reason of at least 5 characters.",
+  // P15 · A-211: sin red en el panel (15-12)
+  "Sin conexión: no recargues ni cierres el panel. Lo que valides se guarda aquí y se envía al volver la red.": "No connection: don’t reload or close the dashboard. What you validate is saved here and sent when you’re back online.",
   // PEQ2 · A-118: «Deshacer» de «Dar en el momento» (15-12)
   "Ya estaban deshechos.": "They were already undone.",
   "Solo pueden deshacerlo quien dio los puntos o un encargado, y solo los de «Dar en el momento» o del QR del local.": "Only whoever gave the points or a manager can undo them, and only those from “Give on the spot” or the venue QR.",

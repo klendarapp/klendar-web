@@ -3740,6 +3740,7 @@ KL_DIC('ca', {
   "Sin conexión: código guardado": "Sense connexió: codi desat",
   "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Sense connexió: és la llista de les {hora}. Per deixar passar algú, escaneja el seu QR.",
   "Sin conexión: lo mandamos en cuanto vuelva.": "Sense connexió: ho enviem tan bon punt torni.",
+  "Sin conexión: no recargues ni cierres el panel. Lo que valides se guarda aquí y se envía al volver la red.": "Sense connexió: no recarreguis ni tanquis el panell. El que validis es desa aquí i s'envia quan torni la xarxa.",
   "Sin conexión: {n} toques sin enviar. Se mandan solos en cuanto vuelva la red, aunque salgas de aquí.": "Sense connexió: {n} tocs sense enviar. S’enviaran sols quan torni la xarxa, encara que surtis d’aquí.",
   "Sin confirmar": "Sense confirmar",
   "Sin contestar": "Sense contestar",

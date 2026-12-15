@@ -115,6 +115,11 @@ export const nombreEn = (en, obj) => (obj ? (en ? obj[idi(en)] || obj.en : obj.e
 /** '' (español), 'en' o el idioma nuevo encendido ('fr'…). */
 export const enDe = (lang) => (lang === 'en' ? 'en' : NUEVOS_PUBLICOS.includes(lang) ? lang : '');
 
+/** A-211: el manifiesto web de cada idioma (nombre, descripción y portada en
+ * el suyo). `lang`: 'es', 'en' o uno de los nuevos. */
+export const manifiestoHref = (lang) => (lang && lang !== 'es' && (lang === 'en' || NUEVOS_PUBLICOS.includes(lang))
+  ? `/assets/manifest/${lang}.webmanifest` : '/site.webmanifest');
+
 /** El idioma de un `en` (también los `true`/`false` de antes). */
 const idi = (en) => (en === true ? 'en' : !en ? 'es' : en);
 

@@ -3740,6 +3740,7 @@ KL_DIC('gl', {
   "Sin conexión: código guardado": "Sen conexión: código gardado",
   "Sin conexión: es la lista de las {hora}. Para dejar pasar a alguien, escanea su QR.": "Sen conexión: é a lista das {hora}. Para deixar pasar a alguén, escanea o seu QR.",
   "Sin conexión: lo mandamos en cuanto vuelva.": "Sen conexión: mandámolo en canto volva.",
+  "Sin conexión: no recargues ni cierres el panel. Lo que valides se guarda aquí y se envía al volver la red.": "Sen conexión: non recargues nin peches o panel. O que valides gárdase aquí e envíase cando volva a rede.",
   "Sin conexión: {n} toques sin enviar. Se mandan solos en cuanto vuelva la red, aunque salgas de aquí.": "Sen conexión: {n} toques sen enviar. Enviaranse sós ao volver a rede, aínda que saias de aquí.",
   "Sin confirmar": "Sen confirmar",
   "Sin contestar": "Sen contestar",

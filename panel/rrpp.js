@@ -807,11 +807,26 @@ function rrppGuardaCopia(biz, items) {
   try { localStorage.setItem(rrppClaveCopia(biz), JSON.stringify({ t: Date.now(), items })); } catch { /* sin almacenamiento */ }
 }
 function rrppCopia(biz) {
+  rrppOlvidaViejas();
   try {
     const c = JSON.parse(localStorage.getItem(rrppClaveCopia(biz)) || 'null');
     return c && Array.isArray(c.items) && Date.now() - Number(c.t) < RRPP_COPIA_EDAD_MS ? c : null;
   } catch { return null; }
 }
+/** A-44: la copia con nombres de la puerta no se queda en el navegador más de
+ * 18 h (de ningún local); al cerrar sesión se borra entera (assets/cabecera-yo.js). */
+function rrppOlvidaViejas() {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('klendar.puerta.')) continue;
+      let t = 0;
+      try { t = Number(JSON.parse(localStorage.getItem(k) || 'null')?.t) || 0; } catch { t = 0; }
+      if (!(Date.now() - t < RRPP_COPIA_EDAD_MS)) localStorage.removeItem(k);
+    }
+  } catch { /* sin almacenamiento */ }
+}
+rrppOlvidaViejas();
 const rrppSinRed = (e) => !navigator.onLine
   || /fetch|network|NetworkError|Load failed|conexión|connection|timed out|timeout/i.test(`${e?.clave || ''} ${e?.message || ''}`);
 const rrppPliega = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

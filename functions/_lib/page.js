@@ -4,7 +4,7 @@
 // que 404.html pero con título, descripción e imagen del contenido, para que
 // WhatsApp, Telegram, X, etc. muestren una vista previa útil.
 
-import { enDe, rx, scriptsIdioma, trObj, tx } from './traduce.js';
+import { enDe, manifiestoHref, rx, scriptsIdioma, trObj, tx } from './traduce.js';
 import { siteHeader } from './chrome.js';
 import KZ from '../../assets/zona.js';
 import { idiomaDeCabecera } from './idioma.js';
@@ -46,7 +46,7 @@ export const CONTADOR = '';
  * (assets/errores.js). Estas páginas no cargan config.js: la dirección y la
  * clave pública de Supabase van en la etiqueta (las mismas que usa la
  * Function, que manda sobre config.js). En el <head>, antes que los demás. */
-export const ERRORES_V = '20261123admin';
+export const ERRORES_V = '20261215p15';
 // `async`: sin frenar el primer pintado; se pide el primero y corre antes que
 // los `defer` (`document.currentScript` sigue valiendo para leer data-*).
 export const erroresScript = () =>
@@ -255,7 +255,7 @@ export function render({ lang, path, kind, title, description, image, ogTitle, o
 ${erroresScript()}${scriptsIdioma(en)}
 ${head}
 <meta name="theme-color" content="#0A0A0A">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png"><link rel="manifest" href="${manifiestoHref(enDe(lang) || 'es')}">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>

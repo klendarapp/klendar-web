@@ -124,8 +124,8 @@
   },
   "notificaciones": {
    "q": "Ez dut jakinarazpenik jasotzen",
-   "a": "Berrikusi Kontua → Ezarpenak → Jakinarazpenak eta sistemaren jakinarazpen-baimenak. «Zure inguruan» aukerak aukeratutako erradioaren barruko eskaintzen berri bakarrik ematen du, eta egunean 3 aldiz gehienez.",
-   "v": "ed73a472ad"
+   "a": "Begiratu Kontua → Ezarpenak → Jakinarazpenak eta sistemaren jakinarazpen-baimenak. Han aukeratzen duzu zer iristen zaizun: «Zure gogokoetatik», «Zure lagunengandik», «Eskaintzak zure inguruan» (itzalita dator; distantzia aukeratzen duzu eta egunean gehienez 3 iristen zaizkizu, «Abisatu…» horiekin batera) eta zure «Isiltasun-orduak».",
+   "v": "3b29a748ba"
   },
   "avisame-hay-sitio": {
    "q": "Zer da «Abisatu lekua dagoenean»?",
@@ -134,8 +134,8 @@
   },
   "que-tal": {
    "q": "Zergatik iristen zait «Zer moduz?»?",
-   "a": "Lokal batean zerbait erabili eta hurrengo egunean, iritzia eman nahi duzun galdetzen dizugu; iritzi zahar bat baduzu, eguneratu nahi duzun. Aukerakoa da («Orain ez») eta ez dugu berriro galdetzen. Ezarpenak → Jakinarazpenak atalean itzaltzen da.",
-   "v": "81a363535d"
+   "a": "Lokal batean zerbait erabili eta hurrengo egunean, iritzia eman nahi duzun galdetzen dizugu; iritzi zahar bat baduzu, eguneratu nahi duzun. Aukerakoa da («Orain ez») eta ez dugu berriro galdetzen. Ezarpenak → Jakinarazpenak atalean itzaltzen da. Leku delikatuetan (osasuna, adibidez) ez dugu galdetzen.",
+   "v": "de8adcf368"
   },
   "no-puedo-entrar": {
    "q": "Ezin dut nire kontuan saioa hasi",
@@ -164,8 +164,8 @@
   },
   "borrar-cuenta": {
    "q": "Nola ezabatzen dut nire kontua?",
-   "a": "Kontua → Ezarpenak → Ezabatu nire kontua atalean, aplikazioan edo webeko «Zure kontua» atalean. Zurea den guztia ezabatzen da. Posta bidez ere eska dezakezu: <a href=\"/eliminar-cuenta\">nola egin</a>.",
-   "v": "8f6754297c"
+   "a": "Kontua → Ezarpenak → Ezabatu nire kontua atalean, aplikazioan edo webeko «Zure kontua» atalean. Zurea den guztia ezabatzen da. Posta bidez ere eska dezakezu: <a href=\"/eliminar-cuenta\">nola egin</a>. Aurretik, zu zarela berresteko eskatzen dizugu. Negozio baten jabea bazara, lehenik baja eman edo eskualdatu behar duzu: «Eman baja negozioari» atalera eramaten zaitugu. Ezabatzean, erabili gabeko zure erreserbak eta kodeak bertan behera uzten ditugu. Zigor bat edo «Ez zen etorri» blokeo bat bazenuen, zure posta edo telefonoaren aztarna zifratu bat bakarrik gordetzen dugu irauten duen bitartean, beste kontu bat sortuta saihestu ez dadin.",
+   "v": "b5cb38e4ae"
   },
   "algo-que-no-deberia": {
    "q": "Hor egon behar ez lukeen zerbait ikusi dut",
@@ -174,8 +174,8 @@
   },
   "contenido-ilegal": {
    "q": "Salatu legez kanpoko edukia",
-   "a": "Legez kanpoko zerbait edo <a href=\"/normas\">Komunitatearen arauak</a> betetzen ez dituen zerbait ikusten baduzu, sakatu «Salatu» negozio, argitalpen, iritzi edo berri horretan, edo erabili <a href=\"/cuenta/denunciar\">salaketa-formularioa</a> (orri bakoitzaren oinean ere badago: «Salatu legez kanpoko edukia»). Ez da konturik behar. Jaso dugula baieztatuko dizugu, eta zer erabaki dugun eta zergatik kontatuko dizugu. Norbait arriskuan badago oraintxe bertan, deitu 112ra.",
-   "v": "f01d8e7f0e"
+   "a": "Legez kanpoko zerbait edo <a href=\"/normas\">Komunitatearen arauak</a> betetzen ez dituen zerbait ikusten baduzu, sakatu «Salatu» negozio, argitalpen, iritzi edo berri horretan, edo erabili <a href=\"/cuenta/denunciar\">salaketa-formularioa</a> (orri bakoitzaren oinean ere badago: «Salatu legez kanpoko edukia»). Ez da konturik behar. Jaso dugula baieztatuko dizugu, eta zer erabaki dugun eta zergatik kontatuko dizugu. Norbait arriskuan badago oraintxe bertan, deitu 112ra. Zure salaketak eta nola amaitu diren Ezarpenak → «Pribatutasuna eta datuak» → «Zure salaketak» atalean ikusten dituzu.",
+   "v": "20926c7f27"
   },
   "oferta-no-respetada": {
    "q": "Negozio batek ez du bere eskaintza bete",
@@ -189,8 +189,8 @@
   },
   "ya-no-lo-quiero": {
    "q": "Ez dut kodea nahi jada: nola utzi bertan behera?",
-   "a": "Kodearen pantailan (Zure kodeak ataletik, aplikazioan edo webean), kodearen azpian, sakatu «Ez dut nahi jada». Balioa galtzen du eta ez du zure erabilera gastatzen: berriro eska dezakezu eskaintzak jarraitzen duen eta erabilerak geratzen zaizkizun bitartean. «Iraganak» atalera pasatzen da, «Bertan behera» gisa. Erreserba bat bada, botoia «Ez naiz joango: bertan behera utzi erreserba» da, eta zure plazak libre geratzen dira beste pertsona batentzat.",
-   "v": "07882eb4f4"
+   "a": "Kodearen pantailan (Zure kodeak ataletik, aplikazioan edo webean), kodearen azpian, sakatu «Ez dut nahi jada». Balioa galtzen du eta ez du zure erabilera gastatzen: berriro eska dezakezu eskaintzak jarraitzen duen eta erabilerak geratzen zaizkizun bitartean. «Iraganak» atalera pasatzen da, «Bertan behera» gisa. Erreserba bat bada, botoia «Ez naiz joango: bertan behera utzi erreserba» da, eta zure plazak libre geratzen dira beste pertsona batentzat. Hainbat plaza erreserbatu bazenituen eta batzuk bakarrik soberan badaude, sakatu «Plaza bat gutxiago».",
+   "v": "a33053c3c8"
   },
   "ya-la-canjeaste": {
    "q": "Zer esan nahi du «Trukatu duzu jada» mezuak?",
@@ -204,13 +204,13 @@
   },
   "sellos-y-bonos": {
    "q": "Nola funtzionatzen dute zigiluek eta bonuek?",
-   "a": "Zigiluak kartoizko txartelak bezalakoak dira: txartela duen leku batean, truke bakoitzak (edo lokalaren QRarekin egindako bisita bakoitzak, lokalak badu) zigilu bat gehitzen du, eta, osatzean, «Eskatu saria» sakatu eta kodea erakusten duzu. Kontua → «Txartelak eta bonuak» atalean dituzu. Bonuak («10 kafe», «5 klase») lokalean erosi eta ordaintzen dituzu: negozioak «Zure bezero-QRa» eskaneatuz kargatzen dizu (Txartelak eta bonuak atalean), eta erabilera bat deskontatzen dizu erakusten duzun bakoitzean. Klendarrek kontua bakarrik eramaten du: bonua negozioak saltzen eta betetzen du. Abisuak, Ezarpenak → Jakinarazpenak atalean («Zigiluak eta sariak» eta «Zure bonuak»).",
-   "v": "168be42c4b"
+   "a": "Zigiluak kartoizko txartelak bezalakoak dira: txartela duen leku batean, truke bakoitzak (edo lokalaren QRarekin egindako bisita bakoitzak, lokalak badu) zigilu bat gehitzen du, eta, osatzean, «Eskatu saria» sakatu eta kodea erakusten duzu. Kontua → «Txartelak eta bonuak» atalean dituzu. Bonuak («10 kafe», «5 klase») lokalean erosi eta ordaintzen dituzu: negozioak «Zure bezero-QRa» eskaneatuz kargatzen dizu (Txartelak eta bonuak atalean), eta erabilera bat deskontatzen dizu erakusten duzun bakoitzean. Klendarrek kontua bakarrik eramaten du: bonua negozioak saltzen eta betetzen du. Abisuak, Ezarpenak → Jakinarazpenak atalean («Zigiluak eta sariak» eta «Zure bonuak»). Txartel bakoitzak egunean zigilu bat gehitzen du gehienez (eguna 6:00etatik 6:00etara doa).",
+   "v": "8c825d2ef2"
   },
   "regalo-cumpleanos": {
    "q": "Ba al dago urtebetetze-oparirik?",
-   "a": "Gogokoetan duzun negozio batek eskaintzen badu, bai: zure urtebetetze egunean, 9:00etatik aurrera, abisu bat eta opari-kode bat iristen zaizkizu; Zure kodeak → «Opariak eta sariak» atalean dituzu, eta lokalean erakusten duzu. Bat urtean negozio bakoitzeko, eta negozioak esaten dituen egunetan balio du. Zure jaiotze-data profilean eta negozioa gogokoetan izan behar dituzu egun hori baino lehenagotik. Ezarpenak → Jakinarazpenak atalean «Urtebetetze-oparia» itzaltzen baduzu, ez zaizu iristen.",
-   "v": "76b9704f47"
+   "a": "Gogokoetan duzun negozio batek eskaintzen badu, bai: zure urtebetetze egunean, 9:00etatik aurrera, abisu bat eta opari-kode bat iristen zaizkizu; Zure kodeak → «Opariak eta sariak» atalean dituzu, eta lokalean erakusten duzu. Bat urtean negozio bakoitzeko, eta negozioak esaten dituen egunetan balio du. Zure jaiotze-data profilean eta negozioa gogokoetan izan behar dituzu egun hori baino lehenagotik. Itzalita dator: lehen gogokoa gordetzean galdetzen dizugu, eta Ezarpenak → Jakinarazpenak → «Zure gogokoetatik» → «Urtebetetze-oparia» atalean aldatzen duzu.",
+   "v": "51ca8f8d2d"
   },
   "alta-negocio": {
    "q": "Negozio bat naiz: nola erregistratzen naiz?",
@@ -250,18 +250,18 @@
   },
   "validar-codigos": {
    "q": "Nola balidatzen dut kode bat?",
-   "a": "«Balidatu kodeak» atalean, mugikorraren kamerarekin edo kodea idatziz (baita web-panelean ere, ordenagailuaren kamerarekin). Edukiera berez jaisten da.",
-   "v": "4c35bf7829"
+   "a": "«Balidatu kodeak» atalean, mugikorraren kamerarekin edo kodea idatziz (baita web-panelean ere, ordenagailuaren kamerarekin). Edukiera berez jaisten da. Kodea beste egun batekoa bada, «Beste egun baterako da.» ateratzen da eta «Balidatu hala ere» saka dezakezu. Hainbat plazako kode batekin gutxiago sartzen badira, sakatu «Gutxiago sartzen dira»: besteak gero sar daitezke kode berarekin.",
+   "v": "ef340e62e4"
   },
   "equipo": {
    "q": "Nire taldeak kodeak balidatu ditzake?",
-   "a": "Bai. «Taldea» atalean barran dagoena gonbidatzen duzu: langile gisa, kodeak eta bonuak balidatzen ditu, zigiluak ematen ditu eta ilara eramaten du, gainerakorako sarbiderik gabe; arduradun gisa, argitaratu, fitxa editatu, «une horretako zerbait» eman eta langileak gonbidatzen ditu (arduradunak jabeak bakarrik gonbidatzen ditu). Pertsona bakoitzak bere kontutik onartzen du gonbidapena.",
-   "v": "0e580f49cf"
+   "a": "Bai. «Taldea» atalean zurekin lan egiten dutenak gonbidatzen dituzu, eta pertsona bakoitzak bere kontutik onartzen du gonbidapena. Langilea: kodeak eta bonuak balidatzen ditu, zigiluak eta bonu-erabilerak ematen ditu («Une horretan eman» bidez ere), ilara, enkarguak eta atea eramaten ditu, eta zifrak (zenbatekorik gabe) eta iritziak ikusten ditu. Arduraduna: gainera, argitaratzen du, fitxa eta tresnak editatzen ditu, «une horretako zerbait» ematen du eta langileak gonbidatzen edo kentzen ditu. Jabea: dena, baita plana, negozioaren datuak eta arduradunak ere.",
+   "v": "a242c58af1"
   },
   "cifras": {
    "q": "Nola jakin zerk funtzionatu duen?",
-   "a": "«Nire negozioa» › «Zenbakiak» atalean dena pantaila bakarrean duzu: goian, Klendarrek zenbat ekarri dizun, bisitak, bezero berriak eta errepikatzen dutenak; azpian, argitalpen bakoitza (zure inguruko besteekin alderatuta), zure jendea nondik datorren eta balidatutako trukeak, zure gestoriarako esporta daitezkeenak. Norbaitek zure argitalpena bere istorioetan edo WhatsAppeko egoeran partekatzen badu, handik zenbat bisita iristen diren ikusiko duzu.",
-   "v": "4eb5e55364"
+   "a": "«Nire negozioa» › «Zenbakiak» atalean dena pantaila bakarrean duzu: goian, Klendarrek zenbat ekarri dizun, bisitak, bezero berriak eta errepikatzen dutenak; azpian, argitalpen bakoitza (zure inguruko besteekin alderatuta), zure jendea nondik datorren eta balidatutako trukeak, zure gestoriarako esporta daitezkeenak. Norbaitek zure argitalpena bere istorioetan edo WhatsAppeko egoeran partekatzen badu, handik zenbat bisita iristen diren ikusiko duzu. Egunak 6:00etatik 6:00etara kontatzen dira eta asteak, astelehenetik 6:00etan hasita, zure negozioaren orduan.",
+   "v": "19b7909eba"
   },
   "cuanto-te-ha-traido": {
    "q": "Zer da «Klendarrek zenbat ekarri dizun»?",
@@ -321,18 +321,18 @@
   },
   "deshacer-validacion": {
    "q": "Oker balidatu dut: desegin daiteke?",
-   "a": "Bai, 10 minutuz: balidatu berri den kodearen azpian edo «Azken balidatuak» atalean, sakatu «Desegin balidazioa» (baita <a href=\"/panel\">web-panelean</a> ere). Kodeak berriro balio du (eskaintza amaitu bada, iraungita geratzen da), zure zenbakietan kontatzeari uzten dio, eta eman zuen zigilua edo kupoia kentzen dira. Kode bakoitzeko behin bakarrik egin daiteke, eta ez zigilu hori eskatutako sari batean badago edo kupoia jada erabili bada. Balidatzen duen taldeko edonork egin dezake, eta nork egin duen idatzita geratzen da. Bonuetan, salmenta eta erabilera bakoitza ere 10 minutuz desegin daitezke, eta gehiegi jarritako zigiluak bezeroaren txarteletik kentzen dira.",
-   "v": "ed08735fe5"
+   "a": "Bai, 10 minutuz: balidatu berri den kodearen azpian edo «Azken balidatuak» atalean, sakatu «Desegin balidazioa» (baita <a href=\"/panel\">web-panelean</a> ere). Kodeak berriro balio du (eskaintza amaitu bada, iraungita geratzen da), zure zenbakietan kontatzeari uzten dio, eta eman zuen zigilua edo kupoia kentzen dira. Kode bakoitzeko behin bakarrik egin daiteke, eta ez zigilu hori eskatutako sari batean badago edo kupoia jada erabili bada. Balidatzen duen taldeko edonork egin dezake, eta nork egin duen idatzita geratzen da. Bonuetan, salmenta eta erabilera bakoitza ere 10 minutuz desegin daitezke, eta gehiegi jarritako zigiluak bezeroaren txarteletik kentzen dira. Era berean desegin daitezke, 10 minutuz, zigilu-saria, urtebetetze-oparia, kuponak eta jasotako enkarguak (enkargua «Prest» egoerara itzultzen da).",
+   "v": "7b307ddcdf"
   },
   "sellos-negocio": {
    "q": "Nola funtzionatzen dute zigiluek?",
-   "a": "Nire negozioa → «Zigilu-txartelak» atalean (baita <a href=\"/panel\">web-panelean</a> ere) 5 txartel arte sortzen dituzu (bakoitzak bere izena, behar dituen zigiluak eta saria ditu), eta zerk ematen duen zigilua aukeratzen duzu: argitalpen guztiek, eskaintzek bakarrik, ekitaldiek bakarrik edo kategoria edo argitalpen jakin batzuek. Balidatzen duzun truke bakoitzak zigilu bat gehitzen du berez eta, aktibatzen baduzu, lokaleko kartelaren QRarekin egindako bisita bakoitzak ere bai (egunean bat gehienez). Osatzean, bezeroak saria eskatzen du eta kode bat erakusten dizu, beste edozein bezala balidatzen duzuna. Zure taldeak zigiluak eskuz jar edo ken ditzake (hemen zerbait trukatu duenari), eta nork egin duen idatzita geratzen da; txartela aldatzea, 0an jartzea edo saria koderik gabe ematea jabearen edo arduradun baten esku dago.",
-   "v": "2c4402c339"
+   "a": "Nire negozioa → «Zigilu-txartelak» atalean (baita <a href=\"/panel\">web-panelean</a> ere) 5 txartel arte sortzen dituzu (bakoitzak bere izena, behar dituen zigiluak eta saria ditu), eta zerk ematen duen zigilua aukeratzen duzu: argitalpen guztiek, eskaintzek bakarrik, ekitaldiek bakarrik edo kategoria edo argitalpen jakin batzuek. Balidatzen duzun truke bakoitzak zigilu bat gehitzen du berez eta, aktibatzen baduzu, lokaleko kartelaren QRarekin egindako bisita bakoitzak ere bai (egunean bat gehienez). Osatzean, bezeroak saria eskatzen du eta kode bat erakusten dizu, beste edozein bezala balidatzen duzuna. Zure taldeak zigiluak eskuz jar edo ken ditzake (hemen zerbait trukatu duenari), eta nork egin duen idatzita geratzen da; txartela aldatzea, 0an jartzea edo saria koderik gabe ematea jabearen edo arduradun baten esku dago. Txartel bakoitzak egunean zigilu bat ematen dio gehienez pertsona bakoitzari (eguna 6:00etatik 6:00etara doa, zure negozioaren orduan). Leku delikatuetan (osasuna, GKEak…) ez dago zigilu-txartelik, bonurik, kuponik ezta urtebetetze-oparirik ere.",
+   "v": "8ba26ebcab"
   },
   "bonos-negocio": {
    "q": "Zer da bonu bat?",
-   "a": "Zure lokalean saltzen duzun hainbat erabilerako pakete bat, «10 kafe» edo «5 klase» bezalakoa. Nire negozioa → «Bonuak» atalean sortzen duzu (baita <a href=\"/panel\">web-panelean</a> ere), erabilerekin, iraungitze-datarekin (edo iraungitzerik gabe) eta baldintzekin. Zuk kobratzen duzu lokalean, beti bezala: Klendarrek ez du ezer kobratzen, eta erabileren kontua bakarrik eramaten du. Kargatzeko edo erabilera bat deskontatzeko, eskaneatu «Balidatu kodeak» aukerarekin pertsonaren bezero-QRa (Txartelak eta bonuak atalean du). Ezin baduzu eskaneatu (adibidez, kamerarik gabeko ordenagailu batetik), erabili «Une horretan eman» → «Bonu baten erabilera bat»: pertsonak zure QRa eskaneatu eta onartzen du. Salmenta eta erabilera bakoitza 10 minutuz desegin daitezke. Bonu bat pausatzen edo kentzen baduzu, ez da gehiago saltzen, baina saldutakoek balio dute oraindik, eta bete egin behar dituzu.",
-   "v": "41b6b60171"
+   "a": "Zure lokalean saltzen duzun hainbat erabilerako pakete bat, «10 kafe» edo «5 klase» bezalakoa. Nire negozioa → «Bonuak» atalean sortzen duzu (baita <a href=\"/panel\">web-panelean</a> ere), erabilerekin, iraungitze-datarekin (edo iraungitzerik gabe) eta baldintzekin. Zuk kobratzen duzu lokalean, beti bezala: Klendarrek ez du ezer kobratzen, eta erabileren kontua bakarrik eramaten du. Kargatzeko edo erabilera bat deskontatzeko, eskaneatu «Balidatu kodeak» aukerarekin pertsonaren bezero-QRa (Txartelak eta bonuak atalean du). Ezin baduzu eskaneatu (adibidez, kamerarik gabeko ordenagailu batetik), erabili «Une horretan eman» → «Bonu baten erabilera bat»: pertsonak zure QRa eskaneatu eta onartzen du. Salmenta eta erabilera bakoitza 10 minutuz desegin daitezke. Bonu bat pausatzen edo kentzen baduzu, ez da gehiago saltzen, baina saldutakoek balio dute oraindik, eta bete egin behar dituzu. Iraungitzea 3 eta 36 hilabete artekoa da (edo iraungitzerik gabe), eta «Nire lokal guztietan balio du» aukerarekin zure edozein lokaletan balio du.",
+   "v": "e3fd78d314"
   },
   "cupon-proxima-visita": {
    "q": "Zer da hurrengo bisitarako kupoia?",
@@ -372,14 +372,14 @@
   },
   "cerrar-unos-dias": {
    "q": "Nola itxi gaur edo egun batzuetan (oporrak, jaiegunak, obrak)?",
-   "a": "Gaur irekitzen ez baduzu, Gaur atalean sakatu «Gaur ez dut irekiko»: gaurkoa ez da agertzen, zure fitxak «Itxita · irekiko du…» dio, eta bihar dena berez agertuko da berriro. Oporretarako, jaiegunetarako edo obretarako, Zure fitxa → Ordutegia → «Itxitako egunak» (baita <a href=\"/panel\">web-panelean</a> ere): egun horietan ez zara irekita agertzen, ezta egun horietako zure eskaintzak eta ekitaldiak ere; beste egunetakoak agertzen jarraitzen dute. Egun horietan erreserbak dituzten ekitaldiak badituzu, bertan behera utzi nahi dituzun galdetuko dizugu, eta abisatu egingo dugu. «Itxitako egunak» erabilita berdin ordaintzen da; jarraian 30 egun edo gehiago gordetzen badituzu, «Pausatu nire plana» proposatuko dizugu, «Zure plana» atalean: bitartean ez duzu ordaintzen, baina zure fitxa ez da agertuko itzuli arte.",
-   "v": "ad7be03eb3",
-   "a_app": "Gaur irekitzen ez baduzu, Gaur atalean sakatu «Gaur ez dut irekiko»: gaurkoa ez da agertzen, zure fitxak «Itxita · irekiko du…» dio, eta bihar dena berez agertuko da berriro. Oporretarako, jaiegunetarako edo obretarako, Zure fitxa → Ordutegia → «Itxitako egunak» (baita <a href=\"/panel\">web-panelean</a> ere): egun horietan ez zara irekita agertzen, ezta egun horietako zure eskaintzak eta ekitaldiak ere; beste egunetakoak agertzen jarraitzen dute. Egun horietan erreserbak dituzten ekitaldiak badituzu, bertan behera utzi nahi dituzun galdetuko dizugu, eta abisatu egingo dugu. «Itxitako egunak» erabilita berdin ordaintzen da; jarraian 30 egun edo gehiago gordetzen badituzu, «Pausatu nire plana» proposatuko dizugu: bitartean ez duzu ordaintzen, baina zure fitxa ez da agertuko itzuli arte."
+   "a": "Gaur irekitzen ez baduzu, Gaur atalean sakatu «Gaur ez dut irekiko»: gaurkoa ez da agertzen, zure fitxak «Itxita · irekiko du…» dio, eta bihar dena berez agertuko da berriro. Oporretarako, jaiegunetarako edo obretarako, Zure fitxa → Ordutegia → «Itxitako egunak» (baita <a href=\"/panel\">web-panelean</a> ere): egun horietan ez zara irekita agertzen, ezta egun horietako zure eskaintzak eta ekitaldiak ere; beste egunetakoak agertzen jarraitzen dute. Egun horietan erreserbak dituzten ekitaldiak badituzu, bertan behera utzi nahi dituzun galdetuko dizugu, eta abisatu egingo dugu. «Itxitako egunak» erabilita berdin ordaintzen da; jarraian 30 egun edo gehiago gordetzen badituzu, «Pausatu nire plana» proposatuko dizugu, «Zure plana» atalean: bitartean ez duzu ordaintzen, baina zure fitxa ez da agertuko itzuli arte. «Gaur ez dut irekiko» hurrengo goizeko 6:00ak arte irauten du, zure negozioaren orduan.",
+   "v": "090c4faafa",
+   "a_app": "Gaur irekitzen ez baduzu, Gaur atalean sakatu «Gaur ez dut irekiko»: gaurkoa ez da agertzen, zure fitxak «Itxita · irekiko du…» dio, eta bihar dena berez agertuko da berriro. Oporretarako, jaiegunetarako edo obretarako, Zure fitxa → Ordutegia → «Itxitako egunak» (baita <a href=\"/panel\">web-panelean</a> ere): egun horietan ez zara irekita agertzen, ezta egun horietako zure eskaintzak eta ekitaldiak ere; beste egunetakoak agertzen jarraitzen dute. Egun horietan erreserbak dituzten ekitaldiak badituzu, bertan behera utzi nahi dituzun galdetuko dizugu, eta abisatu egingo dugu. «Itxitako egunak» erabilita berdin ordaintzen da; jarraian 30 egun edo gehiago gordetzen badituzu, «Pausatu nire plana» proposatuko dizugu: bitartean ez duzu ordaintzen, baina zure fitxa ez da agertuko itzuli arte. «Gaur ez dut irekiko» hurrengo goizeko 6:00ak arte irauten du, zure negozioaren orduan."
   },
   "no-fui": {
    "q": "Zer gertatzen da erreserbatu eta joaten ez banaiz?",
-   "a": "Joango ez bazara, utzi erreserba bertan behera zure kodetik («Ez naiz joango: bertan behera utzi erreserba»): plaza beste pertsona batentzat da. Joaten ez bazara eta bertan behera utzi ez baduzu, «Ez zen etorri» gisa zenbatzen da, baina plaza gordetzen dizuten ekitaldietan bakarrik (ez «Iritsi ahala» direnetan) eta negozioak atean norbait balidatu badu: inor eskaneatu ez badu, ez da zenbatzen. 60 egunetan 4 «Ez zen etorri» izanez gero, ezin duzu erreserbatu ez itxaron-zerrendetan izena eman 30 egunez; hirugarrenean abisatzen dizugu. Lehendik erreserbatuta zenuenak bere horretan jarraitzen du. Joan bazinen, ireki «Joan ez zinen erreserbak» (abisutik edo «Ikusi zeintzuk» sakatuta) eta sakatu «Joan nintzen: eskatu berrikusteko»: pertsona batek 72 ordu baino lehen begiratzen du eta, bitartean, ez da zenbatzen. Enkarguak eta ilarak ez dira zenbatzen.",
-   "v": "0d8b4906d0"
+   "a": "Joango ez bazara, utzi erreserba bertan behera zure kodetik («Ez naiz joango: bertan behera utzi erreserba»): plaza beste pertsona batentzat da. Joaten ez bazara eta bertan behera utzi ez baduzu, «Ez zen etorri» gisa zenbatzen da, baina plaza gordetzen dizuten ekitaldietan bakarrik (ez «Iritsi ahala» direnetan) eta negozioak atean norbait balidatu badu: inor eskaneatu ez badu, ez da zenbatzen. 60 egunetan 4 «Ez zen etorri» izanez gero, ezin duzu erreserbatu ez itxaron-zerrendetan izena eman 30 egunez; hirugarrenean abisatzen dizugu. Lehendik erreserbatuta zenuenak bere horretan jarraitzen du. Joan bazinen, ireki «Joan ez zinen erreserbak» (abisutik edo «Ikusi zeintzuk» sakatuta) eta sakatu «Joan nintzen: eskatu berrikusteko»: pertsona batek 72 ordu baino lehen begiratzen du eta, bitartean, ez da zenbatzen. Enkarguak eta ilarak ez dira zenbatzen. Kontua ezabatzeak ez du blokeoa kentzen: posta edo telefono berarekin berriro erregistratzen bazara, itzuli egiten da.",
+   "v": "05be9e999b"
   },
   "ya-tengo-entrada": {
    "q": "Kanpoan erositako sarrera bat Klendarren gorde dezaket?",
@@ -405,6 +405,91 @@
    "q": "Nola dabil puntu-programa?",
    "a": "Nire negozioa → Fidelizatu → «Puntuak» atalean (baita <a href=\"/panel\">web-panelean</a> ere) puntuak emateko modu bat aukeratzen duzu: gastatutako euroko (balioztatzean, eskaintzaren prezioa bider plazak; tiketaren zenbatekoa idazten baduzu, tiketak balio du), bisitako (truke bat edo lokaleko QRa, bat egunean) edo joaten den erreserbako. Zuk erabakitzen duzu zenbat, iraungitzen diren ala ez, pertsonako eta eguneko muga (gainditzen dena zuk onartzen duzu) eta sariak. Trukatzean, pertsonak kode bat erakusten dizu, beste edozein bezala balioztatzen duzu eta zenbat puntu dituen ikusten duzu. Kode gabe ere eman ditzakezu puntuak «Une horretan eman» erabiliz. Zure taldeak ez du punturik batzen. Itzaltzen baduzu edo modua aldatzen baduzu, puntuak dituenak 3 hilabete ditu erabiltzeko eta abisatuko diogu.",
    "v": "b365e21b31"
+  },
+  "encargos": {
+   "q": "Nola egiten dut enkargu bat?",
+   "a": "Negozioak enkarguak baditu, bere fitxan sakatu «Egin enkargu bat»: zer eta zenbat, jasotzeko eguna eta tartea aukeratzen dituzu, eta «Enkargatu» sakatzen duzu. Zure kodeak atalean duzu, eta abisatuko dizugu negozioak onartzen, ukatzen edo prest duenean. Lokalean ordaintzen da jasotzean: Klendarreko prezioa gutxi gorabeherakoa da. Oharrean ez jarri osasun-daturik; alergenoei dagokienez, begiratu produktu bakoitzarenak edo hitz egin negozioarekin.",
+   "v": "84440af29f"
+  },
+  "encargo-anular": {
+   "q": "Enkargu bat bertan behera utz dezaket? Zer esan nahi du «Berretsi gabe» edo «Jaso gabe»?",
+   "a": "«Bertan behera utzi enkargua» sakatuta egin dezakezu, produktu bakoitzak dioen epea arte; gero, hitz egin negozioarekin. Jasotzeko ordua hurbiltzen denean negozioak oraindik onartu ez badu, berretsi gabe dagoela abisatuko dizugu; tartea onartu gabe igarotzen bada, «Berretsi gabe» geratzen da. «Jaso gabe» onartutako enkargu bat da, inork jaso ez zuena. Enkarguak ez dira kontatzen erreserben «Ez zen etorri» horietarako, eta oharra eta zure telefonoa jaso eta 7 egunera ezabatzen dira.",
+   "v": "224ae77946"
+  },
+  "lista-de-espera": {
+   "q": "Nola dabil itxaron-zerrenda?",
+   "a": "Plazarik geratzen ez bada, sakatu «Eman izena itxaron-zerrendan» eta esan zenbat zareten: zure tokia ikusten duzu, eta guztientzako lekua dagoenean bakarrik abisatuko dizugu. Abisutik aurrera denbora pixka bat duzu «Hartu nire lekua» egiteko (30 minutu eskaintza batean eta 2 ordu ekitaldi batean); hartzen ez baduzu, hurrengoari pasatzen zaio. Gehienez bi aldiz abisatuko dizugu; gero zerrendatik ateratzen zara. Joateko, «Irten itxaron-zerrendatik».",
+   "v": "41e34bff92"
+  },
+  "varias-plazas": {
+   "q": "Hainbat lagunentzat erreserbatu dut: eta azkenean gutxiago bagara?",
+   "a": "«Plaza bat gutxiago» sakatuta, zure kodean, plaza bat askatzen duzu (azkena ez: horretarako dago «Ez naiz joango») eta itxaroten ari denari pasatzen zaio; ezin da desegin. Atean gutxiago sartzen bazarete, negozioak «Gutxiago sartzen dira» markatzen du eta besteak gero sartzen dira kode berarekin; jada ez badatoz, sakatu «Besteak ez datoz». Lagun bat zure plazetako batera gonbidatzeko, gonbidatzean aktibatu «Badut plaza bat zuretzat»: zure kodearekin sartzen da.",
+   "v": "017e10e100"
+  },
+  "precio-del-codigo": {
+   "q": "Kodea lortu nuen eta negozioak prezioa aldatu du: zein ordaintzen dut?",
+   "a": "Bietatik txikiena. Kodea lortu ondoren prezioa igotzen bada, lortu zenuenean zegoena mantentzen duzu (kodearen pantailan jartzen du); jaisten bada, gaurkoa balio du. Zurea iraungi delako beste kode bat eskatzen baduzu, une horretako prezioa kontatzen da.",
+   "v": "6ba491cf06"
+  },
+  "resenas": {
+   "q": "Nola idatzi, aldatu edo ezabatu iritzi bat?",
+   "a": "Negozioaren fitxan, Iritziak fitxan, «Idatzi iritzi bat» (zure kontuarekin). Klendarrekin han egon bazara (truke bat, jasotako enkargu bat, bonu bat, zigilu bat…), «Bezero egiaztatua» gisa ateratzen da. 6 argazki edo bideo arte gehi ditzakezu eta egunean 10 iritzi arte idatz ditzakezu; zure kontuak 7 egun baino gutxiago baditu eta han egon ez bazara, zurea kontuak 7 egun betetzen dituenean ateratzen da. Leku delikatuetan (osasuna, adibidez) «Erabiltzailea» gisa ateratzen da, zure izenik gabe. Kontua → «Zure iritziak» atalean aldatzen edo ezabatzen dituzu (webean, «Zure kontua» atalean). Jabeak edo arduradun batek erantzun dezake, eta negozio horren taldean sartzen bazara, zure iritzia ez da ikusten bertan zauden bitartean.",
+   "v": "7e281268ec"
+  },
+  "amigos": {
+   "q": "Nola gehitzen ditut lagunak eta zer ikusten dute nitaz?",
+   "a": "Kontua → «Lagunak» atalean zure esteka eta zure QRa dituzu: horiek irekitzen dituenak gehitzen zaitu (ez dago bilatzailerik). «Nire lagunek nire planak ikus ditzatela» aktibatzen baduzu, zertara zoazen ikusten dute («Banoa» bat, erreserbatutako plaza bat edo kode bat) eta elkarrekin zenbat plan egin dituzuen, eta Deskubritu atalean «Lagunak doaz» iragazkia erabil dezakezu. Han edo Ezarpenetan aldatzen duzu. «Kendu zure lagunetatik» sakatzeak ez dio abisatzen, eta «Aldatu esteka» sakatzean aurrekoak ez du balio.",
+   "v": "72f5788f5c"
+  },
+  "favoritos": {
+   "q": "Zertarako balio dute gogokoek?",
+   "a": "Negozio baten fitxan «Gehitu gogokoetara» sakatuta, Kontua → «Gogokoak» atalean eskura duzu, eta zerbait berria argitaratzen duenean abisatuko dizugu. Negozioaren mezuak eta haren urtebetetze-oparia baietz esaten baduzu bakarrik iristen zaizkizu (lehen gogokoa gordetzean galdetzen dizugu, laukiak markatu gabe). Dena Ezarpenak → Jakinarazpenak → «Zure gogokoetatik» atalean aldatzen da.",
+   "v": "e65879691b"
+  },
+  "avisame-si": {
+   "q": "Zer da «Abisatu…»?",
+   "a": "Bilatzen duzunaren abisuak: Kontua → «Abisatu…» atalean (webean, «Zure kontua» atalean) 10 arte sortzen dituzu, iragazkiekin (zer, eskaintzak edo ekitaldiak, zer distantziatara, gehieneko prezioa) edo hitzekin. Egunean gehienez 3 jakinarazpen iristen zaizkizu, «Eskaintzak zure inguruan» horiek barne. Abisu bakoitzak bere etengailua du eteteko, eta handik ezabatzen da.",
+   "v": "5d5a1b9f07"
+  },
+  "widgets": {
+   "q": "Ba al dago Klendarren widgetik?",
+   "a": "Bai. Androiden, «Zure inguruan orain» (inguruan amaitzear dauden eskaintzak) eta «Zure gaurko planak» (zure planak eta hurrengo kodearen atzerako kontaketa). iPhonen, «Zure gaurko planak» eta, blokeo-pantailan, «Zure hurrengo plana». Mugikorraren hasierako pantailatik gehitzen dira, beste edozein widget bezala. Ez dute inoiz kodea erakusten: horretarako, ireki aplikazioa.",
+   "v": "c27010d579"
+  },
+  "sancion": {
+   "q": "Kontua eten didate: zer egin dezaket?",
+   "a": "Kontua atalean ikusiko duzu noiz arte eta zergatik. Irauten duen bitartean ezin duzu erreserbatu, trukatu, argitaratu, iritzirik idatzi ezta salatu ere, baina lehendik erreserbatuta zenuenak bere horretan jarraitzen du, eta egun horretan kontuak berez funtzionatzen du berriro. Akats bat dela uste baduzu, sakatu «Berrikusteko eskatu» (6 hilabete dituzu) eta pertsona batek begiratuko du. Kontua ixten bada, sartzen jarrai dezakezu zure datuak deskargatzeko edo kontua ezabatzeko. Kontua ezabatzeak ez du zigorra kentzen: posta berarekin berriro erregistratzen bazara, itzuli egiten da.",
+   "v": "d679496329"
+  },
+  "edad-18": {
+   "q": "Zergatik eskatzen dit adina?",
+   "a": "Klendar 18 urtetik gorakoentzat bakarrik da. Konturik gabe behin galdetzen dizugu eta erantzuna mugikor edo nabigatzaile horretan geratzen da; kontua sortzean jaiotze-data eskatzen dizugu. Erantzutean oker ibili bazara, sakatu «Oker egin duzu?» eta idatzi zure data. Zure kontuan gordeta dagoenean, ezin da aplikaziotik aldatu: idatzi iezaguzu info@klendar.app helbidera.",
+   "v": "c37806269c"
+  },
+  "idioma": {
+   "q": "Nola aldatzen dut hizkuntza?",
+   "a": "Kontua → Ezarpenak → «Hizkuntza» atalean (webean, «Zure kontua» → Ezarpenak). Klendar gaztelaniaz, ingelesez, katalanez, galegoz, euskaraz, frantsesez, alemanez eta italieraz dago, eta aukeratzen duzun hizkuntzak jakinarazpenetarako eta mezu elektronikoetarako ere balio du. Negozioek idazten dutena idatzi zuten bezala ateratzen da: sakatu «Itzuli» edo aktibatu «Itzuli beti automatikoki» Ezarpenetan.",
+   "v": "9f122664dd"
+  },
+  "terminos-actualizados": {
+   "q": "«Baldintzak eta pribatutasuna eguneratu ditugu» ateratzen zait",
+   "a": "Baldintzak edo Pribatutasun-politika aldatzen direnean, aldatzen denaren laburpena erakusten dizugu eta, zure kontua erabiltzen jarraitzeko, «Onartu eta jarraitu» sakatzen duzu. Ados ez bazaude, saioa itxi dezakezu (erreserbatuta duzunak bere horretan jarraitzen du eta sartzean berriro galdetuko dizugu), zure datuak deskargatu edo kontua ezabatu. Aldaketak data badu, aurretik abisatuko dizugu.",
+   "v": "8f673bc770"
+  },
+  "socios": {
+   "q": "Hainbat bazkide gara: denok izan gaitezke jabe?",
+   "a": "Ez: negozio bakoitzak jabe bakarra du. Gainerako bazkideak taldean sartzen dira arduradun gisa, eta arduradun batek ia dena egin dezake: argitaratu, fitxa editatu, balidatu, zenbakiak ikusi eta langileak gonbidatu. Jabeak bakarrik eramaten du negozioaren plana, izendatzen edo kentzen ditu arduradunak eta ematen dio baja negozioari edo eskualdatzen du. Jabea aldatzen bada, eskualdatu egiten da (begiratu «Jabeak uzten badu»).",
+   "v": "9d954116a0"
+  },
+  "dueno-lo-deja": {
+   "q": "Jabeak uzten badu",
+   "a": "Jabeak taldeko norbaiti eskualda diezaioke negozioa, «Eman baja negozioari» → «Eskualdatu negozioa» atalean: pertsona horrek 14 egun ditu «Gonbidapenak» atalean onartzeko, eta aurrekoak aukeratzen du arduradun gisa jarraitu ala irten. Jabea ezin da taldetik irten negozioa eskualdatu edo baja eman gabe, eta bere kontua ezabatu nahi badu, lehenik «Eman baja negozioari» atalera eramaten dugu. Jabea desagertzen bada, bere kontua ez da berez ezabatzen jarduerarik ez izateagatik, eta taldeko norbaitek jabetza eska dezake «Zure negozioa da?» erabiliz, negozioaren fitxaren amaieran: jabeari abisatzen diogu, 7 egun ditu erantzuteko, eta Klendarren administrazioak erabakitzen du.",
+   "v": "8698028597"
+  },
+  "huella": {
+   "q": "Klendar hatz-markarekin edo aurpegiarekin babes dezaket?",
+   "a": "Bai, aplikazioan, mugikorrean konfiguratuta badaukazu: Kontua → Ezarpenak atalean, hatz-markaren edo aurpegiaren atalean (bere izenarekin: Face ID, Touch ID…). «Aplikazioa irekitzean» Klendar irekitzean eta 5 minutu kanpoan egon ondoren itzultzean eskatzen du: saioa irekita jarraitzen du, beste norbaitek ez irekitzeko besterik ez da, eta ezagutzen ez bazaitu, mugikorraren kodeak balio du. «Saioa hastean» saioa itxi ondoren harekin berriro sartzen uzten dizu, posta eta pasahitza idatzi gabe; ez dugu zure pasahitza gordetzen. Webean ez dago.",
+   "v": "ff23e58af4"
   }
  }
 }

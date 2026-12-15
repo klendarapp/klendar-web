@@ -225,7 +225,12 @@
       var ver = /[?&]v=([\w.-]{1,20})/.exec(src);
       // En «Tu cuenta» la ruta va en la dirección: solo la pantalla, nunca lo
       // que venga detrás (/cuenta/cola/<código>, /cuenta/momento/<…>).
-      var ruta = (location.pathname || '/').replace(/^(\/cuenta\/[^/]+)\/.+$/, '$1/*');
+      var ruta = (location.pathname || '/').replace(/^(\/cuenta\/[^/]+)\/.+$/, '$1/*')
+        // A-146: las direcciones con un código personal (amigo, baja de
+        // correos, RRPP, QR de un canje o de cliente, mesa, calendario,
+        // encargo listo, número de la cola, cartel del local), sin el código:
+        // /rp/* y /en/rp/*. La base lo vuelve a recortar (log_web_error).
+        .replace(/^((?:\/[a-z]{2})?\/(?:amigo|friend|baja|unsubscribe|rp|r|c|m|v|cal|listo|ready|cola|queue|avisame|cartel\/local|poster\/venue)\/).+$/, '$1*');
       var fuente = src.replace(/[?#].*$/, '');
       if (fuente.indexOf(location.origin) === 0) fuente = fuente.slice(location.origin.length);
 

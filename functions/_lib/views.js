@@ -1696,7 +1696,7 @@ ${traducir(lang, `business:${b.id}`, '')}${ver === 'preguntas' ? `\n${PREGUNTAS_
     // el nombre bajo el título y en las migas.
     ? `<p class="mas-planes" data-municipio="${esc(mun.slug)}"><a class="pill" href="${discoverBase(lang)}?${en ? 'city' : 'ciudad'}=${encodeURIComponent(mun.slug)}&amp;${en ? 'visit' : 'visita'}=1">${icono('explorar', 16)} <span>${esc(S.moreIn(mun.name))}</span></a></p>`
     : city ? `<p class="muted mas-planes">${esc(S.moreInOld(lugar))} <a href="${cityToday}">${esc(S.cityToday)}</a> · <a href="${city}">${esc(S.cityWeek)}</a></p>` : ''}
-      ${local.entity_kind === 'public_agenda' ? '' : `<p class="denuncia-pie" data-solo-publico><a href="${cuenta(lang, `reclamar/${encodeURIComponent(b.id)}`)}" rel="nofollow">${S.claim}</a></p>`}
+      ${local.entity_kind === 'public_agenda' ? '' : `<p class="denuncia-pie" data-salvo-propietario><a href="${cuenta(lang, `reclamar/${encodeURIComponent(b.id)}`)}" rel="nofollow">${S.claim}</a></p>`}
     </div>
     <aside class="side">
       <h2 class="side-h contacto-h">${S.contact}</h2>

@@ -407,7 +407,10 @@ RUTAS.entrada = async ([id]) => {
     ${cancelada && vivas.length ? `<div class="aviso-caja" role="status"><p>${esc(t('Evento cancelado. Consulta con quien te vendió la entrada (devolución o fecha nueva).'))}</p></div>` : ''}
     ${mias.length && !cancelada ? `<p><span class="tag${pasada ? ' off' : ''}">${esc(pasada ? t('Tenías entrada') : t('Tienes entrada'))}</span></p>` : ''}
     ${borrado && vivas.length ? `<div class="aviso-caja" role="status"><p>${esc(t('El negocio ha borrado este evento. Tu entrada se queda aquí hasta el {date}.').replace('{date}', dia(borra)))}</p></div>` : ''}
-    ${pronto ? `<div class="aviso-caja" role="status"><p><b>${esc(t('Tu entrada se borra de Klendar el {date}. Descárgala o añádela a tu monedero si la quieres guardar.').replace('{date}', dia(borra)))}</b></p></div>` : ''}
+    ${pronto ? `<div class="aviso-caja" role="status"><p><b>${esc((vivas.some((x) => x.qr_text)
+    ? t('Tu entrada se borra de Klendar el {date}. Descárgala o añádela a tu monedero si la quieres guardar.')
+    // P15 · A-180: sin QR no hay pase de monedero.
+    : t('Tu entrada se borra de Klendar el {date}. Descárgala si la quieres guardar.')).replace('{date}', dia(borra)))}</b></p></div>` : ''}
     ${!mias.length ? `<p>${esc(t('¿Compraste la entrada fuera de Klendar? Guárdala aquí para enseñarla en la puerta, también sin conexión. Solo la ves tú.'))}</p>`
     : !vivas.length ? `<p>${esc(borrado ? t('La entrada ya se ha borrado de Klendar (30 días después del evento).') : t('La entrada ya se ha borrado de Klendar (30 días después del evento). El plan se queda.'))}</p>
       <p><button type="button" class="pill" id="entrada-quita-todo">${ic('delete')} ${esc(t('Quitar de Klendar'))}</button></p>`

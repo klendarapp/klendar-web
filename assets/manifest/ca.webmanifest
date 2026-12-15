@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "Klendar",
+  "short_name": "Klendar",
+  "description": "Ofertes i esdeveniments dels negocis del teu barri, ordenats per proximitat.",
+  "lang": "ca",
+  "start_url": "/ca",
+  "scope": "/",
+  "display": "minimal-ui",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

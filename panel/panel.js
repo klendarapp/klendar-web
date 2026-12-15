@@ -1988,6 +1988,16 @@ async function confirmaSalir() {
 }
 window.addEventListener('beforeunload', (e) => {
   if (GUARDA && GUARDA.sucia()) { e.preventDefault(); e.returnValue = ''; }
+  // A-211: sin red, recargar o cerrar deja sin panel hasta que vuelva (la web
+  // no se guarda para abrirse sin conexión). Los códigos guardados siguen en
+  // este navegador, pero la puerta se quedaría sin pantalla: se pregunta.
+  else if (navigator.onLine === false && (pendientesSinRed() > 0 || /^\/panel\/(validar|puerta|rrpp|aforo|cola)/.test(location.pathname))) {
+    e.preventDefault(); e.returnValue = '';
+  }
+});
+// A-211: al quedarse sin red, una vez por corte, qué pasa con lo que se escanea.
+window.addEventListener('offline', () => {
+  toast(I18N.t('Sin conexión: no recargues ni cierres el panel. Lo que valides se guarda aquí y se envía al volver la red.'));
 });
 /** El enrutador pregunta aquí antes de pintar otra pantalla. */
 async function puedeSalir() {
@@ -2174,7 +2184,8 @@ function avisoCondiciones(t) {
   const en = I18N.pub === 'en';
   const dia = new Date(`${String(t.applies_on).slice(0, 10)}T12:00:00Z`)
     .toLocaleDateString(LOC(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const url = `${APP_URL}${en ? '/en/business-terms' : '/negocios'}`;
+  // En su idioma (traducción informativa; P15 · A-116), como la app.
+  const url = `${APP_URL}${I18N.web('/negocios', '/en/business-terms')}`;
   // Una entidad: lo que escribe administración suele ser de un apartado de
   // negocios («Dónde verlo», el cobro…); a ella, lo general y el historial
   // para ver qué cambia. Y «la entidad», no «el negocio» (§4zzz-propent).
@@ -2602,8 +2613,9 @@ PAGES.hoy = async (v) => {
       ${valida ? cifra(nV, null, nV === 1 ? bi('validado hoy', 'validated today') : bi('validados hoy', 'validated today')) : ''}
       ${cifra(nVi, null, nVi === 1 ? bi('vista hoy', 'view today') : bi('vistas hoy', 'views today'))}
       ${conReserva.length ? cifra(cogidas, aforo, bi('reservas de hoy', 'reservations today')) : ''}</section>`;
+    // C81 (P15): «Ver todo» abre la lista (Publicaciones), no la de crear.
     const verTodo = ent && prox.length >= 5
-      ? `<a class="linkbtn" href="/panel/publicar">${esc(bi('Ver todo', 'See all'))}</a>` : '';
+      ? `<a class="linkbtn" href="/panel/publicaciones">${esc(bi('Ver todo', 'See all'))}</a>` : '';
     delDia = `
       ${hoyL.length ? `<section class="hoy-bloque" aria-labelledby="hoyParaHoy">${tituloHoy('hoyParaHoy', bi('Para hoy', 'For today'))}
         <ul class="hoy-lineas card">${hoyL.map((o) => lineaDelDia(o)).join('')}</ul></section>` : ''}

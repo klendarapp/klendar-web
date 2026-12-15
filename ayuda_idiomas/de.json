@@ -124,8 +124,8 @@
   },
   "notificaciones": {
    "q": "Ich bekomme keine Mitteilungen",
-   "a": "Prüf Konto → Einstellungen → Mitteilungen und die Mitteilungs-Berechtigungen des Systems. „In deiner Nähe“ meldet nur Angebote im gewählten Umkreis und höchstens 3-mal am Tag.",
-   "v": "ed73a472ad"
+   "a": "Schau unter Konto → Einstellungen → Mitteilungen und in den Mitteilungsberechtigungen des Systems nach. Dort wählst du, was bei dir ankommt: „Von deinen Favoriten“, „Von deinen Freunden“, „Angebote in deiner Nähe“ (anfangs aus; du wählst die Entfernung und bekommst höchstens 3 am Tag, zusammen mit „Sag mir Bescheid, wenn…“) und deine „Ruhezeiten“.",
+   "v": "3b29a748ba"
   },
   "avisame-hay-sitio": {
    "q": "Was ist „Sag mir, wenn Platz frei ist“?",
@@ -134,8 +134,8 @@
   },
   "que-tal": {
    "q": "Warum bekomme ich „Wie war’s?“?",
-   "a": "Am Tag, nachdem du in einem Lokal etwas genutzt hast, fragen wir, ob du es bewerten möchtest; hast du schon eine ältere Bewertung, ob du sie aktualisieren möchtest. Das ist freiwillig („Jetzt nicht“), und wir fragen nicht nach. Ausschalten unter Einstellungen → Mitteilungen.",
-   "v": "81a363535d"
+   "a": "Am Tag, nachdem du in einem Lokal etwas genutzt hast, fragen wir, ob du es bewerten möchtest; hast du schon eine ältere Bewertung, ob du sie aktualisieren möchtest. Das ist freiwillig („Jetzt nicht“), und wir fragen nicht nach. Ausschalten unter Einstellungen → Mitteilungen. An sensiblen Orten (etwa Gesundheit) fragen wir nicht.",
+   "v": "de8adcf368"
   },
   "no-puedo-entrar": {
    "q": "Ich komme nicht in mein Konto",
@@ -164,8 +164,8 @@
   },
   "borrar-cuenta": {
    "q": "Wie lösche ich mein Konto?",
-   "a": "Unter Konto → Einstellungen → Mein Konto löschen, in der App oder unter „Dein Konto“ im Web. Alles von dir wird gelöscht. Du kannst es auch per E-Mail beantragen: <a href=\"/en/delete-account\">So geht’s</a>.",
-   "v": "8f6754297c"
+   "a": "Unter Konto → Einstellungen → Mein Konto löschen, in der App oder unter „Dein Konto“ im Web. Alles von dir wird gelöscht. Du kannst es auch per E-Mail beantragen: <a href=\"/en/delete-account\">So geht’s</a>. Vorher bitten wir dich zu bestätigen, dass du es bist. Bist du Inhaber eines Geschäfts, musst du es zuerst abmelden oder übertragen: Wir bringen dich zu „Geschäft abmelden“. Beim Löschen stornieren wir deine nicht genutzten Reservierungen und Codes. Hattest du eine Sperre oder eine Sperre wegen Nichterscheinens, behalten wir nur einen verschlüsselten Fingerabdruck deiner E-Mail oder Telefonnummer, solange sie gilt, damit man sie nicht mit einem neuen Konto umgeht.",
+   "v": "b5cb38e4ae"
   },
   "algo-que-no-deberia": {
    "q": "Ich habe etwas gesehen, das da nicht hingehört",
@@ -174,8 +174,8 @@
   },
   "contenido-ilegal": {
    "q": "Illegale Inhalte melden",
-   "a": "Siehst du etwas Illegales oder etwas, das gegen die <a href=\"/en/community-guidelines\">Community-Regeln</a> verstößt, tipp bei diesem Geschäft, diesem Beitrag, dieser Bewertung oder dieser Neuigkeit auf „Melden“ oder nutz das <a href=\"/cuenta/denunciar?lang=en\">Meldeformular</a> (auch unten auf jeder Seite: „Illegale Inhalte melden“). Du brauchst kein Konto. Wir bestätigen dir den Eingang und sagen dir, was wir entschieden haben und warum. Ist gerade jemand in Gefahr, ruf die 112 an.",
-   "v": "f01d8e7f0e"
+   "a": "Siehst du etwas Illegales oder etwas, das gegen die <a href=\"/en/community-guidelines\">Community-Regeln</a> verstößt, tipp bei diesem Geschäft, diesem Beitrag, dieser Bewertung oder dieser Neuigkeit auf „Melden“ oder nutz das <a href=\"/cuenta/denunciar?lang=en\">Meldeformular</a> (auch unten auf jeder Seite: „Illegale Inhalte melden“). Du brauchst kein Konto. Wir bestätigen dir den Eingang und sagen dir, was wir entschieden haben und warum. Ist gerade jemand in Gefahr, ruf die 112 an. Deine Meldungen und was daraus geworden ist, siehst du unter Einstellungen → „Datenschutz und Daten“ → „Deine Meldungen“.",
+   "v": "20926c7f27"
   },
   "oferta-no-respetada": {
    "q": "Ein Geschäft hat sich nicht an sein Angebot gehalten",
@@ -189,8 +189,8 @@
   },
   "ya-no-lo-quiero": {
    "q": "Ich will den Code nicht mehr: Wie storniere ich ihn?",
-   "a": "Tipp auf dem Code-Bildschirm (über Deine Codes, in der App oder im Web) unter dem Code auf „Ich will ihn nicht mehr“. Er gilt dann nicht mehr und verbraucht keine Einlösung: Du kannst ihn wieder holen, solange das Angebot läuft und du noch Einlösungen übrig hast. Er wandert unter „Vergangen“ als „Storniert“. Bei einer Reservierung heißt der Button „Ich komme doch nicht: Reservierung stornieren“, und deine Plätze werden für jemand anderen frei.",
-   "v": "07882eb4f4"
+   "a": "Tipp auf dem Code-Bildschirm (über Deine Codes, in der App oder im Web) unter dem Code auf „Ich will ihn nicht mehr“. Er gilt dann nicht mehr und verbraucht keine Einlösung: Du kannst ihn wieder holen, solange das Angebot läuft und du noch Einlösungen übrig hast. Er wandert unter „Vergangen“ als „Storniert“. Bei einer Reservierung heißt der Button „Ich komme doch nicht: Reservierung stornieren“, und deine Plätze werden für jemand anderen frei. Hast du mehrere Plätze reserviert und brauchst nur einen nicht mehr, tipp auf „Einen Platz weniger“.",
+   "v": "a33053c3c8"
   },
   "ya-la-canjeaste": {
    "q": "Was bedeutet „Schon eingelöst“?",
@@ -204,13 +204,13 @@
   },
   "sellos-y-bonos": {
    "q": "Wie funktionieren Stempel und Mehrfachkarten?",
-   "a": "Stempel funktionieren wie Stempelkarten aus Pappe: Bei einem Ort mit Karte bringt jede Einlösung (oder jeder Besuch mit dem QR-Code des Lokals, falls es einen hat) einen Stempel, und ist die Karte voll, tippst du auf „Prämie holen“ und zeigst den Code. Du findest sie unter Konto → „Stempel- und Mehrfachkarten“. Mehrfachkarten („10 Kaffees“, „5 Kurse“) kaufst und bezahlst du im Lokal: Das Geschäft bucht sie dir auf, indem es „Dein Kunden-QR-Code“ scannt (unter Stempel- und Mehrfachkarten), und zieht jedes Mal eine Nutzung ab, wenn du ihn zeigst. Klendar zählt nur mit: Die Mehrfachkarte verkauft und erfüllt das Geschäft. Die Mitteilungen dazu: Einstellungen → Mitteilungen („Stempel und Prämien“ und „Deine Mehrfachkarten“).",
-   "v": "168be42c4b"
+   "a": "Stempel funktionieren wie Stempelkarten aus Pappe: Bei einem Ort mit Karte bringt jede Einlösung (oder jeder Besuch mit dem QR-Code des Lokals, falls es einen hat) einen Stempel, und ist die Karte voll, tippst du auf „Prämie holen“ und zeigst den Code. Du findest sie unter Konto → „Stempel- und Mehrfachkarten“. Mehrfachkarten („10 Kaffees“, „5 Kurse“) kaufst und bezahlst du im Lokal: Das Geschäft bucht sie dir auf, indem es „Dein Kunden-QR-Code“ scannt (unter Stempel- und Mehrfachkarten), und zieht jedes Mal eine Nutzung ab, wenn du ihn zeigst. Klendar zählt nur mit: Die Mehrfachkarte verkauft und erfüllt das Geschäft. Die Mitteilungen dazu: Einstellungen → Mitteilungen („Stempel und Prämien“ und „Deine Mehrfachkarten“). Jede Karte gibt höchstens einen Stempel am Tag (der Tag geht von 6:00 bis 6:00 Uhr).",
+   "v": "8c825d2ef2"
   },
   "regalo-cumpleanos": {
    "q": "Gibt es ein Geburtstagsgeschenk?",
-   "a": "Ja, wenn ein Geschäft in deinen Favoriten eins anbietet: An deinem Geburtstag bekommst du ab 9:00 eine Mitteilung und einen Geschenkcode, den du unter Deine Codes → „Geschenke und Prämien“ findest und im Lokal zeigst. Eins pro Jahr und Geschäft, gültig so viele Tage, wie das Geschäft festlegt. Dafür muss dein Geburtsdatum im Profil stehen und das Geschäft schon vor diesem Tag in deinen Favoriten sein. Schaltest du „Geburtstagsgeschenk“ unter Einstellungen → Mitteilungen aus, bekommst du es nicht.",
-   "v": "76b9704f47"
+   "a": "Ja, wenn ein Geschäft in deinen Favoriten eins anbietet: An deinem Geburtstag bekommst du ab 9:00 eine Mitteilung und einen Geschenkcode, den du unter Deine Codes → „Geschenke und Prämien“ findest und im Lokal zeigst. Eins pro Jahr und Geschäft, gültig so viele Tage, wie das Geschäft festlegt. Dafür muss dein Geburtsdatum im Profil stehen und das Geschäft schon vor diesem Tag in deinen Favoriten sein. Es ist anfangs aus: Wir fragen beim ersten Favoriten, und du änderst es unter Einstellungen → Mitteilungen → „Von deinen Favoriten“ → „Geburtstagsgeschenk“.",
+   "v": "51ca8f8d2d"
   },
   "alta-negocio": {
    "q": "Ich habe ein Geschäft: Wie trage ich es ein?",
@@ -250,18 +250,18 @@
   },
   "validar-codigos": {
    "q": "Wie prüfe ich einen Code?",
-   "a": "Unter „Codes prüfen“, mit der Handykamera oder indem du den Code eintippst (auch im Web-Dashboard, mit der Kamera des Computers). Die freien Plätze zählen von selbst herunter.",
-   "v": "4c35bf7829"
+   "a": "Unter „Codes prüfen“, mit der Handykamera oder indem du den Code eintippst (auch im Web-Dashboard, mit der Kamera des Computers). Die freien Plätze zählen von selbst herunter. Ist der Code für einen anderen Tag, erscheint „Das ist für einen anderen Tag.“, und du kannst auf „Trotzdem prüfen“ tippen. Kommen mit einem Code für mehrere Plätze weniger rein, tipp auf „Es kommen weniger rein“: Die anderen können später mit demselben Code rein.",
+   "v": "ef340e62e4"
   },
   "equipo": {
    "q": "Kann mein Team Codes prüfen?",
-   "a": "Ja. Unter „Team“ lädst du ein, wer an der Bar steht: Als Mitarbeiter prüft die Person Codes und Mehrfachkarten, vergibt Stempel und kümmert sich um die Warteschlange, ohne Zugriff auf den Rest; als Leitung kann sie auch veröffentlichen, die Seite bearbeiten, „Etwas spontan“ vergeben und Mitarbeiter einladen (die Leitung lädt nur der Inhaber ein). Jede Person nimmt die Einladung in ihrem eigenen Konto an.",
-   "v": "0e580f49cf"
+   "a": "Ja. Unter „Team“ lädst du die Leute ein, die mit dir arbeiten, und jede Person nimmt die Einladung in ihrem eigenen Konto an. Mitarbeiter: prüft Codes und Mehrfachkarten, vergibt Stempel und Kartennutzungen (auch mit „Direkt vergeben“), kümmert sich um Warteschlange, Vorbestellungen und Einlass und sieht die Zahlen (ohne Beträge) und Bewertungen. Leitung: veröffentlicht außerdem, bearbeitet die Seite und die Werkzeuge, vergibt „Etwas spontan“ und lädt Mitarbeiter ein oder entfernt sie. Inhaber: alles, auch den Tarif, die Geschäftsdaten und die Leitung.",
+   "v": "a242c58af1"
   },
   "cifras": {
    "q": "Woran sehe ich, was funktioniert hat?",
-   "a": "Unter „Mein Geschäft“ › „Zahlen“ hast du alles auf einem Bildschirm: oben, was Klendar dir gebracht hat, die Besuche sowie neue und wiederkehrende Kunden; darunter jeden Beitrag (im Vergleich mit denen in deiner Gegend), woher deine Leute kommen und die geprüften Einlösungen, exportierbar für deine Steuerberatung. Teilt jemand deinen Beitrag in seiner Story oder seinem WhatsApp-Status, siehst du, wie viele Besuche von dort kommen.",
-   "v": "4eb5e55364"
+   "a": "Unter „Mein Geschäft“ › „Zahlen“ hast du alles auf einem Bildschirm: oben, was Klendar dir gebracht hat, die Besuche sowie neue und wiederkehrende Kunden; darunter jeden Beitrag (im Vergleich mit denen in deiner Gegend), woher deine Leute kommen und die geprüften Einlösungen, exportierbar für deine Steuerberatung. Teilt jemand deinen Beitrag in seiner Story oder seinem WhatsApp-Status, siehst du, wie viele Besuche von dort kommen. Tage zählen von 6:00 bis 6:00 Uhr und Wochen ab Montag 6:00 Uhr, in der Zeit deines Geschäfts.",
+   "v": "19b7909eba"
   },
   "cuanto-te-ha-traido": {
    "q": "Was ist „Was Klendar dir gebracht hat“?",
@@ -321,18 +321,18 @@
   },
   "deshacer-validacion": {
    "q": "Ich habe mich beim Prüfen vertan: Kann ich das rückgängig machen?",
-   "a": "Ja, 10 Minuten lang: Tipp unter dem gerade geprüften Code oder unter „Zuletzt geprüft“ auf „Prüfung rückgängig machen“ (auch im <a href=\"/panel\">Web-Dashboard</a>). Der Code gilt wieder (ist das Angebot schon vorbei, bleibt er abgelaufen), zählt nicht mehr in deinen Zahlen, und der Stempel oder Gutschein, den er gebracht hat, wird entfernt. Das geht nur einmal pro Code und nicht, wenn dieser Stempel schon in einer angeforderten Prämie steckt oder der Gutschein schon benutzt wurde. Jeder aus dem Team, der prüft, kann es tun, und es wird festgehalten, wer. Bei Mehrfachkarten lassen sich jeder Verkauf und jede Nutzung ebenfalls 10 Minuten lang rückgängig machen, und zu viel vergebene Stempel entfernst du auf der Karte des Kunden.",
-   "v": "ed08735fe5"
+   "a": "Ja, 10 Minuten lang: Tipp unter dem gerade geprüften Code oder unter „Zuletzt geprüft“ auf „Prüfung rückgängig machen“ (auch im <a href=\"/panel\">Web-Dashboard</a>). Der Code gilt wieder (ist das Angebot schon vorbei, bleibt er abgelaufen), zählt nicht mehr in deinen Zahlen, und der Stempel oder Gutschein, den er gebracht hat, wird entfernt. Das geht nur einmal pro Code und nicht, wenn dieser Stempel schon in einer angeforderten Prämie steckt oder der Gutschein schon benutzt wurde. Jeder aus dem Team, der prüft, kann es tun, und es wird festgehalten, wer. Bei Mehrfachkarten lassen sich jeder Verkauf und jede Nutzung ebenfalls 10 Minuten lang rückgängig machen, und zu viel vergebene Stempel entfernst du auf der Karte des Kunden. Auch Stempelprämien, Geburtstagsgeschenke, Gutscheine und abgeholte Vorbestellungen lassen sich so 10 Minuten lang rückgängig machen (die Vorbestellung steht dann wieder auf „Fertig“).",
+   "v": "7b307ddcdf"
   },
   "sellos-negocio": {
    "q": "Wie funktionieren Stempel?",
-   "a": "Unter Mein Geschäft → „Stempelkarten“ (auch im <a href=\"/panel\">Web-Dashboard</a>) erstellst du bis zu 5 Karten, jede mit Namen, Anzahl der nötigen Stempel und Prämie, und wählst, was einen Stempel bringt: alle Beiträge, nur Angebote, nur Events oder bestimmte Kategorien oder Beiträge. Jede Einlösung, die du prüfst, bringt von selbst einen Stempel und, wenn du es einschaltest, auch jeder Besuch mit dem QR-Code auf dem Plakat des Lokals (höchstens einer pro Tag). Ist die Karte voll, fordert der Kunde die Prämie an und zeigt dir einen Code, den du wie jeden anderen prüfst. Dein Team kann Stempel von Hand vergeben oder entfernen (bei Leuten, die hier schon etwas eingelöst haben), und es wird festgehalten, wer; die Karte ändern, sie auf 0 setzen oder die Prämie ohne Code übergeben dürfen nur Inhaber oder Leitung.",
-   "v": "2c4402c339"
+   "a": "Unter Mein Geschäft → „Stempelkarten“ (auch im <a href=\"/panel\">Web-Dashboard</a>) erstellst du bis zu 5 Karten, jede mit Namen, Anzahl der nötigen Stempel und Prämie, und wählst, was einen Stempel bringt: alle Beiträge, nur Angebote, nur Events oder bestimmte Kategorien oder Beiträge. Jede Einlösung, die du prüfst, bringt von selbst einen Stempel und, wenn du es einschaltest, auch jeder Besuch mit dem QR-Code auf dem Plakat des Lokals (höchstens einer pro Tag). Ist die Karte voll, fordert der Kunde die Prämie an und zeigt dir einen Code, den du wie jeden anderen prüfst. Dein Team kann Stempel von Hand vergeben oder entfernen (bei Leuten, die hier schon etwas eingelöst haben), und es wird festgehalten, wer; die Karte ändern, sie auf 0 setzen oder die Prämie ohne Code übergeben dürfen nur Inhaber oder Leitung. Jede Karte gibt jeder Person höchstens einen Stempel am Tag (der Tag geht von 6:00 bis 6:00 Uhr, in der Zeit deines Geschäfts). An sensiblen Orten (Gesundheit, NGOs …) gibt es keine Stempelkarten, Mehrfachkarten, Gutscheine und kein Geburtstagsgeschenk.",
+   "v": "8ba26ebcab"
   },
   "bonos-negocio": {
    "q": "Was ist eine Mehrfachkarte?",
-   "a": "Ein Paket aus mehreren Nutzungen, das du in deinem Lokal verkaufst, etwa „10 Kaffees“ oder „5 Kurse“. Du erstellst sie unter Mein Geschäft → „Mehrfachkarten“ (auch im <a href=\"/panel\">Web-Dashboard</a>) mit Nutzungen, Ablaufdatum (oder ohne) und Bedingungen. Bezahlt wird bei dir im Lokal, wie immer: Klendar verlangt nichts und zählt nur die Nutzungen mit. Um sie aufzubuchen oder eine Nutzung abzuziehen, scann mit „Codes prüfen“ den Kunden-QR-Code der Person (sie hat ihn unter Stempel- und Mehrfachkarten). Kannst du ihn nicht scannen (etwa am Computer ohne Kamera), nimm „Direkt vergeben“ → „Eine Nutzung einer Mehrfachkarte“: Die Person scannt deinen QR-Code und nimmt an. Jeder Verkauf und jede Nutzung lassen sich 10 Minuten lang rückgängig machen. Pausierst oder entfernst du eine Mehrfachkarte, wird sie nicht mehr verkauft, aber die bereits verkauften gelten weiter, und du musst sie annehmen.",
-   "v": "41b6b60171"
+   "a": "Ein Paket aus mehreren Nutzungen, das du in deinem Lokal verkaufst, etwa „10 Kaffees“ oder „5 Kurse“. Du erstellst sie unter Mein Geschäft → „Mehrfachkarten“ (auch im <a href=\"/panel\">Web-Dashboard</a>) mit Nutzungen, Ablaufdatum (oder ohne) und Bedingungen. Bezahlt wird bei dir im Lokal, wie immer: Klendar verlangt nichts und zählt nur die Nutzungen mit. Um sie aufzubuchen oder eine Nutzung abzuziehen, scann mit „Codes prüfen“ den Kunden-QR-Code der Person (sie hat ihn unter Stempel- und Mehrfachkarten). Kannst du ihn nicht scannen (etwa am Computer ohne Kamera), nimm „Direkt vergeben“ → „Eine Nutzung einer Mehrfachkarte“: Die Person scannt deinen QR-Code und nimmt an. Jeder Verkauf und jede Nutzung lassen sich 10 Minuten lang rückgängig machen. Pausierst oder entfernst du eine Mehrfachkarte, wird sie nicht mehr verkauft, aber die bereits verkauften gelten weiter, und du musst sie annehmen. Die Gültigkeit geht von 3 bis 36 Monaten (oder unbegrenzt), und mit „Gilt in allen meinen Lokalen“ gilt sie in jedem deiner Lokale.",
+   "v": "e3fd78d314"
   },
   "cupon-proxima-visita": {
    "q": "Was ist der Gutschein für den nächsten Besuch?",
@@ -372,14 +372,14 @@
   },
   "cerrar-unos-dias": {
    "q": "Wie schließe ich heute oder für ein paar Tage (Urlaub, Feiertage, Umbau)?",
-   "a": "Wenn du heute nicht öffnest, tippe in Heute auf „Heute öffne ich nicht“: Was heute ist, wird nicht mehr angezeigt, deine Seite zeigt „Geschlossen · öffnet …“, und morgen ist alles von selbst wieder zu sehen. Für Urlaub, Feiertage oder Umbau unter Deine Seite → Öffnungszeiten → „Schließtage“ (auch im <a href=\"/panel\">Web-Dashboard</a>): An diesen Tagen wirst du nicht als geöffnet angezeigt und deine Angebote und Events dieser Tage auch nicht; die an anderen Tagen schon. Hast du an diesen Tagen Events mit Reservierungen, fragen wir dich, ob du sie absagst, und sagen den Leuten Bescheid. Mit „Schließtage“ zahlst du wie gewohnt; speicherst du 30 Tage am Stück oder mehr, schlagen wir dir „Meinen Tarif pausieren“ unter „Dein Tarif“ vor: In der Zeit zahlst du nichts, aber dein Profil wird erst wieder angezeigt, wenn du zurück bist.",
-   "v": "ad7be03eb3",
-   "a_app": "Wenn du heute nicht öffnest, tippe in Heute auf „Heute öffne ich nicht“: Was heute ist, wird nicht mehr angezeigt, deine Seite zeigt „Geschlossen · öffnet …“, und morgen ist alles von selbst wieder zu sehen. Für Urlaub, Feiertage oder Umbau unter Deine Seite → Öffnungszeiten → „Schließtage“ (auch im <a href=\"/panel\">Web-Dashboard</a>): An diesen Tagen wirst du nicht als geöffnet angezeigt und deine Angebote und Events dieser Tage auch nicht; die an anderen Tagen schon. Hast du an diesen Tagen Events mit Reservierungen, fragen wir dich, ob du sie absagst, und sagen den Leuten Bescheid. Mit „Schließtage“ zahlst du wie gewohnt; speicherst du 30 Tage am Stück oder mehr, schlagen wir dir „Meinen Tarif pausieren“ vor: In der Zeit zahlst du nichts, aber dein Profil wird erst wieder angezeigt, wenn du zurück bist."
+   "a": "Wenn du heute nicht öffnest, tippe in Heute auf „Heute öffne ich nicht“: Was heute ist, wird nicht mehr angezeigt, deine Seite zeigt „Geschlossen · öffnet …“, und morgen ist alles von selbst wieder zu sehen. Für Urlaub, Feiertage oder Umbau unter Deine Seite → Öffnungszeiten → „Schließtage“ (auch im <a href=\"/panel\">Web-Dashboard</a>): An diesen Tagen wirst du nicht als geöffnet angezeigt und deine Angebote und Events dieser Tage auch nicht; die an anderen Tagen schon. Hast du an diesen Tagen Events mit Reservierungen, fragen wir dich, ob du sie absagst, und sagen den Leuten Bescheid. Mit „Schließtage“ zahlst du wie gewohnt; speicherst du 30 Tage am Stück oder mehr, schlagen wir dir „Meinen Tarif pausieren“ unter „Dein Tarif“ vor: In der Zeit zahlst du nichts, aber dein Profil wird erst wieder angezeigt, wenn du zurück bist. „Heute öffne ich nicht“ gilt bis 6:00 Uhr am nächsten Morgen, in der Zeit deines Geschäfts.",
+   "v": "090c4faafa",
+   "a_app": "Wenn du heute nicht öffnest, tippe in Heute auf „Heute öffne ich nicht“: Was heute ist, wird nicht mehr angezeigt, deine Seite zeigt „Geschlossen · öffnet …“, und morgen ist alles von selbst wieder zu sehen. Für Urlaub, Feiertage oder Umbau unter Deine Seite → Öffnungszeiten → „Schließtage“ (auch im <a href=\"/panel\">Web-Dashboard</a>): An diesen Tagen wirst du nicht als geöffnet angezeigt und deine Angebote und Events dieser Tage auch nicht; die an anderen Tagen schon. Hast du an diesen Tagen Events mit Reservierungen, fragen wir dich, ob du sie absagst, und sagen den Leuten Bescheid. Mit „Schließtage“ zahlst du wie gewohnt; speicherst du 30 Tage am Stück oder mehr, schlagen wir dir „Meinen Tarif pausieren“ vor: In der Zeit zahlst du nichts, aber dein Profil wird erst wieder angezeigt, wenn du zurück bist. „Heute öffne ich nicht“ gilt bis 6:00 Uhr am nächsten Morgen, in der Zeit deines Geschäfts."
   },
   "no-fui": {
    "q": "Was passiert, wenn ich reserviere und nicht hingehe?",
-   "a": "Wenn du nicht hingehst, storniere die Reservierung über deinen Code („Ich komme doch nicht: Reservierung stornieren“): Der Platz geht an jemand anderen. Wenn du nicht hingehst und sie nicht storniert hast, zählt sie als „Nicht erschienen“, aber nur bei Events, die dir deinen Platz freihalten (nicht bei „Wer zuerst kommt“), und wenn das Geschäft am Eingang jemanden validiert hat: Wenn es niemanden gescannt hat, zählt sie nicht. Bei 4-mal „Nicht erschienen“ in 60 Tagen kannst du 30 Tage lang nicht reservieren und dich nicht auf Wartelisten setzen; beim dritten Mal warnen wir dich. Was du schon reserviert hattest, bleibt bestehen. Wenn du da warst, öffne „Reservierungen, zu denen du nicht gekommen bist“ (über die Mitteilung oder mit „Welche?“) und tippe auf „Ich war da: Prüfung anfragen“: Eine Person sieht es sich innerhalb von 72 Stunden an und bis dahin zählt es nicht. Vorbestellungen und Warteschlangen zählen nicht.",
-   "v": "0d8b4906d0"
+   "a": "Wenn du nicht hingehst, storniere die Reservierung über deinen Code („Ich komme doch nicht: Reservierung stornieren“): Der Platz geht an jemand anderen. Wenn du nicht hingehst und sie nicht storniert hast, zählt sie als „Nicht erschienen“, aber nur bei Events, die dir deinen Platz freihalten (nicht bei „Wer zuerst kommt“), und wenn das Geschäft am Eingang jemanden validiert hat: Wenn es niemanden gescannt hat, zählt sie nicht. Bei 4-mal „Nicht erschienen“ in 60 Tagen kannst du 30 Tage lang nicht reservieren und dich nicht auf Wartelisten setzen; beim dritten Mal warnen wir dich. Was du schon reserviert hattest, bleibt bestehen. Wenn du da warst, öffne „Reservierungen, zu denen du nicht gekommen bist“ (über die Mitteilung oder mit „Welche?“) und tippe auf „Ich war da: Prüfung anfragen“: Eine Person sieht es sich innerhalb von 72 Stunden an und bis dahin zählt es nicht. Vorbestellungen und Warteschlangen zählen nicht. Das Konto zu löschen hebt die Sperre nicht auf: Sie gilt wieder, wenn du dich mit derselben E-Mail oder Telefonnummer neu anmeldest.",
+   "v": "05be9e999b"
   },
   "ya-tengo-entrada": {
    "q": "Kann ich ein woanders gekauftes Ticket in Klendar speichern?",
@@ -405,6 +405,91 @@
    "q": "Wie funktioniert das Punkteprogramm?",
    "a": "Unter Mein Geschäft → Kundenbindung → „Punkte“ (auch im <a href=\"/panel\">Web-Dashboard</a>) wählst du eine Art, Punkte zu vergeben: pro ausgegebenem Euro (beim Bestätigen der Angebotspreis mal die Plätze; trägst du den Bonbetrag ein, zählt der Bon), pro Besuch (eine Einlösung oder der QR des Ladens, einer pro Tag) oder pro wahrgenommener Reservierung. Du legst fest, wie viele, ob sie verfallen, ein Limit pro Person und Tag (was darüber liegt, genehmigst du) und die Prämien. Beim Einlösen zeigt dir die Person einen Code, den du wie jeden anderen bestätigst, und du siehst, wie viele Punkte sie hat. Du kannst Punkte auch ohne Code mit „Direkt vergeben“ vergeben. Dein Team sammelt keine Punkte. Schaltest du es ab oder änderst die Art, haben alle mit Punkten 3 Monate Zeit, sie zu nutzen, und wir sagen ihnen Bescheid.",
    "v": "b365e21b31"
+  },
+  "encargos": {
+   "q": "Wie bestelle ich vor?",
+   "a": "Wenn das Geschäft Vorbestellungen annimmt, tipp auf seiner Seite auf „Vorbestellen“: Du wählst was und wie viel, den Abholtag und das Zeitfenster und tippst auf „Vorbestellen“. Du findest sie unter Deine Codes, und wir sagen dir Bescheid, wenn das Geschäft sie annimmt, ablehnt oder fertig hat. Bezahlt wird vor Ort bei der Abholung: Der Preis in Klendar ist ein Richtwert. Schreib keine Gesundheitsdaten in die Notiz; zu Allergenen schau bei jedem Produkt nach oder sprich mit dem Geschäft.",
+   "v": "84440af29f"
+  },
+  "encargo-anular": {
+   "q": "Kann ich eine Vorbestellung stornieren? Was heißt „Nicht bestätigt“ oder „Nicht abgeholt“?",
+   "a": "Mit „Vorbestellung stornieren“ geht das bis zu der Frist, die bei jedem Produkt steht; danach sprich mit dem Geschäft. Hat das Geschäft sie kurz vor der Abholung noch nicht angenommen, sagen wir dir, dass sie noch nicht bestätigt ist; vergeht das Zeitfenster ohne Annahme, steht sie als „Nicht bestätigt“. „Nicht abgeholt“ ist eine angenommene Vorbestellung, die niemand abgeholt hat. Vorbestellungen zählen nicht zu den Nichterscheinen bei Reservierungen, und Notiz und Telefonnummer werden 7 Tage nach der Abholung gelöscht.",
+   "v": "224ae77946"
+  },
+  "lista-de-espera": {
+   "q": "Wie funktioniert die Warteliste?",
+   "a": "Wenn keine Plätze mehr frei sind, tipp auf „Auf die Warteliste setzen“ und sag, wie viele ihr seid: Du siehst deinen Platz, und wir sagen dir erst Bescheid, wenn Platz für alle ist. Ab der Nachricht hast du eine Weile Zeit für „Meinen Platz nehmen“ (30 Minuten bei einem Angebot, 2 Stunden bei einem Event); sonst geht er an die nächste Person. Wir melden uns höchstens zweimal; danach bist du nicht mehr auf der Liste. Zum Gehen: „Warteliste verlassen“.",
+   "v": "41e34bff92"
+  },
+  "varias-plazas": {
+   "q": "Ich habe für mehrere reserviert: Was, wenn wir am Ende weniger sind?",
+   "a": "Mit „Einen Platz weniger“ bei deinem Code gibst du einen Platz frei (nicht den letzten: dafür gibt es „Ich komme doch nicht“), und er geht an die Person auf der Warteliste; das lässt sich nicht rückgängig machen. Kommen an der Tür weniger rein, markiert das Geschäft „Es kommen weniger rein“, und die anderen kommen später mit demselben Code rein; kommen sie nicht mehr, tipp auf „Die anderen kommen nicht“. Willst du Freunde auf einen deiner Plätze einladen, schalte beim Einladen „Ich hab schon einen Platz für dich“ ein: Sie kommen mit deinem Code rein.",
+   "v": "017e10e100"
+  },
+  "precio-del-codigo": {
+   "q": "Ich habe den Code geholt, und das Geschäft hat den Preis geändert: Welchen zahle ich?",
+   "a": "Den niedrigeren der beiden. Steigt der Preis, nachdem du den Code geholt hast, gilt für dich der Preis von damals (das steht auf dem Code-Bildschirm); sinkt er, gilt der heutige. Holst du einen neuen Code, weil deiner abgelaufen ist, zählt der Preis von diesem Moment.",
+   "v": "6ba491cf06"
+  },
+  "resenas": {
+   "q": "Wie schreibe, ändere oder lösche ich eine Bewertung?",
+   "a": "Auf der Seite des Geschäfts, Reiter Bewertungen, „Bewertung schreiben“ (angemeldet). Warst du mit Klendar dort (ein eingelöster Code, eine abgeholte Vorbestellung, eine Mehrfachkarte, ein Stempel …), steht „Verifizierter Kunde“ dabei. Du kannst bis zu 6 Fotos oder Videos hinzufügen und bis zu 10 Bewertungen am Tag schreiben; ist dein Konto jünger als 7 Tage und warst du nicht dort, erscheint deine, sobald das Konto 7 Tage alt ist. An sensiblen Orten (etwa Gesundheit) erscheint sie als „Nutzende Person“, ohne deinen Namen. Ändern oder löschen kannst du sie unter Konto → „Deine Bewertungen“ (auf der Website in „Dein Konto“). Der Inhaber oder die Leitung kann antworten, und kommst du ins Team dieses Geschäfts, ist deine Bewertung nicht mehr zu sehen, solange du dabei bist.",
+   "v": "7e281268ec"
+  },
+  "amigos": {
+   "q": "Wie füge ich Freunde hinzu und was sehen sie von mir?",
+   "a": "Unter Konto → „Freunde“ findest du deinen Link und deinen QR-Code: Wer sie öffnet, fügt dich hinzu (eine Suche gibt es nicht). Schaltest du „Freunde sehen meine Pläne“ ein, sehen sie, wohin du gehst (ein „Bin dabei“, ein reservierter Platz oder ein Code) und wie viele Pläne ihr zusammen hattet, und unter Entdecken kannst du nach „Freunde dabei“ filtern. Das änderst du dort oder in den Einstellungen. „Aus Freunden entfernen“ benachrichtigt niemanden, und „Link ändern“ macht den alten ungültig.",
+   "v": "72f5788f5c"
+  },
+  "favoritos": {
+   "q": "Wofür sind Favoriten da?",
+   "a": "Mit „Zu Favoriten hinzufügen“ auf der Seite eines Geschäfts hast du es unter Konto → „Favoriten“ griffbereit, und wir sagen dir Bescheid, wenn es etwas Neues veröffentlicht. Nachrichten des Geschäfts und sein Geburtstagsgeschenk bekommst du nur, wenn du zustimmst (wir fragen beim ersten Favoriten, ohne Häkchen). Alles änderst du unter Einstellungen → Mitteilungen → „Von deinen Favoriten“.",
+   "v": "e65879691b"
+  },
+  "avisame-si": {
+   "q": "Was ist „Sag mir Bescheid, wenn…“?",
+   "a": "Benachrichtigungen zu dem, was du suchst: Unter Konto → „Sag mir Bescheid, wenn…“ (auf der Website in „Dein Konto“) legst du bis zu 10 an, mit Filtern (was, Angebote oder Events, wie weit, Höchstpreis) oder mit Wörtern. Du bekommst höchstens 3 Mitteilungen am Tag, „Angebote in deiner Nähe“ mitgezählt. Jede hat ihren eigenen Schalter zum Pausieren und wird dort auch gelöscht.",
+   "v": "5d5a1b9f07"
+  },
+  "widgets": {
+   "q": "Gibt es Klendar-Widgets?",
+   "a": "Ja. Auf Android „Jetzt in deiner Nähe“ (Angebote, die in der Nähe bald enden) und „Deine Pläne für heute“ (deine Pläne und der Countdown bis zu deinem nächsten Code). Auf dem iPhone „Deine Pläne für heute“ und auf dem Sperrbildschirm „Dein nächster Plan“. Du fügst sie wie jedes Widget über den Startbildschirm deines Handys hinzu. Den Code zeigen sie nie: Dafür öffnest du die App.",
+   "v": "c27010d579"
+  },
+  "sancion": {
+   "q": "Mein Konto wurde gesperrt: Was kann ich tun?",
+   "a": "Unter Konto siehst du, bis wann und warum. Solange es dauert, kannst du nicht reservieren, einlösen, veröffentlichen, bewerten oder melden, aber was du schon reserviert hattest, bleibt bestehen, und an dem Tag funktioniert das Konto von selbst wieder. Hältst du es für einen Fehler, tipp auf „Prüfung anfordern“ (du hast 6 Monate), und ein Mensch schaut es sich an. Wird das Konto geschlossen, kannst du dich weiter anmelden, um deine Daten herunterzuladen oder es zu löschen. Das Konto zu löschen hebt die Sperre nicht auf: Sie gilt wieder, wenn du dich mit derselben E-Mail neu anmeldest.",
+   "v": "d679496329"
+  },
+  "edad-18": {
+   "q": "Warum werde ich nach meinem Alter gefragt?",
+   "a": "Klendar ist nur für Volljährige. Ohne Konto fragen wir einmal, und die Antwort bleibt auf diesem Handy oder in diesem Browser; beim Erstellen des Kontos fragen wir nach deinem Geburtsdatum. Hast du dich vertan, tipp auf „Hast du dich vertan?“ und gib dein Datum ein. Ist es einmal in deinem Konto gespeichert, kannst du es nicht in der App ändern: Schreib uns an info@klendar.app.",
+   "v": "c37806269c"
+  },
+  "idioma": {
+   "q": "Wie ändere ich die Sprache?",
+   "a": "Unter Konto → Einstellungen → „Sprache“ (auf der Website in „Dein Konto“ → Einstellungen). Klendar gibt es auf Spanisch, Englisch, Katalanisch, Galicisch, Baskisch, Französisch, Deutsch und Italienisch, und die gewählte Sprache gilt auch für Mitteilungen und E-Mails. Was Geschäfte schreiben, erscheint so, wie sie es geschrieben haben: Tipp auf „Übersetzen“ oder schalte in den Einstellungen „Immer automatisch übersetzen“ ein.",
+   "v": "9f122664dd"
+  },
+  "terminos-actualizados": {
+   "q": "Ich sehe „Wir haben die Nutzungsbedingungen und den Datenschutz aktualisiert“",
+   "a": "Wenn sich die Nutzungsbedingungen oder die Datenschutzerklärung ändern, zeigen wir dir eine Zusammenfassung der Änderungen, und um dein Konto weiter zu nutzen, tippst du auf „Akzeptieren und weiter“. Bist du nicht einverstanden, kannst du dich abmelden (deine Reservierungen bleiben bestehen, und wir fragen beim nächsten Anmelden wieder), deine Daten herunterladen oder dein Konto löschen. Hat die Änderung ein Datum, sagen wir dir vorher Bescheid.",
+   "v": "8f673bc770"
+  },
+  "socios": {
+   "q": "Wir sind mehrere Teilhaber: Können wir alle Inhaber sein?",
+   "a": "Nein: Jedes Geschäft hat nur einen Inhaber. Die anderen Teilhaber kommen als Leitung ins Team, und die Leitung kann fast alles: veröffentlichen, die Seite bearbeiten, prüfen, die Zahlen sehen und Mitarbeiter einladen. Nur der Inhaber kümmert sich um den Tarif des Geschäfts, ernennt oder entfernt die Leitung und meldet das Geschäft ab oder überträgt es. Wechselt der Inhaber, wird das Geschäft übertragen (siehe „Wenn der Inhaber aufhört“).",
+   "v": "9d954116a0"
+  },
+  "dueno-lo-deja": {
+   "q": "Wenn der Inhaber aufhört",
+   "a": "Der Inhaber kann das Geschäft unter „Geschäft abmelden“ → „Geschäft übertragen“ an jemanden aus dem Team übertragen: Diese Person hat 14 Tage Zeit, es unter „Einladungen“ anzunehmen, und der bisherige Inhaber entscheidet, ob er als Leitung bleibt oder geht. Der Inhaber kann das Team nicht verlassen, ohne das Geschäft zu übertragen oder abzumelden, und will er sein Konto löschen, bringen wir ihn zuerst zu „Geschäft abmelden“. Verschwindet der Inhaber, wird sein Konto nicht automatisch wegen Inaktivität gelöscht, und jemand aus dem Team kann das Geschäft mit „Ist das dein Geschäft?“ unten auf der Geschäftsseite beanspruchen: Wir benachrichtigen den Inhaber, er hat 7 Tage zum Antworten, und die Klendar-Administration entscheidet.",
+   "v": "8698028597"
+  },
+  "huella": {
+   "q": "Kann ich Klendar mit Fingerabdruck oder Gesicht schützen?",
+   "a": "Ja, in der App, wenn dein Handy das eingerichtet hat: unter Konto → Einstellungen, im Bereich für Fingerabdruck oder Gesicht (mit seinem Namen: Face ID, Touch ID…). „Beim Öffnen der App“ fragt danach, wenn du Klendar öffnest und wenn du nach 5 Minuten zurückkommst: Du bleibst angemeldet, es verhindert nur, dass jemand anderes sie öffnet, und wenn es dich nicht erkennt, geht der Code deines Handys. „Beim Anmelden“ lässt dich dich nach dem Abmelden damit wieder anmelden, ohne E-Mail und Passwort einzutippen; wir speichern dein Passwort nicht. Auf der Website gibt es das nicht.",
+   "v": "ff23e58af4"
   }
  }
 }

@@ -90,7 +90,8 @@ ok('A-100: antes de cambiarla, cuántos negocios cambian',
 ok('A-98: aprobar antes de 7 días, dicho', admin.includes('owner_notice_pending:'));
 
 // ── Ayuda y diccionarios ────────────────────────────────────────────────────
-ok('Ayuda «¿Puede mi equipo validar códigos?» con «algo del momento»', lee('ayuda.py').includes('da «algo del momento» e invita empleados'));
+// P15: «e invita o quita empleados», como «¿Quién puede qué?» del panel.
+ok('Ayuda «¿Puede mi equipo validar códigos?» con «algo del momento»', lee('ayuda.py').includes('da «algo del momento» e invita'));
 const nuevas = JSON.parse(lee('tools/p07_textos.json'));
 for (const f of nuevas.panel) {
   const faltan = enTodos(f);

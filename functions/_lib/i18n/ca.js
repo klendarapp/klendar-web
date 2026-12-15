@@ -461,6 +461,7 @@ export default {
   "Jóvenes": "Joves",
   "Klendar aún no ha llegado aquí": "Klendar encara no ha arribat aquí",
   "Klendar es para mayores de 18": "Klendar és per a majors de 18 anys",
+  "Klendar es para mayores de 18. Solo te lo preguntamos esta vez y la respuesta se queda en este navegador.": "Klendar és per a majors de 18 anys. Només t'ho preguntem aquesta vegada i la resposta es queda en aquest navegador.",
   "Klendar ha retirado esta petición porque incumplía las Normas de la comunidad. Te hemos mandado un aviso con el motivo.": "Klendar ha retirat aquesta petició perquè incomplia les Normes de la comunitat. T'hem enviat un avís amb el motiu.",
   "Klendar ha retirado este sorteo porque incumplía las Normas de la comunidad. No se sorteará.": "Klendar ha retirat aquest sorteig perquè incomplia les Normes de la comunitat. No se sortejarà.",
   "Klendar la ha destacado unos días, sin cobrar al negocio.": "Klendar l'ha destacada uns dies, sense cobrar al negoci.",

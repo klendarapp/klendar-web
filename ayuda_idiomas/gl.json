@@ -124,8 +124,8 @@
   },
   "notificaciones": {
    "q": "Non recibo notificacións",
-   "a": "Revisa Conta → Axustes → Notificacións e os permisos de notificacións do sistema. «Preto de ti» só avisa de ofertas dentro do radio escollido e como máximo 3 veces ao día.",
-   "v": "ed73a472ad"
+   "a": "Revisa Conta → Axustes → Notificacións e os permisos de notificacións do sistema. Aí escolles que che chega: «Dos teus favoritos», «Dos teus amigos», «Ofertas preto de ti» (vén apagado; escolles a distancia e chéganche como moito 3 ao día, xunto con «Avísame se…») e as túas «Horas de silencio».",
+   "v": "3b29a748ba"
   },
   "avisame-hay-sitio": {
    "q": "Que é «Avísame cando haxa sitio»?",
@@ -134,8 +134,8 @@
   },
   "que-tal": {
    "q": "Por que me chega «Que tal?»?",
-   "a": "Ao día seguinte de usar algo nun local preguntámosche se queres facer unha recensión; se xa tes unha recensión antiga, se queres actualizala. É opcional («Agora non») e non insistimos. Apágase en Axustes → Notificacións.",
-   "v": "81a363535d"
+   "a": "Ao día seguinte de usar algo nun local preguntámosche se queres facer unha recensión; se xa tes unha recensión antiga, se queres actualizala. É opcional («Agora non») e non insistimos. Apágase en Axustes → Notificacións. Nos sitios delicados (saúde, por exemplo) non o preguntamos.",
+   "v": "de8adcf368"
   },
   "no-puedo-entrar": {
    "q": "Non podo entrar na miña conta",
@@ -164,8 +164,8 @@
   },
   "borrar-cuenta": {
    "q": "Como borro a miña conta?",
-   "a": "Desde Conta → Axustes → Eliminar a miña conta, na app ou en «A túa conta» da web. Bórrase todo o teu. Tamén podes pedilo por correo: <a href=\"/eliminar-cuenta\">como facelo</a>.",
-   "v": "8f6754297c"
+   "a": "Desde Conta → Axustes → Eliminar a miña conta, na app ou en «A túa conta» da web. Bórrase todo o teu. Tamén podes pedilo por correo: <a href=\"/eliminar-cuenta\">como facelo</a>. Antes pedímosche que confirmes que es ti. Se es propietario dun negocio, primeiro tes que dalo de baixa ou traspasalo: levámoste a «Dar de baixa o negocio». Ao borrala anulamos as túas reservas e códigos sen usar. Se tiñas unha sanción ou un bloqueo por «Non veu», gardamos só unha pegada cifrada do teu correo ou teléfono mentres dure, para que non se salte creando outra conta.",
+   "v": "b5cb38e4ae"
   },
   "algo-que-no-deberia": {
    "q": "Vin algo que non debería estar aí",
@@ -174,8 +174,8 @@
   },
   "contenido-ilegal": {
    "q": "Denunciar contido ilegal",
-   "a": "Se ves algo ilegal ou que incumpre as <a href=\"/normas\">Normas da comunidade</a>, toca «Denunciar» nese negocio, publicación, recensión ou novidade, ou usa o <a href=\"/cuenta/denunciar\">formulario de denuncias</a> (tamén no pé de cada páxina: «Denunciar contido ilegal»). Non fai falta ter conta. Confirmámosche que a recibimos e contámosche que decidimos e por que. Se alguén está en perigo agora mesmo, chama ao 112.",
-   "v": "f01d8e7f0e"
+   "a": "Se ves algo ilegal ou que incumpre as <a href=\"/normas\">Normas da comunidade</a>, toca «Denunciar» nese negocio, publicación, recensión ou novidade, ou usa o <a href=\"/cuenta/denunciar\">formulario de denuncias</a> (tamén no pé de cada páxina: «Denunciar contido ilegal»). Non fai falta ter conta. Confirmámosche que a recibimos e contámosche que decidimos e por que. Se alguén está en perigo agora mesmo, chama ao 112. As túas denuncias e en que quedaron velas en Axustes → «Privacidade e datos» → «As túas denuncias».",
+   "v": "20926c7f27"
   },
   "oferta-no-respetada": {
    "q": "Un negocio non respectou a súa oferta",
@@ -189,8 +189,8 @@
   },
   "ya-no-lo-quiero": {
    "q": "Xa non quero o código, como o anulo?",
-   "a": "Na pantalla do código (desde Os teus códigos, na app ou na web), debaixo do código, toca «Xa non o quero». Deixa de valer e non gasta o teu uso: podes volver pedilo mentres a oferta siga e che queden usos. Pasa a «Pasados» como «Anulado». Se é unha reserva, o botón é «Xa non vou: anular a reserva», e as túas prazas quedan libres para outra persoa.",
-   "v": "07882eb4f4"
+   "a": "Na pantalla do código (desde Os teus códigos, na app ou na web), debaixo do código, toca «Xa non o quero». Deixa de valer e non gasta o teu uso: podes volver pedilo mentres a oferta siga e che queden usos. Pasa a «Pasados» como «Anulado». Se é unha reserva, o botón é «Xa non vou: anular a reserva», e as túas prazas quedan libres para outra persoa. Se reservaches varias prazas e só sobra algunha, toca «Unha praza menos».",
+   "v": "a33053c3c8"
   },
   "ya-la-canjeaste": {
    "q": "Que significa «Xa a canxeaches»?",
@@ -204,13 +204,13 @@
   },
   "sellos-y-bonos": {
    "q": "Como funcionan os selos e os bonos?",
-   "a": "Os selos, como as tarxetas de cartón: nun sitio con tarxeta, cada canxe (ou cada visita co QR do local, se o ten) suma un selo e, ao completala, tocas «Pedir o premio» e ensinas o código. Tes as tarxetas en Conta → «Tarxetas e bonos». Os bonos («10 cafés», «5 clases») mércalos e págalos no local: o negocio cárgacho escaneando «O teu QR de cliente» (en Tarxetas e bonos) e descóntache un uso cada vez que o ensinas. Klendar só leva a conta: o bono véndeo e cúmpreo o negocio. Os avisos, en Axustes → Notificacións («Selos e premios» e «Os teus bonos»).",
-   "v": "168be42c4b"
+   "a": "Os selos, como as tarxetas de cartón: nun sitio con tarxeta, cada canxe (ou cada visita co QR do local, se o ten) suma un selo e, ao completala, tocas «Pedir o premio» e ensinas o código. Tes as tarxetas en Conta → «Tarxetas e bonos». Os bonos («10 cafés», «5 clases») mércalos e págalos no local: o negocio cárgacho escaneando «O teu QR de cliente» (en Tarxetas e bonos) e descóntache un uso cada vez que o ensinas. Klendar só leva a conta: o bono véndeo e cúmpreo o negocio. Os avisos, en Axustes → Notificacións («Selos e premios» e «Os teus bonos»). Cada tarxeta suma como moito un selo ao día (o día vai das 6:00 ás 6:00).",
+   "v": "8c825d2ef2"
   },
   "regalo-cumpleanos": {
    "q": "Hai agasallo de aniversario?",
-   "a": "Se un negocio que tes en favoritos o ofrece, si: o día do teu aniversario, a partir das 9:00, chégache un aviso e un código de agasallo, que tes en Os teus códigos → «Agasallos e premios» e ensinas no local. Un ao ano por negocio, e vale os días que diga o negocio. Fai falta ter a túa data de nacemento no perfil e o negocio en favoritos desde antes dese día. Se apagas «Agasallo de aniversario» en Axustes → Notificacións, non che chega.",
-   "v": "76b9704f47"
+   "a": "Se un negocio que tes en favoritos o ofrece, si: o día do teu aniversario, a partir das 9:00, chégache un aviso e un código de agasallo, que tes en Os teus códigos → «Agasallos e premios» e ensinas no local. Un ao ano por negocio, e vale os días que diga o negocio. Fai falta ter a túa data de nacemento no perfil e o negocio en favoritos desde antes dese día. Vén apagado: preguntámoscho ao gardar o teu primeiro favorito, e cámbialo en Axustes → Notificacións → «Dos teus favoritos» → «Agasallo de aniversario».",
+   "v": "51ca8f8d2d"
   },
   "alta-negocio": {
    "q": "Son un negocio, como me dou de alta?",
@@ -250,18 +250,18 @@
   },
   "validar-codigos": {
    "q": "Como valido un código?",
-   "a": "En «Validar códigos», coa cámara do móbil ou escribindo o código (tamén no panel web, coa cámara do ordenador). O aforo baixa automaticamente.",
-   "v": "4c35bf7829"
+   "a": "En «Validar códigos», coa cámara do móbil ou escribindo o código (tamén no panel web, coa cámara do ordenador). O aforo baixa automaticamente. Se o código é doutro día, sae «É para outro día.» e podes tocar «Validar igualmente». Se cun código de varias prazas entran menos, toca «Entran menos»: os demais poden entrar despois co mesmo código.",
+   "v": "ef340e62e4"
   },
   "equipo": {
    "q": "Pode o meu equipo validar códigos?",
-   "a": "Si. En «Equipo» invitas a quen estea na barra: como empregado valida códigos e bonos, dá selos e leva a cola, sen acceso ao demais; como encargado tamén publica, edita a ficha, dá «algo do momento» e invita empregados (aos encargados só os invita o propietario). Cada persoa acepta a invitación desde a súa conta.",
-   "v": "0e580f49cf"
+   "a": "Si. En «Equipo» invitas a quen traballa contigo, e cada persoa acepta a invitación desde a súa conta. Empregado: valida códigos e bonos, dá selos e usos de bono (tamén con «Dar no momento»), leva a cola, as encargas e a porta, e ve as cifras (sen importes) e as recensións. Encargado: ademais publica, edita a ficha e as ferramentas, dá «algo do momento» e invita ou quita empregados. Propietario: todo, tamén o plan, os datos do negocio e os encargados.",
+   "v": "a242c58af1"
   },
   "cifras": {
    "q": "Como sei que funcionou?",
-   "a": "En «O meu negocio» › «Cifras» tes todo nunha pantalla: arriba, canto che trouxo Klendar, as visitas e os clientes novos e os que repiten; debaixo, cada publicación (coa súa comparación coas da túa zona), de onde vén a túa xente e os canxes validados, exportables para o teu xestor. Se alguén comparte a túa publicación nas súas historias ou no seu estado de WhatsApp, verás cantas visitas chegan desde aí.",
-   "v": "4eb5e55364"
+   "a": "En «O meu negocio» › «Cifras» tes todo nunha pantalla: arriba, canto che trouxo Klendar, as visitas e os clientes novos e os que repiten; debaixo, cada publicación (coa súa comparación coas da túa zona), de onde vén a túa xente e os canxes validados, exportables para o teu xestor. Se alguén comparte a túa publicación nas súas historias ou no seu estado de WhatsApp, verás cantas visitas chegan desde aí. Os días contan das 6:00 ás 6:00 e as semanas, desde o luns ás 6:00, na hora do teu negocio.",
+   "v": "19b7909eba"
   },
   "cuanto-te-ha-traido": {
    "q": "Que é «Canto che trouxo Klendar»?",
@@ -321,18 +321,18 @@
   },
   "deshacer-validacion": {
    "q": "Equivoqueime ao validar, pódese desfacer?",
-   "a": "Si, durante 10 minutos: debaixo do código recén validado ou en «Últimos validados», toca «Desfacer a validación» (tamén no <a href=\"/panel\">panel web</a>). O código volve valer (se a oferta xa rematou, queda caducado), deixa de contar nas túas cifras e quítanse o selo ou o cupón que dese. Pódese unha soa vez por código, e non se ese selo xa está nun premio pedido ou o cupón xa se usou. Pode facelo calquera do equipo que valida, e queda apuntado quen. Nos bonos, cada venda e cada uso tamén se desfán durante 10 minutos, e os selos postos de máis quítanse desde a tarxeta do cliente.",
-   "v": "ed08735fe5"
+   "a": "Si, durante 10 minutos: debaixo do código recén validado ou en «Últimos validados», toca «Desfacer a validación» (tamén no <a href=\"/panel\">panel web</a>). O código volve valer (se a oferta xa rematou, queda caducado), deixa de contar nas túas cifras e quítanse o selo ou o cupón que dese. Pódese unha soa vez por código, e non se ese selo xa está nun premio pedido ou o cupón xa se usou. Pode facelo calquera do equipo que valida, e queda apuntado quen. Nos bonos, cada venda e cada uso tamén se desfán durante 10 minutos, e os selos postos de máis quítanse desde a tarxeta do cliente. Tamén se desfán así, durante 10 minutos, o premio de selos, o agasallo de aniversario, os cupóns e as encargas recollidas (a encarga volve a «Lista»).",
+   "v": "7b307ddcdf"
   },
   "sellos-negocio": {
    "q": "Como funcionan os selos?",
-   "a": "En O meu negocio → «Tarxetas de selos» (tamén no <a href=\"/panel\">panel web</a>) creas ata 5 tarxetas, cada unha co seu nome, cantos selos fan falta e o seu premio, e escolles que dá selo: todas as publicacións, só ofertas, só eventos ou certas categorías ou publicacións. Cada canxe que validas suma un selo automaticamente e, se o activas, tamén cada visita co QR do cartel do local (unha ao día como moito). Ao completala, o cliente pide o premio e ensínache un código, que validas como calquera outro. O teu equipo pode poñer ou quitar selos a man (a quen xa canxeou algo aquí), e queda apuntado quen; cambiar a tarxeta, poñela a 0 ou entregar o premio sen código correspóndelle ao propietario ou a un encargado.",
-   "v": "2c4402c339"
+   "a": "En O meu negocio → «Tarxetas de selos» (tamén no <a href=\"/panel\">panel web</a>) creas ata 5 tarxetas, cada unha co seu nome, cantos selos fan falta e o seu premio, e escolles que dá selo: todas as publicacións, só ofertas, só eventos ou certas categorías ou publicacións. Cada canxe que validas suma un selo automaticamente e, se o activas, tamén cada visita co QR do cartel do local (unha ao día como moito). Ao completala, o cliente pide o premio e ensínache un código, que validas como calquera outro. O teu equipo pode poñer ou quitar selos a man (a quen xa canxeou algo aquí), e queda apuntado quen; cambiar a tarxeta, poñela a 0 ou entregar o premio sen código correspóndelle ao propietario ou a un encargado. Cada tarxeta dá como moito un selo ao día a cada persoa (o día vai das 6:00 ás 6:00, na hora do teu negocio). Nos sitios delicados (saúde, ONG…) non hai tarxetas de selos, bonos, cupóns nin agasallo de aniversario.",
+   "v": "8ba26ebcab"
   },
   "bonos-negocio": {
    "q": "Que é un bono?",
-   "a": "Un paquete de varios usos que vendes no teu local, como «10 cafés» ou «5 clases». Créalo en O meu negocio → «Bonos» (tamén no <a href=\"/panel\">panel web</a>) cos seus usos, a súa caducidade (ou sen caducidade) e as súas condicións. Cóbralo ti no local, coma sempre: Klendar non cobra nada e só leva a conta dos usos. Para cargalo ou descontar un uso, escanea con «Validar códigos» o QR de cliente da persoa (teno en Tarxetas e bonos). Se non podes escanealo (por exemplo, desde un ordenador sen cámara), usa «Dar no momento» → «Un uso dun bono»: a persoa escanea o teu QR e acéptao. Cada venda e cada uso pódense desfacer durante 10 minutos. Se pausas ou quitas un bono, deixa de venderse, pero os vendidos seguen valendo e tes que cumprilos.",
-   "v": "41b6b60171"
+   "a": "Un paquete de varios usos que vendes no teu local, como «10 cafés» ou «5 clases». Créalo en O meu negocio → «Bonos» (tamén no <a href=\"/panel\">panel web</a>) cos seus usos, a súa caducidade (ou sen caducidade) e as súas condicións. Cóbralo ti no local, coma sempre: Klendar non cobra nada e só leva a conta dos usos. Para cargalo ou descontar un uso, escanea con «Validar códigos» o QR de cliente da persoa (teno en Tarxetas e bonos). Se non podes escanealo (por exemplo, desde un ordenador sen cámara), usa «Dar no momento» → «Un uso dun bono»: a persoa escanea o teu QR e acéptao. Cada venda e cada uso pódense desfacer durante 10 minutos. Se pausas ou quitas un bono, deixa de venderse, pero os vendidos seguen valendo e tes que cumprilos. A caducidade vai de 3 a 36 meses (ou sen caducidade), e con «Vale en todos os meus locais» serve en calquera dos teus locais.",
+   "v": "e3fd78d314"
   },
   "cupon-proxima-visita": {
    "q": "Que é o cupón para a próxima visita?",
@@ -372,14 +372,14 @@
   },
   "cerrar-unos-dias": {
    "q": "Como pecho hoxe ou uns días (vacacións, festivos, obras)?",
-   "a": "Se hoxe non abres, en Hoxe preme «Hoxe non abro»: o de hoxe deixa de saír, a túa ficha pon «Pechado · abre…» e mañá todo volve saír só. Para vacacións, festivos ou obras, en A túa ficha → Horario → «Días pechados» (tamén no <a href=\"/panel\">panel web</a>): eses días non saes como aberto nin saen as túas ofertas e eventos deses días; os doutros días seguen saíndo. Se tes eventos con reservas eses días, preguntámosche se os cancelas e avisamos. Con «Días pechados» págase igual; se gardas 30 días seguidos ou máis, propoñémosche «Pausar o meu plan», en «O teu plan»: non pagas mentres, pero a túa ficha deixa de saír ata que volvas.",
-   "v": "ad7be03eb3",
-   "a_app": "Se hoxe non abres, en Hoxe preme «Hoxe non abro»: o de hoxe deixa de saír, a túa ficha pon «Pechado · abre…» e mañá todo volve saír só. Para vacacións, festivos ou obras, en A túa ficha → Horario → «Días pechados» (tamén no <a href=\"/panel\">panel web</a>): eses días non saes como aberto nin saen as túas ofertas e eventos deses días; os doutros días seguen saíndo. Se tes eventos con reservas eses días, preguntámosche se os cancelas e avisamos. Con «Días pechados» págase igual; se gardas 30 días seguidos ou máis, propoñémosche «Pausar o meu plan»: non pagas mentres, pero a túa ficha deixa de saír ata que volvas."
+   "a": "Se hoxe non abres, en Hoxe preme «Hoxe non abro»: o de hoxe deixa de saír, a túa ficha pon «Pechado · abre…» e mañá todo volve saír só. Para vacacións, festivos ou obras, en A túa ficha → Horario → «Días pechados» (tamén no <a href=\"/panel\">panel web</a>): eses días non saes como aberto nin saen as túas ofertas e eventos deses días; os doutros días seguen saíndo. Se tes eventos con reservas eses días, preguntámosche se os cancelas e avisamos. Con «Días pechados» págase igual; se gardas 30 días seguidos ou máis, propoñémosche «Pausar o meu plan», en «O teu plan»: non pagas mentres, pero a túa ficha deixa de saír ata que volvas. «Hoxe non abro» dura ata as 6:00 da mañá seguinte, na hora do teu negocio.",
+   "v": "090c4faafa",
+   "a_app": "Se hoxe non abres, en Hoxe preme «Hoxe non abro»: o de hoxe deixa de saír, a túa ficha pon «Pechado · abre…» e mañá todo volve saír só. Para vacacións, festivos ou obras, en A túa ficha → Horario → «Días pechados» (tamén no <a href=\"/panel\">panel web</a>): eses días non saes como aberto nin saen as túas ofertas e eventos deses días; os doutros días seguen saíndo. Se tes eventos con reservas eses días, preguntámosche se os cancelas e avisamos. Con «Días pechados» págase igual; se gardas 30 días seguidos ou máis, propoñémosche «Pausar o meu plan»: non pagas mentres, pero a túa ficha deixa de saír ata que volvas. «Hoxe non abro» dura ata as 6:00 da mañá seguinte, na hora do teu negocio."
   },
   "no-fui": {
    "q": "Que pasa se reservo e non vou?",
-   "a": "Se non vas ir, anula a reserva desde o teu código («Xa non vou: anular a reserva»): a praza pasa a outra persoa. Se non vas e non a anulaches, conta como «Non veu», pero só nos eventos que che gardan a praza (non nos de «Por orde de chegada») e se o negocio validou a alguén na porta: se non escaneou a ninguén, non conta. Con 4 «Non veu» en 60 días, non podes reservar nin apuntarte a listas de espera durante 30 días; avisámoste ao terceiro. O que xa tiñas reservado segue en pé. Se fuches, abre «Reservas ás que non fuches» (desde o aviso ou con «Ver cales») e preme «Si fun: pedir que o revisen»: mírao unha persoa en menos de 72 horas e, mentres, non conta. As encargas e as colas non contan.",
-   "v": "0d8b4906d0"
+   "a": "Se non vas ir, anula a reserva desde o teu código («Xa non vou: anular a reserva»): a praza pasa a outra persoa. Se non vas e non a anulaches, conta como «Non veu», pero só nos eventos que che gardan a praza (non nos de «Por orde de chegada») e se o negocio validou a alguén na porta: se non escaneou a ninguén, non conta. Con 4 «Non veu» en 60 días, non podes reservar nin apuntarte a listas de espera durante 30 días; avisámoste ao terceiro. O que xa tiñas reservado segue en pé. Se fuches, abre «Reservas ás que non fuches» (desde o aviso ou con «Ver cales») e preme «Si fun: pedir que o revisen»: mírao unha persoa en menos de 72 horas e, mentres, non conta. As encargas e as colas non contan. Borrar a conta non quita o bloqueo: volve se te rexistras outra vez co mesmo correo ou teléfono.",
+   "v": "05be9e999b"
   },
   "ya-tengo-entrada": {
    "q": "Podo gardar en Klendar unha entrada que comprei fóra?",
@@ -405,6 +405,91 @@
    "q": "Como funciona o programa de puntos?",
    "a": "En O meu negocio → Fidelizar → «Puntos» (tamén no <a href=\"/panel\">panel web</a>) escolles unha forma de dar puntos: por euro gastado (ao validar, o prezo da oferta polas prazas; se apuntas o importe do tíquet, conta o tíquet), por visita (un canxe ou o QR do local, unha ao día) ou por reserva á que vai. Decides cantos, se caducan, un tope por persoa e día (o que pase apróbalo ti) e os premios. Ao canxear, a persoa amósache un código que validas coma calquera outro e ves cantos puntos ten. Tamén podes dar puntos sen código con «Dar no momento». O teu equipo non suma puntos. Se o apagas ou cambias a forma, quen teña puntos ten 3 meses para usalos e avisámolo.",
    "v": "b365e21b31"
+  },
+  "encargos": {
+   "q": "Como fago unha encarga?",
+   "a": "Se o negocio ten encargas, na súa ficha toca «Facer unha encarga»: escolles que e cantos, o día e a franxa de recollida, e tocas «Encargar». Tela en Os teus códigos e avisámoste cando o negocio a acepta, a rexeita ou a ten lista. Págase no local ao recollela: o prezo de Klendar é orientativo. Na nota non poñas datos de saúde; para os alérxenos, mira os de cada produto ou fala co negocio.",
+   "v": "84440af29f"
+  },
+  "encargo-anular": {
+   "q": "Podo anular unha encarga? Que significa «Sen confirmar» ou «Non recollida»?",
+   "a": "Podes anulala con «Anular a encarga» ata o prazo que pon cada produto; despois, fala co negocio. Se o negocio aínda non a aceptou cando se achega a recollida, avisámoste de que segue sen confirmar; se pasa a franxa sen aceptala, queda como «Sen confirmar». «Non recollida» é unha encarga aceptada que ninguén recolleu. As encargas non contan para os «Non veu» das reservas, e a nota e o teu teléfono bórranse 7 días despois da recollida.",
+   "v": "224ae77946"
+  },
+  "lista-de-espera": {
+   "q": "Como funciona a lista de espera?",
+   "a": "Se non quedan prazas, toca «Apuntarme á lista de espera» e di cantos sodes: ves o teu posto e avisámoste só cando haxa sitio para todos. Desde o aviso tes un anaco para «Coller a miña praza» (30 minutos nunha oferta e 2 horas nun evento); se non a colles, pasa ao seguinte. Avisámoste como moito dúas veces; despois saes da lista. Para irte, «Saír da lista de espera».",
+   "v": "41e34bff92"
+  },
+  "varias-plazas": {
+   "q": "Reservei para varios: e se ao final somos menos?",
+   "a": "Con «Unha praza menos», no teu código, soltas unha praza (a última non: para iso está «Xa non vou») e pasa a quen agarda; non se pode desfacer. Se na porta entrades menos, o negocio marca «Entran menos» e os demais entran despois co mesmo código; se xa non veñen, toca «Os demais non veñen». Para convidar a un amigo a unha das túas prazas, ao convidalo activa «Xa teño praza para ti»: entra co teu código.",
+   "v": "017e10e100"
+  },
+  "precio-del-codigo": {
+   "q": "Conseguín o código e o negocio cambiou o prezo: cal pago?",
+   "a": "O menor dos dous. Se o prezo sobe despois de conseguir o código, mantés o de cando o conseguiches (pono na pantalla do código); se baixa, vale o de hoxe. Se pides outro código porque o teu caducou, conta o prezo dese momento.",
+   "v": "6ba491cf06"
+  },
+  "resenas": {
+   "q": "Como escribo, cambio ou borro unha recensión?",
+   "a": "Na ficha do negocio, lapela Recensións, «Escribir unha recensión» (coa túa conta). Se estiveches alí con Klendar (un canxe, unha encarga recollida, un bono, un selo…), sae como «Cliente verificado». Podes engadir ata 6 fotos ou vídeos e escribir ata 10 recensións ao día; se a túa conta ten menos de 7 días e non estiveches alí, a túa sae cando a conta os cumpre. Nos sitios delicados (saúde, por exemplo) sae como «Persoa usuaria», sen o teu nome. Cámbiaas ou bórraas en Conta → «As túas recensións» (na web, en «A túa conta»). O propietario ou un encargado poden responder, e se entras no equipo dese negocio, a túa recensión deixa de verse mentres esteas nel.",
+   "v": "7e281268ec"
+  },
+  "amigos": {
+   "q": "Como engado amigos e que ven de min?",
+   "a": "En Conta → «Amigos» tes a túa ligazón e o teu QR: quen os abre engádete (non hai buscador). Se activas «Que os meus amigos vexan os meus plans», ven a que vas (un «Vou», unha praza reservada ou un código) e cantos plans fixestes xuntos, e en Descubre podes filtrar por «Van os meus amigos». Cámbiao aí ou en Axustes. «Quitar dos teus amigos» non o avisa, e «Cambiar a ligazón» deixa sen valor a anterior.",
+   "v": "72f5788f5c"
+  },
+  "favoritos": {
+   "q": "Para que serven os favoritos?",
+   "a": "Con «Engadir a favoritos», na ficha dun negocio, tes ese negocio á man en Conta → «Favoritos» e avisámoste cando publica algo novo. As mensaxes do negocio e o seu agasallo de aniversario só che chegan se dis que si (preguntámoscho ao gardar o teu primeiro favorito, coas caixas sen marcar). Todo se cambia en Axustes → Notificacións → «Dos teus favoritos».",
+   "v": "e65879691b"
+  },
+  "avisame-si": {
+   "q": "Que é «Avísame se…»?",
+   "a": "Avisos do que buscas: en Conta → «Avísame se…» (na web, en «A túa conta») creas ata 10, con filtros (que, ofertas ou eventos, a que distancia, prezo máximo) ou con palabras. Chegan como moito 3 notificacións ao día, contando as de «Ofertas preto de ti». Cada aviso ten o seu interruptor para poñelo en pausa, e bórrase desde aí.",
+   "v": "5d5a1b9f07"
+  },
+  "widgets": {
+   "q": "Hai widgets de Klendar?",
+   "a": "Si. En Android, «Preto de ti agora» (ofertas que rematan preto) e «Os teus plans de hoxe» (os teus plans e a conta atrás do teu próximo código). No iPhone, «Os teus plans de hoxe» e, na pantalla de bloqueo, «O teu próximo plan». Engádense desde a pantalla de inicio do móbil, como calquera widget. Nunca amosan o código: para iso abre a app.",
+   "v": "c27010d579"
+  },
+  "sancion": {
+   "q": "Suspendéronme a conta: que podo facer?",
+   "a": "En Conta verás ata cando e por que. Mentres dura non podes reservar, canxear, publicar, recensionar nin denunciar, pero o que xa tiñas reservado segue en pé, e ese día a conta volve funcionar soa. Se cres que é un erro, toca «Pedir revisión» (tes 6 meses) e míraa unha persoa. Se a conta se pecha, podes seguir entrando para descargar os teus datos ou eliminala. Eliminar a conta non borra a sanción: volve se te rexistras outra vez co mesmo correo.",
+   "v": "d679496329"
+  },
+  "edad-18": {
+   "q": "Por que me pide a idade?",
+   "a": "Klendar é só para maiores de 18 anos. Sen conta preguntámoscho unha vez e a resposta queda nese móbil ou navegador; ao crear a conta pedímosche a data de nacemento. Se te equivocaches ao responder, toca «Equivocácheste?» e escribe a túa data. Unha vez gardada na túa conta non se pode cambiar desde a app: escríbenos a info@klendar.app.",
+   "v": "c37806269c"
+  },
+  "idioma": {
+   "q": "Como cambio o idioma?",
+   "a": "En Conta → Axustes → «Idioma» (na web, en «A túa conta» → Axustes). Klendar está en castelán, inglés, catalán, galego, éuscaro, francés, alemán e italiano, e o idioma que escollas vale tamén para as notificacións e os correos. O que escriben os negocios sae como o escribiron: toca «Traducir» ou activa «Traducir sempre automaticamente» en Axustes.",
+   "v": "9f122664dd"
+  },
+  "terminos-actualizados": {
+   "q": "Sáeme «Actualizamos os termos e a privacidade»",
+   "a": "Cando cambian os Termos ou a Política de privacidade amosámosche un resumo do que cambia e, para seguir usando a túa conta, tocas «Aceptar e seguir». Se non estás de acordo, podes pechar a sesión (o que tes reservado segue en pé e volveremos preguntarcho ao entrar), descargar os teus datos ou eliminar a túa conta. Se o cambio ten data, avisámoste antes.",
+   "v": "8f673bc770"
+  },
+  "socios": {
+   "q": "Somos varios socios: podemos ser todos propietarios?",
+   "a": "Non: cada negocio ten un só propietario. Os demais socios entran no equipo como encargados, e un encargado pode facer case todo: publicar, editar a ficha, validar, ver as cifras e convidar empregados. Só o propietario leva o plan do negocio, nomea ou quita encargados e dá de baixa ou traspasa o negocio. Se o propietario cambia, traspásase (mira «Se o propietario o deixa»).",
+   "v": "9d954116a0"
+  },
+  "dueno-lo-deja": {
+   "q": "Se o propietario o deixa",
+   "a": "O propietario pode traspasar o negocio a alguén do equipo en «Dar de baixa o negocio» → «Traspasar o negocio»: esa persoa ten 14 días para aceptalo en «Invitacións» e o anterior escolle se segue de encargado ou sae. O propietario non pode saír do equipo sen traspasalo ou dalo de baixa, e se quere eliminar a súa conta, primeiro levámolo a «Dar de baixa o negocio». Se o propietario desaparece, a súa conta non se borra soa por inactividade, e alguén do equipo pode pedir a propiedade con «É o teu negocio?», ao final da ficha do negocio: avisamos ao propietario, que ten 7 días para contestar, e decide a administración de Klendar.",
+   "v": "8698028597"
+  },
+  "huella": {
+   "q": "Podo protexer Klendar coa pegada ou a cara?",
+   "a": "Si, na app, se o teu móbil a ten configurada: en Conta → Axustes, no apartado da pegada ou a cara (co seu nome: Face ID, Touch ID…). «Ao abrir a app» pídea ao abrir Klendar e ao volver despois de 5 minutos fóra: a sesión segue aberta, só evita que a abra outra persoa, e se non te recoñece vale o código do móbil. «Ao entrar» déixache volver entrar con ela despois de pechar a sesión, sen escribir o teu correo e o teu contrasinal; non gardamos o teu contrasinal. Na web non está.",
+   "v": "ff23e58af4"
   }
  }
 }

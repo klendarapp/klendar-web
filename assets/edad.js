@@ -27,6 +27,7 @@
     return false;
   }
   function tapa() {
+    sinInert();
     if (pregunta) pregunta.hidden = true;
     if (!fuera) return;
     // Encima de todo y a toda la pantalla (sin tocar public.css ni su ?v=).
@@ -34,6 +35,7 @@
     var caja = fuera.querySelector('.edad-fuera-caja');
     if (caja) caja.style.cssText = 'max-width:440px;width:100%;display:flex;flex-direction:column;gap:14px';
     fuera.hidden = false;
+    aisla(fuera);
     document.documentElement.classList.add('edad-tapada');
     document.documentElement.style.overflow = 'hidden';
     var t = fuera.querySelector('h2');
@@ -41,7 +43,8 @@
   }
   function entra() {
     guarda('1');
-    if (pregunta) { pregunta.hidden = true; pregunta.style.cssText = ''; }
+    sinInert();
+    if (pregunta) { pregunta.hidden = true; pregunta.style.cssText = ''; pregunta.removeAttribute('role'); pregunta.removeAttribute('aria-modal'); }
     if (fuera) { fuera.hidden = true; fuera.style.cssText = ''; }
     document.documentElement.classList.remove('edad-tapada');
     document.documentElement.style.overflow = '';
@@ -57,10 +60,55 @@
     return a;
   }
 
+  // A-52 (Iván, 11-12): a las personas, como en la app, la pregunta tapa la
+  // página hasta contestar. A los buscadores (y a los navegadores manejados
+  // por un programa: vistas previas de enlaces, pruebas), la tarjeta de abajo,
+  // que no tapa nada: la página se lee entera.
+  function persona() {
+    try {
+      if (navigator.webdriver) return false;
+      return !/bot|crawl|spider|slurp|mediapartners|facebookexternalhit|facebot|embedly|preview|whatsapp|telegram|discord|pinterest|lighthouse|inspectiontool|headless/i
+        .test(navigator.userAgent || '');
+    } catch (e) { return false; }
+  }
+  function tapaPregunta() {
+    var texto = pregunta.querySelector('[data-edad-texto]');
+    if (texto) texto.hidden = false;
+    pregunta.setAttribute('role', 'dialog');
+    pregunta.setAttribute('aria-modal', 'true');
+    pregunta.style.cssText = 'position:fixed;inset:0;z-index:1000;overflow:auto;background:var(--surface,#fff);color:var(--ink,#111);'
+      + 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;'
+      + 'margin:0;border-radius:0;box-shadow:none;max-width:none';
+    var q = pregunta.querySelector('strong');
+    if (q) q.style.cssText = 'font-size:1.5rem;line-height:1.25;max-width:440px';
+    if (texto) texto.style.cssText = 'margin:0;max-width:440px';
+    pregunta.querySelectorAll('button').forEach(function (b) { b.style.cssText = 'width:100%;max-width:360px;min-height:48px'; });
+    pregunta.hidden = false;
+    document.documentElement.classList.add('edad-tapada');
+    document.documentElement.style.overflow = 'hidden';
+    aisla(pregunta);
+    var si = pregunta.querySelector('[data-edad-si]');
+    if (si) si.focus();
+  }
+  // Lo de detrás de lo que tapa no se alcanza con el tabulador ni con el lector.
+  function aisla(capa) {
+    var main = document.getElementById('contenido');
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el !== main && !el.contains(capa) && el.tagName !== 'SCRIPT') el.setAttribute('inert', '');
+    });
+    if (main) Array.prototype.forEach.call(main.children, function (el) {
+      if (el !== capa && el.tagName !== 'SCRIPT') el.setAttribute('inert', '');
+    });
+  }
+  function sinInert() {
+    document.querySelectorAll('[inert]').forEach(function (el) { el.removeAttribute('inert'); });
+  }
+
   var v = cookie();
   if (v === '1') return;
   if (conSesion()) { guarda('1'); return; }
   if (v === '0') tapa();
+  else if (pregunta && persona()) tapaPregunta();
   else if (pregunta) {
     // Flota abajo, encima de lo que esté fijo abajo (las pestañas, el botón
     // principal de la ficha, la franja «Sin conexión a internet»…): sale

@@ -140,7 +140,8 @@ PAGES.fidelizar = async (v) => {
     // encargado): «Puedes mandar uno ahora» le decía lo contrario.
     estado: !edit ? bi('Lo manda el propietario o un encargado.', 'The owner or a manager sends it.')
       : o ? (prox ? bi(`Podrás mandar otro el ${prox}`, `You can send another on ${prox}`) : bi('Puedes mandar uno ahora', 'You can send one now')) : '',
-    on: !!prox,
+    // C74 (P15): el tic verde, cuando se puede mandar uno ahora (y quien lo ve puede mandarlo).
+    on: !!(edit && o && !prox),
     boton: edit ? bi('Abrir', 'Open') : '',
     href: '/panel/mensajes',
   })}
@@ -245,14 +246,15 @@ PAGES.cupon = async (v) => {
   $$('[name=kind]', v).forEach((r) => r.addEventListener('change', pinta));
   pinta();
   if (!edita) return;
-  f.onsubmit = async (e) => {
-    e.preventDefault();
+  // C71 (P15): el interruptor guarda al tocarlo, como «Habituales» y la app;
+  // si no se puede guardar, vuelve como estaba.
+  const guarda = async () => {
     const err = $('#cupErr', v);
     err.textContent = '';
     const activo = f.elements.activo.checked;
     const regalo = f.elements.regalo.value.replace(/\s+/g, ' ').trim();
     // Las mismas reglas que la base.
-    if (tipo() === 'gift' && (activo || regalo) && (regalo.length < 3 || regalo.length > 80)) { err.textContent = fielError('gift_length'); return; }
+    if (tipo() === 'gift' && (activo || regalo) && (regalo.length < 3 || regalo.length > 80)) { err.textContent = fielError('gift_length'); return false; }
     try {
       const r = await fielRpc('save_visit_coupon', {
         p_business: BIZ.id, p_enabled: activo, p_kind: tipo(),
@@ -265,8 +267,17 @@ PAGES.cupon = async (v) => {
       const linea = $('.qv-estado-linea', v);
       if (linea) linea.innerHTML = qvEtiqueta(activo ? 'live' : 'paused');
       toast(bi('Cupón guardado', 'Coupon saved'));
-    } catch (x) { err.textContent = x.message; }
+      return true;
+    } catch (x) { err.textContent = x.message; return false; }
   };
+  f.onsubmit = (e) => { e.preventDefault(); guarda(); };
+  f.elements.activo.addEventListener('change', async () => {
+    const caja = f.elements.activo;
+    caja.disabled = true;
+    const ok = await guarda();
+    caja.disabled = false;
+    if (!ok) caja.checked = !caja.checked;
+  });
 };
 
 PAGES.habituales = async (v) => {

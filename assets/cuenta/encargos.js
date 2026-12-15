@@ -221,7 +221,11 @@ RUTAS.encargar = async ([negocio], params) => {
     try {
       const r = await llamar('preorder_days', { p_item: st.item.id, p_quantity: st.qty });
       st.days = r.days || [];
-    } catch { st.days = []; }
+      st.diasFallo = false;
+    } catch {
+      // C60: sin red (o si falla), decirlo y dejar reintentar; no «no quedan días».
+      st.days = []; st.diasFallo = true;
+    }
   };
   const franja = () => ((st.days || []).find((d) => d.day === st.day)?.slots || []).find((s) => s.start === st.slot);
   const cargaEncaja = async () => {
@@ -296,7 +300,10 @@ RUTAS.encargar = async ([negocio], params) => {
         ${pasoHtml(st.qty, Math.min(20, i.daily_max || 20), 'data-qty')}
         ${opcionesHtml(i, st.opts, 'data-op')}
         <h2 class="seccion-t">${esc(L('Día de recogida', 'Pick-up day'))}</h2>
-        ${st.days == null ? '<p class="muted">…</p>' : !st.days.length
+        ${st.days == null ? '<p class="muted">…</p>' : st.diasFallo
+    ? `<p class="muted" role="alert">${esc(L('No hemos podido cargar los días. Revisa tu conexión.', 'We couldn’t load the days. Check your connection.'))}</p>
+      <p><button type="button" class="pill" id="encargoDiasOtraVez">${esc(L('Reintentar', 'Retry'))}</button></p>`
+    : !st.days.length
     ? `<p class="muted">${esc(L('Ahora no quedan días con hueco. Prueba con menos o más adelante.', 'No days with room right now. Try fewer or later on.'))}</p>`
     : `<p class="chips">${st.days.slice(0, 60).map((d) => `<button type="button" class="pill${d.day === st.day ? ' accent' : ''}" data-dia="${esc(d.day)}" aria-pressed="${d.day === st.day}">${esc(encargoDia(d.day))}</button>`).join(' ')}</p>`}
         ${dia ? `<h2 class="seccion-t">${esc(L('Franja', 'Time slot'))}</h2>
@@ -329,6 +336,7 @@ RUTAS.encargar = async ([negocio], params) => {
       };
     });
     $$('[data-op]').forEach((b) => { b.onclick = () => { st.opts[b.dataset.op] = b.dataset.val; repinta(); }; });
+    $('#encargoDiasOtraVez')?.addEventListener('click', async () => { await cargaDias(false); repinta(); });
     $$('[data-dia]').forEach((b) => {
       b.onclick = async () => {
         if (b.dataset.dia === st.day) return;

@@ -461,6 +461,7 @@ export default {
   "Jóvenes": "Gazteak",
   "Klendar aún no ha llegado aquí": "Klendar ez da oraindik hona iritsi",
   "Klendar es para mayores de 18": "Klendar 18 urtetik gorakoentzat da",
+  "Klendar es para mayores de 18. Solo te lo preguntamos esta vez y la respuesta se queda en este navegador.": "Klendar 18 urtetik gorakoentzat da. Behin bakarrik galdetzen dizugu, eta erantzuna nabigatzaile honetan geratzen da.",
   "Klendar ha retirado esta petición porque incumplía las Normas de la comunidad. Te hemos mandado un aviso con el motivo.": "Klendarrek eskaera hau kendu du, Komunitatearen arauak urratzen zituelako. Arrazoia duen abisu bat bidali dizugu.",
   "Klendar ha retirado este sorteo porque incumplía las Normas de la comunidad. No se sorteará.": "Klendarrek zozketa hau kendu du, Komunitatearen arauak urratzen zituelako. Ez da zozketatuko.",
   "Klendar la ha destacado unos días, sin cobrar al negocio.": "Klendarrek egun batzuetarako nabarmendu du, negozioari ezer kobratu gabe.",

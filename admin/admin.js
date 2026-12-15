@@ -5550,7 +5550,7 @@ async function pideMensajeMant(mt, encender) {
   const campo = ([l, es, ing]) => ({ name: `m_${l}`, label: en ? ing : es, type: 'textarea', required: true, value: m[l] });
   const r = await modal({
     title: encender ? (en ? 'Turn on maintenance mode' : 'Encender el modo mantenimiento') : (en ? 'Change the maintenance message' : 'Cambiar el mensaje de mantenimiento'),
-    warn: encender ? (en ? 'Everyone will see this message and <b>won’t be able to use the app</b> until you turn it off.' : 'Todo el mundo verá este mensaje y <b>no podrá usar la app</b> hasta que lo apagues.') : '',
+    warn: encender ? (en ? 'Everyone will see this message and <b>won’t be able to use the app</b> until you turn it off (they can still see their saved codes). The app notices when it is opened or brought back (old versions, only when opened).' : 'Todo el mundo verá este mensaje y <b>no podrá usar la app</b> hasta que lo apagues (sí podrá ver sus códigos guardados). La app se entera al abrirla o al volver a ella (las versiones de antes, solo al abrirla).') : '',
     intro: esc(en ? 'The message for people, in each language of the app. It comes with the usual one: change it if you want to say more (for example, until what time).' : 'El mensaje para la gente, en cada idioma de la app. Viene con el de siempre: cámbialo si quieres decir algo más (por ejemplo, hasta qué hora).'),
     fields: [
       ...MANT_IDIOMAS.slice(0, 2).map(campo),
@@ -5687,7 +5687,7 @@ PAGES.configuracion = async (v) => {
   mantBoton('mantEnciende', async () => { const val = await pideMensajeMant(mt, true); if (val) await save('maintenance', val); });
   mantBoton('mantMensaje', async () => { const val = await pideMensajeMant(mt, false); if (val) await save('maintenance', val); });
   mantBoton('mantApaga', async () => {
-    if (!await confirmDlg(I18N.lang === 'en' ? 'Turn off maintenance mode' : 'Apagar el modo mantenimiento', esc(I18N.lang === 'en' ? 'People will be able to use the app again straight away.' : 'La gente podrá volver a usar la app al momento.'), { submit: I18N.lang === 'en' ? 'Turn off' : 'Apagar' })) return;
+    if (!await confirmDlg(I18N.lang === 'en' ? 'Turn off maintenance mode' : 'Apagar el modo mantenimiento', esc(I18N.lang === 'en' ? 'People will be able to use the app again: the app checks again when it is opened or brought back, and every minute on the maintenance screen (old versions, when the app is reopened).' : 'La gente podrá volver a usar la app: la app lo vuelve a mirar al abrirla o volver a ella, y cada minuto en la pantalla de mantenimiento (las versiones de antes, al volver a abrir la app).'), { submit: I18N.lang === 'en' ? 'Turn off' : 'Apagar' })) return;
     await save('maintenance', { ...mt, enabled: false });
   });
   alGuardar($('#spf'), async (c) => { if (!await confirmDlg('Cambiar el envío de push', 'Si la dirección o la clave están mal, dejarán de llegar todas las notificaciones push.', { danger: true, submit: 'Guardar' })) return; // La base ya no da la clave (key_set) y, sin clave, guarda la que había. Mientras prod no tenga esa migración, la de antes (sp.key) se vuelve a mandar tal cual para no borrarla.
