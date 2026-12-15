@@ -76,7 +76,8 @@ ok('A-170: el icono de categoría con su inglés', admin.includes("'Icono (nombr
 ok('A-170: tipo de cuenta con motivo (y sin él en una base vieja)', admin.includes("p_type: r.type, p_reason: r.reason })") && admin.includes("await rpc('admin_set_user_type', { p_id: u.id, p_type: r.type });"));
 
 // ── Notificaciones ──────────────────────────────────────────────────────────
-ok('A-105: aviso de servicio o novedad', admin.includes('<option value="service">Aviso de servicio (a todos)</option><option value="news">Novedad (solo a quien acepta recibirlas)</option>'));
+// R2: la «Novedad» va solo a quien dio el permiso de las notificaciones (no basta el del correo).
+ok('A-105: aviso de servicio o novedad', admin.includes('<option value="service">Aviso de servicio (a todos)</option><option value="news">Novedad (solo a quien acepta recibirlas por notificación)</option>'));
 ok('A-105: una novedad no sale contra una base vieja (sin filtro de consentimiento)', admin.includes("if (kind !== 'service') throw new Error("));
 ok('A-105: todas las notificaciones a mano pasan por enviaAviso', !/rpc\('admin_send_notification', \{ p_audience/.test(admin) && (admin.match(/enviaAviso\(/g) || []).length >= 4);
 ok('A-105: la ruta, con la regla de la base', admin.includes("!/^\\/[A-Za-z0-9/_?=&.%:+,-]*$/.test(ruta) || ruta.includes('//')"));
