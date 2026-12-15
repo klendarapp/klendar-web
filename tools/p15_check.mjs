@@ -146,9 +146,12 @@ const OCHO = ['es', 'en', ...NUEVOS];
   ok('Ayuda «socios»: un propietario, los demás encargados', /un solo propietario/.test(socios('es')) && /encargados/.test(socios('es')));
   const deja = (ayuda.es.negocios.find((e) => e.id === 'dueno-lo-deja')?.a || []).map((x) => x.t).join('');
   ok('Ayuda «si el dueño lo deja»: traspaso con 14 días e Invitaciones', deja.includes('14 días') && deja.includes('Invitaciones'));
-  // Lo apagado no se presenta como disponible.
+  // Lo apagado no se presenta como disponible. «Ya tengo entrada» sale desde que se publican sus textos
+  // (ENTRADA_DESDE de ayuda.py: textos del 15-12, external_tickets encendido; RUNBOOK §4zzz-textos3).
   const todo = JSON.stringify(ayuda.es);
-  ok('Ayuda: sin «Ya tengo entrada» ni preguntas de salud al reservar', !/«Ya tengo entrada»/.test(todo) && !/preguntas de salud/.test(todo));
+  const entradaPublicada = /^ENTRADA_DESDE = '\d{4}-\d{2}-\d{2}'/m.test(lee('ayuda.py'));
+  ok('Ayuda: sin «Ya tengo entrada» (hasta publicar sus textos) ni preguntas de salud al reservar',
+    (entradaPublicada || !/«Ya tengo entrada»/.test(todo)) && !/preguntas de salud/.test(todo));
 }
 
 console.log(fallos ? `\n${fallos} fallos` : '\ntodo bien');
