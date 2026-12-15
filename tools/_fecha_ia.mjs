@@ -150,18 +150,29 @@ export const TEXTOS2 = ft2[1] === 'None' ? null : {
   es: `${Number(ft2[4])} de ${MESES_ES[Number(ft2[3]) - 1]} de ${ft2[2]}`,
   en: `${Number(ft2[4])} ${MESES_EN[Number(ft2[3]) - 1]} ${ft2[2]}`,
 };
+// Textos del 15-12, con los puntos (legal_textos3.py, TEXTOS3_DESDE: términos —versión nueva, que se vuelve a aceptar—,
+// privacidad, cookies, normas, «Eliminar tu cuenta» y condiciones para negocios —versión nueva del día—; el aviso legal
+// y el soporte solo cambian la versión de la cabecera).
+const ft3 = fs.readFileSync(new URL('../legal_textos3.py', import.meta.url), 'utf8').match(/^TEXTOS3_DESDE = (None|'(\d{4})-(\d{2})-(\d{2})')/m);
+if (!ft3) throw new Error('_fecha_ia.mjs: no encuentro TEXTOS3_DESDE en legal_textos3.py');
+export const TEXTOS3 = ft3[1] === 'None' ? null : {
+  iso: `${ft3[2]}-${ft3[3]}-${ft3[4]}`,
+  version: `${ft3[2]}-${ft3[3]}-${ft3[4]}`,
+  es: `${Number(ft3[4])} de ${MESES_ES[Number(ft3[3]) - 1]} de ${ft3[2]}`,
+  en: `${Number(ft3[4])} ${MESES_EN[Number(ft3[3]) - 1]} ${ft3[2]}`,
+};
 const NEGOCIOS0 = EIPD1 ? { ...EIPD1 } : PORLOCAL ? { ...PORLOCAL } : ENTIDAD ? { ...ENTIDAD } : OFERTA ? { ...OFERTA } : PREGUNTAS ? { ...PREGUNTAS } : ENCARGOS ? { ...ENCARGOS } : CONTACTO ? { ...CONTACTO, version: CONTACTO.iso } : null;
 const NEGOCIOS1 = TEXTOS1 && NEGOCIOS0 ? { ...NEGOCIOS0, es: TEXTOS1.es, en: TEXTOS1.en } : NEGOCIOS0;
-const NEGOCIOS = TEXTOS2 ? { ...TEXTOS2 } : NEGOCIOS1;
-const PRIV = TEXTOS2 || TEXTOS1 || EIPD23 || EIPD1 || OFERTA || PREGUNTAS || ENCARGOS;
-const TERM = TEXTOS2 || TEXTOS1 || EIPD23 || EIPD1 || OFERTA || ENCARGOS;
-const NORM = TEXTOS2 || TEXTOS1 || EIPD1;
+const NEGOCIOS = TEXTOS3 ? { ...TEXTOS3 } : TEXTOS2 ? { ...TEXTOS2 } : NEGOCIOS1;
+const PRIV = TEXTOS3 || TEXTOS2 || TEXTOS1 || EIPD23 || EIPD1 || OFERTA || PREGUNTAS || ENCARGOS;
+const TERM = TEXTOS3 || TEXTOS2 || TEXTOS1 || EIPD23 || EIPD1 || OFERTA || ENCARGOS;
+const NORM = TEXTOS3 || TEXTOS2 || TEXTOS1 || EIPD1;
 const AVIS = TEXTOS2 || TEXTOS1 || OFERTA;
-const COOK = TEXTOS2 || EIPD23 || EIPD1;
-const ELIM = TEXTOS2 || EIPD23;
+const COOK = TEXTOS3 || TEXTOS2 || EIPD23 || EIPD1;
+const ELIM = TEXTOS3 || TEXTOS2 || EIPD23;
 // Con la tanda 2, la versión de los términos (VERSION, la que dice la cabecera de todos los textos menos /negocios) es
 // la del día: las pruebas de antes que miran «Versión 2026-09-29» la reciben cambiada.
-const VT = TEXTOS2 ? { version: TEXTOS2.version } : {};
+const VT = TEXTOS3 ? { version: TEXTOS3.version } : TEXTOS2 ? { version: TEXTOS2.version } : {};
 export const POSTERIOR = {
   // Sin `version` (sin la tanda 2): la cabecera de la privacidad dice la de los términos (VERSION), que no cambiaba.
   '/privacidad': PRIV ? { es: PRIV.es, en: PRIV.en, ...VT } : CONTACTO || { es: '13 de noviembre de 2026', en: '13 November 2026' },
@@ -176,7 +187,7 @@ export const POSTERIOR = {
 };
 
 // La versión de las condiciones para negocios que dice la cabecera de /negocios (la más nueva).
-export const VERSION_NEGOCIOS = TEXTOS2?.version || EIPD1?.version || PORLOCAL?.version || ENTIDAD?.version || OFERTA?.version || PREGUNTAS?.version || ENCARGOS?.version || CONTACTO?.iso || IA?.iso || '2026-11-05';
+export const VERSION_NEGOCIOS = TEXTOS3?.version || TEXTOS2?.version || EIPD1?.version || PORLOCAL?.version || ENTIDAD?.version || OFERTA?.version || PREGUNTAS?.version || ENCARGOS?.version || CONTACTO?.iso || IA?.iso || '2026-11-05';
 
 export function fechaLegal(ruta, cabecera) {
   const p = POSTERIOR[ruta];
@@ -215,3 +226,8 @@ export const soloSinTEXTOS1 = (re) => (TEXTOS1 ? /(?:)/ : re);
 // «La app» de las cookies…): con TEXTOS2_DESDE puesto, esa comprobación de antes no se espera; lo nuevo lo mira
 // legal_textos2_check.mjs.
 export const soloSinTEXTOS2 = (re) => (TEXTOS2 ? /(?:)/ : re);
+
+// Lo que sustituyen los textos del 15-12 (los gustos «de 3 a 5», la cabecera de los términos de la tanda 2, la frase del
+// widget en un sitio sensible…): con TEXTOS3_DESDE puesto, esa comprobación de antes no se espera; lo nuevo lo mira
+// legal_textos3_check.mjs.
+export const soloSinTEXTOS3 = (re) => (TEXTOS3 ? /(?:)/ : re);

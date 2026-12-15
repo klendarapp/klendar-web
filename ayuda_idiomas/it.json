@@ -399,12 +399,14 @@
   "puntos": {
    "q": "Come funzionano i punti?",
    "a": "Alcuni locali danno punti: per quello che spendi (in euro interi, arrotondati per difetto), per ogni visita (una al giorno) o per ogni prenotazione a cui vai. Li trovi nella scheda del locale e in Account → «Tessere e carnet», accanto ai tuoi timbri, con tutti i movimenti. Per usarli, scegli un premio e tocca «Riscattare»: ti diamo un codice da mostrare nel locale entro 30 giorni; se non lo usi o tocchi «Non lo voglio più», ti restituiamo i punti. Ogni locale decide se scadono, e ti avvisiamo prima. Non sono denaro, non si possono passare ad altri e si perdono se elimini l’account.",
-   "v": "a81efc0ea1"
+   "v": "e01e5c9b11",
+   "a_app": "Alcuni locali danno punti: per quello che spendi, per ogni visita (una al giorno) o per ogni prenotazione a cui vai. Li trovi nella scheda del locale e in Account → «Tessere e carnet», accanto ai tuoi timbri, con tutti i movimenti. Per usarli, scegli un premio e tocca «Riscattare»: ti diamo un codice da mostrare nel locale entro 30 giorni; se non lo usi o tocchi «Non lo voglio più», ti restituiamo i punti. Ogni locale decide se scadono, e ti avvisiamo prima. Non sono denaro, non si possono passare ad altri e si perdono se elimini l’account."
   },
   "puntos-negocio": {
    "q": "Come funziona il programma a punti?",
    "a": "In La mia attività → Fidelizza → «Punti» (anche nel <a href=\"/panel\">pannello web</a>) scegli un modo per dare punti: per euro speso (alla convalida, il prezzo dell’offerta per i posti; se scrivi l’importo dello scontrino, vale lo scontrino), per visita (un riscatto o il QR del locale, una al giorno) o per prenotazione a cui va. Decidi quanti, se scadono, un limite per persona al giorno (quello che lo supera lo approvi tu) e i premi. Per riscattare, la persona ti mostra un codice che convalidi come gli altri e vedi quanti punti ha. Puoi anche dare punti senza codice con «Dare sul momento». Il tuo team non accumula punti. Se lo disattivi o cambi il modo, chi ha punti ha 3 mesi per usarli e lo avvisiamo.",
-   "v": "b365e21b31"
+   "v": "f04447fe6a",
+   "a_app": "In La mia attività → Fidelizza → «Punti» (anche nel <a href=\"/panel\">pannello web</a>) scegli un modo per dare punti: in base alla spesa (alla convalida, il prezzo dell’offerta per i posti; se scrivi l’importo dello scontrino, vale lo scontrino), per visita (un riscatto o il QR del locale, una al giorno) o per prenotazione a cui va. Decidi quanti, se scadono, un limite per persona al giorno (quello che lo supera lo approvi tu) e i premi. Per riscattare, la persona ti mostra un codice che convalidi come gli altri e vedi quanti punti ha. Puoi anche dare punti senza codice con «Dare sul momento». Il tuo team non accumula punti. Se lo disattivi o cambi il modo, chi ha punti ha 3 mesi per usarli e lo avvisiamo."
   },
   "encargos": {
    "q": "Come faccio un’ordinazione?",

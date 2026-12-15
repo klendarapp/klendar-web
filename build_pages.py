@@ -160,7 +160,7 @@ PAGINAS['para-entidades'] = (
 <h2>Cómo darte de alta</h2>
 <ol>
   <li>En la app o en el <a href="/panel">panel web</a>, al empezar el alta elige <strong>«Un ayuntamiento, asociación u ONG»</strong>.</li>
-  <li>Cuéntanos qué entidad es: el tipo, su nombre oficial, su CIF, su web oficial y su zona (el punto en el mapa y el municipio).</li>
+  <li>Cuéntanos qué entidad es: el tipo, su nombre oficial, su CIF, su web oficial (si la tiene) y su zona (el punto en el mapa y el municipio).</li>
   <li>Dinos quién la da de alta (tu nombre y tu cargo) y sube un <strong>documento que lo acredite</strong>: tu nombramiento, un certificado de la secretaría, el acta de la junta o la inscripción en el registro de asociaciones, por ejemplo.</li>
   <li>Lo comprobamos y te avisamos. Hasta entonces la entidad no publica. El documento solo lo ve el equipo de Klendar y se borra a los 6 meses de decidir.</li>
 </ol>
@@ -194,7 +194,7 @@ PAGINAS['para-entidades'] = (
 <h2>How to register</h2>
 <ol>
   <li>In the app or on the <a href="/panel">web dashboard</a>, when you start registering choose <strong>“A council, association or NGO”</strong>.</li>
-  <li>Tell us which organisation it is: its type, official name, tax ID (CIF), official website and area (the point on the map and the town).</li>
+  <li>Tell us which organisation it is: its type, official name, tax ID (CIF), official website (if it has one) and area (the point on the map and the town).</li>
   <li>Tell us who is registering it (your name and your role) and upload a <strong>supporting document</strong>: your appointment, a certificate from the secretary, the board minutes or the entry in the register of associations, for example.</li>
   <li>We check it and let you know. Until then the organisation can't publish. Only the Klendar team sees the document, and it's deleted 6 months after we decide.</li>
 </ol>

@@ -1,5 +1,5 @@
 {
- "version": "982243031dd8",
+ "version": "b7c21879e5af",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -252,6 +252,23 @@
     ]
    },
    {
+    "id": "ya-tengo-entrada",
+    "c": "reservas",
+    "q": "¿Puedo guardar en Klendar una entrada que compré fuera?",
+    "a": [
+     {
+      "t": "Sí, en los eventos con enlace de entradas: abre el evento, pulsa «Ya tengo entrada» y escanea su QR o sube una foto, una captura o el PDF (en la app o en la web). Solo la ves tú y, en la app, también sin conexión. El evento sale en Planes con «Tienes entrada» y, si la entrada tiene QR, puedes añadirla a Google Wallet o a Apple Wallet. Klendar no la comprueba ni sabe si se ha usado. Se borra sola 30 días después del evento (te avisamos 3 días antes para que la descargues) y el plan se queda. Más en la "
+     },
+     {
+      "t": "política de privacidad",
+      "u": "https://klendar.app/privacidad"
+     },
+     {
+      "t": "."
+     }
+    ]
+   },
+   {
     "id": "que-ve-el-negocio-reserva",
     "c": "reservas",
     "q": "¿Qué ve el negocio cuando reservo, me apunto a la lista de espera o cojo número?",
@@ -365,6 +382,16 @@
     "a": [
      {
       "t": "Los sellos, como las tarjetas de cartón: en un sitio con tarjeta, cada canje (o cada visita con el QR del local, si lo tiene) suma un sello y, al completarla, pulsas «Pedir el premio» y enseñas el código. Las tienes en Cuenta → «Tarjetas y bonos». Los bonos («10 cafés», «5 clases») los compras y los pagas en el local: el negocio te lo carga escaneando «Tu QR de cliente» (en Tarjetas y bonos) y te descuenta un uso cada vez que lo enseñas. Klendar solo lleva la cuenta: el bono lo vende y lo cumple el negocio. Los avisos, en Ajustes → Notificaciones («Sellos y premios» y «Tus bonos»). Cada tarjeta suma como mucho un sello al día (el día va de 6:00 a 6:00)."
+     }
+    ]
+   },
+   {
+    "id": "puntos",
+    "c": "sellos",
+    "q": "¿Cómo funcionan los puntos?",
+    "a": [
+     {
+      "t": "Algunos negocios dan puntos: por lo que gastas, por cada visita (una al día) o por cada reserva a la que vas. Los tienes en la ficha del negocio y en Cuenta → «Tarjetas y bonos», junto a tus sellos, con todos los movimientos. Para usarlos, elige un premio y pulsa «Canjear»: te damos un código para enseñarlo en el local durante 30 días; si no lo usas o pulsas «Ya no lo quiero», te devolvemos los puntos. Cada negocio decide si caducan, y te avisamos antes. No son dinero, no se pueden pasar a otra persona y se pierden si eliminas la cuenta."
      }
     ]
    },
@@ -896,6 +923,16 @@
     ]
    },
    {
+    "id": "puntos-negocio",
+    "c": "fidelizar",
+    "q": "¿Cómo funciona el programa de puntos?",
+    "a": [
+     {
+      "t": "En Mi negocio → Fidelizar → «Puntos» (también en el panel web) eliges una forma de dar puntos: por lo que se gasta (al validar, el precio de la oferta por las plazas; si apuntas el importe del ticket, cuenta el ticket), por visita (un canje o el QR del local, una al día) o por reserva a la que va. Decides cuántos, si caducan, un tope por persona y día (lo que pase lo apruebas tú) y los premios. Al canjear, la persona te enseña un código que validas como cualquier otro y ves cuántos puntos tiene. También puedes dar puntos sin código con «Dar en el momento». Tu equipo no suma puntos. Si lo apagas o cambias la forma, quien tenga puntos tiene 3 meses para usarlos y se lo avisamos."
+     }
+    ]
+   },
+   {
     "id": "bonos-negocio",
     "c": "fidelizar",
     "q": "¿Qué es un bono?",
@@ -1234,6 +1271,23 @@
     ]
    },
    {
+    "id": "ya-tengo-entrada",
+    "c": "reservas",
+    "q": "Can I keep a ticket I bought elsewhere in Klendar?",
+    "a": [
+     {
+      "t": "Yes, at events with a ticket link: open the event, tap “I already have a ticket” and scan its QR or upload a photo, a screenshot or the PDF (in the app or on the website). Only you can see it and, in the app, also offline. The event shows in Plans with “You have a ticket” and, if the ticket has a QR, you can add it to Google Wallet or Apple Wallet. Klendar doesn’t check it or know whether it’s been used. It’s deleted automatically 30 days after the event (we let you know 3 days before so you can download it) and the plan stays. More in the "
+     },
+     {
+      "t": "privacy policy",
+      "u": "https://klendar.app/en/privacy"
+     },
+     {
+      "t": "."
+     }
+    ]
+   },
+   {
     "id": "que-ve-el-negocio-reserva",
     "c": "reservas",
     "q": "What does the business see when I book, join the waiting list or get a number?",
@@ -1347,6 +1401,16 @@
     "a": [
      {
       "t": "Stamps work like paper loyalty cards: at a place with a card, each redemption (or each visit with the venue's QR code, if it has one) adds a stamp and, when the card is full, you tap “Claim the reward” and show the code. You'll find them in Account → “Stamp cards and passes”. Passes (“10 coffees”, “5 classes”) are bought and paid for at the venue: the business adds yours by scanning “Your customer QR code” (in Stamp cards and passes) and takes off one use each time you show it. Klendar only keeps count: the business sells the pass and honours it. Alerts are in Settings → Notifications (“Stamps and rewards” and “Your passes”). Each card adds at most one stamp a day (the day runs from 6:00 to 6:00)."
+     }
+    ]
+   },
+   {
+    "id": "puntos",
+    "c": "sellos",
+    "q": "How do points work?",
+    "a": [
+     {
+      "t": "Some places give points: for what you spend, for each visit (one a day) or for each booking you attend. You’ll find them on the place’s page and in Account → “Stamp cards and passes”, next to your stamps, with all your activity. To use them, choose a reward and tap “Redeem”: we give you a code to show at the venue within 30 days; if you don’t use it or tap “I don’t want it any more”, you get the points back. Each place decides whether they expire, and we remind you first. They aren’t money, can’t be passed to someone else and are lost if you delete your account."
      }
     ]
    },
@@ -1878,6 +1942,16 @@
     ]
    },
    {
+    "id": "puntos-negocio",
+    "c": "fidelizar",
+    "q": "How does the points programme work?",
+    "a": [
+     {
+      "t": "In My business → Loyalty → “Points” (also in the web dashboard) you choose one way to give points: by spending (when you validate, the offer price times the places; if you enter the receipt total, the receipt counts), per visit (a redemption or the venue QR, one a day) or per booking attended. You decide how many, whether they expire, a cap per person per day (you approve anything above it) and the rewards. When someone redeems, they show you a code you validate like any other and you see how many points they have. You can also give points without a code with “Give on the spot”. Your team doesn’t collect points. If you turn it off or change the way, people with points get 3 months to use them and we let them know."
+     }
+    ]
+   },
+   {
     "id": "bonos-negocio",
     "c": "fidelizar",
     "q": "What is a pass?",
@@ -2216,6 +2290,23 @@
     ]
    },
    {
+    "id": "ya-tengo-entrada",
+    "c": "reservas",
+    "q": "Puc desar a Klendar una entrada que he comprat fora?",
+    "a": [
+     {
+      "t": "Sí, en els esdeveniments amb enllaç d’entrades: obre l’esdeveniment, toca «Ja tinc entrada» i escaneja’n el QR o puja una foto, una captura o el PDF (a l’app o al web). Només la veus tu i, a l’app, també sense connexió. L’esdeveniment surt a Plans amb «Tens entrada» i, si l’entrada té QR, pots afegir-la a Google Wallet o a Apple Wallet. Klendar no la comprova ni sap si s’ha fet servir. S’esborra sola 30 dies després de l’esdeveniment (t’avisem 3 dies abans perquè la descarreguis) i el pla es queda. Més a la "
+     },
+     {
+      "t": "política de privacitat",
+      "u": "https://klendar.app/ca/privadesa"
+     },
+     {
+      "t": "."
+     }
+    ]
+   },
+   {
     "id": "que-ve-el-negocio-reserva",
     "c": "reservas",
     "q": "Què veu el negoci quan reservo, m'apunto a la llista d'espera o agafo número?",
@@ -2329,6 +2420,16 @@
     "a": [
      {
       "t": "Els segells, com les targetes de cartró: en un lloc amb targeta, cada bescanvi (o cada visita amb el QR del local, si en té) suma un segell i, quan la completes, prems «Demana el premi» i ensenyes el codi. Les tens a Compte → «Targetes i bons». Els bons («10 cafès», «5 classes») els compres i els pagues al local: el negoci te'l carrega escanejant «El teu QR de client» (a Targetes i bons) i et descompta un ús cada vegada que l'ensenyes. Klendar només porta el compte: el bo el ven i el compleix el negoci. Els avisos, a Configuració → Notificacions («Segells i premis» i «Els teus bons»). Cada targeta suma com a màxim un segell al dia (el dia va de 6:00 a 6:00)."
+     }
+    ]
+   },
+   {
+    "id": "puntos",
+    "c": "sellos",
+    "q": "Com funcionen els punts?",
+    "a": [
+     {
+      "t": "Alguns negocis donen punts: pel que gastes, per cada visita (una al dia) o per cada reserva a la qual vas. Els tens a la fitxa del negoci i a Compte → «Targetes i bons», al costat dels teus segells, amb tots els moviments. Per fer-los servir, tria un premi i toca «Bescanviar»: et donem un codi per ensenyar-lo al local durant 30 dies; si no el fas servir o toques «Ja no el vull», et retornem els punts. Cada negoci decideix si caduquen, i t’avisem abans. No són diners, no es poden passar a una altra persona i es perden si elimines el compte."
      }
     ]
    },
@@ -2860,6 +2961,16 @@
     ]
    },
    {
+    "id": "puntos-negocio",
+    "c": "fidelizar",
+    "q": "Com funciona el programa de punts?",
+    "a": [
+     {
+      "t": "A El meu negoci → Fidelitza → «Punts» (també al tauler web) tries una manera de donar punts: pel que es gasta (en validar, el preu de l’oferta per les places; si apuntes l’import del tiquet, compta el tiquet), per visita (un bescanvi o el QR del local, una al dia) o per reserva a la qual va. Decideixes quants, si caduquen, un límit per persona i dia (el que passi l’aproves tu) i els premis. En bescanviar, la persona t’ensenya un codi que valides com qualsevol altre i veus quants punts té. També pots donar punts sense codi amb «Donar al moment». El teu equip no suma punts. Si l’apagues o canvies la manera, qui tingui punts té 3 mesos per fer-los servir i l’avisem."
+     }
+    ]
+   },
+   {
     "id": "bonos-negocio",
     "c": "fidelizar",
     "q": "Què és un bo?",
@@ -3198,6 +3309,23 @@
     ]
    },
    {
+    "id": "ya-tengo-entrada",
+    "c": "reservas",
+    "q": "Podo gardar en Klendar unha entrada que comprei fóra?",
+    "a": [
+     {
+      "t": "Si, nos eventos con ligazón de entradas: abre o evento, toca «Xa teño entrada» e escanea o seu QR ou sube unha foto, unha captura ou o PDF (na app ou na web). Só a ves ti e, na app, tamén sen conexión. O evento sae en Plans con «Tes entrada» e, se a entrada ten QR, podes engadila a Google Wallet ou a Apple Wallet. Klendar non a comproba nin sabe se se usou. Bórrase soa 30 días despois do evento (avisámoste 3 días antes para que a descargues) e o plan queda. Máis na "
+     },
+     {
+      "t": "política de privacidade",
+      "u": "https://klendar.app/gl/privacidade"
+     },
+     {
+      "t": "."
+     }
+    ]
+   },
+   {
     "id": "que-ve-el-negocio-reserva",
     "c": "reservas",
     "q": "Que ve o negocio cando reservo, me apunto á lista de espera ou collo número?",
@@ -3311,6 +3439,16 @@
     "a": [
      {
       "t": "Os selos, como as tarxetas de cartón: nun sitio con tarxeta, cada canxe (ou cada visita co QR do local, se o ten) suma un selo e, ao completala, tocas «Pedir o premio» e ensinas o código. Tes as tarxetas en Conta → «Tarxetas e bonos». Os bonos («10 cafés», «5 clases») mércalos e págalos no local: o negocio cárgacho escaneando «O teu QR de cliente» (en Tarxetas e bonos) e descóntache un uso cada vez que o ensinas. Klendar só leva a conta: o bono véndeo e cúmpreo o negocio. Os avisos, en Axustes → Notificacións («Selos e premios» e «Os teus bonos»). Cada tarxeta suma como moito un selo ao día (o día vai das 6:00 ás 6:00)."
+     }
+    ]
+   },
+   {
+    "id": "puntos",
+    "c": "sellos",
+    "q": "Como funcionan os puntos?",
+    "a": [
+     {
+      "t": "Algúns negocios dan puntos: polo que gastas, por cada visita (unha ao día) ou por cada reserva á que vas. Tes os puntos na ficha do negocio e en Conta → «Tarxetas e bonos», xunto aos teus selos, con todos os movementos. Para usalos, escolle un premio e toca «Canxear»: dámosche un código para amosalo no local durante 30 días; se non o usas ou tocas «Xa non o quero», devolvémosche os puntos. Cada negocio decide se caducan, e avisámoste antes. Non son diñeiro, non se poden pasar a outra persoa e pérdense se eliminas a conta."
      }
     ]
    },
@@ -3842,6 +3980,16 @@
     ]
    },
    {
+    "id": "puntos-negocio",
+    "c": "fidelizar",
+    "q": "Como funciona o programa de puntos?",
+    "a": [
+     {
+      "t": "En O meu negocio → Fidelizar → «Puntos» (tamén no panel web) escolles unha forma de dar puntos: polo gastado (ao validar, o prezo da oferta polas prazas; se apuntas o importe do tíquet, conta o tíquet), por visita (un canxe ou o QR do local, unha ao día) ou por reserva á que vai. Decides cantos, se caducan, un tope por persoa e día (o que pase apróbalo ti) e os premios. Ao canxear, a persoa amósache un código que validas coma calquera outro e ves cantos puntos ten. Tamén podes dar puntos sen código con «Dar no momento». O teu equipo non suma puntos. Se o apagas ou cambias a forma, quen teña puntos ten 3 meses para usalos e avisámolo."
+     }
+    ]
+   },
+   {
     "id": "bonos-negocio",
     "c": "fidelizar",
     "q": "Que é un bono?",
@@ -4180,6 +4328,23 @@
     ]
    },
    {
+    "id": "ya-tengo-entrada",
+    "c": "reservas",
+    "q": "Kanpoan erositako sarrera bat Klendarren gorde dezaket?",
+    "a": [
+     {
+      "t": "Bai, sarreren esteka duten ekitaldietan: ireki ekitaldia, sakatu «Badut sarrera» eta eskaneatu haren QRa edo igo argazki bat, pantaila-argazki bat edo PDFa (aplikazioan edo webean). Zuk bakarrik ikusten duzu eta, aplikazioan, baita konexiorik gabe ere. Ekitaldia Planak atalean agertzen da «Sarrera duzu» esanez eta, sarrerak QRa badu, Google Wallet-era edo Apple Wallet-era gehi dezakezu. Klendarrek ez du egiaztatzen eta ez daki erabili den. Bere kabuz ezabatzen da ekitaldiaren ondorengo 30 egunetan (3 egun lehenago abisatuko dizugu, deskarga dezazun), eta plana geratu egiten da. Informazio gehiago "
+     },
+     {
+      "t": "pribatutasun-politikan",
+      "u": "https://klendar.app/eu/pribatutasuna"
+     },
+     {
+      "t": "."
+     }
+    ]
+   },
+   {
     "id": "que-ve-el-negocio-reserva",
     "c": "reservas",
     "q": "Zer ikusten du negozioak erreserbatzen dudanean, itxaron-zerrendan izena ematen dudanean edo txanda hartzen dudanean?",
@@ -4293,6 +4458,16 @@
     "a": [
      {
       "t": "Zigiluak kartoizko txartelak bezalakoak dira: txartela duen leku batean, truke bakoitzak (edo lokalaren QRarekin egindako bisita bakoitzak, lokalak badu) zigilu bat gehitzen du, eta, osatzean, «Eskatu saria» sakatu eta kodea erakusten duzu. Kontua → «Txartelak eta bonuak» atalean dituzu. Bonuak («10 kafe», «5 klase») lokalean erosi eta ordaintzen dituzu: negozioak «Zure bezero-QRa» eskaneatuz kargatzen dizu (Txartelak eta bonuak atalean), eta erabilera bat deskontatzen dizu erakusten duzun bakoitzean. Klendarrek kontua bakarrik eramaten du: bonua negozioak saltzen eta betetzen du. Abisuak, Ezarpenak → Jakinarazpenak atalean («Zigiluak eta sariak» eta «Zure bonuak»). Txartel bakoitzak egunean zigilu bat gehitzen du gehienez (eguna 6:00etatik 6:00etara doa)."
+     }
+    ]
+   },
+   {
+    "id": "puntos",
+    "c": "sellos",
+    "q": "Nola dabiltza puntuak?",
+    "a": [
+     {
+      "t": "Negozio batzuek puntuak ematen dituzte: gastatzen duzunagatik, bisita bakoitzeko (bat egunean) edo joaten zaren erreserba bakoitzeko. Negozioaren fitxan eta Kontua → «Txartelak eta bonuak» atalean dituzu, zure zigiluen ondoan, mugimendu guztiekin. Erabiltzeko, aukeratu sari bat eta sakatu «Trukatu»: kode bat emango dizugu lokalean 30 egunez erakusteko; erabiltzen ez baduzu edo «Ez dut nahi jada» sakatzen baduzu, puntuak itzuliko dizkizugu. Negozio bakoitzak erabakitzen du iraungitzen diren ala ez, eta lehenago abisatuko dizugu. Ez dira dirua, ezin zaizkio beste bati pasatu eta galdu egiten dira kontua ezabatzen baduzu."
      }
     ]
    },
@@ -4824,6 +4999,16 @@
     ]
    },
    {
+    "id": "puntos-negocio",
+    "c": "fidelizar",
+    "q": "Nola dabil puntu-programa?",
+    "a": [
+     {
+      "t": "Nire negozioa → Fidelizatu → «Puntuak» atalean (baita web-panelean ere) puntuak emateko modu bat aukeratzen duzu: gastuaren araberako (balioztatzean, eskaintzaren prezioa bider plazak; tiketaren zenbatekoa idazten baduzu, tiketak balio du), bisitako (truke bat edo lokaleko QRa, bat egunean) edo joaten den erreserbako. Zuk erabakitzen duzu zenbat, iraungitzen diren ala ez, pertsonako eta eguneko muga (gainditzen dena zuk onartzen duzu) eta sariak. Trukatzean, pertsonak kode bat erakusten dizu, beste edozein bezala balioztatzen duzu eta zenbat puntu dituen ikusten duzu. Kode gabe ere eman ditzakezu puntuak «Une horretan eman» erabiliz. Zure taldeak ez du punturik batzen. Itzaltzen baduzu edo modua aldatzen baduzu, puntuak dituenak 3 hilabete ditu erabiltzeko eta abisatuko diogu."
+     }
+    ]
+   },
+   {
     "id": "bonos-negocio",
     "c": "fidelizar",
     "q": "Zer da bonu bat?",
@@ -5162,6 +5347,23 @@
     ]
    },
    {
+    "id": "ya-tengo-entrada",
+    "c": "reservas",
+    "q": "Puis-je garder dans Klendar un billet acheté ailleurs ?",
+    "a": [
+     {
+      "t": "Oui, pour les événements avec un lien de billetterie : ouvre l’événement, touche « J’ai déjà un billet » et scanne son QR ou importe une photo, une capture ou le PDF (dans l’app ou sur le site). Toi seul le vois et, dans l’app, même hors connexion. L’événement apparaît dans Plans avec « Tu as un billet » et, si le billet a un QR, tu peux l’ajouter à Google Wallet ou à Apple Wallet. Klendar ne le vérifie pas et ne sait pas s’il a été utilisé. Il est supprimé automatiquement 30 jours après l’événement (on te prévient 3 jours avant pour que tu le télécharges) et le plan reste. Plus d’infos dans la "
+     },
+     {
+      "t": "politique de confidentialité",
+      "u": "https://klendar.app/fr/confidentialite"
+     },
+     {
+      "t": "."
+     }
+    ]
+   },
+   {
     "id": "que-ve-el-negocio-reserva",
     "c": "reservas",
     "q": "Que voit l’établissement quand je réserve, que je m’inscris sur la liste d’attente ou que je prends un numéro ?",
@@ -5275,6 +5477,16 @@
     "a": [
      {
       "t": "Les tampons, c’est comme les cartes en carton : dans un lieu qui a une carte, chaque utilisation (ou chaque visite avec le QR de l’établissement, s’il en a un) ajoute un tampon et, une fois la carte complète, tu touches « Demander la récompense » et tu montres le code. Tu les trouves dans Compte → « Cartes et carnets ». Les carnets (« 10 cafés », « 5 cours »), tu les achètes et tu les paies sur place : l’établissement te le charge en scannant « Ton QR client » (dans Cartes et carnets) et te décompte une utilisation chaque fois que tu le montres. Klendar ne fait que tenir le compte : c’est l’établissement qui vend le carnet et qui l’honore. Les alertes, dans Réglages → Notifications (« Tampons et récompenses » et « Tes carnets »). Chaque carte ajoute au plus un tampon par jour (la journée va de 6 h à 6 h)."
+     }
+    ]
+   },
+   {
+    "id": "puntos",
+    "c": "sellos",
+    "q": "Comment fonctionnent les points ?",
+    "a": [
+     {
+      "t": "Certains commerces donnent des points : pour ce que tu dépenses, pour chaque visite (une par jour) ou pour chaque réservation à laquelle tu vas. Tu les trouves sur la fiche du commerce et dans Compte → « Cartes et carnets », à côté de tes tampons, avec tout l’historique. Pour les utiliser, choisis une récompense et touche « Échanger » : on te donne un code à montrer sur place pendant 30 jours ; si tu ne l’utilises pas ou touches « Je n’en veux plus », on te rend les points. Chaque commerce décide s’ils expirent, et on te prévient avant. Ce n’est pas de l’argent, ils ne peuvent pas être donnés à quelqu’un d’autre et ils sont perdus si tu supprimes ton compte."
      }
     ]
    },
@@ -5806,6 +6018,16 @@
     ]
    },
    {
+    "id": "puntos-negocio",
+    "c": "fidelizar",
+    "q": "Comment fonctionne le programme de points ?",
+    "a": [
+     {
+      "t": "Dans Mon établissement → Fidéliser → « Points » (aussi dans le tableau de bord web), tu choisis une façon de donner des points : selon la dépense (à la validation, le prix de l’offre multiplié par les places ; si tu saisis le montant du ticket, c’est le ticket qui compte), par visite (un échange ou le QR du lieu, une par jour) ou par réservation honorée. Tu décides combien, s’ils expirent, un plafond par personne et par jour (au-delà, c’est toi qui approuves) et les récompenses. Pour échanger, la personne te montre un code que tu valides comme les autres et tu vois combien de points elle a. Tu peux aussi donner des points sans code avec « Offrir sur le moment ». Ton équipe ne cumule pas de points. Si tu le désactives ou changes la façon, ceux qui ont des points ont 3 mois pour les utiliser et on les prévient."
+     }
+    ]
+   },
+   {
     "id": "bonos-negocio",
     "c": "fidelizar",
     "q": "Qu’est-ce qu’un carnet ?",
@@ -6144,6 +6366,23 @@
     ]
    },
    {
+    "id": "ya-tengo-entrada",
+    "c": "reservas",
+    "q": "Kann ich ein woanders gekauftes Ticket in Klendar speichern?",
+    "a": [
+     {
+      "t": "Ja, bei Events mit Ticket-Link: Öffne das Event, tippe auf „Ich habe schon ein Ticket“ und scanne seinen QR-Code oder lade ein Foto, einen Screenshot oder das PDF hoch (in der App oder auf der Website). Nur du siehst es, in der App auch offline. Das Event erscheint in Pläne mit „Du hast ein Ticket“, und wenn das Ticket einen QR-Code hat, kannst du es zu Google Wallet oder Apple Wallet hinzufügen. Klendar prüft es nicht und weiß nicht, ob es benutzt wurde. Es wird 30 Tage nach dem Event automatisch gelöscht (wir sagen dir 3 Tage vorher Bescheid, damit du es herunterladen kannst), der Plan bleibt. Mehr in der "
+     },
+     {
+      "t": "Datenschutzerklärung",
+      "u": "https://klendar.app/de/datenschutz"
+     },
+     {
+      "t": "."
+     }
+    ]
+   },
+   {
     "id": "que-ve-el-negocio-reserva",
     "c": "reservas",
     "q": "Was sieht das Geschäft, wenn ich reserviere, mich auf die Warteliste setze oder eine Nummer ziehe?",
@@ -6257,6 +6496,16 @@
     "a": [
      {
       "t": "Stempel funktionieren wie Stempelkarten aus Pappe: Bei einem Ort mit Karte bringt jede Einlösung (oder jeder Besuch mit dem QR-Code des Lokals, falls es einen hat) einen Stempel, und ist die Karte voll, tippst du auf „Prämie holen“ und zeigst den Code. Du findest sie unter Konto → „Stempel- und Mehrfachkarten“. Mehrfachkarten („10 Kaffees“, „5 Kurse“) kaufst und bezahlst du im Lokal: Das Geschäft bucht sie dir auf, indem es „Dein Kunden-QR-Code“ scannt (unter Stempel- und Mehrfachkarten), und zieht jedes Mal eine Nutzung ab, wenn du ihn zeigst. Klendar zählt nur mit: Die Mehrfachkarte verkauft und erfüllt das Geschäft. Die Mitteilungen dazu: Einstellungen → Mitteilungen („Stempel und Prämien“ und „Deine Mehrfachkarten“). Jede Karte gibt höchstens einen Stempel am Tag (der Tag geht von 6:00 bis 6:00 Uhr)."
+     }
+    ]
+   },
+   {
+    "id": "puntos",
+    "c": "sellos",
+    "q": "Wie funktionieren Punkte?",
+    "a": [
+     {
+      "t": "Manche Läden geben Punkte: für das, was du ausgibst, für jeden Besuch (einer pro Tag) oder für jede Reservierung, zu der du gehst. Du findest sie auf der Seite des Ladens und unter Konto → „Stempel- und Mehrfachkarten“, neben deinen Stempeln, mit dem ganzen Verlauf. Um sie zu nutzen, wähl eine Prämie und tipp auf „Einlösen“: Du bekommst einen Code, den du 30 Tage lang vor Ort zeigen kannst; nutzt du ihn nicht oder tippst auf „Ich will sie nicht mehr“, bekommst du die Punkte zurück. Jeder Laden entscheidet, ob sie verfallen, und wir erinnern dich vorher. Punkte sind kein Geld, lassen sich nicht an andere weitergeben und gehen verloren, wenn du dein Konto löschst."
      }
     ]
    },
@@ -6788,6 +7037,16 @@
     ]
    },
    {
+    "id": "puntos-negocio",
+    "c": "fidelizar",
+    "q": "Wie funktioniert das Punkteprogramm?",
+    "a": [
+     {
+      "t": "Unter Mein Geschäft → Kundenbindung → „Punkte“ (auch im Web-Dashboard) wählst du eine Art, Punkte zu vergeben: nach Ausgaben (beim Bestätigen der Angebotspreis mal die Plätze; trägst du den Bonbetrag ein, zählt der Bon), pro Besuch (eine Einlösung oder der QR des Ladens, einer pro Tag) oder pro wahrgenommener Reservierung. Du legst fest, wie viele, ob sie verfallen, ein Limit pro Person und Tag (was darüber liegt, genehmigst du) und die Prämien. Beim Einlösen zeigt dir die Person einen Code, den du wie jeden anderen bestätigst, und du siehst, wie viele Punkte sie hat. Du kannst Punkte auch ohne Code mit „Direkt vergeben“ vergeben. Dein Team sammelt keine Punkte. Schaltest du es ab oder änderst die Art, haben alle mit Punkten 3 Monate Zeit, sie zu nutzen, und wir sagen ihnen Bescheid."
+     }
+    ]
+   },
+   {
     "id": "bonos-negocio",
     "c": "fidelizar",
     "q": "Was ist eine Mehrfachkarte?",
@@ -7126,6 +7385,23 @@
     ]
    },
    {
+    "id": "ya-tengo-entrada",
+    "c": "reservas",
+    "q": "Posso salvare su Klendar un biglietto comprato altrove?",
+    "a": [
+     {
+      "t": "Sì, negli eventi con un link ai biglietti: apri l’evento, tocca «Ho già il biglietto» e scansiona il suo QR o carica una foto, uno screenshot o il PDF (nell’app o sul sito). Lo vedi solo tu e, nell’app, anche offline. L’evento compare in Piani con «Hai il biglietto» e, se il biglietto ha un QR, puoi aggiungerlo a Google Wallet o ad Apple Wallet. Klendar non lo controlla né sa se è stato usato. Si elimina da solo 30 giorni dopo l’evento (ti avvisiamo 3 giorni prima perché tu possa scaricarlo) e il piano resta. Maggiori informazioni nell’"
+     },
+     {
+      "t": "informativa sulla privacy",
+      "u": "https://klendar.app/it/privacy"
+     },
+     {
+      "t": "."
+     }
+    ]
+   },
+   {
     "id": "que-ve-el-negocio-reserva",
     "c": "reservas",
     "q": "Cosa vede l’attività quando prenoto, mi iscrivo alla lista d’attesa o prendo il numero?",
@@ -7239,6 +7515,16 @@
     "a": [
      {
       "t": "I timbri funzionano come le tessere di cartone: in un posto con tessera, ogni riscatto (o ogni visita con il QR del locale, se ce l’ha) aggiunge un timbro e, quando la completi, tocchi «Richiedi il premio» e mostri il codice. Le trovi in Account → «Tessere e carnet». I carnet («10 caffè», «5 lezioni») li compri e li paghi nel locale: l’attività te lo carica scansionando «Il tuo QR cliente» (in Tessere e carnet) e ti scala un utilizzo ogni volta che lo mostri. Klendar tiene solo il conto: il carnet lo vende e lo onora l’attività. Gli avvisi si gestiscono in Impostazioni → Notifiche («Timbri e premi» e «I tuoi carnet»). Ogni tessera aggiunge al massimo un timbro al giorno (il giorno va dalle 6:00 alle 6:00)."
+     }
+    ]
+   },
+   {
+    "id": "puntos",
+    "c": "sellos",
+    "q": "Come funzionano i punti?",
+    "a": [
+     {
+      "t": "Alcuni locali danno punti: per quello che spendi, per ogni visita (una al giorno) o per ogni prenotazione a cui vai. Li trovi nella scheda del locale e in Account → «Tessere e carnet», accanto ai tuoi timbri, con tutti i movimenti. Per usarli, scegli un premio e tocca «Riscattare»: ti diamo un codice da mostrare nel locale entro 30 giorni; se non lo usi o tocchi «Non lo voglio più», ti restituiamo i punti. Ogni locale decide se scadono, e ti avvisiamo prima. Non sono denaro, non si possono passare ad altri e si perdono se elimini l’account."
      }
     ]
    },
@@ -7766,6 +8052,16 @@
     "a": [
      {
       "t": "In La mia attività → «Tessere timbri» (anche nel pannello web) crei fino a 5 tessere, ognuna con il suo nome, quanti timbri servono e il suo premio, e scegli cosa dà diritto a un timbro: tutte le pubblicazioni, solo le offerte, solo gli eventi o certe categorie o pubblicazioni. Ogni riscatto che convalidi aggiunge un timbro da solo e, se lo attivi, anche ogni visita con il QR del cartello del locale (al massimo uno al giorno). Quando la completa, il cliente richiede il premio e ti mostra un codice, che convalidi come qualsiasi altro. Il tuo team può aggiungere o togliere timbri a mano (a chi ha già riscattato qualcosa da te), e resta registrato chi l’ha fatto; modificare la tessera, azzerarla o consegnare il premio senza codice spetta al titolare o a un responsabile. Ogni tessera dà al massimo un timbro al giorno a ogni persona (il giorno va dalle 6:00 alle 6:00, nell’ora della tua attività). Nei luoghi delicati (salute, ONG…) non ci sono tessere timbri, carnet, coupon né regalo di compleanno."
+     }
+    ]
+   },
+   {
+    "id": "puntos-negocio",
+    "c": "fidelizar",
+    "q": "Come funziona il programma a punti?",
+    "a": [
+     {
+      "t": "In La mia attività → Fidelizza → «Punti» (anche nel pannello web) scegli un modo per dare punti: in base alla spesa (alla convalida, il prezzo dell’offerta per i posti; se scrivi l’importo dello scontrino, vale lo scontrino), per visita (un riscatto o il QR del locale, una al giorno) o per prenotazione a cui va. Decidi quanti, se scadono, un limite per persona al giorno (quello che lo supera lo approvi tu) e i premi. Per riscattare, la persona ti mostra un codice che convalidi come gli altri e vedi quanti punti ha. Puoi anche dare punti senza codice con «Dare sul momento». Il tuo team non accumula punti. Se lo disattivi o cambi il modo, chi ha punti ha 3 mesi per usarli e lo avvisiamo."
      }
     ]
    },

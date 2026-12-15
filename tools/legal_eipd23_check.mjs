@@ -10,7 +10,7 @@
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_eipd23_check.mjs
 import fs from 'node:fs';
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { EIPD1, EIPD23, fechaLegal, soloSinTEXTOS1, TEXTOS1, TEXTOS2 } from './_fecha_ia.mjs';
+import { EIPD1, EIPD23, fechaLegal, soloSinTEXTOS1, soloSinTEXTOS3, TEXTOS1, TEXTOS2, TEXTOS3 } from './_fecha_ia.mjs';
 // Con la tanda 2 de textos (11-12), 3 líneas más encima en el historial de la privacidad.
 const MAS2 = TEXTOS2 ? 3 : 0;
 
@@ -26,21 +26,21 @@ let fallos = 0;
 const ok = (c, m) => { if (!c) { fallos++; console.log('FALLO:', m); } else console.log('ok:', m); };
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // La línea del historial con la fecha del día, entre las primeras `n` (las de este mismo día van juntas arriba).
-const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,${n + 6 + MAS2}}?${EIPD23.es}: ${t}`);
-const HEN = (n, t) => new RegExp(`Change history\\s+(?:.+\\n\\s*){0,${n + 6 + MAS2}}?${EIPD23.en}: ${t}`);
+const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,${n + 6 + MAS2 + (TEXTOS3 ? 6 : 0)}}?${EIPD23.es}: ${t}`);
+const HEN = (n, t) => new RegExp(`Change history\\s+(?:.+\\n\\s*){0,${n + 6 + MAS2 + (TEXTOS3 ? 6 : 0)}}?${EIPD23.en}: ${t}`);
 const V = EIPD1 ? esc(EIPD1.version) : null;
 
 // [ruta, cabecera, lo que tiene que salir, lo que ya no puede salir fuera del historial]
 const PAGINAS = [
   ['/terminos', fechaLegal('/terminos', `Última actualización: ${EIPD23.es}`), [
-    /No escribas datos de salud en la nota: si los tiene, no se puede encargar\./,
+    soloSinTEXTOS3(/No escribas datos de salud en la nota: si los tiene, no se puede encargar\./),
     /3 nonies\. Reservas de eventos\s+Algunos eventos admiten reserva de plaza en Klendar\./,
-    /Si no vas y no la has anulado, cuenta como «No vino»\. Con 4 «No vino» en 60 días, no podrás reservar durante 30 días; te avisamos al tercero\. Si fuiste, pide que lo revisemos desde «Reservas a las que no fuiste»: lo mira una persona en menos de 72 horas y, mientras, no cuenta\./,
+    soloSinTEXTOS3(/Si no vas y no la has anulado, cuenta como «No vino»\. Con 4 «No vino» en 60 días, no podrás reservar durante 30 días; te avisamos al tercero\. Si fuiste, pide que lo revisemos desde «Reservas a las que no fuiste»: lo mira una persona en menos de 72 horas y, mientras, no cuenta\./),
     /si respondes por quienes vienen contigo, hazlo solo si están de acuerdo, en general para el grupo y sin nombres\./,
     HES(0, 'Reservas de eventos \\(apartado 3 nonies, nuevo\\)'),
   ], [/y no escribas datos de salud en la nota/, /en 3 eventos en 90 días/, /\[Si no vas/]],
   ['/en/terms', fechaLegal('/en/terms', `Last updated: ${EIPD23.en}`), [
-    /Don't put health details in the note: if it has any, you can't place the pre-order\./,
+    soloSinTEXTOS3(/Don't put health details in the note: if it has any, you can't place the pre-order\./),
     /3h\. Event bookings\s+Some events let you book a place on Klendar\./,
     /With 4 no-shows in 60 days, you won't be able to book for 30 days; we warn you at the third\./,
     HEN(0, 'Event bookings \\(new section 3h\\)'),

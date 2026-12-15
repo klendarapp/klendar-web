@@ -399,12 +399,14 @@
   "puntos": {
    "q": "Nola dabiltza puntuak?",
    "a": "Negozio batzuek puntuak ematen dituzte: gastatzen duzunagatik (euro osoetan, beherantz), bisita bakoitzeko (bat egunean) edo joaten zaren erreserba bakoitzeko. Negozioaren fitxan eta Kontua → «Txartelak eta bonuak» atalean dituzu, zure zigiluen ondoan, mugimendu guztiekin. Erabiltzeko, aukeratu sari bat eta sakatu «Trukatu»: kode bat emango dizugu lokalean 30 egunez erakusteko; erabiltzen ez baduzu edo «Ez dut nahi jada» sakatzen baduzu, puntuak itzuliko dizkizugu. Negozio bakoitzak erabakitzen du iraungitzen diren ala ez, eta lehenago abisatuko dizugu. Ez dira dirua, ezin zaizkio beste bati pasatu eta galdu egiten dira kontua ezabatzen baduzu.",
-   "v": "a81efc0ea1"
+   "v": "e01e5c9b11",
+   "a_app": "Negozio batzuek puntuak ematen dituzte: gastatzen duzunagatik, bisita bakoitzeko (bat egunean) edo joaten zaren erreserba bakoitzeko. Negozioaren fitxan eta Kontua → «Txartelak eta bonuak» atalean dituzu, zure zigiluen ondoan, mugimendu guztiekin. Erabiltzeko, aukeratu sari bat eta sakatu «Trukatu»: kode bat emango dizugu lokalean 30 egunez erakusteko; erabiltzen ez baduzu edo «Ez dut nahi jada» sakatzen baduzu, puntuak itzuliko dizkizugu. Negozio bakoitzak erabakitzen du iraungitzen diren ala ez, eta lehenago abisatuko dizugu. Ez dira dirua, ezin zaizkio beste bati pasatu eta galdu egiten dira kontua ezabatzen baduzu."
   },
   "puntos-negocio": {
    "q": "Nola dabil puntu-programa?",
    "a": "Nire negozioa → Fidelizatu → «Puntuak» atalean (baita <a href=\"/panel\">web-panelean</a> ere) puntuak emateko modu bat aukeratzen duzu: gastatutako euroko (balioztatzean, eskaintzaren prezioa bider plazak; tiketaren zenbatekoa idazten baduzu, tiketak balio du), bisitako (truke bat edo lokaleko QRa, bat egunean) edo joaten den erreserbako. Zuk erabakitzen duzu zenbat, iraungitzen diren ala ez, pertsonako eta eguneko muga (gainditzen dena zuk onartzen duzu) eta sariak. Trukatzean, pertsonak kode bat erakusten dizu, beste edozein bezala balioztatzen duzu eta zenbat puntu dituen ikusten duzu. Kode gabe ere eman ditzakezu puntuak «Une horretan eman» erabiliz. Zure taldeak ez du punturik batzen. Itzaltzen baduzu edo modua aldatzen baduzu, puntuak dituenak 3 hilabete ditu erabiltzeko eta abisatuko diogu.",
-   "v": "b365e21b31"
+   "v": "f04447fe6a",
+   "a_app": "Nire negozioa → Fidelizatu → «Puntuak» atalean (baita <a href=\"/panel\">web-panelean</a> ere) puntuak emateko modu bat aukeratzen duzu: gastuaren araberako (balioztatzean, eskaintzaren prezioa bider plazak; tiketaren zenbatekoa idazten baduzu, tiketak balio du), bisitako (truke bat edo lokaleko QRa, bat egunean) edo joaten den erreserbako. Zuk erabakitzen duzu zenbat, iraungitzen diren ala ez, pertsonako eta eguneko muga (gainditzen dena zuk onartzen duzu) eta sariak. Trukatzean, pertsonak kode bat erakusten dizu, beste edozein bezala balioztatzen duzu eta zenbat puntu dituen ikusten duzu. Kode gabe ere eman ditzakezu puntuak «Une horretan eman» erabiliz. Zure taldeak ez du punturik batzen. Itzaltzen baduzu edo modua aldatzen baduzu, puntuak dituenak 3 hilabete ditu erabiltzeko eta abisatuko diogu."
   },
   "encargos": {
    "q": "Nola egiten dut enkargu bat?",
