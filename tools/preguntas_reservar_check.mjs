@@ -255,7 +255,8 @@ ok('11. PA-06: el panel dice en qué está cada una solo si la base revisa',
   const bandeja = lee('admin/bandeja.js');
   ok('11. PA-06: la administración las revisa en la bandeja (sin la migración, nada)',
     bandeja.includes("ok(rpc('admin_health_questions', { p_status: 'pending', p_limit: 50, p_offset: 0 }))")
-    && bandeja.includes("rpc('admin_review_health_question', { p_business: x.business_id, p_fp: x.fp, p_approve: true, p_reason: null })")
+    // P12 (A-168): con rpcEsperado y 'pending', para que dos admins no se pisen.
+    && bandeja.includes("rpcEsperado('admin_review_health_question', { p_business: x.business_id, p_fp: x.fp, p_approve: true, p_reason: null }, 'pending')")
     && bandeja.includes('p_approve: false, p_reason: r.reason.slice(0, 300)'));
   ok('11. PA-08 y PA-06: los avisos urgentes nuevos', admin.includes("case 'purge': {") && admin.includes("case 'health_question': {"));
 }
