@@ -360,7 +360,13 @@ async function contextoCuenta(nav, vp, { conSesion = true, locale = 'es-ES', lan
     order_join: () => { m.status = 'waiting'; return { ok: true, ...ticket() }; },
     order_leave: () => { m.status = 'left'; return { ok: true }; },
     my_orders: () => (m.status === 'waiting' || m.status === 'ready' ? [ticket()] : []),
-    business_offers_page: [{ id: 'f1000000-0000-4000-8000-0000000115a1', title: 'Café + tostada 2,50 €', kind: 'flash_offer', images: [] }],
+    // Desde A17 (46f8f852, 8-12) la web pide las del local sin día y se queda
+    // con lo que empieza hoy o ya ha empezado (como `todayOffers` de la app):
+    // la oferta, empezada hace una hora; el evento, dentro de tres días, no sale.
+    business_offers_page: [
+      { id: 'f1000000-0000-4000-8000-0000000115a1', title: 'Café + tostada 2,50 €', kind: 'flash_offer', images: [], redeem_start_at: new Date(Date.now() - 3600e3).toISOString() },
+      { id: 'f1000000-0000-4000-8000-0000000115a2', title: 'Concierto del jueves', kind: 'event', images: [], event_at: new Date(Date.now() + 3 * 86400e3).toISOString() },
+    ],
     toggle_favorite: () => { estado.fav = !estado.fav; return estado.fav; },
     my_redemptions: [], my_passes: [], my_stamp_rewards: [], my_queue_turns: [], my_spot_gifts: [], my_birthday_gifts: [],
   } };
@@ -388,6 +394,7 @@ async function cuenta(nav, nombre, t, vp) {
   await p.waitForSelector('#listo-fav');
   txt = await vista(p);
   ok(/Mientras esperas/.test(txt) && /Añadir a favoritos/.test(txt) && /Café \+ tostada 2,50 €/.test(txt), `${nombre}/${t} cuenta: «Mientras esperas» con favoritos y lo de hoy`);
+  ok(!/Concierto del jueves/.test(txt), `${nombre}/${t} cuenta: «Mientras esperas» sin lo de otro día`);
   ok(await p.locator('.listo-mientras .accent').count() === 0, `${nombre}/${t} cuenta: «Mientras esperas» sin coral`);
   await p.click('#listo-fav');
   await p.waitForFunction(() => /Quitar de favoritos/.test(document.querySelector('#listo-fav')?.innerText || ''));
