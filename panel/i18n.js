@@ -4,7 +4,7 @@
 
 const I18N = makeI18N({
   // P14 · A-156 (15-12)
-  "Esa serie ya no existe. Quítala de la publicación o elige otra.": "That series no longer exists. Remove it from the post or choose another.",
+  "Esa serie ya no existe. Quítala de la publicación o elige otra.": "That series no longer exists. Remove it from the publication or choose another.",
   "Esa serie ya ha terminado.": "That series has already ended.",
   "No se lee bien. Prueba con otra foto más cerca y con luz, o escríbelo a mano.": "It can’t be read well. Try another photo, closer and with more light, or type it in.",
   "Falta tu permiso para leer fotos con IA. Dalo y vuelve a probar, o escríbelo a mano.": "We need your permission to read photos with AI. Give it and try again, or type it in.",
