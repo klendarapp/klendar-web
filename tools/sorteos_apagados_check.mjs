@@ -294,6 +294,8 @@ async function publico(nav, nombre, t, vp) {
     [`/sorteo/${GID}/bases`, 'Los sorteos no están disponibles', '/descubre'],
     ['/en/giveaways', "Giveaways aren't available", '/en/discover'],
     [`/en/giveaway/${GID}`, "Giveaways aren't available", '/en/discover'],
+    // Las bases en los idiomas nuevos (desde el 15-12-2026), igual.
+    [`/fr/tirage/${GID}/rules`, 'Les tirages au sort ne sont pas disponibles', '/fr/decouvrir'],
   ]) {
     const r = await p.goto(`${OFFP}${ruta}`, { waitUntil: 'load' });
     const main = await p.locator('main').innerText();

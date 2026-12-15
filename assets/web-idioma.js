@@ -11,7 +11,7 @@
 // `KLW.r(en, '/agenda', '/en/whats-on')` y `KLW.o(en, {…}, {…})` (el prólogo
 // de cada uno, si no está esto, da el español o el inglés según `en`). Aquí:
 // el texto del diccionario (la clave es el español), la dirección con el
-// prefijo del idioma (las de los textos legales, la española o la inglesa) y
+// prefijo del idioma (también las bases de un sorteo, desde el 15-12-2026) y
 // los diccionarios de cada script. También `KL_TABLA` y `KL_LOCALE` para los
 // módulos compartidos (tarjeta, momentos, marcas…), como en «Tu cuenta».
 (function () {
@@ -24,9 +24,6 @@
   // `/fr/decouvrir`), de assets/web-i18n/<idioma>.js (`SLUGS` de
   // functions/_lib/idioma.js).
   var SLUGS = globalThis.KL_WEB_SLUGS || {};
-  // Las bases de un sorteo (de la base de datos, en español o inglés).
-  var LADO = /^(fr|de|it)$/.test(L) ? 'en' : 'es';
-  var BASES_EN = /^\/en\/giveaway\/[^/]+\/rules(?=[/?#]|$)/;
   var faltan = {};
   var rellena = function (s, v) { return v ? String(s).replace(/\{(\d+)\}/g, function (m, k) { return v[k] !== undefined ? v[k] : m; }) : s; };
   // Las claves con huecos con nombre ('Quedan {n} plazas'), como en «Tu cuenta».
@@ -64,7 +61,6 @@
   }
   function ruta(es, ing) {
     if (typeof ing !== 'string') return es;
-    if (BASES_EN.test(ing)) return LADO === 'en' ? ing : es;
     return ing.replace(/^\/en(?:\/([^/?#]*))?(?=[/?#]|$)/, function (m, tramo) {
       return '/' + L + (tramo === undefined ? '' : '/' + (SLUGS[tramo] || tramo));
     }).replace(/([?&]lang=)en(?=[&#]|$)/, '$1' + L);

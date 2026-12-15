@@ -14,9 +14,9 @@
 // portada `/fr`, `/fr/pricing` y demás páginas estáticas que genera
 // build_pages.py) también sigue a `next()`.
 //
-// Lo que NO tiene versión en los idiomas nuevos: las bases de un sorteo
-// (`/en/giveaway/<id>/rules`): las escribe la base de datos (`giveaway_bases`)
-// en español o en inglés, y se enlaza la española o la inglesa (`esOEn`).
+// Las bases de un sorteo (`/fr/tirage/<id>/rules`…), desde el 15-12-2026
+// también en los idiomas nuevos: las escribe la base de datos en los 8
+// (`giveaway_bases`, migración 20261299802750 de la app).
 
 import { configure } from './page.js';
 import { guard } from './public.js';
@@ -25,7 +25,7 @@ import { explorePage, kidsPage, collectionPage, categoryPage } from './explore.j
 import { agendaPage, todayPage, citiesPage, offerPage, businessPage, friendLinkPage } from './views.js';
 import { artistaPage } from './artistas.js';
 import { ofertasPage, provinciaPage } from './provincia.js';
-import { sorteoPage, sorteosPage } from './sorteos.js';
+import { basesPage, sorteoPage, sorteosPage } from './sorteos.js';
 import { gruposPage } from './grupos.js';
 import { guiaPage } from './guias.js';
 import { tableQrPage } from './mesa.js';
@@ -64,6 +64,7 @@ const TABLA = [
   [['groups'], (p, u, l) => gruposPage(u, l)],
   [['giveaways'], (p, u, l) => sorteosPage(u, l)],
   [['giveaway', ':id'], (p, u, l) => sorteoPage(p.id, u, l)],
+  [['giveaway', ':id', 'rules'], (p, u, l) => basesPage(p.id, l)],
   [['friend', ':code'], (p, u, l) => friendLinkPage(String(p.code || ''), l)],
   [['rp', ':code'], (p, u, l) => promoterLinkPage(String(p.code || ''), l)],
   [['m', ':token'], (p, u, l) => tableQrPage(String(p.token || ''), l)],

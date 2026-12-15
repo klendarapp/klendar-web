@@ -16,7 +16,7 @@
 // tools/web8_check.mjs lo cuenta como sin traducir. Con el interruptor
 // apagado, `en` es '' o 'en' y todo es exactamente lo de antes.
 
-import { NUEVOS_PUBLICOS, deIngles, esOEn } from './idioma.js';
+import { NUEVOS_PUBLICOS, deIngles } from './idioma.js';
 import { WEB_I18N_V } from './i18n/version.js';
 import ca from './i18n/ca.js';
 import gl from './i18n/gl.js';
@@ -135,17 +135,15 @@ export function tx(en, es, ing, vars) {
   return rellena(t ?? ing, vars);
 }
 
-// Las bases de un sorteo las escribe la base de datos en español o en inglés
-// (`giveaway_bases`): en un idioma nuevo, la española o la inglesa (`esOEn`).
-// Los demás textos legales tienen su traducción informativa (legal_idiomas.py).
-const LEGAL_EN = /^\/en\/giveaway\/[^/]+\/rules(?=[/?#]|$)/;
+// Las bases de un sorteo, desde el 15-12-2026, también en los idiomas nuevos
+// (`/fr/tirage/<id>/rules`…: las escribe la base en los 8, migración
+// 20261299802750 de la app), como lo demás.
 
-/** La dirección en el idioma de `en` (`/en/x` → `/fr/x`; los legales, la de `esOEn`). */
+/** La dirección en el idioma de `en` (`/en/x` → `/fr/x`). */
 export function rx(en, es, ing) {
   const l = idi(en);
   if (l === 'es') return es;
   if (l === 'en') return ing;
-  if (LEGAL_EN.test(ing)) return esOEn(l) === 'en' ? ing : es;
   return deIngles(ing, l);
 }
 

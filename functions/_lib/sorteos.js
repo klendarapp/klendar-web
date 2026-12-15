@@ -1,8 +1,9 @@
 // «Sorteos» en la web pública (tanda C; migración 20261208100001_sorteos de
 // la app): la lista (/sorteos, /en/giveaways), la página de cada sorteo
 // (/sorteo/<id>, /en/giveaway/<id>), sus bases legales (/sorteo/<id>/bases,
-// /en/giveaway/<id>/rules) y la tarjeta de la ficha del negocio. Lo mismo
-// que la app (especificación de la tanda C).
+// /en/giveaway/<id>/rules y, desde el 15-12-2026, /fr/tirage/<id>/rules… en
+// los idiomas nuevos) y la tarjeta de la ficha del negocio. Lo mismo que la
+// app (especificación de la tanda C).
 //
 // Las páginas van en caché y no saben quién mira: se pinta lo de todo el
 // mundo (el botón «Participar», que sin sesión lleva a «Tu cuenta»,
@@ -352,6 +353,23 @@ ${sorteoScript(lang)}`,
 }
 
 // ── Las bases legales ─────────────────────────────────────────────────────
+// Desde el 15-12-2026 la base las escribe en los 8 idiomas (migración
+// 20261299802750 de la app; textos aprobados por Iván ese día). Cada
+// traducción acaba con su frase de traducción informativa, que aquí lleva el
+// enlace a la española, como en los demás textos legales (AVISO de
+// legal_idiomas.py: las mismas frases). Una copia fija de antes (solo es y en)
+// sale en español (ca, gl, eu) o en inglés (fr, de, it), con su `lang`.
+const AVISO_BASES = {
+  ca: 'Traducció informativa. En cas de discrepància, preval la <a href="{es}">versió en castellà</a>.',
+  gl: 'Tradución informativa. En caso de discrepancia, prevalece a <a href="{es}">versión en castelán</a>.',
+  eu: 'Itzulpen informatiboa. Desadostasunik badago, <a href="{es}">gaztelaniazko bertsioa</a> nagusitzen da.',
+  fr: 'Traduction à titre informatif. En cas de divergence, la <a href="{es}">version espagnole</a> prévaut.',
+  de: 'Unverbindliche Übersetzung. Bei Abweichungen gilt die <a href="{es}">spanische Fassung</a>.',
+  it: 'Traduzione a titolo informativo. In caso di discrepanza, prevale la <a href="{es}">versione in spagnolo</a>.',
+};
+/** La frase sin el enlace, tal como la escribe la base al final de las bases. */
+export const avisoBasesPlano = (l) => (AVISO_BASES[l] || '').replace(/<[^>]+>/g, '');
+
 export async function basesPage(rawId, lang) {
   const en = enDe(lang);
   const S = KS.t(lang);
@@ -359,18 +377,31 @@ export async function basesPage(rawId, lang) {
   if (!(await sorteosEncendidos())) return apagados(lang, basesPath(lang, isUuid(id) ? id : rawId));
   if (!isUuid(id)) return noEsta(lang, basesPath(lang, rawId));
   const path = basesPath(lang, id);
-  const d = await rpc('giveaway_bases', { p_id: id, p_lang: en ? 'en' : 'es' });
+  // En el idioma de la página (`en`: '', 'en' o el nuevo).
+  const d = await rpc('giveaway_bases', { p_id: id, p_lang: en || 'es' });
   if (!d || !d.id || !Array.isArray(d.sections)) return noEsta(lang, path);
+  // El idioma de lo que llega (las copias de antes no lo dicen: es o en).
+  const doc = typeof d.lang === 'string' && /^[a-z]{2}$/.test(d.lang) ? d.lang : /^Giveaway rules/.test(d.title || '') ? 'en' : 'es';
+  const plano = avisoBasesPlano(doc);
+  const ultima = d.sections.length - 1;
+  const cuerpo = (s, i) => {
+    const b = String(s.body || '');
+    return plano && i === ultima && b.trimEnd().endsWith(plano) ? b.trimEnd().slice(0, -plano.length).trimEnd() : b;
+  };
+  // Lo de la página (fecha, nota, volver) va en su idioma aunque el texto no.
+  const pagina = doc !== (lang || 'es') ? ` lang="${esc(lang || 'es')}"` : '';
+  const aviso = AVISO_BASES[doc] ? `<p class="notice">${AVISO_BASES[doc].replace('{es}', esc(basesPath('es', id)))}</p>` : '';
   const fechaAct = d.updated_at ? KS.dia(d.updated_at, lang) : '';
   const body = `
   <p class="crumbs"><a href="${rx(en, '/', '/en')}">Klendar</a> · <a href="${esc(sorteoPath(lang, id))}">${esc(d.prize || S.word)}</a></p>
-  <article class="doc sorteo-bases-doc">
+  <article class="doc sorteo-bases-doc"${doc !== (lang || 'es') ? ` lang="${esc(doc)}"` : ''}>
     <h1>${esc(d.title || S.rulesTitle)}</h1>
-    ${fechaAct ? `<p class="muted">${esc(S.updated(fechaAct))}</p>` : ''}
-    ${d.sections.map((s) => `<h2>${esc(s.title)}</h2>
-    ${String(s.body || '').split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('')}`).join('')}
-    <p class="note">${esc(S.rulesNote)}</p>
-    <p><a class="pill" href="${esc(sorteoPath(lang, id))}">← ${esc(S.back)}</a></p>
+    ${fechaAct ? `<p class="muted"${pagina}>${esc(S.updated(fechaAct))}</p>` : ''}
+    ${d.sections.map((s, i) => `<h2>${esc(s.title)}</h2>
+    ${cuerpo(s, i).split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('')}`).join('')}
+    ${aviso}
+    <p class="note"${pagina}>${esc(S.rulesNote)}</p>
+    <p${pagina}><a class="pill" href="${esc(sorteoPath(lang, id))}">← ${esc(S.back)}</a></p>
   </article>`;
   return html(publicPage({
     lang, path, title: d.title || S.rulesTitle, description: `${S.rulesTitle}: ${d.prize || ''} · ${d.business || ''}`,
