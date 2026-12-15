@@ -1351,12 +1351,17 @@ async function cuentaYaBorrada() {
 }
 
 /** «Eliminar mi cuenta»: el mismo flujo desde Ajustes y desde «Hemos
- * actualizado los términos» (P04 · A-35), como la app. */
-async function eliminarMiCuenta(boton) {
+ * actualizado los términos» (P04 · A-35), como la app. `puerta`: viene de
+ * «Un último paso» (términos sin aceptar). */
+async function eliminarMiCuenta(boton, { puerta = false } = {}) {
   // Dueño de un negocio: antes se borraba en cascada sin avisar a nadie. La
   // base no lo deja (`owns_business`); aquí se explica antes de «Confirma que
   // eres tú» y se lleva a «Dar de baja el negocio» (el panel deja entrar ahí
-  // aunque falte aceptar los términos nuevos).
+  // aunque falte aceptar los términos nuevos). Con varios negocios, desde
+  // Ajustes, al panel para elegir cuál (como «Todos mis negocios» de la app);
+  // desde la puerta de los términos el panel solo abre «Dar de baja el
+  // negocio» (SOLO_BAJA): el primero, y el selector de local cambia de uno a
+  // otro sin salir de ahí (la app, igual: `aboveRouter`).
   const propios = ((await llamar('my_businesses', {}).catch(() => [])) || []).filter((b) => b.role === 'owner');
   if (propios.length) {
     let nombres = propios.map((b) => b.name).join(', ');
@@ -1365,7 +1370,7 @@ async function eliminarMiCuenta(boton) {
       titulo: t('Primero, tu negocio'),
       texto: t('Eres propietario de {nombres}. Antes de eliminar tu cuenta, da de baja el negocio o traspásalo a alguien de tu equipo, en «Dar de baja el negocio» del panel.').replace('{nombres}', nombres),
       aceptar: t('Ir a mi negocio'),
-    })) location.href = `/panel/baja?biz=${propios[0].id}`;
+    })) location.href = propios.length === 1 || puerta ? `/panel/baja?biz=${propios[0].id}` : '/panel';
     return;
   }
   // Lo que sigue vivo y se pierde (reservas, códigos, premios, sellos,
@@ -3366,7 +3371,7 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
     } catch { return null; }
   };
   // El mismo flujo que en Ajustes (P04 · A-35).
-  const borrarEntera = eliminarMiCuenta;
+  const borrarEntera = (boton) => eliminarMiCuenta(boton, { puerta: true });
   const borrarAlta = async (boton) => {
     if (!CONSENTIMIENTO.alta || CONSENTIMIENTO.antigua) { await borrarEntera(boton); return; }
     if (!(await confirma({
