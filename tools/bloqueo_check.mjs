@@ -21,7 +21,8 @@
 //     «Escribir a soporte».
 //  5. «Pausar mi plan…»: sin fecha (`days: null`) y hasta un día (`days`).
 //  5b. «Tu plan» (Iván, 3-12, C108): la tarjeta «Pausar mi plan» y, al final y
-//     separada, «Dejar Klendar» (a /panel/baja), solo al propietario; con
+//     separada, «Dar de baja el negocio» (antes «Dejar Klendar»; un solo
+//     nombre desde P06 · L17) a /panel/baja, solo al propietario; con
 //     Stripe, «Cancelar la suscripción, traspasarlo o eliminarlo». A 390, 820
 //     y 1366, sin salirse de lado.
 //  6. Admin, «Planes y pagos → Cobro con tarjeta»: bloqueados y en pausa,
@@ -292,11 +293,18 @@ async function panelBloqueado(nav, nombre, t, vp) {
     `${nombre}/${t} bloqueado: en Negocio, «Tu plan», descargar los datos y darse de baja`);
   ok(await p.locator('.aviso-parado').count() === 1, `${nombre}/${t} bloqueado: Negocio con el aviso`);
   await foto('bloqueado-negocio');
-  // Publicar: solo el aviso (como la app). Otra pantalla → a Hoy.
-  await p.goto(`${BASE}/panel/publicaciones`, { waitUntil: 'networkidle' });
+  // Publicar: solo el aviso (como la app). Otra pantalla → a Hoy. Desde
+  // «Publicar fácil» (§4zzz-pubfacil) Publicar es /panel/publicar y la lista
+  // de lo publicado vive en Negocio › Publicaciones (/panel/publicaciones),
+  // que, bloqueado, vuelve a Hoy como las demás de Negocio.
+  await p.goto(`${BASE}/panel/publicar`, { waitUntil: 'networkidle' });
   await p.waitForTimeout(300);
   await p.waitForSelector('.aviso-parado');
   ok(/\/panel\/publicar$/.test(p.url()) && await p.locator('.crear .neg-tile, #list').count() === 0, `${nombre}/${t} bloqueado: Publicar, solo el aviso (${p.url()})`);
+  await p.goto(`${BASE}/panel/publicaciones`, { waitUntil: 'networkidle' });
+  await p.waitForTimeout(300);
+  await p.waitForSelector('.aviso-parado');
+  ok(/\/panel\/hoy$/.test(p.url()) && await p.locator('#list').count() === 0, `${nombre}/${t} bloqueado: /panel/publicaciones vuelve a Hoy (${p.url()})`);
   await p.goto(`${BASE}/panel/ficha`, { waitUntil: 'networkidle' });
   await p.waitForTimeout(300);
   await p.waitForSelector('.aviso-parado');
@@ -535,9 +543,14 @@ async function panelEntidad(nav, nombre, t, vp) {
     ok(await p.locator('.aviso-parado').count() === 0 && await p.locator('.aviso-cobro').count() === 0
       && !/bloquea|Pagar|prueba gratis/i.test(v), `${nombre}/${t} ${caso}: sin bloqueo ni avisos de cobro`);
     ok(/Publicar/.test(await menu(p)) && /Agenda y equipo/.test(await menu(p)), `${nombre}/${t} ${caso}: el menú de siempre`);
+    // Publicar crea (las baldosas) y la lista está en Negocio › Publicaciones
+    // (§4zzz-pubfacil).
+    await p.goto(`${BASE}/panel/publicar`, { waitUntil: 'networkidle' });
+    await p.waitForTimeout(300);
+    ok(/\/panel\/publicar$/.test(p.url()) && await p.locator('.crear .neg-tile').count() > 0 && await p.locator('.aviso-parado').count() === 0, `${nombre}/${t} ${caso}: Publicar se abre (${p.url()})`);
     await p.goto(`${BASE}/panel/publicaciones`, { waitUntil: 'networkidle' });
     await p.waitForTimeout(300);
-    ok(/\/panel\/publicar$/.test(p.url()) && await p.locator('#list').count() === 1, `${nombre}/${t} ${caso}: Publicar se abre (${p.url()})`);
+    ok(/\/panel\/publicaciones$/.test(p.url()) && await p.locator('#list').count() === 1, `${nombre}/${t} ${caso}: la lista de lo publicado se abre (${p.url()})`);
     if (t === 'escritorio' && caso === 'entidad') await p.screenshot({ path: `${OUT}/web-entidad-${nombre}-${t}.png`, fullPage: false });
     ok(errores.length === 0, `${nombre}/${t} ${caso} sin errores JS ${errores.join(' | ')}`);
     await ctx.close();
@@ -589,12 +602,12 @@ async function panelTuPlan(nav, nombre, t) {
       const tag = `${nombre}/${t}/${ancho} ${caso}`;
       const dejar = p.locator('#plan-dejar');
       if (caso === 'encargado') {
-        ok(await dejar.count() === 0, `${tag}: sin «Dejar Klendar» (no es el propietario)`);
+        ok(await dejar.count() === 0, `${tag}: sin «Dar de baja el negocio» (no es el propietario)`);
       } else {
-        ok(await dejar.count() === 1, `${tag}: «Dejar Klendar»`);
-        ok(await p.evaluate(() => [...document.querySelectorAll('#view .card')].pop()?.id === 'plan-dejar'), `${tag}: «Dejar Klendar» es lo último`);
+        ok(await dejar.count() === 1, `${tag}: «Dar de baja el negocio»`);
+        ok(await p.evaluate(() => [...document.querySelectorAll('#view .card')].pop()?.id === 'plan-dejar'), `${tag}: «Dar de baja el negocio» es lo último`);
         const txt = await dejar.innerText();
-        ok(/Dejar Klendar/.test(txt) && await dejar.locator('a[href="/panel/baja"]').count() >= 1, `${tag}: lleva a /panel/baja`);
+        ok(/Dar de baja el negocio/.test(txt) && await dejar.locator('a[href="/panel/baja"]').count() >= 1, `${tag}: lleva a /panel/baja`);
         ok(caso === 'devuelto' ? /Cancelar la suscripción, traspasarlo o eliminarlo/.test(txt) : /Traspasarlo o eliminarlo/.test(txt), `${tag}: lo que hay dentro`);
         ok(!/nuevo aviso/.test(await texto(p)), `${tag}: sin «Cerrar hasta nuevo aviso»`);
         if (caso === 'pagado') {
