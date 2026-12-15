@@ -59,6 +59,9 @@ for (const lang of ['es', 'en']) {
       const ctx = await nav.newContext({ viewport: vp, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
       await web.conDatos(ctx);
       await conSesionCuenta(ctx, {
+        // Sin código de Klendar para ese evento: guardado y con un código
+        // vivo, Planes lo enseña una vez, con el código (A-153, C46).
+        my_redemptions: () => [],
         offer_detail: () => [DETALLE],
         ...(datos.tickets ? { my_external_tickets: () => datos.tickets } : {}),
         remove_external_ticket: (a) => { quitadas.push(a.p_id); return true; },

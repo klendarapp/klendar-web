@@ -3331,7 +3331,7 @@ RUTAS.codigos = async (_partes, params) => {
     cuerpo: `${conRegalos ? `<div class="olist">${regalos.map(filaRegalo).join('')}</div>` : ''}
       ${conPremios ? `<div class="olist" id="codigosPremios">${premios.map((p) => quitable(filaPremio(p), p.id, quitarPremios && !premioVivo(p))).join('')}</div>` : ''}` })}
     ${plegadoHtml({ id: 'plegado-dados', titulo: t('Te dieron'), n: conDados ? dados.length : 0,
-    cuerpo: `<div class="olist">${dados.map(momentoFila).join('')}</div>` })}
+    cuerpo: conDados ? `<div class="olist">${dados.map(momentoFila).join('')}</div>` : '' })}
     ${(lista || []).length ? [
     // Los que aún se pueden usar van arriba (justo después de la cola y los
     // encargos; revisión 3-12, A28); aquí, los pasados (usados, caducados o

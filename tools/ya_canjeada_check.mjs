@@ -136,9 +136,10 @@ await conSesionCuenta(ctx, {
 p = await ctx.newPage();
 await p.goto(`${BASE}/cuenta/planes`, { waitUntil: 'networkidle' });
 await p.waitForSelector('a.ocard .tag-mio', { timeout: 15000 }).catch(() => {});
-const tarjetaEntrada = p.locator(`a.ocard[data-o="${conEntrada}"]`).first();
-ok(/Ver tu entrada/.test(await tarjetaEntrada.innerText().catch(() => '')), '«Tu cuenta»: «Ver tu entrada»');
-ok((await tarjetaEntrada.getAttribute('href').catch(() => '') || '').endsWith(`/cuenta/codigo/${conEntrada}`), 'y la tarjeta lleva a tu código');
+// Guardado y con su código vivo, sale una sola vez: con el código (A-153,
+// C46; antes salía también como plan guardado con «Ver tu entrada»).
+ok(await p.locator(`a.ocard[data-o="${conEntrada}"]`).count() === 0, '«Tu cuenta»: el guardado con código no sale dos veces');
+ok(await p.locator(`#view a.ocard[href$="/cuenta/codigo/${conEntrada}"]`).count() === 1, 'sale una vez, con su código');
 ok(/Ya has entrado/.test(await p.locator(`a.ocard[data-o="${entrado}"]`).first().innerText().catch(() => '')), '«Tu cuenta»: «Ya has entrado»');
 await ctx.close();
 

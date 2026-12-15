@@ -190,6 +190,9 @@ async function codigos(nav, nombre, t, vp) {
   // Sin cámara en el navegador (WebKit de Playwright en Windows), el botón no sale.
   const conCamara = await p.evaluate(() => !!navigator.mediaDevices?.getUserMedia);
   ok(await p.locator('a[href="/cuenta/escanear"]', { hasText: 'Escanear un QR' }).count() === (conCamara ? 1 : 0), `${tag} códigos: «Escanear un QR» (${conCamara ? 'con' : 'sin'} cámara)`);
+  // En «Regalos y premios», plegado y con cuántos hay (A-153, C49).
+  ok(await p.locator('#plegado-regalos:not([open]) .plegado-n').innerText() === '1', `${tag} códigos: «Regalos y premios» plegado, con 1`);
+  await p.click('#plegado-regalos > summary');
   ok(await p.locator(`a.ocard[href="/cuenta/tarjetas?premio=${CARD}"]`).count() === 1, `${tag} códigos: el premio vivo abre su QR`);
   await p.locator(`a.ocard[href="/cuenta/tarjetas?premio=${CARD}"]`).click();
   await p.waitForSelector('.ticket .qr');

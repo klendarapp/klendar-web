@@ -179,6 +179,8 @@ async function prueba(nav, nombre, t, vp) {
   await foto('momento-hecho', cli.p);
   await cli.p.goto(`${BASE}/cuenta/codigos`, { waitUntil: 'networkidle' });
   await cli.p.waitForSelector('text=Te dieron');
+  // Plegado, con cuántos hay (A-153, C49).
+  await cli.p.click('#plegado-dados > summary');
   ok(/Postre invitado/.test(await cli.p.locator('body').innerText()), `${nombre}/${t} «Tus códigos»: «Te dieron» con el regalo`);
   await foto('momento-tus-codigos', cli.p);
   // Una foto vieja del QR (5 ventanas atrás) ya no vale.
