@@ -245,8 +245,8 @@
   },
   "repetir-cada-semana": {
    "q": "Kann ich ein Angebot oder ein Event jede Woche wiederholen?",
-   "a": "Ja: Beim Anlegen wählst du unter „Wiederholt es sich?“ „Jede Woche“ (die Tage und, wenn du willst, bis wann) oder „Weitere Termine“ (einzelne Termine, die alle gleichzeitig veröffentlicht werden). Angebote erscheinen von selbst zu ihrer Uhrzeit und Events, jeder Termin, eine Woche vorher. Die Leute können folgen und wir sagen bei jedem Termin Bescheid. Du siehst, pausierst, beendest oder sagst es ab unter Geschäft, in „Was sich wiederholt“.",
-   "v": "c6db3861cb"
+   "a": "Ja: Beim Anlegen wählst du unter „Wiederholt es sich?“ „Jede Woche“ (die Tage und, wenn du willst, bis wann) oder „Weitere Termine“ (einzelne Termine, die alle gleichzeitig veröffentlicht werden). Angebote erscheinen von selbst zu ihrer Uhrzeit und Events, jeder Termin, eine Woche vorher. Die Leute können folgen und wir sagen bei jedem Termin Bescheid. Du siehst, pausierst, beendest oder sagst es ab unter Geschäft, in „Was sich wiederholt“. Wenn ein Termin zweimal hintereinander nicht veröffentlicht werden kann, wird die Wiederholung pausiert und wir sagen dir Bescheid.",
+   "v": "4b3cb6dcf4"
   },
   "validar-codigos": {
    "q": "Wie prüfe ich einen Code?",
@@ -265,8 +265,8 @@
   },
   "cuanto-te-ha-traido": {
    "q": "Was ist „Was Klendar dir gebracht hat“?",
-   "a": "Was die Leute, die über Klendar kamen, in deinem Lokal ausgegeben haben, ganz oben in „Zahlen“. Beim Prüfen eines Codes kannst du den Rechnungsbetrag eintragen (freiwillig); 24 Stunden lang geht das auch unter „Zuletzt geprüft“. Trägst du ihn nicht ein, rechnen wir den Preis des Angebots mal die Plätze: Deshalb steht dort „Mindestens“.",
-   "v": "3446dae679"
+   "a": "Was die Leute, die über Klendar kamen, in deinem Lokal ausgegeben haben, ganz oben in „Zahlen“. Beim Prüfen eines Codes kannst du den Rechnungsbetrag eintragen (freiwillig); 24 Stunden lang geht das auch unter „Zuletzt geprüft“. Trägst du ihn nicht ein, rechnen wir den Preis des Angebots mal die Plätze: Deshalb steht dort „Mindestens“. Abgeholte Vorbestellungen und verkaufte Mehrfachkarten zählen auch. Den Kassenbon korrigiert, wer den Code geprüft hat, oder die Leitung.",
+   "v": "3f1a9c71aa"
   },
   "hay-sitio": {
    "q": "Wie funktioniert „Ist gerade Platz?“?",

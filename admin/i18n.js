@@ -10,6 +10,22 @@
 'use strict';
 
 const I18N = makeI18N({
+  // P14 · artistas por revisar (15-12)
+  "Por revisar": "To review",
+  "Esta base aún no revisa los artistas antes de avisar.": "This database doesn’t review artists before notifying yet.",
+  "Nada por revisar.": "Nothing to review.",
+  "Escribe un motivo de 5 letras como mínimo.": "Write a reason of at least 5 letters.",
+  "Ya lo había decidido otra persona.": "Someone else had already decided.",
+  "Aprobado: se avisa a quien lo sigue.": "Approved: followers will be notified.",
+  "Rechazado": "Rejected",
+  "Aprobar": "Approve",
+  "Rechazar": "Reject",
+  "verificado": "verified",
+  "La primera vez que un negocio pone en un evento a un artista con seguidores (que no creó él), no avisamos a nadie hasta que lo apruebes aquí.": "The first time a business adds an artist with followers (one it didn’t create) to an event, nobody is notified until you approve it here.",
+  "Se quita de los eventos de este negocio que aún no han empezado y se le dice por qué. Nadie recibe aviso.": "It’s removed from this business’s events that haven’t started yet and the business is told why. Nobody is notified.",
+  "Motivo (lo verá el negocio)": "Reason (the business will see it)",
+  "Artista": "Artist",
+  "Negocio": "Business",
   // P12 · administradores, ajustes, denuncias y notificaciones (15-12)
   "Solo la persona propietaria del panel puede hacerlo.": "Only the panel's owner can do this.",
   "Esa persona ya es administradora.": "That person is already an administrator.",

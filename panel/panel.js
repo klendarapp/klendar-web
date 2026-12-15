@@ -218,6 +218,10 @@ const ERRORS = {
   invalid_name: 'Pon el nombre del negocio (dos letras como mínimo).',
   invalid_location: 'Marca en el mapa dónde está el local.',
   not_authorized: 'No tienes permiso para esto. Pídeselo a quien lleve el negocio.',
+  // P14 · A-156: antes, «No se ha podido guardar».
+  entity_pending: 'Podrás publicar cuando verifiquemos la entidad.',
+  series_not_found: 'Esa serie ya no existe. Quítala de la publicación o elige otra.',
+  series_ended: 'Esa serie ya ha terminado.',
   // Bloqueado o en pausa por cierre (migración 20261222100000).
   business_blocked: 'Tu negocio está parado: ahora solo puedes validar los códigos y bonos que ya tiene la gente.',
   // Klendar lo ha desactivado o suspendido, o deja Klendar en una fecha (P06 · A-15, A-16).
@@ -2694,13 +2698,14 @@ function avisoCerradoHoy() {
         ${gestiona() ? `<button class="btn primary" type="button" id="pausa-abrir">${esc(I18N.t('Abrir de nuevo'))}</button>` : ''}</div>`;
 }
 
-/** Cierra hasta las 5 de la mañana del negocio (mañana abre solo; de
- * madrugada, antes de las 5, las de hoy: no 27 horas) o abre de nuevo.
- * Lo mismo que la app. Se deshace desde el aviso. */
+/** Cierra hasta las 6 de la mañana del negocio (mañana abre solo; de
+ * madrugada, antes de las 6, las de hoy: no 27 horas) o abre de nuevo. El
+ * día del negocio va de 6:00 a 6:00, como las cifras y «Hoy» (P14 · A-92;
+ * antes, las 5). Lo mismo que la app. Se deshace desde el aviso. */
 async function cambiaCerradoHoy(boton, cerrar, { deshacer = true, negocio = BIZ.id } = {}) {
   if (boton?.disabled) return;
   if (boton) boton.disabled = true;
-  const hasta = enDiasNegocio(partesNegocio(new Date()).h < 5 ? 0 : 1, 5);
+  const hasta = enDiasNegocio(partesNegocio(new Date()).h < 6 ? 0 : 1, 6);
   try {
     await rpc('set_business_pause', { p_business: negocio, p_until: cerrar ? hasta.toISOString() : null });
     if (BIZ?.id !== negocio) return;
@@ -3456,6 +3461,17 @@ async function cifrasDialogo(o, boton = null) {
     comparativa = delta >= 0
       ? (en ? `Doing ${delta}% better than your average.` : `Va un ${delta} % mejor que tu media.`)
       : (en ? `Doing ${-delta}% below your average.` : `Va un ${-delta} % por debajo de tu media.`);
+  }
+  // Frente a las parecidas de otros negocios de la zona (P14 · A-92, C107;
+  // la base de antes no lo da).
+  if (bench && bench.conversion != null && bench.zone_avg && bench.zone_compared_with >= 3) {
+    const zona = Math.round(((bench.conversion - bench.zone_avg) / bench.zone_avg) * 100);
+    const en = I18N.lang === 'en';
+    if (Math.abs(zona) >= 15) {
+      comparativa = [comparativa, zona >= 0
+        ? (en ? `Compared with similar ones in your area, it’s doing ${zona}% better.` : `Frente a las parecidas de tu zona, va un ${zona} % mejor.`)
+        : (en ? `Compared with similar ones in your area, it’s doing ${-zona}% worse.` : `Frente a las parecidas de tu zona, va un ${-zona} % peor.`)].filter(Boolean).join(' ');
+    }
   }
   const hora = bench?.best_hours?.[0]?.hour;
   const pad = (n) => String(n).padStart(2, '0');
@@ -6734,6 +6750,8 @@ const ERR_TICKET = {
   invalid_amount: 'Escribe un importe, por ejemplo 12,50.',
   ticket_too_late: 'Han pasado más de 24 horas: ya no se puede cambiar.',
   not_validated: 'Ese código aún no está validado.',
+  // P14 · A-160: el camarero corrige solo lo que validó él.
+  not_your_validation: 'Solo puedes corregir el ticket de lo que validaste tú. Pídeselo al encargado.',
 };
 /** «12,50», «12.50», «12 €» → céntimos; null si no es un importe. */
 const centimosTicket = (txt) => {
@@ -9067,7 +9085,8 @@ PAGES.mensajes = async (v) => {
   const estado = !info.verified ? `<div class="scan-result warn">${esc(I18N.t('Tu negocio tiene que estar verificado para enviar mensajes.'))}</div>`
     : info.can_send ? `<div class="scan-result ok">${ms('check_circle')}${esc(I18N.t('Puedes enviar uno esta semana.'))}</div>`
       : `<div class="scan-result warn">${esc(bi(`El siguiente lo podrás enviar el ${diaYHora(info.next_at, tz)}.`, `You can send the next one on ${diaYHora(info.next_at, tz)}.`))}</div>`;
-  const ESTADOS = { sent: ['ok', 'Enviado'], review: ['warn', 'En revisión'], rejected: ['bad', 'No enviado'] };
+  // scheduled: enviado de noche, sale a las 10:00 del local (P14 · A-72).
+  const ESTADOS = { sent: ['ok', 'Enviado'], review: ['warn', 'En revisión'], rejected: ['bad', 'No enviado'], scheduled: ['warn', 'Programado para las 10:00'] };
 
   v.innerHTML = `
     <div class="page-head"><h1>Avisar a mis clientes</h1></div>
@@ -9175,6 +9194,10 @@ PAGES.mensajes = async (v) => {
         : (r.flags || []).some((f) => f === 'tobacco' || f === 'gambling')
           ? 'Lo revisamos antes de enviarlo porque menciona tabaco o apuestas. Normalmente en menos de 24 h.'
           : 'Lo estamos revisando; te avisamos en cuanto esté.'))}</div>`
+      // P14 · A-72: de noche no molestamos; sale a las 10:00 del local.
+      : r.status === 'scheduled'
+        ? `<div class="scan-result warn">${esc(bi(r.recipients === 1 ? 'Programado: de noche no molestamos. Sale a las 10:00 (hora del local) a 1 persona.' : `Programado: de noche no molestamos. Sale a las 10:00 (hora del local) a ${fmtNum(r.recipients || 0)} personas.`,
+          r.recipients === 1 ? 'Scheduled: we don’t disturb anyone at night. It goes out at 10:00 (your venue’s time) to 1 person.' : `Scheduled: we don’t disturb anyone at night. It goes out at 10:00 (your venue’s time) to ${fmtNum(r.recipients || 0)} people.`))}</div>`
       : `<div class="scan-result ok">${ms('check_circle')}${esc(bi(r.recipients === 1 ? 'Mensaje enviado a 1 persona.' : `Mensaje enviado a ${fmtNum(r.recipients || 0)} personas.`,
         r.recipients === 1 ? 'Message sent to 1 person.' : `Message sent to ${fmtNum(r.recipients || 0)} people.`))}</div>`;
     await route();
@@ -9412,15 +9435,20 @@ PAGES.informe = async (v, param) => {
   const pases = t.passes || {};
   const pasesTxt = pases.sold > 0 ? bi(pases.sold === 1 ? '1 bono vendido' : `${fmtNum(pases.sold)} bonos vendidos`, pases.sold === 1 ? '1 pass sold' : `${fmtNum(pases.sold)} passes sold`) : '';
   const pasesFrase = pases.sold > 0 ? bi(` Incluye ${pasesTxt} en tu local (${eurosEnteros(pases.sold_cents, t.currency)}).`, ` Includes ${pasesTxt} at your venue (${eurosEnteros(pases.sold_cents, t.currency)}).`) : '';
-  const grande = (t.brought_visits > 0 && t.brought_priced > 0) || pases.sold > 0;
+  const grande = (t.brought_visits > 0 && (t.brought_priced > 0 || (t.preorders?.cents || 0) > 0)) || pases.sold > 0;
   const fraseTrajo = !t.brought_visits ? (pases.sold > 0 ? bi(`Has vendido ${pasesTxt} por ${eurosEnteros(pases.sold_cents, t.currency)} en tu local.`, `You've sold ${pasesTxt} for ${eurosEnteros(pases.sold_cents, t.currency)} at your venue.`)
     : bi('Cuando valides códigos, aquí verás lo que te traen tus ofertas.', 'When you validate codes, you’ll see here what your offers bring in.'))
     : !t.brought_priced ? bi(`Tus ofertas trajeron ${visitas(t.brought_visits)}. Ninguna tenía precio, así que no sumamos euros.`, `Your offers brought in ${visitas(t.brought_visits)}. None had a price, so we don’t add up euros.`)
       : bi(`Tus ofertas trajeron al menos ${cifraTrajo}${conTicket} en ${visitas(t.brought_visits)}.`, `Your offers brought in at least ${cifraTrajo}${conTicket} from ${visitas(t.brought_visits)}.`);
-  const fraseTrajoTodo = t.brought_visits ? fraseTrajo + pasesFrase : fraseTrajo;
+  // Encargos recogidos (P14 · A-92): ya suman en euros y visitas; la base
+  // de antes no los da.
+  const enc = t.preorders || {};
+  const encFrase = enc.picked_up > 0 ? bi(enc.picked_up === 1 ? ` Incluye 1 encargo recogido (${eurosEnteros(enc.cents || 0, t.currency)}).` : ` Incluye ${fmtNum(enc.picked_up)} encargos recogidos (${eurosEnteros(enc.cents || 0, t.currency)}).`,
+    enc.picked_up === 1 ? ` Includes 1 picked-up pre-order (${eurosEnteros(enc.cents || 0, t.currency)}).` : ` Includes ${fmtNum(enc.picked_up)} picked-up pre-orders (${eurosEnteros(enc.cents || 0, t.currency)}).`) : '';
+  const fraseTrajoTodo = t.brought_visits ? fraseTrajo + pasesFrase + encFrase : fraseTrajo;
   const comoTrajo = helpBox(I18N.t('¿Cómo se calcula?'), bi(
-    '<p>Por cada código validado sumamos el precio de la oferta por persona (el que tenía cuando la persona consiguió el código) por las plazas.</p><p>Si alguien del equipo apunta el importe del ticket al validar, o después en «Últimos validados», usamos ese importe en lugar de la estimación.</p><p>Las ofertas sin precio (gratis o solo un descuento) cuentan como visitas, pero no suman euros. Cada código validado es una visita, aunque entren varias personas con él.</p><p>Por eso es un mínimo: lo que la gente gasta además, o en otras visitas, no lo vemos.</p><p>Los bonos que vendes en tu local suman una vez, al venderlos, con el precio que has puesto; cada uso no suma.</p><p>Lo que das con «Dar en el momento» cuenta como visita (una por persona y día), pero no suma euros.</p>',
-    '<p>For each validated code we add the offer’s price per person (the one it had when the person got the code) times the number of places.</p><p>If someone on the team enters the receipt total when validating, or later in “Recently validated”, we use that amount instead of the estimate.</p><p>Offers without a price (free or just a discount) count as visits but don’t add euros. Each validated code is one visit, even if several people come in with it.</p><p>That’s why it’s a minimum: we can’t see what people spend on top of that, or on other visits.</p><p>Passes you sell at your venue count once, when you sell them, at the price you set; uses don’t add anything.</p><p>Whatever you give with “Give on the spot” counts as a visit (one per person per day), but doesn’t add any euros.</p>'));
+    '<p>Por cada código validado sumamos el precio de la oferta por persona (el que tenía cuando la persona consiguió el código) por las plazas.</p><p>Si alguien del equipo apunta el importe del ticket al validar, o después en «Últimos validados», usamos ese importe en lugar de la estimación.</p><p>Las ofertas sin precio (gratis o solo un descuento) cuentan como visitas, pero no suman euros. Cada código validado es una visita, aunque entren varias personas con él.</p><p>Por eso es un mínimo: lo que la gente gasta además, o en otras visitas, no lo vemos.</p><p>Los bonos que vendes en tu local suman una vez, al venderlos, con el precio que has puesto; cada uso no suma.</p><p>Los encargos recogidos suman su precio (el de cada producto por las unidades) y cuentan como visita.</p><p>Lo que das con «Dar en el momento» cuenta como visita (una por persona y día), pero no suma euros.</p>',
+    '<p>For each validated code we add the offer’s price per person (the one it had when the person got the code) times the number of places.</p><p>If someone on the team enters the receipt total when validating, or later in “Recently validated”, we use that amount instead of the estimate.</p><p>Offers without a price (free or just a discount) count as visits but don’t add euros. Each validated code is one visit, even if several people come in with it.</p><p>That’s why it’s a minimum: we can’t see what people spend on top of that, or on other visits.</p><p>Passes you sell at your venue count once, when you sell them, at the price you set; uses don’t add anything.</p><p>Picked-up pre-orders add their price (each product times its units) and count as a visit.</p><p>Whatever you give with “Give on the spot” counts as a visit (one per person per day), but doesn’t add any euros.</p>'));
 
   const loy = r.loyalty || {};
   const toquesTotal = Array.isArray(toques) ? toques.reduce((a, f) => a + (Number(f.taps) || 0), 0) : 0;

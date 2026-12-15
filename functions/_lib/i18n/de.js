@@ -251,6 +251,7 @@ export default {
   "Demasiados intentos. Espera un rato y vuelve a probar.": "Zu viele Versuche. Warte eine Weile und versuch es noch mal.",
   "Denunciar": "Melden",
   "Denunciar esta publicación": "Diese Veröffentlichung melden",
+  "Denunciar esta página": "Diese Seite melden",
   "Denunciar este negocio": "Dieses Geschäft melden",
   "Denunciar la pregunta": "Frage melden",
   "Denunciar la respuesta": "Antwort melden",

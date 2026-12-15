@@ -245,8 +245,8 @@
   },
   "repetir-cada-semana": {
    "q": "Posso ripetere un’offerta o un evento ogni settimana?",
-   "a": "Sì: quando la crei, in «Si ripete?», scegli «Ogni settimana» (i giorni e, se vuoi, fino a quando) o «Altre date» (date singole, pubblicate tutte insieme). Le offerte escono da sole alla loro ora e gli eventi, ogni data, una settimana prima. Le persone possono seguirlo e le avvisiamo di ogni data. Lo vedi, lo metti in pausa, lo termini o lo annulli in Attività, in «Ciò che si ripete».",
-   "v": "c6db3861cb"
+   "a": "Sì: quando la crei, in «Si ripete?», scegli «Ogni settimana» (i giorni e, se vuoi, fino a quando) o «Altre date» (date singole, pubblicate tutte insieme). Le offerte escono da sole alla loro ora e gli eventi, ogni data, una settimana prima. Le persone possono seguirlo e le avvisiamo di ogni data. Lo vedi, lo metti in pausa, lo termini o lo annulli in Attività, in «Ciò che si ripete». Se una data non si può pubblicare due volte di seguito, la ripetizione va in pausa e ti avvisiamo.",
+   "v": "4b3cb6dcf4"
   },
   "validar-codigos": {
    "q": "Come convalido un codice?",
@@ -265,8 +265,8 @@
   },
   "cuanto-te-ha-traido": {
    "q": "Cos’è «Quanto ti ha portato Klendar»?",
-   "a": "Quello che ha speso nel tuo locale chi è arrivato tramite Klendar, in cima a «Numeri». Quando convalidi un codice puoi annotare l’importo dello scontrino (facoltativo); puoi farlo anche in «Ultimi convalidati» per 24 ore. Se non lo annoti, contiamo il prezzo dell’offerta moltiplicato per i posti: per questo dice «almeno».",
-   "v": "3446dae679"
+   "a": "Quello che ha speso nel tuo locale chi è arrivato tramite Klendar, in cima a «Numeri». Quando convalidi un codice puoi annotare l’importo dello scontrino (facoltativo); puoi farlo anche in «Ultimi convalidati» per 24 ore. Se non lo annoti, contiamo il prezzo dell’offerta moltiplicato per i posti: per questo dice «almeno». Contano anche le ordinazioni ritirate e i carnet che vendi. Lo scontrino lo corregge chi ha convalidato il codice o un responsabile.",
+   "v": "3f1a9c71aa"
   },
   "hay-sitio": {
    "q": "Come funziona «C’è posto ora?»?",

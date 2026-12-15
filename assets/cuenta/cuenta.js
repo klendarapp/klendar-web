@@ -1679,6 +1679,12 @@ async function ajustesNotificaciones() {
     && await puntosEncendidos().catch(() => false);
   // El resumen del negocio solo le llega a quien lo lleva (dueño o encargado).
   const llevaNegocio = Array.isArray(negocios) && negocios.some((b) => ['owner', 'manager'].includes(b.role));
+  // Los avisos del negocio (P14 · A-91): solo si la base ya los da (en prod
+  // sin la migración, no salen). Los encargos, también a un empleado que los
+  // reciba.
+  const enNegocio = Array.isArray(negocios) && negocios.length > 0;
+  const tieneAviso = (k) => k in prefs && prefs[k] != null;
+  const encargosFila = tieneAviso('notify_preorders') && (llevaNegocio || enNegocio);
   const hora = (v) => (v ? String(v).slice(0, 5) : '');
   const sw = (nombre, titulo, encendido, detalle = '') => `
     <label class="fila fila-sw">
@@ -1754,13 +1760,19 @@ async function ajustesNotificaciones() {
           <div class="fila fila-cats"><span class="fila-t"><b>${esc(t('Categorías'))}</b></span><span id="cats-cerca"></span></div>
         </div>
         ${fila({ href: '/cuenta/alertas', icono: 'add_alert', titulo: t('Avísame si…'), detalle: t('Con filtros y por palabras') })}`)}
-      ${llevaNegocio ? grupo('Tu negocio', [
+      ${llevaNegocio || encargosFila ? grupo('Tu negocio', [
+    encargosFila ? sw('bizEncargos', 'Encargos', prefs.notify_preorders === true, 'Nuevos, anulados y recordatorios (de 10:00 a 21:00). De serie, al propietario y a los encargados.') : '',
+    llevaNegocio && tieneAviso('notify_weekly_digest') ? sw('bizSemana', 'Cómo fue la semana', prefs.notify_weekly_digest !== false, 'Los lunes, las cifras de la semana pasada.') : '',
+    llevaNegocio && tieneAviso('notify_biz_reviews') ? sw('bizResenas', 'Reseñas', prefs.notify_biz_reviews !== false, 'Cuando alguien opina o cambia su reseña.') : '',
+    llevaNegocio && tieneAviso('notify_biz_seats') ? sw('bizPlazas', 'Plazas de tus eventos', prefs.notify_biz_seats !== false, '«Quedan pocas plazas» y «Media sala vacía».') : '',
+    llevaNegocio && tieneAviso('notify_biz_plan') ? sw('bizPlan', 'Tu plan', prefs.notify_biz_plan !== false, 'Cuando termina la prueba. Lo que avisa antes de cobrar llega siempre, también por correo.') : '',
+  ].join('') + (llevaNegocio ? [
     // Las preguntas de la gente en su ficha (migración 20261237100002) y la
     // pregunta de los festivos (20261233100006): apagadas, siguen en «Mi
     // negocio» y en el panel.
     sw('preguntasFicha', 'Preguntas en tu ficha', prefs.notify_questions_received !== false, 'Cuando alguien te pregunta, como mucho una vez por hora. Las preguntas siguen en Mi negocio.'),
     sw('festivos', 'Preguntas de festivos', prefs.notify_holiday_asks !== false, 'Unos días antes de cada festivo, si abres. La pregunta sigue en Mi negocio.'),
-  ].join('')) : ''}
+  ].join('') : '')) : ''}
       ${grupo('Por correo', [
     sw('semanal', 'Correo semanal (jueves)', prefs.weekly_email),
     llevaNegocio ? sw('negocio', 'Resumen de tu negocio (lunes)', prefs.business_email !== false) : '',
@@ -1806,6 +1818,12 @@ async function ajustesNotificaciones() {
         notify_question_replies: el.respuestas.checked,
         ...(el.preguntasFicha ? { notify_questions_received: el.preguntasFicha.checked } : {}),
         ...(el.festivos ? { notify_holiday_asks: el.festivos.checked } : {}),
+        // P14 · A-91: encargos solo si se ha tocado (sin tocar, según el papel).
+        ...(el.bizEncargos && el.bizEncargos.dataset.tocado ? { notify_preorders: el.bizEncargos.checked } : {}),
+        ...(el.bizSemana ? { notify_weekly_digest: el.bizSemana.checked } : {}),
+        ...(el.bizResenas ? { notify_biz_reviews: el.bizResenas.checked } : {}),
+        ...(el.bizPlazas ? { notify_biz_seats: el.bizPlazas.checked } : {}),
+        ...(el.bizPlan ? { notify_biz_plan: el.bizPlan.checked } : {}),
         notify_nearby: el.cerca.checked,
         nearby_radius_m: Number(fa.querySelector('input[name=radio]:checked')?.value || 1000),
         nearby_categories: elegidas.length ? elegidas : null,
@@ -1850,6 +1868,7 @@ async function ajustesNotificaciones() {
     const el = fa.elements;
     if (ev.target === el.cerca) { $('#cerca-mas').hidden = !el.cerca.checked; notaCerca(); }
     if (ev.target === el.silencio) $('#silencio-mas').hidden = !el.silencio.checked;
+    if (el.bizEncargos && ev.target === el.bizEncargos) el.bizEncargos.dataset.tocado = '1';
     if (ev.target === el.amigos) {
       const det = $('#det-amigos');
       det.textContent = el.amigos.checked ? '' : t('Apagado, no te pueden invitar');

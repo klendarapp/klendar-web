@@ -163,7 +163,20 @@ function quienActuaEngancha(v, iniciales = [], alCambiar = () => {}) {
       if (!lista.length && !teniaAlguno) return;
       let r = null;
       try { r = await rpc('set_offer_artists', { p_offer: offerId, p_artists: lista }); } catch (e) { r = { ok: false, error: String(e?.message || '') }; }
-      if (r?.ok !== false) return;
+      if (r?.ok !== false) {
+        // P14 · A-189: el primer enlace con un artista con seguidores lo
+        // revisa Klendar antes de avisar (la base de antes no lo manda).
+        const pend = Array.isArray(r?.pending_review) ? r.pending_review.map(String) : [];
+        const arts = Array.isArray(r?.artists) ? r.artists : [];
+        const nombres = arts.filter((a) => pend.includes(String(a.id))).map((a) => a.name);
+        if (nombres.length) {
+          const n = nombres.join(', ');
+          toast(I18N.lang === 'en'
+            ? `Saved. Before telling people who follow ${n}, Klendar checks they’re performing here (usually within the day).`
+            : I18N.t('Guardada. Antes de avisar a quien sigue a {names}, Klendar comprueba que actúa aquí (suele ser en el día).').replace('{names}', n));
+        }
+        return;
+      }
       const motivo = S.reasons[r.error] || S.reasons.other;
       const nombre = r.name || (r.error === 'too_many' ? '' : elegidos.find((a) => !a.id)?.name) || elegidos.map((a) => a.name).join(', ');
       toast(S.savedBut(nombre, motivo), true);

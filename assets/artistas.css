@@ -61,3 +61,7 @@ a.actua:hover { text-decoration: none; }
 a.actua:hover b { text-decoration: underline; text-underline-offset: 3px; }
 a.actua .ic { color: var(--ink-2); }
 p.actua a { font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* «Denunciar esta página» (P14 · A-189). */
+.art-denunciar { margin: 28px 0 0; font-size: .9rem; }
+.art-denunciar a { text-decoration: underline; }

@@ -245,8 +245,8 @@
   },
   "repetir-cada-semana": {
    "q": "Puc repetir una oferta o un esdeveniment cada setmana?",
-   "a": "Sí: en crear-la, a «Es repeteix?», tria «Cada setmana» (els dies i, si vols, fins quan) o «Altres dates» (dates soltes, que es publiquen totes alhora). Les ofertes surten soles a la seva hora i els esdeveniments, cada data, una setmana abans. La gent ho pot seguir i l’avisem de cada data. Ho veus, ho poses en pausa, ho acabes o ho cancel·les a Negoci, a «El que es repeteix».",
-   "v": "c6db3861cb"
+   "a": "Sí: en crear-la, a «Es repeteix?», tria «Cada setmana» (els dies i, si vols, fins quan) o «Altres dates» (dates soltes, que es publiquen totes alhora). Les ofertes surten soles a la seva hora i els esdeveniments, cada data, una setmana abans. La gent ho pot seguir i l’avisem de cada data. Ho veus, ho poses en pausa, ho acabes o ho cancel·les a Negoci, a «El que es repeteix». Si una data no es pot publicar dues vegades seguides, la repetició es posa en pausa i t’avisem.",
+   "v": "4b3cb6dcf4"
   },
   "validar-codigos": {
    "q": "Com valido un codi?",
@@ -265,8 +265,8 @@
   },
   "cuanto-te-ha-traido": {
    "q": "Què és «Quant t'ha portat Klendar»?",
-   "a": "El que ha gastat al teu local la gent que va venir amb Klendar, a dalt de «Xifres». Quan valides un codi pots apuntar l'import del tiquet (opcional); també a «Últims validats» durant 24 hores. Si no l'apuntes, comptem el preu de l'oferta per les places: per això diu «com a mínim».",
-   "v": "3446dae679"
+   "a": "El que ha gastat al teu local la gent que va venir amb Klendar, a dalt de «Xifres». Quan valides un codi pots apuntar l'import del tiquet (opcional); també a «Últims validats» durant 24 hores. Si no l'apuntes, comptem el preu de l'oferta per les places: per això diu «com a mínim». Els encàrrecs recollits i els abonaments que vens també sumen. El tiquet el corregeix qui ha validat el codi o un encarregat.",
+   "v": "3f1a9c71aa"
   },
   "hay-sitio": {
    "q": "Com funciona «Hi ha lloc ara?»?",

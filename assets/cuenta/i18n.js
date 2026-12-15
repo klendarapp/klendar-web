@@ -2,6 +2,22 @@
 'use strict';
 
 const APP_EN = {
+  // P14 · encargos, avisos del negocio y cifras (15-12)
+  "Encargos": "Pre-orders",
+  "Nuevos, anulados y recordatorios (de 10:00 a 21:00). De serie, al propietario y a los encargados.": "New, cancelled and reminders (10:00 to 21:00). By default, to owners and managers.",
+  "Cómo fue la semana": "How the week went",
+  "Los lunes, las cifras de la semana pasada.": "On Mondays, last week’s figures.",
+  "Reseñas": "Reviews",
+  "Cuando alguien opina o cambia su reseña.": "When someone leaves or changes a review.",
+  "Plazas de tus eventos": "Places at your events",
+  "«Quedan pocas plazas» y «Media sala vacía».": "“Only a few places left” and “Half the room empty”.",
+  "Cuando termina la prueba. Lo que avisa antes de cobrar llega siempre, también por correo.": "When the trial ends. Anything we must tell you before charging always arrives, by email too.",
+  "Como mucho 10 productos distintos por encargo.": "Up to 10 different products per pre-order.",
+  "Demasiados encargos seguidos. Espera unos minutos y vuelve a probar.": "Too many pre-orders in a row. Wait a few minutes and try again.",
+  "La nota es demasiado larga: como mucho 300 caracteres.": "The note is too long: 300 characters at most.",
+  "Como mucho 20 de cada producto, sumando todas las líneas.": "Up to 20 of each product, adding up all the lines.",
+  "Lo anulaste": "You cancelled it",
+  "No recogido": "Not picked up",
   // P12 · denuncias con cuenta y «Tus denuncias» (15-12)
   "No has denunciado nada.": "You haven't reported anything.",
   "Tus denuncias": "Your reports",

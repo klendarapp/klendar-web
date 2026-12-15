@@ -284,11 +284,11 @@ PAGES.pedidos = async (v) => {
         if (que === 'activar') return haz(b, 'set_orders_enabled', { p_business: BIZ.id, p_enabled: true }, 'Activado');
         if (que === 'reabrir') return haz(b, 'reopen_orders', { p_business: BIZ.id });
         if (que === 'terminar') {
-          if (!await confirmDlg(I18N.t('¿Terminar por hoy?'), esc(I18N.t('Se avisa a quien siga esperando y se borra la lista de hoy.')), { submit: I18N.t('Terminar por hoy'), danger: true })) return null;
+          if (!await confirmDlg(I18N.t('¿Terminar por hoy?'), esc(I18N.t('Se avisa a quien siga esperando y se borra la lista de hoy. Mañana vuelve a funcionar solo.')), { submit: I18N.t('Terminar por hoy'), danger: true })) return null;
           return haz(b, 'end_orders', { p_business: BIZ.id });
         }
         if (que === 'apagar') {
-          if (!await confirmDlg(I18N.t('¿Apagar el avisador?'), esc(I18N.t('Se avisa a quien siga esperando y se borra la lista de hoy.')), { submit: I18N.t('Apagar'), danger: true })) return null;
+          if (!await confirmDlg(I18N.t('¿Apagar el avisador?'), esc(I18N.t('Se avisa a quien siga esperando y se borra la lista de hoy. El avisador se queda apagado hasta que lo vuelvas a encender.')), { submit: I18N.t('Apagar'), danger: true })) return null;
           return haz(b, 'set_orders_enabled', { p_business: BIZ.id, p_enabled: false });
         }
         return null;

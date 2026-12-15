@@ -251,6 +251,7 @@ export default {
   "Demasiados intentos. Espera un rato y vuelve a probar.": "Massa intents. Espera una estona i torna-ho a provar.",
   "Denunciar": "Denuncia",
   "Denunciar esta publicación": "Denuncia aquesta publicació",
+  "Denunciar esta página": "Denuncia aquesta pàgina",
   "Denunciar este negocio": "Denuncia aquest negoci",
   "Denunciar la pregunta": "Denuncia la pregunta",
   "Denunciar la respuesta": "Denuncia la resposta",

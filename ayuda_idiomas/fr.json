@@ -245,8 +245,8 @@
   },
   "repetir-cada-semana": {
    "q": "Puis-je répéter une offre ou un événement chaque semaine ?",
-   "a": "Oui : en la créant, dans « Ça se répète ? », choisis « Chaque semaine » (les jours et, si tu veux, jusqu’à quand) ou « Autres dates » (des dates isolées, toutes publiées en même temps). Les offres sortent toutes seules à leur heure et les événements, chaque date, une semaine avant. Les gens peuvent le suivre et on les prévient de chaque date. Tu le vois, le mets en pause, le termines ou l’annules dans Commerce, dans « Ce qui se répète ».",
-   "v": "c6db3861cb"
+   "a": "Oui : en la créant, dans « Ça se répète ? », choisis « Chaque semaine » (les jours et, si tu veux, jusqu’à quand) ou « Autres dates » (des dates isolées, toutes publiées en même temps). Les offres sortent toutes seules à leur heure et les événements, chaque date, une semaine avant. Les gens peuvent le suivre et on les prévient de chaque date. Tu le vois, le mets en pause, le termines ou l’annules dans Commerce, dans « Ce qui se répète ». Si une date ne peut pas être publiée deux fois de suite, la répétition est mise en pause et on te prévient.",
+   "v": "4b3cb6dcf4"
   },
   "validar-codigos": {
    "q": "Comment valider un code ?",
@@ -265,8 +265,8 @@
   },
   "cuanto-te-ha-traido": {
    "q": "Qu’est-ce que « Ce que Klendar t’a rapporté » ?",
-   "a": "Ce qu’ont dépensé dans ton établissement les personnes venues grâce à Klendar, en haut de « Chiffres ». Quand tu valides un code, tu peux noter le montant du ticket (facultatif) ; aussi dans « Derniers validés » pendant 24 heures. Si tu ne le notes pas, on compte le prix de l’offre multiplié par les places : c’est pour ça qu’il est écrit « au moins ».",
-   "v": "3446dae679"
+   "a": "Ce qu’ont dépensé dans ton établissement les personnes venues grâce à Klendar, en haut de « Chiffres ». Quand tu valides un code, tu peux noter le montant du ticket (facultatif) ; aussi dans « Derniers validés » pendant 24 heures. Si tu ne le notes pas, on compte le prix de l’offre multiplié par les places : c’est pour ça qu’il est écrit « au moins ». Les commandes retirées et les carnets que tu vends comptent aussi. Le ticket peut être corrigé par la personne qui a validé le code ou par un responsable.",
+   "v": "3f1a9c71aa"
   },
   "hay-sitio": {
    "q": "Comment fonctionne « Il y a de la place ? » ?",

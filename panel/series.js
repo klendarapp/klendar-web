@@ -89,7 +89,11 @@ PAGES.series = async (v) => {
       ...(r?.ends_on ? [bi(`hasta el ${fmtDia(r.ends_on)}`, `until ${fmtDia(r.ends_on)}`)] : []),
       ...(!r && s ? [fechasTxt(s)] : []),
       seguidoresTxt((s || r).followers || 0),
-      ...(r && !r.is_active && activa ? [bi('En pausa', 'Paused')] : []),
+      // P14 · A-93: pausada sola tras dos fallos seguidos; o un fallo suelto
+      // (la base de antes no manda nada de esto).
+      ...(r && r.paused_by_failure ? [bi('En pausa: no se pudo publicar dos veces seguidas. Revísala y actívala.', 'Paused: it couldn’t be published twice in a row. Check it and turn it back on.')]
+        : r && !r.is_active && activa ? [bi('En pausa', 'Paused')]
+          : r && r.fail_count > 0 ? [bi('La última fecha no se pudo publicar', 'The last date couldn’t be published')] : []),
     ].filter(Boolean).join(' · ');
     const editar = r?.offer_id || (s?.offer_ids || []).slice(-1)[0];
     const acciones = puede && activa ? `<details class="mas"><summary class="btn sm ghost">${esc(bi('Más', 'More'))}</summary><div class="mas-menu" role="menu">

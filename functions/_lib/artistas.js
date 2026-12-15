@@ -23,8 +23,12 @@ const cuentaBase = enlaceCuenta;
 /** «Seguir» sin sesión: a «Tu cuenta», que lo hace al entrar. */
 const seguirHref = (lang, a) => `${cuentaBase(lang, `sigues?apartado=artistas&seguir=${encodeURIComponent(a.id)}&nombre=${encodeURIComponent(a.name || '')}`)}`;
 
+/** «Denunciar esta página» (P14 · A-189): el formulario general de «Tu
+ * cuenta» con la dirección y el nombre ya escritos en «Detalles». */
+const denunciarHref = (lang, a) => cuentaBase(lang, `denunciar?detalle=${encodeURIComponent(`${tx(enDe(lang), 'Artista', 'Artist')}: ${a.name} (${BASE}${artistaPath(lang, a.slug)})`.slice(0, 200))}`);
+
 /** Los estilos de estas piezas (página del artista, «Actúa», fechas). */
-export const ARTISTAS_CSS = '<link rel="stylesheet" href="/assets/artistas.css?v=1">';
+export const ARTISTAS_CSS = '<link rel="stylesheet" href="/assets/artistas.css?v=2">';
 /** Los textos (para /assets/seguir.js) van antes que el script de seguir. */
 const scripts = (lang) => `<script src="/assets/zona.js?v=2" defer></script>
 <script src="/assets/artistas.js?v=4" defer></script>
@@ -122,7 +126,8 @@ export async function artistaPage(rawSlug, url, lang) {
   <h2 class="art-h">${esc(S.upcoming)}</h2>
   ${fechas.length
     ? listaFechas(fechas, lang)
-    : `<div class="art-sin-fechas"><p><b>${esc(S.noDates)}</b></p><p class="muted">${esc(S.weTell)}</p></div>`}`;
+    : `<div class="art-sin-fechas"><p><b>${esc(S.noDates)}</b></p><p class="muted">${esc(S.weTell)}</p></div>`}
+  <p class="art-denunciar"><a class="muted" data-solo-publico href="${esc(denunciarHref(lang, a))}" rel="nofollow">${esc(tx(en, 'Denunciar esta página', 'Report this page'))}</a></p>`;
 
   const description = (bio || S.pageDesc(a.name)).replace(/\s+/g, ' ').slice(0, 200);
   const migas = [['Klendar', rx(en, '/', '/en')], [a.name, path]];
@@ -141,7 +146,9 @@ export async function artistaPage(rawSlug, url, lang) {
   return html(publicPage({
     lang, path, body, title: S.pageTitle(a.name), description,
     image: KA.seguro(a.photo_url) || undefined,
-    head: `${ARTISTAS_CSS}
+    // Sin fechas, fuera de los buscadores (P14 · A-189): el nombre lo puede
+    // escribir cualquier negocio, también el de una persona privada.
+    head: `${fechas.length ? '' : '<meta name="robots" content="noindex">\n'}${ARTISTAS_CSS}
 ${ldScript(jsonLd)}
 ${scripts(lang)}`,
   }), 200, 'public, max-age=120, s-maxage=300');

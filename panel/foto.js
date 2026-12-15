@@ -32,7 +32,11 @@ window.KFotoRellena = (() => {
   };
   MENSAJES.person = MENSAJES.daily;
   MENSAJES.forbidden = MENSAJES.off;
-  MENSAJES.no_consent = MENSAJES.off;
+  // P14 · A-156: «no se lee» y «falta tu permiso», cada uno con lo suyo.
+  MENSAJES.unreadable = 'No se lee bien. Prueba con otra foto más cerca y con luz, o escríbelo a mano.';
+  MENSAJES.no_consent = 'Falta tu permiso para leer fotos con IA. Dalo y vuelve a probar, o escríbelo a mano.';
+  MENSAJES.cap_global = MENSAJES.cap;
+  MENSAJES.cap_use = MENSAJES.cap;
   const mensaje = (code) => t(MENSAJES[code] || MENSAJES.failed);
 
   const estado = async () => {

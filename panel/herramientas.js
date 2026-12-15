@@ -334,6 +334,11 @@ function herrFilas(o, demanda, { cajaFilas, cajaPendiente }) {
         : bi('{n} reseñas', '{n} reviews').replace('{n}', fmtNum(resenas))] : null,
       !ent && gestiona() && herrSi(o, 'groups', 'enabled') && pend > 0 ? ['/panel/grupos', pend === 1 ? bi('1 grupo', '1 group')
         : bi('{n} grupos', '{n} groups').replace('{n}', fmtNum(pend))] : null,
+      // Encargos por aceptar (P14 · A-91), como el aviso: lo ve quien los
+      // gestiona en el panel.
+      !ent && Number(o?.preorders?.pending) > 0 ? ['/panel/encargos', Number(o.preorders.pending) === 1
+        ? bi('1 encargo por aceptar', '1 pre-order to accept')
+        : bi('{n} encargos por aceptar', '{n} pre-orders to accept').replace('{n}', fmtNum(Number(o.preorders.pending)))] : null,
       // Puntos pendientes de aprobar (P09 · A-23): solo con el programa
       // encendido y una base que lo diga (en prod sin la migración, nada).
       !ent && gestiona() && o?.points?.on && Number(o?.points?.pending) > 0 ? ['/panel/puntos', Number(o.points.pending) === 1

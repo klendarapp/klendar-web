@@ -12,6 +12,11 @@
  *   `admin_artist_duplicates`); se elige cuál se queda y se fusiona
  *   (`admin_merge_artists`): sus eventos, quien lo sigue y su dirección vieja
  *   pasan al que se queda.
+ * - Por revisar (P14 · A-189, migración 20261299802330 de la app): la primera
+ *   vez que un negocio pone a un artista con seguidores que no creó él, no se
+ *   avisa a nadie hasta que aquí se aprueba (`admin_artist_links`,
+ *   `admin_artist_link_decide`; rechazar pide motivo y lo quita de lo que aún
+ *   no ha empezado). Sin la migración, la pestaña lo dice y nada más.
  * Arriba: «Añadir un artista» y «Más acciones» (descargar la lista).
  *
  * Va después de admin.js y usa lo suyo (`PAGES`, `rpc`, `sb`, `modal`,
@@ -131,7 +136,7 @@ function editaArtista(a) {
 
 PAGES.artistas = async (v) => {
   const p = params();
-  if (['lista', 'repetidos'].includes(p.tab)) AR.tab = p.tab;
+  if (['lista', 'revisar', 'repetidos'].includes(p.tab)) AR.tab = p.tab;
   if (p.filtro != null) AR.filtro = FILTROS_AR.some(([k]) => k === p.filtro) ? p.filtro : '';
   const aUrl = () => ponUrl('artistas', { tab: AR.tab === 'lista' ? null : AR.tab, filtro: AR.tab === 'lista' && AR.filtro ? AR.filtro : null });
   aUrl();
@@ -144,7 +149,7 @@ PAGES.artistas = async (v) => {
     ${helpBox('¿Qué hago aquí?', bi(
     '<p>Los artistas no tienen cuenta: un negocio los pone en <b>«Quién actúa»</b> de un evento, y lo que escribe <b>solo crea el nombre</b>. La foto, la descripción y los enlaces se cambian <b>solo aquí</b>. Revisa los <b>nuevos sin revisar</b> (escritos por negocios): ponles foto si la hay con permiso, corrige el nombre u ocúltalos si no son un artista. Quien sigue a un artista recibe un aviso cuando tiene una fecha nueva cerca. En <b>Repetidos</b>, los que parecen el mismo («DJ Nano» / «Dj-Nano»): al fusionarlos, sus eventos, quien los sigue y su dirección vieja pasan al que se queda.</p>',
     '<p>Artists don\'t have accounts: a business adds them under <b>“Who\'s performing”</b> on an event, and what it types <b>only creates the name</b>. The photo, description and links are changed <b>only here</b>. Check the <b>new, unreviewed</b> ones (typed by businesses): add a photo if there is one you\'re allowed to use, fix the name or hide them if they aren\'t an artist. People who follow an artist get notified when they have a new date nearby. Under <b>Duplicates</b>, the ones that look the same (“DJ Nano” / “Dj-Nano”): merging moves their events, followers and old address to the one you keep.</p>'))}
-    <div class="tabs">${[['lista', 'Artistas'], ['repetidos', 'Repetidos']].map((t) => `<button type="button" data-t="${t[0]}" class="${AR.tab === t[0] ? 'on' : ''}" aria-pressed="${AR.tab === t[0]}">${t[1]}</button>`).join('')}</div>
+    <div class="tabs">${[['lista', 'Artistas'], ['revisar', 'Por revisar'], ['repetidos', 'Repetidos']].map((t) => `<button type="button" data-t="${t[0]}" class="${AR.tab === t[0] ? 'on' : ''}" aria-pressed="${AR.tab === t[0]}">${t[1]}</button>`).join('')}</div>
     <div id="tabview"></div>`;
 
   const load = enOrden(() => cargaLista());
@@ -152,7 +157,7 @@ PAGES.artistas = async (v) => {
     const tv = $('#tabview', v);
     tv.innerHTML = '<div class="loading" role="status">Cargando…</div>';
     I18N.translate(tv);
-    if (AR.tab === 'repetidos') await repetidos(tv); else await lista(tv);
+    if (AR.tab === 'repetidos') await repetidos(tv); else if (AR.tab === 'revisar') await revisar(tv); else await lista(tv);
     I18N.translate(tv);
   };
 
@@ -202,6 +207,46 @@ PAGES.artistas = async (v) => {
     $('#arFiltro', tv).onchange = (e) => { AR.filtro = e.target.value; aUrl(); pinta(); };
     $('#arQ', tv).oninput = debounce((e) => { AR.q = e.target.value; pinta(); });
     await pinta();
+  }
+
+  /** «Por revisar»: quién puso a qué artista en qué evento, antes de avisar a
+   * quien lo sigue. Aprobar avisa (con el cron de siempre); rechazar pide
+   * motivo, lo quita de lo que no ha empezado y se lo dice al negocio. */
+  async function revisar(tv) {
+    let filasR;
+    try {
+      filasR = (await rpc('admin_artist_links', { p_status: 'pending', p_limit: 100 })) || [];
+    } catch (e) {
+      if (!faltaFirma(e)) throw e;
+      tv.innerHTML = `<div class="card"><p class="muted" style="margin:0">${esc(I18N.t('Esta base aún no revisa los artistas antes de avisar.'))}</p></div>`;
+      return;
+    }
+    filasR.forEach((x, i) => { x._i = i; });
+    tv.innerHTML = `<p class="muted">${esc(I18N.t('La primera vez que un negocio pone en un evento a un artista con seguidores (que no creó él), no avisamos a nadie hasta que lo apruebes aquí.'))}</p>${table({ cols: [
+      { h: 'Artista', r: (x) => `<span class="title">${esc(x.artist)}<span class="sub">${esc(bi(x.followers === 1 ? '1 lo sigue' : `${fmtNum(x.followers)} lo siguen`, x.followers === 1 ? '1 follower' : `${fmtNum(x.followers)} followers`))}</span></span>` },
+      { h: 'Negocio', r: (x) => `${esc(x.business || '—')}${x.business_verified ? ` <span class="tag ok">${esc(I18N.t('verificado'))}</span>` : ''}` },
+      { h: 'Evento', r: (x) => `${esc(x.offer_title || '—')}<span class="sub">${esc(cuandoAr(x.starts_at))}</span>` },
+      { h: '', r: (x) => `<span class="actions"><button class="btn sm primary" type="button" data-aprobar="${x._i}">${esc(I18N.t('Aprobar'))}</button><button class="btn sm ghost" type="button" data-rechazar="${x._i}">${esc(I18N.t('Rechazar'))}</button></span>` },
+    ], rows: filasR, empty: 'Nada por revisar.' })}`;
+    const decide = async (btn, aprobar) => {
+      const x = filasR[Number(btn.dataset.aprobar ?? btn.dataset.rechazar)];
+      let motivo = null;
+      if (!aprobar) {
+        const r = await modal({ title: bi(`Rechazar «${x.artist}»`, `Reject “${x.artist}”`), intro: I18N.t('Se quita de los eventos de este negocio que aún no han empezado y se le dice por qué. Nadie recibe aviso.'),
+          fields: [{ name: 'reason', label: I18N.t('Motivo (lo verá el negocio)'), type: 'textarea', required: true }], submit: I18N.t('Rechazar'), danger: true });
+        if (r === null) return;
+        motivo = String(r.reason || '').trim();
+        if (motivo.length < 5) { toast(I18N.t('Escribe un motivo de 5 letras como mínimo.'), true); return; }
+      }
+      try {
+        const r = await rpc('admin_artist_link_decide', { p_artist: x.artist_id, p_business: x.business_id, p_approve: aprobar, p_reason: motivo });
+        if (r?.ok === false) { toast(r.error === 'already_decided' ? I18N.t('Ya lo había decidido otra persona.') : errArtista(r), true); load(); return; }
+        toast(aprobar ? I18N.t('Aprobado: se avisa a quien lo sigue.') : I18N.t('Rechazado'));
+        load();
+      } catch (e) { toast(e.message, true); }
+    };
+    $$('[data-aprobar]', tv).forEach((b) => { b.onclick = () => esperando(b, () => decide(b, true)); });
+    $$('[data-rechazar]', tv).forEach((b) => { b.onclick = () => esperando(b, () => decide(b, false)); });
   }
 
   async function repetidos(tv) {

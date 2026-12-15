@@ -245,8 +245,8 @@
   },
   "repetir-cada-semana": {
    "q": "Eskaintza edo ekitaldi bat astero errepika dezaket?",
-   "a": "Bai: sortzean, «Errepikatzen da?» atalean, aukeratu «Astero» (egunak eta, nahi baduzu, noiz arte) edo «Beste data batzuk» (data solteak, denak batera argitaratzen direnak). Eskaintzak bere orduan ateratzen dira bakarrik eta ekitaldiak, data bakoitza, astebete lehenago. Jendeak jarrai dezake eta data bakoitzaren berri ematen diogu. Negozioa atalean, «Errepikatzen dena» atalean ikusi, pausatu, amaitu edo ezezta dezakezu.",
-   "v": "c6db3861cb"
+   "a": "Bai: sortzean, «Errepikatzen da?» atalean, aukeratu «Astero» (egunak eta, nahi baduzu, noiz arte) edo «Beste data batzuk» (data solteak, denak batera argitaratzen direnak). Eskaintzak bere orduan ateratzen dira bakarrik eta ekitaldiak, data bakoitza, astebete lehenago. Jendeak jarrai dezake eta data bakoitzaren berri ematen diogu. Negozioa atalean, «Errepikatzen dena» atalean ikusi, pausatu, amaitu edo ezezta dezakezu. Data bat bi aldiz jarraian ezin bada argitaratu, errepikapena pausan geratzen da eta abisatzen dizugu.",
+   "v": "4b3cb6dcf4"
   },
   "validar-codigos": {
    "q": "Nola balidatzen dut kode bat?",
@@ -265,8 +265,8 @@
   },
   "cuanto-te-ha-traido": {
    "q": "Zer da «Klendarrek zenbat ekarri dizun»?",
-   "a": "Klendarren bidez etorritako jendeak zure lokalean gastatu duena, «Zenbakiak» atalaren goialdean. Kode bat balidatzean, tiketaren zenbatekoa idatz dezakezu (aukerakoa); baita «Azken balidatuak» atalean ere, 24 orduz. Idazten ez baduzu, eskaintzaren prezioa bider plazak kontatzen dugu: horregatik dio «Gutxienez».",
-   "v": "3446dae679"
+   "a": "Klendarren bidez etorritako jendeak zure lokalean gastatu duena, «Zenbakiak» atalaren goialdean. Kode bat balidatzean, tiketaren zenbatekoa idatz dezakezu (aukerakoa); baita «Azken balidatuak» atalean ere, 24 orduz. Idazten ez baduzu, eskaintzaren prezioa bider plazak kontatzen dugu: horregatik dio «Gutxienez». Jasotako enkarguek eta saltzen dituzun bonuek ere batzen dute. Tiketa kodea balidatu duenak edo arduradun batek zuzentzen du.",
+   "v": "3f1a9c71aa"
   },
   "hay-sitio": {
    "q": "Nola funtzionatzen du «Ba al dago lekurik orain?» aukerak?",

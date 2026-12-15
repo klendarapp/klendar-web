@@ -1,5 +1,5 @@
 {
- "version": "fccdc00cd1ce",
+ "version": "b737fa6fcc99",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -634,7 +634,7 @@
     "q": "¿Puedo repetir una oferta o un evento cada semana?",
     "a": [
      {
-      "t": "Sí: al crearla, en «¿Se repite?», elige «Cada semana» (los días y, si quieres, hasta cuándo) u «Otras fechas» (fechas sueltas, que se publican todas a la vez). Las ofertas salen solas a su hora y los eventos, cada fecha, una semana antes. La gente puede seguirlo y le avisamos de cada fecha. Lo ves, lo pausas, lo terminas o lo cancelas en Negocio, en «Lo que se repite»."
+      "t": "Sí: al crearla, en «¿Se repite?», elige «Cada semana» (los días y, si quieres, hasta cuándo) u «Otras fechas» (fechas sueltas, que se publican todas a la vez). Las ofertas salen solas a su hora y los eventos, cada fecha, una semana antes. La gente puede seguirlo y le avisamos de cada fecha. Lo ves, lo pausas, lo terminas o lo cancelas en Negocio, en «Lo que se repite». Si una fecha no se puede publicar dos veces seguidas, la repetición se pone en pausa y te avisamos."
      }
     ]
    },
@@ -821,7 +821,7 @@
     "q": "¿Qué es «Cuánto te ha traído Klendar»?",
     "a": [
      {
-      "t": "Lo que ha gastado en tu local la gente que vino con Klendar, arriba de «Cifras». Al validar un código puedes apuntar el importe del ticket (opcional); también en «Últimos validados» durante 24 horas. Si no lo apuntas, contamos el precio de la oferta por las plazas: por eso dice «al menos»."
+      "t": "Lo que ha gastado en tu local la gente que vino con Klendar, arriba de «Cifras». Al validar un código puedes apuntar el importe del ticket (opcional); también en «Últimos validados» durante 24 horas. Si no lo apuntas, contamos el precio de la oferta por las plazas: por eso dice «al menos». Los encargos recogidos y los bonos que vendes también suman. El ticket lo corrige quien validó el código o un encargado."
      }
     ]
    },
@@ -1446,7 +1446,7 @@
     "q": "Can I repeat a deal or an event every week?",
     "a": [
      {
-      "t": "Yes: when you create it, in “Does it repeat?”, choose “Every week” (the days and, if you like, until when) or “Other dates” (separate dates, all published at once). Offers go out on their own at their time and events, each date, a week before. People can follow it and we let them know about each date. You can see it, pause it, end it or cancel it in Business, in “What repeats”."
+      "t": "Yes: when you create it, in “Does it repeat?”, choose “Every week” (the days and, if you like, until when) or “Other dates” (separate dates, all published at once). Offers go out on their own at their time and events, each date, a week before. People can follow it and we let them know about each date. You can see it, pause it, end it or cancel it in Business, in “What repeats”. If a date can’t be published twice in a row, the repeat is paused and we let you know."
      }
     ]
    },
@@ -1633,7 +1633,7 @@
     "q": "What is “What Klendar has brought you”?",
     "a": [
      {
-      "t": "What people who came with Klendar spent at your place, at the top of “Stats”. When you validate a code you can enter the receipt total (optional); also in “Recently validated” for 24 hours. If you don't, we count the offer's price times the places: that's why it says “at least”."
+      "t": "What people who came with Klendar spent at your place, at the top of “Stats”. When you validate a code you can enter the receipt total (optional); also in “Recently validated” for 24 hours. If you don't, we count the offer's price times the places: that's why it says “at least”. Picked-up pre-orders and the passes you sell also count. The receipt can be corrected by whoever validated the code or a manager."
      }
     ]
    },
@@ -2258,7 +2258,7 @@
     "q": "Puc repetir una oferta o un esdeveniment cada setmana?",
     "a": [
      {
-      "t": "Sí: en crear-la, a «Es repeteix?», tria «Cada setmana» (els dies i, si vols, fins quan) o «Altres dates» (dates soltes, que es publiquen totes alhora). Les ofertes surten soles a la seva hora i els esdeveniments, cada data, una setmana abans. La gent ho pot seguir i l’avisem de cada data. Ho veus, ho poses en pausa, ho acabes o ho cancel·les a Negoci, a «El que es repeteix»."
+      "t": "Sí: en crear-la, a «Es repeteix?», tria «Cada setmana» (els dies i, si vols, fins quan) o «Altres dates» (dates soltes, que es publiquen totes alhora). Les ofertes surten soles a la seva hora i els esdeveniments, cada data, una setmana abans. La gent ho pot seguir i l’avisem de cada data. Ho veus, ho poses en pausa, ho acabes o ho cancel·les a Negoci, a «El que es repeteix». Si una data no es pot publicar dues vegades seguides, la repetició es posa en pausa i t’avisem."
      }
     ]
    },
@@ -2445,7 +2445,7 @@
     "q": "Què és «Quant t'ha portat Klendar»?",
     "a": [
      {
-      "t": "El que ha gastat al teu local la gent que va venir amb Klendar, a dalt de «Xifres». Quan valides un codi pots apuntar l'import del tiquet (opcional); també a «Últims validats» durant 24 hores. Si no l'apuntes, comptem el preu de l'oferta per les places: per això diu «com a mínim»."
+      "t": "El que ha gastat al teu local la gent que va venir amb Klendar, a dalt de «Xifres». Quan valides un codi pots apuntar l'import del tiquet (opcional); també a «Últims validats» durant 24 hores. Si no l'apuntes, comptem el preu de l'oferta per les places: per això diu «com a mínim». Els encàrrecs recollits i els abonaments que vens també sumen. El tiquet el corregeix qui ha validat el codi o un encarregat."
      }
     ]
    },
@@ -3070,7 +3070,7 @@
     "q": "Podo repetir unha oferta ou un evento cada semana?",
     "a": [
      {
-      "t": "Si: ao creala, en «Repítese?», escolle «Cada semana» (os días e, se queres, ata cando) ou «Outras datas» (datas soltas, que se publican todas á vez). As ofertas saen soas á súa hora e os eventos, cada data, unha semana antes. A xente pode seguilo e avisámola de cada data. Vélo, páusalo, remátalo ou cancélalo en Negocio, en «O que se repite»."
+      "t": "Si: ao creala, en «Repítese?», escolle «Cada semana» (os días e, se queres, ata cando) ou «Outras datas» (datas soltas, que se publican todas á vez). As ofertas saen soas á súa hora e os eventos, cada data, unha semana antes. A xente pode seguilo e avisámola de cada data. Vélo, páusalo, remátalo ou cancélalo en Negocio, en «O que se repite». Se unha data non se pode publicar dúas veces seguidas, a repetición ponse en pausa e avisámoste."
      }
     ]
    },
@@ -3257,7 +3257,7 @@
     "q": "Que é «Canto che trouxo Klendar»?",
     "a": [
      {
-      "t": "O que gastou no teu local a xente que veu con Klendar, arriba de «Cifras». Ao validar un código podes apuntar o importe do tíquet (opcional); tamén en «Últimos validados» durante 24 horas. Se non o apuntas, contamos o prezo da oferta polas prazas: por iso pon «polo menos»."
+      "t": "O que gastou no teu local a xente que veu con Klendar, arriba de «Cifras». Ao validar un código podes apuntar o importe do tíquet (opcional); tamén en «Últimos validados» durante 24 horas. Se non o apuntas, contamos o prezo da oferta polas prazas: por iso pon «polo menos». As encargas recollidas e os bonos que vendes tamén suman. O tíquet corríxeo quen validou o código ou un encargado."
      }
     ]
    },
@@ -3882,7 +3882,7 @@
     "q": "Eskaintza edo ekitaldi bat astero errepika dezaket?",
     "a": [
      {
-      "t": "Bai: sortzean, «Errepikatzen da?» atalean, aukeratu «Astero» (egunak eta, nahi baduzu, noiz arte) edo «Beste data batzuk» (data solteak, denak batera argitaratzen direnak). Eskaintzak bere orduan ateratzen dira bakarrik eta ekitaldiak, data bakoitza, astebete lehenago. Jendeak jarrai dezake eta data bakoitzaren berri ematen diogu. Negozioa atalean, «Errepikatzen dena» atalean ikusi, pausatu, amaitu edo ezezta dezakezu."
+      "t": "Bai: sortzean, «Errepikatzen da?» atalean, aukeratu «Astero» (egunak eta, nahi baduzu, noiz arte) edo «Beste data batzuk» (data solteak, denak batera argitaratzen direnak). Eskaintzak bere orduan ateratzen dira bakarrik eta ekitaldiak, data bakoitza, astebete lehenago. Jendeak jarrai dezake eta data bakoitzaren berri ematen diogu. Negozioa atalean, «Errepikatzen dena» atalean ikusi, pausatu, amaitu edo ezezta dezakezu. Data bat bi aldiz jarraian ezin bada argitaratu, errepikapena pausan geratzen da eta abisatzen dizugu."
      }
     ]
    },
@@ -4069,7 +4069,7 @@
     "q": "Zer da «Klendarrek zenbat ekarri dizun»?",
     "a": [
      {
-      "t": "Klendarren bidez etorritako jendeak zure lokalean gastatu duena, «Zenbakiak» atalaren goialdean. Kode bat balidatzean, tiketaren zenbatekoa idatz dezakezu (aukerakoa); baita «Azken balidatuak» atalean ere, 24 orduz. Idazten ez baduzu, eskaintzaren prezioa bider plazak kontatzen dugu: horregatik dio «Gutxienez»."
+      "t": "Klendarren bidez etorritako jendeak zure lokalean gastatu duena, «Zenbakiak» atalaren goialdean. Kode bat balidatzean, tiketaren zenbatekoa idatz dezakezu (aukerakoa); baita «Azken balidatuak» atalean ere, 24 orduz. Idazten ez baduzu, eskaintzaren prezioa bider plazak kontatzen dugu: horregatik dio «Gutxienez». Jasotako enkarguek eta saltzen dituzun bonuek ere batzen dute. Tiketa kodea balidatu duenak edo arduradun batek zuzentzen du."
      }
     ]
    },
@@ -4694,7 +4694,7 @@
     "q": "Puis-je répéter une offre ou un événement chaque semaine ?",
     "a": [
      {
-      "t": "Oui : en la créant, dans « Ça se répète ? », choisis « Chaque semaine » (les jours et, si tu veux, jusqu’à quand) ou « Autres dates » (des dates isolées, toutes publiées en même temps). Les offres sortent toutes seules à leur heure et les événements, chaque date, une semaine avant. Les gens peuvent le suivre et on les prévient de chaque date. Tu le vois, le mets en pause, le termines ou l’annules dans Commerce, dans « Ce qui se répète »."
+      "t": "Oui : en la créant, dans « Ça se répète ? », choisis « Chaque semaine » (les jours et, si tu veux, jusqu’à quand) ou « Autres dates » (des dates isolées, toutes publiées en même temps). Les offres sortent toutes seules à leur heure et les événements, chaque date, une semaine avant. Les gens peuvent le suivre et on les prévient de chaque date. Tu le vois, le mets en pause, le termines ou l’annules dans Commerce, dans « Ce qui se répète ». Si une date ne peut pas être publiée deux fois de suite, la répétition est mise en pause et on te prévient."
      }
     ]
    },
@@ -4881,7 +4881,7 @@
     "q": "Qu’est-ce que « Ce que Klendar t’a rapporté » ?",
     "a": [
      {
-      "t": "Ce qu’ont dépensé dans ton établissement les personnes venues grâce à Klendar, en haut de « Chiffres ». Quand tu valides un code, tu peux noter le montant du ticket (facultatif) ; aussi dans « Derniers validés » pendant 24 heures. Si tu ne le notes pas, on compte le prix de l’offre multiplié par les places : c’est pour ça qu’il est écrit « au moins »."
+      "t": "Ce qu’ont dépensé dans ton établissement les personnes venues grâce à Klendar, en haut de « Chiffres ». Quand tu valides un code, tu peux noter le montant du ticket (facultatif) ; aussi dans « Derniers validés » pendant 24 heures. Si tu ne le notes pas, on compte le prix de l’offre multiplié par les places : c’est pour ça qu’il est écrit « au moins ». Les commandes retirées et les carnets que tu vends comptent aussi. Le ticket peut être corrigé par la personne qui a validé le code ou par un responsable."
      }
     ]
    },
@@ -5506,7 +5506,7 @@
     "q": "Kann ich ein Angebot oder ein Event jede Woche wiederholen?",
     "a": [
      {
-      "t": "Ja: Beim Anlegen wählst du unter „Wiederholt es sich?“ „Jede Woche“ (die Tage und, wenn du willst, bis wann) oder „Weitere Termine“ (einzelne Termine, die alle gleichzeitig veröffentlicht werden). Angebote erscheinen von selbst zu ihrer Uhrzeit und Events, jeder Termin, eine Woche vorher. Die Leute können folgen und wir sagen bei jedem Termin Bescheid. Du siehst, pausierst, beendest oder sagst es ab unter Geschäft, in „Was sich wiederholt“."
+      "t": "Ja: Beim Anlegen wählst du unter „Wiederholt es sich?“ „Jede Woche“ (die Tage und, wenn du willst, bis wann) oder „Weitere Termine“ (einzelne Termine, die alle gleichzeitig veröffentlicht werden). Angebote erscheinen von selbst zu ihrer Uhrzeit und Events, jeder Termin, eine Woche vorher. Die Leute können folgen und wir sagen bei jedem Termin Bescheid. Du siehst, pausierst, beendest oder sagst es ab unter Geschäft, in „Was sich wiederholt“. Wenn ein Termin zweimal hintereinander nicht veröffentlicht werden kann, wird die Wiederholung pausiert und wir sagen dir Bescheid."
      }
     ]
    },
@@ -5693,7 +5693,7 @@
     "q": "Was ist „Was Klendar dir gebracht hat“?",
     "a": [
      {
-      "t": "Was die Leute, die über Klendar kamen, in deinem Lokal ausgegeben haben, ganz oben in „Zahlen“. Beim Prüfen eines Codes kannst du den Rechnungsbetrag eintragen (freiwillig); 24 Stunden lang geht das auch unter „Zuletzt geprüft“. Trägst du ihn nicht ein, rechnen wir den Preis des Angebots mal die Plätze: Deshalb steht dort „Mindestens“."
+      "t": "Was die Leute, die über Klendar kamen, in deinem Lokal ausgegeben haben, ganz oben in „Zahlen“. Beim Prüfen eines Codes kannst du den Rechnungsbetrag eintragen (freiwillig); 24 Stunden lang geht das auch unter „Zuletzt geprüft“. Trägst du ihn nicht ein, rechnen wir den Preis des Angebots mal die Plätze: Deshalb steht dort „Mindestens“. Abgeholte Vorbestellungen und verkaufte Mehrfachkarten zählen auch. Den Kassenbon korrigiert, wer den Code geprüft hat, oder die Leitung."
      }
     ]
    },
@@ -6318,7 +6318,7 @@
     "q": "Posso ripetere un’offerta o un evento ogni settimana?",
     "a": [
      {
-      "t": "Sì: quando la crei, in «Si ripete?», scegli «Ogni settimana» (i giorni e, se vuoi, fino a quando) o «Altre date» (date singole, pubblicate tutte insieme). Le offerte escono da sole alla loro ora e gli eventi, ogni data, una settimana prima. Le persone possono seguirlo e le avvisiamo di ogni data. Lo vedi, lo metti in pausa, lo termini o lo annulli in Attività, in «Ciò che si ripete»."
+      "t": "Sì: quando la crei, in «Si ripete?», scegli «Ogni settimana» (i giorni e, se vuoi, fino a quando) o «Altre date» (date singole, pubblicate tutte insieme). Le offerte escono da sole alla loro ora e gli eventi, ogni data, una settimana prima. Le persone possono seguirlo e le avvisiamo di ogni data. Lo vedi, lo metti in pausa, lo termini o lo annulli in Attività, in «Ciò che si ripete». Se una data non si può pubblicare due volte di seguito, la ripetizione va in pausa e ti avvisiamo."
      }
     ]
    },
@@ -6505,7 +6505,7 @@
     "q": "Cos’è «Quanto ti ha portato Klendar»?",
     "a": [
      {
-      "t": "Quello che ha speso nel tuo locale chi è arrivato tramite Klendar, in cima a «Numeri». Quando convalidi un codice puoi annotare l’importo dello scontrino (facoltativo); puoi farlo anche in «Ultimi convalidati» per 24 ore. Se non lo annoti, contiamo il prezzo dell’offerta moltiplicato per i posti: per questo dice «almeno»."
+      "t": "Quello che ha speso nel tuo locale chi è arrivato tramite Klendar, in cima a «Numeri». Quando convalidi un codice puoi annotare l’importo dello scontrino (facoltativo); puoi farlo anche in «Ultimi convalidati» per 24 ore. Se non lo annoti, contiamo il prezzo dell’offerta moltiplicato per i posti: per questo dice «almeno». Contano anche le ordinazioni ritirate e i carnet che vendi. Lo scontrino lo corregge chi ha convalidato il codice o un responsabile."
      }
     ]
    },

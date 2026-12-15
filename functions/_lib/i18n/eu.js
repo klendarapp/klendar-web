@@ -251,6 +251,7 @@ export default {
   "Demasiados intentos. Espera un rato y vuelve a probar.": "Saiakera gehiegi. Itxaron pixka bat eta saiatu berriro.",
   "Denunciar": "Salatu",
   "Denunciar esta publicación": "Salatu argitalpen hau",
+  "Denunciar esta página": "Salatu orri hau",
   "Denunciar este negocio": "Salatu negozio hau",
   "Denunciar la pregunta": "Salatu galdera",
   "Denunciar la respuesta": "Salatu erantzuna",

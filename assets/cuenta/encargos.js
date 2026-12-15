@@ -68,6 +68,11 @@ const ENCARGO_ERR = {
   too_late: 'Ya ha pasado el plazo para anularlo. Habla con el negocio.',
   // EIPD PA-07 (migración 20261298900010 de la app): salud en la nota.
   health_in_note: 'Parece un dato de salud. Quítalo de la nota: si tienes una alergia, consulta los alérgenos o pregunta al negocio.',
+  // P14 · A-151.
+  too_many_lines: 'Como mucho 10 productos distintos por encargo.',
+  rate_limited: 'Demasiados encargos seguidos. Espera unos minutos y vuelve a probar.',
+  note_too_long: 'La nota es demasiado larga: como mucho 300 caracteres.',
+  bad_quantity: 'Como mucho 20 de cada producto, sumando todas las líneas.',
 };
 const encargoError = (e) => (ENCARGO_ERR[e?.clave] ? t(ENCARGO_ERR[e.clave]) : (e?.message || amable('')));
 
@@ -78,11 +83,18 @@ const ENCARGO_ESTADO = {
   picked_up: ['Recogido', 'Picked up'],
   no_show: ['No vino', 'Didn’t come'],
   rejected: ['Rechazado', 'Declined'],
-  cancelled: ['Anulado por el cliente', 'Cancelled by the customer'],
+  // Esto es «Tu cuenta»: lo anuló quien lo mira (P14 · A-151).
+  cancelled: ['Lo anulaste', 'You cancelled it'],
   closed: ['Cancelado por cierre', 'Cancelled: closed'],
   expired: ['Sin confirmar', 'Not confirmed'],
 };
+/** El estado; con el encargo entero, «No recogido» si nadie lo recogió
+ * (`missed`, P14 · A-151; la base de antes no lo manda). */
 const encargoEstado = (s) => {
+  if (s && typeof s === 'object') {
+    if (s.missed) return EN ? 'Not picked up' : t('No recogido');
+    s = s.status;
+  }
   const x = ENCARGO_ESTADO[s] || ENCARGO_ESTADO.pending;
   return EN ? x[1] : t(x[0]);
 };
@@ -120,7 +132,7 @@ function encargosHtml(lista, quitar) {
   const fila = (p) => `<a class="ocard" href="${pre}/cuenta/encargo/${esc(p.id)}">
       <span class="otxt"><b>${esc(encargoQue(p))}</b>
       <span class="muted">${esc(p.business_name)} · ${esc(encargoDia(p.pickup_day))} · ${esc(p.slot_start)}–${esc(p.slot_end)}</span>
-      <span>${esc(encargoEstado(p.status))}</span></span>
+      <span>${esc(encargoEstado(p))}</span></span>
       ${ic(encargoVivo(p) ? 'qr_code_2' : 'chevron_right')}</a>`;
   // Plegado, con cuántos hay; los que aún valen, primero (A-153, C49; como la app).
   const orden = [...lista.filter(encargoVivo), ...lista.filter((p) => !encargoVivo(p))];
@@ -146,7 +158,7 @@ RUTAS.encargo = async ([id]) => {
       <h1>${esc(encargoQue(p))}</h1>
       <p>${esc(p.business_name)}</p>
       <p><b>${esc(new Date(`${p.pickup_day}T12:00:00`).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }))} · ${esc(p.slot_start)}–${esc(p.slot_end)}</b></p>
-      <p><b>${esc(encargoEstado(p.status))}</b></p>
+      <p><b>${esc(encargoEstado(p))}</b></p>
       ${p.status === 'rejected' && p.reject_reason ? `<p>${esc(EN ? `Reason: ${p.reject_reason}` : t('Motivo: {reason}').replace('{reason}', p.reject_reason))}</p>` : ''}
       ${encargoLineasHtml(p)}
       ${encargoVivo(p) ? `<div class="qr" id="qr" role="img" aria-label="${esc(t('Código QR para que el negocio valide tu canje'))}"></div>
@@ -286,7 +298,7 @@ RUTAS.encargar = async ([negocio], params) => {
         <h2 class="seccion-t">${esc(L('Día de recogida', 'Pick-up day'))}</h2>
         ${st.days == null ? '<p class="muted">…</p>' : !st.days.length
     ? `<p class="muted">${esc(L('Ahora no quedan días con hueco. Prueba con menos o más adelante.', 'No days with room right now. Try fewer or later on.'))}</p>`
-    : `<p class="chips">${st.days.slice(0, 30).map((d) => `<button type="button" class="pill${d.day === st.day ? ' accent' : ''}" data-dia="${esc(d.day)}" aria-pressed="${d.day === st.day}">${esc(encargoDia(d.day))}</button>`).join(' ')}</p>`}
+    : `<p class="chips">${st.days.slice(0, 60).map((d) => `<button type="button" class="pill${d.day === st.day ? ' accent' : ''}" data-dia="${esc(d.day)}" aria-pressed="${d.day === st.day}">${esc(encargoDia(d.day))}</button>`).join(' ')}</p>`}
         ${dia ? `<h2 class="seccion-t">${esc(L('Franja', 'Time slot'))}</h2>
           <p class="chips">${dia.slots.map((s) => `<button type="button" class="pill${st.slot === s.start ? ' accent' : ''}" data-franja="${esc(s.start)}" aria-pressed="${st.slot === s.start}">${esc(s.start)}–${esc(s.end)}</button>`).join(' ')}</p>` : ''}
         ${otrasHtml()}
@@ -361,7 +373,9 @@ RUTAS.encargar = async ([negocio], params) => {
       if (!st.day || !st.slot) { toast(L('Elige el día y la franja.', 'Choose the day and time slot.'), true); return; }
       // EIPD PA-07: nada de salud en la nota (con la lista de la base; la
       // base lo mira igual).
-      const terminos = typeof terminosSalud === 'function' ? await terminosSalud() : [];
+      // P14 · A-70: «sin gluten» o «sin lactosa» hablan del producto, no de
+      // la persona (`n: false`; la base de antes no lo manda y todo cuenta).
+      const terminos = (typeof terminosSalud === 'function' ? await terminosSalud() : []).filter((x) => x && x.n !== false);
       if (typeof KlPreguntas !== 'undefined' && KlPreguntas.palabrasSalud(st.nota || '', terminos).length) {
         toast(t(ENCARGO_ERR.health_in_note), true);
         return;

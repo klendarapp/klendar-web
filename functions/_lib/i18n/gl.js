@@ -251,6 +251,7 @@ export default {
   "Demasiados intentos. Espera un rato y vuelve a probar.": "Demasiados intentos. Agarda un anaco e volve probar.",
   "Denunciar": "Denunciar",
   "Denunciar esta publicación": "Denunciar esta publicación",
+  "Denunciar esta página": "Denunciar esta páxina",
   "Denunciar este negocio": "Denunciar este negocio",
   "Denunciar la pregunta": "Denunciar a pregunta",
   "Denunciar la respuesta": "Denunciar a resposta",

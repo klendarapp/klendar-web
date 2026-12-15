@@ -251,6 +251,7 @@ export default {
   "Demasiados intentos. Espera un rato y vuelve a probar.": "Trop de tentatives. Attends un peu et réessaie.",
   "Denunciar": "Signaler",
   "Denunciar esta publicación": "Signaler cette publication",
+  "Denunciar esta página": "Signaler cette page",
   "Denunciar este negocio": "Signaler ce commerce",
   "Denunciar la pregunta": "Signaler la question",
   "Denunciar la respuesta": "Signaler la réponse",

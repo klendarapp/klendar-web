@@ -3,6 +3,20 @@
 'use strict';
 
 const I18N = makeI18N({
+  // P14 · A-156 (15-12)
+  "Esa serie ya no existe. Quítala de la publicación o elige otra.": "That series no longer exists. Remove it from the post or choose another.",
+  "Esa serie ya ha terminado.": "That series has already ended.",
+  "No se lee bien. Prueba con otra foto más cerca y con luz, o escríbelo a mano.": "It can’t be read well. Try another photo, closer and with more light, or type it in.",
+  "Falta tu permiso para leer fotos con IA. Dalo y vuelve a probar, o escríbelo a mano.": "We need your permission to read photos with AI. Give it and try again, or type it in.",
+  // P14 · C58 (15-12)
+  "Se avisa a quien siga esperando y se borra la lista de hoy. Mañana vuelve a funcionar solo.": "Anyone still waiting is told and today’s list is cleared. Tomorrow it works again by itself.",
+  "Se avisa a quien siga esperando y se borra la lista de hoy. El avisador se queda apagado hasta que lo vuelvas a encender.": "Anyone still waiting is told and today’s list is cleared. The notifier stays off until you turn it back on.",
+  // P14 · encargos, avisos del negocio y cifras (15-12)
+  "Guardada. Antes de avisar a quien sigue a {names}, Klendar comprueba que actúa aquí (suele ser en el día).": "Saved. Before telling people who follow {names}, Klendar checks they’re performing here (usually within the day).",
+  "1 encargo por aceptar": "1 pre-order to accept",
+  "{n} encargos por aceptar": "{n} pre-orders to accept",
+  "Solo puedes corregir el ticket de lo que validaste tú. Pídeselo al encargado.": "You can only correct the receipt for codes you validated. Ask a manager.",
+  "Programado para las 10:00": "Scheduled for 10:00",
   // P12 · respuestas de salud con motivo (15-12)
   "Ver las respuestas de salud (administración)…": "See the health answers (Klendar admin)…",
   "Ver las respuestas de salud": "See the health answers",

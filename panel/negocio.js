@@ -47,7 +47,7 @@ const NEG_PALABRAS = {
   highlights: {"es":["que pedir","recomendado","especialidad","lo mejor","destacado"],"en":["what to order","recommended","specialty","highlights"],"ca":["que demanar","recomanat","especialitat","destacat"],"gl":["que pedir","recomendado","especialidade","destacado"],"eu":["zer eskatu","gomendatua","espezialitatea"],"fr":["que commander","recommande","specialite"],"de":["empfehlung","spezialitat","was bestellen"],"it":["cosa ordinare","consigliato","specialita"]},
   venueInfo: {"es":["local","como es","terraza","accesible","mascotas","aparcamiento","dietas","vegano","sin gluten"],"en":["venue","place","terrace","accessible","pets","parking","diets","vegan","gluten free"],"ca":["local","com es","terrassa","accessible","mascotes","aparcament","dietes","vega"],"gl":["local","como e","terraza","accesible","mascotas","aparcadoiro","dietas","vegano"],"eu":["lokala","terraza","irisgarria","maskotak","aparkalekua","dietak","beganoa"],"fr":["lieu","etablissement","terrasse","accessible","animaux","parking","regimes","vegan"],"de":["lokal","terrasse","barrierefrei","haustiere","parkplatz","vegan","glutenfrei"],"it":["locale","terrazza","accessibile","animali","parcheggio","diete","vegano"]},
   links: {"es":["reservar","pedir","enlaces","web","redes","instagram","contacto","whatsapp","a domicilio"],"en":["book","booking","order","links","website","social","instagram","contact","delivery"],"ca":["reservar","demanar","enllacos","web","xarxes","contacte"],"gl":["reservar","pedir","ligazons","web","redes","contacto"],"eu":["erreserbatu","eskatu","estekak","webgunea","sareak","kontaktua"],"fr":["reserver","commander","liens","site","reseaux","contact"],"de":["reservieren","bestellen","links","website","kontakt"],"it":["prenotare","ordinare","link","sito","social","contatto"]},
-  closures: {"es":["cerrado","dias cerrados","vacaciones","festivo","puente"],"en":["closed","closed days","holidays","bank holiday"],"ca":["tancat","dies tancats","vacances","festiu"],"gl":["pechado","dias pechados","vacacions","festivo"],"eu":["itxita","itxitako egunak","oporrak","jaieguna"],"fr":["ferme","jours de fermeture","vacances","conges","ferie"],"de":["geschlossen","ruhetage","urlaub","feiertag"],"it":["chiuso","giorni di chiusura","ferie","festivo"]},
+  closures: {"es":["cerrado","dias cerrados","vacaciones","festivo","puente","cerrar","cierre","cerramos","festivos"],"en":["closed","closed days","holidays","bank holiday","close","closing","closure"],"ca":["tancat","dies tancats","vacances","festiu","tancar","tancament"],"gl":["pechado","dias pechados","vacacions","festivo","pechar","peche"],"eu":["itxita","itxitako egunak","oporrak","jaieguna","itxi","itxiera"],"fr":["ferme","jours de fermeture","vacances","conges","ferie","fermer","fermeture"],"de":["geschlossen","ruhetage","urlaub","feiertag","schließen","schließung"],"it":["chiuso","giorni di chiusura","ferie","festivo","chiudere","chiusura"]},
   reviews: {"es":["resenas","opiniones","valoraciones","estrellas","comentarios"],"en":["reviews","ratings","stars","feedback"],"ca":["ressenyes","opinions","valoracions","estrelles"],"gl":["recensions","opinions","valoracions","estrelas"],"eu":["iritziak","balorazioak","izarrak"],"fr":["avis","notes","etoiles","commentaires"],"de":["bewertungen","rezensionen","sterne"],"it":["recensioni","opinioni","valutazioni","stelle"]},
   questions: {"es":["preguntas","dudas","consultas","responder"],"en":["questions","ask","answers","reply"],"ca":["preguntes","dubtes","consultes","respondre"],"gl":["preguntas","dubidas","consultas","responder"],"eu":["galderak","zalantzak","erantzun"],"fr":["questions","reponses","repondre"],"de":["fragen","antworten"],"it":["domande","dubbi","risposte"]},
   closedReports: {"es":["estaba cerrado","avisos","quejas"],"en":["it was closed","reports","complaints"],"ca":["estava tancat","avisos","queixes"],"gl":["estaba pechado","avisos","queixas"],"eu":["itxita zegoen","abisuak","kexak"],"fr":["c'etait ferme","signalements","plaintes"],"de":["war geschlossen","meldungen","beschwerden"],"it":["era chiuso","segnalazioni","reclami"]},
@@ -255,7 +255,18 @@ function negOtras(c = negContexto()) {
 /** Sin tildes y en minúsculas (la «ñ», «n»). */
 const negPliega = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 /** Lo escrito, en palabras ya plegadas. */
-const negTerminos = (q) => negPliega(q).trim().split(/\s+/).filter(Boolean);
+/** Lo que no dice qué se busca («quiero un bono» busca «bono»; P14 · A-166,
+ * C99). La misma lista que la app (`kToolSearchFiller`). */
+const NEG_RELLENO = new Set(['quiero', 'querria', 'necesito', 'un', 'una', 'unos', 'unas', 'el', 'la', 'los', 'las', 'de', 'del', 'mi', 'mis', 'para', 'poner', 'hacer', 'como',
+  'i', 'want', 'need', 'an', 'the', 'my', 'to', 'how', 'vull', 'necessito', 'els', 'les', 'fer', 'quero', 'unha', 'os', 'as', 'facer', 'nahi', 'dut', 'nire',
+  'je', 'veux', 'une', 'le', 'des', 'mon', 'ma', 'faire', 'ich', 'will', 'mochte', 'ein', 'eine', 'einen', 'der', 'die', 'das', 'voglio', 'il', 'lo', 'gli', 'di', 'fare']);
+const negTerminos = (q) => {
+  const todos = negPliega(q).trim().split(/\s+/).filter(Boolean);
+  const utiles = todos.filter((w) => !NEG_RELLENO.has(w));
+  return utiles.length ? utiles : todos;
+};
+/** La palabra y su singular («festivos» → «festivo»), como la app. */
+const negFormas = (x) => [x, ...(x.length >= 4 && x.endsWith('s') ? [x.slice(0, -1)] : []), ...(x.length >= 5 && x.endsWith('es') ? [x.slice(0, -2)] : [])];
 /** ¿Encaja la herramienta [t] con [terminos]? La misma regla que la app
  * (`toolSearchMatches`): cada palabra escrita, al principio de alguna palabra
  * de sus nombres (el de la baldosa y el completo) o de sus palabras
@@ -267,7 +278,7 @@ function negEncaja(t, terminos) {
   const pajar = [t[3], t[4]].filter(Boolean).map(negPliega);
   for (const l of new Set([I18N.lang, 'es', 'en'])) pajar.push(...(pal[l] || []));
   const palabras = pajar.flatMap((h) => h.split(/[\s,.:;()«»"\/-]+/)).filter(Boolean);
-  return terminos.every((x) => palabras.some((w) => w.startsWith(x)) || (x.length >= 3 && pajar.some((h) => h.includes(x))));
+  return terminos.every((t0) => negFormas(t0).some((x) => palabras.some((w) => w.startsWith(x)) || (x.length >= 3 && pajar.some((h) => h.includes(x)))));
 }
 /** Lo de Publicar en el buscador de Negocio (§4zzz-pubfacil, parte 3): con
  * sus palabras, solo a quien publica. Como baldosas: [clave, '', icono,

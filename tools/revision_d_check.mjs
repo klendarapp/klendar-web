@@ -11,8 +11,8 @@
 //      «Este QR lleva a otra-web.com» (y en alemán); uno de klendar.app sí.
 //   2. `team_code`: «No puedes validar un código tuyo ni de tu equipo.»
 //   3. Equipo: el encargado no se ve botones para cambiarse ni quitarse.
-//   4. «Cerrar por hoy» de madrugada cierra hasta las 5:00 de hoy (no 27 h);
-//      por la tarde, hasta las 5:00 de mañana.
+//   4. «Cerrar por hoy» de madrugada cierra hasta las 6:00 de hoy (no 27 h; P14 · A-92, antes las 5:00);
+//      por la tarde, hasta las 6:00 de mañana.
 //   5. Con el negocio bloqueado, el QR de cliente no ofrece «Cargar un bono».
 //   6. Con 3 sorteos abiertos o 20 bonos, «Crear…» desactivado y por qué.
 //   7. Un empleado en «Listas de esta noche» sin nadie apuntado: lo dice.
@@ -192,7 +192,7 @@ async function equipo(nav, nombre, t, vp) {
 
 // ── 4. «Cerrar por hoy» ─────────────────────────────────────────────────────
 async function cerrarHoy(nav, nombre, t, vp) {
-  for (const [hora, espera, txt] of [['2026-10-22T00:30:00Z', '2026-10-22T03:00:00.000Z', 'de madrugada (2:30)'], ['2026-10-22T12:00:00Z', '2026-10-23T03:00:00.000Z', 'a las 14:00']]) {
+  for (const [hora, espera, txt] of [['2026-10-22T00:30:00Z', '2026-10-22T04:00:00.000Z', 'de madrugada (2:30)'], ['2026-10-22T12:00:00Z', '2026-10-23T04:00:00.000Z', 'a las 14:00']]) {
     const { ctx, p, estado, errores } = await contexto(nav, vp, { hora, rpc: { set_business_pause: null } });
     await p.goto(`${BASE}/panel/hoy`);
     await p.waitForSelector('#pausa');
