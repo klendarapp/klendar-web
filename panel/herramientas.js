@@ -155,7 +155,8 @@ async function herrCrearHtml({ dia = null, diaTexto = '' } = {}) {
   const pequena = (t) => negBaldosa(t).replace('class="neg-tile"', `class="neg-tile" data-crear="${t[0]}"`);
   // Una entidad publica eventos y novedades, gratis (la base tampoco le deja
   // crear una oferta; §4zzz-propent).
-  const novedad = propia('post', 'post_add', bi('Novedad', 'News'), null, '/panel/novedades');
+  // C88 (R1 · A-157): directo a escribirla, no a la lista.
+  const novedad = propia('post', 'post_add', bi('Novedad', 'News'), null, '/panel/novedades?nueva=1');
   const arriba = [
     ent ? null : propia('offer', 'local_offer', bi('Oferta', 'Offer'), null, conDia('/panel/publicaciones/nueva-flash')),
     propia('event', 'event', bi('Evento', 'Event'), null, conDia('/panel/publicaciones/nuevo-evento')),

@@ -1,10 +1,11 @@
 // Prueba del Menú del día, el horario de cocina y el QR de mesa con el wifi
 // en la web local (tanda D), con un Supabase de mentira: no toca dev.
 //
-//  1. Panel, «Menú del día»: la hoja con «Repetir el de ayer», el formulario
+//  1. Panel, «Menú del día»: la hoja con «Repetir el último», el formulario
 //     (precio, línea, comida/cena, hasta cuándo) y «Todos los días»; publicar
 //     manda `publish_daily_menu` con lo escrito; precio malo no se manda;
-//     «Repetir el de ayer» manda `p_reuse_photo`; «Todos los días» guarda los
+//     «Repetir el último» pide la foto de hoy y no repite la vieja ni su precio
+//     (R1 · A-157 · C89: `p_reuse_photo` falso, el precio de abajo); «Todos los días» guarda los
 //     días con `save_daily_menu_plan`.
 //  2. Panel, «Wifi para clientes»: guardar red y contraseña, el enlace de
 //     los carteles (con `?mesas=` al numerar), los escaneos y «Cambiar el
@@ -148,7 +149,7 @@ async function panel(nav, nombre, t, vp) {
   await p.goto(`${BASE}/panel/menu-del-dia`);
   await p.waitForSelector('#publicar', { timeout: 15000 });
   let txt = await vista(p);
-  ok(/Repetir el de ayer \(12,50/.test(txt), `${nombre}/${t} menú: «Repetir el de ayer (12,50 €)»`);
+  ok(/Repetir el último/.test(txt) && !/Repetir el de ayer/.test(txt), `${nombre}/${t} menú: «Repetir el último»`);
   ok(/Al cerrar la cocina/.test(txt), `${nombre}/${t} menú: «Al cerrar la cocina (…)»`);
   ok(/Todos los días/.test(txt) && await p.locator('#planOn').isChecked(), `${nombre}/${t} menú: «Todos los días» encendido`);
   await p.screenshot({ path: `${OUT}/panel-menu-del-dia-${nombre}-${t}.png`, fullPage: true });
@@ -166,10 +167,16 @@ async function panel(nav, nombre, t, vp) {
     `${nombre}/${t} menú: publica 13,90 €, «Con vino», comida y cena (${JSON.stringify(pub)})`);
   await p.goto(`${BASE}/panel/menu-del-dia`);
   await p.waitForSelector('#repetir');
+  const antesRep = llamada(estado, 'publish_daily_menu').length;
   await p.click('#repetir');
+  await p.waitForSelector('#modal[open]');
+  ok(/foto de hoy/.test(await p.locator('#modal').innerText()) && llamada(estado, 'publish_daily_menu').length === antesRep,
+    `${nombre}/${t} menú: «Repetir el último» sin foto pregunta antes («¿Añades la foto de hoy?»)`);
+  await p.click('#modal [type=submit]');
   await p.waitForTimeout(500);
   const rep = llamada(estado, 'publish_daily_menu').slice(-1)[0] || {};
-  ok(rep.p_reuse_photo === true && rep.p_price_cents === 1250, `${nombre}/${t} menú: «Repetir el de ayer» con su foto`);
+  ok(rep.p_reuse_photo === false && rep.p_price_cents === 1250 && rep.p_note === 'Primeros, segundos, bebida y postre',
+    `${nombre}/${t} menú: «Repetir el último» sin la foto vieja, con el precio de abajo y su línea (${JSON.stringify(rep)})`);
   await p.goto(`${BASE}/panel/menu-del-dia`);
   await p.waitForSelector('#planOn');
   await p.uncheck('input[name=dia][value="5"]');

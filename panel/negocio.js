@@ -288,7 +288,7 @@ function negPublicar(c = negContexto()) {
   return [
     ...(c.ent ? [] : [['pub-oferta', '', 'local_offer', bi('Publicar una oferta', 'Publish an offer'), 'oferta offer descuento', '/panel/publicaciones/nueva-flash']]),
     ['pub-evento', '', 'event', bi('Publicar un evento', 'Publish an event'), 'evento event concierto', '/panel/publicaciones/nuevo-evento'],
-    ['pub-novedad', '', 'post_add', bi('Publicar una novedad', 'Post some news'), 'novedad news post', '/panel/novedades'],
+    ['pub-novedad', '', 'post_add', bi('Publicar una novedad', 'Post some news'), 'novedad news post', '/panel/novedades?nueva=1'],
     ['pub-foto', '', 'photo_camera', bi('Publicar desde una foto', 'Publish from a photo'), 'foto photo pizarra cartel', '/panel/publicaciones/nueva-flash?foto=1'],
   ];
 }

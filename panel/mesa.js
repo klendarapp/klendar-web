@@ -6,7 +6,7 @@
  *   para qué es (comida, cena o las dos); sale como «Menú de hoy · 12,50 €»
  *   hasta que cierra la cocina (o el local) y al día siguiente desaparece
  *   solo (sin horario ese día: comida hasta las 16:00, cena hasta las
- *   23:00). «Repetir el de ayer», «Añadir la foto de hoy» y «Todos los días».
+ *   23:00). «Repetir el último (3 dic)», «Añadir la foto de hoy» y «Todos los días».
  *   Si hoy sale cerrado (`closed_today`, migración 20261232100000): «¿Abres
  *   hoy?» arriba, con «Sí, abro hoy» (horario o «Días cerrados») y «Seguir
  *   igualmente».
@@ -90,7 +90,10 @@ PAGES['menu-del-dia'] = async (v) => {
   const precioHoy = live ? fmtMoney(live.price_cents) : '';
   const comidaHoy = live ? mesaComida(live.meal) : '';
   const horaHoy = live ? mesaHora(live.until) : '';
-  const precioAyer = last ? fmtMoney(last.price_cents) : '';
+  // R1 · A-157 · C89: «Repetir el último (3 dic)», con el día de verdad (antes
+  // decía «de ayer» aunque fuera de la semana pasada). Sin día, sin fecha.
+  const diaUltimo = last?.day && /^\d{4}-\d{2}-\d{2}$/.test(last.day)
+    ? new Date(`${last.day}T12:00:00Z`).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
   const hhmm = (iso) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ });
 
   v.innerHTML = `
@@ -117,8 +120,8 @@ PAGES['menu-del-dia'] = async (v) => {
       <p class="hint">${esc(bi('Si publicas otro, sustituye al de hoy.', 'If you post another one, it replaces today’s.'))}</p>
     </div>` : ''}
     ${repetible ? `<div class="card">
-      <button class="btn grande" type="button" id="repetir" ${s.can_publish ? '' : 'disabled'}>${esc(bi(`Repetir el de ayer (${precioAyer})`, `Repeat yesterday’s (${precioAyer})`))}</button>
-      <p class="hint" style="text-align:center">${esc(bi('Mismo precio, misma foto y la misma línea, en un toque.', 'Same price, same photo and same line, in one tap.'))}</p>
+      <button class="btn grande" type="button" id="repetir" ${s.can_publish ? '' : 'disabled'}>${esc(diaUltimo ? bi(`Repetir el último (${diaUltimo})`, `Repeat the last one (${diaUltimo})`) : bi('Repetir el último', 'Repeat the last one'))}</button>
+      <p class="hint" style="text-align:center">${esc(bi('La misma línea, con el precio de abajo. La foto no se repite: la pizarra de hoy es otra.', 'The same line, with the price below. The photo isn’t repeated: today’s board is different.'))}</p>
     </div>` : ''}
     <div class="card antes menu-hoy">
       <label class="f"><span>${esc(bi('Foto de la pizarra (opcional)', 'Photo of the board (optional)'))}</span>
@@ -198,8 +201,32 @@ PAGES['menu-del-dia'] = async (v) => {
       p_image: foto, p_until: hasta, p_reuse_photo: false,
     });
   };
+  // C89: sin la foto de la última vez (salía la pizarra de otro día) y con el
+  // precio de ahora (el de abajo: el de «Todos los días» o el último, o lo que
+  // se haya cambiado), no el de entonces. Sin foto de hoy, se pide antes.
   const rep = $('#repetir', v);
-  if (rep) rep.onclick = (e) => publica(e.currentTarget, { p_price_cents: last.price_cents, p_meal: last.meal || 'lunch', p_note: last.note || null, p_reuse_photo: true });
+  if (rep) {
+    rep.onclick = async (e) => {
+      const b = e.currentTarget;
+      const c = mesaCents($('#precio', v).value);
+      if (c == null || c < 100 || c > 20000) { toast(mesaError('invalid_price'), true); $('#precio', v).focus(); return; }
+      if (!foto && !subiendo) {
+        const sinFoto = (await modal({
+          title: bi('¿Añades la foto de hoy?', 'Add today’s photo?'),
+          intro: esc(bi('La de la última vez no se repite. Sin foto sale la portada de tu ficha.', 'Last time’s photo isn’t repeated. Without a photo, your page’s cover is shown.')),
+          submit: bi('Publicar sin foto', 'Post without a photo'),
+          cancel: bi('Añadir la foto', 'Add the photo'),
+        })) !== null;
+        if (!sinFoto) {
+          const campoFoto = $('#foto', v);
+          campoFoto.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          campoFoto.focus({ preventScroll: true });
+          return;
+        }
+      }
+      publica(b, { p_price_cents: c, p_meal: last.meal || 'lunch', p_note: last.note || null, p_image: foto, p_reuse_photo: false });
+    };
+  }
   const fh = $('#fotoHoy', v);
   if (fh) {
     fh.onchange = async (e) => {

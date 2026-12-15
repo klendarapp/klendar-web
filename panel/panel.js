@@ -1350,6 +1350,9 @@ function olvidaColas() {
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i);
       if (k && k.startsWith('klendar.cola.')) localStorage.removeItem(k);
+      // El borrador a medias de «Publicar algo» (R1 · A-157 · C84): aquí
+      // también, por si cabecera-yo.js viene de la caché sin ese prefijo.
+      else if (k && k.startsWith('klendar.medias.')) localStorage.removeItem(k);
     }
     // Qué negocio llevabas: tampoco se queda para quien entre después.
     localStorage.removeItem('klendar.biz');
@@ -1605,7 +1608,7 @@ function renderBizPicker() {
 let saliendo = false;
 $('#logout').onclick = async (e) => {
   e.preventDefault();
-  if (!await puedeSalir()) return;
+  if (!await puedeSalir({ cuenta: true })) return;
   // Códigos escaneados sin conexión sin mandar (revisión 3-12, A59): primero
   // se intenta; si no se puede, se dice que se guardan para cuando vuelvas.
   if (pendientesSinRed()) await enviaColas();
@@ -1982,6 +1985,9 @@ const SOLO_GESTION = ['carta', 'novedades', 'mensajes', 'ficha', 'cerrados', 'eq
 let GUARDA = null;
 /** La dirección de la pantalla pintada (para volver a ella si no se sale). */
 let RUTA_ANTES = aqui();
+/** La de antes de la pintada (R1 · A-157 · C85: al guardar una publicación
+ * que se editaba desde Hoy, Cifras, una ficha…, se vuelve allí). */
+let RUTA_PREVIA = null;
 async function confirmaSalir() {
   return confirmDlg(I18N.t('¿Salir sin guardar?'), I18N.t('Hay cambios que todavía no has guardado.'),
     { submit: I18N.t('Salir sin guardar'), danger: true });
@@ -1999,15 +2005,23 @@ window.addEventListener('beforeunload', (e) => {
 window.addEventListener('offline', () => {
   toast(I18N.t('Sin conexión: no recargues ni cierres el panel. Lo que valides se guarda aquí y se envía al volver la red.'));
 });
-/** El enrutador pregunta aquí antes de pintar otra pantalla. */
-async function puedeSalir() {
+/** El enrutador pregunta aquí antes de pintar otra pantalla. Una vista
+ * puede preguntar a su manera (`GUARDA.preguntaSalir`: «Publicar algo» nuevo,
+ * con «Guardar borrador», C84); `cuenta` (cerrar sesión) pregunta lo de
+ * siempre: lo que se guarda en el navegador se borra al salir de la cuenta. */
+async function puedeSalir({ cuenta = false } = {}) {
   const destino = aqui();
-  if (!GUARDA || !GUARDA.sucia() || (GUARDA.dentro && GUARDA.dentro(destino))) { RUTA_ANTES = destino; return true; }
+  if (!GUARDA || !GUARDA.sucia() || (GUARDA.dentro && GUARDA.dentro(destino))) {
+    if (destino !== RUTA_ANTES) RUTA_PREVIA = RUTA_ANTES;
+    RUTA_ANTES = destino;
+    return true;
+  }
   // Se vuelve a la pantalla de antes sin pintarla otra vez y se pregunta.
   history.replaceState(null, '', RUTA_ANTES || '/panel');
-  if (!(await confirmaSalir())) return false;
-  GUARDA.alSalir?.();
+  if (!(await (GUARDA.preguntaSalir && !cuenta ? GUARDA.preguntaSalir() : confirmaSalir()))) return false;
+  GUARDA?.alSalir?.();
   GUARDA = null;
+  RUTA_PREVIA = RUTA_ANTES;
   RUTA_ANTES = destino;
   history.replaceState(null, '', destino);
   return true;
@@ -2829,6 +2843,8 @@ async function publicarCrea(v) {
     // revisión del 3-12, C83). Como la app.
     BIZ.entity?.pending ? null : rpc('photo_fill_status', { p_business: BIZ.id }).catch(() => null),
     avisoKlendarDe(),
+    // C96: en «Seguir con un borrador», las pausadas dicen «En pausa».
+    cargaPausadas(),
   ]);
   // Suspendido o desactivado por Klendar: no se publica (P06 · A-16); con
   // preaviso, sí hasta su último día (el aviso arriba).
@@ -2856,7 +2872,7 @@ async function publicarCrea(v) {
     ${oculto ? '' : '<div id="ideasIA" class="publicar-ideas"></div>'}
     ${fila('/panel/publicaciones', 'campaign', bi('Tus publicaciones', 'Your publications'), resumen)}
     ${ultimos.length ? `<h2 class="pub-borr-tit">${esc(bi('Seguir con un borrador', 'Continue a draft'))}</h2>
-      ${ultimos.map((o) => fila(`/panel/publicaciones/${esc(o.id)}`, o.kind === 'flash_offer' ? 'local_offer' : 'event', o.title || '—', fmtDate(o.created_at))).join('')}` : ''}`;
+      ${ultimos.map((o) => fila(`/panel/publicaciones/${esc(o.id)}`, o.kind === 'flash_offer' ? 'local_offer' : 'event', o.title || '—', PAUSADAS.ids.has(o.id) ? `${bi('En pausa', 'Paused')} · ${fmtDate(o.created_at)}` : fmtDate(o.created_at))).join('')}` : ''}`;
   I18N.translate(v);
   herrCrearActiva(v);
   const revision = $('#otra-revision', v);
@@ -2899,6 +2915,8 @@ PAGES.publicar = async (v, modo) => {
     // Qué publicar depende de su tipo (menú del día, antes de cerrar…): si
     // no está guardado de antes, se pide.
     gestiona() && !herrAhora() ? herrEstado() : null,
+    // C96: cuáles están en pausa (sin la migración, ninguna).
+    cargaPausadas(),
   ]);
   const cuentas = cuentasRaw || {};
   // «¿Qué quieres publicar?»: a quien gestiona. Una entidad aún sin
@@ -3038,13 +3056,45 @@ PAGES.publicar = async (v, modo) => {
             qrPublicacion(offers.find((x) => x.id === id), b);
             return;
           }
+          if (b.dataset.act === 'cancel-event') {
+            // C97: con reservas, cuántas se anulan y que avisamos; sin
+            // reservas, solo que sale cancelado.
+            const o = offers.find((x) => x.id === id);
+            const n = Number(o?.pending_count) || 0;
+            if (!await confirmDlg(bi('¿Cancelar el evento?', 'Cancel the event?'), esc(n === 1
+              ? bi('Anulamos la reserva y avisamos a la persona. El evento sale como cancelado y nadie más puede reservar.', 'We cancel the booking and tell the person. The event shows as cancelled and nobody else can book.')
+              : n > 1
+                ? bi(`Anulamos las ${fmtNum(n)} reservas y avisamos a cada persona. El evento sale como cancelado y nadie más puede reservar.`, `We cancel the ${fmtNum(n)} bookings and tell each person. The event shows as cancelled and nobody else can book.`)
+                : bi('El evento sale como cancelado y nadie puede reservar. No se borra: sigue en tu lista.', 'The event shows as cancelled and nobody can book. It isn’t deleted: it stays in your list.')),
+            { danger: true, submit: bi('Cancelar evento', 'Cancel event') })) return;
+            const r = await rpc('cancel_offer', { p_offer: id });
+            if (!r?.ok) throw new Error(r?.error || 'unknown');
+            toast(r.notified === 1
+              ? bi('Evento cancelado. Hemos avisado a la persona que tenía reserva.', 'Event cancelled. We told the person who had booked.')
+              : r.notified > 1
+                ? bi(`Evento cancelado. Hemos avisado a las ${fmtNum(r.notified)} personas con reserva.`, `Event cancelled. We told the ${fmtNum(r.notified)} people who had booked.`)
+                : bi('Evento cancelado.', 'Event cancelled.'));
+            route();
+            return;
+          }
           if (b.dataset.act === 'delete') {
             // Con canjes validados la base no la borra: la archiva (los canjes
             // son del negocio y cuentan en el Informe). Se dice antes.
             const conCanjes = (offers.find((x) => x.id === id)?.redemptions_count || 0) > 0;
-            if (!await confirmDlg('Borrar publicación', conCanjes
+            // R1 · A-157 · C94: una fecha de «Cada semana» (`rule_id`) con la
+            // regla en marcha: borrarla no para las siguientes (la regla
+            // publica una por día y no repite un día ya hecho). Se dice. Sin
+            // red o sin saberlo, como antes.
+            const filaR = await sb.from('offers').select('rule_id').eq('id', id).maybeSingle().then((r) => r.data, () => null);
+            const reglaViva = filaR?.rule_id
+              ? ((await rpc('my_offer_rules', { p_business: BIZ.id }).catch(() => null)) || []).some((r) => r.id === filaR.rule_id && r.is_active !== false)
+              : false;
+            const texto = I18N.t(conCanjes
               ? 'Tiene canjes validados, así que no se borra: se archiva. Deja de verse, sigue contando en Cifras y puedes crear otra a partir de ella.'
-              : 'Se borra para siempre, junto con sus estadísticas. Si solo quieres que deje de verse, púlsale a «Pausar».', { danger: true, submit: 'Borrar' })) return;
+              : 'Se borra para siempre, junto con sus estadísticas. Si solo quieres que deje de verse, púlsale a «Pausar».');
+            if (!await confirmDlg('Borrar publicación', esc(reglaViva
+              ? `${texto} ${I18N.t('Esta fecha sale de «Cada semana»: se seguirán publicando las siguientes. Para que no salgan más, quita ese día de la regla o páusala en «Lo que se repite».')}`
+              : texto), { danger: true, submit: 'Borrar' })) return;
             const { error } = await sb.from('offers').delete().eq('id', id);
             if (error) {
               // Con gente que tiene reserva la base no deja borrar (perdería su
@@ -3166,11 +3216,32 @@ function activaVideos(caja, mover = false) {
  * (`business_dashboard_screen`): archivada, rechazada, en revisión, borrador
  * (o programada, si tiene hora de publicarse), cancelada, terminada, agotada
  * y activa. */
+/** R1 · A-157 · C96: las que están en pausa (pausadas con «Pausar»: en
+ * borrador, ya salieron alguna vez y sin programar), de
+ * `my_paused_offer_ids` (migración 20261299802810 de la app). Salen «En
+ * pausa» con «Reanudar», no «Borrador» con «Activar». Siguen contando y
+ * filtrándose con los borradores (la base no tiene otro estado). Sin la
+ * migración (prod hasta que la lance Iván) o sin red, la lista se queda
+ * vacía y todo sale como antes. */
+const PAUSADAS = { biz: null, ids: new Set() };
+async function cargaPausadas() {
+  try {
+    const ids = await rpc('my_paused_offer_ids', { p_business: BIZ.id });
+    PAUSADAS.biz = BIZ.id;
+    PAUSADAS.ids = new Set(Array.isArray(ids) ? ids : []);
+  } catch {
+    PAUSADAS.biz = BIZ.id;
+    PAUSADAS.ids = new Set();
+  }
+}
 function estadoPub(o) {
   if (o.status === 'archived') return 'archivada';
   if (o.moderation_status === 'rejected') return 'rechazada';
   if (o.moderation_status === 'pending') return 'revision';
-  if (o.status === 'draft') return o.publish_at && new Date(o.publish_at) > new Date() ? 'programada' : 'borrador';
+  if (o.status === 'draft') {
+    return o.publish_at && new Date(o.publish_at) > new Date() ? 'programada'
+      : PAUSADAS.ids.has(o.id) ? 'pausa' : 'borrador';
+  }
   if (o.status === 'cancelled') return 'cancelada';
   if (estadoVisible(o) === 'expired') return 'terminada';
   if (o.status === 'sold_out' || (o.seats_left != null && o.seats_left <= 0)) return 'agotada';
@@ -3181,6 +3252,7 @@ const ESTADOS_PUB = {
   activa: [bi('Activa', 'Active'), 'st-active'],
   programada: [bi('Programada', 'Scheduled'), 'st-scheduled'],
   borrador: [bi('Borrador', 'Draft'), 'st-draft'],
+  pausa: [bi('En pausa', 'Paused'), 'st-draft'],
   revision: [bi('En revisión', 'In review'), 'st-pending'],
   rechazada: [bi('Rechazada', 'Rejected'), 'st-rejected'],
   agotada: [bi('Agotada', 'Sold out'), 'st-sold_out'],
@@ -3282,6 +3354,12 @@ const cartelPubUrl = (id) => `${I18N.web('/cartel', '/en/poster')}/${encodeURICo
 const cartelNoMotivo = (o) => (!o ? ''
   : o.audience === 'favorites' || o.audience === 'customers' ? I18N.t('Una exclusiva no tiene cartel: solo la ven tus favoritos o tus clientes. Avísales con «Avisar a mis clientes».')
     : '');
+/** R1 · A-157 · C97: «Cancelar evento», aparte de «Borrar»: un evento por
+ * venir (ni terminado, ni cancelado, ni archivado). `cancel_offer` anula las
+ * reservas, avisa a cada persona y vacía la lista de espera; el evento queda
+ * «Cancelado» (no se borra). */
+const seCancelaEvento = (o) => o.kind === 'future_event' && !['cancelled', 'archived'].includes(o.status)
+  && !(finDe(o) && new Date(finDe(o)) < new Date());
 /** Las acciones de una publicación (las mismas en las tarjetas y en la lista). */
 function accionesPub(o) {
   // Las mismas opciones y en el mismo orden que el ⋮ de la app (paridad
@@ -3325,7 +3403,7 @@ function accionesPub(o) {
   const activable = o.status === 'draft' && !o.publish_at && !(finDe(o) && new Date(finDe(o)) < new Date());
   const editar = `/panel/publicaciones/${esc(o.id)}`;
   const principal = repetir ? `<a class="btn sm" href="${crear}&repeat=1">${o.kind === 'flash_offer' ? 'Repetir mañana' : 'Repetir'}</a>`
-    : activable ? `<button type="button" class="btn sm" data-act="activate" data-id="${esc(o.id)}">Activar</button>`
+    : activable ? `<button type="button" class="btn sm" data-act="activate" data-id="${esc(o.id)}">${estadoPub(o) === 'pausa' ? esc(bi('Reanudar', 'Resume')) : 'Activar'}</button>`
       : `<a class="btn sm" href="${editar}">Editar</a>`;
   return `<div class="actions">
     ${principal}
@@ -3338,6 +3416,7 @@ function accionesPub(o) {
       ${o.kind === 'flash_offer' && o.status === 'active' && new Date(o.redeem_end_at) > new Date() ? `<button type="button" data-act="extend" data-id="${esc(o.id)}">Ampliar 1 h</button>` : ''}
       ${OTROS_LOCALES.length && o.status !== 'cancelled' && !rechazada ? `<button type="button" data-act="locales" data-id="${esc(o.id)}">Publicar en otros locales…</button>` : ''}
       ${difundir}
+      ${seCancelaEvento(o) ? `<button type="button" class="bad" data-act="cancel-event" data-id="${esc(o.id)}">${esc(bi('Cancelar evento', 'Cancel event'))}</button>` : ''}
       <button type="button" class="bad" data-act="delete" data-id="${esc(o.id)}">Borrar</button>
     </div></details>
   </div>`;
@@ -3593,6 +3672,10 @@ async function offerForm(v, id, kindDefault, desde = null) {
     pintaSoloGestion(v);
     return;
   }
+  // R1 · A-157 · C85: al guardar lo que se editaba desde otra pantalla (Hoy,
+  // Cifras, una ficha, la lista…), se vuelve allí. Sin saber de dónde venía
+  // (recién abierta, recargada) o desde otro formulario, a Publicar, como antes.
+  const vuelta = RUTA_PREVIA && !/^\/panel\/publicaciones\/./.test(RUTA_PREVIA) ? RUTA_PREVIA : null;
   let o = { kind: kindDefault || 'flash_offer', max_per_user: 1, code_ttl_minutes: 5, images: [], status: 'active',
     ...(desde?.rrpp ? { audience: 'promoters' } : {}),
     // Desde «Fidelizar» › «Crear una exclusiva» (?exclusiva=1): solo para
@@ -3945,6 +4028,8 @@ async function offerForm(v, id, kindDefault, desde = null) {
         </div></details></div>
     <p class="tipo-linea"${entidadPub ? ' hidden' : ''}><span id="tipoPregunta"></span> <button type="button" class="linkbtn" id="cambiaTipo"></button></p>
     <div id="lineaCerrado"></div>
+    <div id="mediasCaja"></div>
+    <p class="hint solo-fecha" id="soloEsta" hidden></p>
     <div class="pub-editor">
     <form class="pub-form${entidadPub ? ' es-entidad' : ''}" id="form" novalidate>
       <input type="hidden" name="kind" value="${kind}">
@@ -4158,8 +4243,8 @@ async function offerForm(v, id, kindDefault, desde = null) {
           <button type="button" class="btn" id="btnBorrador"></button>
           <div class="pub-grupo">
             <button type="button" class="btn primary" id="btnPublicar"></button>
+            <button type="button" class="btn primary pub-flecha" id="btnPubMas" aria-haspopup="menu" aria-expanded="false" aria-controls="menuPub" aria-label="${esc(I18N.t('Más formas de publicar'))}" title="${esc(I18N.t('Más formas de publicar'))}"><span aria-hidden="true">▾</span></button>
             <div class="menu-pub" id="menuPub" role="menu" hidden>
-              <button type="button" role="menuitem" id="pubAhora">Publicar ahora</button>
               <button type="button" role="menuitem" id="pubProgramar"></button>
               <button type="button" role="menuitem" id="pubPlantilla">Guardar como plantilla…</button>
             </div>
@@ -4347,7 +4432,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       ...otrasFechas.map((f, i) => `<li><span>${esc(fmtLocal(f))}</span><button type="button" class="linkbtn" data-quita-fecha="${i}">${esc(I18N.t('Quitar'))}</button></li>`),
     ];
     $('#repLista', v).innerHTML = filas.join('');
-    $$('[data-quita-fecha]', v).forEach((b) => { b.onclick = () => { otrasFechas.splice(+b.dataset.quitaFecha, 1); syncRepite(); }; });
+    $$('[data-quita-fecha]', v).forEach((b) => { b.onclick = () => { otrasFechas.splice(+b.dataset.quitaFecha, 1); syncRepite(); pintaFalta(); }; });
   };
   $('#repAnadir', v).onclick = () => {
     const f = campo('rep_nueva').value;
@@ -4358,6 +4443,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     otrasFechas.sort();
     pon('rep_nueva', '');
     syncRepite();
+    pintaFalta();
   };
   $$('[name=repite], [name=rep_dias]', v).forEach((x) => x.addEventListener('change', syncRepite));
   campo('start').addEventListener('change', syncRepite);
@@ -4418,8 +4504,17 @@ async function offerForm(v, id, kindDefault, desde = null) {
     Promise.all([
       rpc('my_business_series', { p_business: BIZ.id }).catch(() => []),
       rpc('my_offer_rules', { p_business: BIZ.id }).catch(() => []),
-    ]).then(([series, reglasN]) => {
+      // C94: la que ha salido de «Cada semana» lo dice su `rule_id`.
+      sb.from('offers').select('rule_id').eq('id', id).maybeSingle().then((r) => r.data || null, () => null),
+    ]).then(([series, reglasN, filaRegla]) => {
       const serie = (series || []).find((x) => x.status === 'active' && (x.offer_ids || []).includes(id));
+      // R1 · A-157 · C94: una fecha de «Cada semana» o de una serie con otras
+      // fechas: lo que se cambia aquí es solo esta.
+      if (v.isConnected && (filaRegla?.rule_id || (serie && (serie.offer_ids || []).length > 1))) {
+        const nota = $('#soloEsta', v);
+        nota.textContent = I18N.t('Solo cambias esta fecha. Las otras fechas ya publicadas no cambian.');
+        nota.hidden = false;
+      }
       if (!serie || !v.isConnected) return;
       const regla = (reglasN || []).find((x) => x.series_id === serie.id) || null;
       if (regla) {
@@ -4466,7 +4561,8 @@ async function offerForm(v, id, kindDefault, desde = null) {
           // guarda de 24 h y se dice (A78).
           if (min <= 1440 || !/duration_min_check|23514/.test(String(e.clave || e.message))) throw e;
           await guarda(1440);
-          toast(I18N.t('Publicada. La repetición se ha guardado de 24 horas cada vez: más largas aún no se pueden.'), true);
+          toast(publicaYa ? I18N.t('Publicada. La repetición se ha guardado de 24 horas cada vez: más largas aún no se pueden.')
+            : I18N.t('Guardada. La repetición se ha guardado de 24 horas cada vez: más largas aún no se pueden.'), true);
         }
       } else if (rep === 'no' && reglaActual0) {
         await rpc('delete_offer_rule', { p_id: reglaActual0.id });
@@ -4493,11 +4589,16 @@ async function offerForm(v, id, kindDefault, desde = null) {
         }
       }
     } catch {
+      // R1 · A-157 · C91: en un borrador o una programada no se ha publicado
+      // nada: «Guardada, pero…». Al publicar ya, como siempre.
       toast(rep === 'fechas' && otrasFechas.length
-        ? I18N.t('Publicada, pero faltan estas fechas: {dates}. Ábrela: siguen puestas en «¿Se repite?» para guardarlas otra vez.').replace('{dates}', otrasFechas.map(fmtLocal).join(', '))
+        ? (publicaYa ? I18N.t('Publicada, pero faltan estas fechas: {dates}. Ábrela: siguen puestas en «¿Se repite?» para guardarlas otra vez.')
+          : I18N.t('Guardada, pero faltan estas fechas: {dates}. Ábrela: siguen puestas en «¿Se repite?» para guardarlas otra vez.')).replace('{dates}', otrasFechas.map(fmtLocal).join(', '))
         : rep === 'fechas'
-        ? I18N.t('Publicada, pero no se han podido crear todas las otras fechas. Ábrela y añádelas otra vez en «¿Se repite?».')
-        : I18N.t('Publicada, pero la repetición no se ha podido crear. Ábrela y elígela otra vez en «¿Se repite?».'), true);
+        ? (publicaYa ? I18N.t('Publicada, pero no se han podido crear todas las otras fechas. Ábrela y añádelas otra vez en «¿Se repite?».')
+          : I18N.t('Guardada, pero no se han podido crear todas las otras fechas. Ábrela y añádelas otra vez en «¿Se repite?».'))
+        : publicaYa ? I18N.t('Publicada, pero la repetición no se ha podido crear. Ábrela y elígela otra vez en «¿Se repite?».')
+          : I18N.t('Guardada, pero la repetición no se ha podido crear. Ábrela y elígela otra vez en «¿Se repite?».'), true);
     }
   };
   campo('max_redemptions').addEventListener('input', syncKind);
@@ -5093,6 +5194,13 @@ async function offerForm(v, id, kindDefault, desde = null) {
       if (val('promoter_scope') === 'some' && !$$('[name=rrpp_elegido]:checked', v).length) out.push([I18N.t('qué RRPP'), $('[name=promoter_scope][value=some]', v)]);
     };
     if (organizador) sitio();
+    // R1 · A-157 · C90: lo mismo que mira «Publicar»: la entrada de un evento
+    // («Con precio» pide el precio; «Enlace», el enlace)…
+    if (!flash) {
+      const entF = entradaDe();
+      if (entF === 'price' && !txt('price')) out.push([I18N.t('precio de la entrada'), campo('price')]);
+      if (entF === 'link' && !txt('external_url')) out.push([I18N.t('enlace de las entradas'), campo('external_url')]);
+    }
     if (!entidadPub) {
       const t = val('discount_type');
       const n = parseFloat(txt('discount_value').replace(',', '.'));
@@ -5104,6 +5212,10 @@ async function offerForm(v, id, kindDefault, desde = null) {
       if (t === '2x1' && !val('alcohol')) out.push([I18N.t('si lleva alcohol'), $('[name=alcohol]', v)]);
     }
     if (filaArriba === 'bQuien') rrppFalta();
+    // C90: …y «¿Se repite?»: «Cada semana» pide algún día; «Otras fechas»,
+    // alguna más (con una serie ya hecha, no).
+    if (val('repite') === 'semana' && !diasMarcados().length) out.push([I18N.t('días de la semana'), $('[name=rep_dias]', v)]);
+    if (val('repite') === 'fechas' && !otrasFechas.length && !serieActual0) out.push([I18N.t('otras fechas'), campo('rep_nueva')]);
     // Lo de «Más opciones», en su orden.
     if (filaArriba !== 'bQuien') rrppFalta();
     if (!organizador) sitio();
@@ -5206,7 +5318,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     lugar.pon(d.venue_address ? { name: d.venue_name, address: d.venue_address, lat: d.venue_lat, lng: d.venue_lng } : null);
     renderPhotos(); pintaTipo(); syncKind(); syncDiscount(); pintaEstilo();
   };
-  $$('[data-idea]', v).forEach((b) => { b.onclick = () => { aplicarIdea(ideas[+b.dataset.idea]); toast('Idea aplicada: repasa precio y hora'); }; });
+  $$('[data-idea]', v).forEach((b) => { b.onclick = () => conDeshacer(() => aplicarIdea(ideas[+b.dataset.idea]), 'Idea aplicada: repasa precio y hora'); });
   sugActiva(v, sugForm, () => { GUARDA = null; go('/panel/publicar'); });
   // Ayudas de IA (panel/ayudas.js): la idea que ha tocado el dueño y la categoría y etiquetas propuestas.
   const ideaIA = !id && !desde && window.KAyudas ? KAyudas.tomaIdea() : null;
@@ -5284,8 +5396,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     const r = await modal({ title: I18N.t('Usar una plantilla'), submit: I18N.t('Usar'),
       fields: [{ name: 't', label: I18N.t('Plantilla'), type: 'select', value: '0', options: guardadas.map((t, i) => [String(i), t.name]) }] });
     if (!r) return;
-    aplicarGuardada(guardadas[+r.t]);
-    toast('Plantilla aplicada: repasa precio y hora');
+    conDeshacer(() => aplicarGuardada(guardadas[+r.t]), 'Plantilla aplicada: repasa precio y hora');
   };
   $('#borraTpl', v).onclick = async () => {
     cierraMenuTpl();
@@ -5413,10 +5524,116 @@ async function offerForm(v, id, kindDefault, desde = null) {
     el.focus({ preventScroll: true });
   };
 
+  // ── R1 · A-157 · C85: «Publicada» ─────────────────────────────────────────
+  // Algo nuevo publicado y a la vista de todos: «Ver cómo queda» (su página,
+  // en otra pestaña), «Compartir» (lo del sistema o, sin él, copiar el
+  // enlace) y «Listo».
+  const dialogoPublicada = async (offerId, titulo) => {
+    const url = `${location.origin.replace('://www.', '://')}${I18N.web('/o', '/en/o')}/${encodeURIComponent(offerId)}`;
+    const abierto = modal({
+      title: I18N.t('Publicada'),
+      intro: esc(I18N.t('Ya está en Klendar. Mira cómo queda o compártela.')),
+      html: `<p class="publicada-acc"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${ms('visibility')}${esc(I18N.t('Ver cómo queda'))}<span class="sr-only"> (${esc(bi('se abre en otra pestaña', 'opens in a new tab'))})</span></a>
+        <button type="button" class="btn" data-publicada-comparte>${esc(I18N.t('Compartir'))}</button></p>
+        <p class="muted small" role="status" data-publicada-estado></p>`,
+      submit: I18N.t('Listo'),
+      cancel: '',
+    });
+    const d = $('#modal');
+    const estadoTxt = $('[data-publicada-estado]', d);
+    $('[data-publicada-comparte]', d).onclick = async () => {
+      if (navigator.share) {
+        try { await navigator.share({ title: titulo || '', url }); return; } catch (e) { if (e?.name === 'AbortError') return; }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        estadoTxt.textContent = bi('Enlace copiado', 'Link copied');
+      } catch { estadoTxt.textContent = bi('No se ha podido copiar', "Couldn't copy it"); }
+    };
+    // El foco, en «Listo»: lo de siempre es cerrar.
+    $('[type=submit]', d)?.focus();
+    await abierto;
+  };
+
+  // ── R1 · A-157 · C84 y C92: lo escrito, guardado y vuelto a poner ─────────
+  // Todo lo del formulario que se puede volver a poner tal cual (los
+  // artistas, las preguntas al reservar y las guías, no: se guardan aparte).
+  const capturaForm = () => ({
+    kind,
+    campos: [...new FormData($('#form')).entries()].filter(([, x]) => typeof x === 'string'),
+    images: [...images],
+    estilo: JSON.parse(JSON.stringify(estilo || {})),
+    punto: lugar.punto ? { lat: lugar.punto.lat, lng: lugar.punto.lng } : null,
+    otrasFechas: [...otrasFechas],
+    entrada: entradaElegida,
+  });
+  const aplicaCaptura = (c) => {
+    if (c.kind && c.kind !== kind) $('#cambiaTipo', v).click();
+    const porNombre = new Map();
+    for (const [n, x] of c.campos || []) {
+      if (!porNombre.has(n)) porNombre.set(n, []);
+      porNombre.get(n).push(x);
+    }
+    $$('#form input[type=checkbox][name]', v).forEach((x) => { x.checked = (porNombre.get(x.name) || []).includes(x.value); });
+    // Las píldoras sin nada marcado no salen en lo guardado: se desmarcan.
+    $$('#form input[type=radio][name]', v).forEach((x) => { if (!porNombre.has(x.name)) x.checked = false; });
+    for (const [n, xs] of porNombre) {
+      if (n === 'kind' || !/^[\w-]+$/.test(n)) continue;
+      const els = $$(`[name=${n}]`, v);
+      if (!els.length || ['checkbox', 'file'].includes(els[0].type)) continue;
+      if (els[0].type === 'radio' || els.length === 1) pon(n, xs[0]);
+      else els.forEach((el, i) => { el.value = xs[i] ?? ''; });
+    }
+    images = [...(c.images || [])];
+    if (c.estilo) estilo = { ...c.estilo };
+    lugar.punto = c.punto || null;
+    if (lugar.punto) lugar.mapa?.mueve(lugar.punto);
+    otrasFechas = [...(c.otrasFechas || [])];
+    entradaElegida = c.entrada || null;
+    const cat = porNombre.get('category_id')?.[0];
+    pintaCatOferta(cat ? [cat] : []);
+    renderPhotos(); pintaLugar(); pintaEntradas(); pintaTipo(); syncKind(); syncDiscount(); syncNinos(); syncParaIr();
+    pintaEstilo(); syncRepite(); pintaPrevia(); resumenes();
+  };
+  // «Borrador a medias» (C84): lo que no se pudo guardar como borrador, en
+  // este navegador, uno por cuenta y negocio. Solo de algo nuevo. Se borra al
+  // guardarlo de verdad, con «Descartar» y al cerrar sesión
+  // (assets/cabecera-yo.js, prefijo `klendar.medias.`).
+  const MEDIAS = ME?.id ? `klendar.medias.${ME.id}.${BIZ.id}` : null;
+  const mediasLee = () => {
+    if (!MEDIAS) return null;
+    try {
+      const m = JSON.parse(localStorage.getItem(MEDIAS) || 'null');
+      return m && m.v === 1 && Array.isArray(m.campos) ? m : null;
+    } catch { return null; }
+  };
+  const mediasGuarda = () => {
+    if (!MEDIAS) return false;
+    try {
+      localStorage.setItem(MEDIAS, JSON.stringify({ v: 1, at: new Date().toISOString(), title: String(val('title') || '').trim(), ...capturaForm() }));
+      return true;
+    } catch { return false; }
+  };
+  const mediasBorra = () => { try { if (MEDIAS) localStorage.removeItem(MEDIAS); } catch { /* sin almacenamiento */ } };
+  // Con «Seguir con él»: al guardarla de verdad, el de a medias se va. Si no
+  // se sigue con él, se queda (otra publicación nueva no lo pisa).
+  let desdeMedias = false;
+  // Una plantilla o una idea encima de lo escrito (C92): «Deshacer» lo deja
+  // como estaba.
+  const conDeshacer = (aplica, msg) => {
+    const antes = capturaForm();
+    const habia = String(val('title') || '').trim() || String(val('description') || '').trim() || images.length;
+    aplica();
+    if (habia) toastDeshacer(msg, () => { aplicaCaptura(antes); campo('title')?.focus(); });
+    else toast(msg);
+  };
+
   // ── Guardar: borrador, publicar ya o programada ─────────────────────────
   // La creada en un intento que falló a medias (ver abajo).
   let creada = null;
-  const guarda = async ({ publicar, alas = null }) => {
+  // `sinIr` (C84, al salir con «Guardar borrador»): guarda y dice si ha ido
+  // bien, sin cambiar de pantalla (ya se está saliendo).
+  const guarda = async ({ publicar, alas = null, sinIr = false }) => {
     limpiaErrores();
     // Con una foto o un vídeo subiéndose, se espera (si no, se guardaba sin él).
     if (subiendo) { toast(bi('Espera a que acabe de subirse la foto o el vídeo.', 'Wait until the photo or video has finished uploading.'), true); return; }
@@ -5751,7 +5968,13 @@ async function offerForm(v, id, kindDefault, desde = null) {
       const revision = !alas && data.status === 'active' ? await textoRevisionOferta(offerId) : null;
       // Publicada sin más que contar: la confirmación con la marca de
       // «hecho» (como la app); si no, el aviso de abajo.
+      // C85: algo nuevo, publicado ya y para todos: el cuadro «Publicada» (más
+      // abajo). En revisión, de RRPP, una exclusiva, la del partido o con más
+      // eventos de un enlace por delante, lo de siempre.
+      const siguiente = partido?.id || sinIr ? null : window.KEnlaceRellena?.siguiente() || null;
+      const conDialogo = !id && !sinIr && !alas && data.status === 'active' && !revision && audiencia === 'all' && !partido?.id && !siguiente;
       if (revision) toast(revision);
+      else if (conDialogo) { /* el cuadro, al final */ }
       else if (!alas && data.status === 'active' && !enVivo) hechoBreve('Publicada');
       else {
         toast(alas ? bi(`Programada: se publica el ${fmtProgramada(alas)}`, `Scheduled: goes live on ${fmtProgramada(alas)}`)
@@ -5769,8 +5992,13 @@ async function offerForm(v, id, kindDefault, desde = null) {
       }
       // Guardado: ya no hay nada que perder al salir.
       GUARDA = null;
-      // Varios eventos de un enlace o un texto (panel/enlace.js): el siguiente, ya relleno.
-      go(partido?.id ? '/panel/partidos' : (window.KEnlaceRellena?.siguiente() || '/panel/publicar'));
+      // C84: guardada de verdad la que venía de «a medias»: fuera de aquí.
+      if (!id && desdeMedias) mediasBorra();
+      if (sinIr) return true;
+      if (conDialogo) await dialogoPublicada(offerId, data.title);
+      // Varios eventos de un enlace o un texto (panel/enlace.js): el siguiente,
+      // ya relleno. Lo que se editaba desde otra pantalla, de vuelta allí (C85).
+      go(partido?.id ? '/panel/partidos' : (siguiente || (id && vuelta) || '/panel/publicar'));
     } catch (err) {
       // El aforo no baja de lo ya reservado o usado: la base dice cuánto es.
       const msg = String(err.message || '');
@@ -5794,7 +6022,10 @@ async function offerForm(v, id, kindDefault, desde = null) {
   // Intro en un campo no publica: se decide con la barra de abajo.
   $('#form').onsubmit = (e) => e.preventDefault();
 
-  // ── La barra: «Guardar borrador» y «Publicar ▾» (ahora o programada) ─────
+  // ── La barra: «Guardar borrador», «Publicar» y ▾ (programar, plantilla) ──
+  // R1 · A-157 · C86: «Publicar» publica sin más (antes abría el menú y hacía
+  // falta «Publicar ahora»); la flecha de al lado, «Más formas de publicar»,
+  // abre lo de siempre: programar y guardar como plantilla.
   const fmtProgramada = (iso) => KZ.fmt(iso, TZ, LOC(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   // Un guardado a la vez: los botones de la barra se apagan mientras tanto.
   let ocupado = false;
@@ -5815,25 +6046,28 @@ async function offerForm(v, id, kindDefault, desde = null) {
   };
   const menu = $('#menuPub', v);
   const botonPub = $('#btnPublicar', v);
+  const botonMas = $('#btnPubMas', v);
   const abreMenuPub = (abrir) => {
     menu.hidden = !abrir;
-    botonPub.setAttribute('aria-expanded', String(abrir));
+    botonMas.setAttribute('aria-expanded', String(abrir));
     if (abrir) $('button', menu).focus();
   };
   const pintaBarra = () => {
     $('#btnBorrador', v).textContent = enVivo ? I18N.t('Pasar a borrador') : programada ? I18N.t('Guardar') : I18N.t('Guardar borrador');
     $('#programadaTxt', v).hidden = enVivo || !programada;
     if (programada) $('#programadaCuando', v).textContent = bi(`Se publica el ${fmtProgramada(programada)}`, `Goes live on ${fmtProgramada(programada)}`);
+    // En vivo, «Guardar cambios» y sin flecha (ni programar ni plantilla
+    // desde aquí, como antes). Programada, «Publicar ahora»: «Guardar» deja
+    // la hora puesta.
+    botonMas.hidden = enVivo;
     if (enVivo) {
       botonPub.textContent = I18N.t('Guardar cambios');
-      botonPub.removeAttribute('aria-haspopup');
-      botonPub.removeAttribute('aria-expanded');
+      if (!menu.hidden) abreMenuPub(false);
     } else {
-      botonPub.innerHTML = `${esc(I18N.t('Publicar'))} <span aria-hidden="true">▾</span>`;
-      botonPub.setAttribute('aria-haspopup', 'menu');
-      botonPub.setAttribute('aria-expanded', 'false');
+      botonPub.textContent = programada ? I18N.t('Publicar ahora') : I18N.t('Publicar');
       $('#pubProgramar', v).textContent = programada ? I18N.t('Cambiar la hora…') : I18N.t('Programar…');
     }
+    $('.pub-grupo', v).classList.toggle('con-flecha', !enVivo);
     requestAnimationFrame(() => apilaBarra());
   };
   // Si la palabra más larga de un botón no cabe entera en su mitad
@@ -5846,10 +6080,10 @@ async function offerForm(v, id, kindDefault, desde = null) {
     caja.classList.remove('apilados');
     const cabe = [$('#btnBorrador', v), botonPub].every((b) => {
       const txt = (b.textContent || '').trim();
-      const larga = txt.split(/\s+/).filter((w) => w !== '▾').reduce((a, w) => (w.length > a.length ? w : a), '');
+      const larga = txt.split(/\s+/).reduce((a, w) => (w.length > a.length ? w : a), '');
       const m = document.createElement('span');
       m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;hyphens:none';
-      m.textContent = txt.includes('▾') ? `${larga} ▾` : larga;
+      m.textContent = larga;
       b.appendChild(m);
       const ancho = m.getBoundingClientRect().width;
       m.remove();
@@ -5862,11 +6096,8 @@ async function offerForm(v, id, kindDefault, desde = null) {
   $('#btnBorrador', v).onclick = (e) => ocupa(() => (programada && !enVivo
     ? guarda({ publicar: true, alas: programada })
     : guarda({ publicar: false })), e.currentTarget);
-  botonPub.onclick = (e) => {
-    if (enVivo) { ocupa(() => guarda({ publicar: true })); return; }
-    abreMenuPub(menu.hidden);
-  };
-  $('#pubAhora', v).onclick = () => { abreMenuPub(false); ocupa(() => guarda({ publicar: true })); };
+  botonPub.onclick = () => { abreMenuPub(false); ocupa(() => guarda({ publicar: true })); };
+  botonMas.onclick = () => abreMenuPub(menu.hidden);
   $('#pubPlantilla', v).onclick = () => { abreMenuPub(false); $('#saveTpl', v).click(); };
   $('#pubProgramar', v).onclick = async () => {
     abreMenuPub(false);
@@ -5887,7 +6118,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
   $('#quitaProg', v).onclick = () => { programada = null; pintaBarra(); };
   // El menú se cierra con Escape o al tocar fuera.
   menu.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { abreMenuPub(false); botonPub.focus(); }
+    if (e.key === 'Escape') { abreMenuPub(false); botonMas.focus(); }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       const items = $$('button', menu);
@@ -5925,6 +6156,67 @@ async function offerForm(v, id, kindDefault, desde = null) {
   const estado = () => JSON.stringify([[...new FormData($('#form')).entries()], images, estilo, lugar.punto, kind, programada, artistas.lista()]);
   const foto = estado();
   GUARDA = { sucia: () => v.isConnected && estado() !== foto };
+  // C84: algo nuevo, al salir con cambios: «Guardar borrador» (en la base si
+  // se puede; si no, a medias en este navegador), «Salir sin guardar» o
+  // «Seguir editando». Lo que ya existe pregunta lo de siempre.
+  if (!id) {
+    GUARDA.preguntaSalir = async () => {
+      let como = null;
+      let sale = false;
+      const abierto = modal({
+        title: I18N.t('¿Salir sin guardar?'),
+        intro: esc(I18N.t('Hay cambios que todavía no has guardado.')),
+        submit: I18N.t('Guardar borrador'),
+        cancel: I18N.t('Seguir editando'),
+        // Mientras se guarda, el cuadro sigue abierto (con la aguja).
+        enviar: async () => {
+          if (await guarda({ publicar: false, sinIr: true })) { como = 'base'; return null; }
+          if (mediasGuarda()) { como = 'medias'; return null; }
+          return I18N.t('No se ha podido guardar en este navegador.');
+        },
+      });
+      const d = $('#modal');
+      const pie = $('.foot', d);
+      const salir = document.createElement('button');
+      salir.type = 'button';
+      salir.className = 'btn bad';
+      salir.textContent = I18N.t('Salir sin guardar');
+      salir.onclick = () => { sale = true; $('[data-cancel]', d).click(); };
+      pie.insertBefore(salir, $('[data-cancel]', d));
+      pie.classList.add('tres');
+      const r = await abierto;
+      if (sale) return true;
+      if (!r) return false;
+      if (como === 'medias') toast(I18N.t('Guardado a medias en este navegador. Te lo ofrecemos la próxima vez que publiques algo.'));
+      return true;
+    };
+  }
+  // C84: «Tienes un borrador a medias» al abrir algo nuevo (no la del partido).
+  const mediasAhora = !id && !partido?.id ? mediasLee() : null;
+  if (mediasAhora) {
+    const caja = $('#mediasCaja', v);
+    const cuando = KZ.fmt(mediasAhora.at, TZ, LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const linea = mediasAhora.title
+      ? I18N.t('«{titulo}», guardado el {date}').replace('{titulo}', mediasAhora.title).replace('{date}', cuando)
+      : I18N.t('Sin título, guardado el {date}').replace('{date}', cuando);
+    caja.innerHTML = `<section class="card alta-borrador medias-caja" aria-labelledby="mediasT">
+      <h2 id="mediasT">${esc(I18N.t('Tienes un borrador a medias'))}</h2>
+      <p class="muted" translate="no">${esc(linea)}</p>
+      <p class="acciones"><button type="button" class="btn primary" data-medias-seguir>${esc(I18N.t('Seguir con él'))}</button>
+        <button type="button" class="btn ghost" data-medias-descartar>${esc(I18N.t('Descartar'))}</button></p></section>`;
+    $('[data-medias-seguir]', caja).onclick = () => {
+      aplicaCaptura(mediasAhora);
+      desdeMedias = true;
+      caja.innerHTML = '';
+      campo('title')?.focus();
+    };
+    $('[data-medias-descartar]', caja).onclick = () => {
+      mediasBorra();
+      caja.innerHTML = '';
+      campo('title')?.focus();
+      toast(I18N.t('Borrador a medias descartado'));
+    };
+  }
 }
 
 /** Un texto de una idea por gremio (panel/ideas.js) en el idioma del panel:
@@ -8807,6 +9099,14 @@ PAGES.novedades = async (v) => {
 
   if (!canManage) return;
   $('#nueva', v).onclick = () => escribe(null);
+  // R1 · A-157 · C88: desde «Novedad» de Publicar (y «Publicar una novedad»
+  // de Negocio), `?nueva=1`: el cuadro de escribirla, ya abierto. La
+  // dirección se queda sin `?nueva=1` (recargar no lo vuelve a abrir).
+  if (new URLSearchParams(location.search).get('nueva') === '1') {
+    cambiaDireccion('/panel/novedades');
+    RUTA_ANTES = aqui();
+    escribe(null);
+  }
   $$('[data-edit]', v).forEach((b) => { b.onclick = () => escribe((posts || []).find((p) => p.id === b.dataset.edit)); });
   $$('[data-del]', v).forEach((b) => { b.onclick = async () => {
     if (!await confirmDlg('Borrar novedad', 'Desaparece de tu ficha. No se puede deshacer.', { danger: true, submit: 'Borrar' })) return;

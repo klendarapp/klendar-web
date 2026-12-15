@@ -151,8 +151,8 @@ for (const [w, h] of [[390, 844], [1366, 1024]]) {
   await p.locator('[name=venue_on]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await p.locator('[name=venue_on]').check();
   await p.locator('#bDonde > summary').click();
+  // «Publicar» publica sin más (R1 · A-157 · C86).
   await p.locator('#btnPublicar').click();
-  await p.locator('#pubAhora').click();
   await p.waitForTimeout(500);
   ok(JSON.stringify(await abiertos(p)) === '["bDonde"]', `${w}: al publicar sin el sitio, se abre «Dónde» y solo esa`, (await abiertos(p)).join());
   ok((await p.locator('#formErr').textContent()).trim().length > 0, `${w}: con su error`);
@@ -160,7 +160,7 @@ for (const [w, h] of [[390, 844], [1366, 1024]]) {
   await ctx.close();
 }
 
-// ── 4. «Entrada» de un evento y «Publicar ▾» (§4zzz-pubfacil) ──────────────────
+// ── 4. «Entrada» de un evento y «Publicar» con su flecha (§4zzz-pubfacil; C86) ──
 for (const [w, h] of [[390, 844], [1366, 1024]]) {
   const { ctx, p, errores } = await form({ width: w, height: h }, 'nuevo-evento');
   ok(await p.locator('[name=entrada][value=free]').isChecked(), `${w}: «Entrada», gratis de entrada`);
@@ -170,9 +170,13 @@ for (const [w, h] of [[390, 844], [1366, 1024]]) {
   await p.locator('#entradaSet label:has([value=link])').click();
   ok(await p.locator('[name=external_url]').isVisible() && await p.locator('[name=price]').isVisible(), `${w}: con enlace, el enlace y el precio (opcional)`);
   await p.locator('[name=title]').fill('Micro abierto');
+  // C86: la flecha de al lado («Más formas de publicar») abre el menú;
+  // «Publicar», publica.
+  await p.locator('#btnPubMas').click();
+  ok(await p.locator('#pubPlantilla').isVisible() && await p.locator('#btnPubMas').getAttribute('aria-expanded') === 'true',
+    `${w}: «Más formas de publicar» con «Guardar como plantilla…»`);
+  await p.keyboard.press('Escape');
   await p.locator('#btnPublicar').click();
-  ok(await p.locator('#pubPlantilla').isVisible(), `${w}: «Publicar ▾» con «Guardar como plantilla…»`);
-  await p.locator('#pubAhora').click();
   await p.waitForTimeout(400);
   ok(await p.evaluate(() => document.activeElement?.name) === 'external_url', `${w}: sin enlace no publica y lleva al enlace`);
   await p.screenshot({ path: `${OUT}/entrada_${w}.png`, fullPage: true });
@@ -216,8 +220,8 @@ for (const [w, h] of [[390, 844], [768, 1024], [1024, 768], [1366, 1024]]) {
     const rs = [...r.getClientRects()].filter((x) => x.width > 1);
     return Math.max(...rs.map((x) => x.bottom)) - Math.min(...rs.map((x) => x.top)) < 1.6 * parseFloat(getComputedStyle(b).fontSize) ? 1 : 2;
   });
-  ok(apilada, '390 de ×1,5: «Entwurf speichern» y «Veröffentlichen ▾», uno encima del otro');
-  ok(partida === 1, '390 de ×1,5: «Veröffentlichen ▾» en una línea', String(partida));
+  ok(apilada, '390 de ×1,5: «Entwurf speichern» y «Veröffentlichen» (con su flecha), uno encima del otro');
+  ok(partida === 1, '390 de ×1,5: «Veröffentlichen» en una línea', String(partida));
   await p.locator('#barraPub').screenshot({ path: `${OUT}/barra_de_390.png` });
   await ctx.close();
 }

@@ -216,8 +216,10 @@ const estado2 = { on: false };
   ok(fotosSubidas.length === 1 && estado.subidas.length <= 2
     && estado.subidas.every((x) => x === fotosSubidas[0] || x === fotosSubidas[0].replace(/\.jpg$/, '-thumb.jpg')),
     `usar la foto como imagen: se sube solo entonces (${estado.subidas.join(', ')})`);
+  // «Publicar» publica sin más (R1 · A-157 · C86) y, nueva y a la vista de
+  // todos, sale «Publicada» (C85): «Listo».
   await p.click('#btnPublicar');
-  await p.click('#pubAhora');
+  await p.waitForSelector('#modal[open] [type=submit]', { timeout: 8000 }).then(() => p.click('#modal[open] [type=submit]'), () => {});
   await p.waitForFunction(() => location.pathname.includes('publicaciones') && !location.pathname.includes('nueva'), null, { timeout: 8000 }).catch(() => {});
   ok(estado.insertadas.length === 1 && estado.insertadas[0].status === 'active' && estado.insertadas[0].title === OFERTA_LEIDA.title, 'lo publica el dueño, con «Publicar»');
   const regla = estado.llamadas.find(([f]) => f === 'save_offer_rule');

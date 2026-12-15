@@ -793,6 +793,22 @@ details.bloque .b-cuerpo { display: grid; gap: 14px; padding: 0 16px 16px; }
 .barra-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .barra-botones .btn { width: 100%; justify-content: center; min-height: 48px; }
 .pub-grupo { position: relative; }
+/* C86: «Publicar» y, pegada, la flecha «Más formas de publicar» (48 px, el
+   mínimo para tocar). La flecha no se estira ni parte el texto. */
+.pub-grupo.con-flecha { display: flex; gap: 2px; }
+.pub-grupo.con-flecha > #btnPublicar { flex: 1 1 auto; border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+.barra-botones .pub-flecha { flex: 0 0 48px; width: 48px; min-width: 48px; padding: 0; border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+.pub-flecha[hidden] { display: none; }
+.pub-flecha > span { font-size: 1.125rem; line-height: 1; }
+/* C84: «¿Salir sin guardar?» con tres salidas: si no caben, una debajo de otra. */
+#modal .foot.tres { flex-wrap: wrap; }
+#modal .foot.tres > .btn { flex: 1 1 auto; white-space: normal; text-align: center; }
+/* C85: «Publicada» › «Ver cómo queda» y «Compartir». */
+.publicada-acc { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; }
+.publicada-acc .btn { flex: 1 1 160px; justify-content: center; min-height: 44px; }
+/* C84 y C94: la franja del borrador a medias y «Solo cambias esta fecha». */
+.medias-caja { margin: 0 0 14px; }
+.solo-fecha { margin: 0 0 12px; }
 .menu-pub { position: absolute; right: 0; bottom: calc(100% + 6px); display: grid; gap: 2px; padding: 6px; min-width: 220px;
   border-radius: 14px; background: var(--elevated); border: 1px solid var(--glass-border); box-shadow: 0 12px 30px rgba(0,0,0,.25); }
 .menu-pub button { text-align: left; padding: 10px 12px; border-radius: 10px; border: 0; background: none; color: var(--ink); font: inherit; font-size: .9375rem; cursor: pointer; }
