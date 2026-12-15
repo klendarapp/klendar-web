@@ -25,7 +25,7 @@
 //   SUPABASE_BLOQUEADO=1 PORT=8871 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_qr_check.mjs
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { fechaLegal, soloSinTEXTOS1 } from './_fecha_ia.mjs';
+import { fechaLegal, soloSinTEXTOS1, soloSinTEXTOS3 } from './_fecha_ia.mjs';
 
 const { chromium, webkit } = playwright();
 
@@ -49,14 +49,14 @@ const PAGINAS = [
     /27 October 2026: Give on the spot: the QR code is valid for one minute/,
   ], [/The QR code changes every 30 seconds and an old photo won't work;/]],
   ['/negocios', fechaLegal('/negocios', 'Última actualización: 12 de noviembre de 2026'), [
-    /Para ayudarte, el QR vale un minuto, se cierra solo tras 10 minutos sin que nadie lo use y puedes elegir para cuántas personas es \(de 1 a 20\): al llegar a ese número, se cierra\.[\s\S]*?Son ayudas: no te eximen de lo de arriba\./,
+    soloSinTEXTOS3(/Para ayudarte, el QR vale un minuto, se cierra solo tras 10 minutos sin que nadie lo use y puedes elegir para cuántas personas es \(de 1 a 20\): al llegar a ese número, se cierra\.[\s\S]*?Son ayudas: no te eximen de lo de arriba\./),
     /3 duodecies\. Entradas nominativas\s+En un evento con reserva puedes elegir «Entradas: Normales»[\s\S]*?no niegues la entrada por motivos discriminatorios[\s\S]*?Klendar no lo valida con el código suelto\.[\s\S]*?no cobres por cambiar el nombre ni permitas ni fomentes su reventa\./,
     /\(nombre, foto si la tiene y cuántas veces ha canjeado en el Negocio al validar un código o reservar, la lista de asistentes y la de sus RRPP\)/,
     soloSinTEXTOS1(/los del 27 de octubre de 2026 \(apartados 2 bis, 3, 3 sexies, 3 septies y 3 duodecies\), desde el 11 de noviembre de 2026, los del 28 de octubre de 2026 \(apartados 2, 4 bis y 7\), desde el 12 de noviembre de 2026, los del 2 de noviembre de 2026 \(apartado 2 bis\), desde el 17 de noviembre de 2026, los del 3 de noviembre de 2026 \(apartados 3, 3 decies y 4\), desde el 18 de noviembre de 2026, y los del 5 de noviembre de 2026 \(apartado 2 bis\), desde el 20 de noviembre de 2026: 15 días/),
     /27 de octubre de 2026: Dar en el momento \(apartado 3 septies\)[\s\S]*?Entradas nominativas \(apartado 3 duodecies nuevo\)[\s\S]*?Se aplica desde el 11 de noviembre de 2026\./,
   ], [/nombre y foto al conseguir un código o reservar/]],
   ['/en/business-terms', fechaLegal('/en/business-terms', 'Last updated: 12 November 2026'), [
-    /To help you, the QR code is valid for one minute, closes by itself after 10 minutes without anyone using it and you can choose how many people it's for \(1 to 20\)[\s\S]*?These are aids: they don't release you from the above\./,
+    soloSinTEXTOS3(/To help you, the QR code is valid for one minute, closes by itself after 10 minutes without anyone using it and you can choose how many people it's for \(1 to 20\)[\s\S]*?These are aids: they don't release you from the above\./),
     /3k\. Named tickets\s+For an event with booking you can choose “Tickets: Standard”[\s\S]*?don't refuse entry on discriminatory grounds[\s\S]*?Klendar doesn't validate it with the bare code\.[\s\S]*?don't allow or encourage reselling them\./,
     /\(name, photo if they have one and how many times they've redeemed at the Business when validating a code or booking, the attendee list and its promoters' lists\)/,
     soloSinTEXTOS1(/those of 27 October 2026 \(sections 2a, 3, 3e, 3f and 3k\) from 11 November 2026, those of 28 October 2026 \(sections 2, 4a and 7\) from 12 November 2026, those of 2 November 2026 \(section 2a\) from 17 November 2026, those of 3 November 2026 \(sections 3, 3i and 4\) from 18 November 2026, and those of 5 November 2026 \(section 2a\) from 20 November 2026: 15 days/),
@@ -70,7 +70,7 @@ const PAGINAS = [
     /que vale un minuto y se cierra solo tras 10 minutos sin uso o al llegar al número de personas que elige el negocio[\s\S]*?comprobar que estás cerca del local\)/,
     /Tu ubicación, si ya nos permites usarla: solo para comparar en ese momento con la del local; no se guarda/,
     /La ubicación, no se guarda/,
-    /si ya la has permitido, también al aceptar algo que un negocio te da con «Dar en el momento», para comprobar que estás en el local \(no te la pedimos para eso ni la guardamos\)/,
+    soloSinTEXTOS3(/si ya la has permitido, también al aceptar algo que un negocio te da con «Dar en el momento», para comprobar que estás en el local \(no te la pedimos para eso ni la guardamos\)/),
     /Con Apple, además, un código de Apple \(token\) que solo sirve para retirar el acceso de Klendar a tu cuenta de Apple/,
     /El código de Apple se borra al eliminar la cuenta, en cuanto Apple confirma la retirada \(si no contesta, como mucho en un par de días\)/,
     /\(más abajo\)\. Si eliminas tu cuenta, le pedimos a Apple que retire el acceso de Klendar a tu cuenta de Apple; para eso solo le mandamos el código de Apple/,
@@ -85,7 +85,7 @@ const PAGINAS = [
     /which is valid for one minute and closes by itself after 10 minutes without use[\s\S]*?checking that you're near the venue\)/,
     /Your location, if you already let us use it: only to compare it at that moment with the venue's; it isn't stored/,
     /Your location isn't stored/,
-    /if you've already allowed it, also when accepting something a business gives you with “Give on the spot”, to check that you're at the venue \(we don't ask for it for this or store it\)/,
+    soloSinTEXTOS3(/if you've already allowed it, also when accepting something a business gives you with “Give on the spot”, to check that you're at the venue \(we don't ask for it for this or store it\)/),
     /With Apple, also an Apple code \(token\) that can only be used to remove Klendar's access to your Apple account/,
     /The Apple code is deleted when you delete your account, as soon as Apple confirms the removal/,
     /\(see below\)\. If you delete your account, we ask Apple to remove Klendar's access to your Apple account; to do that we only send Apple the Apple code/,

@@ -31,7 +31,7 @@
 // Con BASE=https://klendar.app … --en-vivo mira lo publicado (Supabase, simulado igual).
 import { readFileSync } from 'node:fs';
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { fechaLegal, soloSinTEXTOS1 } from './_fecha_ia.mjs';
+import { fechaLegal, soloSinTEXTOS1, soloSinTEXTOS3 } from './_fecha_ia.mjs';
 import { NUNCA_PRECIO, PRECIOS_APAGADO, segunPrecios } from './_precios.mjs';
 
 const { chromium, webkit } = playwright();
@@ -56,7 +56,7 @@ const PAGINAS = [
     /En la app también puedes denunciar el perfil de una persona \(su nombre o su foto\), desde su reseña o desde tu lista de amigos\./,
     /Las preguntas a los negocios son anónimas, y siguen siéndolo: en la app puedes bloquear a quien ha hecho una pregunta sin llegar a saber quién es\. Solo dejas de ver sus preguntas: no cambia nada con tus amigos ni con las reseñas\. Si lo bloquea quien gestiona el negocio, además no puede volver a preguntarle\. No se le avisa\./,
     /5 de noviembre de 2026: Para todo el mundo: tolerancia cero con el contenido objetable y la conducta abusiva\./,
-    /Las medidas posibles son: retirar el contenido, retirar el nombre y la foto de un perfil, avisar, suspender temporalmente o dar de baja la cuenta o el negocio\./,
+    soloSinTEXTOS3(/Las medidas posibles son: retirar el contenido, retirar el nombre y la foto de un perfil, avisar, suspender temporalmente o dar de baja la cuenta o el negocio\./),
     /5 de noviembre de 2026: Las medidas posibles: también retirar el nombre y la foto de un perfil\./,
   ], [/24 horas si afectan a menores/, /el nombre o la foto de un perfil/], []],
   ['/en/community-guidelines', fechaLegal('/en/community-guidelines', 'Last updated: 5 November 2026 · Version 2026-09-29'), [
@@ -65,7 +65,7 @@ const PAGINAS = [
     /In the app you can also report someone's profile \(their name or photo\), from their review or your friends list\./,
     /Questions to businesses are anonymous, and they stay that way: in the app you can block whoever asked a question without ever finding out who they are\. You just stop seeing their questions: nothing changes with your friends or with reviews\. If someone who runs the business blocks them, they also can't ask it anything else\. They aren't told\./,
     /5 November 2026: For everyone: zero tolerance for objectionable content and abusive behaviour\./,
-    /Possible measures: remove the content, remove a profile's name and photo, issue a warning, temporarily suspend, or close the account or business\./,
+    soloSinTEXTOS3(/Possible measures: remove the content, remove a profile's name and photo, issue a warning, temporarily suspend, or close the account or business\./),
     /5 November 2026: Possible measures: also removing a profile's name and photo\./,
   ], [/24 hours if they involve minors/, /profile's name or photo/], []],
   ['/terminos', fechaLegal('/terminos', 'Última actualización: 12 de noviembre de 2026 · Versión 2026-09-29'), [

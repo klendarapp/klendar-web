@@ -22,7 +22,7 @@
 //   SUPABASE_BLOQUEADO=1 PORT=8871 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_rf_check.mjs
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { fechaLegal, soloSinEIPD1, soloSinTEXTOS1 } from './_fecha_ia.mjs';
+import { fechaLegal, soloSinEIPD1, soloSinTEXTOS1, soloSinTEXTOS3 } from './_fecha_ia.mjs';
 
 const { chromium, webkit } = playwright();
 
@@ -41,7 +41,7 @@ const PAGINAS = [
     /comprueba que la vuelta de Google llega al mismo navegador/,
     /La única excepción es la librería de los mapas \(Mapbox GL JS\), que tu navegador descarga de api\.mapbox\.com solo cuando abres un mapa\./,
     /Mapbox: los mapas de Explorar, del panel y de «Pedir un local», y la librería que los dibuja\./,
-    /Al cerrar sesión se borran la sesión, la copia de tus códigos, tus gustos, lo del panel y la cookie klendar_18\./,
+    soloSinTEXTOS3(/Al cerrar sesión se borran la sesión, la copia de tus códigos, tus gustos, lo del panel y la cookie klendar_18\./),
     /28 de octubre de 2026: Tus filtros se recuerdan hasta que los cambies o los quites/,
   ], [/Se usa durante 6 horas/, /vuelta de Google o Apple/]],
   ['/en/cookies', fechaLegal('/en/cookies', 'Last updated: 9 November 2026'), [
@@ -51,7 +51,7 @@ const PAGINAS = [
     soloSinEIPD1(/from your date of birth\s+1 year, or until you log out\s+Preference you chose/),
     /checks that the return from Google reaches the same browser/,
     /The only exception is the map library \(Mapbox GL JS\), which your browser downloads from api\.mapbox\.com only when you open a map\./,
-    /When you log out, your session, the copy of your codes, your interests, the dashboard data and the klendar_18 cookie are deleted\./,
+    soloSinTEXTOS3(/When you log out, your session, the copy of your codes, your interests, the dashboard data and the klendar_18 cookie are deleted\./),
     /28 October 2026: Your filters are remembered until you change or clear them/,
   ], [/Used for 6 hours/, /return from Google or Apple/]],
   ['/privacidad', fechaLegal('/privacidad', 'Última actualización: 12 de noviembre de 2026'), [

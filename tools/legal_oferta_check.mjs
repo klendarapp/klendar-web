@@ -7,7 +7,7 @@
 //   SUPABASE_BLOQUEADO=1 PORT=8871 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8871 PW=<ruta a playwright> node tools/legal_oferta_check.mjs
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
-import { OFERTA, fechaLegal, soloSinTEXTOS1 } from './_fecha_ia.mjs';
+import { OFERTA, fechaLegal, soloSinTEXTOS1, soloSinTEXTOS3 } from './_fecha_ia.mjs';
 
 if (!OFERTA) {
   console.log('OFERTA_DESDE = None en legal_oferta.py: no hay textos nuevos que mirar.');
@@ -32,8 +32,8 @@ const cortoEn = (x) => `${x.getUTCDate()} ${MES_EN[x.getUTCMonth()].slice(0, 3)}
 const pub = new Date(Date.UTC(a, m - 1, d));
 // En las condiciones para negocios van encima las líneas de «Cuentas de entidad» y «Cada local paga lo suyo» del mismo
 // día (legal_entidad.py, legal_porlocal.py).
-const HES = (t) => new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,29}?${OFERTA.es}: ${t}`);
-const HEN = (t) => new RegExp(`Change history\\s+(?:.+\\n\\s*){0,29}?${OFERTA.en}: ${t}`);
+const HES = (t) => new RegExp(`Historial de cambios\\s+(?:.+\\n\\s*){0,35}?${OFERTA.es}: ${t}`);
+const HEN = (t) => new RegExp(`Change history\\s+(?:.+\\n\\s*){0,35}?${OFERTA.en}: ${t}`);
 
 // [ruta, cabecera, lo que tiene que salir, lo que ya no sale]
 const PAGINAS = [
@@ -54,11 +54,11 @@ const PAGINAS = [
     HEN('The “Flash offers near you” setting is now called “Offers near you”\\. Only the name changes\\.'),
   ], [/your “Flash offers near you” distance/]],
   ['/terminos', fechaLegal('/terminos', `Última actualización: ${OFERTA.es} · Versión 2026-09-29`), [
-    /\(lo fija cada negocio: unos minutos en una oferta; en un evento, hasta que termina\)/,
+    soloSinTEXTOS3(/\(lo fija cada negocio: unos minutos en una oferta; en un evento, hasta que termina\)/),
     HES('«Oferta flash» pasa a llamarse «oferta»'),
   ], [/unos minutos en una oferta flash/]],
   ['/en/terms', fechaLegal('/en/terms', `Last updated: ${OFERTA.en} · Version 2026-09-29`), [
-    /\(each business sets it: a few minutes for an offer; for an event, until it ends\)/,
+    soloSinTEXTOS3(/\(each business sets it: a few minutes for an offer; for an event, until it ends\)/),
     HEN('“Flash offer” \\(“flash deal”\\) is now called “offer”'),
   ], [/for a flash offer/]],
   ['/negocios', fechaLegal('/negocios', `Última actualización: ${OFERTA.es} · Versión ${OFERTA.version}`), [
