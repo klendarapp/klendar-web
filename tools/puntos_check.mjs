@@ -8,6 +8,10 @@
 // - Panel: /panel/puntos con la forma de ganarlos, el tope del día, los
 //   pendientes, los premios y las cifras; guardar llama a save_points_program;
 //   apagado, nada (ni la tarjeta en Fidelizar).
+// - «Últimos movimientos» (PEQ2 · A-118): «Deshacer» con su pregunta
+//   (undo_points_lot) solo con `undo_until`; «Quitar puntos…» con cuántos y
+//   el motivo (remove_points; un motivo corto no llama a la base y el cuadro
+//   vuelve con lo escrito). Apagado o sin la migración (prod), sin la tarjeta.
 // - En el código: el aviso de la app (/points/<id>) abre la pantalla; la
 //   puerta dice lo que suma y lo que tiene; «Dar en el momento › Puntos».
 // Con la base simulada y Chromium, en español y en inglés, a 390×844 y
@@ -126,17 +130,34 @@ for (const lang of ['es', 'en']) {
     }
 
     // ── Panel ─────────────────────────────────────────────────────────────
-    for (const caso of ['on', 'apagado']) {
+    for (const caso of ['on', 'apagado', 'sinMigracion']) {
       const tag = `panel ${lang} ${vp.width} ${caso}`;
       const guardados = [];
+      const llamadas = [];
       const ctx = await nav.newContext({ viewport: vp, locale: lang === 'en' ? 'en-GB' : 'es-ES', timezoneId: 'Europe/Madrid' });
       await web.conDatos(ctx);
       await conSesion(ctx, rpcs('owner'));
       await ctx.route(`${SUPA}/rest/v1/rpc/**`, async (route) => {
         const fn = new URL(route.request().url()).pathname.split('/').pop();
         const json = (b) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
+        let cuerpo = {};
+        try { cuerpo = route.request().postDataJSON() || {}; } catch { /* */ }
+        llamadas.push([fn, cuerpo]);
+        if (fn === 'business_points_recent') {
+          // Prod sin la migración: la función no existe (404 de PostgREST).
+          if (caso === 'sinMigracion') return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
+          if (caso === 'apagado') return json({ ok: false, error: 'points_off' });
+          return json({ ok: true, can_remove: true, items: [
+            { kind: 'lot', id: 'l1', at: iso(0), source: 'spot_euro', points: 24, person: 'Lucía M.', user_key: 'k1', balance: 124, by: 'Ana', undo_until: new Date(ahora + 8 * 60e3).toISOString() },
+            { kind: 'lot', id: 'l2', at: iso(-1), source: 'visit_qr', points: 10, person: 'Pablo R.', user_key: 'k2', balance: 10, undone: false },
+            { kind: 'removed', id: 'm1', at: iso(-2), source: null, points: 5, person: 'Pablo R.', user_key: 'k2', by: 'Ana', note: 'Puntos de más' },
+            { kind: 'lot', id: 'l3', at: iso(-3), source: 'spot_visit', points: 10, person: null, user_key: 'k3', balance: 0, undone: true, undone_by: 'Ana' },
+          ] });
+        }
+        if (fn === 'undo_points_lot') return json({ ok: true, balance: 100 });
+        if (fn === 'remove_points') return json({ ok: true, taken: cuerpo.p_points });
         if (fn === 'business_points') {
-          return json(caso === 'on' ? {
+          return json(caso !== 'apagado' ? {
             ok: true, on: true, entity: false, blocked: false, can_edit: true,
             program: { enabled: true, earn_mode: 'visit', earn_points: 10, expiry_months: null, daily_cap: 500 },
             prizes: [{ id: PRIZE, name: 'Café gratis', description: null, cost: 100, is_active: true, claimed: 3 }],
@@ -167,6 +188,33 @@ for (const lang of ['es', 'en']) {
         await p.locator('#pf button[type=submit]').click();
         await p.waitForTimeout(400);
         ok(guardados.length === 1 && guardados[0].p_mode === 'visit' && guardados[0].p_points === 10 && guardados[0].p_daily_cap === 500, `${tag}: guarda lo que hay`, JSON.stringify(guardados));
+        // «Últimos movimientos».
+        const movs = await p.locator('#puntosMovs').innerText();
+        ok(movs.includes(E('Últimos movimientos', 'Latest activity')) && movs.includes('Lucía M.') && movs.includes(E('Los dio Ana', 'Given by Ana'))
+          && movs.includes(E('Motivo: Puntos de más', 'Reason: Puntos de más')) && movs.includes(E('Deshechos por Ana', 'Undone by Ana')), `${tag}: los movimientos con quién y el motivo`, movs);
+        ok(await p.locator('#puntosMovs [data-deshacer]').count() === 1 && await p.locator('#puntosMovs [data-deshacer="l1"]').count() === 1, `${tag}: «Deshacer» solo con undo_until`);
+        ok(await p.locator('#puntosMovs [data-quitarp]').count() === 2, `${tag}: «Quitar puntos…» solo con saldo`);
+        await p.locator('#puntosMovs [data-deshacer]').click();
+        await p.waitForSelector('#modal[open]');
+        ok((await p.locator('#modal').innerText()).includes(E('Sí, deshacer', 'Yes, undo')), `${tag}: «Deshacer» pregunta antes`);
+        await p.locator('#modal button[type=submit]').click();
+        await p.waitForTimeout(500);
+        ok(llamadas.some(([fn, b]) => fn === 'undo_points_lot' && b.p_lot === 'l1'), `${tag}: deshacer llama a undo_points_lot`, JSON.stringify(llamadas.map((x) => x[0])));
+        await p.waitForSelector('#puntosMovs [data-quitarp="l2"]');
+        await p.locator('#puntosMovs [data-quitarp="l2"]').click();
+        await p.waitForSelector('#modal[open] textarea[name=motivo]');
+        await p.fill('#modal input[name=n]', '3');
+        await p.fill('#modal textarea[name=motivo]', 'no');
+        await p.locator('#modal button[type=submit]').click();
+        await p.waitForSelector('#modal[open] textarea[name=motivo]');
+        ok(!llamadas.some(([fn]) => fn === 'remove_points') && await p.inputValue('#modal input[name=n]') === '3', `${tag}: motivo corto, sin llamar y con lo escrito`);
+        await p.fill('#modal textarea[name=motivo]', 'Se los di de más');
+        await p.locator('#modal button[type=submit]').click();
+        await p.waitForTimeout(500);
+        ok(llamadas.some(([fn, b]) => fn === 'remove_points' && b.p_user === 'k2' && b.p_points === 3 && b.p_reason === 'Se los di de más'), `${tag}: quitar llama a remove_points`, JSON.stringify(llamadas.filter((x) => x[0] === 'remove_points')));
+      } else if (caso === 'sinMigracion') {
+        // La base de prod sin la migración: lo de siempre, sin la tarjeta.
+        ok(await p.locator('#puntosMovs').count() === 0 && texto.includes('Café gratis'), `${tag}: sin la migración, lo de siempre sin «Últimos movimientos»`, texto);
       } else {
         ok(texto.includes(E('El programa de puntos no está disponible.', 'The points programme is not available.')), `${tag}: apagado, nada`, texto);
       }

@@ -1154,7 +1154,7 @@ details.plegable[open] > summary { margin-bottom: 12px; }
 .momento-fin { color: #0a0a0a; display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 40px 0; font-weight: 700; }
 .momento-cuantos { font-weight: 700; margin: 16px 0 6px; }
 .momento-lista { list-style: none; padding: 0; margin: 0 auto 16px; max-width: 360px; text-align: left; }
-.momento-lista li { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.momento-lista li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 3px 0; }
 .momento-lista li span:not(.ms) { flex: 1; }
 .momento-lista .ms { color: var(--ink); }
 

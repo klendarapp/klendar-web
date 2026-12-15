@@ -106,7 +106,12 @@ async function contexto(nav, vp, { bloqueado = false } = {}) {
       expires_at: new Date(Date.now() + 3 * 3600e3).toISOString(), business_id: BIZ,
       kind: b.p_kind, label: b.p_gift || 'Cafés', stamps: b.p_stamps, gift: b.p_gift, adults_only: false, business: NEGOCIO,
     }),
-    spot_give_status: () => ({ ok: true, live: true, count: estado.recibido ? 1 : 0, receipts: estado.recibido ? [{ id: 'r1', at: new Date().toISOString(), name: 'Lucía' }] : [] }),
+    // Con `estado.deshacible` (PEQ2 · A-118), lo que manda la base para unos
+    // puntos: `undo_until` y, ya deshechos, `undone`.
+    spot_give_status: () => ({ ok: true, live: true, count: estado.recibido ? 1 : 0,
+      receipts: estado.recibido ? [{ id: 'r1', at: new Date().toISOString(), name: 'Lucía',
+        ...(estado.deshacible ? { points: estado.deshecho ? 0 : 10, undone: !!estado.deshecho, undo_until: new Date(Date.now() + 9 * 60e3).toISOString() } : {}) }] : [] }),
+    undo_points_receipt: () => { estado.deshecho = true; return { ok: true, balance: 0 }; },
     spot_give_end: { ok: true, count: 1 },
     spot_give_info: (b) => (firmaBuena(b.p_token)
       ? { ok: true, error: null, kind: 'gift', label: 'Postre invitado', gift: 'Postre invitado', adults_only: false, business: NEGOCIO }
@@ -190,6 +195,19 @@ async function prueba(nav, nombre, t, vp) {
   await p.waitForSelector('text=Lucía lo ha recibido', { timeout: 10000 });
   ok(/1 persona lo ha recibido/.test(await p.locator('#view').innerText()), `${nombre}/${t} negocio: «✓ Lucía lo ha recibido» en directo`);
   await foto('momento-recibido');
+  // PEQ2 · A-118: sin `undo_until` (un regalo, o la base de prod sin la
+  // migración), sin «Deshacer»; con él (puntos), «Deshacer» con su pregunta.
+  ok(await p.locator('#momentoLista [data-deshacer]').count() === 0, `${nombre}/${t} negocio: sin undo_until, sin «Deshacer»`);
+  estado.deshacible = true;
+  await p.waitForSelector('#momentoLista [data-deshacer]', { timeout: 10000 });
+  ok((await p.locator('#momentoLista [data-deshacer]').getAttribute('aria-label')) === 'Deshacer los puntos de Lucía', `${nombre}/${t} negocio: «Deshacer» dice de quién`);
+  await p.click('#momentoLista [data-deshacer]');
+  await p.waitForSelector('#modal[open]');
+  ok(/¿Deshacer estos puntos\?/.test(await p.locator('#modal').innerText()) && /Sí, deshacer/.test(await p.locator('#modal').innerText()), `${nombre}/${t} negocio: pregunta antes`);
+  await p.click('#modal button[type=submit]');
+  await p.waitForSelector('#momentoLista >> text=Deshechos', { timeout: 10000 });
+  ok(estado.llamadas.some(([fn, b]) => fn === 'undo_points_receipt' && b?.p_receipt === 'r1') && await p.locator('#momentoLista [data-deshacer]').count() === 0,
+    `${nombre}/${t} negocio: deshecho, sin botón y «Deshechos»`);
   await p.click('#momentoFin');
   await p.waitForSelector('#momentoForm');
   ok(estado.llamadas.some(([fn]) => fn === 'spot_give_end'), `${nombre}/${t} «Terminar» cierra el QR`);

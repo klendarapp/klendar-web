@@ -43,7 +43,12 @@ const MOMENTO_ERR = {
   // Puntos (panel/puntos.js).
   points_off: 'El programa de puntos no está encendido.',
   points_mode: 'Con puntos por reserva no se dan puntos en el momento: se suman al validar la reserva.',
-  bad_points_amount: 'Escribe el importe (de 1 a 1.000 €).',
+  bad_points_amount: 'Escribe el importe (de 1 a 300 €).',
+  // «Deshacer» unos puntos dados (PEQ2 · A-118; `undo_points_receipt`).
+  undo_too_late: 'Ya no se puede deshacer: han pasado más de 10 minutos.',
+  already_undone: 'Ya estaban deshechos.',
+  not_found: 'Solo pueden deshacerlo quien dio los puntos o un encargado, y solo los de «Dar en el momento» o del QR del local.',
+  not_undoable: 'Solo pueden deshacerlo quien dio los puntos o un encargado, y solo los de «Dar en el momento» o del QR del local.',
 };
 /** Por qué se ha cerrado el QR (`closed_reason`), dicho al equipo. */
 const MOMENTO_CERRADO = {
@@ -162,7 +167,8 @@ PAGES.momento = async (v) => {
     if (k === 'gift' && (gift.length < 2 || gift.length > 60)) { toast(momentoError('bad_gift'), true); return; }
     const euro = k === 'points' && pts?.earn_mode === 'euro';
     const importe = euro ? centimosTicket(form.elements.importe.value) : null;
-    if (euro && (importe == null || importe < 100 || importe > 100000)) { toast(momentoError('bad_points_amount'), true); return; }
+    // De 1 a 300 € (A-118; prod sin la migración aún admite hasta 1.000 €).
+    if (euro && (importe == null || importe < 100 || importe > 30000)) { toast(momentoError('bad_points_amount'), true); return; }
     if (!window.crypto?.subtle) { toast(I18N.t('Este navegador no puede enseñar el QR. Ábrelo en la app de Klendar o en otro navegador.'), true); return; }
     const boton = $('button[type=submit]', form);
     boton.disabled = true;
@@ -277,6 +283,9 @@ function momentoQr(v, s) {
     caja.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
   };
   const tope = Number(s.max_people) || null;
+  // La lista se repinta cada 3 s: solo si ha cambiado (si no, el foco de
+  // «Deshacer» se perdía con el teclado o el lector de pantalla).
+  let listaAntes = '';
   const pintaEstado = (st) => {
     const n = Number(st.count || 0);
     const max = Number(st.max_people ?? tope) || null;
@@ -284,9 +293,18 @@ function momentoQr(v, s) {
     $('#momentoCuantos', v).textContent = max ? `${n} de ${max} lo han recibido`
       : n === 0 ? 'Nadie lo ha recibido todavía'
         : n === 1 ? '1 persona lo ha recibido' : `${n} personas lo han recibido`;
-    $('#momentoLista', v).innerHTML = (st.receipts || []).slice(0, 12).map((r) => `<li>${ms('check_circle')}<span>${esc(`${r.name || 'Alguien'} lo ha recibido`)}</span><small class="muted">${esc(new Date(r.at).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit', timeZone: TZ }))}</small></li>`).join('');
+    // Puntos (PEQ2 · A-118): «Deshacer» 10 minutos, a quien los dio o a quien
+    // gestiona (lo dice `undo_until`; una base sin la migración no lo manda).
+    const ahoraMs = Date.now();
+    const lista = (st.receipts || []).slice(0, 12).map((r) => `<li>${ms('check_circle')}<span>${esc(`${r.name || 'Alguien'} lo ha recibido`)}</span><small class="muted">${esc(new Date(r.at).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit', timeZone: TZ }))}</small>${
+      r.undone ? `<small class="muted">${esc('Deshechos')}</small>`
+        : r.undo_until && new Date(r.undo_until).getTime() > ahoraMs ? `<button class="btn sm ghost" type="button" data-deshacer="${esc(r.id)}" aria-label="${esc(`Deshacer los puntos de ${r.name || 'Alguien'}`)}">${esc('Deshacer')}</button>` : ''}</li>`).join('');
+    if (lista !== listaAntes) {
+      listaAntes = lista;
+      $('#momentoLista', v).innerHTML = lista;
+      I18N.translate($('#momentoLista', v));
+    }
     I18N.translate($('#momentoCuantos', v));
-    I18N.translate($('#momentoLista', v));
     if (n > cuantos && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(120);
     cuantos = n;
     if (st.live === false) {
@@ -311,6 +329,29 @@ function momentoQr(v, s) {
     } catch { /* sin red un momento: en 3 s otra vez */ }
   };
   pintaEstado({ count: 0, receipts: [], live: true, max_people: tope });
+  // «Deshacer» unos puntos dados por error (PEQ2 · A-118).
+  $('#momentoLista', v).onclick = async (e) => {
+    const b = e.target.closest('[data-deshacer]');
+    if (!b || b.disabled) return;
+    const ok = await confirmDlg(I18N.t('¿Deshacer estos puntos?'),
+      esc(I18N.t('Se le restan a la persona. Si ya los ha cambiado por un premio que aún no ha usado, el premio se anula y se le avisa. Solo se puede una vez y durante 10 minutos.')),
+      { submit: I18N.t('Sí, deshacer') });
+    if (!ok) return;
+    b.disabled = true;
+    try {
+      const r = await rpc('undo_points_receipt', { p_receipt: b.dataset.deshacer });
+      if (r?.ok === false) toast(momentoError(r.error), true);
+      else toast(I18N.t('Puntos deshechos.'));
+    } catch (err) {
+      toast(friendly(err.message), true);
+    }
+    b.disabled = false;
+    // Cerrado o no, la lista al día.
+    try {
+      const st = await rpc('spot_give_status', { p_session: s.id });
+      if (st?.ok !== false && !fuera()) pintaEstado(st);
+    } catch { /* sin red: se queda como estaba */ }
+  };
   $('#momentoFin', v).onclick = async () => {
     cerrar(true);
     toast(cuantos === 0 ? 'Nadie lo ha recibido todavía' : cuantos === 1 ? '1 persona lo ha recibido' : `${cuantos} personas lo han recibido`);

@@ -10,7 +10,13 @@
  * - En la puerta (`puntosPuerta`, panel.js): lo que suma el canje y lo que
  *   tiene; en un premio, lo que costó. Con puntos por gasto, la frase del
  *   importe del ticket (`puntosTicketFrase`).
- * - «Dar en el momento» › Puntos (panel/momento.js).
+ * - «Dar en el momento» › Puntos (panel/momento.js), con «Deshacer».
+ * - «Últimos movimientos» (PEQ2 · A-118; `business_points_recent`,
+ *   migración 20261299802050 de la app): lo dado y lo quitado a mano, con
+ *   «Deshacer» de 10 minutos (`undo_points_lot`: quien los dio o quien
+ *   gestiona, una vez) y «Quitar puntos…» con motivo (`remove_points`:
+ *   propietario o encargado; a la persona le llega el motivo). El personal,
+ *   lo de 48 h sin motivo ni quién. Sin la migración, no sale.
  *
  * Detrás de `app_config.loyalty_points` (`business_points` dice `on`). Sin
  * las migraciones (la web va contra prod antes de que Iván las suba), no sale
@@ -35,6 +41,16 @@ const PUNTOS_ERR = () => ({
   entity: bi('Las entidades no tienen programa de puntos.', "Organisations don't have a points programme."),
   not_authorized: bi('Solo el propietario o un encargado pueden cambiarlo.', 'Only the owner or a manager can change it.'),
   points_off: bi('El programa de puntos no está disponible.', 'The points programme is not available.'),
+  // «Deshacer» y «Quitar puntos» (PEQ2 · A-118).
+  undo_too_late: bi('Ya no se puede deshacer: han pasado más de 10 minutos.', "It can't be undone any more: more than 10 minutes have passed."),
+  already_undone: bi('Ya estaban deshechos.', 'They were already undone.'),
+  not_found: bi('Solo pueden deshacerlo quien dio los puntos o un encargado, y solo los de «Dar en el momento» o del QR del local.', 'Only whoever gave the points or a manager can undo them, and only those from “Give on the spot” or the venue QR.'),
+  not_undoable: bi('Solo pueden deshacerlo quien dio los puntos o un encargado, y solo los de «Dar en el momento» o del QR del local.', 'Only whoever gave the points or a manager can undo them, and only those from “Give on the spot” or the venue QR.'),
+  rate_limited: bi('Demasiados intentos seguidos. Espera un momento.', 'Too many attempts in a row. Wait a moment.'),
+  reason_required: bi('Escribe el motivo, de 3 a 200 caracteres.', 'Write the reason, 3 to 200 characters.'),
+  bad_amount: bi('Elige cuántos puntos quitar (como mucho, los que tiene).', 'Choose how many points to take away (at most, the ones they have).'),
+  no_points: bi('Ya no tiene puntos aquí.', 'They no longer have points here.'),
+  unknown_person: bi('Ya no tiene puntos aquí.', 'They no longer have points here.'),
 });
 const puntosErr = (c) => PUNTOS_ERR()[c] || friendly(c);
 async function puntosRpc(fn, args) {
@@ -90,6 +106,7 @@ PAGES.puntos = async (v) => {
   const modo = p.earn_mode || 'visit';
   const tope = p.daily_cap === undefined ? 500 : p.daily_cap;
   const [pend, premios] = [await (edita ? rpc('business_points_pending', { p_business: BIZ.id }).catch(() => null) : null), d.prizes || []];
+  const movs = await puntosMovimientos();
   const pendientes = (pend?.items || []);
   const radio = (k, texto, ayuda) => `<label class="opcion"><input type="radio" name="modo" value="${k}" ${modo === k ? 'checked' : ''} ${ro}><span>${esc(texto)}<br><small class="muted">${esc(ayuda)}</small></span></label>`;
   v.innerHTML = qvPagina({
@@ -123,6 +140,13 @@ PAGES.puntos = async (v) => {
       <ul class="puntos-pend">${pendientes.map((x) => `<li><span><b>${esc(puntosN(x.points))}</b> · ${esc([x.user_name || I18N.t('Usuario de Klendar'), x.what].filter(Boolean).join(' · '))}</span>
         <span class="actions"><button class="btn sm" type="button" data-aprobar="${esc(x.id)}">${esc(bi('Aprobar', 'Approve'))}</button>
         <button class="btn sm ghost" type="button" data-rechazar="${esc(x.id)}">${esc(bi('Rechazar', 'Reject'))}</button></span></li>`).join('')}</ul></div>` : ''}
+    ${movs?.items?.length ? `<div class="card" style="max-width:820px" id="puntosMovs"><h2>${esc(bi('Últimos movimientos', 'Latest activity'))}</h2>
+      <p class="muted">${esc(movs.can_remove
+    ? bi('Los puntos que se han dado y quitado. «Deshacer» dura 10 minutos y solo una vez: lo puede usar quien los dio o un encargado.', 'Points given and taken away. “Undo” lasts 10 minutes and works once: whoever gave them or a manager can use it.')
+    : bi('Lo de las últimas 48 horas. «Deshacer» dura 10 minutos, solo una vez y solo para los puntos que diste tú.', 'The last 48 hours. “Undo” lasts 10 minutes, works once and only for points you gave.'))}</p>
+      <ul class="puntos-pend" id="puntosMovsLista">${movs.items.map((x) => puntosFila(x, movs.can_remove)).join('')}</ul>
+      ${movs.items.length >= PUNTOS_PAGINA ? `<p class="actions"><button class="btn sm ghost" type="button" id="puntosMas">${esc(bi('Ver más', 'See more'))}</button></p>` : ''}
+    </div>` : ''}
     <div class="card" style="max-width:820px"><h2>${esc(bi('Premios', 'Rewards'))}</h2>
       ${premios.length ? `<ul class="puntos-premios">${premios.map((z) => `<li><span><b>${esc(z.name)}</b> · ${esc(puntosN(z.cost))}${z.is_active ? '' : ` · ${esc(bi('Pausado', 'Paused'))}`}
         ${z.description ? `<br><small class="muted">${esc(z.description)}</small>` : ''}</span>
@@ -137,6 +161,7 @@ PAGES.puntos = async (v) => {
   const topeVis = () => { $('#topeRow', v).hidden = !f.elements.contope.checked; };
   f.elements.contope.addEventListener('change', topeVis);
   topeVis();
+  if (movs?.items?.length) puntosMovsActiva(v, movs);
   if (!edita) return;
   f.onsubmit = async (e) => {
     e.preventDefault();
@@ -192,6 +217,125 @@ PAGES.puntos = async (v) => {
   // Se repinta sola (sin `route()`): «Guardar», una vez cada vez.
   sinDobleEnvio(v);
 };
+
+// ── «Últimos movimientos» (PEQ2 · A-118) ──────────────────────────────────
+const PUNTOS_PAGINA = 30;
+/** Una página de `business_points_recent`; null sin la migración (prod),
+ * con el programa apagado o si no contesta: no sale la tarjeta. */
+async function puntosMovimientos(antes) {
+  try {
+    const r = await rpc('business_points_recent', { p_business: BIZ.id, p_limit: PUNTOS_PAGINA, p_before: antes || null });
+    return r && r.ok !== false && Array.isArray(r.items) ? r : null;
+  } catch { return null; }
+}
+const puntosOrigen = (s) => (s === 'spot_visit' || s === 'spot_euro' ? bi('Dar en el momento', 'Give on the spot')
+  : s === 'visit_qr' ? bi('QR del local', 'Venue QR')
+    : s === 'euro' ? bi('Por gasto', 'For spending')
+      : s === 'visit' ? bi('Por visita', 'For a visit')
+        : s === 'attended' ? bi('Por reserva', 'For a booking')
+          : s === 'preorder' ? bi('Encargo', 'Pre-order') : bi('Puntos', 'Points'));
+/** ¿Aún se puede deshacer? (lo dice la base con `undo_until`: quien los dio o
+ * quien gestiona, 10 minutos y una vez). */
+const puntosDeshacible = (x) => !x.undone && !!x.undo_until && new Date(x.undo_until) > new Date();
+function puntosFila(x, gestiona) {
+  const quitado = x.kind === 'removed';
+  const nombre = x.person || I18N.t('Usuario de Klendar');
+  const cuando = new Date(x.at).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ });
+  const quien = !x.by ? '' : quitado ? bi(`Los quitó ${x.by}`, `Taken away by ${x.by}`) : bi(`Los dio ${x.by}`, `Given by ${x.by}`);
+  const estado = x.undone ? (x.undone_by ? bi(`Deshechos por ${x.undone_by}`, `Undone by ${x.undone_by}`) : bi('Deshechos', 'Undone'))
+    : x.pending ? bi('Pendientes de aprobar', 'Waiting for approval') : x.expired ? bi('Caducados', 'Expired') : '';
+  const quitar = gestiona && !quitado && x.user_key && Number(x.balance) > 0;
+  return `<li data-mov="${esc(x.id)}"><span><b${x.undone ? ' style="text-decoration:line-through"' : ''}>${esc(nombre)} · ${quitado ? '−' : '+'}${esc(puntosN(x.points))}</b>
+    <br><small class="muted">${esc([quitado ? bi('Quitados a mano', 'Taken away by hand') : puntosOrigen(x.source), cuando, quien, estado].filter(Boolean).join(' · '))}</small>
+    ${quitado && x.note ? `<br><small class="muted">${esc(bi(`Motivo: ${x.note}`, `Reason: ${x.note}`))}</small>` : ''}</span>
+    <span class="actions">${puntosDeshacible(x) ? `<button class="btn sm ghost" type="button" data-deshacer="${esc(x.id)}" aria-label="${esc(bi(`Deshacer los puntos de ${nombre}`, `Undo ${nombre}’s points`))}">${esc(bi('Deshacer', 'Undo'))}</button>` : ''}
+    ${quitar ? `<button class="btn sm ghost" type="button" data-quitarp="${esc(x.id)}" aria-label="${esc(bi(`Quitar puntos a ${nombre}`, `Take away points from ${nombre}`))}">${esc(bi('Quitar puntos…', 'Take away points…'))}</button>` : ''}</span></li>`;
+}
+/** Los botones de la tarjeta (y los de «Ver más»). Tras deshacer o quitar,
+ * la pantalla entera otra vez (saldo, cifras y lista). */
+function puntosMovsActiva(v, movs) {
+  const todos = [...movs.items];
+  const lista = $('#puntosMovsLista', v);
+  const pinta = () => {
+    lista.innerHTML = todos.map((x) => puntosFila(x, movs.can_remove)).join('');
+    I18N.translate(lista);
+    $$('[data-deshacer]', lista).forEach((b) => { b.onclick = () => puntosDeshacer(v, b.dataset.deshacer); });
+    $$('[data-quitarp]', lista).forEach((b) => { b.onclick = () => puntosQuitar(v, todos.find((x) => x.id === b.dataset.quitarp)); });
+  };
+  pinta();
+  // «Deshacer» se va solo a los 10 minutos (sin recargar).
+  const reloj = setInterval(() => {
+    if (!lista.isConnected) { clearInterval(reloj); return; }
+    if ($$('[data-deshacer]', lista).some((b) => !puntosDeshacible(todos.find((x) => x.id === b.dataset.deshacer) || {}))) pinta();
+  }, 20000);
+  const mas = $('#puntosMas', v);
+  if (mas) {
+    mas.onclick = async () => {
+      mas.disabled = true;
+      const r = await puntosMovimientos(todos[todos.length - 1]?.at);
+      mas.disabled = false;
+      if (!r) { toast(friendly(''), true); return; }
+      todos.push(...r.items);
+      pinta();
+      if (r.items.length < PUNTOS_PAGINA) mas.remove();
+    };
+  }
+}
+async function puntosDeshacer(v, id) {
+  if (!(await confirmDlg(bi('¿Deshacer estos puntos?', 'Undo these points?'),
+    esc(bi('Se le restan a la persona. Si ya los ha cambiado por un premio que aún no ha usado, el premio se anula y se le avisa. Solo se puede una vez y durante 10 minutos.',
+      'They’re taken off the person. If they’ve already swapped them for a reward they haven’t used yet, the reward is cancelled and they’re told. It can only be done once and within 10 minutes.')),
+    { submit: bi('Sí, deshacer', 'Yes, undo') }))) return;
+  try {
+    await puntosRpc('undo_points_lot', { p_lot: id });
+    toast(bi('Puntos deshechos.', 'Points undone.'));
+  } catch (x) { toast(x.clave ? x.message : friendly(x.message), true); }
+  PAGES.puntos(v);
+}
+async function puntosQuitar(v, x) {
+  if (!x?.user_key) return;
+  const nombre = x.person || I18N.t('Usuario de Klendar');
+  const max = Number(x.balance) || 0;
+  // Sin `enviar`: el error, en un aviso, y el cuadro otra vez con lo escrito
+  // (los mensajes van en el idioma de la persona, también en inglés).
+  let antes = { n: '', motivo: '' };
+  for (;;) {
+    const r = await modal({
+      title: bi(`Quitar puntos a ${nombre}`, `Take away points from ${nombre}`),
+      intro: esc(bi(`Ahora tiene ${puntosN(max)} aquí.`, `They have ${puntosN(max)} here now.`)),
+      fields: [
+        { name: 'n', label: bi('Cuántos puntos', 'How many points'), type: 'number', min: 1, max, required: true, value: antes.n },
+        { name: 'motivo', label: bi('Motivo', 'Reason'), type: 'textarea', rows: 3, maxlength: 200, required: true, value: antes.motivo,
+          help: bi('De 3 a 200 caracteres. Le llega un aviso con el motivo.', '3 to 200 characters. They get a notification with the reason.') },
+      ],
+      submit: bi('Quitar', 'Take away'),
+      cancel: bi('Cancelar', 'Cancel'),
+      danger: true,
+    });
+    if (r === null) return;
+    antes = r;
+    const n = Number(r.n);
+    const motivo = String(r.motivo || '').trim();
+    let error = '';
+    if (!Number.isInteger(n) || n < 1 || n > max) error = puntosErr('bad_amount');
+    else if ([...motivo].length < 3 || [...motivo].length > 200) error = puntosErr('reason_required');
+    if (!error) {
+      try {
+        const res = await puntosRpc('remove_points', { p_business: BIZ.id, p_user: x.user_key, p_points: n, p_reason: motivo });
+        const quitados = Number(res?.taken) || n;
+        toast(bi(`Le has quitado ${puntosN(quitados)}.`, `You took away ${puntosN(quitados)}.`));
+        PAGES.puntos(v);
+        return;
+      } catch (e) {
+        // Sin `clave`, un fallo de red o de la base: el texto de siempre.
+        error = e.clave ? e.message : friendly(e.message);
+        // Ya no tiene puntos: no tiene sentido volver a preguntar.
+        if (['no_points', 'unknown_person', 'not_authorized'].includes(e.clave)) { toast(error, true); PAGES.puntos(v); return; }
+      }
+    }
+    toast(error, true);
+  }
+}
 
 /** Añadir o editar un premio (nombre, descripción corta, coste, activo). */
 async function puntosPremio(v, z) {

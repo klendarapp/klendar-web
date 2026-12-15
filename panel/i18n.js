@@ -10,6 +10,15 @@ const I18N = makeI18N({
   "Motivo (queda en el registro)": "Reason (it is logged)",
   "Ver": "See",
   "Escribe un motivo de 5 letras como mínimo.": "Write a reason of at least 5 characters.",
+  // PEQ2 · A-118: «Deshacer» de «Dar en el momento» (15-12)
+  "Ya estaban deshechos.": "They were already undone.",
+  "Solo pueden deshacerlo quien dio los puntos o un encargado, y solo los de «Dar en el momento» o del QR del local.": "Only whoever gave the points or a manager can undo them, and only those from “Give on the spot” or the venue QR.",
+  "Deshechos": "Undone",
+  "¿Deshacer estos puntos?": "Undo these points?",
+  "Se le restan a la persona. Si ya los ha cambiado por un premio que aún no ha usado, el premio se anula y se le avisa. Solo se puede una vez y durante 10 minutos.": "They’re taken off the person. If they’ve already swapped them for a reward they haven’t used yet, the reward is cancelled and they’re told. It can only be done once and within 10 minutes.",
+  "Puntos deshechos.": "Points undone.",
+  "Sí, deshacer": "Yes, undo",
+  "Deshacer los puntos de {name}": "Undo {name}’s points",
   // P04 · RRPP que eliminó su cuenta (14-12)
   "RRPP eliminado": "Deleted promoter",
   // P09 · sellos, bonos y puntos (14-12)
@@ -131,7 +140,7 @@ const I18N = makeI18N({
   // Programa de puntos (§4zzz-puntos de la app)
   "El programa de puntos no está encendido.": "The points programme isn't switched on.",
   "Con puntos por reserva no se dan puntos en el momento: se suman al validar la reserva.": "With points per booking you can't give points on the spot: they're added when you validate the booking.",
-  "Escribe el importe (de 1 a 1.000 €).": "Enter the amount (from €1 to €1,000).",
+  "Escribe el importe (de 1 a 300 €).": "Enter the amount (from €1 to €300).",
   "Puntos": "Points",
   "Importe del ticket": "Receipt total",
   "1 punto": "1 point",
