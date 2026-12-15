@@ -31,8 +31,11 @@ const dics = Object.fromEntries(IDIOMAS.map((l) => [l, leer(`panel/i18n/${l}.js`
 const enTodos = (es) => IDIOMAS.every((l) => dics[l].includes(`${JSON.stringify(es)}:`));
 
 // 1
-const cupon = 'Vale desde el día siguiente al canje y se valida en «Validar códigos», como los demás. Uno por visita (dos códigos el mismo día dan uno); tu equipo no los recibe. Si menciona alcohol, solo lo reciben mayores de edad.';
-ok('1. el cupón: uno por visita', fiel.includes(cupon) && !fiel.includes('Uno por canje'));
+// Desde «Edad 18 en todo» (81f59592, 9-12) Klendar es solo para mayores y el
+// cupón ya no dice «Si menciona alcohol, solo lo reciben mayores de edad».
+const cupon = 'Vale desde el día siguiente al canje y se valida en «Validar códigos», como los demás. Uno por visita (dos códigos el mismo día dan uno); tu equipo no los recibe.';
+ok('1. el cupón: uno por visita', fiel.includes(cupon) && !fiel.includes('Uno por canje')
+  && !fiel.includes('Si menciona alcohol'));
 ok('1. en inglés', fiel.includes('One per visit (two codes on the same day get one)'));
 ok('1. en los otros 6 idiomas', enTodos(cupon));
 
