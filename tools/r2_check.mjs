@@ -8,10 +8,17 @@
 //     siempre, «Comunicaciones comerciales»; con él, dos filas («Novedades por correo» y «Novedades con una
 //     notificación») y el interruptor nuevo llama a `set_marketing_push_consent`.
 //
+//  3. A-116 (migración 20261299802860): el aviso de las condiciones del panel con el resumen en su idioma si lo hay
+//     (catalán) y, si no, el de siempre (francés → inglés; prod sin la migración igual que antes). El admin: los 6
+//     campos opcionales solo si la base los trae, y solo entonces se mandan.
+//
 //   PW=<ruta a playwright> node tools/r2_check.mjs
 import { playwright } from './_supabase_simulado.mjs';
 import { webConDatos } from './_web_con_datos.mjs';
 import { conSesionCuenta, RESPUESTAS } from './_cuenta_simulado.mjs';
+import { conSesion, rpcs } from './_panel_simulado.mjs';
+import { conSesionAdmin } from './_admin_simulado.mjs';
+import { adminDe } from './_supabase_simulado.mjs';
 
 const { chromium } = playwright();
 let fallos = 0;
@@ -98,6 +105,64 @@ for (const lang of ['es', 'en']) {
     ok(errores.length === 0, `${lang} ajustes ${nombre}: sin errores`, errores.join(' | '));
     await ctx.close();
   }
+}
+
+// 3. A-116: el resumen de las condiciones para negocios en su idioma.
+const AVISO = {
+  version: '2027-01-10', published_on: '2027-01-10', applies_on: '2027-01-25', applied: false, more: 0,
+  summary_es: 'Cambia el apartado 3 (resumen en español).', summary_en: 'Section 3 changes (summary in English).',
+};
+for (const [lang, aviso, espera, nombre] of [
+  ['ca', { ...AVISO, summary_ca: "Canvia l'apartat 3 (resum en català).", summary_fr: null }, "Canvia l'apartat 3 (resum en català).", 'con el suyo'],
+  ['fr', { ...AVISO, summary_ca: "Canvia l'apartat 3 (resum en català).", summary_fr: null }, AVISO.summary_en, 'sin el suyo, en inglés'],
+  ['ca', AVISO, AVISO.summary_es, 'prod sin la migración, en español'],
+  ['es', { ...AVISO, summary_ca: "Canvia l'apartat 3 (resum en català)." }, AVISO.summary_es, 'en español, el de siempre'],
+]) {
+  const ctx = await nav.newContext({ viewport: { width: 1280, height: 800 }, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+  await web.conDatos(ctx);
+  await conSesion(ctx, { ...rpcs('owner'), business_terms_notice: aviso });
+  await ctx.addInitScript((l) => { try { localStorage.setItem('klendar_lang', l); } catch { /* */ } }, lang);
+  const p = await ctx.newPage();
+  const errores = [];
+  p.on('pageerror', (e) => errores.push(e.message));
+  await p.goto(`${web.BASE}/panel/hoy`, { waitUntil: 'networkidle' });
+  await p.waitForSelector('.aviso-condiciones', { timeout: 15000 }).catch(() => {});
+  const texto = await p.locator('.aviso-condiciones').innerText().catch(() => '');
+  ok(texto.includes(espera), `panel ${lang} ${nombre}: «${espera}»`, texto.slice(0, 200));
+  ok(errores.length === 0, `panel ${lang} ${nombre}: sin errores`, errores.join(' | '));
+  await ctx.close();
+}
+
+const ADMIN = adminDe(web.BASE);
+const VERSION = { version: '2099-01-10', published_on: '2099-01-10', applies_on: '2099-01-25', summary_es: 'Cambia el apartado 3 en español.', summary_en: 'Section 3 changes, in English.' };
+for (const [nombre, conIdiomas] of [['prod sin la migración', false], ['con la migración', true]]) {
+  const v = conIdiomas ? { ...VERSION, summary_ca: "Canvia l'apartat 3.", summary_gl: null, summary_eu: null, summary_fr: null, summary_de: null, summary_it: null } : VERSION;
+  const guardado = [];
+  const ctx = await nav.newContext({ viewport: { width: 1280, height: 900 }, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+  await conSesionAdmin(ctx, { extra: {
+    admin_business_terms: { today: '2026-12-15', current: '2026-12-15', audience: 3, versions: [v] },
+    admin_save_business_terms_version: (args) => { guardado.push(args); return { ok: true }; },
+  } });
+  const p = await ctx.newPage();
+  const errores = [];
+  p.on('pageerror', (e) => errores.push(e.message));
+  await p.goto(`${ADMIN}/condiciones`, { waitUntil: 'networkidle' });
+  await p.locator('[data-editar]').first().click();
+  await p.waitForSelector('dialog[open] form', { timeout: 10000 });
+  const campos = await p.locator('dialog[open] textarea').evaluateAll((xs) => xs.map((x) => x.name));
+  ok(campos.length === (conIdiomas ? 8 : 2), `admin ${nombre}: ${conIdiomas ? '8 resúmenes (6 opcionales)' : 'solo español e inglés'}`, campos.join(','));
+  if (conIdiomas) {
+    ok(await p.locator('dialog[open] textarea[name=summary_ca]').inputValue() === "Canvia l'apartat 3.", `admin ${nombre}: trae el catalán guardado`);
+    await p.locator('dialog[open] textarea[name=summary_de]').fill('Abschnitt 3 ändert sich.');
+  }
+  await p.locator('dialog[open] button[type=submit]').click();
+  await p.waitForTimeout(500);
+  const a = guardado[0] || {};
+  ok(conIdiomas ? a.p_summary_ca === "Canvia l'apartat 3." && a.p_summary_de === 'Abschnitt 3 ändert sich.' && a.p_summary_fr === null
+    : !Object.keys(a).some((k) => /^p_summary_(ca|gl|eu|fr|de|it)$/.test(k)) && a.p_summary_es === VERSION.summary_es,
+  `admin ${nombre}: ${conIdiomas ? 'manda los 6 (los vacíos, null)' : 'manda lo de siempre, nada más'}`, JSON.stringify(a));
+  ok(errores.length === 0, `admin ${nombre}: sin errores`, errores.join(' | '));
+  await ctx.close();
 }
 
 await nav.close();

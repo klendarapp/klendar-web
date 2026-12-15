@@ -420,7 +420,7 @@ export default {
   "Guardada «{0}», pero aún no sabemos dónde avisarte: elige tu ciudad en Tus gustos.": "Salvata «{0}», ma non sappiamo ancora dove avvisarti: scegli la tua città in I tuoi gusti.",
   "Guardar en Planes": "Salva nei Piani",
   "Guía": "Guida",
-  "Ha canjeado algo en este negocio con Klendar: una oferta, un evento, un premio de sellos, un regalo de cumpleaños o algo que el negocio le dio con «Dar en el momento». Lo comprobamos con lo que el propio negocio ha validado o dado en el local.": "Ha riscattato qualcosa in questa attività con Klendar: un’offerta, un evento, un premio di timbri, un regalo di compleanno o qualcosa che l’attività gli ha dato con «Dai al momento». Lo verifichiamo con quello che la stessa attività ha convalidato o dato nel locale.",
+  "Ha canjeado algo en este negocio con Klendar: una oferta, un evento, un premio de sellos, un regalo de cumpleaños o algo que el negocio le dio con «Dar en el momento». Lo comprobamos con lo que el propio negocio ha validado o dado en el local.": "Ha riscattato qualcosa in questa attività con Klendar: un’offerta, un evento, un premio di timbri, un regalo di compleanno o qualcosa che l’attività gli ha dato con «Dare sul momento». Lo verifichiamo con quello che la stessa attività ha convalidato o dato nel locale.",
   "Ha terminado": "È terminato",
   "Hace buen tiempo: primero, terrazas y aire libre": "C’è bel tempo: prima terrazze e aria aperta",
   "Hace falta tener 18 años y la fecha de nacimiento en tu perfil.": "Devi avere 18 anni e la data di nascita nel tuo profilo.",

@@ -2728,7 +2728,7 @@ KL_DIC('ca', {
   "No tienes publicaciones en borrador ni activas. Crea una para el partido.": "No tens publicacions en esborrany ni actives. Crea'n una per al partit.",
   "No tienes tarjetas de sellos activas.": "No tens cap targeta de segells activa.",
   "No vemos ningún cartel ni oferta en esta foto. Prueba con otra más cerca o escríbelo a mano.": "No veiem cap cartell ni oferta en aquesta foto. Prova amb una altra de més a prop o escriu-ho a mà.",
-  "No vino": "No ha vingut",
+  "No vino": "No va venir",
   "No, es otro": "No, és un altre",
   "No, gracias": "No, gràcies",
   "Noche": "Nit",

@@ -58,7 +58,7 @@ check('sitio sensible con datos por error: tampoco salen',
 
 // Los 8 idiomas.
 const PLAN = { es: 'Plan en Klendar', en: 'Plan on Klendar', ca: 'Pla a Klendar', gl: 'Plan en Klendar',
-  eu: 'Klendarreko plana', fr: 'Plan sur Klendar', de: 'Plan bei Klendar', it: 'Piano su Klendar' };
+  eu: 'Klendarreko plana', fr: 'Plan sur Klendar', de: 'Plan in Klendar', it: 'Piano su Klendar' };
 const VAS = { es: 'Vas.', en: 'You\'re going.', ca: 'Hi vas.', gl: 'Vas.', eu: 'Bazoaz.', fr: 'Tu y vas.',
   de: 'Du bist dabei.', it: 'Ci vai.' };
 for (const [l, plan] of Object.entries(PLAN)) {

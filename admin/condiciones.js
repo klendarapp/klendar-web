@@ -34,6 +34,8 @@ Object.assign(RPC_ERRORS, {
   already_applies: 'Ya se aplica: el aviso tenía que salir 15 días antes.',
 });
 const enC = () => I18N.lang === 'en';
+/** R2 (A-116): los idiomas del resumen que no son español ni inglés (código, en español, en inglés). */
+const OTROS_IDIOMAS = [['ca', 'catalán', 'Catalan'], ['gl', 'gallego', 'Galician'], ['eu', 'euskera', 'Basque'], ['fr', 'francés', 'French'], ['de', 'alemán', 'German'], ['it', 'italiano', 'Italian']];
 /** «28 oct 2026» de un día AAAA-MM-DD (sin zona). */
 const diaC = (s) => (s ? new Date(`${String(s).slice(0, 10)}T12:00:00Z`).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—');
 const masDias = (iso, n) => {
@@ -77,6 +79,8 @@ PAGES.condiciones = async (v) => {
     ], rows: d.versions || [], empty: en ? 'No versions yet.' : 'Aún no hay versiones.' })}`;
 
   const porVersion = Object.fromEntries((d.versions || []).map((x) => [x.version, x]));
+  // R2 (A-116): ¿la base sabe de los resúmenes en los otros 6 idiomas?
+  const conIdiomas = (d.versions || []).some((x) => 'summary_ca' in x);
 
   const editar = async (x) => {
     const r = await modal({
@@ -90,6 +94,12 @@ PAGES.condiciones = async (v) => {
         { name: 'applies_on', label: en ? 'Applies from (15 days later at least)' : 'Se aplica desde (15 días después como pronto)', type: 'date', value: x?.applies_on || masDias(hoy, 15), required: true },
         { name: 'summary_es', label: en ? 'Summary in Spanish' : 'Resumen en español', type: 'textarea', value: x?.summary_es || '', required: true },
         { name: 'summary_en', label: en ? 'Summary in English' : 'Resumen en inglés', type: 'textarea', value: x?.summary_en || '', required: true },
+        // R2 (A-116): los otros 6, opcionales, solo con la migración
+        // 20261299802860 de la app (sin ella, `admin_business_terms` no los trae).
+        ...(conIdiomas ? OTROS_IDIOMAS.map(([l, es, ing]) => ({
+          name: `summary_${l}`, label: en ? `Summary in ${ing} (optional: without it, ${['ca', 'gl', 'eu'].includes(l) ? 'Spanish' : 'English'})` : `Resumen en ${es} (opcional: si no, va en ${['ca', 'gl', 'eu'].includes(l) ? 'español' : 'inglés'})`,
+          type: 'textarea', value: x?.[`summary_${l}`] || '', required: false,
+        })) : []),
       ],
       submit: en ? 'Save' : 'Guardar',
     });
@@ -98,6 +108,7 @@ PAGES.condiciones = async (v) => {
       await rpc('admin_save_business_terms_version', {
         p_version: r.version, p_published_on: r.published_on, p_applies_on: r.applies_on,
         p_summary_es: r.summary_es, p_summary_en: r.summary_en,
+        ...(conIdiomas ? Object.fromEntries(OTROS_IDIOMAS.map(([l]) => [`p_summary_${l}`, String(r[`summary_${l}`] || '').trim() || null])) : {}),
       });
       toast(en ? 'Version saved' : 'Versión guardada');
       route();

@@ -131,7 +131,7 @@ const TEXTOS = {
     saved: 'In „Pläne“ gespeichert.',
     organiza: (b) => `Veranstaltet von ${b}.`,
     ver: 'Sieh es dir bei Klendar an',
-    plan: 'Plan bei Klendar',
+    plan: 'Plan in Klendar',
     verPlan: 'Sieh es dir in „Pläne“ bei Klendar an',
   },
   it: {

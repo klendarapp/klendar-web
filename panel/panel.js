@@ -2178,8 +2178,8 @@ function lineaVerificacion() {
  * 3.2; `business_terms_notice`): qué cambia, desde cuándo, las condiciones y
  * su historial, «Dar de baja el negocio» (sin coste hasta esa fecha) y
  * «Entendido», que lo quita. El correo sale aunque no se marque. Como la app.
- * El resumen lo escribe administración en español y en inglés; las
- * condiciones solo existen en esos dos idiomas. */
+ * El resumen lo escribe administración en español y en inglés y, si quiere,
+ * en los otros 6 idiomas (R2, A-116). */
 function avisoCondiciones(t) {
   const en = I18N.pub === 'en';
   const dia = new Date(`${String(t.applies_on).slice(0, 10)}T12:00:00Z`)
@@ -2192,7 +2192,9 @@ function avisoCondiciones(t) {
   const ent = typeof esEntidad === 'function' && esEntidad();
   const resumen = ent
     ? I18N.t('Hemos actualizado las condiciones. Puedes ver qué cambia, apartado por apartado, en «Historial de cambios».')
-    : (en && t.summary_en) || t.summary_es || '';
+    // R2 (A-116): el de su idioma si administración lo escribió (migración
+    // 20261299802860 de la app); si no (o sin ella), el de siempre.
+    : String(t[`summary_${I18N.lang}`] || '').trim() || (en && t.summary_en) || t.summary_es || '';
   const n = t.more || 0;
   const otros = n > 0
     ? ' ' + bi(n === 1 ? 'Hay 1 cambio más en el historial.' : `Hay ${n} cambios más en el historial.`,

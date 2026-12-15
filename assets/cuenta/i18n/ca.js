@@ -1598,7 +1598,7 @@ KL_DIC('ca', {
   "No va a estar": "No hi serà",
   "No ves sus reseñas, no pueden ser tus amigos ni invitarte. No saben que las has bloqueado.": "No veus les seves ressenyes, i no poden ser amics teus ni convidar-te. No saben que les has bloquejat.",
   "No vienen los demás": "Els altres no vénen",
-  "No vino": "No ha vingut",
+  "No vino": "No va venir",
   "Noche": "Nit",
   "Noche, música y cultura": "Nit, música i cultura",
   "Nombre": "Nom",
