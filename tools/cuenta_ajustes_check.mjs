@@ -190,7 +190,7 @@ async function lleno(vp, lang) {
   await ve(p, conLang('/cuenta/ajustes', lang), '#privacidad-filas');
   await p.waitForFunction(() => !/…/.test(document.getElementById('bloqueadas-linea')?.textContent || '…'), null, { timeout: 10000 }).catch(() => {});
   const filas = await p.locator('#privacidad-filas > .fila').evaluateAll((l) => l.map((a) => a.id));
-  ok(JSON.stringify(filas) === JSON.stringify(['fila-tus-datos', 'fila-ubicacion', 'fila-bloqueadas', 'fila-planes', 'fila-terminos', 'fila-historial']), `${tag} ajustes: Privacidad en su orden (con «Historial de permisos», P02 · A-176)`, JSON.stringify(filas));
+  ok(JSON.stringify(filas) === JSON.stringify(['fila-tus-datos', 'fila-ubicacion', 'fila-bloqueadas', 'fila-denuncias', 'fila-planes', 'fila-terminos', 'fila-historial']), `${tag} ajustes: Privacidad en su orden (con «Historial de permisos», P02 · A-176, y «Tus denuncias», P12 · A-173)`, JSON.stringify(filas));
   ok(await p.locator('#fila-tus-datos').getAttribute('href') === '/cuenta/tus-datos' && await p.locator('#fila-bloqueadas').getAttribute('href') === '/cuenta/ajustes/bloqueadas', `${tag} ajustes: Tus datos y Personas bloqueadas, a su pantalla`);
   ok((await p.locator('#bloqueadas-linea').innerText()) === T.bloq, `${tag} ajustes: «${T.bloq}»`, await p.locator('#bloqueadas-linea').innerText());
   ok((await p.locator('#planes-linea').innerText()) === T.siVa, `${tag} ajustes: «${T.siVa}»`);

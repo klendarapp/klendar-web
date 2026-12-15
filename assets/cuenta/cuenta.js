@@ -1042,9 +1042,9 @@ RUTAS.ajustes = async ([sub]) => {
       <div class="lista" id="privacidad-filas">
         ${fila({ href: '/cuenta/tus-datos', icono: 'privacy_tip', titulo: t('Tus datos'), detalle: t('Qué guardamos, descargarlo y borrar tus historiales'), id: 'fila-tus-datos' })}
         ${filaBoton({ id: 'fila-ubicacion', icono: ic('my_location'), titulo: t('Ubicación'), detalle: lineaUbicacion(), idDetalle: 'ubicacion-linea' })}
-        ${fila({ href: '/cuenta/denuncias', icono: 'description', titulo: t('Tus denuncias'), detalle: t('Lo que has denunciado y cómo va'), id: 'fila-denuncias' })}
         <a class="fila" href="/cuenta/ajustes/bloqueadas" id="fila-bloqueadas">${ic('block')}
           <span class="fila-t"><b>${esc(t('Personas bloqueadas'))}</b><small id="bloqueadas-linea">${esc(t('Un momento…'))}</small></span>${ic('chevron_right')}</a>
+        ${fila({ href: '/cuenta/denuncias', icono: 'description', titulo: t('Tus denuncias'), detalle: t('Lo que has denunciado y cómo va'), id: 'fila-denuncias' })}
         ${filaBoton({ id: 'fila-planes', icono: ic('group'), titulo: t('Planes con amigos'), detalle: lineaPlanes(), idDetalle: 'planes-linea' })}
         ${filaBoton({ id: 'fila-terminos', icono: ic('gavel'), titulo: t('Términos y privacidad'), detalle: lineaTerminos })}
         ${filaBoton({ id: 'fila-historial', icono: ic('privacy_tip'), titulo: t('Historial de permisos'), detalle: t('Lo que has dado o quitado, cuándo y desde dónde.') })}
