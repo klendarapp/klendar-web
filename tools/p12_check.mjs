@@ -116,7 +116,7 @@ ok('A-43: `p_good_faith` con vuelta a la firma vieja', cuenta.includes("p_good_f
 ok('A-43: «Ya nos lo has denunciado»', cuenta.includes("if (clave === 'already_reported')"));
 ok('A-173: «Tus denuncias» (pantalla, fila en Ajustes y aviso de la app)', cuenta.includes('RUTAS.denuncias = async () =>') && cuenta.includes("href: '/cuenta/denuncias'") && cuenta.includes("if (/^\\/my-reports/.test(r)) return '/cuenta/denuncias';"));
 ok('A-173: retirar una denuncia', cuenta.includes("llamar('withdraw_my_report', { p_id: b.dataset.retira })"));
-ok('A-173: su esqueleto', app.includes("'no-fui', 'denuncias'"));
+ok('A-173: su esqueleto', /\blista: \[[^\]]*'denuncias'/.test(app));
 for (const f of ['Tus denuncias', 'Retirar la denuncia', 'Denuncia retirada', 'Ya no estaba en Klendar', 'Lo hemos revisado y sigue publicado', 'No has denunciado nada.',
   'Ya nos lo has denunciado y lo estamos revisando. Lo ves en «Tus denuncias».']) {
   const faltan = enTodos(f, 'cuenta');
