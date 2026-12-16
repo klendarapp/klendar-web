@@ -38,9 +38,12 @@ let fallos = 0;
 const ok = (c, msg) => { if (!c) { fallos++; console.log('FALLO:', msg); } else console.log('ok:', msg); };
 ok(vb && vb[1] === VERSION, `build_legal.py: VERSION = ${VERSION} (${vb && vb[1]})`);
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-// La línea del historial con la fecha del día, entre las primeras `n`.
-const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:Ver el historial de cambios\\s+)?(?:.+\\n\\s*){0,${n}}?${F.es}: ${t}`);
-const HEN = (n, t) => new RegExp(`Change history\\s+(?:See the change history\\s+)?(?:.+\\n\\s*){0,${n}}?${F.en}: ${t}`);
+// La línea del historial con la fecha del día, entre las primeras `n` (+ las
+// líneas posteriores al 15-12 que van arriba: la corrección terminológica del
+// 16-12 en privacidad, términos, condiciones y normas, CORRECCION_1612 de build_legal.py).
+const POSTERIORES = 1;
+const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:Ver el historial de cambios\\s+)?(?:.+\\n\\s*){0,${n + POSTERIORES}}?${F.es}: ${t}`);
+const HEN = (n, t) => new RegExp(`Change history\\s+(?:See the change history\\s+)?(?:.+\\n\\s*){0,${n + POSTERIORES}}?${F.en}: ${t}`);
 const VIG_ES = new RegExp(`Versión ${VERSION}\\s+En vigor desde el ${esc(F.es)}\\.`);
 const VIG_EN = new RegExp(`Version ${VERSION}\\s+In force since ${esc(F.en)}\\.`);
 

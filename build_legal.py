@@ -1550,6 +1550,30 @@ for _slug, _cuando, _es, _en in reversed(legal_textos3.cambios()):
     _apunta(_slug, _cuando, _es, _en, primero=True)
 VERSIONES_NEGOCIOS[:0] = [v for v in legal_textos3.versiones_negocios() if v[0] not in {x[0] for x in VERSIONES_NEGOCIOS}]
 
+# ════════════════════════════════════════════════════════════════════════════
+# CORRECCIÓN TERMINOLÓGICA DEL 16-12 (R2-4 de «Arreglos - textos legales»;
+# aprobada por Iván el 16-12): las traducciones dicen lo mismo que la app y la
+# web. Gallego «tíquet» (no «tícket», la forma de la RAG), alemán «Verifizierter
+# Kunde» (la etiqueta de la reseña; el filtro, «verifizierten Kunden») y euskera
+# «Klendarreko plana» (el título del calendario, functions/_lib/calendario.js).
+# Están en legal_idiomas/; el español y el inglés no cambian. No cambia el
+# sentido: ni versión nueva, ni volver a aceptar, ni 15 días, ni «Última
+# actualización»; solo su línea arriba del historial (por eso no va con _apunta).
+# ════════════════════════════════════════════════════════════════════════════
+CORRECCION_1612 = {'es': '16 de diciembre de 2026', 'en': '16 December 2026'}
+for _slug, _es, _en in (
+        ('privacidad', 'las traducciones al gallego, al alemán y al euskera', 'the Galician, German and Basque translations'),
+        ('terminos', 'las traducciones al gallego y al alemán', 'the Galician and German translations'),
+        ('negocios', 'las traducciones al gallego y al alemán', 'the Galician and German translations'),
+        ('normas', 'la traducción al alemán', 'the German translation')):
+    CAMBIOS.setdefault(_slug, []).insert(0, (
+        CORRECCION_1612['es'],
+        f'Corrección terminológica en {_es}, para que digan lo mismo que la app; sin cambio de contenido.'.replace(
+            'la traducción al alemán, para que digan', 'la traducción al alemán, para que diga'),
+        CORRECCION_1612['en'],
+        f'Terminology correction in {_en}, so they match the app; no change in content.'.replace(
+            'the German translation, so they match', 'the German translation, so it matches')))
+
 # Datos de EJEMPLO para la vista previa (--vista-previa). Claramente falsos:
 # el script se niega a publicar nada que los contenga.
 EJEMPLO_SL = dict(TITULAR_DATOS,
