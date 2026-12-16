@@ -247,7 +247,9 @@ for (const [nombre, w, h, lateral] of [['escritorio', 1440, 900, true], ['tablet
   const { ctx, p } = await abre({}, 'negocio/en-el-local');
   await p.waitForSelector('.neg-tiles');
   await p.waitForTimeout(600);
-  ok(JSON.stringify(await textos(p, '.neg-grupo > h2')) === JSON.stringify(['Publicaciones', 'Tu ficha', 'Que vuelvan', 'En el local', 'Agenda y equipo', 'Cifras, plan y ayuda', 'Zona delicada · solo el propietario']), 'Negocio: los grupos de la app, en orden');
+  // Los grupos, sin la fila «Lo que más usas» / «Para empezar» de arriba
+  // (R1, C103), que repite baldosas y no es un grupo de la app.
+  ok(JSON.stringify(await textos(p, '.neg-grupo:not(.neg-usos) > h2')) === JSON.stringify(['Publicaciones', 'Tu ficha', 'Que vuelvan', 'En el local', 'Agenda y equipo', 'Cifras, plan y ayuda', 'Zona delicada · solo el propietario']), 'Negocio: los grupos de la app, en orden');
   ok(await p.evaluate(() => document.activeElement?.id === 'gt-en-el-local'), 'Negocio: /panel/negocio/en-el-local baja a su grupo');
   ok(await p.$eval('#nav .nav-sub a[href="/panel/negocio/en-el-local"]', (a) => a.getAttribute('aria-current')) === 'page', 'Negocio: el grupo, marcado en el menú');
   const ficha = await textos(p, '#g-tu-ficha .neg-tile > span:last-child');

@@ -256,7 +256,9 @@ async function listas(nav, nombre, t, vp) {
   // esencial» del resumen; §4zzz-panelapp).
   await p.goto(`${BASE}/panel/negocio`);
   await p.waitForSelector('.neg-tiles');
-  const enlace = p.locator('[data-neg="door"][href="/panel/validar?listas=1"]');
+  // En su grupo: la fila «Lo que más usas» / «Para empezar» (R1, C103) puede
+  // repetirla arriba, como en la app.
+  const enlace = p.locator('.neg-grupo:not(.neg-usos) [data-neg="door"][href="/panel/validar?listas=1"]');
   ok(await enlace.count() === 1 && /Listas de esta noche/.test(await enlace.getAttribute('aria-label')), `${nombre}/${t} empleado: «Listas» (de esta noche) en Negocio`);
   await enlace.click();
   await p.waitForSelector('#code');
