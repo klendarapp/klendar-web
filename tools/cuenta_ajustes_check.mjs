@@ -167,8 +167,9 @@ async function lleno(vp, lang) {
   await ve(p, conLang('/cuenta', lang), '.lista-arriba');
   await p.waitForFunction(() => /\d/.test(document.getElementById('sigues-n')?.textContent || ''), null, { timeout: 10000 }).catch(() => {});
   const arriba = await p.locator('.lista-arriba > a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
-  // P10 (A-80, 14-12): «Tus reseñas» al final, como en la app.
-  ok(JSON.stringify(arriba) === JSON.stringify(['/cuenta/codigos', '/cuenta/favoritos', '/cuenta/tarjetas', '/cuenta/notificaciones', '/cuenta/amigos', '/cuenta/resenas']), `${tag} portada: las filas de arriba en su orden`, JSON.stringify(arriba));
+  // P10 (A-80, 14-12): «Tus reseñas» al final, como en la app; y detrás,
+  // «Grupos y empresas» (R1, C130: tus peticiones de grupo, como la app).
+  ok(JSON.stringify(arriba) === JSON.stringify(['/cuenta/codigos', '/cuenta/favoritos', '/cuenta/tarjetas', '/cuenta/notificaciones', '/cuenta/amigos', '/cuenta/resenas', '/cuenta/grupos']), `${tag} portada: las filas de arriba en su orden`, JSON.stringify(arriba));
   ok((await p.locator('a[href="/cuenta/tarjetas"]').innerText()).includes(T.tarj), `${tag} portada: «${T.tarj}»`);
   const prefs = await p.locator('a[href="/cuenta/alertas"]').evaluate((a) => [...a.parentElement.querySelectorAll(':scope > a')].map((x) => x.getAttribute('href')));
   ok(JSON.stringify(prefs) === JSON.stringify(['/cuenta/alertas', '/cuenta/sigues', '/cuenta/ajustes']),
