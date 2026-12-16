@@ -200,6 +200,11 @@ async function panelPreguntas(nav, nombre, t, vp) {
   ok(a && a[1].p_id === Q(8) && a[1].p_text === 'Sí, hay un parking a 100 m.', `${nombre}/${t} panel: contestar ${JSON.stringify(a && a[1])}`);
   await p.waitForSelector('[data-ocultar]');
   await p.locator('[data-ocultar]').nth(1).click();
+  // C105 (R1): sin motivo, el cuadro sigue abierto con el error debajo.
+  await p.locator('form button[type=submit]').last().click();
+  await p.waitForTimeout(300);
+  ok(await p.locator('#modal[open] select[name=reason]').isVisible()
+    && /Elige un motivo/.test(await p.locator('#modal .modal-err').innerText()), `${nombre}/${t} panel: ocultar sin motivo no cierra el cuadro`);
   await p.selectOption('select[name=reason]', 'not_about_us');
   await p.screenshot({ path: `${OUT}/web-panel-ocultar-${nombre}-${t}.png` });
   await p.locator('form button[type=submit]').last().click();

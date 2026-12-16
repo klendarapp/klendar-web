@@ -129,11 +129,15 @@ PAGES.preguntas = async (v) => {
         fields: [{ name: 'reason', label: bi('Motivo', 'Reason'), type: 'select', value: '',
           options: [['', bi('Elige un motivo', 'Choose a reason')], ...PREG_MOTIVOS.map((m) => [m[0], bi(m[1], m[2])])] }],
         submit: bi('Ocultar', 'Hide'),
+        // C105 (R1): sin motivo, o si falla, el cuadro sigue abierto con el
+        // error debajo (antes se cerraba y había que empezar otra vez).
+        enviar: async (o) => {
+          if (!o.reason) return bi('Elige un motivo.', 'Choose a reason.');
+          const res = await rpc('hide_business_question', { p_id: q.id, p_reason: o.reason }).catch((e) => ({ ok: false, error: e.clave || e.message }));
+          return res?.ok ? null : pregError(res?.error);
+        },
       });
       if (!out) return;
-      if (!out.reason) { toast(bi('Elige un motivo.', 'Choose a reason.'), true); return; }
-      const res = await rpc('hide_business_question', { p_id: q.id, p_reason: out.reason }).catch((e) => ({ ok: false, error: e.clave || e.message }));
-      if (!res?.ok) { toast(pregError(res?.error), true); return; }
       toast(bi('Pregunta oculta. Se lo hemos dicho a quien preguntó.', "Question hidden. We've told the person who asked."));
       route();
     }; });
