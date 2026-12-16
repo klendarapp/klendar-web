@@ -10,7 +10,9 @@
 //        el alta (todas las cuentas tienen 18): el formulario, sin más;
 //   A88  el alta a medias se guarda, sigue al recargar y «Seguir con tu
 //        alta» / «Descartar»;
-//   A89  /panel?alta=1 con negocio abre el alta.
+//   A89  /panel?alta=1 con negocio abre el alta;
+//   B-8  (limpieza RG, 16-12) el alta a medias de más de 30 días se borra
+//        del navegador al leerla, no solo se ignora.
 //
 //   PW=<ruta a playwright> node tools/arreglos1_media7_check.mjs
 import { playwright, REF, SUPA, realtimeMudo, servidorSeguro } from './_supabase_simulado.mjs';
@@ -228,6 +230,31 @@ try {
     const tras = await p.evaluate((u) => JSON.parse(localStorage.getItem(`klendar.altaBorrador.${u}`) || 'null'), U);
     ok(tras === null && await p.locator('#altaBorrador').count() === 0, 'A88: «Descartar» lo borra');
     ok(!errores.length, `A88/A89 sin errores (${errores.join(' | ')})`);
+    await ctx.close();
+  }
+
+  // ── B-8 (limpieza RG, 16-12): el alta a medias caducada (30 días) se borra
+  // del navegador al leerla, la suya y la de otra cuenta; la de hace 29, no.
+  {
+    const { ctx, p, errores } = await contexto(nav, { nacimiento: '1990-01-01' });
+    const OTRA = '0e7717e0-0000-4000-8000-00000000a7b1';
+    const OTRA_BIEN = '0e7717e0-0000-4000-8000-00000000a7b2';
+    await ctx.addInitScript(([u, o, ob]) => {
+      if (sessionStorage.getItem('__b8')) return;
+      sessionStorage.setItem('__b8', '1');
+      const d = (n) => Date.now() - n * 864e5;
+      const b = (n, name) => JSON.stringify({ at: d(n), tipo: 'local', paso: '1', datos: { name } });
+      localStorage.setItem(`klendar.altaBorrador.${u}`, b(31, 'Bar Caducado'));
+      localStorage.setItem(`klendar.altaBorrador.${o}`, b(40, 'Bar De Otra'));
+      localStorage.setItem(`klendar.altaBorrador.${ob}`, b(29, 'Bar Vigente'));
+    }, [U, OTRA, OTRA_BIEN]);
+    await p.goto(`${BASE}/panel/alta`, { waitUntil: 'networkidle' });
+    await p.waitForTimeout(500);
+    const quedan = await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('klendar.altaBorrador.')).sort());
+    ok(await p.locator('#altaBorrador').count() === 0, 'B-8: el alta caducada no se ofrece');
+    ok(JSON.stringify(quedan) === JSON.stringify([`klendar.altaBorrador.${OTRA_BIEN}`]),
+      `B-8: la caducada (suya y de otra cuenta) fuera del navegador; la de hace 29 días se queda (${quedan.join(', ')})`);
+    ok(!errores.length, `B-8 sin errores (${errores.join(' | ')})`);
     await ctx.close();
   }
 } finally {

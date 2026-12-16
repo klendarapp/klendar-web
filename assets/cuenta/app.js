@@ -1391,7 +1391,7 @@ const VALIDA = {
     if (!v || v < `${new Date().getFullYear() - 110}-01-01` || v > hoyISO()) return t('Revisa la fecha');
     return edadDe(v) < 18 ? (EN ? 'You need to be at least 18 to use Klendar' : 'Necesitas tener al menos 18 años para usar Klendar') : null;
   },
-  terminos: (v) => (v ? null : t('Tienes que aceptar los términos y la política de privacidad.')),
+  terminos: (v) => (v ? null : t('Tienes que aceptar los términos de uso.')),
   // El nombre (A-175, como AuthForm.displayName de la app): sin «@» (la base
   // lo quitaba sin decir nada) y con el tope de 40 contado igual que la app y
   // la base, por letras que se ven (un emoji es una), y 100 puntos de código
@@ -1554,7 +1554,7 @@ function activaNacimiento(el) {
 // la app las aplica al entrar; en la web no se recoge nada.
 const casillaTerminos = ({ estadisticas = false } = {}) => `<label class="check"><input type="checkbox" name="terms" required>
   <span>${esc(t('He leído y acepto los'))} <a href="${I18N.web('/terminos', '/en/terms')}" target="_blank">${esc(t('Términos de uso'))}</a>
-    ${esc(t('y la'))} <a href="${I18N.web('/privacidad', '/en/privacy')}" target="_blank">${esc(t('Política de privacidad'))}</a></span></label>
+    ${esc(t('y he leído la'))} <a href="${I18N.web('/privacidad', '/en/privacy')}" target="_blank">${esc(t('Política de privacidad'))}</a></span></label>
   <label class="check"><input type="checkbox" name="marketing">
   <span>${esc(t('Quiero recibir novedades de Klendar por correo (opcional).'))}</span></label>${estadisticas ? `
   <label class="check"><input type="checkbox" name="estadisticas">
@@ -2207,7 +2207,7 @@ RUTAS.registro = async (_p, params) => {
       <label>${esc(t('Contraseña'))}${campoClave('password', t('Contraseña'), 'new-password')}
         <small>${esc(t('Mínimo 8 caracteres'))}</small></label>
       <label>${esc(t('Fecha de nacimiento'))}${campoNacimiento()}
-        <small>${esc(t('Para comprobar que tienes 18 años o más. Si un favorito tiene regalo de cumpleaños, te llega ese día.'))}</small></label>
+        <small>${esc(t('Para comprobar que tienes 18 años o más. Si quieres, más adelante te preguntamos si te avisamos del regalo de cumpleaños de tus favoritos.'))}</small></label>
       ${casillaTerminos({ estadisticas: true })}
       <p id="err" class="err" role="alert"></p>
       ${HUECO_CAPTCHA}

@@ -44,8 +44,19 @@
    * los sorteos), al cambiar de proyecto. */
   // `klendar.puerta.`: la copia de la lista de la puerta de cada local (A-44).
   // `klendar.medias.`: el borrador a medias de «Publicar algo» (panel, R1 · A-157 · C84).
-  var PREFIJOS = ['klendar.cola.', 'klendar.codigos.', 'klendar.herr.', 'klendar.puerta.', 'klendar.medias.'];
-  var LOCALES = ['klendar.biz', 'klendar.gustos', 'klendar.busquedas', 'klendar.vuelta'];
+  // `klendar.fechasPendientes.`: las «Otras fechas» que faltan por crear de una
+  // publicación (panel, A79). Limpieza RG (16-12, revisión legal M-4): cookies
+  // dice que lo del panel se borra al salir, y esta, `klendar.aforo.pendiente`
+  // (los toques de la puerta sin enviar, A51) y `klendar_cuenta_completa` (el
+  // id de la cuenta que este navegador ya vio completa, A-07) se quedaban.
+  // `klendar.panel.vista` (tarjetas o lista) se queda: en cookies es una
+  // preferencia «hasta que lo cambies». `klendar.primer_codigo.<id>` también:
+  // la frase de «Tu primer código» sale una vez por persona en este navegador
+  // y no está entre lo que cookies dice que se borra al salir.
+  var PREFIJOS = ['klendar.cola.', 'klendar.codigos.', 'klendar.herr.', 'klendar.puerta.', 'klendar.medias.',
+    'klendar.fechasPendientes.'];
+  var LOCALES = ['klendar.biz', 'klendar.gustos', 'klendar.busquedas', 'klendar.vuelta', 'klendar.aforo.pendiente',
+    'klendar_cuenta_completa'];
   var DE_SESION = ['klendar.intencion', 'klendar.contacto', 'klendar.preguntas', 'klendar.grupos.elegidos'];
   /** Lo validado sin conexión que aún no se ha mandado no se tira al salir
    * (revisión 3-12, A59): se guarda aparte a nombre de quien lo escaneó
@@ -76,11 +87,15 @@
   function olvida(deProyecto) {
     aparcaColas();
     try {
-      for (var i = localStorage.length - 1; i >= 0; i--) {
+      // Primero la lista y luego se borra: al quitar una clave, Chromium puede
+      // reordenar las demás y recorrerlas mientras se borra se saltaba alguna
+      // (limpieza RG, 16-12: se quedaba `klendar.fechasPendientes.…`).
+      var quitar = [];
+      for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
-        if (k && PREFIJOS.some(function (p) { return k.indexOf(p) === 0; })) localStorage.removeItem(k);
+        if (k && PREFIJOS.some(function (p) { return k.indexOf(p) === 0; })) quitar.push(k);
       }
-      LOCALES.forEach(function (k) { localStorage.removeItem(k); });
+      quitar.concat(LOCALES).forEach(function (k) { localStorage.removeItem(k); });
     } catch (e) { /* sin almacenamiento */ }
     try {
       DE_SESION.concat(deProyecto ? ['klendar.sorteosWeb', 'klendar.ciudades'] : [])

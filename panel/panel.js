@@ -1347,15 +1347,23 @@ function olvidaColas() {
   // (revisión 3-12, A59; assets/cabecera-yo.js).
   window.KL_YO?.aparcaColas?.();
   try {
-    for (let i = localStorage.length - 1; i >= 0; i--) {
-      const k = localStorage.key(i);
+    // La lista primero (al borrar, Chromium puede reordenar las claves y se
+    // saltaba alguna; limpieza RG, 16-12).
+    const claves = [];
+    for (let i = 0; i < localStorage.length; i++) claves.push(localStorage.key(i));
+    for (const k of claves) {
       if (k && k.startsWith('klendar.cola.')) localStorage.removeItem(k);
       // El borrador a medias de «Publicar algo» (R1 · A-157 · C84): aquí
       // también, por si cabecera-yo.js viene de la caché sin ese prefijo.
       else if (k && k.startsWith('klendar.medias.')) localStorage.removeItem(k);
+      // Las «Otras fechas» por crear (A79): igual (limpieza RG, M-4).
+      else if (k && k.startsWith('klendar.fechasPendientes.')) localStorage.removeItem(k);
     }
-    // Qué negocio llevabas: tampoco se queda para quien entre después.
+    // Qué negocio llevabas: tampoco se queda para quien entre después. Ni los
+    // toques de la puerta sin enviar ni la marca de cuenta completa (M-4).
     localStorage.removeItem('klendar.biz');
+    localStorage.removeItem('klendar.aforo.pendiente');
+    localStorage.removeItem('klendar_cuenta_completa');
   } catch { /* sin permisos */ }
   // Y todo lo demás de la persona (assets/cabecera-yo.js: lo último de las
   // herramientas, los códigos sin conexión, los gustos…). Iván, 2-12.

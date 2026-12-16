@@ -48,9 +48,19 @@ const DE_LA_CUENTA = {
   'klendar.busquedas': '["sushi"]',
   // Caducada (si no, «Tu cuenta» iría allí al abrir).
   'klendar.vuelta': JSON.stringify({ r: 'cuenta:codigos', t: 1 }),
+  // Limpieza RG (16-12, revisión legal M-4): lo que cookies dice que se borra
+  // al salir y se quedaba.
+  'klendar.fechasPendientes.o1': '[]',
+  'klendar.aforo.pendiente': '{}',
+  klendar_cuenta_completa: U,
 };
 // Lo del navegador: se queda al salir.
-const DEL_NAVEGADOR = { 'klendar.filtros': '{"radio":3000}', 'klendar.vistos': '[]' };
+// `klendar.panel.vista` es una preferencia «hasta que lo cambies» (cookies) y
+// «Tu primer código» sale una vez por persona en este navegador (M-4, 16-12).
+const DEL_NAVEGADOR = {
+  'klendar.filtros': '{"radio":3000}', 'klendar.vistos': '[]', 'klendar.panel.vista': 'lista',
+  [`klendar.primer_codigo.${U}`]: '1',
+};
 
 // Cómo está la cabecera justo después de cabecera-yo.js (antes del primer
 // pintado) y el desplazamiento de maquetación de toda la carga.

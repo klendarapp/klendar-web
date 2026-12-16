@@ -1062,15 +1062,35 @@ const altaConAlgo = () => !!ALTA && JSON.stringify(ALTA) !== JSON.stringify(alta
  * entidad, no (hay que volver a subirlo). Como la app (`RegisterDraftStore`).
  * Sin [guardar], lo lee; con null, lo borra. */
 const ALTA_BORRADOR_DIAS = 30;
+/** Los de otras cuentas de este navegador que ya han caducado, también fuera
+ * (el de [propia] lo mira `altaBorrador`). */
+function altaBorradoresViejos(propia) {
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const k = localStorage.key(i);
+    if (!k || k === propia || !k.startsWith('klendar.altaBorrador.')) continue;
+    let at = 0;
+    try { at = Number(JSON.parse(localStorage.getItem(k) || 'null')?.at) || 0; } catch { at = 0; }
+    if (!(Date.now() - at <= ALTA_BORRADOR_DIAS * 864e5)) localStorage.removeItem(k);
+  }
+}
 function altaBorrador(guardar) {
   if (!ME?.id) return null;
   const k = `klendar.altaBorrador.${ME.id}`;
   try {
     if (guardar === undefined) {
-      const b = JSON.parse(localStorage.getItem(k) || 'null');
-      return b && b.at && Date.now() - b.at <= ALTA_BORRADOR_DIAS * 864e5 && b.datos ? b : null;
+      altaBorradoresViejos(k);
+      const crudo = localStorage.getItem(k);
+      if (crudo === null) return null;
+      let b = null;
+      try { b = JSON.parse(crudo); } catch { b = null; }
+      if (b && b.at && Date.now() - b.at <= ALTA_BORRADOR_DIAS * 864e5 && b.datos) return b;
+      // Caducado (30 días, como dice cookies) o roto: fuera del navegador, no
+      // solo sin usar (limpieza RG, revisión legal B-8).
+      localStorage.removeItem(k);
+      return null;
     }
-    localStorage.setItem(k, JSON.stringify(guardar));
+    if (guardar === null) localStorage.removeItem(k);
+    else localStorage.setItem(k, JSON.stringify(guardar));
   } catch { /* sin almacenamiento: como antes */ }
   return null;
 }
