@@ -9404,7 +9404,7 @@ PAGES.mensajes = async (v) => {
 
   v.innerHTML = `
     <div class="page-head"><h1>Avisar a mis clientes</h1></div>
-    ${helpBox('¿Cómo funciona?', '<p>Un mensaje corto que llega como notificación a quien tiene tu negocio en favoritos. Uno por semana.</p>')}
+    ${helpBox('¿Cómo funciona?', '<p>Un mensaje corto que llega como notificación a quien tiene tu negocio en favoritos (no a quien solo ha canjeado algo). Uno por semana.</p>')}
     <div style="max-width:820px;margin:0 0 18px">${estado}</div>
     <div id="msgHecho" style="max-width:820px" aria-live="polite"></div>
     <form id="f" class="form" novalidate>
@@ -9418,7 +9418,7 @@ PAGES.mensajes = async (v) => {
         <option value="">Ninguna</option>
         ${offers.map((o) => `<option value="${esc(o.id)}">${esc(o.title)} · ${esc(I18N.t(LABELS[o.kind] || ''))}${o.starts_at ? ` · ${esc(fmtDate(o.starts_at))}` : ''}</option>`).join('')}
       </select></label>
-      <label class="f full" style="grid-template-columns:auto 1fr;align-items:center"><input type="checkbox" name="clientes"><span>Enviarlo también a quien tiene sellos en tus tarjetas</span></label>
+      <label class="f full" style="grid-template-columns:auto 1fr;align-items:center"${Number(info.with_customers) > Number(info.favorites) ? '' : ' hidden'}><input type="checkbox" name="clientes"><span>Enviarlo también a quien tiene sellos en tus tarjetas</span></label>
       <p class="full" style="margin:0"><b id="recuento"></b></p>
       <p class="hint full">Respetamos las horas de silencio de cada persona y a quien ha apagado estos mensajes.</p>
       <div class="full"><button class="btn primary" type="submit" ${info.can_send ? '' : 'disabled'}>Vista previa</button></div>
@@ -9438,6 +9438,8 @@ PAGES.mensajes = async (v) => {
     </div>`;
 
   const f = $('#f', v);
+  // C73 (R1): «también a quien tiene sellos» solo sale si añade a alguien
+  // (sin tarjetas de sellos, no). Y la ayuda dice que no llega a quien solo canjeó.
   // Cuántos lo recibirían: solo favoritos o también clientes (todas las
   // cuentas son de mayores: Edad 18, 9-12).
   const cuantos = () => Number(f.elements.clientes.checked ? info.with_customers : info.favorites) || 0;

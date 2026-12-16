@@ -185,6 +185,8 @@ function afdLineas(st) {
       : bi(`Marcado a mano: ${nivel}`, `Set by hand: ${nivel}`);
     volver = true;
   } else if (st.shown_level) ficha = bi(`En tu ficha: ${afdNivel(st.shown_level)}`, `On your page: ${afdNivel(st.shown_level)}`);
+  // C76 (R1): ya contó hoy, pero hace más de 2 h (la ficha deja de enseñarlo).
+  else if ((Number(st.people) || 0) > 0 || Number(st.tonight?.peak) > 0) ficha = bi('Hace más de 2 h que no cuentas: tu ficha ya no dice si hay sitio.', 'You haven’t counted for over 2 h: your page no longer says if there’s room.');
   else ficha = bi('Aún no has contado hoy: tu ficha no dice nada.', 'You haven’t counted today: your page says nothing.');
   lineas.push(`<p class="afd-linea afd-ficha"><span>${esc(ficha)}</span>${volver
     ? ` <button type="button" class="linkbtn" id="afdVolver">${esc(bi('Volver al contador', 'Back to the counter'))}</button>` : ''}</p>`);

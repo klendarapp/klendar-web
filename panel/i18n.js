@@ -1258,7 +1258,7 @@ const I18N = makeI18N({
     "Solo la ven ellos. Si a otra persona le llega el enlace, la ficha dice que es exclusiva y cómo conseguirla, sin enseñar el beneficio.": "Only they can see it. If someone else gets the link, the page says it's exclusive and how to get it, without showing the offer.",
     "Para favoritos": "For favourites",
     "Para clientes": "For customers",
-    "Un mensaje corto que llega como notificación a quien tiene tu negocio en favoritos. Uno por semana.": "A short message that arrives as a notification for people who have your business in their favourites. One a week.",
+    "Un mensaje corto que llega como notificación a quien tiene tu negocio en favoritos (no a quien solo ha canjeado algo). Uno por semana.": "A short message that arrives as a notification for people who have your business in their favourites (not people who have only redeemed something). One a week.",
     "Puedes enviar uno esta semana.": "You can send one this week.",
     "Tu negocio tiene que estar verificado para enviar mensajes.": "Your business needs to be verified to send messages.",
     "Solo el propietario o un encargado pueden enviar mensajes.": "Only the owner or a manager can send messages.",
