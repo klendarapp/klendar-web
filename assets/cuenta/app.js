@@ -1307,6 +1307,8 @@ RUTAS[''] = async () => {
       </a>
       ${fila({ href: '/cuenta/amigos', icono: 'group', titulo: t('Amigos'), detalle: t('Tu lista, tu enlace y tu QR') })}
       ${fila({ href: '/cuenta/resenas', icono: 'description', titulo: t('Tus reseñas'), detalle: t('Para cambiarlas o borrarlas') })}
+      ${/* C130 (R1): tus peticiones de grupo, también desde aquí (como la app). */ ''}
+      ${fila({ href: '/cuenta/grupos', icono: 'group_add', titulo: t('Grupos y empresas'), detalle: t('Tus peticiones') })}
     </div>
 
     <div class="lista" id="ahorro-fila" hidden></div>
@@ -2751,7 +2753,7 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
     // C47 (R1): «Añadir a mi calendario» (la suscripción, /cuenta/ajustes/
     // calendario) también desde aquí; antes solo en Ajustes. Como la app.
     pinta(`${cabecera}${planesCalendario({ saved: [...saved, ...savedPast], reds, zona, params, extras })}
-      <p class="acciones"><a class="pill" href="/cuenta/ajustes/calendario">${ic('event_available')} ${esc(t('Añadir a mi calendario'))}</a></p>`);
+      <p class="acciones"><a class="pill" href="/cuenta/ajustes/calendario">${esc(t('Añadir a mi calendario'))}</a></p>`);
     window.KL_MES.monta(view.querySelector('[data-mes-cab]'));
     // Tras ‹ › con el teclado, el foco en la misma flecha (B8).
     window.KL_MES.diaFoco();
