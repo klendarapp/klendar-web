@@ -6,12 +6,15 @@
 //     el local»; al tocarlo, sale el formulario de coger número.
 //  2. Se salió, con la cola llena: solo «Ver el local».
 //  3. No vino: solo «Ver el local» (en la puerta, pregunta).
-//  4. Sin errores JS.
+//  4. C56 (panel): el tope cuenta personas: «13 personas de 20 en la cola» y
+//     «Llena» (con su explicación) cuando ya no cabe nadie; «Abierta» si cabe;
+//     sin tope, sin la línea.
+//  5. Sin errores JS.
 //
 //   PW=<ruta a playwright> node tools/r1_cola_check.mjs
 import { playwright } from './_supabase_simulado.mjs';
 import { webConDatos } from './_web_con_datos.mjs';
-import { conSesion } from './_panel_simulado.mjs';
+import { conSesion, rpcs } from './_panel_simulado.mjs';
 
 const { chromium } = playwright();
 let fallos = 0;
@@ -54,6 +57,37 @@ async function abre(info) {
   const { ctx, p } = await abre(cola('no_show'));
   ok(await p.locator('#cola-otro').count() === 0, 'no vino: sin «Coger otro número»');
   await ctx.close();
+}
+// ── C56: el panel de la cola ───────────────────────────────────────────────
+const entrada = (i, estado, gente) => ({ id: `e${i}`, number: i, status: estado, party_size: gente, name: `P${i}`, guest: false,
+  joined_at: new Date().toISOString(), call_deadline: null });
+async function panel(cola) {
+  const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+  await web.conDatos(ctx);
+  await conSesion(ctx, { ...rpcs('owner'), business_queue: { ok: true, can_manage: true, code: 'ABCDEFGHIJKLMNOP', max_people: 20, call_minutes: 5,
+    join_from_profile: false, contact: false, now: new Date().toISOString(), queue: cola } });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errores.push(String(e)));
+  await p.goto(`${web.BASE}/panel/cola`, { waitUntil: 'networkidle' });
+  await p.waitForSelector('.cola-cifras', { timeout: 15000 });
+  const r = { tag: (await p.locator('.page-head .tag').innerText()).trim(), txt: await p.locator('.cola-cifras').innerText() };
+  await ctx.close();
+  return r;
+}
+{
+  const r = await panel({ id: 'q1', status: 'open', max_people: 20, call_minutes: 5, waiting: 3, served: 1,
+    entries: [entrada(1, 'called', 4), entrada(2, 'waiting', 8), entrada(3, 'waiting', 5), entrada(4, 'waiting', 3), entrada(5, 'served', 2)] });
+  ok(r.tag === 'Llena' && /20 personas de 20 en la cola/.test(r.txt) && /Nadie más cabe/.test(r.txt), 'panel: 20 de 20 personas, «Llena» y por qué', JSON.stringify(r));
+}
+{
+  const r = await panel({ id: 'q1', status: 'open', max_people: 20, call_minutes: 5, waiting: 2, served: 0,
+    entries: [entrada(1, 'waiting', 6), entrada(2, 'waiting', 7)] });
+  ok(r.tag === 'Abierta' && /13 personas de 20 en la cola/.test(r.txt) && !/Nadie más cabe/.test(r.txt), 'panel: 13 de 20, «Abierta»', JSON.stringify(r));
+}
+{
+  const r = await panel({ id: 'q1', status: 'open', max_people: 20, call_minutes: 5, unlimited_people: true, waiting: 1, served: 0,
+    entries: [entrada(1, 'waiting', 30)] });
+  ok(r.tag === 'Abierta' && !/personas de/.test(r.txt), 'panel: sin tope, sin la línea ni «Llena»', JSON.stringify(r));
 }
 ok(!errores.length, 'sin errores JS', errores.join(' | '));
 await nav.close();

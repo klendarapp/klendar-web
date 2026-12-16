@@ -146,6 +146,12 @@ PAGES.cola = async (v) => {
     const esperan = es.filter((e) => e.status === 'waiting');
     const hechos = es.filter((e) => e.status !== 'called' && e.status !== 'waiting');
     const abierta = q.status === 'open';
+    // C56 (R1): el tope cuenta personas (cuántos son en cada turno), no
+    // turnos: «13 personas de 20 en la cola» y «Llena» cuando ya no cabe
+    // nadie (antes decía «Abierta» y no se entendía por qué no entraba nadie).
+    const tope = !q.unlimited_people && Number(q.max_people) > 0 ? Number(q.max_people) : 0;
+    const personas = [...avisados, ...esperan].reduce((s, e) => s + (Number(e.party_size) || 1), 0);
+    const llena = abierta && tope > 0 && personas >= tope;
     // «Uno cada 0,3 min» avisando seguido no dice nada: desde 1 min (como la app).
     const ritmo = q.pace_minutes != null && Number(q.pace_minutes) >= 1 ? Number(q.pace_minutes).toLocaleString(LOC(), { maximumFractionDigits: 1 }) : null;
     const fila = (e, extra) => `<div class="cola-fila" data-entrada="${esc(e.id)}">
@@ -154,10 +160,13 @@ PAGES.cola = async (v) => {
         ${d.contact ? botonesContacto(e, colaNombre(e)) : ''}
         ${extra}</div>`;
     v.innerHTML = `
-      <div class="page-head"><h1>Cola virtual</h1><span class="tag ${abierta ? 'st-active' : 'dim'}">${esc(I18N.t(abierta ? 'Abierta' : 'Cerrada'))}</span></div>
+      <div class="page-head"><h1>Cola virtual</h1><span class="tag ${llena ? 'st-pending' : abierta ? 'st-active' : 'dim'}">${esc(I18N.t(llena ? 'Llena' : abierta ? 'Abierta' : 'Cerrada'))}</span></div>
       ${q.auto_paused ? `<div class="scan-result warn cola-pausa">${esc(I18N.t('Tres seguidos no han venido: ya no avisamos solos. Toca «Avisar al siguiente» cuando puedas atender.'))}</div>` : ''}
       <div class="card cola-cifras">
         <p class="cola-n">${esc(bi(`${fmtNum(q.waiting)} esperando · ${Number(q.served) === 1 ? '1 atendido' : `${fmtNum(q.served)} atendidos`}`, `${fmtNum(q.waiting)} waiting · ${fmtNum(q.served)} served`))}</p>
+        ${tope ? `<p class="muted">${esc(bi(personas === 1 ? `1 persona de ${fmtNum(tope)} en la cola` : `${fmtNum(personas)} personas de ${fmtNum(tope)} en la cola`,
+    personas === 1 ? `1 person of ${fmtNum(tope)} in the queue` : `${fmtNum(personas)} people of ${fmtNum(tope)} in the queue`))}</p>` : ''}
+        ${llena ? `<p class="muted">${esc(I18N.t('Nadie más cabe hasta que avises o atiendas a alguien, o subas el tope.'))}</p>` : ''}
         ${ritmo ? `<p class="muted">${esc(bi(`Uno cada ${ritmo} min`, `One every ${ritmo} min`))}</p>` : ''}
         ${!abierta ? `<p class="muted">${esc(I18N.t('No entra nadie más. Los que ya están siguen en su turno.'))}</p>` : ''}
         <button class="btn primary cola-avisar" type="button" data-cola="avisar"${q.waiting ? '' : ' disabled'}>${esc(I18N.t(q.waiting ? 'Avisar al siguiente' : 'No hay nadie esperando'))}</button>

@@ -1799,6 +1799,8 @@ const I18N = makeI18N({
     "Quien llega escanea el cartel de la puerta, coge número y le avisamos en el móvil cuando le toca. Tú solo tocas «Avisar al siguiente».": "People scan the poster on the door when they arrive, get a number and we let them know on their phone when it's their turn. You just tap “Call the next one”.",
     "Abrir la cola de hoy": "Open today's queue",
     "Abierta": "Open",
+    "Llena": "Full",
+    "Nadie más cabe hasta que avises o atiendas a alguien, o subas el tope.": "Nobody else fits until you call or serve someone, or raise the limit.",
     "Cerrada": "Closed",
     "Tres seguidos no han venido: ya no avisamos solos. Toca «Avisar al siguiente» cuando puedas atender.": "Three in a row didn't come: we've stopped calling people automatically. Tap “Call the next one” when you're ready.",
     "No entra nadie más. Los que ya están siguen en su turno.": "Nobody else can join. Those already in keep their turn.",
