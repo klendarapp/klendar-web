@@ -692,6 +692,10 @@ async function faltaConsentimiento() {
         proxima: c.terms_next && typeof c.terms_next === 'object' && c.terms_next.version ? c.terms_next : null,
         ok: Boolean(c.terms_accepted_at) && c.terms_outdated !== true,
         fecha: c.has_birth_date !== false,
+        // Cuenta de antes del 11-12 sin fecha: el día en que se borrará si no
+        // la pone (Avisos7 · M1, `birth_date_deadline`). Sin la migración, o
+        // si ya la tiene o no le toca (tiene un negocio), no llega: null.
+        plazo: c.has_birth_date === false && typeof c.birth_date_deadline === 'string' ? c.birth_date_deadline : null,
         // Ya los aceptó una vez: lo que falta es aceptar la versión nueva.
         nueva: Boolean(c.terms_accepted_at) && c.terms_outdated === true,
         vigente: c.terms_current || null,

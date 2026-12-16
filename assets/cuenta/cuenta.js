@@ -3555,6 +3555,8 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
       <p class="muted">${esc(t(pideFecha
         ? 'Para usar Klendar hay que tener 18 años o más y aceptar los términos. Solo te lo preguntamos una vez.'
         : 'Para seguir usando Klendar, acepta los términos y la política de privacidad. Solo te lo preguntamos una vez.'))}</p>
+      ${pideFecha && CONSENTIMIENTO.plazo ? `<p id="plazo-fecha"><strong>${esc(t('Si no la pones antes del {fecha}, borraremos tu cuenta y no se podrá recuperar.')
+        .replace('{fecha}', fecha(CONSENTIMIENTO.plazo, { day: 'numeric', month: 'long', year: 'numeric' })))}</strong></p>` : ''}
       ${CONSENTIMIENTO.nueva && CONSENTIMIENTO.cambios ? `<h2>${esc(t('Qué cambia'))}</h2><p>${esc(CONSENTIMIENTO.cambios)}</p>` : ''}
       <form id="f" class="formu" novalidate>
         ${pideFecha ? `<label>${esc(t('Fecha de nacimiento'))}${campoNacimiento()}</label>` : ''}
