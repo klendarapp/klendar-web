@@ -183,6 +183,8 @@ async function panelCerrado(nav, nombre, t, vp) {
   await p.screenshot({ path: `${OUT}/web-panel-estaba-cerrado-${nombre}-${t}.png`, fullPage: true });
   await p.click('#cerrPuntual');
   await p.waitForTimeout(600);
+  // C106 (R1): dice qué hacer la próxima vez.
+  ok(/La próxima vez que cierres un día suelto, márcalo aquí/.test(await p.locator('body').innerText()), `${nombre}/${t} panel Estaba cerrado: «Era un cierre puntual» explica lo de «Días cerrados»`);
   ok(estado.llamadas.some(([fn]) => fn === 'confirm_business_hours') && /\/panel\/cerrados/.test(p.url()), `${nombre}/${t} panel Estaba cerrado: «Era un cierre puntual» confirma y abre «Días cerrados»`);
   ok(errores.length === 0, `${nombre}/${t} panel Estaba cerrado sin errores JS ${errores.join(' | ')}`);
   await ctx.close();

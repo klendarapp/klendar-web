@@ -4120,6 +4120,7 @@ KL_DIC('it', {
   "Tu ficha, las publicaciones con sus cifras, las cifras por meses, las tarjetas de sellos, los mensajes que has enviado, las reseñas y los pagos desde que eres el propietario. Incluye los nombres de clientes que ya ves en el panel, pero no sus correos ni teléfonos. En JSON va todo; en CSV, las publicaciones para abrirlas en una hoja de cálculo.": "La tua scheda, le pubblicazioni con i loro numeri, i numeri mensili, le tessere timbri, i messaggi che hai inviato, le recensioni e i pagamenti da quando sei il titolare. Include i nomi dei clienti che vedi già nel pannello, ma non le loro email né i loro telefoni. Nel JSON c’è tutto; nel CSV, le pubblicazioni da aprire in un foglio di calcolo.",
   "Tu horario no tiene horas hoy: el menú se publica igual, pero la ficha dice «Cerrado».": "Il tuo orario non ha ore per oggi: il menù si pubblica comunque, ma la scheda dice «Chiuso».",
   "Tu horario no tiene horas hoy: se publica igual, pero la ficha dice «Cerrado».": "Il tuo orario non ha ore per oggi: si pubblica comunque, ma la scheda dice «Chiuso».",
+  "Tu horario sigue igual. La próxima vez que cierres un día suelto, márcalo aquí, en «Días cerrados».": "Il tuo orario resta uguale. La prossima volta che chiudi un solo giorno, segnalo qui, in «Giorni di chiusura».",
   "Tu local": "Il tuo locale",
   "Tu local es +{age}: vale para todas tus publicaciones.": "Il tuo locale è +{age}: vale per tutte le tue pubblicazioni.",
   "Tu local está en pausa: no entran pedidos nuevos.": "Il tuo locale è in pausa: non entrano nuovi ordini.",

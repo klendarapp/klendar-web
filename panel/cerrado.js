@@ -47,7 +47,10 @@ PAGES['estaba-cerrado'] = async (v) => {
   if (b) b.onclick = () => enBoton(b, async () => {
     try {
       await rpc('confirm_business_hours', { p_business: BIZ.id });
-      toast(bi('Horario revisado', 'Opening hours checked'));
+      // C106 (R1): qué se espera la próxima vez (antes solo «Horario
+      // revisado» y se abría «Días cerrados» sin explicar). Como la app.
+      toast(bi('Tu horario sigue igual. La próxima vez que cierres un día suelto, márcalo aquí, en «Días cerrados».',
+        'Your opening hours stay the same. Next time you close for a single day, mark it here in “Closed days”.'));
       go('/panel/cerrados');
     } catch (e) { toast(friendly(e.message), true); }
   });
