@@ -193,6 +193,17 @@ try {
         await web.conDatos(ctx);
         if (zona === 'panel') { await conSesion(ctx, rpcs('owner')); await realtimeMudo(ctx); }
         if (zona === 'cuenta') await conSesionCuenta(ctx);
+        // La cuenta en el idioma de esta vuelta: con «es» en la cuenta y «de» en
+        // el navegador, «Tu cuenta» se pone en el de la cuenta y recarga, y el
+        // initScript de abajo vuelve a poner «de»: recargaba sin parar y la
+        // comprobación fallaba a ratos («Execution context was destroyed»).
+        if (zona === 'cuenta' && lang !== 'es') {
+          await ctx.route('**/rest/v1/profiles**', (route) => {
+            const uno = /vnd\.pgrst\.object/.test(route.request().headers().accept || '');
+            const fila = { id: '0e7717e0-0000-4000-8000-0000000c0e22', display_name: 'Lucía', locale: lang, birth_date: null, avatar_url: null, phone: null, marketing_consent: false, analytics_consent: false, share_plans: false };
+            return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(uno ? fila : [fila]) });
+          });
+        }
         // Después de los de la sesión (que ponen «es»): el idioma de esta vuelta.
         await ctx.addInitScript((l) => { try { localStorage.setItem('klendar_lang', l); } catch { /* */ } }, lang);
         const p = await ctx.newPage();
