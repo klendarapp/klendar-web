@@ -48,7 +48,7 @@ for (const [w, h] of [[390, 844], [768, 1024], [1024, 768], [1366, 1024]]) {
   ok(/3 fechas/.test(filas[1]), `${w}: las fechas sueltas, cuántas`, filas[1].replace(/\s+/g, ' '));
   await p.locator('.lqr-fila').first().locator('summary').click();
   const menu = (await p.locator('.lqr-fila').first().locator('.mas-menu').textContent()).replace(/\s+/g, ' ');
-  ok(['Editar', 'Pausar', 'Terminar (no habrá más fechas)', 'Cancelar (también las próximas)'].every((x) => menu.includes(x)), `${w}: Editar · Pausar · Terminar · Cancelar`, menu);
+  ok(['Editar', 'Pausar', 'Dejar de repetir', 'Cancelar las próximas fechas'].every((x) => menu.includes(x)), `${w}: Editar · Pausar · Terminar · Cancelar`, menu);
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${w}: sin desplazamiento de lado`);
   await p.screenshot({ path: `${OUT}/lo_que_se_repite_${w}.png`, fullPage: true });
   ok(!errores.length, `${w}: sin errores`, errores.join(' | '));

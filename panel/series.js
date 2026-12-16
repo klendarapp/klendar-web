@@ -99,16 +99,16 @@ PAGES.series = async (v) => {
     const acciones = puede && activa ? `<details class="mas"><summary class="btn sm ghost">${esc(bi('Más', 'More'))}</summary><div class="mas-menu" role="menu">
         ${editar ? `<a role="menuitem" href="/panel/publicaciones/${esc(editar)}">${esc(bi('Editar', 'Edit'))}</a>` : ''}
         ${r ? `<button type="button" role="menuitem" data-lqr="${r.is_active ? 'pause' : 'resume'}" data-i="${i}">${esc(r.is_active ? bi('Pausar', 'Pause') : bi('Activar', 'Activate'))}</button>` : ''}
-        <button type="button" role="menuitem" data-lqr="end" data-i="${i}">${esc(bi('Terminar (no habrá más fechas)', 'End (no more dates)'))}</button>
-        ${s ? `<button type="button" role="menuitem" data-lqr="cancel" data-i="${i}">${esc(bi('Cancelar (también las próximas)', 'Cancel (the upcoming ones too)'))}</button>
+        <button type="button" role="menuitem" data-lqr="end" data-i="${i}">${esc(bi('Dejar de repetir', 'Stop repeating'))}</button>
+        ${s ? `<button type="button" role="menuitem" data-lqr="cancel" data-i="${i}">${esc(bi('Cancelar las próximas fechas', 'Cancel upcoming dates'))}</button>
         <button type="button" role="menuitem" data-lqr="rename" data-i="${i}">${esc(bi('Cambiar el nombre', 'Rename'))}</button>` : ''}
       </div></details>` : '';
     return `<li class="lqr-fila"><span><b class="title">${esc((s || r).name || (s || r).title || '—')}</b><span class="sub">${esc(datos)}</span></span>${acciones}</li>`;
   };
   v.innerHTML = `
     <div class="page-head"><h1>${esc(bi('Lo que se repite', 'What repeats'))}</h1></div>
-    ${helpBox(bi('¿Cómo funciona?', 'How does it work?'), `<p>${esc(bi('Lo que creas con «¿Se repite?» (cada semana u otras fechas). Quien lo sigue recibe un aviso con cada fecha nueva. Para cambiarlo, «Editar»; para parar, «Pausar» (solo lo de cada semana), «Terminar» (no habrá más fechas) o «Cancelar» (también las próximas).',
-      'What you create with “Does it repeat?” (every week or other dates). Followers get a notification for each new date. To change it, “Edit”; to stop, “Pause” (weekly only), “End” (no more dates) or “Cancel” (the upcoming ones too).'))}</p>`)}
+    ${helpBox(bi('¿Cómo funciona?', 'How does it work?'), `<p>${esc(bi('Lo que creas con «¿Se repite?» (cada semana u otras fechas). Quien lo sigue recibe un aviso con cada fecha nueva. Para cambiarlo, «Editar»; para parar, «Pausar» (solo lo de cada semana), «Dejar de repetir» (no habrá más fechas; las publicadas siguen) o «Cancelar las próximas fechas» (se anulan y se avisa a quien reservó).',
+      'What you create with “Does it repeat?” (every week or other dates). Followers get a notification for each new date. To change it, “Edit”; to stop, “Pause” (weekly only), “Stop repeating” (no more dates; the posted ones stay) or “Cancel upcoming dates” (they’re cancelled and people with a booking are notified).'))}</p>`)}
     ${filas.length ? `<div class="card"><ul class="lqr-lista">${filas.map(fila).join('')}</ul></div>`
     // Vacío: el estado vacío común (§4zzz-vacios); se repite desde el formulario.
     : vacioEditor({
@@ -146,8 +146,8 @@ PAGES.series = async (v) => {
             : bi(`No habrá más fechas; las que ya están publicadas siguen en pie.${n ? ` ${n === 1 ? 'La persona que la sigue recibirá' : `Las ${n} personas que la siguen recibirán`} un aviso.` : ''}`,
               `There won't be any more dates; the ones already posted still go ahead.${n ? ` ${n === 1 ? 'The person following it' : `The ${n} people following it`} will be notified.` : ''}`);
           const regla = r && s ? ` ${bi('También deja de salir sola cada semana.', 'It also stops going out by itself every week.')}` : '';
-          if (!await confirmDlg(cancelar ? bi(`¿Cancelar «${nombre}»?`, `Cancel “${nombre}”?`) : bi(`¿Terminar «${nombre}»?`, `End “${nombre}”?`),
-            esc(texto + regla), { danger: true, submit: cancelar ? bi('Cancelar', 'Cancel') : bi('Terminar', 'End') })) return;
+          if (!await confirmDlg(cancelar ? bi(`¿Cancelar las próximas fechas de «${nombre}»?`, `Cancel the upcoming dates of “${nombre}”?`) : bi(`¿Dejar de repetir «${nombre}»?`, `Stop repeating “${nombre}”?`),
+            esc(texto + regla), { danger: true, submit: cancelar ? bi('Cancelar las próximas', 'Cancel upcoming') : bi('Dejar de repetir', 'Stop repeating') })) return;
           if (s) await rpcSerie('end_offer_series', { p_series: s.id, p_cancel: cancelar });
           else await rpc('delete_offer_rule', { p_id: r.id });
           toast(cancelar ? bi('Cancelada', 'Cancelled') : bi('Terminada', 'Ended'));
