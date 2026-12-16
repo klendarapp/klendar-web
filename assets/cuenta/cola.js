@@ -190,6 +190,9 @@ RUTAS.cola = async ([code]) => {
   let party = 1;
   let firma = '';
   let mirando = false;
+  // «Coger otro número» tras «Atendido» o «Salir» (C55, R1; como la app):
+  // se enseña otra vez el formulario de coger número.
+  let otro = false;
   // «Teléfono (opcional)», con `app_config.contact_details` (como la app):
   // lo escrito se queda aquí para que un repintado no lo borre.
   const contactoYo = YO ? await miContacto() : { enabled: false, phone: null };
@@ -220,6 +223,8 @@ RUTAS.cola = async ([code]) => {
     const b = d.business || {};
     const q = d.queue;
     const me = d.me;
+    // Con un turno nuevo en marcha, «Coger otro número» ya se usó.
+    if (me && ['waiting', 'called'].includes(me.status)) otro = false;
     document.title = `${me?.status === 'called' ? `${t('¡Te toca!')} · ` : ''}${t('Cola virtual')} · Klendar`;
     // El cartel es bueno, pero el local ahora no sale (bloqueado por el pago,
     // sin verificar o cerrado): no es que el cartel no funcione.
@@ -318,7 +323,8 @@ RUTAS.cola = async ([code]) => {
       };
       return;
     }
-    if (me) {
+    const puedeOtro = Boolean(q && q.status === 'open' && !q.full);
+    if (me && !(otro && puedeOtro)) {
       // Ya ha pasado: atendido, no vino, se salió o se le quitó.
       const fin = {
         served: ['', 'Ya te han atendido', '¡Que lo disfrutes!'],
@@ -326,10 +332,17 @@ RUTAS.cola = async ([code]) => {
         left: ['logout', 'Saliste de la cola', 'Si ha sido sin querer, pregunta en la puerta: pueden apuntarte.'],
         removed: ['block', 'Ya no estás en la cola', 'El local te ha quitado de la cola. Si es un error, pregunta en la puerta.'],
       }[me.status] || ['block', 'Ya no estás en la cola', 'El local te ha quitado de la cola. Si es un error, pregunta en la puerta.'];
+      // Atendido o se salió, con la cola abierta y con sitio: «Coger otro
+      // número» (como la app). No vino o se le quitó: solo «Ver el local».
+      const otroSi = puedeOtro && ['served', 'left'].includes(me.status);
       pinta(pantallaVacia({
         icono: fin[0], h: 'h1', titulo: t(fin[1]), texto: t(fin[2]),
-        botones: `<a class="pill accent" href="${esc(colaFicha(b))}">${esc(t('Ver el local'))}</a>`,
+        botones: otroSi
+          ? `<button type="button" class="pill accent" id="cola-otro">${esc(t('Coger otro número'))}</button> <a class="pill" href="${esc(colaFicha(b))}">${esc(t('Ver el local'))}</a>`
+          : `<a class="pill accent" href="${esc(colaFicha(b))}">${esc(t('Ver el local'))}</a>`,
       }).replace('<section class="vacio">', `<section class="vacio"><p class="cola-kicker">${esc(b.name || '')} · ${esc(colaNumero(me.number))}</p>`));
+      const bOtro = $('#cola-otro');
+      if (bOtro) bOtro.onclick = () => { otro = true; pintaCola(d); I18N.translate(view); $('#f-cola button[type=submit]')?.focus(); };
       return;
     }
     if (!q && d.ended_today) {

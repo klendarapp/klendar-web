@@ -4543,9 +4543,11 @@ RUTAS.tarjetas = async (_partes, params = new URLSearchParams()) => {
   const hechos = bonos.filter((b) => b.state !== 'active');
   const camara = Boolean(navigator.mediaDevices?.getUserMedia);
   const filaHecho = (b) => quitable(bonoFila(b), b.id, quitar);
+  // C62 (R1): arriba, qué QR toca (como la app, cardsPassesGuide).
   pinta(`
     <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
     <h1>${esc(t('Tarjetas y bonos'))}</h1>
+    <p class="muted">${esc(t('Para un bono, enseña tu QR de cliente. Para un sello, escanea el QR del local (al canjear, se suma solo).'))}</p>
     <div class="lista">
       ${fila({ href: '/cuenta/qr-cliente', icono: 'qr_code_2', titulo: t('Tu QR de cliente'), detalle: t('Para comprar o usar bonos en el local'), id: 'fila-qr-cliente' })}
     </div>

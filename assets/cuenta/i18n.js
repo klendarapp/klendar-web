@@ -228,6 +228,8 @@ const APP_EN = {
   "Si ha sido sin querer, pregunta en el mostrador.": "If it was a mistake, ask at the counter.",
   // Cuenta y Ajustes en filas (Iván, 30-11): «Tarjetas y bonos», «Lo que sigues», Privacidad y datos.
   "Tarjetas y bonos": "Stamp cards and passes",
+  "Coger otro número": "Get another number",
+  "Para un bono, enseña tu QR de cliente. Para un sello, escanea el QR del local (al canjear, se suma solo).": "For a pass, show your customer QR code. For a stamp, scan the venue’s QR code (when you redeem, it’s added by itself).",
   "Gastados y caducados": "Used up and expired",
   "Aún no tienes bonos. Se compran en el local enseñando tu QR de cliente.": "You don’t have any passes yet. You buy them at the venue by showing your customer QR code.",
   "Lo que sigues": "What you follow",
