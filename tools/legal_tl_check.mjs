@@ -21,6 +21,8 @@
 //
 //   SUPABASE_BLOQUEADO=1 PORT=8871 node tools/serve_dev.mjs &
 //   BASE=http://localhost:8871 PW=<ruta a playwright> OUT=<carpeta> node tools/legal_tl_check.mjs
+// Las baldosas se cuentan en sus grupos: la fila «Lo que más usas» /
+// «Para empezar» (R1, C103) repite algunas arriba, como en la app.
 import { mkdirSync } from 'node:fs';
 import { playwright, REF, SUPA, servidorSeguro } from './_supabase_simulado.mjs';
 import { fechaLegal, soloSinTEXTOS1 } from './_fecha_ia.mjs';
@@ -212,7 +214,7 @@ async function tarjeta(nav, nombre, t, vp) {
     if (!available) {
       ok(await baldosa.count() === 0, `${nombre}/${t} Negocio hasta el 4-11: sin la baldosa «Pedido listo»`);
     } else {
-      ok(await p.locator('[data-neg="orders"][href="/panel/pedidos"]').count() === 1,
+      ok(await p.locator('.neg-grupo:not(.neg-usos) [data-neg="orders"][href="/panel/pedidos"]').count() === 1,
         `${nombre}/${t} Negocio pasado el 4-11: la baldosa «Pedido listo» lleva a activarlo`);
     }
     await p.goto(`${BASE}/panel/pedidos`);

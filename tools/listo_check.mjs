@@ -39,6 +39,8 @@
 //   BASE=http://localhost:8811 PW=<ruta a playwright> OUT=<carpeta> node tools/listo_check.mjs
 // (lo público arranca su propio serve_dev en PUB_PORT, 8812, contra un
 // Supabase de mentira en 8813)
+// Las baldosas se cuentan en sus grupos: la fila «Lo que más usas» /
+// «Para empezar» (R1, C103) repite algunas arriba, como en la app.
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -324,7 +326,7 @@ async function resto(nav, nombre, t, vp) {
   await p.goto(`${BASE}/panel/negocio`);
   await p.waitForSelector('.neg-tiles');
   let txt = await vista(p);
-  ok(/Pedido listo/.test(txt) && await p.locator('[data-neg="orders"][href="/panel/pedidos"]').count() === 1, `${nombre}/${t} Negocio: la baldosa «Pedido listo» lleva a /panel/pedidos`);
+  ok(/Pedido listo/.test(txt) && await p.locator('.neg-grupo:not(.neg-usos) [data-neg="orders"][href="/panel/pedidos"]').count() === 1, `${nombre}/${t} Negocio: la baldosa «Pedido listo» lleva a /panel/pedidos`);
   ok(/Te aviso cuando esté listo/.test(await p.locator('[data-neg="orders"]').getAttribute('aria-label')), `${nombre}/${t} Negocio: el lector oye «Te aviso cuando esté listo»`);
   await p.goto(`${BASE}/panel/hoy`);
   await p.waitForSelector('#listoCaja .fila-inicio');

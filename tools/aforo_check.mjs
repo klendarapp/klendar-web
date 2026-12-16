@@ -33,6 +33,8 @@
 //   BASE=http://localhost:8796 PW=<ruta a playwright> OUT=<carpeta> node tools/aforo_check.mjs
 // (lo público arranca su propio serve_dev en PUB_PORT, 8797, contra un
 // Supabase de mentira en 8798)
+// Las baldosas se cuentan en sus grupos: la fila «Lo que más usas» /
+// «Para empezar» (R1, C103) repite algunas arriba, como en la app.
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -284,7 +286,7 @@ async function ajustes(nav, nombre, t, vp) {
   ok(/\/panel\/aforo$/.test(p.url()) && await p.locator('a[href="/panel/aforo/ajustes"]').count() === 0, `${nombre}/${t} empleado: ve la puerta sin ajustes`);
   await p.goto(`${BASE}/panel/negocio`);
   await p.waitForSelector('.neg-tiles');
-  ok(await p.locator('[data-neg="capacity"][href="/panel/aforo"]').count() === 1, `${nombre}/${t} empleado: la baldosa «Aforo» en Negocio › En el local`);
+  ok(await p.locator('.neg-grupo:not(.neg-usos) [data-neg="capacity"][href="/panel/aforo"]').count() === 1, `${nombre}/${t} empleado: la baldosa «Aforo» en Negocio › En el local`);
   ok(errores.length === 0, `${nombre}/${t} empleado: sin errores de JavaScript (${errores.join(' | ')})`);
   await ctx.close();
 }
@@ -298,7 +300,7 @@ async function resumenYCifras(nav, nombre, t, vp) {
   await p.waitForSelector('.neg-tiles');
   let txt = await vista(p);
   ok(await p.locator('#g-en-el-local [data-neg="capacity"][href="/panel/aforo"]').count() === 1 && /Aforo/.test(txt), `${nombre}/${t} Negocio: la baldosa «Aforo» lleva a la puerta`);
-  ok(await p.locator('[data-neg="venueInfo"][href="/panel/ficha/local"]').count() === 1 && !/tranquilo|animado/i.test(txt), `${nombre}/${t} Negocio: «Tu local» (con «¿Hay sitio ahora?» dentro)`);
+  ok(await p.locator('.neg-grupo:not(.neg-usos) [data-neg="venueInfo"][href="/panel/ficha/local"]').count() === 1 && !/tranquilo|animado/i.test(txt), `${nombre}/${t} Negocio: «Tu local» (con «¿Hay sitio ahora?» dentro)`);
   await p.goto(`${BASE}/panel/hoy`);
   await p.waitForSelector('.fila-inicio');
   await p.waitForTimeout(500);

@@ -43,6 +43,8 @@
 // con BASE usa ese (SUPABASE_BLOQUEADO=1 PORT=… node tools/serve_dev.mjs).
 // La ficha arranca otro en FICHA_PORT, 8796, contra un Supabase de mentira
 // en FALSO_PORT, 8797.
+// Las baldosas se cuentan en sus grupos: la fila «Lo que más usas» /
+// «Para empezar» (R1, C103) repite algunas arriba, como en la app.
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -289,7 +291,7 @@ async function panelBloqueado(nav, nombre, t, vp) {
   await foto('bloqueado-resumen');
   await p.goto(`${BASE}/panel/negocio`, { waitUntil: 'networkidle' });
   await p.waitForSelector('#g-delicado');
-  ok(await p.locator('[data-neg="plan"][href="/panel/plan"]').count() === 1 && await p.locator('[data-descarga]').count() === 2 && await p.locator('#view a[href="/panel/baja"]').count() === 1,
+  ok(await p.locator('.neg-grupo:not(.neg-usos) [data-neg="plan"][href="/panel/plan"]').count() === 1 && await p.locator('[data-descarga]').count() === 2 && await p.locator('#view a[href="/panel/baja"]').count() === 1,
     `${nombre}/${t} bloqueado: en Negocio, «Tu plan», descargar los datos y darse de baja`);
   ok(await p.locator('.aviso-parado').count() === 1, `${nombre}/${t} bloqueado: Negocio con el aviso`);
   await foto('bloqueado-negocio');
@@ -424,7 +426,7 @@ async function panelEncargado(nav, nombre, t, vp) {
     `${nombre}/${t} encargado bloqueado: sin «Pagar»`);
   await p.goto(`${BASE}/panel/negocio`, { waitUntil: 'networkidle' });
   await p.waitForSelector('.neg-tiles');
-  ok(await p.locator('#g-delicado, #view a[href="/panel/baja"]').count() === 0 && await p.locator('[data-neg="plan"]').count() === 1, `${nombre}/${t} encargado bloqueado: Negocio con «Tu plan», sin la baja`);
+  ok(await p.locator('#g-delicado, #view a[href="/panel/baja"]').count() === 0 && await p.locator('.neg-grupo:not(.neg-usos) [data-neg="plan"]').count() === 1, `${nombre}/${t} encargado bloqueado: Negocio con «Tu plan», sin la baja`);
   if (t === 'escritorio') await p.screenshot({ path: `${OUT}/web-bloqueado-encargado-${nombre}-${t}.png`, fullPage: true });
   ok(errores.length === 0, `${nombre}/${t} encargado sin errores JS ${errores.join(' | ')}`);
   await ctx.close();
