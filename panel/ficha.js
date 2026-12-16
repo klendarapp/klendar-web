@@ -37,7 +37,7 @@ const PARTES_FICHA = [
   ['carta', 'Carta'],
   ['que-pedir', 'Qué pedir aquí'],
   ['local', 'Cómo es tu local'],
-  ['klendar', 'Datos para Klendar'],
+  ['klendar', 'NIF o CIF (no se ve en tu ficha)'],
   ['mayores', 'Edad mínima'],
 ];
 // Con «Para ir» (migración 20261293100000 de la app), la «Edad mínima» del
@@ -346,7 +346,7 @@ const enlaceCorto = (u) => {
 };
 const nombreEnlace = (l) => (l.kind === 'other' ? String(l.label || '') : KEn.nombreTipo(l.kind, I18N.lang));
 
-const htmlEnlaces = (lista) => `<h2 class="alta-sub" id="enlacesTit">Reservar y pedir</h2>
+const htmlEnlaces = (lista) => `<h2 class="alta-sub" id="enlacesTit" tabindex="-1">Reservar y pedir</h2>
   <p class="muted" style="margin:0 0 10px">Reservar: TheFork, Booksy, Treatwell, CoverManager, tu web… Pedir a domicilio: Glovo, Just Eat, Uber Eats… Pedir en el local: tu sistema de pedidos desde la mesa o tu app (la carta va aparte, en «Carta»).</p>
   ${lista.length ? `<ul class="enlaces-lista" aria-labelledby="enlacesTit">${lista.map((l, i) => {
     const nombre = nombreEnlace(l);
@@ -942,7 +942,17 @@ async function parteFicha(v, parte, b, cats) {
       $('#cocinaOn', v).onchange = (e) => { cocinaOn = e.target.checked; $('[data-cocina]', v).hidden = !cocinaOn; };
     }
     if (parte === 'fotos') activaFotos(v, est, (sel) => { pinta(sel); });
-    if (parte === 'contacto') activaEnlaces($('[data-enlaces]', v), enlaces);
+    if (parte === 'contacto') {
+      activaEnlaces($('[data-enlaces]', v), enlaces);
+      // C104 (R1): la baldosa «Reservar y pedir» trae `?a=enlaces` y deja la
+      // pantalla en esa parte de «Contacto y redes», con su mismo nombre.
+      if (new URLSearchParams(location.search).get('a') === 'enlaces') {
+        // Al llegar se salta sin animar, cuando ya está todo pintado.
+        const tit = $('#enlacesTit', v);
+        tit?.focus({ preventScroll: true });
+        requestAnimationFrame(() => tit?.scrollIntoView({ block: 'start' }));
+      }
+    }
     if (parte === 'mayores' && b.para_ir) {
       const M = KlendarMarcas.t(I18N.lang);
       const ayudaEdad = () => {
@@ -1147,7 +1157,7 @@ PAGES.alta = async (v, param) => {
     // las fotos (13-11, como la app).
     3: () => `<div class="full"><h2 class="alta-sub">Contacto y redes</h2></div>${htmlContacto(A)}
       ${ME?.email ? `<p class="full" data-mi-correo${A.contact_email.trim() ? ' hidden' : ''} style="margin:-4px 0 0"><button class="btn sm ghost" type="button" data-usar-correo><span>Usar el de tu cuenta <span translate="no">(${esc(ME.email)})</span></span></button></p>` : ''}
-      <div class="full"><h2 class="alta-sub">Datos para Klendar</h2></div>${htmlKlendar(A)}
+      <div class="full"><h2 class="alta-sub">NIF o CIF (no se ve en tu ficha)</h2></div>${htmlKlendar(A)}
       <label class="f full casilla"><input type="checkbox" name="terms" ${A.terms ? 'checked' : ''}>
         <span>Acepto las <a href="${APP_URL}/negocios" target="_blank" rel="noopener">condiciones para negocios</a> *</span></label>
       <div class="full"><h2 class="alta-sub">Fotos</h2><p class="muted" style="margin:0">Opcional: lo puedes completar después desde Tu ficha.</p></div>

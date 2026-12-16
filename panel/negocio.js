@@ -129,7 +129,7 @@ function negHerramientas(c) {
       c.edit && negLleva(c, 'menu', (o) => herrNum(o, 'menu', 'items') > 0 || herrNum(o, 'menu', 'files') > 0)],
     ['highlights', 'tu-ficha', 'star', bi('Qué pedir', 'What to order'), bi('Qué pedir aquí', 'What to order here'), '/panel/ficha/que-pedir', c.edit && c.venue],
     ['venueInfo', 'tu-ficha', 'deck', bi('Tu local', 'Your place'), bi('Cómo es tu local', 'About your place'), '/panel/ficha/local', c.edit && c.venue],
-    ['links', 'tu-ficha', 'link', bi('Reservar y pedir', 'Book and order'), null, '/panel/ficha/contacto', c.edit],
+    ['links', 'tu-ficha', 'link', bi('Reservar y pedir', 'Book and order'), null, '/panel/ficha/contacto?a=enlaces', c.edit],
     ['closures', 'tu-ficha', 'event_busy', bi('Días cerrados', 'Closed days'), null, '/panel/cerrados', c.edit && c.venue],
     ['reviews', 'tu-ficha', 'reviews', bi('Reseñas', 'Reviews'), null, '/panel/resenas', true],
     ['questions', 'tu-ficha', 'contact_support', bi('Preguntas', 'Questions'), null, '/panel/preguntas', true],

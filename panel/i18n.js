@@ -1476,7 +1476,7 @@ const I18N = makeI18N({
     "Dónde está": "Where it is",
     "Horario": "Opening hours",
     "Contacto y redes": "Contact and social media",
-    "Datos para Klendar": "Details for Klendar",
+    "NIF o CIF (no se ve en tu ficha)": "Tax ID (not shown on your page)",
     "Sin horario": "No opening hours",
     "Añadir horario": "Add opening hours",
     "Aún no has puesto tu horario": "You haven’t set your opening hours yet",
