@@ -202,6 +202,7 @@ KL_DIC('gl', {
   "Añadir a favoritos": "Engadir a favoritos",
   "Añadir a favoritos y participar": "Engadir a favoritos e participar",
   "Añadir a Google Wallet": "Engadir a Google Wallet",
+  "Añadir a mi calendario": "Engadir ao meu calendario",
   "Añadir algo para encargar": "Engadir algo para encargar",
   "Añadir amigos": "Engadir amigos",
   "Añadir artista": "Engadir artista",

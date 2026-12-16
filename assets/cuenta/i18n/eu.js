@@ -202,6 +202,7 @@ KL_DIC('eu', {
   "Añadir a favoritos": "Gehitu gogokoetara",
   "Añadir a favoritos y participar": "Gehitu gogokoetara eta hartu parte",
   "Añadir a Google Wallet": "Gehitu Google Wallet-era",
+  "Añadir a mi calendario": "Gehitu nire egutegira",
   "Añadir algo para encargar": "Gehitu enkargatzeko zerbait",
   "Añadir amigos": "Gehitu lagunak",
   "Añadir artista": "Gehitu artista",

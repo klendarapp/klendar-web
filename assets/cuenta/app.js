@@ -2748,7 +2748,10 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
   const cabecera = `<p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
     <div class="pl-titulo"><h1>${esc(t('Tus planes'))}</h1>${vistasPlanes(enCalendario)}</div>`;
   if (enCalendario) {
-    pinta(`${cabecera}${planesCalendario({ saved: [...saved, ...savedPast], reds, zona, params, extras })}`);
+    // C47 (R1): «Añadir a mi calendario» (la suscripción, /cuenta/ajustes/
+    // calendario) también desde aquí; antes solo en Ajustes. Como la app.
+    pinta(`${cabecera}${planesCalendario({ saved: [...saved, ...savedPast], reds, zona, params, extras })}
+      <p class="acciones"><a class="pill" href="/cuenta/ajustes/calendario">${ic('event_available')} ${esc(t('Añadir a mi calendario'))}</a></p>`);
     window.KL_MES.monta(view.querySelector('[data-mes-cab]'));
     // Tras ‹ › con el teclado, el foco en la misma flecha (B8).
     window.KL_MES.diaFoco();

@@ -202,6 +202,7 @@ KL_DIC('fr', {
   "Añadir a favoritos": "Ajouter aux favoris",
   "Añadir a favoritos y participar": "Ajouter aux favoris et participer",
   "Añadir a Google Wallet": "Ajouter à Google Wallet",
+  "Añadir a mi calendario": "Ajouter à mon agenda",
   "Añadir algo para encargar": "Ajouter quelque chose à commander",
   "Añadir amigos": "Ajouter des amis",
   "Añadir artista": "Ajouter un artiste",
