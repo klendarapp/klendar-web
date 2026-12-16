@@ -106,6 +106,16 @@ const redUrl = (red, v) => {
 };
 const redNombre = { instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', x: 'X', twitter: 'X', youtube: 'YouTube' };
 
+/** El número para wa.me (sin «+», los españoles de 9 cifras con el 34), o ''
+ * si es un fijo español (8… o 9…): WhatsApp no lo tendría y llevaría a un chat
+ * que no existe (A19, R1; como `whatsappNumber` de la app). De otros países no
+ * se sabe y se ofrece. */
+export function waNumero(tel) {
+  const d = String(tel || '').replace(/[^0-9+]/g, '').replace(/^\+/, '').replace(/^(\d{9})$/, '34$1');
+  if (!d || /^34[89]\d{8}$/.test(d)) return '';
+  return d;
+}
+
 /** «Cómo llegar» (la ruta hasta el sitio en Google Maps), como el botón de la app. */
 const comoLlegarHref = (lat, lng) => `https://www.google.com/maps/dir/?api=1&destination=${Number(lat)},${Number(lng)}`;
 
@@ -116,7 +126,7 @@ export function toquesContacto(c, lang, { lat = null, lng = null } = {}) {
   const en = enDe(lang);
   const web = seguro(c.website);
   const tel = String(c.phone || '').trim();
-  const wa = tel ? tel.replace(/[^0-9+]/g, '').replace(/^\+/, '').replace(/^(\d{9})$/, '34$1') : '';
+  const wa = waNumero(tel);
   const redes = Object.entries(c.social || {})
     .filter(([k, v]) => k !== 'web' && typeof v === 'string' && v.trim());
   const menu = (ico, titulo, items) => `<details class="mas-menu toque"><summary class="pill">${icono(ico, 16)} <span>${esc(titulo)}</span></summary>
