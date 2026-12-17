@@ -419,6 +419,7 @@ const I18N = makeI18N({
     'Cambios guardados': 'Changes saved',
     'Guardado': 'Saved',
     'Algo ha fallado': 'Something went wrong',
+    'Algo no ha ido bien. Si vuelve a pasar, escríbenos a info@klendar.app.': 'Something went wrong. If it happens again, email info@klendar.app.',
     '← Volver': '← Back',
     'Abrir': 'Open',
     'Editar': 'Edit',

@@ -806,65 +806,70 @@ async function navegar() {
   apagaPantalla();
   // La pestaña de la cabecera (assets/cabecera.js) mira la dirección.
   dispatchEvent(new Event('kl:ruta'));
-  await sesion();
-  // Un enlace del correo que no ha servido (caducado, ya usado…), aquí o en
-  // el panel antes de mandar a entrar: se dice una vez.
-  const aviso = window.KL_ENLACE.aviso(LANG);
-  if (aviso) toast(aviso, true);
-  // Vuelta de Google (o de un enlace de correo): «?siguiente=» dice adónde.
-  const q = new URLSearchParams(location.search);
-  if (YO && q.has('siguiente') && !rutaActual().partes.length) {
-    tomaVuelta();
-    ponRuta(q.get('siguiente') || '');
-    urlPintada = urlAhora();
-  } else if (YO && !rutaActual().partes.length && !destinoTrasEntrar()) {
-    // Recién entrado por el botón del correo, el alta o el móvil, que traen
-    // a /cuenta a secas: al enlace del que se venía.
-    const v = tomaVuelta();
-    if (v.startsWith('web:')) { location.replace(v.slice(4)); return; }
-    if (v.startsWith('cuenta:')) { ponRuta(v.slice(7)); urlPintada = urlAhora(); }
-  }
-  let { partes, params, crudo } = rutaActual();
-  if (partes[0] !== 'ultimo-paso' && await faltaConsentimiento()) {
-    ({ partes, params, crudo } = { partes: ['ultimo-paso'], params: new URLSearchParams({ siguiente: crudo }), crudo });
-  }
-  let nombre = partes[0] || '';
-  // Una dirección de «Tu cuenta» que no existe (A-175): antes salía el
-  // inicio sin decir nada; ahora lo dice y la dirección pasa a /cuenta.
-  if (nombre && !RUTAS[nombre]) {
-    toast(t('Esa página de «Tu cuenta» no existe. Te llevamos al inicio.'), true);
-    ponRuta('');
-    urlPintada = urlAhora();
-    nombre = '';
-    partes = [];
-  }
-  const pagina = idIncompleto(nombre, partes[1]) ? enlaceIncompleto : RUTAS[nombre] || RUTAS[''];
-  // Cambiar de vista (Lista ↔ Calendario) también es una pantalla nueva.
-  const ruta = `${partes.join('/')}?${params?.get('vista') || ''}`;
-  movNueva = ruta !== movRuta;
-  const pantallaNueva = movNueva;
-  movRuta = ruta;
-  window.scrollTo(0, 0);
-  // Otra pantalla que tarda (Favoritos son 4 llamadas, Tus códigos 7): a
-  // los 200 ms, su esqueleto en vez de la pantalla vieja quieta y tocable
-  // (como la app; revisión del 3-11-2026, 3.6). Si la pantalla ya ha pintado
-  // algo, no se toca.
-  clearTimeout(esqueletoT);
-  if (movNueva) {
-    const antes = view.innerHTML;
-    esqueletoT = setTimeout(() => {
-      if (view.innerHTML !== antes) return;
-      view.classList.remove('mov-entra');
-      // `role="status"` sin `aria-busy`: con él, algunos lectores se callan
-      // el «Cargando…» (§4zzz-cargas).
-      // Con la forma de esta pantalla (P3 de §4zzz-cargas).
-      view.innerHTML = window.KL_ESQUELETO(Object.keys(ESQUELETO_DE).find((x) => ESQUELETO_DE[x].includes(nombre)) || 'tarjetas', t('Cargando…'), false, true);
-    }, 200);
-  }
+  let pantallaNueva = false;
+  // Todo dentro: un fallo al mirar la sesión o lo que le falta a la cuenta
+  // también acaba en «Algo ha fallado» con «Reintentar» (17-12: fuera del
+  // `try`, un error dejaba el «Cargando…» del principio para siempre).
   try {
+    await sesion();
+    // Un enlace del correo que no ha servido (caducado, ya usado…), aquí o en
+    // el panel antes de mandar a entrar: se dice una vez.
+    const aviso = window.KL_ENLACE.aviso(LANG);
+    if (aviso) toast(aviso, true);
+    // Vuelta de Google (o de un enlace de correo): «?siguiente=» dice adónde.
+    const q = new URLSearchParams(location.search);
+    if (YO && q.has('siguiente') && !rutaActual().partes.length) {
+      tomaVuelta();
+      ponRuta(q.get('siguiente') || '');
+      urlPintada = urlAhora();
+    } else if (YO && !rutaActual().partes.length && !destinoTrasEntrar()) {
+      // Recién entrado por el botón del correo, el alta o el móvil, que traen
+      // a /cuenta a secas: al enlace del que se venía.
+      const v = tomaVuelta();
+      if (v.startsWith('web:')) { location.replace(v.slice(4)); return; }
+      if (v.startsWith('cuenta:')) { ponRuta(v.slice(7)); urlPintada = urlAhora(); }
+    }
+    let { partes, params, crudo } = rutaActual();
+    if (partes[0] !== 'ultimo-paso' && await faltaConsentimiento()) {
+      ({ partes, params, crudo } = { partes: ['ultimo-paso'], params: new URLSearchParams({ siguiente: crudo }), crudo });
+    }
+    let nombre = partes[0] || '';
+    // Una dirección de «Tu cuenta» que no existe (A-175): antes salía el
+    // inicio sin decir nada; ahora lo dice y la dirección pasa a /cuenta.
+    if (nombre && !RUTAS[nombre]) {
+      toast(t('Esa página de «Tu cuenta» no existe. Te llevamos al inicio.'), true);
+      ponRuta('');
+      urlPintada = urlAhora();
+      nombre = '';
+      partes = [];
+    }
+    const pagina = idIncompleto(nombre, partes[1]) ? enlaceIncompleto : RUTAS[nombre] || RUTAS[''];
+    // Cambiar de vista (Lista ↔ Calendario) también es una pantalla nueva.
+    const ruta = `${partes.join('/')}?${params?.get('vista') || ''}`;
+    movNueva = ruta !== movRuta;
+    pantallaNueva = movNueva;
+    movRuta = ruta;
+    window.scrollTo(0, 0);
+    // Otra pantalla que tarda (Favoritos son 4 llamadas, Tus códigos 7): a
+    // los 200 ms, su esqueleto en vez de la pantalla vieja quieta y tocable
+    // (como la app; revisión del 3-11-2026, 3.6). Si la pantalla ya ha pintado
+    // algo, no se toca.
+    clearTimeout(esqueletoT);
+    if (movNueva) {
+      const antes = view.innerHTML;
+      esqueletoT = setTimeout(() => {
+        if (view.innerHTML !== antes) return;
+        view.classList.remove('mov-entra');
+        // `role="status"` sin `aria-busy`: con él, algunos lectores se callan
+        // el «Cargando…» (§4zzz-cargas).
+        // Con la forma de esta pantalla (P3 de §4zzz-cargas).
+        view.innerHTML = window.KL_ESQUELETO(Object.keys(ESQUELETO_DE).find((x) => ESQUELETO_DE[x].includes(nombre)) || 'tarjetas', t('Cargando…'), false, true);
+      }, 200);
+    }
     await pagina(partes.slice(1), params, crudo);
   } catch (e) {
     console.error(e);
+    clearTimeout(esqueletoT);
     // Si ya lo canjeaste, lo útil es llevarte a tus códigos, no a un error.
     const yaEsTuyo = /already_redeemed|max_per_user/.test(e.clave || '');
     // Del equipo del negocio o una primera visita que ya no toca: reintentar
@@ -873,7 +878,9 @@ async function navegar() {
     view.innerHTML = pantallaVacia({
       icono: yaEsTuyo ? 'qr_code_2' : sinReintentar ? 'storefront' : 'refresh',
       titulo: t(yaEsTuyo ? 'Ya lo tienes' : 'Algo ha fallado'),
-      texto: e.message || amable(''),
+      // Un error del código (un script viejo o caído: TypeError…) no se
+      // enseña tal cual: el texto de siempre.
+      texto: (!(e instanceof TypeError || e instanceof ReferenceError || e instanceof SyntaxError) && e?.message) || amable(''),
       h: 'h1',
       botones: yaEsTuyo
         ? `<a class="pill accent" href="/cuenta/codigos">${esc(t('Tus códigos'))}</a>
@@ -4991,6 +4998,9 @@ RUTAS.sigues = async (_partes, params = new URLSearchParams()) => {
 // ── Arranque ──────────────────────────────────────────────────────────────
 // Espera a que carguen también las rutas de cuenta.js.
 addEventListener('DOMContentLoaded', navegar);
+// Para el vigía del arranque (assets/cuenta/arranque.js): app.js ha cargado
+// entero y la primera pantalla está enganchada.
+window.KL_ARRANQUE?.listo();
 // Se ha entrado o confirmado la cuenta con el enlace del correo.
 ENLACE.then((r) => {
   if (r.tipo === 'signup') toast(t('Cuenta confirmada'));

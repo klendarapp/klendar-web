@@ -2038,7 +2038,28 @@ async function puedeSalir({ cuenta = false } = {}) {
   return true;
 }
 
+/** Pinta la pantalla de la dirección. Lo que falle antes de llegar a la
+ * pantalla (el menú, el papel en el negocio…) también acaba en «Algo ha
+ * fallado» con «Reintentar» (17-12: con un i18n.js viejo guardado, `renderNav`
+ * se caía fuera del `try` y el esqueleto se quedaba para siempre). */
 async function route() {
+  const n = RUTA_N;
+  try {
+    await routeDentro();
+  } catch (e) {
+    // Otra pantalla pedida mientras tanto: esa manda.
+    if (n + 1 < RUTA_N) return;
+    console.error(e);
+    // Un fallo del código (un script viejo o caído) no es «No se ha podido guardar».
+    const codigo = e instanceof TypeError || e instanceof ReferenceError || e instanceof SyntaxError;
+    $('#app').hidden = false;
+    const v = document.createElement('div');
+    v.innerHTML = `<section class="vacio"><h2>${esc(I18N.t('Algo ha fallado'))}</h2><p>${esc(codigo ? I18N.t('Algo no ha ido bien. Si vuelve a pasar, escríbenos a info@klendar.app.') : friendly(e?.message))}</p><div class="vacio-botones"><button class="btn primary" type="button" data-reintentar>${esc(I18N.t('Reintentar'))}</button></div></section>`;
+    $('[data-reintentar]', v).onclick = () => route();
+    $('#view').replaceChildren(v);
+  }
+}
+async function routeDentro() {
   // Con la sesión guardada, la primera pintada puede llegar antes de que
   // carguen los ficheros de detrás (mesa.js, herramientas.js, entidades.js…):
   // se espera a que estén (como el admin). Con las rutas limpias se abre
@@ -10720,3 +10741,5 @@ boot().catch((e) => {
   $('#view').innerHTML = `<section class="vacio"><h2>${esc(I18N.t('Algo ha fallado'))}</h2><p>${esc(friendly(e?.message))}</p><div class="vacio-botones"><button class="btn primary" type="button" data-recargar>${esc(I18N.t('Reintentar'))}</button></div></section>`;
   $('[data-recargar]', $('#view')).onclick = () => location.reload();
 });
+// Para el vigía del arranque (assets/cuenta/arranque.js): panel.js ha cargado entero.
+window.KL_ARRANQUE?.listo();

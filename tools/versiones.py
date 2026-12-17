@@ -32,7 +32,9 @@ ENTERAS = {'admin.html', 'admin/carta.html'}
 CARPETAS = ('/admin/', '/panel/', '/assets/cuenta/')
 # Ficheros de /assets/ con caché de un año que solo enlazan páginas `.html`
 # (ni las Functions ni otro JS los piden con `?v=`). Uno nuevo: aquí y en `_headers`.
-SUELTOS = {'/assets/acceso.js', '/assets/identidad.js', '/assets/cajon.js', '/assets/fotogramas.js', '/assets/retenido.js', '/assets/fotos.js', '/assets/esqueleto.js', '/assets/aviso-error.js', '/assets/ayuda-vista.js'}
+# '/assets/i18n.js' desde el 17-12: con ?v=7 a mano desde octubre, quien guardó el
+# de antes del 2-12 se quedaba con «Cargando…» para siempre en «Tu cuenta» (I18N.web no existía).
+SUELTOS = {'/assets/i18n.js', '/assets/acceso.js', '/assets/identidad.js', '/assets/cajon.js', '/assets/fotogramas.js', '/assets/retenido.js', '/assets/fotos.js', '/assets/esqueleto.js', '/assets/aviso-error.js', '/assets/ayuda-vista.js'}
 REF = re.compile(r'(\b(?:src|href)=")(/[A-Za-z0-9_./-]+)\?v=([A-Za-z0-9_.-]*)(")')
 SIN_V = re.compile(r'\b(?:src|href)="(/[A-Za-z0-9_./-]+\.(?:js|css))"')
 DIC = re.compile(r'(\bdata-dic=")(/[A-Za-z0-9_./-]+/)(" data-dic-v=")([A-Za-z0-9_.-]*)(")')
@@ -147,6 +149,49 @@ def a_mano_en_js(rev):
     return malos
 
 
+def a_mano_viejos(rev):
+    """Lo que se guarda un año (`_headers`, `immutable`) con un `?v=` puesto a mano
+    (no lo gestiona este script) y que ha cambiado desde que se puso ese
+    `?v=`: quien lo guardó antes sigue con el viejo un año (17-12: i18n.js con
+    ?v=7 dejaba «Tu cuenta» en «Cargando…»; zona.js, live.js, visita.js y
+    errores.js estaban igual)."""
+    malos = []
+    try:
+        cabeceras = git('show', f'{rev}:_headers').decode('utf-8')
+    except subprocess.CalledProcessError:
+        return malos
+    rutas = []
+    regla = None
+    for linea in cabeceras.splitlines():
+        if linea and not linea[0].isspace() and not linea.startswith('#'):
+            regla = linea.strip()
+        elif regla and 'immutable' in linea and regla.startswith('/assets/') and '*' not in regla:
+            rutas.append(regla)
+    for ruta in sorted(set(rutas)):
+        if gestionado(ruta):
+            continue
+        try:
+            sal = git('grep', '-h', '-o', '-E', re.escape(ruta) + r'\?v=[A-Za-z0-9_.-]+', rev, '--', ':!tools').decode()
+        except subprocess.CalledProcessError:
+            continue  # nadie lo enlaza con ?v=
+        for v in sorted({x.split('?v=', 1)[1] for x in sal.split() if '?v=' in x}):
+            if re.fullmatch(r'[0-9a-f]{10}', v):
+                continue  # huella (admin.html): la mira el resto de --check
+            # Viejo si ese ?v= ya estaba justo antes del último cambio del
+            # fichero (con el cambio a la vez que el ?v= nuevo, no estaba).
+            # Así, dos llamadas a git por fichero: `log -S` tardaba minutos.
+            ultimo = git('log', '-1', '--format=%H', rev, '--', ruta.lstrip('/')).decode().strip()
+            if not ultimo:
+                continue
+            try:
+                git('grep', '-q', '-E', re.escape(f'{ruta}?v={v}') + r'([^A-Za-z0-9_.-]|$)', f'{ultimo}^', '--', ':!tools')
+            except subprocess.CalledProcessError:
+                continue  # no estaba (o es el primer commit)
+            malos.append(f'{ruta}?v={v}: el fichero ha cambiado ({ultimo[:8]}) y sigue con el ?v= de antes;'
+                         ' cámbialo por otro en todos los sitios que lo enlazan')
+    return malos
+
+
 def main():
     args = sys.argv[1:]
     if args[:1] == ['--check']:
@@ -183,6 +228,7 @@ def main():
                 if gestionado(m.group(1)):
                     malos.append(f'{p}: data-dic="{m.group(1)}" sin data-dic-v justo detrás')
         malos += a_mano_en_js(rev)
+        malos += a_mano_viejos(rev)
         if malos:
             print('Versiones que no cuadran (el navegador guardaría el código viejo un año):')
             print('\n'.join(f'  {x}' for x in malos))

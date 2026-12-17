@@ -13,7 +13,7 @@
 // lo escribe aquí abajo `document.write` mientras se lee la página, así que
 // está cargado antes de que arranque nada (y no hace falta nada en línea: la
 // CSP no lo deja). Quien lo pide es la etiqueta de este script:
-//   <script src="/assets/i18n.js?v=…" data-dic="/assets/cuenta/i18n/" data-dic-v="3">
+//   <script src="(este script, con su ?v=)" data-dic="/assets/cuenta/i18n/" data-dic-v="3">
 // (`data-dic-v` lo sube tools/i18n_merge.py al meter traducciones).
 //
 // Las claves pueden llevar huecos: `'Quedan {n} plazas': 'Queden {n} places'`
