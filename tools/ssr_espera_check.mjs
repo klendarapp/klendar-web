@@ -28,7 +28,7 @@ globalThis.fetch = (url, init = {}) => {
 /** [p] o «colgada» a los 2 s. */
 const aTiempo = (p) => Promise.race([p.then((v) => ({ v }), (e) => ({ e })), new Promise((r) => { setTimeout(() => r({ colgada: true }), 2000); })]);
 
-let r = await aTiempo(page.rpc('public_offer', { p_id: 'x' }));
+let r = await aTiempo(page.rpc('offer_detail', { p_id: 'x' }));
 ok('rpc() corta con BackendDown', r.e instanceof page.BackendDown);
 r = await aTiempo(page.rows('offers', 'select=id'));
 ok('rows() corta con BackendDown', r.e instanceof page.BackendDown);
@@ -38,7 +38,7 @@ r = await aTiempo(page.rpcAll('public_cities', {}));
 ok('rpcAll() de lo recordado corta', r.e instanceof page.BackendDown);
 r = await aTiempo(page.rpcAll('public_cities', {}));
 ok('la visita siguiente vuelve a preguntar y corta', r.e instanceof page.BackendDown && pedidas === antes + 2);
-r = await aTiempo(guard('es', '/descubre', () => page.rpc('public_offer', {})));
+r = await aTiempo(guard('es', '/descubre', () => page.rpc('offer_detail', { p_id: 'x' })));
 ok('una página pública: 503 «no podemos cargar»', r.v?.status === 503);
 r = await aTiempo(calendario({ env: ENV, params: { token: 'a'.repeat(32) }, request: new Request('https://klendar.app/cal/x') }));
 ok('el calendario: 503 (lo vuelve a intentar)', r.v?.status === 503);
