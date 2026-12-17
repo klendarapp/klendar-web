@@ -1072,7 +1072,7 @@ RUTAS.ajustes = async ([sub]) => {
       <div class="lista">
         <span id="fila-huellas-hueco"></span>
         ${filaBoton({ id: 'salir-todo', icono: ic('logout'), titulo: t('Cerrar sesión en todos los dispositivos'), detalle: t('Si entraste desde un móvil o un ordenador que no es tuyo, esto cierra la sesión también allí.'), flecha: false })}
-        ${filaBoton({ id: 'borrar', icono: ic('person_remove'), titulo: t('Eliminar mi cuenta'), detalle: t('Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'), flecha: false, clase: 'peligro-t' })}
+        ${filaBoton({ id: 'borrar', icono: ic('person_remove'), titulo: t('Eliminar mi cuenta'), detalle: t('Se borran tus datos, tus favoritos, tus planes y tus canjes, salvo lo que la ley nos obliga a guardar (te lo contamos en klendar.app/eliminar-cuenta). Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'), flecha: false, clase: 'peligro-t' })}
       </div>
     </section>`);
 
@@ -1153,7 +1153,7 @@ RUTAS.ajustes = async ([sub]) => {
       clase: 'hoja-ubicacion',
       titulo: t('Ubicación'),
       desde: ev.currentTarget,
-      cuerpo: `<p class="muted">${esc(t('Tu ubicación, solo si nos das permiso, para enseñarte lo que tienes cerca.'))}</p>
+      cuerpo: `<p class="muted">${esc(t('Tu ubicación, solo si nos das permiso: para lo cercano, tus avisos «Donde esté», el sello por visita y la ruta a pie.'))}</p>
         <p class="hoja-estado" id="ubicacion-estado"><b>${esc(lineaUbicacion())}</b></p>
         ${estado.ubicacion ? `<p class="acciones"><button type="button" class="pill" id="sin-ubicacion">${esc(t('Dejar de compartir'))}</button></p>` : ''}`,
       alAbrir: (d) => {
@@ -1393,7 +1393,7 @@ async function eliminarMiCuenta(boton, { puerta = false } = {}) {
     ...(vivo.length ? { lista: [`${t('Ahora mismo tienes')}:`, ...vivo] } : {}),
     pie: [vivo.length ? pieVivo(vivo) : '', deja].filter(Boolean).join(' '),
     titulo: t('¿Eliminar tu cuenta?'),
-    texto: t('Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'),
+    texto: t('Se borran tus datos, tus favoritos, tus planes y tus canjes, salvo lo que la ley nos obliga a guardar (te lo contamos en klendar.app/eliminar-cuenta). Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.'),
     aceptar: t('Eliminar'),
     peligro: true,
   }))) return;
@@ -1521,7 +1521,7 @@ RUTAS['tus-datos'] = async () => {
       <ul class="tus-datos-puntos">
         ${punto('person', t('Tu cuenta: correo, nombre, fecha de nacimiento, idioma y, si la pones, tu foto.'))}
         ${punto('local_activity', t('Lo que haces en Klendar: favoritos, planes, códigos y reservas, bonos, sellos, reseñas, sorteos y notificaciones. Se guarda mientras tengas la cuenta, salvo lo que tiene su propio plazo (por ejemplo, las notificaciones, 90 días).'))}
-        ${punto('my_location', t('Tu ubicación, solo si nos das permiso, para enseñarte lo que tienes cerca.'))}
+        ${punto('my_location', t('Tu ubicación, solo si nos das permiso: para lo cercano, tus avisos «Donde esté», el sello por visita y la ruta a pie.'))}
         ${punto('smartphone', t('Solo en este navegador, sin mandárnoslo: tus últimas búsquedas y lo que ya has visto en Descubre.'))}
         ${punto('visibility_off', t('Quitar algo de tus listas solo lo esconde para ti: sigue guardado como dice la Política de privacidad.'))}
       </ul>
@@ -1558,7 +1558,7 @@ RUTAS['tus-datos'] = async () => {
     <h2 class="seccion-t">${esc(t('Permisos y consentimientos'))}</h2>
     <div class="lista">
       ${fila({ href: YO ? '/cuenta/ajustes/privacidad' : '/cuenta/ajustes/lo-que-ves', icono: 'rule', titulo: t('Permisos y consentimientos'), detalle: t('Lo que has aceptado, retirarlo y tu ubicación') })}
-      ${YO ? fila({ href: '/cuenta/ajustes/cuenta', icono: 'person_remove', titulo: t('Eliminar mi cuenta'), detalle: t('Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.') }) : ''}
+      ${YO ? fila({ href: '/cuenta/ajustes/cuenta', icono: 'person_remove', titulo: t('Eliminar mi cuenta'), detalle: t('Se borran tus datos, tus favoritos, tus planes y tus canjes, salvo lo que la ley nos obliga a guardar (te lo contamos en klendar.app/eliminar-cuenta). Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.') }) : ''}
     </div>`);
   $('#td-descargar')?.addEventListener('click', (ev) => ocupado(ev.currentTarget, descargaMisDatos));
   // El teléfono: se guarda o se borra (borrarlo siempre se puede).

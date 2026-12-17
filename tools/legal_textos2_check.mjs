@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
 import { webConDatos } from './_web_con_datos.mjs';
-import { TEXTOS3, fechaLegal, soloSinTEXTOS3 } from './_fecha_ia.mjs';
+import { TEXTOS3, LINEAS_RG2, enVigorRG2, fechaLegal, soloSinTEXTOS3 } from './_fecha_ia.mjs';
 
 const fuente = fs.readFileSync(new URL('../legal_textos2.py', import.meta.url), 'utf8');
 const m = fuente.match(/^TEXTOS2_DESDE = (None|'(\d{4})-(\d{2})-(\d{2})')/m);
@@ -44,8 +44,8 @@ const ok = (c, msg) => { if (!c) { fallos++; console.log('FALLO:', msg); } else 
 ok(vb && vb[1] === VACTUAL, `build_legal.py: VERSION = ${VACTUAL} (${vb && vb[1]})`);
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // La línea del historial con la fecha del día, entre las primeras `n`.
-const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:Ver el historial de cambios\\s+)?(?:.+\\n\\s*){0,${TEXTOS3 ? n + 12 : n}}?${F.es}: ${t}`);
-const HEN = (n, t) => new RegExp(`Change history\\s+(?:See the change history\\s+)?(?:.+\\n\\s*){0,${TEXTOS3 ? n + 12 : n}}?${F.en}: ${t}`);
+const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:Ver el historial de cambios\\s+)?(?:.+\\n\\s*){0,${TEXTOS3 ? n + 12 + LINEAS_RG2 : n}}?${F.es}: ${t}`);
+const HEN = (n, t) => new RegExp(`Change history\\s+(?:See the change history\\s+)?(?:.+\\n\\s*){0,${TEXTOS3 ? n + 12 + LINEAS_RG2 : n}}?${F.en}: ${t}`);
 const VIG_ES = new RegExp(`Versión ${VACTUAL}\\s+En vigor desde el ${esc(FV.es)}\\.`);
 const VIG_EN = new RegExp(`Version ${VACTUAL}\\s+In force since ${esc(FV.en)}\\.`);
 // El aviso legal no cambia con los textos del 15-12: su «En vigor» sigue siendo el de la tanda 2, con la versión nueva.
@@ -161,7 +161,7 @@ async function legales(nav, nombre, t, vp, esquema) {
     ok(r.status() === 200, `${n} ${ruta}: 200`);
     const cabV = TEXTOS3 ? fechaLegal(ruta, cab) : cab;
     ok(txt.includes(cabV), `${n} ${ruta}: «${cabV}»`);
-    for (const re of esperas) ok(re.test(txt), `${n} ${ruta}: ${re.source.slice(0, 70)}`);
+    for (const re0 of esperas) { const re = enVigorRG2(ruta, re0); ok(re.test(txt), `${n} ${ruta}: ${re.source.slice(0, 70)}`); }
     for (const re of fuera) ok(!re.test(vigente), `${n} ${ruta}: ya no dice ${re.source.slice(0, 60)}`);
     ok(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth <= 0),
       `${n} ${ruta}: sin desplazamiento horizontal`);

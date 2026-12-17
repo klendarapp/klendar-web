@@ -379,7 +379,7 @@ const APP_EN = {
   "Qué guardamos de ti": "What we store about you",
   "Tu cuenta: correo, nombre, fecha de nacimiento, idioma y, si la pones, tu foto.": "Your account: email, name, date of birth, language and, if you add one, your photo.",
   "Lo que haces en Klendar: favoritos, planes, códigos y reservas, bonos, sellos, reseñas, sorteos y notificaciones. Se guarda mientras tengas la cuenta, salvo lo que tiene su propio plazo (por ejemplo, las notificaciones, 90 días).": "What you do on Klendar: favourites, plans, codes and bookings, passes, stamps, reviews, giveaways and notifications. It's kept while you have the account, except what has its own period (for example, notifications, 90 days).",
-  "Tu ubicación, solo si nos das permiso, para enseñarte lo que tienes cerca.": "Your location, only if you give us permission, to show you what's near you.",
+  "Tu ubicación, solo si nos das permiso: para lo cercano, tus avisos «Donde esté», el sello por visita y la ruta a pie.": "Your location, only if you give us permission: for what's nearby, your “Wherever I am” alerts, the stamp per visit and the walking route.",
   "Solo en este navegador, sin mandárnoslo: tus últimas búsquedas y lo que ya has visto en Descubre.": "Only on this browser, never sent to us: your latest searches and what you've already seen in Discover.",
   "Quitar algo de tus listas solo lo esconde para ti: sigue guardado como dice la Política de privacidad.": "Removing something from your lists only hides it for you: it's still stored as the privacy policy says.",
   "Todo el detalle, en la Política de privacidad": "All the details in the privacy policy",
@@ -1266,7 +1266,7 @@ const APP_EN = {
     "Ver el aviso": "See the alert",
     // ── Dar de baja el negocio (2026-10-25) ───────────────────────────
     "Eres propietario de un negocio: dalo de baja o traspásalo antes de eliminar la cuenta.": "You own a business: take it off Klendar or hand it over before deleting your account.",
-    "Se borran para siempre tus datos, tus favoritos, tus planes y tus canjes. Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.": "Your data, favourites, plans and redemptions will be deleted for good. If you own a business, you'll first need to take it off Klendar or hand it over. This can't be undone.",
+    "Se borran tus datos, tus favoritos, tus planes y tus canjes, salvo lo que la ley nos obliga a guardar (te lo contamos en klendar.app/eliminar-cuenta). Si eres propietario de un negocio, antes tendrás que darlo de baja o traspasarlo. No se puede deshacer.": "Your data, favourites, plans and redemptions will be deleted, except what the law requires us to keep (we explain it at klendar.app/en/delete-account). If you own a business, you'll first need to take it off Klendar or hand it over. This can't be undone.",
     "Primero, tu negocio": "Your business first",
     "Ir a mi negocio": "Go to my business",
     "Si lo aceptas, el negocio pasa a ser tuyo: lo gestionas todo, también la suscripción y los datos de facturación.": "If you accept, the business becomes yours: you manage everything, including the subscription and billing details.",

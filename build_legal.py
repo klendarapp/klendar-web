@@ -24,6 +24,7 @@ import legal_eipd23
 import legal_textos1
 import legal_textos2
 import legal_textos3
+import legal_rg2
 
 # ════════════════════════════════════════════════════════════════════════════
 # DATOS DEL TITULAR — el único sitio que se toca cuando cambia quién está
@@ -1574,6 +1575,19 @@ for _slug, _es, _en in (
         f'Terminology correction in {_en}, so they match the app; no change in content.'.replace(
             'the German translation, so they match', 'the German translation, so it matches')))
 
+# ════════════════════════════════════════════════════════════════════════════
+# REVISIÓN GENERAL 2 DE LO LEGAL (RG2; Iván, 17-12: aprobadas todas menos la
+# RG2-8, que no se publica), en legal_rg2.py, con la fecha del día que se
+# publiquen (RG2_DESDE): sus líneas en el historial y «Última actualización».
+# Sin versión nueva de los términos (VERSION no cambia: solo informan) ni de las
+# condiciones (se aplican al publicarse, como el 11-11, RG2-25). Después, las
+# líneas de las correcciones de traducción (RG2-9) y la frase de RG2-25 en las
+# versiones de diciembre que se aplicaron el mismo día.
+# ════════════════════════════════════════════════════════════════════════════
+for _slug, _cuando, _es, _en in reversed(legal_rg2.cambios()):
+    _apunta(_slug, _cuando, _es, _en, primero=True)
+legal_rg2.retoca_historial(CAMBIOS)
+
 # Datos de EJEMPLO para la vista previa (--vista-previa). Claramente falsos:
 # el script se niega a publicar nada que los contenga.
 EJEMPLO_SL = dict(TITULAR_DATOS,
@@ -2934,6 +2948,7 @@ def textos(D, resaltar=False):
     legal_textos1.aplicar(ES, EN, E)
     legal_textos2.aplicar(ES, EN, E)
     legal_textos3.aplicar(ES, EN, E)
+    legal_rg2.aplicar(ES, EN, E)
     return ES, EN
 
 

@@ -161,6 +161,33 @@ export const TEXTOS3 = ft3[1] === 'None' ? null : {
   es: `${Number(ft3[4])} de ${MESES_ES[Number(ft3[3]) - 1]} de ${ft3[2]}`,
   en: `${Number(ft3[4])} ${MESES_EN[Number(ft3[3]) - 1]} ${ft3[2]}`,
 };
+// Textos del 17-12 (legal_rg2.py, RG2_DESDE; revisión general 2, aprobada por Iván el 17-12-2026): privacidad, términos,
+// condiciones para negocios, cookies y «Eliminar tu cuenta» cambian la fecha de «Última actualización» (y «En vigor desde»
+// donde la cabecera lo dice), pero no la versión: nada se vuelve a aceptar.
+const frg2 = fs.readFileSync(new URL('../legal_rg2.py', import.meta.url), 'utf8').match(/^RG2_DESDE = (None|'(\d{4})-(\d{2})-(\d{2})')/m);
+if (!frg2) throw new Error('_fecha_ia.mjs: no encuentro RG2_DESDE en legal_rg2.py');
+export const RG2 = frg2[1] === 'None' ? null : {
+  iso: `${frg2[2]}-${frg2[3]}-${frg2[4]}`,
+  es: `${Number(frg2[4])} de ${MESES_ES[Number(frg2[3]) - 1]} de ${frg2[2]}`,
+  en: `${Number(frg2[4])} ${MESES_EN[Number(frg2[3]) - 1]} ${frg2[2]}`,
+};
+const PAGINAS_RG2 = ['/privacidad', '/en/privacy', '/terminos', '/en/terms', '/negocios', '/en/business-terms',
+  '/cookies', '/en/cookies', '/eliminar-cuenta', '/en/delete-account'];
+// Líneas de historial que los textos del 17-12 ponen arriba de las de antes (la del día y la corrección de las traducciones).
+export const LINEAS_RG2 = RG2 ? 2 : 0;
+// Lo que sustituyen los textos del 17-12: con RG2_DESDE puesto, esa comprobación de antes no se espera; lo nuevo lo mira
+// legal_rg2_check.mjs.
+export const soloSinRG2 = (re) => (RG2 ? /(?:)/ : re);
+// «En vigor desde el …» de la cabecera de la privacidad, las cookies y «Eliminar tu cuenta» (los términos dicen desde
+// cuándo vale la versión que se acepta, que no cambia): con RG2_DESDE puesto, la fecha del 17-12.
+const VIGOR_RG2 = new Set(['/privacidad', '/en/privacy', '/cookies', '/en/cookies', '/eliminar-cuenta', '/en/delete-account']);
+export function enVigorRG2(ruta, re) {
+  if (!RG2 || !VIGOR_RG2.has(ruta) || !(re instanceof RegExp)) return re;
+  const s = re.source
+    .replace(/(En vigor desde el )\d{1,2} de \p{L}+ de \d{4}/u, `$1${RG2.es}`)
+    .replace(/(In force since )\d{1,2} \p{L}+ \d{4}/u, `$1${RG2.en}`);
+  return s === re.source ? re : new RegExp(s, re.flags);
+}
 const NEGOCIOS0 = EIPD1 ? { ...EIPD1 } : PORLOCAL ? { ...PORLOCAL } : ENTIDAD ? { ...ENTIDAD } : OFERTA ? { ...OFERTA } : PREGUNTAS ? { ...PREGUNTAS } : ENCARGOS ? { ...ENCARGOS } : CONTACTO ? { ...CONTACTO, version: CONTACTO.iso } : null;
 const NEGOCIOS1 = TEXTOS1 && NEGOCIOS0 ? { ...NEGOCIOS0, es: TEXTOS1.es, en: TEXTOS1.en } : NEGOCIOS0;
 const NEGOCIOS = TEXTOS3 ? { ...TEXTOS3 } : TEXTOS2 ? { ...TEXTOS2 } : NEGOCIOS1;
@@ -185,6 +212,8 @@ export const POSTERIOR = {
   ...(AVIS ? { '/aviso-legal': { es: AVIS.es, en: AVIS.en, ...VT }, '/en/legal-notice': { es: AVIS.es, en: AVIS.en, ...VT } } : {}),
   ...(TEXTOS1 ? { '/soporte': { es: TEXTOS1.es, en: TEXTOS1.en, ...VT }, '/en/support': { es: TEXTOS1.es, en: TEXTOS1.en, ...VT } } : {}),
 };
+
+if (RG2) for (const r of PAGINAS_RG2) POSTERIOR[r] = { ...(POSTERIOR[r] || {}), es: RG2.es, en: RG2.en };
 
 // La versión de las condiciones para negocios que dice la cabecera de /negocios (la más nueva).
 export const VERSION_NEGOCIOS = TEXTOS3?.version || TEXTOS2?.version || EIPD1?.version || PORLOCAL?.version || ENTIDAD?.version || OFERTA?.version || PREGUNTAS?.version || ENCARGOS?.version || CONTACTO?.iso || IA?.iso || '2026-11-05';

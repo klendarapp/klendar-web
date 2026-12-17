@@ -81,6 +81,8 @@ if [ -n "$PW" ]; then
   PW="$PW" node tools/legal_textos2_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/legal_textos2_check.mjs (node tools/legal_textos2_check.mjs para ver qué); no se sube."; exit 1; }
   # Textos legales del 15-12, con los puntos (legal_textos3.py): la cabecera nueva de los términos, la versión 2026-12-15 de los términos y de las condiciones, los apartados y las filas nuevas, el historial y los 6 idiomas (Chromium y WebKit, también en modo oscuro; unos 2 min).
   PW="$PW" node tools/legal_textos3_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/legal_textos3_check.mjs (node tools/legal_textos3_check.mjs para ver qué); no se sube."; exit 1; }
+  # Textos legales del 17-12, revisión general 2 (legal_rg2.py): la fecha nueva sin versión nueva, las frases de cada RG2, el historial (con «sin los 15 días de aviso» en /negocios), sin klendar.sorteosWeb y los 6 idiomas (Chromium y WebKit, unos 40 s).
+  PW="$PW" node tools/legal_rg2_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/legal_rg2_check.mjs (node tools/legal_rg2_check.mjs para ver qué); no se sube."; exit 1; }
   # Las que fallaban sin que nadie las mirara (limpieza del 1-12; cada una con sus datos de mentira y su servidor, Chromium y WebKit; de 30 a 70 s cada una, unos 4 min las cinco):
   # movimiento (transform y opacidad, «Reducir movimiento»), la fila de filtros igual en las cinco vistas, los QR personales (momento, entradas nominativas),
   # Explorar › Sitios y las listas por partes (panel, «Tu cuenta» y la ficha).

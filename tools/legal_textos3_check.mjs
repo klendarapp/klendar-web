@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import { playwright, servidorSeguro } from './_supabase_simulado.mjs';
 import { webConDatos } from './_web_con_datos.mjs';
+import { RG2, LINEAS_RG2, enVigorRG2, fechaLegal } from './_fecha_ia.mjs';
 
 const fuente = fs.readFileSync(new URL('../legal_textos3.py', import.meta.url), 'utf8');
 const m = fuente.match(/^TEXTOS3_DESDE = (None|'(\d{4})-(\d{2})-(\d{2})')/m);
@@ -41,7 +42,8 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // La línea del historial con la fecha del día, entre las primeras `n` (+ las
 // líneas posteriores al 15-12 que van arriba: la corrección terminológica del
 // 16-12 en privacidad, términos, condiciones y normas, CORRECCION_1612 de build_legal.py).
-const POSTERIORES = 1;
+// Con los textos del 17-12 (legal_rg2.py), sus líneas van encima.
+const POSTERIORES = 1 + LINEAS_RG2;
 const HES = (n, t) => new RegExp(`Historial de cambios\\s+(?:Ver el historial de cambios\\s+)?(?:.+\\n\\s*){0,${n + POSTERIORES}}?${F.es}: ${t}`);
 const HEN = (n, t) => new RegExp(`Change history\\s+(?:See the change history\\s+)?(?:.+\\n\\s*){0,${n + POSTERIORES}}?${F.en}: ${t}`);
 const VIG_ES = new RegExp(`Versión ${VERSION}\\s+En vigor desde el ${esc(F.es)}\\.`);
@@ -180,8 +182,10 @@ async function legales(nav, nombre, t, vp, esquema) {
     const txt = (await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return document.body.innerText; })).replace(/ /g, ' ');
     const vigente = txt.split(/Historial de cambios|Change history/)[0];
     ok(r.status() === 200, `${n} ${ruta}: 200`);
-    ok(txt.includes(cab), `${n} ${ruta}: «${cab}»`);
-    for (const re of esperas) ok(re.test(txt), `${n} ${ruta}: ${re.source.slice(0, 70)}`);
+    // Con los textos del 17-12, la fecha de «Última actualización» y de «En vigor desde» es la suya (la versión no cambia).
+    const cabV = RG2 ? fechaLegal(ruta, cab) : cab;
+    ok(txt.includes(cabV), `${n} ${ruta}: «${cabV}»`);
+    for (const re0 of esperas) { const re = enVigorRG2(ruta, re0); ok(re.test(txt), `${n} ${ruta}: ${re.source.slice(0, 70)}`); }
     for (const re of fuera) ok(!re.test(vigente), `${n} ${ruta}: ya no dice ${re.source.slice(0, 60)}`);
     if (ruta === '/privacidad') for (const re of NUNCA) ok(!re.test(txt), `${n} ${ruta}: no dice ${re.source}`);
     ok(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth <= 0),
