@@ -3052,22 +3052,33 @@ const anuladoPor = (quien) => ({
   customer: t('Lo anulaste tú'), business: t('Lo anuló el negocio'),
   klendar: t('Retirado por Klendar'), left: t('El negocio dejó Klendar'),
 })[quien] || t('Anulado');
+/** El nombre del negocio; si ya no está en Klendar (historial, 17-12), el de
+ * entonces con «(ya no está en Klendar)». Sin la base nueva no llega
+ * `business_gone`: el nombre de siempre. */
+const nombreNegocio = (x) => (x?.business_gone
+  ? t('{nombre} (ya no está en Klendar)').replace('{nombre}', x.business_name || '')
+  : (x?.business_name || ''));
+
 function filaCanje(r, tz, resaltado = false) {
   const parte = aMedias(r);
   const vivo = (r.status === 'pending' && new Date(r.expires_at).getTime() > Date.now()) || parte;
   const estado = parte ? t('Faltan por entrar: {n}').replace('{n}', (r.seats || 1) - r.seats_in)
     : r.status === 'validated' ? t('Canjeado')
     : vivo ? t('Código activo') : r.status === 'cancelled' ? anuladoPor(r.cancelled_by) : t('Caducado');
-  const destino = vivo ? `/cuenta/codigo/${esc(r.offer_id)}` : r.status === 'validated' ? `/cuenta/recibo/${esc(r.id)}` : `${pre}/o/${esc(r.offer_id)}`;
+  // Una publicación que ya no está (historial, 17-12): sin enlace, salvo al recibo.
+  const destino = r.status === 'validated' ? `/cuenta/recibo/${esc(r.id)}`
+    : r.offer_gone || r.business_gone ? null
+      : vivo ? `/cuenta/codigo/${esc(r.offer_id)}` : `${pre}/o/${esc(r.offer_id)}`;
+  const etiqueta = destino ? 'a' : 'div';
   return `
-    <a class="ocard${resaltado ? ' resaltado' : ''}" href="${destino}"${resaltado ? ' id="codigo-pedido"' : ''}>
+    <${etiqueta} class="ocard${resaltado ? ' resaltado' : ''}"${destino ? ` href="${destino}"` : ''}${resaltado ? ' id="codigo-pedido"' : ''}>
       ${r.business_logo ? `<img src="${esc(r.business_logo)}" alt="" loading="lazy">` : sinFoto(r.category_id, r.business_name)}
       <span class="ocard-body"><b>${esc(r.offer_title)}</b>
-        <span class="muted">${esc(r.business_name)} · ${esc(fecha(r.validated_at || (r.status === 'pending' && r.event_at) || r.created_at, undefined, tz))}</span>
+        <span class="muted">${esc(nombreNegocio(r))} · ${esc(fecha(r.validated_at || (r.status === 'pending' && r.event_at) || r.created_at, undefined, tz))}</span>
         <span class="ocard-meta"><span class="tag${vivo ? '' : ' off'}">${esc(estado)}</span>
           ${r.event_at || (r.seats || 1) > 1 ? `<span class="muted">${esc(plazasTxt(r.seats || 1))}</span>` : ''}
           ${r.status === 'validated' && !parte ? `<span class="muted">${esc(t('Ver recibo'))} →</span>` : ''}</span>
-      </span></a>`;
+      </span></${etiqueta}>`;
 }
 
 // ── Códigos guardados para cuando no hay cobertura ────────────────────────
@@ -3524,7 +3535,7 @@ function filaPremio(p) {
   const dentro = `
       ${p.business_logo ? `<img src="${esc(p.business_logo)}" alt="" loading="lazy">` : `<span class="ph">${ic('local_activity')}</span>`}
       <span class="ocard-body"><b>${esc(p.reward)}</b>
-        <span class="muted">${esc(`${p.card_name} · ${p.business_name} · ${cuando}`)}</span>
+        <span class="muted">${esc(`${p.card_name} · ${nombreNegocio(p)} · ${cuando}`)}</span>
         <span class="ocard-meta"><span class="tag${vivo ? '' : ' off'}">${esc(estado)}</span></span>
       </span>`;
   return `<a class="ocard" href="/cuenta/tarjetas${vivo && p.card_id ? `?premio=${esc(p.card_id)}` : ''}">${dentro}</a>`;
@@ -3564,7 +3575,7 @@ function filaRegalo(g) {
   const dentro = `
       ${g.business_logo ? `<img src="${esc(g.business_logo)}" alt="" loading="lazy">` : `<span class="ph">${ic(iconoRegalo(g))}</span>`}
       <span class="ocard-body"><b>${esc(g.gift)}</b>
-        <span class="muted">${esc(EN ? `From ${g.business_name} · valid until ${ultimoDiaRegalo(g)}` : `De ${g.business_name} · vale hasta el ${ultimoDiaRegalo(g)}`)}</span>
+        <span class="muted">${esc(EN ? `From ${nombreNegocio(g)} · valid until ${ultimoDiaRegalo(g)}` : `De ${nombreNegocio(g)} · vale hasta el ${ultimoDiaRegalo(g)}`)}</span>
         <span class="ocard-meta"><span class="tag${vivo ? '' : ' off'}">${esc(estado)}</span></span>
       </span>`;
   return `<a class="ocard" href="/cuenta/regalo/${esc(g.id)}">${dentro}</a>`;
@@ -3581,14 +3592,14 @@ RUTAS.regalo = async ([id]) => {
   if (!g) { pinta(pantallaVacia({ icono: 'cake', titulo: t('Ese regalo ya no está.'), h: 'h1', botones: `<a class="pill accent" href="/cuenta/codigos">${esc(t('Tus códigos'))}</a>` })); return; }
   const tz = g.time_zone || undefined;
   if (g.status === 'validated') {
-    pintaCanjeado({ titulo: g.gift, negocio: g.business_name, at: g.validated_at, tz });
+    pintaCanjeado({ titulo: g.gift, negocio: nombreNegocio(g), at: g.validated_at, tz });
     return;
   }
   if (!g.code) {
     pinta(`
       <p class="crumbs"><a href="/cuenta/codigos">${esc(t('Tus códigos'))}</a></p>
       <div class="ticket">
-        <p class="muted">${esc(EN ? `A gift from ${g.business_name}` : `Un regalo de ${g.business_name}`)}</p>
+        <p class="muted">${esc(EN ? `A gift from ${nombreNegocio(g)}` : `Un regalo de ${nombreNegocio(g)}`)}</p>
         <h1>${esc(g.gift)}</h1>
         <p><span class="tag off">${esc(t('Caducado'))}</span></p>
       </div>`);
@@ -4546,7 +4557,7 @@ RUTAS.recibo = async ([id]) => {
     <p class="crumbs"><a href="/cuenta/codigos">${esc(t('Tus códigos'))}</a></p>
     <h1>${esc(t('Recibo'))}</h1>
     <div class="recibo">
-      <h2>${esc(r.business_name)}</h2>
+      <h2>${esc(nombreNegocio(r))}</h2>
       ${lugar ? `<p class="muted">${esc(lugar)}</p>` : ''}
       <dl>
         <dt>${esc(t('Qué'))}</dt><dd>${esc(r.offer_title)}</dd>

@@ -109,11 +109,12 @@ const AHORRO_POR_PARTE = 50;
 /** Un canje con lo que se ahorró (el año, si no es este: llega a años atrás). */
 function ahorroFila(i) {
   const otroAno = new Date(i.validated_at).getFullYear() !== new Date().getFullYear();
-  const partes = [i.business_name, fecha(i.validated_at, { day: 'numeric', month: 'short', ...(otroAno ? { year: 'numeric' } : {}) }, i.time_zone || undefined)];
+  const partes = [nombreNegocio(i), fecha(i.validated_at, { day: 'numeric', month: 'short', ...(otroAno ? { year: 'numeric' } : {}) }, i.time_zone || undefined)];
   if (i.before_cents != null && i.paid_cents != null) partes.push(`${money(i.before_cents)} → ${money(i.paid_cents)}`);
   if ((i.seats || 1) > 1) partes.push(EN ? `${i.seats} places` : t(`${i.seats} plazas`));
   const dentro = `<span class="ocard-body"><b>${esc(i.offer_title)}</b>
         <span class="muted">${esc(partes.join(' · '))}</span>
         <span class="ocard-meta"><span class="tag">−${esc(money(i.saved_cents))}</span></span></span>`;
-  return i.offer_id ? `<a class="ocard" href="${I18N.web('/o', '/en/o')}/${esc(i.offer_id)}">${dentro}</a>` : `<div class="ocard">${dentro}</div>`;
+  // Lo que ya no está en Klendar (historial, 17-12), sin enlace.
+  return i.offer_id && !i.offer_gone && !i.business_gone ? `<a class="ocard" href="${I18N.web('/o', '/en/o')}/${esc(i.offer_id)}">${dentro}</a>` : `<div class="ocard">${dentro}</div>`;
 }

@@ -380,6 +380,29 @@ async function cuentaPremios(nav, n, t, vp) {
   await ctx.close();
 }
 
+// Historial (17-12), tanda 5: lo de un negocio que ya no está, con su nombre y sin enlace.
+async function cuentaNegocioBorrado(nav, n, t, vp) {
+  const ido = { business_id: BIZ, business_name: 'Bar Cerrado', business_gone: true, offer_gone: true };
+  const { ctx, p, errores } = await contexto(nav, vp, CUENTA({
+    my_redemptions: (a) => ((a.p_offset || 0) ? [] : [
+      { ...ido, id: uuid(1500), offer_id: uuid(1501), offer_title: 'Plan validado', status: 'validated', code: 'ABCD1234', created_at: hace(30), validated_at: hace(29), expires_at: hace(20), seats: 1 },
+      { ...ido, id: uuid(1502), offer_id: uuid(1503), offer_title: 'Plan anulado', status: 'cancelled', cancelled_by: 'system', code: 'ABCD1235', created_at: hace(40), expires_at: hace(39), seats: 1 },
+    ]),
+    my_birthday_gifts: [{ ...ido, id: uuid(1504), gift: 'Postre', status: 'expired', created_at: hace(50), expires_at: hace(10) }],
+    my_loyalty_gifts: [], my_passes: [], my_queue_turns: [], my_spot_gifts: [],
+    my_stamp_rewards: [{ ...ido, id: uuid(1505), card_id: uuid(1506), card_name: 'Tarjeta', reward: 'Café', status: 'validated', created_at: hace(60), validated_at: hace(59), expires_at: hace(1) }],
+  }));
+  await p.goto(`${BASE}/cuenta/codigos`, { waitUntil: 'networkidle' });
+  await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+  await p.waitForFunction(() => document.querySelector('#view')?.innerText.includes('Plan anulado'));
+  const v = await p.locator('#view').innerText();
+  ok((v.match(/Bar Cerrado \(ya no está en Klendar\)/g) || []).length >= 4, `${n}/${t} negocio borrado: con su nombre y «(ya no está en Klendar)»`);
+  ok(await p.locator(`a[href="/cuenta/recibo/${uuid(1500)}"]`).count() === 1, `${n}/${t} negocio borrado: el recibo, sí`);
+  ok(await p.locator(`a[href*="${uuid(1503)}"]`).count() === 0, `${n}/${t} negocio borrado: sin enlace a la publicación`);
+  ok(errores.length === 0, `${n}/${t} negocio borrado sin errores JS ${errores.join(' | ')}`);
+  await ctx.close();
+}
+
 // Historial (17-12): lo ahorrado entero (los 200 de `my_savings` y el resto por partes).
 const AHORROS = Array.from({ length: 230 }, (_, i) => ({ redemption_id: uuid(1000 + i), offer_id: null, offer_title: `Oferta ${i + 1}`, business_name: 'Bar Sonda', validated_at: hace(i * 1440 + 5), saved_cents: 100, seats: 1, time_zone: 'Europe/Madrid' }));
 async function cuentaAhorro(nav, n, t, vp) {
@@ -475,7 +498,7 @@ if (!SOLO || SOLO.includes('ficha')) {
   servidorFicha = await serveDev(FICHA_PORT, { SUPABASE_URL: `http://localhost:${FALSO_PORT}`, SUPABASE_KEY: 'falsa' });
 }
 
-const PRUEBAS = { panelResumen, panelPublicaciones, panelPublicacionesBaseVieja, panelCalendario, panelResenas, panelCifras, panelCifrasAnos, panelAsistentes, cuentaAvisos, cuentaCodigos, cuentaPremios, cuentaAhorro, ficha };
+const PRUEBAS = { panelResumen, panelPublicaciones, panelPublicacionesBaseVieja, panelCalendario, panelResenas, panelCifras, panelCifrasAnos, panelAsistentes, cuentaAvisos, cuentaCodigos, cuentaPremios, cuentaAhorro, cuentaNegocioBorrado, ficha };
 for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
   const nav = await tipo.launch();
   for (const [t, vp] of [['movil', { width: 390, height: 844 }], ['escritorio', { width: 1280, height: 900 }]]) {
