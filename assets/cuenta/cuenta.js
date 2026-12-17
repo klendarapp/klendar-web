@@ -3537,7 +3537,7 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
           ${/^\/panel([/?#]|$)/.test(volverSeguro) ? doc('/negocios', '/en/business-terms', 'Condiciones para negocios') : ''}
         </ul>${notaLegal()}
         <p id="err" class="err" role="alert"></p>
-        <p><button class="pill accent" id="seguir">${esc(t('Aceptar y seguir'))}</button></p>
+        <p class="acciones"><button class="pill accent" id="seguir">${esc(t('Aceptar y seguir'))}</button></p>
         <p class="muted">${esc(t('Si no estás de acuerdo, puedes cerrar sesión o eliminar tu cuenta.'))}</p>
         <p class="acciones"><button class="pill" id="salir">${esc(t('Cerrar sesión'))}</button></p>
         <p class="muted">${esc(t('Si cierras sesión, lo que tienes reservado sigue en pie. Te lo volveremos a preguntar al entrar.'))}</p>
@@ -3575,8 +3575,8 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
         <p id="err" class="err" role="alert"></p>
         <button class="pill accent" id="seguir">${esc(t('Continuar'))}</button>
       </form>
-      <p class="acciones"><button class="linkbtn" id="salir">${esc(t('Cerrar sesión'))}</button>
-        <button class="linkbtn peligro" id="borrar">${esc(t('Eliminar mi cuenta'))}</button></p>
+      <p class="acciones"><button class="pill" id="salir">${esc(t('Cerrar sesión'))}</button>
+        <button class="pill peligro" id="borrar">${esc(t('Eliminar mi cuenta'))}</button></p>
     </div>`);
   const f = $('#f');
   // Menor de 18 (A-08): la cuenta a medias se borra (como la app), sin pedir

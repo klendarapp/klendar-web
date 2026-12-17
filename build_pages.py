@@ -298,7 +298,7 @@ PAGINAS['precios'] = (
 
 <h2>¿Y para quien usa la app?</h2>
 <p>Gratis, y sin cuenta para mirar. Solo hace falta crear una cuenta para canjear, guardar planes o recibir avisos.</p>
-<p style="margin-top:18px"><a class="pill accent" href="mailto:info@klendar.app?subject=Plan%20de%20Klendar">Preguntar por el plan</a> <a class="pill ghost" href="/para-negocios">Cómo funciona</a></p>
+<p class="acciones" style="margin-top:18px"><a class="pill accent" href="mailto:info@klendar.app?subject=Plan%20de%20Klendar">Preguntar por el plan</a> <a class="pill ghost" href="/para-negocios">Cómo funciona</a></p>
 ''',
     f'''
 <p class="lead">One plan with everything included, no limits and no commission per redemption. What you charge at your venue is yours.</p>
@@ -326,7 +326,7 @@ PAGINAS['precios'] = (
 
 <h2>And for people using the app?</h2>
 <p>Free, and no account needed to browse. You only sign up to redeem, save plans or get alerts.</p>
-<p style="margin-top:18px"><a class="pill accent" href="mailto:info@klendar.app?subject=Klendar%20plan">Ask about the plan</a> <a class="pill ghost" href="/en/for-business">How it works</a></p>
+<p class="acciones" style="margin-top:18px"><a class="pill accent" href="mailto:info@klendar.app?subject=Klendar%20plan">Ask about the plan</a> <a class="pill ghost" href="/en/for-business">How it works</a></p>
 ''',
 )
 
@@ -849,7 +849,7 @@ if not PRECIOS:
         "We'll explain it in person, with no obligation. No commission per redemption and no lock-in.",
         f'''
 <p class="lead">Te lo explicamos en persona, sin compromiso: escríbenos y lo vemos con tu caso.</p>
-<p style="margin-top:18px"><a class="pill accent" href="mailto:info@klendar.app?subject={ASUNTO_ES}">Escríbenos</a> <a class="pill ghost" href="/para-negocios">Cómo funciona</a></p>
+<p class="acciones" style="margin-top:18px"><a class="pill accent" href="mailto:info@klendar.app?subject={ASUNTO_ES}">Escríbenos</a> <a class="pill ghost" href="/para-negocios">Cómo funciona</a></p>
 <ul>
   <li><strong>Nunca cobramos por canje.</strong> Ni porcentaje ni euros por código: lo que cobras en tu local es tuyo entero.</li>
   <li><strong>Sin permanencia.</strong> Lo dejas cuando quieras, sin penalización.</li>
@@ -860,7 +860,7 @@ if not PRECIOS:
 ''',
         f'''
 <p class="lead">We'll explain it in person, with no obligation: email us and we'll look at your case.</p>
-<p style="margin-top:18px"><a class="pill accent" href="mailto:info@klendar.app?subject={ASUNTO_EN}">Email us</a> <a class="pill ghost" href="/en/for-business">How it works</a></p>
+<p class="acciones" style="margin-top:18px"><a class="pill accent" href="mailto:info@klendar.app?subject={ASUNTO_EN}">Email us</a> <a class="pill ghost" href="/en/for-business">How it works</a></p>
 <ul>
   <li><strong>We never charge per redemption.</strong> No percentage, no euros per code: what you charge at your venue is yours.</li>
   <li><strong>No lock-in.</strong> Leave whenever you like, with no penalty.</li>

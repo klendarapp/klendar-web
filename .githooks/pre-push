@@ -50,6 +50,8 @@ if [ -n "$PW" ]; then
   PW="$PW" node tools/cuenta_revweb_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/cuenta_revweb_check.mjs; no se sube."; exit 1; }
   # R2 (prepara P-14): la casilla de novedades del alta con y sin `news_push` y el permiso de las notificaciones aparte en Ajustes (unos 15 s).
   PW="$PW" node tools/r2_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/r2_check.mjs (node tools/r2_check.mjs para ver qué); no se sube."; exit 1; }
+  # Los botones de un grupo con la misma regla (Iván, 17-12): términos nuevos y «Un último paso» a lo ancho y en orden, /precios y la cabecera del admin en el móvil (unos 25 s).
+  PW="$PW" node tools/botones_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/botones_check.mjs (node tools/botones_check.mjs para ver qué); no se sube."; exit 1; }
   # El admin (§4zzz-revadmin2): «Algo ha fallado» y las listas que no cargan, de nuevo solas al volver la red; ids que no son ids con «No está» y «Volver a…» (P1); «No tienes permiso»; la franja sin red (P2); las Edge Functions con tope y «Está tardando más de lo normal…» (P3) (Chromium y WebKit, unos 40 s).
   PW="$PW" node tools/revadmin2_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/revadmin2_check.mjs (node tools/revadmin2_check.mjs para ver qué); no se sube."; exit 1; }
   # La web pública (§4zzz-revweb): «Busca tu municipio» con Intro deprisa, «Ahora mismo» con una ciudad sin nada (P2)… (unos 10 s).

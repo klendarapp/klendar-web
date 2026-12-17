@@ -128,10 +128,12 @@ body:has(#view > .cargando) footer { display: none; }
   .hecho-ic, .hecho-ic svg path, .qr, .huecos span.cae, .huecos.completa, .huecos.completa::after, .qr > svg:first-child { animation: none; }
   .qr-anillo rect { transition: none; }
 }
-/* Confirmaciones y códigos (centrados): los botones uno debajo de otro y del
-   ancho del más largo, como en las pantallas vacías (nada de filas
-   desiguales). */
-.ticket .acciones { display: grid; grid-template-columns: fit-content(360px); justify-content: center; gap: 10px; }
+/* Confirmaciones, códigos y pantallas de un paso (términos nuevos, «Un último
+   paso»…): los botones uno debajo de otro y a todo el ancho de la columna,
+   todos iguales; el principal primero y el de borrar el último (Iván, 17-12:
+   antes, del ancho del más largo y centrados, y en una pantalla alineada a la
+   izquierda unos salían estrechos y otros anchos). */
+.ticket .acciones { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .ticket .acciones > .pill { justify-content: center; text-align: center; }
 
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50;

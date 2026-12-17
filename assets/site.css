@@ -780,6 +780,12 @@ section.junto { padding-top: 0; }
 .vacio > p { margin: 0; color: var(--ink-2); max-width: 46ch; }
 .vacio-botones { display: grid; grid-template-columns: fit-content(360px); justify-content: center; gap: 10px; margin-top: 22px; max-width: 100%; }
 .vacio-botones > .pill, .vacio-botones > .btn { justify-content: center; text-align: center; margin: 0; }
+/* Con dos botones o más, todos a lo ancho de su columna (hasta 360 px), no
+   del ancho del más largo: en un estado vacío con varias acciones, todos
+   iguales y a lo ancho, como en las pantallas de un paso (Iván, 17-12). Uno
+   solo sigue a su texto. También el final de una lista (`.fin-botones`). */
+.vacio-botones:has(> :is(.pill, .btn, button) ~ :is(.pill, .btn, button)),
+.fin-botones:has(> :is(.pill, .btn, button) ~ :is(.pill, .btn, button)) { grid-template-columns: minmax(0, 360px); }
 .vacio > .vacio-sugiere { margin: 18px 0 0; font-weight: 700; color: var(--ink); }
 .vacio-sugiere a { text-decoration: underline; text-underline-offset: 3px; }
 

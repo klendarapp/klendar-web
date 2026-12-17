@@ -732,4 +732,13 @@ main.content p.muted { max-width: 90ch; }
      segundo bajaba solo y a la izquierda). */
   .adm .page-head:has(> :is(.btn, .menu) ~ :is(.btn, .menu)) > h1 { flex-basis: 100%; }
   .adm .page-head:has(> :is(.btn, .menu) ~ :is(.btn, .menu)) > .spacer { display: none; }
+  /* En un grupo de botones, todos del mismo ancho (Iván, 17-12): en la
+     cabecera (también la de un apartado, con su h2), repartidos a partes
+     iguales en su renglón; en una tarjeta, uno debajo de otro y a lo ancho
+     (antes, al no caber, cada uno de su ancho y unos a la derecha y otros a
+     la izquierda). */
+  .adm .page-head:has(> :is(.btn, .menu) ~ :is(.btn, .menu)) > h2 { flex-basis: 100%; }
+  .adm .page-head:has(> :is(.btn, .menu) ~ :is(.btn, .menu)) > .btn { flex: 1 1 0; min-width: 0; align-self: stretch; justify-content: center; text-align: center; white-space: normal; }
+  .adm :is(.card, .den-grupo, .den-ficha) .actions:has(> .btn ~ .btn), .adm .bj-acc:has(> .btn ~ .btn) { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .adm :is(.card, .den-grupo, .den-ficha) .actions:has(> .btn ~ .btn) > .btn, .adm .bj-acc:has(> .btn ~ .btn) > .btn { justify-content: center; text-align: center; white-space: normal; }
 }
