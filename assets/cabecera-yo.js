@@ -161,6 +161,8 @@
     document.querySelectorAll('[data-sin-sesion]').forEach(function (el) { el.hidden = Boolean(usuario); });
     // La campana, solo con sesión (la cifra la pone cabecera.js).
     document.querySelectorAll('[data-campana]').forEach(function (b) { b.hidden = !usuario; });
+    // «Para negocios», con sesión solo en «Más» (Iván, 17-12; site.css).
+    document.querySelectorAll('header.top').forEach(function (h) { h.classList.toggle('top-con-sesion', Boolean(usuario)); });
     var meta = (usuario && usuario.user_metadata) || {};
     var nombre = meta.display_name || meta.full_name || (usuario && usuario.email) || '';
     var inicial = (nombre.trim().charAt(0) || '·').toUpperCase();

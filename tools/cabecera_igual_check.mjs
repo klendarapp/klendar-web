@@ -7,9 +7,10 @@
 //     agenda, una selección, Para negocios, Precios, Preguntas, Prensa, una
 //     legal, Soporte y «Tu cuenta» (el panel, no: §4zzz-panelapp), en ES y EN, móvil
 //     y escritorio, sin y con sesión: los mismos botones en el mismo orden
-//     (logo · pestañas · ✨ · lupa · campana con sesión · Para negocios ·
-//     idioma · Entrar o tu inicial · ☰), 65 px de alto y la pestaña activa
-//     que toca.
+//     (logo · pestañas · ✨ · lupa · campana con sesión · Para negocios sin
+//     sesión · idioma · Entrar o tu inicial · ☰), 65 px de alto y la pestaña
+//     activa que toca. «Para negocios» una sola vez (Iván, 17-12): en «Más»
+//     solo si no está en la barra.
 //  2. Los 8 idiomas (elegidos en este navegador): una página pública se ve en
 //     su versión (ca, gl, eu → la española; fr, de, it → la inglesa), entera
 //     en ese idioma (cabecera y contenido) y el selector marca el elegido;
@@ -121,7 +122,8 @@ const firma1 = (page) => page.evaluate(() => {
   };
   const items = [...h.querySelectorAll('a, summary, label')].filter((el) => !el.closest('nav.main, .idioma-menu') && vis(el)).map(tipo).filter(Boolean);
   const activa = document.querySelector('[data-tab][aria-current="page"]')?.dataset.tab || '';
-  return { items, alto: Math.round(h.getBoundingClientRect().height), activa, lang: document.documentElement.lang,
+  const menuNeg = h.querySelector('nav.main a.nav-negocios');
+  return { items, negociosEnMas: Boolean(menuNeg) && getComputedStyle(menuNeg).display !== 'none', alto: Math.round(h.getBoundingClientRect().height), activa, lang: document.documentElement.lang,
     pestanas: [...document.querySelectorAll('header.top .pestana span, .tabbar .tab span')].slice(0, 4).map((s) => s.textContent.trim()),
     marcado: document.querySelector('header.top [data-idioma] a[aria-current="true"]')?.dataset.lang || '',
     cod: document.querySelector('[data-idioma-cod]')?.textContent || '' };
@@ -203,7 +205,7 @@ await Promise.all([['chromium', chromium], ['webkit', webkit]].filter(([n]) => N
         const t = `[${nombre} ${forma} ${conSesion ? 'con sesión' : 'sin sesión'}]`;
         const quiere = [
           'logo', ...(movil ? [] : ['pestaña:descubre', 'pestaña:explorar', 'pestaña:planes', 'pestaña:cuenta']),
-          'selecciones', 'lupa', ...(conSesion ? ['campana'] : []), ...(movil ? [] : ['negocios', 'idioma']),
+          'selecciones', 'lupa', ...(conSesion ? ['campana'] : []), ...(movil ? [] : [...(conSesion ? [] : ['negocios']), 'idioma']),
           conSesion ? 'tu-inicial' : 'entrar', 'menu',
         ].join(' · ');
         for (const [ruta, activa] of PAGINAS) {
@@ -213,6 +215,7 @@ await Promise.all([['chromium', chromium], ['webkit', webkit]].filter(([n]) => N
           page = await ve(page, BASE + ruta);
           const f = await firma(page);
           ok(f.items.join(' · ') === quiere, `${t} ${ruta}: ${f.items.join(' · ')}`);
+          if (!ruta.startsWith('/panel')) ok(f.negociosEnMas === (movil || conSesion), `${t} ${ruta}: «Para negocios» en «Más» ${movil || conSesion ? 'sí' : 'no'} (${f.negociosEnMas})`);
           ok(f.alto === 65, `${t} ${ruta}: 65 px de alto (${f.alto})`);
           if (activa !== null) ok(f.activa === activa, `${t} ${ruta}: pestaña activa «${activa || 'ninguna'}» (${f.activa || 'ninguna'})`);
           if (!conSesion && movil && ['/', '/descubre', '/cuenta'].includes(ruta)) await page.screenshot({ path: `${OUT}/igual-${nombre}-${forma}-${ruta.replace(/\W+/g, '_')}.png`, clip: { x: 0, y: 0, width: vp.width, height: 70 } });

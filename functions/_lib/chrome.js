@@ -76,7 +76,9 @@ export function slugs() {
 export const NAV = [
   { es: 'Agenda local', en: "What's on", ca: "Agenda local", gl: "Axenda local", eu: "Tokiko agenda", fr: "Agenda local", de: "Was los ist", it: "Agenda locale", hrefEs: '/agenda', hrefEn: '/en/whats-on' },
   { es: 'Cómo funciona', en: 'How it works', ca: "Com funciona", gl: "Como funciona", eu: "Nola dabilen", fr: "Comment ça marche", de: "So funktioniert’s", it: "Come funziona", hrefEs: '/como-funciona', hrefEn: '/en/how-it-works' },
-  { es: 'Para negocios', en: 'For businesses', ca: "Per a negocis", gl: "Para negocios", eu: "Negozioentzat", fr: "Établissements", de: "Für Geschäfte", it: "Per le attività", hrefEs: '/para-negocios', hrefEn: '/en/for-business' },
+  // `nav-negocios`: en «Más» solo cuando la barra no lo enseña (site.css,
+  // «Para negocios» una sola vez).
+  { es: 'Para negocios', en: 'For businesses', ca: "Per a negocis", gl: "Para negocios", eu: "Negozioentzat", fr: "Établissements", de: "Für Geschäfte", it: "Per le attività", hrefEs: '/para-negocios', hrefEn: '/en/for-business', cls: 'nav-negocios' },
   ...(PRECIOS ? [{ es: 'Precios', en: 'Pricing', ca: "Preus", gl: "Prezos", eu: "Prezioak", fr: "Tarifs", de: "Preise", it: "Prezzi", hrefEs: '/precios', hrefEn: '/en/pricing' }] : []),
   { es: 'Preguntas', en: 'FAQ', ca: "Preguntes", gl: "Preguntas", eu: "Galderak", fr: "Questions", de: "FAQ", it: "Domande", hrefEs: '/preguntas', hrefEn: '/en/faq' },
   { es: 'Soporte', en: 'Support', ca: "Suport", gl: "Soporte", eu: "Laguntza", fr: "Assistance", de: "Support", it: "Assistenza", hrefEs: '/soporte', hrefEn: '/en/support' },
@@ -425,8 +427,11 @@ export function siteHeader(pedido, esPath = '/', enPath = '/en', actual = '', ex
   // El menú del móvil es una casilla: se puede tabular y se lee «Menú»; va
   // encima del icono (invisible) para que el toque y el lector de pantalla
   // den con ella.
-  // «Para negocios» a la vista en el escritorio (es la otra mitad de la web);
-  // lo demás, en «Más».
+  // «Para negocios» a la vista en el escritorio sin sesión (es la otra mitad
+  // de la web: ahí llegan los negocios que aún no tienen cuenta); con sesión,
+  // en el móvil y en anchos estrechos, en «Más». Nunca en los dos sitios a la
+  // vez (Iván, 17-12): site.css con `.top-con-sesion` de cabecera-yo.js.
+  // Lo demás, en «Más».
   const negocios = item(NAV[2], lang);
   // `data-precios`: con el interruptor encendido (PRECIOS), para lo que se
   // pinta en el navegador («Tu cuenta», `assets/cuenta/app.js`).
@@ -450,7 +455,7 @@ export function siteHeader(pedido, esPath = '/', enPath = '/en', actual = '', ex
     <label class="menu-toggle" for="menu" aria-hidden="true" title="${T.mas}"><span></span><span></span><span></span></label>
   </div>
 </div></header>
-<script src="/assets/cabecera-yo.js?v=20261215p15"></script>
+<script src="/assets/cabecera-yo.js?v=20261217neg"></script>
 <nav class="tabbar" aria-label="${T.secciones}">${pestanas('tab')}</nav>
 <script src="/assets/cabecera.js?v=20261214p17" defer></script><script src="/assets/sin-red.js?v=20261129sinred" defer></script>`;
 }

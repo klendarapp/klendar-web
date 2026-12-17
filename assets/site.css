@@ -157,6 +157,10 @@ nav.main a:hover { background: var(--soft); text-decoration: none; }
 .top-negocios { color: var(--ink-2); font-weight: 700; font-size: 14px; white-space: nowrap; }
 .top-negocios:hover { color: var(--ink); text-decoration: none; }
 @media (max-width: 1100px) { .top-negocios { display: none; } }
+/* «Para negocios», una sola vez (Iván, 17-12): sin sesión, en la barra desde
+   1101 px y en «Más» por debajo; con sesión (cabecera-yo.js), solo en «Más». */
+header.top.top-con-sesion .top-negocios { display: none; }
+@media (min-width: 1101px) { header.top:not(.top-con-sesion) nav.main a.nav-negocios { display: none; } }
 @media (max-width: 860px) { .pestana { padding: 8px 10px; } .pestana svg { display: none; } }
 @media (max-width: 960px) {
   nav.main { left: 12px; right: 12px; min-width: 0; }
