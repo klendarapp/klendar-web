@@ -77,6 +77,7 @@ const APP_EN = {
   "Lo demás sigue igual. Lo ilegal y grave puedes denunciarlo sin cuenta desde klendar.app.": "Everything else stays the same. Serious illegal content can still be reported without an account at klendar.app.",
   "Hasta entonces no puedes reservar, canjear, publicar, reseñar ni denunciar. Lo que ya tenías reservado sigue en pie. Ese día la cuenta vuelve a funcionar sola.": "Until then you can’t book, redeem, publish, review or report. What you had already booked still stands. On that day your account will work again on its own.",
   "Motivo: {motivo}": "Reason: {motivo}",
+  "{nombre} (ya no está en Klendar)": "{nombre} (no longer on Klendar)",
   "Puedes pedir que lo revise una persona en 6 meses en info@klendar.app; también puedes acudir a los tribunales.": "You can ask for a person to review it within 6 months at info@klendar.app; you can also go to the courts.",
   "Pedir revisión": "Ask for a review",
   "Klendar · pedir que revisen la sanción de mi cuenta": "Klendar · review the sanction on my account",

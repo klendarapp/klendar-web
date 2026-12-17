@@ -3118,6 +3118,7 @@ KL_DIC('eu', {
   "Por ahora no hay sorteos en Klendar. Mientras, mira lo que hay hoy cerca de ti.": "Oraingoz ez dago zozketarik Klendarren. Bitartean, begiratu gaur zer dagoen zure inguruan.",
   "Por ahora no tiene fechas": "Oraingoz ez du datarik",
   "por alguien del equipo": "taldeko norbaitek",
+  "Por años": "Urteka",
   "Por cada código validado sumamos el precio de la oferta por persona (el que tenía cuando la persona consiguió el código) por las plazas.": "Balidatutako kode bakoitzeko, eskaintzaren pertsonako prezioa (pertsonak kodea lortu zuenean zuena) bider plazak batzen ditugu.",
   "Por contestar": "Erantzuteko",
   "Por debajo del {n} %, «Hay sitio».": "% {n} baino gutxiago bada, «Badago lekua».",

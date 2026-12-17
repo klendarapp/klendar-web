@@ -3118,6 +3118,7 @@ KL_DIC('fr', {
   "Por ahora no hay sorteos en Klendar. Mientras, mira lo que hay hoy cerca de ti.": "Il n'y a pas de tirages au sort sur Klendar pour l'instant. En attendant, découvre ce qui se passe près de toi aujourd'hui.",
   "Por ahora no tiene fechas": "Pas de date pour l’instant",
   "por alguien del equipo": "par un membre de l’équipe",
+  "Por años": "Par année",
   "Por cada código validado sumamos el precio de la oferta por persona (el que tenía cuando la persona consiguió el código) por las plazas.": "Pour chaque code validé, on additionne le prix de l’offre par personne (celui qu’elle avait quand la personne a obtenu le code) multiplié par le nombre de places.",
   "Por contestar": "À répondre",
   "Por debajo del {n} %, «Hay sitio».": "En dessous de {n} %, « Il y a de la place ».",

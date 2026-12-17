@@ -3118,6 +3118,7 @@ KL_DIC('gl', {
   "Por ahora no hay sorteos en Klendar. Mientras, mira lo que hay hoy cerca de ti.": "Polo de agora non hai sorteos en Klendar. Mentres tanto, mira o que hai hoxe preto de ti.",
   "Por ahora no tiene fechas": "Polo de agora non ten datas",
   "por alguien del equipo": "por alguén do equipo",
+  "Por años": "Por anos",
   "Por cada código validado sumamos el precio de la oferta por persona (el que tenía cuando la persona consiguió el código) por las plazas.": "Por cada código validado sumamos o prezo da oferta por persoa (o que tiña cando a persoa conseguiu o código) polas prazas.",
   "Por contestar": "Por contestar",
   "Por debajo del {n} %, «Hay sitio».": "Por debaixo do {n} %, «Hai sitio».",

@@ -5,7 +5,9 @@
  *   Klendar» y el total (solo si hay algo ahorrado).
  * - /cuenta/ahorro: este mes, el total, «¿Cómo se calcula?» y canje a canje
  *   (`my_savings`: precio de antes − lo pagado, por las plazas; lo que no
- *   tiene precio de antes no suma).
+ *   tiene precio de antes no suma). Los 200 primeros y, con «Ver más», el
+ *   resto por partes (`my_savings_items`; historial, 17-12). Sin la función
+ *   (prod antes de la migración), los 200 de siempre.
  *
  * Va después de app.js y usa lo suyo (`RUTAS`, `llamar`, `pinta`, `t`, `esc`,
  * `ic`, `fecha`, `money`, `pantallaVacia`, `exigeSesion`, `EN`, `LOC`).
@@ -72,16 +74,46 @@ RUTAS.ahorro = async () => {
     </div>
     <details class="ayuda-plegable"><summary>${esc(EN ? 'How is it worked out?' : '¿Cómo se calcula?')}</summary><p>${esc(como)}</p></details>
     <h2 class="seccion-t">${esc(EN ? 'Redemption by redemption' : 'Canje a canje')}</h2>
-    <div class="olist">${items.map((i) => {
-    const partes = [i.business_name, fecha(i.validated_at, { day: 'numeric', month: 'short' }, i.time_zone || undefined)];
-    if (i.before_cents != null && i.paid_cents != null) partes.push(`${money(i.before_cents)} → ${money(i.paid_cents)}`);
-    if ((i.seats || 1) > 1) partes.push(EN ? `${i.seats} places` : t(`${i.seats} plazas`));
-    const dentro = `<span class="ocard-body"><b>${esc(i.offer_title)}</b>
-        <span class="muted">${esc(partes.join(' · '))}</span>
-        <span class="ocard-meta"><span class="tag">−${esc(money(i.saved_cents))}</span></span></span>`;
-    return i.offer_id ? `<a class="ocard" href="${I18N.web('/o', '/en/o')}/${esc(i.offer_id)}">${dentro}</a>` : `<div class="ocard">${dentro}</div>`;
-  }).join('')}</div>
+    <div class="olist" id="ahorroLista">${items.map(ahorroFila).join('')}</div>
+    ${items.length >= AHORRO_PRIMEROS && items[items.length - 1]?.redemption_id
+    ? `<p class="ver-mas"><button type="button" class="pill" id="ahorroMas">${esc(t('Ver más'))}</button></p>` : ''}
     ${sinPrecio ? `<p class="muted nota">${esc(EN
     ? (sinPrecio === 1 ? "1 redemption with no previous price doesn't count." : `${sinPrecio} redemptions with no previous price don't count.`)
     : (sinPrecio === 1 ? '1 canje sin precio de antes no suma.' : `${sinPrecio} canjes sin precio de antes no suman.`))}</p>` : ''}`);
+  // Lo que sigue a los 200 primeros, por partes (historial, 17-12).
+  let ultimo = items[items.length - 1];
+  const mas = $('#ahorroMas');
+  if (mas) {
+    mas.onclick = async () => {
+      mas.disabled = true;
+      try {
+        const parte = (await llamar('my_savings_items', {
+          p_limit: AHORRO_POR_PARTE, p_before: ultimo.validated_at, p_before_id: ultimo.redemption_id,
+        })) || [];
+        $('#ahorroLista')?.insertAdjacentHTML('beforeend', parte.map(ahorroFila).join(''));
+        if (parte.length) ultimo = parte[parte.length - 1];
+        if (parte.length < AHORRO_POR_PARTE) mas.closest('.ver-mas').remove();
+        else mas.disabled = false;
+      } catch {
+        // Sin la función (prod antes de la migración): lo de siempre, sin botón.
+        mas.closest('.ver-mas').remove();
+      }
+    };
+  }
 };
+
+/** Cuántos trae `my_savings` y de cuántos en cuántos el resto. */
+const AHORRO_PRIMEROS = 200;
+const AHORRO_POR_PARTE = 50;
+
+/** Un canje con lo que se ahorró (el año, si no es este: llega a años atrás). */
+function ahorroFila(i) {
+  const otroAno = new Date(i.validated_at).getFullYear() !== new Date().getFullYear();
+  const partes = [i.business_name, fecha(i.validated_at, { day: 'numeric', month: 'short', ...(otroAno ? { year: 'numeric' } : {}) }, i.time_zone || undefined)];
+  if (i.before_cents != null && i.paid_cents != null) partes.push(`${money(i.before_cents)} → ${money(i.paid_cents)}`);
+  if ((i.seats || 1) > 1) partes.push(EN ? `${i.seats} places` : t(`${i.seats} plazas`));
+  const dentro = `<span class="ocard-body"><b>${esc(i.offer_title)}</b>
+        <span class="muted">${esc(partes.join(' · '))}</span>
+        <span class="ocard-meta"><span class="tag">−${esc(money(i.saved_cents))}</span></span></span>`;
+  return i.offer_id ? `<a class="ocard" href="${I18N.web('/o', '/en/o')}/${esc(i.offer_id)}">${dentro}</a>` : `<div class="ocard">${dentro}</div>`;
+}

@@ -288,7 +288,29 @@ async function panelCifras(nav, n, t, vp) {
   await p.click('[data-ver-mas="canjes"]');
   await p.waitForFunction(() => document.querySelectorAll('#canjesTabla tbody tr').length === 70);
   ok(llamadas(estado, 'business_redemptions_page').pop().p_before_id === CANJES[49].id, `${n}/${t} Cifras: «Ver más» con el cursor`);
+  ok(await p.locator('.periodo-anos').count() === 0, `${n}/${t} Cifras: sin años de la base (prod sin la migración), sin selector de año`);
   ok(errores.length === 0, `${n}/${t} Cifras sin errores JS ${errores.join(' | ')}`);
+  await ctx.close();
+}
+
+// Historial (17-12): Cifras por años, todos los del negocio.
+async function panelCifrasAnos(nav, n, t, vp) {
+  const { ctx, p, estado, errores } = await contexto(nav, vp, PANEL({
+    business_report: (a) => ({ from: a.p_year ? `${a.p_year}-01-01T05:00:00Z` : hace(30 * 1440), until: a.p_year ? `${a.p_year + 1}-01-01T05:00:00Z` : null,
+      year: a.p_year || null, years: [2026, 2025, 2024], days: a.p_year ? 365 : 30,
+      totals: { views: 10, codes: 70, redeemed: 70 }, redemptions_total: 70, redemptions: CANJES.slice(0, 70), offers: [], daily: [], by_hour: [] }),
+    business_redemptions_page: (a) => pagina(CANJES, a, 'at'),
+  }));
+  await p.goto(`${BASE}/panel/informe`, { waitUntil: 'networkidle' });
+  await p.waitForSelector('.periodo-anos');
+  ok(await p.locator('.periodo-anos a').count() === 3, `${n}/${t} Cifras: un enlace por año`);
+  await p.goto(`${BASE}/panel/informe/2025`, { waitUntil: 'networkidle' });
+  await p.waitForSelector('.periodo-anos a[aria-current="true"]');
+  ok((await p.locator('.periodo-anos a[aria-current="true"]').innerText()).trim() === '2025', `${n}/${t} Cifras 2025: marcado`);
+  ok(llamadas(estado, 'business_report').pop().p_year === 2025, `${n}/${t} Cifras 2025: pide el año a la base`);
+  ok(llamadas(estado, 'business_redemptions_page').pop().p_to === '2026-01-01T05:00:00Z', `${n}/${t} Cifras 2025: los canjes, hasta el fin del año`);
+  ok(await p.locator('.periodo a[aria-current="true"]').count() === 1, `${n}/${t} Cifras 2025: ningún «N días» marcado`);
+  ok(errores.length === 0, `${n}/${t} Cifras por años sin errores JS ${errores.join(' | ')}`);
   await ctx.close();
 }
 
@@ -336,6 +358,44 @@ async function cuentaCodigos(nav, n, t, vp) {
   await p.waitForFunction((a) => document.querySelectorAll('#codigosPasados > *').length > a, antes);
   ok(llamadas(estado, 'my_redemptions').some((a) => a.p_offset === 50), `${n}/${t} Tus códigos: «Ver más» pide los siguientes (${antes} → ${await p.locator('#codigosPasados > *').count()})`);
   ok(errores.length === 0, `${n}/${t} Tus códigos sin errores JS ${errores.join(' | ')}`);
+  await ctx.close();
+}
+
+// Historial (17-12): todos los premios de sellos, de 50 en 50.
+const PREMIOS = Array.from({ length: 70 }, (_, i) => ({ id: uuid(450 + i), card_id: uuid(2), business_id: BIZ, business_name: 'Bar Sonda', reward: `Premio ${i + 1}`, status: 'validated', code: 'ABCD1234', created_at: hace(i + 10), validated_at: hace(i + 5), expires_at: hace(i) }));
+async function cuentaPremios(nav, n, t, vp) {
+  const { ctx, p, estado, errores } = await contexto(nav, vp, CUENTA({
+    my_redemptions: [], my_birthday_gifts: [], my_loyalty_gifts: [], my_passes: [], my_queue_turns: [], my_spot_gifts: [],
+    my_stamp_rewards: (a) => pagina(PREMIOS, { ...a, p_limit: a.p_limit || 50 }, 'validated_at'),
+  }));
+  await p.goto(`${BASE}/cuenta/codigos`, { waitUntil: 'networkidle' });
+  await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+  await p.waitForSelector('[data-ver-mas="premios"]');
+  ok(await p.locator('#codigosPremios > *').count() === 50, `${n}/${t} premios de sellos: los 50 primeros`);
+  await p.click('[data-ver-mas="premios"]');
+  await p.waitForFunction(() => document.querySelectorAll('#codigosPremios > *').length === 70);
+  ok(llamadas(estado, 'my_stamp_rewards').pop().p_before_id === PREMIOS[49].id, `${n}/${t} premios de sellos: «Ver más» con el cursor`);
+  ok(await p.locator('[data-ver-mas="premios"]').count() === 0, `${n}/${t} premios de sellos: sin más, sin botón`);
+  ok(errores.length === 0, `${n}/${t} premios de sellos sin errores JS ${errores.join(' | ')}`);
+  await ctx.close();
+}
+
+// Historial (17-12): lo ahorrado entero (los 200 de `my_savings` y el resto por partes).
+const AHORROS = Array.from({ length: 230 }, (_, i) => ({ redemption_id: uuid(1000 + i), offer_id: null, offer_title: `Oferta ${i + 1}`, business_name: 'Bar Sonda', validated_at: hace(i * 1440 + 5), saved_cents: 100, seats: 1, time_zone: 'Europe/Madrid' }));
+async function cuentaAhorro(nav, n, t, vp) {
+  const { ctx, p, estado, errores } = await contexto(nav, vp, CUENTA({
+    my_savings: { total_cents: 23000, month_cents: 100, unpriced: 0, items: AHORROS.slice(0, 200) },
+    my_savings_items: (a) => { const i = AHORROS.findIndex((x) => x.redemption_id === a.p_before_id) + 1; return AHORROS.slice(i, i + a.p_limit); },
+  }));
+  await p.goto(`${BASE}/cuenta/ahorro`, { waitUntil: 'networkidle' });
+  await p.waitForSelector('#ahorroMas');
+  ok(await p.locator('#ahorroLista > *').count() === 200, `${n}/${t} ahorro: los 200 primeros`);
+  await p.click('#ahorroMas');
+  await p.waitForFunction(() => document.querySelectorAll('#ahorroLista > *').length === 230);
+  ok(llamadas(estado, 'my_savings_items').pop().p_before_id === AHORROS[199].redemption_id, `${n}/${t} ahorro: «Ver más» con el cursor`);
+  ok(await p.locator('#ahorroMas').count() === 0, `${n}/${t} ahorro: sin más, sin botón`);
+  ok(/Oferta 230/.test(await p.locator('#ahorroLista').innerText()), `${n}/${t} ahorro: hasta el más antiguo`);
+  ok(errores.length === 0, `${n}/${t} ahorro sin errores JS ${errores.join(' | ')}`);
   await ctx.close();
 }
 
@@ -415,7 +475,7 @@ if (!SOLO || SOLO.includes('ficha')) {
   servidorFicha = await serveDev(FICHA_PORT, { SUPABASE_URL: `http://localhost:${FALSO_PORT}`, SUPABASE_KEY: 'falsa' });
 }
 
-const PRUEBAS = { panelResumen, panelPublicaciones, panelPublicacionesBaseVieja, panelCalendario, panelResenas, panelCifras, panelAsistentes, cuentaAvisos, cuentaCodigos, ficha };
+const PRUEBAS = { panelResumen, panelPublicaciones, panelPublicacionesBaseVieja, panelCalendario, panelResenas, panelCifras, panelCifrasAnos, panelAsistentes, cuentaAvisos, cuentaCodigos, cuentaPremios, cuentaAhorro, ficha };
 for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
   const nav = await tipo.launch();
   for (const [t, vp] of [['movil', { width: 390, height: 844 }], ['escritorio', { width: 1280, height: 900 }]]) {

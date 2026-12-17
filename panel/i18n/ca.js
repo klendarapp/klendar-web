@@ -3118,6 +3118,7 @@ KL_DIC('ca', {
   "Por ahora no hay sorteos en Klendar. Mientras, mira lo que hay hoy cerca de ti.": "De moment no hi ha sortejos a Klendar. Mentrestant, mira què hi ha avui a prop teu.",
   "Por ahora no tiene fechas": "De moment no té dates",
   "por alguien del equipo": "per algú de l'equip",
+  "Por años": "Per anys",
   "Por cada código validado sumamos el precio de la oferta por persona (el que tenía cuando la persona consiguió el código) por las plazas.": "Per cada codi validat sumem el preu de l'oferta per persona (el que tenia quan la persona va aconseguir el codi) per les places.",
   "Por contestar": "Per contestar",
   "Por debajo del {n} %, «Hay sitio».": "Per sota del {n} %, «Hi ha lloc».",

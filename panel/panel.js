@@ -9750,23 +9750,34 @@ const tablaCanjes = (rows) => table({
   rows,
   empty: 'Todavía no se ha validado ningún código en este periodo.',
 });
-const canjesParte = (desde, ultima, tam = CANJES_POR_PARTE) => rpc('business_redemptions_page', {
-  p_business: BIZ.id, p_from: desde, p_limit: tam, ...cursorDe(ultima, 'at'),
+// `hasta`: un año pasado acaba el 1 de enero siguiente (sin él, hasta ahora).
+const canjesParte = (desde, ultima, tam = CANJES_POR_PARTE, hasta = null) => rpc('business_redemptions_page', {
+  p_business: BIZ.id, p_from: desde, p_limit: tam, ...cursorDe(ultima, 'at'), ...(hasta ? { p_to: hasta } : {}),
 }).then((x) => x || []);
 
+// `/panel/informe/<días>` (7, 30, 90, 365) o `/panel/informe/<año>` (2025…):
+// todos los años del negocio, del 1 de enero al 31 de diciembre (historial,
+// 17-12). Los años los dice la base (`years`); sin la migración, no hay.
 PAGES.informe = async (v, param) => {
-  const days = Number(param) || 30;
+  const pedido = Number(param) || 30;
+  const year = pedido >= 2000 ? pedido : null;
+  const days = year ? 365 : pedido;
+  const conAno = year ? { p_year: year } : {};
   // RRPP y series no dependen del informe: se piden ya, a la vez que él
   // (antes iban uno detrás de otro, después).
   const rrppHoyR = gestiona() && typeof rrppNocheHoy === 'function' ? rrppNocheHoy() : null;
+  const rrppFin = year && rrppHoyR && `${year}-12-31` < rrppHoyR ? `${year}-12-31` : rrppHoyR;
   const rrppRepP = rrppHoyR
-    ? rpc('promoter_report', { p_business: BIZ.id, p_from: rrppMenos(rrppHoyR, days), p_to: rrppHoyR }).catch(() => null)
+    ? rpc('promoter_report', { p_business: BIZ.id, p_from: year ? `${year}-01-01` : rrppMenos(rrppHoyR, days), p_to: rrppFin }).catch(() => null)
     : Promise.resolve(null);
   const seriesHtmlP = informeSeriesHtml().catch(() => '');
   const [r, aud, toques] = await Promise.all([
-    rpc('business_report', { p_id: BIZ.id, p_days: days }).then((x) => x || {}),
-    rpc('business_audience', { p_id: BIZ.id, p_days: days }).catch(() => null),
-    rpc('business_link_taps_report', { p_business: BIZ.id, p_days: days }).catch(() => null),
+    // Un año con la base de antes (sin `p_year`): el último año, sin romperse.
+    rpc('business_report', { p_id: BIZ.id, p_days: days, ...conAno })
+      .catch((e) => (year ? rpc('business_report', { p_id: BIZ.id, p_days: days }) : Promise.reject(e)))
+      .then((x) => x || {}),
+    rpc('business_audience', { p_id: BIZ.id, p_days: days, ...conAno }).catch(() => null),
+    rpc('business_link_taps_report', { p_business: BIZ.id, p_days: days, ...conAno }).catch(() => null),
     // Para llamar a la carta por su nombre («Servicios y precios»…).
     categoriaDelNegocio().catch(() => null),
   ]);
@@ -9774,7 +9785,7 @@ PAGES.informe = async (v, param) => {
   // Los primeros canjes, con su id (el cursor de los siguientes); sin la
   // función nueva, los del informe.
   const canjes = gestiona() && r.from
-    ? await canjesParte(r.from).catch(() => (r.redemptions || []).slice(0, CANJES_POR_PARTE))
+    ? await canjesParte(r.from, null, CANJES_POR_PARTE, r.until).catch(() => (r.redemptions || []).slice(0, CANJES_POR_PARTE))
     : (r.redemptions || []);
   let canjesHayMas = gestiona() && Number(r.redemptions_total ?? 0) > canjes.length && !!canjes[canjes.length - 1]?.id;
   const pct = (a, b) => (!b ? '—' : Math.round((a * 100) / b) + ' %');
@@ -9859,8 +9870,9 @@ PAGES.informe = async (v, param) => {
   }
   v.innerHTML = `
     <div class="page-head"><h1>Cifras</h1><span class="spacer"></span>
-      <span class="periodo" role="group" aria-label="${esc(bi('Periodo', 'Period'))}">${[7, 30, 90, 365].map((d) => `<a class="btn sm ${d === days ? '' : 'ghost'}" href="/panel/informe/${d}"${d === days ? ' aria-current="true"' : ''}>${d === 365 ? bi('1 año', '1 year') : bi(`${d} días`, `${d} days`)}</a>`).join(' ')}</span>
+      <span class="periodo" role="group" aria-label="${esc(bi('Periodo', 'Period'))}">${[7, 30, 90, 365].map((d) => `<a class="btn sm ${!r.year && d === days ? '' : 'ghost'}" href="/panel/informe/${d}"${!r.year && d === days ? ' aria-current="true"' : ''}>${d === 365 ? bi('1 año', '1 year') : bi(`${d} días`, `${d} days`)}</a>`).join(' ')}</span>
     </div>
+    ${Array.isArray(r.years) && r.years.length ? `<p class="periodo periodo-anos" role="group" aria-label="${esc(bi('Por años', 'By year'))}"><span class="muted">${esc(bi('Por años', 'By year'))}:</span> ${r.years.map((y) => `<a class="btn sm ${r.year === y ? '' : 'ghost'}" href="/panel/informe/${y}"${r.year === y ? ' aria-current="true"' : ''}>${y}</a>`).join(' ')}</p>` : ''}
     ${entidadCifras || !gestiona() ? '' : `<div class="card trajo"><h2>Cuánto te ha traído Klendar</h2>
       ${grande ? `<p class="trajo-min">${esc(bi('Al menos', 'At least'))}</p><p class="trajo-cifra">${esc(cifraTrajo)}</p>` : ''}
       <p class="${grande ? 'muted' : ''}" style="margin:4px 0 10px">${esc(fraseTrajoTodo)}</p>
@@ -9958,7 +9970,7 @@ PAGES.informe = async (v, param) => {
     b.onclick = async () => {
       b.disabled = true;
       try {
-        const parte = await canjesParte(r.from, canjes[canjes.length - 1]);
+        const parte = await canjesParte(r.from, canjes[canjes.length - 1], CANJES_POR_PARTE, r.until);
         canjes.push(...parte);
         canjesHayMas = parte.length >= CANJES_POR_PARTE;
         $('#canjesTabla', v).innerHTML = tablaCanjes(canjes);
@@ -9974,7 +9986,7 @@ PAGES.informe = async (v, param) => {
     const b = $('#csvRed');
     b.disabled = true;
     let todos;
-    try { todos = r.from ? await todasLasPartes((ultima, tam) => canjesParte(r.from, ultima, tam), 200) : (r.redemptions || []); } catch (e) { toast(friendly(e.message), true); b.disabled = false; return; }
+    try { todos = r.from ? await todasLasPartes((ultima, tam) => canjesParte(r.from, ultima, tam, r.until), 200) : (r.redemptions || []); } catch (e) { toast(friendly(e.message), true); b.disabled = false; return; }
     b.disabled = false;
     downloadCsv(`canjes-${BIZ.name}`, todos, [
     [(x) => csvFecha(x.at), 'Fecha y hora'], [(x) => queValidado(x), 'Tipo'], ['title', 'Qué'], ['code', 'Código'], [(x) => x.seats ?? 1, 'Plazas'],

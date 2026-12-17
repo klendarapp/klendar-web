@@ -12,6 +12,11 @@
  *   app (`/points/<negocio>`) llevan aquí.
  * - `/cuenta/puntos/<negocio>/<canje>`: el código del premio con su QR; pasa
  *   a «¡Canjeado!» al validarlo; «Ya no lo quiero» devuelve los puntos.
+ * - Los movimientos, todos y por partes (`my_points_movements`; historial,
+ *   17-12: antes, los 40 últimos de cada negocio): en `/cuenta/puntos` los
+ *   de todos los negocios (con su nombre; uno que ya no está en Klendar, con
+ *   el de entonces) y en la página de cada negocio los suyos. Sin la función
+ *   (prod antes de la migración), los 40 de la ficha.
  * - En «Tarjetas y bonos» (`puntosCodigosHtml`; antes en «Tus códigos»,
  *   A-153, C49) y al eliminar la cuenta
  *   (`puntosBorrarLineas`), lo mismo que la app.
@@ -59,8 +64,9 @@ function puntosComo(p) {
   return '';
 }
 
-/** Un movimiento: «+12 · 2x1 cañas · 5 de diciembre · Pendiente». */
-function puntosMovimiento(h) {
+/** Un movimiento: «+12 · 2x1 cañas · 5 de diciembre · Pendiente» y, debajo,
+ * el negocio ([conNegocio]) y el motivo que escribió el negocio al restarlos. */
+function puntosMovimiento(h, conNegocio = false) {
   const suma = ['earn', 'pending', 'refund'].includes(h.kind);
   const resta = ['prize', 'expired', 'removed'].includes(h.kind);
   const signo = suma ? '+' : resta ? '−' : '';
@@ -72,9 +78,49 @@ function puntosMovimiento(h) {
   const etiqueta = h.kind === 'pending' ? t('Pendiente de aprobar') : h.kind === 'rejected' ? t('No aprobados')
     : h.kind === 'refund' ? t('Devueltos') : h.kind === 'expired' ? t('Caducados')
       : h.kind === 'removed' ? t('Descontados') : h.kind === 'prize' && h.status === 'pending' ? t('Sin usar') : '';
+  const negocio = conNegocio && h.business_name
+    ? (h.business_id ? h.business_name : t('{nombre} (ya no está en Klendar)').replace('{nombre}', h.business_name)) : '';
+  const debajo = [negocio, h.note ? t('Motivo: {motivo}').replace('{motivo}', h.note) : ''].filter(Boolean).join(' · ');
   return `<li class="puntos-mov"><b>${esc(`${signo}${puntosNum(h.points)}`)}</b>
-    <span>${esc([que, puntosDia(h.at)].filter(Boolean).join(' · '))}</span>
-    ${etiqueta ? `<span class="tag off">${esc(etiqueta)}</span>` : ''}</li>`;
+    <span>${esc([que, puntosDiaAno(h.at)].filter(Boolean).join(' · '))}</span>
+    ${etiqueta ? `<span class="tag off">${esc(etiqueta)}</span>` : ''}
+    ${debajo ? `<span class="muted">${esc(debajo)}</span>` : ''}</li>`;
+}
+
+/** El día, con el año si no es este (los movimientos llegan a años atrás). */
+const puntosDiaAno = (iso) => (!iso ? '' : new Date(iso).getFullYear() === new Date().getFullYear()
+  ? puntosDia(iso) : fecha(iso, { day: 'numeric', month: 'long', year: 'numeric' }));
+
+/** De cuántos en cuántos llegan los movimientos. */
+const PUNTOS_MOVS_PARTE = 50;
+
+/** La primera parte de mis movimientos (de [negocio] o de todos); null sin la
+ * función en la base. */
+const puntosMovs = (negocio, ultimo) => puntosLlama('my_points_movements', {
+  ...(negocio ? { p_business: negocio } : {}),
+  p_limit: PUNTOS_MOVS_PARTE,
+  ...(ultimo ? { p_before: ultimo.at, p_before_id: ultimo.id } : {}),
+});
+
+/** La lista de movimientos con «Ver más» si puede haber más. */
+const puntosMovsHtml = (lista, conNegocio, conMas) => `<ul class="puntos-movs" id="puntosMovs">${lista.map((h) => puntosMovimiento(h, conNegocio)).join('')}</ul>
+  ${conMas && lista.length >= PUNTOS_MOVS_PARTE ? `<p class="ver-mas"><button type="button" class="pill" id="puntosMovsMas">${esc(t('Ver más'))}</button></p>` : ''}`;
+
+/** «Ver más» de los movimientos: los siguientes, al final de la lista. */
+function puntosConectaMas(negocio, lista, conNegocio) {
+  const mas = $('#puntosMovsMas');
+  if (!mas) return;
+  let ultimo = lista[lista.length - 1];
+  mas.onclick = async () => {
+    mas.disabled = true;
+    try {
+      const parte = (await puntosMovs(negocio, ultimo)) || [];
+      $('#puntosMovs')?.insertAdjacentHTML('beforeend', parte.map((h) => puntosMovimiento(h, conNegocio)).join(''));
+      if (parte.length) ultimo = parte[parte.length - 1];
+      if (parte.length < PUNTOS_MOVS_PARTE) mas.closest('.ver-mas').remove();
+      else mas.disabled = false;
+    } catch (e) { mas.disabled = false; toast(e.message || String(e), true); }
+  };
 }
 
 /** Las notas de la ficha de puntos (como `PointsCard` en la app). */
@@ -108,15 +154,17 @@ RUTAS.puntos = async ([negocio, canje]) => {
   if (canje && !PUNTOS_UUID.test(canje)) { enlaceIncompleto(); return; }
   if (canje) return puntosCodigo(negocio, canje);
   if (negocio) return puntosNegocio(negocio);
-  const [saldos, codigos] = await Promise.all([
+  const [saldos, codigos, movs] = await Promise.all([
     puntosLlama('my_points', {}).then((x) => x || []),
     puntosLlama('my_points_claims', { p_limit: 50 }).then((x) => x || []),
+    // Todos los movimientos, de todos los negocios (historial, 17-12).
+    puntosMovs(null).then((x) => x || []).catch(() => []),
   ]);
   const vivos = codigos.filter((c) => c.status === 'pending' && c.code);
   pinta(`
     <p class="crumbs"><a href="/cuenta/tarjetas">${esc(t('Tarjetas y bonos'))}</a></p>
     <h1>${esc(t('Tus puntos'))}</h1>
-    ${!saldos.length && !vivos.length ? pantallaVacia({
+    ${!saldos.length && !vivos.length && !movs.length ? pantallaVacia({
     icono: 'redeem',
     titulo: t('Todavía no tienes puntos'),
     texto: t('Algunos negocios dan puntos por lo que gastas, por cada visita o por ir a tus reservas. Los verás aquí.'),
@@ -124,7 +172,9 @@ RUTAS.puntos = async ([negocio, canje]) => {
   }) : `${vivos.length ? `<h2 class="seccion-t">${esc(t('Premios por usar'))}</h2>
       <div class="olist">${vivos.map(puntosFilaCodigo).join('')}</div>` : ''}
     ${saldos.length ? `<h2 class="seccion-t">${esc(t('En cada negocio'))}</h2>
-      <div class="olist">${saldos.map(puntosFilaSaldo).join('')}</div>` : ''}`}`);
+      <div class="olist">${saldos.map(puntosFilaSaldo).join('')}</div>` : ''}
+    ${movs.length ? `<h2 class="seccion-t">${esc(t('Movimientos'))}</h2>${puntosMovsHtml(movs, true, true)}` : ''}`}`);
+  puntosConectaMas(null, movs, true);
 };
 
 function puntosFilaSaldo(s) {
@@ -177,8 +227,14 @@ async function puntosBorrarLineas() {
 
 // ── Un negocio ────────────────────────────────────────────────────────────
 async function puntosNegocio(id) {
-  const p = await puntosLlama('points_program_of', { p_business: id });
-  if (!p || (!p.live && !p.balance && !(p.claims || []).length && !(p.history || []).length)) {
+  const [p, movsBase] = await Promise.all([
+    puntosLlama('points_program_of', { p_business: id }),
+    // Todos los movimientos de este negocio, por partes; sin la función, los
+    // 40 de la ficha (historial, 17-12).
+    puntosMovs(id).catch(() => null),
+  ]);
+  const movs = movsBase?.length ? movsBase : (p?.history || []);
+  if (!p || (!p.live && !p.balance && !(p.claims || []).length && !movs.length)) {
     pinta(pantallaVacia({ icono: 'redeem', titulo: t('Este negocio ya no tiene puntos.'), h: 'h1', botones: `<a class="pill accent" href="/cuenta/puntos">${esc(t('Tus puntos'))}</a>` }));
     return;
   }
@@ -209,8 +265,9 @@ async function puntosNegocio(id) {
     : puede ? `<button type="button" class="pill accent" data-canjear="${esc(z.id)}">${esc(t('Canjear'))}</button>` : ''}</li>`;
   }).join('')}</ul>` : ''}
     <h2 class="seccion-t">${esc(t('Movimientos'))}</h2>
-    ${(p.history || []).length ? `<ul class="puntos-movs">${p.history.map(puntosMovimiento).join('')}</ul>`
+    ${movs.length ? puntosMovsHtml(movs, false, !!movsBase?.length)
     : `<p class="muted">${esc(t('Todavía no hay movimientos.'))}</p>`}`);
+  if (movsBase?.length) puntosConectaMas(id, movs, false);
   $$('[data-canjear]').forEach((b) => {
     b.onclick = async () => {
       const z = premios.find((x) => x.id === b.dataset.canjear);
@@ -245,8 +302,18 @@ function puntosError(e) {
 
 // ── El código de un premio ────────────────────────────────────────────────
 async function puntosCodigo(negocio, id) {
-  const lista = (await puntosLlama('my_points_claims', { p_limit: 100 })) || [];
-  const c = lista.find((x) => x.id === id);
+  // Se busca parte a parte (historial, 17-12: los canjeados ya no se quedan
+  // en los 100 últimos). Sin la base nueva, la primera parte y basta.
+  let c = null;
+  let ultimo = null;
+  for (let vuelta = 0; vuelta < 50 && !c; vuelta++) {
+    const parte = (await puntosLlama('my_points_claims', ultimo
+      ? { p_limit: 200, p_before: ultimo.validated_at || ultimo.created_at, p_before_id: ultimo.id }
+      : { p_limit: 100 }).catch(() => null)) || [];
+    c = parte.find((x) => x.id === id) || null;
+    if (parte.length < (ultimo ? 200 : 100)) break;
+    ultimo = parte[parte.length - 1];
+  }
   if (!c) { pinta(pantallaVacia({ icono: 'redeem', titulo: t('Ese premio ya no está.'), h: 'h1', botones: `<a class="pill accent" href="/cuenta/puntos/${esc(negocio)}">${esc(t('Tus puntos'))}</a>` })); return; }
   const tz = c.time_zone || undefined;
   const volver = `/cuenta/puntos/${c.business_id || negocio}`;

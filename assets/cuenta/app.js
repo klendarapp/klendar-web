@@ -3425,7 +3425,8 @@ RUTAS.codigos = async (_partes, params) => {
     ${plegadoHtml({ id: 'plegado-regalos', titulo: t('Regalos y premios'), n: (conRegalos ? regalos.length : 0) + (conPremios ? premios.length : 0),
     tipo: premiosQuitar,
     cuerpo: `${conRegalos ? `<div class="olist">${regalos.map(filaRegalo).join('')}</div>` : ''}
-      ${conPremios ? `<div class="olist" id="codigosPremios">${premios.map((p) => quitable(filaPremio(p), p.id, quitarPremios && !premioVivo(p))).join('')}</div>` : ''}` })}
+      ${conPremios ? `<div class="olist" id="codigosPremios">${premios.map((p) => quitable(filaPremio(p), p.id, quitarPremios && !premioVivo(p))).join('')}</div>` : ''}
+      ${conPremios && premios.length >= PREMIOS_POR_PARTE ? `<p class="ver-mas"><button type="button" class="pill" data-ver-mas="premios">${esc(t('Ver más'))}</button></p>` : ''}` })}
     ${plegadoHtml({ id: 'plegado-dados', titulo: t('Te dieron'), n: conDados ? dados.length : 0,
     cuerpo: conDados ? `<div class="olist">${dados.map(momentoFila).join('')}</div>` : '' })}
     ${(lista || []).length ? [
@@ -3456,6 +3457,31 @@ RUTAS.codigos = async (_partes, params) => {
   }
   if (quitar) { conectaQuitar($('#codigosPasados'), 'codes'); conectaQuitar($('#codigosEncargos'), 'preorders'); }
   if (quitarPremios) conectaQuitar($('#codigosPremios'), 'rewards');
+  // Los premios de sellos más antiguos, por partes (historial, 17-12; antes,
+  // solo los 50 últimos). Sin la base nueva, el botón se va sin más.
+  const masPremios = $('[data-ver-mas="premios"]');
+  if (masPremios) {
+    let ultimoPremio = premios[premios.length - 1];
+    masPremios.onclick = async () => {
+      masPremios.disabled = true;
+      try {
+        const parte = (await llamar('my_stamp_rewards', {
+          p_limit: PREMIOS_POR_PARTE,
+          p_before: ultimoPremio.validated_at || ultimoPremio.created_at,
+          p_before_id: ultimoPremio.id,
+        })) || [];
+        const caja = $('#codigosPremios');
+        const antes = caja ? caja.children.length : 0;
+        caja?.insertAdjacentHTML('beforeend', parte.map((p) => quitable(filaPremio(p), p.id, quitarPremios && !premioVivo(p))).join(''));
+        if (quitarPremios) conectaQuitar(caja, 'rewards');
+        const nueva = caja?.children[antes];
+        (nueva?.matches?.('a') ? nueva : nueva?.querySelector?.('a'))?.focus?.();
+        if (parte.length) ultimoPremio = parte[parte.length - 1];
+        if (parte.length < PREMIOS_POR_PARTE) masPremios.closest('.ver-mas').remove();
+        else masPremios.disabled = false;
+      } catch { masPremios.closest('.ver-mas').remove(); }
+    };
+  }
   // Los siguientes (más antiguos): se añaden a «Pasados».
   let cargados = (lista || []).length;
   const mas = $('[data-ver-mas="codigos"]');
@@ -3483,6 +3509,9 @@ RUTAS.codigos = async (_partes, params) => {
     };
   }
 };
+
+/** De cuántos en cuántos llegan los premios de sellos (`my_stamp_rewards`). */
+const PREMIOS_POR_PARTE = 50;
 
 /** Un premio de tarjeta de sellos en «Tus códigos»: pendiente abre su QR
  * (como la app); usado o caducado, «Tarjetas y bonos». */

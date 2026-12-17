@@ -73,6 +73,13 @@ for (const lang of ['es', 'en']) {
         my_points: () => SALDOS,
         my_points_claims: () => (canjes.length ? [{ id: CLAIM, business_id: BIZ, business_name: NEGOCIOS[0].name, prize: 'Café gratis', cost: 100, status: 'pending', code: 'PUNT0123ABCD', created_at: iso(0), expires_at: iso(30) }] : []),
         points_program_of: () => PROGRAMA,
+        // Historial (17-12): todos los movimientos, con el negocio, el motivo
+        // y uno de un negocio que ya no está (nombre guardado, sin id).
+        my_points_movements: (a) => (a.p_business ? PROGRAMA.history : [
+          ...PROGRAMA.history.map((h) => ({ ...h, business_id: BIZ, business_name: NEGOCIOS[0].name })),
+          { kind: 'removed', source: 'staff', points: 5, at: iso(-40), note: 'Puntos de más', business_id: BIZ, business_name: NEGOCIOS[0].name },
+          { kind: 'earn', source: 'visit', points: 10, at: iso(-400), business_id: null, business_name: 'Bar Cerrado' },
+        ]),
         claim_points_prize: (a) => { canjes.push(a.p_prize); return { ok: true, id: CLAIM, code: 'PUNT0123ABCD', prize: 'Café gratis', cost: 100, expires_at: iso(30), balance: 20 }; },
         cancel_points_claim: (a) => { anulados.push(a.p_claim); return { ok: true, refunded: 100, balance: 120 }; },
         points_claim_status: () => ({ status: 'pending' }),
@@ -104,6 +111,7 @@ for (const lang of ['es', 'en']) {
       let texto = await abre('/cuenta/puntos');
       if (caso === 'on') {
         ok(texto.includes(E('Tus puntos', 'Your points')) && texto.includes(NEGOCIOS[0].name) && texto.includes(E('120 puntos', '120 points')), `${tag}: la lista con el saldo`, texto);
+        ok(texto.includes(E('Motivo: Puntos de más', 'Reason: Puntos de más')) && texto.includes(E('Bar Cerrado (ya no está en Klendar)', 'Bar Cerrado (no longer on Klendar)')), `${tag}: todos los movimientos, con motivo y negocio que ya no está`, texto);
         texto = await abre(`/cuenta/puntos/${BIZ}`);
         ok(/120/.test(texto) && texto.includes(E('2 puntos por cada euro que gastas', '2 points for every euro you spend')), `${tag}: saldo y cómo se ganan`, texto);
         ok(texto.includes(E('12,90 € cuentan como 12 €', '€12.90 counts as €12')), `${tag}: euros enteros, hacia abajo`, texto);
