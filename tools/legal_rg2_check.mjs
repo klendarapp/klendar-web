@@ -5,6 +5,9 @@
 // «sin los 15 días de aviso» en las líneas de /negocios del 10, 11 y 15-12, RG2-25); lo de antes, fuera de lo vigente
 // (la clave klendar.sorteosWeb). En los otros 6 idiomas, todo traducido y las mismas filas que en español. Sin
 // desplazamiento horizontal ni errores de JavaScript. Chromium y WebKit, móvil (390 × 844) y escritorio (1280 × 800).
+// Y B4 (legal_b4.py, B4_DESDE; revisión general 4, aprobada el 17-12 y publicada después de RG2 el mismo día): lo que se
+// guarda de un negocio eliminado en la privacidad (B4-1 y B4-2) y en «Eliminar el Negocio» (B4-3), su línea la primera
+// del historial (en /negocios, «sin los 15 días de aviso») y, en los otros 6 idiomas, sus frases traducidas.
 //
 //   PW=<ruta a playwright> node tools/legal_rg2_check.mjs          (arranca su propia web con datos de mentira)
 //   BASE=http://localhost:8871 PW=… node tools/legal_rg2_check.mjs   (con un `SUPABASE_BLOQUEADO=1 node tools/serve_dev.mjs` ya en marcha)
@@ -19,6 +22,11 @@ if (m[1] === 'None') {
   console.log('RG2_DESDE = None en legal_rg2.py: no hay textos nuevos que mirar.');
   process.exit(0);
 }
+const fb4 = fs.readFileSync(new URL('../legal_b4.py', import.meta.url), 'utf8').match(/^B4_DESDE = (None|'(\d{4})-(\d{2})-(\d{2})')/m);
+if (!fb4) throw new Error('legal_rg2_check: no encuentro B4_DESDE en legal_b4.py');
+// B4 se publicó el mismo día que RG2: su línea va delante de las de RG2 en el historial.
+const B4 = fb4[1] !== 'None';
+if (B4 && fb4[1] !== m[1]) throw new Error('legal_rg2_check: B4_DESDE no es el día de RG2_DESDE; esta prueba da por hecho que es el mismo');
 const MESES_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const MESES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const F = { es: `${Number(m[4])} de ${MESES_ES[Number(m[3]) - 1]} de ${m[2]}`, en: `${Number(m[4])} ${MESES_EN[Number(m[3]) - 1]} ${m[2]}` };
@@ -35,9 +43,11 @@ let fallos = 0;
 const ok = (c, msg) => { if (!c) { fallos++; console.log('FALLO:', msg); } else console.log('ok:', msg); };
 ok(vb && vb[1] === VERSION, `build_legal.py: VERSION sigue en ${VERSION} (${vb && vb[1]})`);
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-// La línea del historial con la fecha del día, la primera.
-const HES = (t) => new RegExp(`Historial de cambios\\s+(?:Ver el historial de cambios\\s+)?${esc(F.es)}: ${t}`);
-const HEN = (t) => new RegExp(`Change history\\s+(?:See the change history\\s+)?${esc(F.en)}: ${t}`);
+// La línea del historial con la fecha del día: la primera (B4) o detrás de otras del mismo día (las de RG2, detrás de B4).
+const HES1 = (t) => new RegExp(`Historial de cambios\\s+(?:Ver el historial de cambios\\s+)?${esc(F.es)}: ${t}`);
+const HEN1 = (t) => new RegExp(`Change history\\s+(?:See the change history\\s+)?${esc(F.en)}: ${t}`);
+const HES = (t) => new RegExp(`Historial de cambios\\s+(?:Ver el historial de cambios\\s+)?(?:${esc(F.es)}: [^\\n]+\\s+)*${esc(F.es)}: ${t}`);
+const HEN = (t) => new RegExp(`Change history\\s+(?:See the change history\\s+)?(?:${esc(F.en)}: [^\\n]+\\s+)*${esc(F.en)}: ${t}`);
 const SIN_AVISO_ES = 'Como aún no hay negocios usando Klendar, se aplica al publicarse, sin los 15 días de aviso.';
 const SIN_AVISO_EN = 'As no businesses are using Klendar yet, it applies on publication, without the 15 days\' notice.';
 
@@ -115,6 +125,34 @@ const PAGINAS = [
     HEN('If you\'re on a business\'s team, you stop being on it'),
   ], []],
 ];
+// B4-1…B4-3 (legal_b4.py): [ruta, lo que tiene que salir, lo que ya no puede salir fuera del historial].
+const PAGINAS_B4 = [
+  ['/privacidad', [
+    /cifras sin datos personales\)\. También conservamos, aparte y sin acceso desde la app ni la web, la constancia de las condiciones para negocios y, si lo aceptó, del encargo de tratamiento de las respuestas de salud \(qué versión, cuándo y con qué cuenta\), 6 años desde que se elimina el negocio, para poder demostrar lo que se aceptó si hay una reclamación; y el registro de quién abrió las respuestas de salud de sus eventos \(sin las respuestas\), hasta que se cumplen 12 meses de cada acceso\. El registro de un cambio de propietario/,
+    /que deja registrado cada acceso \(ese registro, sin las respuestas, se guarda 12 meses, también si se borra el evento o el negocio\);/,
+    HES1('Al eliminar un negocio, guardamos aparte la constancia de las condiciones para negocios'),
+  ], [/se guarda 12 meses\);/]],
+  ['/en/privacy', [
+    /We also keep, separately and with no access from the app or the website, the record of the business terms/,
+    /is kept for 12 months, also if the event or the business is deleted\);/,
+    HEN1('When a business is deleted, we keep separately the record of the business terms'),
+  ], [/is kept for 12 months\);/]],
+  ['/negocios', [
+    /Los datos de facturación se conservan el plazo legal \(fiscal 4 años, mercantil 6 años\)\. La constancia de las condiciones y del encargo de tratamiento aceptados se conserva 6 años, y el registro de accesos a las respuestas de salud, hasta cumplir sus 12 meses\./,
+    HES1(`Apartado 5, «Eliminar el Negocio»: la constancia de las condiciones[^\\n]+${esc(SIN_AVISO_ES)}`),
+  ], []],
+  ['/en/business-terms', [
+    /The record of the terms and of the data processing agreement accepted is kept for 6 years, and the log of access to health answers, until its 12 months are up\./,
+    HEN1(`Section 5, “Deleting the Business”: the record of the terms[^\\n]+${esc(SIN_AVISO_EN)}`),
+  ], []],
+];
+if (B4) {
+  for (const [ruta, esperas, fuera] of PAGINAS_B4) {
+    const p = PAGINAS.find((x) => x[0] === ruta);
+    p[2].push(...esperas);
+    p[3].push(...fuera);
+  }
+}
 // RG2-8 no se publica: ningún proveedor nuevo de esos en la privacidad.
 const NUNCA = [/Cloud Vision/, /Natural Language/, /DeepL/, /Open-Meteo/];
 
@@ -153,7 +191,28 @@ const PAG = {
 const ES = ['privacidad.html', 'terminos.html', 'negocios.html', 'cookies.html', 'eliminar-cuenta.html'];
 const lee = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const cuenta = (h, re) => (h.match(re) || []).length;
+// B4 en los 6 idiomas: [privacidad B4-1, privacidad B4-2, condiciones B4-3]; y su línea, la primera del historial.
+const B4_IDIOMAS = {
+  ca: ['6 anys des que s’elimina el negoci', 'es desa 12 mesos, també si s’esborra l’esdeveniment o el negoci', 'fins que compleix els seus 12 mesos.'],
+  gl: ['6 anos desde que se elimina o negocio', 'gárdase 12 meses, tamén se se borra o evento ou o negocio', 'ata cumprir os seus 12 meses.'],
+  eu: ['6 urtez negozioa ezabatzen denetik', '12 hilabetez gordetzen da, baita ekitaldia edo negozioa ezabatzen bada ere', 'bere 12 hilabeteak bete arte.'],
+  fr: ['pendant 6 ans à compter de la suppression du commerce', 'est conservé 12 mois, y compris si l’événement ou le commerce est supprimé', 'jusqu’à ce qu’il atteigne ses 12 mois.'],
+  de: ['6 Jahre ab dem Löschen des Geschäfts', '12 Monate lang aufbewahrt, auch wenn das Event oder das Geschäft gelöscht wird', 'bis seine 12 Monate um sind.'],
+  it: ['per 6 anni da quando l’attività viene eliminata', 'si conserva per 12 mesi, anche se l’evento o l’attività vengono eliminati', 'fino al compimento dei suoi 12 mesi.'],
+};
+const primeraDelHistorial = (h) => ((h.split('id="historial"')[1] || '').match(/<li>([\s\S]*?)<\/li>/) || [])[1] || '';
 for (const [l, fs_] of Object.entries(PAG)) {
+  if (B4) {
+    const [priv, , neg] = fs_;
+    const [b41, b42, b43] = B4_IDIOMAS[l];
+    const hp = lee(priv);
+    const hn = lee(neg);
+    const vp = hp.split('id="historial"')[0];
+    ok(vp.includes(b41) && vp.includes(b42), `${l}: ${priv} con B4-1 y B4-2`);
+    ok(hn.split('id="historial"')[0].includes(b43), `${l}: ${neg} con B4-3`);
+    ok(primeraDelHistorial(hp).includes('6') && primeraDelHistorial(hp).includes('12') && /17/.test(primeraDelHistorial(hp)), `${l}: ${priv}, la línea de B4 la primera del historial`);
+    ok(primeraDelHistorial(hn).includes(b43.replace(/\.$/, '')) && /15/.test(primeraDelHistorial(hn)), `${l}: ${neg}, la línea de B4 la primera del historial (con los 15 días)`);
+  }
   fs_.forEach((f, i) => {
     const h = lee(f);
     const es = lee(ES[i]);

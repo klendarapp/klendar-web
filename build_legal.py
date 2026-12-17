@@ -25,6 +25,7 @@ import legal_textos1
 import legal_textos2
 import legal_textos3
 import legal_rg2
+import legal_b4
 
 # ════════════════════════════════════════════════════════════════════════════
 # DATOS DEL TITULAR — el único sitio que se toca cuando cambia quién está
@@ -1588,6 +1589,15 @@ for _slug, _cuando, _es, _en in reversed(legal_rg2.cambios()):
     _apunta(_slug, _cuando, _es, _en, primero=True)
 legal_rg2.retoca_historial(CAMBIOS)
 
+# ════════════════════════════════════════════════════════════════════════════
+# REVISIÓN GENERAL 4, B4 (Iván, 17-12: B4-1, B4-2 y B4-3), en legal_b4.py, con la
+# fecha del día que se publique (B4_DESDE): lo que se guarda de un negocio
+# eliminado. Sin versión nueva; en /negocios, «sin los 15 días de aviso», como
+# RG2-25. Publicado después de RG2 el mismo día: su línea va delante.
+# ════════════════════════════════════════════════════════════════════════════
+for _slug, _cuando, _es, _en in reversed(legal_b4.cambios()):
+    _apunta(_slug, _cuando, _es, _en, primero=True)
+
 # Datos de EJEMPLO para la vista previa (--vista-previa). Claramente falsos:
 # el script se niega a publicar nada que los contenga.
 EJEMPLO_SL = dict(TITULAR_DATOS,
@@ -2949,6 +2959,7 @@ def textos(D, resaltar=False):
     legal_textos2.aplicar(ES, EN, E)
     legal_textos3.aplicar(ES, EN, E)
     legal_rg2.aplicar(ES, EN, E)
+    legal_b4.aplicar(ES, EN, E)
     return ES, EN
 
 
