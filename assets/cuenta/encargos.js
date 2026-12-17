@@ -63,7 +63,8 @@ const ENCARGO_ERR = {
   allergens_missing: 'Ahora no se puede encargar aquí.',
   team_member: 'Eres del equipo: no puedes encargar en tu negocio.',
   too_many: 'Ya tienes muchos encargos aquí por recoger.',
-  bad_phone: 'Revisa el teléfono: solo números y espacios.',
+  // El «+» también vale: el texto y la regla de contacto.js (revisión general 3).
+  bad_phone: 'Escribe solo números, espacios y «+» (de 9 a 15 cifras).',
   bad_options: 'Elige una opción de cada.',
   too_late: 'Ya ha pasado el plazo para anularlo. Habla con el negocio.',
   // EIPD PA-07 (migración 20261298900010 de la app): salud en la nota.
@@ -388,10 +389,18 @@ RUTAS.encargar = async ([negocio], params) => {
         toast(t(ENCARGO_ERR.health_in_note), true);
         return;
       }
+      // El teléfono, comprobado y limpio antes de mandarlo, como la app
+      // (preorder_screen) y la reserva (KlContacto; revisión general 3).
+      const tel = $('#encargoTel')?.value || '';
+      if (tel.trim() && !KlContacto.valido(tel)) {
+        toast(t(ENCARGO_ERR.bad_phone), true);
+        $('#encargoTel').focus();
+        return;
+      }
       try {
         const args = {
           p_item: i.id, p_quantity: st.qty, p_options: st.opts, p_day: st.day, p_start: st.slot,
-          p_note: (st.nota || '').trim() || null, p_phone: $('#encargoTel')?.value.trim() || null,
+          p_note: (st.nota || '').trim() || null, p_phone: KlContacto.limpio(tel),
           // Sin nada añadido no va: contra una base sin la migración, como antes.
           ...(st.extra.length ? { p_more: st.extra.map((e) => ({ item: e.item.id, quantity: e.qty, options: e.opts })) } : {}),
         };

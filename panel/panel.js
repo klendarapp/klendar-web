@@ -286,6 +286,8 @@ const ERRORS = {
   paused_by_klendar: 'Klendar ha pausado este negocio y no se puede abrir desde aquí. Si tienes dudas, escríbenos a info@klendar.app.',
   account_suspended: 'Tu cuenta está suspendida: no puedes publicar ni cambiar nada del negocio. Si crees que es un error, escribe a info@klendar.app.',
   member_suspended: 'Esa cuenta está suspendida y no puede entrar en un equipo.',
+  // Una entidad: solo eventos y novedades, gratis (§4zzz-propent); el texto de la app (revisión general 3).
+  entity_events_only: 'Una entidad publica eventos y novedades, gratis: sin ofertas, descuentos ni precio.',
   // Enlaces de la ficha y archivos de la carta (20261210100000).
   invalid_link_url: 'El enlace tiene que empezar por https:// y ser una dirección web válida.',
   invalid_link_label: 'Ponle un nombre de 2 a 30 caracteres.',
@@ -1101,11 +1103,12 @@ function qvPagina({ titulo, volver = '', frase, estado, ayuda, cifras = [], cifr
 // días, su hora y lo que dura. Un toque abre la hoja (título, precio, días,
 // hora, duración) y «Publicar» deja la primera publicada y la regla hecha
 // («Repetir cada semana»). Sin alcohol y sin rebajas sobre un precio.
-const SUG_LOCALE = { es: 'es-ES', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', it: 'it-IT' };
+// Días y precios con el idioma del panel (`LOC()`, también ca, gl y eu: antes
+// salían en español; revisión general 3, P-9).
 const sugLang = () => (['es', 'en', 'ca', 'gl', 'eu', 'fr', 'de', 'it'].includes(I18N.lang) ? I18N.lang : 'es');
-const sugPrecio = (n) => new Intl.NumberFormat(SUG_LOCALE[sugLang()] || 'es-ES', { style: 'currency', currency: 'EUR' }).format(n);
+const sugPrecio = (n) => new Intl.NumberFormat(LOC(), { style: 'currency', currency: 'EUR' }).format(n);
 const sugTitulo = (s, precio) => (s.title[sugLang()] || s.title.es).replace('{precio}', sugPrecio(precio ?? s.price ?? 0));
-const sugDia = (d) => new Date(2024, 0, 7 + d).toLocaleDateString(SUG_LOCALE[sugLang()] || 'es-ES', { weekday: 'short' });
+const sugDia = (d) => new Date(2024, 0, 7 + d).toLocaleDateString(LOC(), { weekday: 'short' });
 const sugHora = (h, m) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 function sugHorario(s, dias = s.days, at = s.at, min = s.min) {
   const [h, m] = at.split(':').map(Number);
@@ -4548,7 +4551,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
   };
   /** Después de guardar: la regla o las otras fechas (la publicación ya está
    * hecha; si falla, se dice). */
-  const guardaRepite = async (offerId, data, publicaYa) => {
+  const guardaRepite = async (offerId, data, publicaYa, rrppIds = null) => {
     const rep = val('repite') || 'no';
     const ini = campo('start').value;
     try {
@@ -4594,6 +4597,10 @@ async function offerForm(v, id, kindDefault, desde = null) {
           await artistas.guarda(fila.id, data.kind === 'future_event', false);
           otrasFechas = otrasFechas.filter((x) => x !== f);
           fechasPendientes(offerId, otrasFechas);
+          // «Solo algunos» RRPP: cada fecha con los suyos, como la app
+          // (setOfferPromoters en cada copia; revisión general 3, P-5). La
+          // fecha ya está guardada: si esto falla, no se vuelve a crear.
+          if (copia.promoter_scope === 'some' && rrppIds) await rrppGuardaElegidos(fila.id, rrppIds);
         }
       }
     } catch {
@@ -5962,7 +5969,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       // «¿Se repite?» (también lo que decía la foto): la regla (en un borrador o
       // programada, en pausa hasta que se publique) o las otras fechas. Si
       // falla, la publicación está hecha.
-      await guardaRepite(offerId, data, data.status === 'active' && !alas);
+      await guardaRepite(offerId, data, data.status === 'active' && !alas, rrpp?.ids);
       // La del partido: unida a él (y el partido, marcado «Lo ponemos»).
       if (partido?.id) {
         const unida = await rpc('set_business_broadcast_offer', { p_business: BIZ.id, p_broadcast: partido.id, p_offer: offerId }).catch((e3) => ({ ok: false, error: e3.message }));
@@ -6628,6 +6635,10 @@ async function enviaColas() {
   window.KL_COLA_ENVIANDO = true;
   let ok = 0; let mal = 0; let espera = false;
   const rechazados = [];
+  // Leídos sin red por quien ya no está en el equipo (P07, A-85): como la app,
+  // `team_offline_rejected` avisa a quien gestiona si salió hace poco (la base
+  // decide; sin P07 o con el tope, nada). Revisión general 3, P-8.
+  const fuera = [];
   try {
     for (const biz of colasGuardadas()) {
       const c = leeCola(biz);
@@ -6653,6 +6664,7 @@ async function enviaColas() {
             mal++;
             // Cuál y por qué (antes solo «1 rechazado»; P05, A-86).
             rechazados.push({ code: String(item.code).split('.')[0], error: r?.error, title: r?.offer_title || r?.title || '' });
+            if (r?.error === 'not_authorized') fuera.push(String(item.code).split('.')[0]);
           }
         } catch {
           // Sin red, sin internet o la base que no contesta: se queda.
@@ -6666,6 +6678,7 @@ async function enviaColas() {
   } finally {
     window.KL_COLA_ENVIANDO = false;
   }
+  if (fuera.length) rpc('team_offline_rejected', { p_codes: fuera }).catch(() => null);
   document.dispatchEvent(new CustomEvent('kl-cola'));
   if (ok || mal) {
     toast(I18N.lang === 'en' ? `Pending codes sent: ${ok} valid, ${mal} rejected.`
@@ -7822,6 +7835,9 @@ const ERR_SELLOS = {
   no_stamps: 'No tiene sellos que quitar.',
   unknown_person: 'Solo se pueden poner sellos a quien ya ha canjeado algo en tu negocio.',
   bad_amount: 'De 1 a 20 sellos cada vez.',
+  // P09 (A-81, A-88): los mismos de bonos.js, como la app (revisión general 3, P-7).
+  sensitive_business: 'En este tipo de negocio no se pueden ofrecer tarjetas, bonos, puntos, cupones ni regalos nuevos.',
+  team: 'Es del equipo del negocio: a sí mismo o a un compañero no se le dan sellos ni premios.',
 };
 const errSellos = (code) => I18N.t(ERR_SELLOS[code] || friendly(code));
 

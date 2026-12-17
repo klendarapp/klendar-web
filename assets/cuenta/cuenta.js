@@ -2714,7 +2714,6 @@ Object.assign(ERRORES, {
   proof_required: 'Añade una foto o cuéntanos cómo comprobarlo (20 caracteres o más).',
   invalid_proof: 'Añade una foto o cuéntanos cómo comprobarlo (20 caracteres o más).',
   declaration_required: 'Marca la declaración para enviarla.',
-  adult_required: 'Para reclamar un negocio hace falta tener 18 años o más (y la fecha de nacimiento en tu perfil).',
   too_many_pending: 'Ya tienes 3 reclamaciones en revisión. Espera a que las resolvamos.',
   business_busy: 'Este negocio ya tiene varias reclamaciones en revisión. Escríbenos a info@klendar.app.',
   already_pending: 'Ya tienes una reclamación de este negocio en revisión.',
@@ -2723,8 +2722,20 @@ Object.assign(ERRORES, {
   code_wrong: 'Ese código no es. Compruébalo y vuelve a intentarlo.',
   code_expired: 'El código ha caducado. Pide otro.',
   too_many_attempts: 'Demasiados intentos. Pide otro código.',
-  rate_limited: 'Ya has pedido varios códigos. Vuelve a intentarlo mañana.',
   no_contact: 'La ficha no tiene correo. La revisamos a mano.',
+});
+// Los que la base también da en otras pantallas (reservar, encargar, la cola…)
+// van solo aquí: en el diccionario común taparían el texto general (revisión
+// general 3, P-4: al reservar salía «Para reclamar un negocio…» y «Vuelve a
+// intentarlo mañana»).
+const ERR_RECLAMAR = {
+  adult_required: 'Para reclamar un negocio hace falta tener 18 años o más (y la fecha de nacimiento en tu perfil).',
+  rate_limited: 'Ya has pedido varios códigos. Vuelve a intentarlo mañana.',
+};
+/** `llamar` con los textos propios de reclamar (la suspensión con fecha, la de siempre). */
+const llamarReclamar = (fn, args) => llamar(fn, args).catch((e) => {
+  const propio = ERR_RECLAMAR[e?.clave];
+  throw propio && !e.datos?.until ? Object.assign(new Error(t(propio)), { clave: e.clave, datos: e.datos }) : e;
 });
 
 const TEL_RECLAMAR = /^\+?[0-9][0-9 ().-]{5,23}$/;
@@ -2804,7 +2815,7 @@ RUTAS.reclamar = async ([id]) => {
     const pc = $('#pedirCodigo');
     if (pc) {
       pc.onclick = () => ocupado(pc, async () => {
-        await llamar('request_claim_code', { p_claim: c.id });
+        await llamarReclamar('request_claim_code', { p_claim: c.id });
         toast(t('Código enviado'));
         $('#codigoPide').hidden = true;
         $('#codigoForm').hidden = false;
@@ -2816,7 +2827,7 @@ RUTAS.reclamar = async ([id]) => {
         e.textContent = '';
         ocupado($('#comprobarCodigo'), async () => {
           try {
-            const x = await llamar('verify_claim_code', { p_claim: c.id, p_code: $('#codigoForm').code.value });
+            const x = await llamarReclamar('verify_claim_code', { p_claim: c.id, p_code: $('#codigoForm').code.value });
             toast(x?.resolved ? t('Ya eres el propietario de este negocio.') : t('Código comprobado. La revisamos a mano y te avisamos.'));
             navegar();
           } catch (x) { e.textContent = x.message; }
@@ -2906,7 +2917,7 @@ RUTAS.reclamar = async ([id]) => {
       try {
         ruta = await subePrueba(archivo);
         if (f.ia?.checked) await llamar('set_ai_consent', { p_granted: true, p_use: 'document_review' });
-        hayCodigo = await llamar('claim_business', {
+        hayCodigo = await llamarReclamar('claim_business', {
           p_business: id, p_role: rol, p_phone: tel || null, p_email: mail || null,
           p_proof_text: texto || null, p_proof_path: ruta, p_declaration: true,
         });

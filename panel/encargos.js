@@ -183,7 +183,7 @@ PAGES['encargos-cosas'] = async (v) => {
         <button type="button" class="btn sm ghost" data-estado="${i.status === 'paused' ? 'active' : 'paused'}" data-id="${esc(i.id)}">${esc(i.status === 'paused' ? bi('Volver a activar', 'Turn back on') : bi('Pausar', 'Pause'))}</button>
         <button type="button" class="btn sm ghost bad" data-estado="deleted" data-id="${esc(i.id)}">${esc(bi('Quitar', 'Remove'))}</button></p>` : ''}</div>`).join('')}
     ${!(d.items || []).length ? `<p class="muted">${esc(d.can_edit ? I18N.t('Aún no hay nada para encargar. Añade lo primero: una tarta, una bandeja, un ramo…') : I18N.t('Aún no hay nada para encargar. Lo añade el propietario o un encargado.'))}</p>` : ''}
-    ${d.can_edit && d.enabled ? `<p><button type="button" class="btn primary principal" id="encNuevo">${esc(bi('Añadir algo para encargar', 'Add something to pre-order'))}</button></p>` : ''}
+    ${d.can_edit && d.enabled && (d.items || []).length < 50 ? `<p><button type="button" class="btn primary principal" id="encNuevo">${esc(bi('Añadir algo para encargar', 'Add something to pre-order'))}</button></p>` : ''}
     <div id="encForm"></div>`;
   v.querySelectorAll('[data-estado]').forEach((b) => {
     b.onclick = async () => {

@@ -92,11 +92,11 @@ window.KEnlaceRellena = (() => {
 
   const fecha = (r) => {
     if (!r.start) return t('Sin fecha: la pones tú');
-    const loc = I18N.lang === 'es' ? 'es-ES' : I18N.lang;
     const d = new Date(`${r.start}:00`);
-    return new Intl.DateTimeFormat(loc, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d);
+    // Con el idioma del panel (`LOC()`: en-GB en 24 h, ca/gl/eu con su parche; revisión general 3).
+    return new Intl.DateTimeFormat(LOC(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d);
   };
-  const linea = (r) => [fecha(r), r.price_cents != null ? `${(r.price_cents / 100).toFixed(2).replace('.', ',')} €` : '', r.venue_name || '']
+  const linea = (r) => [fecha(r), r.price_cents != null ? fmtMoney(r.price_cents, r.currency || 'EUR') : '', r.venue_name || '']
     .filter(Boolean).join(' · ') + (r.doubts?.length ? ` · ${t('Hay cosas que mirar')}` : '');
 
   /** «N eventos encontrados»: casillas marcadas; devuelve los elegidos (o null). */

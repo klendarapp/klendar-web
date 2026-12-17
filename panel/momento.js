@@ -103,7 +103,10 @@ PAGES.momento = async (v) => {
   // Puntos (§4zzz-puntos): solo con el programa encendido y por gasto o
   // por visita (`spot_give_options` lo dice en `points`).
   const pts = o.points && o.points.earn_mode !== 'attended' ? o.points : null;
-  const primero = cards.length && !bloq ? 'stamps' : passes.length ? 'pass_use' : bloq ? '' : 'gift';
+  // «Algo del momento», solo propietario y encargados (`can_gift`; sin el
+  // campo, la base de antes: sí), como la app (revisión general 3, P-6).
+  const regalo = o.can_gift !== false;
+  const primero = cards.length && !bloq ? 'stamps' : passes.length ? 'pass_use' : bloq || !regalo ? '' : 'gift';
   const radio = (k, texto, ok, nota) => `<label class="opcion"><input type="radio" name="kind" value="${k}" ${k === primero ? 'checked' : ''} ${ok ? '' : 'disabled'}><span>${esc(texto)}${nota ? `<br><small class="muted">${esc(nota)}</small>` : ''}</span></label>`;
   v.innerHTML = `
     <div class="page-head"><h1>Dar en el momento</h1></div>
@@ -114,7 +117,7 @@ PAGES.momento = async (v) => {
         ${radio('stamps', 'Sellos', cards.length > 0 && !bloq, cards.length ? '' : 'No tienes tarjetas de sellos activas.')}
         ${radio('pass_use', 'Un uso de un bono', passes.length > 0, passes.length ? '' : 'No tienes bonos.')}
         ${pts ? radio('points', 'Puntos', !bloq, '') : ''}
-        ${radio('gift', 'Algo del momento', !bloq, '')}
+        ${radio('gift', 'Algo del momento', !bloq && regalo, regalo ? '' : '«Algo del momento» lo dan el propietario y los encargados.')}
       </fieldset>
       <div data-para="stamps" hidden>
         <label class="f"><span>¿De qué tarjeta?</span><select name="card">${cards.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} · ${esc(`Premio: ${c.reward}`)}</option>`).join('')}</select></label>

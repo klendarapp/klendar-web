@@ -311,6 +311,8 @@ const ERRORES = {
   team_member: 'Eres del equipo de este negocio: tus códigos no se pueden validar aquí.',
   // Ni a la lista de espera de lo suyo (revisión de reservas, 16-11).
   waitlist_team: 'Eres del equipo de este negocio: no puedes apuntarte a su lista de espera.',
+  // Dos avisos sin coger plaza, si la base lo dice al apuntarse (otra pestaña): como la app (revisión general 3).
+  waitlist_exhausted: 'Te avisamos dos veces y no llegaste a coger plaza, así que ya no estás en la lista de espera.',
   // «Avísame» cuando abran las reservas (20261284200000).
   opening_team: 'Eres del equipo de este negocio: no puedes pedir aviso de lo suyo.',
   opening_not_pending: 'Las reservas ya han abierto.',
@@ -323,6 +325,8 @@ const ERRORES = {
   // «No vino» (EIPD PA-18, migración 20261298900050 de la app).
   no_show_blocked: 'No puedes reservar durante unos días: no fuiste a varias reservas sin anularlas.',
   already_asked: 'Ya lo has pedido.',
+  // Sin fecha de nacimiento o con menos de 18 (Edad 18, Avisos7 M1): el texto de la app (errorAdultRequired).
+  adult_required: 'Para esto hace falta tener 18 años y la fecha de nacimiento en tu perfil. Si los tienes, ponla en Editar perfil y vuelve a intentarlo.',
 };
 /** Un error de acceso (entrar, registrarse, códigos) dicho como en la app. */
 const errAuth = (error) => apuntaAviso(error?.message || error, window.KL_AUTH_ERROR(error, LANG));
@@ -571,8 +575,10 @@ function hayIntencion(ruta) {
 }
 /** Con marca, sigue sin preguntar; sin ella, pinta qué va a pasar y espera
  * al botón. Cancelar vuelve a la ficha (y la promesa se queda sin cumplir). */
-async function confirmaEnlace(ruta, { titulo, que, texto, boton, volver }) {
-  if (hayIntencion(ruta)) return true;
+async function confirmaEnlace(ruta, { titulo, que, texto, boton, volver, siempre = false }) {
+  // `siempre`: lo que se pierde (salir de la lista de espera) se pregunta
+  // también con marca, como la app (P9, 26-11; revisión general 3, P-2).
+  if (hayIntencion(ruta) && !siempre) return true;
   return new Promise((sigue) => {
     pinta(`
       <div class="ticket">
@@ -1190,7 +1196,8 @@ async function pintaArribaCuenta(caja) {
     llamar('my_promoter_lists_now', {}).catch(() => []),
   ]);
   const abiertas = (Array.isArray(listas) ? listas : []).filter((x) => x && x.open && x.code);
-  const hm = new Intl.DateTimeFormat(I18N.lang || 'es', { hour: '2-digit', minute: '2-digit' });
+  // Con `LOC` (en-GB en inglés): 21:30 y no «09:30 PM», como la app (revisión general 3).
+  const hm = new Intl.DateTimeFormat(LOC, { hour: '2-digit', minute: '2-digit' });
   const pinta1 = () => {
     if (!caja.isConnected) return false;
     const ahoraMs = Date.now();
@@ -3073,14 +3080,19 @@ function recuerdaCodigos(filas, todos = false) {
   const clave = claveCodigos();
   if (!clave) return;
   const ahora = Date.now();
-  const m = todos ? {} : codigosGuardados();
+  const antes = codigosGuardados();
+  const m = todos ? {} : antes;
   for (const r of filas) {
     if (!r?.offer_id || !r.code || !(new Date(r.expires_at).getTime() > ahora)) continue;
     m[r.offer_id] = {
       offer_id: r.offer_id, code: r.code, offer_title: r.offer_title || '', business_name: r.business_name || '',
       expires_at: r.expires_at, seats: r.seats || 1, discount: r.discount || null,
       price_cents: r.price_cents ?? null, currency: r.currency || 'EUR', tz: r.tz || null,
-      event_at: r.event_at || m[r.offer_id]?.event_at || null,
+      event_at: r.event_at || antes[r.offer_id]?.event_at || null,
+      // Nominativa (su QR cambia cada 30 s): sin red no se enseña un QR fijo
+      // que no vale en la puerta. `my_redemptions` no lo trae: se queda lo que
+      // dijo la pantalla del código (revisión general 3).
+      named: r.named ?? antes[r.offer_id]?.named ?? false,
     };
   }
   // Lo caducado no se guarda.
@@ -3912,7 +3924,8 @@ RUTAS.codigo = async ([id], params, crudo) => {
   // falsea si va mal (revisión de códigos, 15-11).
   const desfase = horaServidor(tk.now);
   const ahora = () => Date.now() + desfase;
-  const largo = caduca.getTime() - ahora() > 3600 * 1000;
+  // «Ya no voy» y «Una plaza menos» también en la última hora, como la app
+  // (P1 de Iván, 26-11; revisión general 3, P-1).
   const benef = beneficio(tk.discount, tk.price_cents, tk.currency);
   pinta(`
     <p class="crumbs"><a href="/cuenta/codigos">${esc(t('Tus códigos'))}</a></p>
@@ -3956,8 +3969,8 @@ RUTAS.codigo = async ([id], params, crudo) => {
         : t('Enseña este código en el local para que lo escaneen. Si no pueden escanearlo, que escriban el código de debajo. Solo vale una vez.'))}</p>
       ${primerCodigo() ? `<p class="primer-codigo">${ic('storefront')} ${esc(t('Enséñalo en el local para que te lo validen. Lo tienes en Tus códigos.'))}</p>` : ''}
       <div class="tus-respuestas" id="tusRespuestas" hidden></div>
-      ${largo && tk.seats_in == null && (tk.offer_kind ?? 'future_event') === 'future_event' && (tk.seats || 1) > 1 ? `<p id="unaMenosCaja" hidden><button class="pill" id="una-menos" type="button">${esc(t('Una plaza menos'))}</button></p>` : ''}
-      ${largo && tk.seats_in == null && (tk.offer_kind ?? 'future_event') === 'future_event' ? `<p><button class="pill" id="anular" type="button">${esc(t('Ya no voy: anular la reserva'))}</button></p>` : ''}
+      ${tk.seats_in == null && (tk.offer_kind ?? 'future_event') === 'future_event' && (tk.seats || 1) > 1 ? `<p id="unaMenosCaja" hidden><button class="pill" id="una-menos" type="button">${esc(t('Una plaza menos'))}</button></p>` : ''}
+      ${tk.seats_in == null && (tk.offer_kind ?? 'future_event') === 'future_event' ? `<p><button class="pill" id="anular" type="button">${esc(t('Ya no voy: anular la reserva'))}</button></p>` : ''}
       ${tk.seats_in == null && (tk.offer_kind ?? 'future_event') !== 'future_event' ? `<p><button class="pill" id="ya-no" type="button">${esc(t('Ya no lo quiero'))}</button></p>` : ''}
       ${tk.seats_in != null && tk.seats_in < (tk.seats || 1) ? `<p><button class="pill" id="no-vienen" type="button">${esc(t('No vienen los demás'))}</button></p>` : ''}
       </div>
@@ -4376,7 +4389,7 @@ RUTAS.espera = async ([id], params, crudo) => {
   const quitar = params?.get('quitar') === '1';
   if (!(await confirmaEnlace(crudo, {
     titulo: t(quitar ? '¿Salir de la lista de espera?' : '¿Apuntarte a la lista de espera?'), que: await queOferta(id),
-    boton: t(quitar ? 'Salir' : 'Apuntarme'), volver: `${pre}/o/${encodeURIComponent(id)}`,
+    boton: t(quitar ? 'Salir' : 'Apuntarme'), volver: `${pre}/o/${encodeURIComponent(id)}`, siempre: quitar,
   }))) return;
   // La ficha pública va en caché y no sabe quién mira: a quien ya tiene
   // plaza (su código vivo) le ofrece la lista de espera de algo agotado. No

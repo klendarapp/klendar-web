@@ -262,6 +262,9 @@ function errorEntrada(e) {
   if (/\btype\b|bad_file/.test(c)) return t('Solo fotos (JPG, PNG, WebP, HEIC) o PDF.');
   if (/rate_limited/.test(c)) return t('Has añadido muchas entradas seguidas. Prueba dentro de un rato.');
   if (/qr_too_long|missing_qr/.test(c)) return t('Ese QR no se puede guardar.');
+  // Sin fecha o sin 18, y la cuenta suspendida (con su fecha): ya vienen dichos
+  // por `llamar`, como `describeError` en la app (revisión general 3).
+  if (/adult_required|account_suspended/.test(e?.clave || '') && e?.message) return e.message;
   return t('No hemos podido guardar la entrada. Inténtalo de nuevo.');
 }
 

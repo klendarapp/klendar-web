@@ -521,6 +521,12 @@ async function pintaTusRespuestas(offerId, antes) {
     ${salud ? `<button type="button" class="pill" id="retiraConsentimiento">${esc(t('Retirar mi consentimiento'))}</button>` : ''}</p>`;
   caja.hidden = false;
   $('#retiraConsentimiento')?.addEventListener('click', async () => {
+    // Borra las respuestas de salud: se pregunta antes, como la app (P9, 26-11;
+    // revisión general 3, P-3).
+    if (!(await confirma({
+      titulo: t('¿Retirar tu consentimiento?'), texto: t('Borraremos tus respuestas de salud de esta reserva.'),
+      aceptar: t('Retirar'), cancelar: t('Mantenerlo'), peligro: true,
+    }))) return;
     try {
       await llamar('withdraw_booking_consent', { p_offer: offerId });
       toast(t('Consentimiento retirado: hemos borrado tus respuestas de salud.'));

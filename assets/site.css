@@ -297,7 +297,9 @@ footer .links { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-bottom: 1
 footer .bottom { display: flex; flex-wrap: wrap; gap: 10px 20px; justify-content: space-between; align-items: center; border-top: 1px solid var(--glass-border); padding-top: 18px; }
 /* Un enlace en medio de un texto se distingue por algo más que el color
    (WCAG 1.4.1): subrayado, como en los documentos. */
-footer .bottom a, .doc :is(p, li, td) a:not(.pill) { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+/* También en la cabecera «En vigor desde…» (.meta) de los textos legales: en
+   oscuro el enlace no se distinguía solo por el color (WCAG 1.4.1; revisión general 3). */
+footer .bottom a, .doc :is(p, li, td, .meta) a:not(.pill) { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
 /* Un enlace dentro de un texto gris («¿Tienes cuenta? Entra…»): subrayado, que
    no dependa solo del color (WCAG 1.4.1; en oscuro el blanco sobre gris no llega a 3:1). */
 p.muted a:not(.pill):not(.btn) { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
