@@ -178,9 +178,21 @@ const PAGINAS_RG2 = ['/privacidad', '/en/privacy', '/terminos', '/en/terms', '/n
 const fb4 = fs.readFileSync(new URL('../legal_b4.py', import.meta.url), 'utf8').match(/^B4_DESDE = (None|'(\d{4})-(\d{2})-(\d{2})')/m);
 if (!fb4) throw new Error('_fecha_ia.mjs: no encuentro B4_DESDE en legal_b4.py');
 export const B4 = fb4[1] === 'None' ? null : { iso: `${fb4[2]}-${fb4[3]}-${fb4[4]}` };
+// Textos del 18-12 (legal_1812.py, T1812_DESDE; H-1 y H-2 de BORRADOR_HISTORIAL y SE-1 y SE-2 de BORRADOR_SENALES_EDAD,
+// aprobados por Iván el 18-12-2026): la privacidad y los términos cambian la fecha de «Última actualización» (y la
+// privacidad, «En vigor desde»), sin versión nueva; una línea más arriba de su historial. Lo nuevo lo mira
+// legal_rg2_check.mjs.
+const f1812 = fs.readFileSync(new URL('../legal_1812.py', import.meta.url), 'utf8').match(/^T1812_DESDE = (None|'(\d{4})-(\d{2})-(\d{2})')/m);
+if (!f1812) throw new Error('_fecha_ia.mjs: no encuentro T1812_DESDE en legal_1812.py');
+export const T1812 = f1812[1] === 'None' ? null : {
+  iso: `${f1812[2]}-${f1812[3]}-${f1812[4]}`,
+  es: `${Number(f1812[4])} de ${MESES_ES[Number(f1812[3]) - 1]} de ${f1812[2]}`,
+  en: `${Number(f1812[4])} ${MESES_EN[Number(f1812[3]) - 1]} ${f1812[2]}`,
+};
+export const PAGINAS_1812 = new Set(['/privacidad', '/en/privacy', '/terminos', '/en/terms']);
 // Líneas de historial que los textos del 17-12 ponen arriba de las de antes (como mucho): las de RG2 (la del día y la
-// corrección de las traducciones) y la de B4.
-export const LINEAS_RG2 = (RG2 ? 2 : 0) + (B4 ? 1 : 0);
+// corrección de las traducciones) y la de B4; y, encima, la del 18-12 (privacidad y términos).
+export const LINEAS_RG2 = (RG2 ? 2 : 0) + (B4 ? 1 : 0) + (T1812 ? 1 : 0);
 // Lo que sustituyen los textos del 17-12: con RG2_DESDE puesto, esa comprobación de antes no se espera; lo nuevo lo mira
 // legal_rg2_check.mjs.
 export const soloSinRG2 = (re) => (RG2 ? /(?:)/ : re);
@@ -189,9 +201,11 @@ export const soloSinRG2 = (re) => (RG2 ? /(?:)/ : re);
 const VIGOR_RG2 = new Set(['/privacidad', '/en/privacy', '/cookies', '/en/cookies', '/eliminar-cuenta', '/en/delete-account']);
 export function enVigorRG2(ruta, re) {
   if (!RG2 || !VIGOR_RG2.has(ruta) || !(re instanceof RegExp)) return re;
+  // La privacidad, con los textos del 18-12, en vigor desde ese día.
+  const f = T1812 && PAGINAS_1812.has(ruta) ? T1812 : RG2;
   const s = re.source
-    .replace(/(En vigor desde el )\d{1,2} de \p{L}+ de \d{4}/u, `$1${RG2.es}`)
-    .replace(/(In force since )\d{1,2} \p{L}+ \d{4}/u, `$1${RG2.en}`);
+    .replace(/(En vigor desde el )\d{1,2} de \p{L}+ de \d{4}/u, `$1${f.es}`)
+    .replace(/(In force since )\d{1,2} \p{L}+ \d{4}/u, `$1${f.en}`);
   return s === re.source ? re : new RegExp(s, re.flags);
 }
 const NEGOCIOS0 = EIPD1 ? { ...EIPD1 } : PORLOCAL ? { ...PORLOCAL } : ENTIDAD ? { ...ENTIDAD } : OFERTA ? { ...OFERTA } : PREGUNTAS ? { ...PREGUNTAS } : ENCARGOS ? { ...ENCARGOS } : CONTACTO ? { ...CONTACTO, version: CONTACTO.iso } : null;
@@ -220,6 +234,7 @@ export const POSTERIOR = {
 };
 
 if (RG2) for (const r of PAGINAS_RG2) POSTERIOR[r] = { ...(POSTERIOR[r] || {}), es: RG2.es, en: RG2.en };
+if (T1812) for (const r of PAGINAS_1812) POSTERIOR[r] = { ...(POSTERIOR[r] || {}), es: T1812.es, en: T1812.en };
 
 // La versión de las condiciones para negocios que dice la cabecera de /negocios (la más nueva).
 export const VERSION_NEGOCIOS = TEXTOS3?.version || TEXTOS2?.version || EIPD1?.version || PORLOCAL?.version || ENTIDAD?.version || OFERTA?.version || PREGUNTAS?.version || ENCARGOS?.version || CONTACTO?.iso || IA?.iso || '2026-11-05';

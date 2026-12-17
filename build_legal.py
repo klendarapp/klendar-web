@@ -26,6 +26,7 @@ import legal_textos2
 import legal_textos3
 import legal_rg2
 import legal_b4
+import legal_1812
 
 # ════════════════════════════════════════════════════════════════════════════
 # DATOS DEL TITULAR — el único sitio que se toca cuando cambia quién está
@@ -1598,6 +1599,15 @@ legal_rg2.retoca_historial(CAMBIOS)
 for _slug, _cuando, _es, _en in reversed(legal_b4.cambios()):
     _apunta(_slug, _cuando, _es, _en, primero=True)
 
+# ════════════════════════════════════════════════════════════════════════════
+# TEXTOS DEL 18-12 (Iván, 18-12: H-1 y H-2 de BORRADOR_HISTORIAL, SE-1 y SE-2 de
+# BORRADOR_SENALES_EDAD), en legal_1812.py, con la fecha del día que se publiquen
+# (T1812_DESDE): tu historial si el negocio se va y las señales de edad de las
+# tiendas. Privacidad y términos; sin versión nueva y en vigor al publicarse.
+# ════════════════════════════════════════════════════════════════════════════
+for _slug, _cuando, _es, _en in reversed(legal_1812.cambios()):
+    _apunta(_slug, _cuando, _es, _en, primero=True)
+
 # Datos de EJEMPLO para la vista previa (--vista-previa). Claramente falsos:
 # el script se niega a publicar nada que los contenga.
 EJEMPLO_SL = dict(TITULAR_DATOS,
@@ -2960,6 +2970,7 @@ def textos(D, resaltar=False):
     legal_textos3.aplicar(ES, EN, E)
     legal_rg2.aplicar(ES, EN, E)
     legal_b4.aplicar(ES, EN, E)
+    legal_1812.aplicar(ES, EN, E)
     return ES, EN
 
 

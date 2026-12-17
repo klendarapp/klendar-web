@@ -8,6 +8,11 @@
 // Y B4 (legal_b4.py, B4_DESDE; revisión general 4, aprobada el 17-12 y publicada después de RG2 el mismo día): lo que se
 // guarda de un negocio eliminado en la privacidad (B4-1 y B4-2) y en «Eliminar el Negocio» (B4-3), su línea la primera
 // del historial (en /negocios, «sin los 15 días de aviso») y, en los otros 6 idiomas, sus frases traducidas.
+// Y los textos del 18-12 (legal_1812.py, T1812_DESDE; aprobados por Iván el 18-12 y en vigor al publicarse, sin versión
+// nueva): H-1 (términos, apartado 3, lo de un negocio que deja Klendar sigue en tu historial), H-2 (privacidad, fila
+// «Favoritos, reseñas, canjes y sellos»), SE-1 (privacidad, apartado 4, señales de edad de la tienda) y SE-2 (términos,
+// apartado 2); H-3 NO cambia (cupones y regalos, 400 días). La privacidad y los términos llevan la fecha del 18 en la
+// cabecera y su línea la primera del historial (las del 17, debajo); en los otros 6 idiomas, sus frases traducidas.
 //
 //   PW=<ruta a playwright> node tools/legal_rg2_check.mjs          (arranca su propia web con datos de mentira)
 //   BASE=http://localhost:8871 PW=… node tools/legal_rg2_check.mjs   (con un `SUPABASE_BLOQUEADO=1 node tools/serve_dev.mjs` ya en marcha)
@@ -27,9 +32,15 @@ if (!fb4) throw new Error('legal_rg2_check: no encuentro B4_DESDE en legal_b4.py
 // B4 se publicó el mismo día que RG2: su línea va delante de las de RG2 en el historial.
 const B4 = fb4[1] !== 'None';
 if (B4 && fb4[1] !== m[1]) throw new Error('legal_rg2_check: B4_DESDE no es el día de RG2_DESDE; esta prueba da por hecho que es el mismo');
+// Los textos del 18-12 van encima: en la privacidad y los términos, la fecha de la cabecera es la suya y su línea va
+// delante de las del 17 en el historial.
+const f18 = fs.readFileSync(new URL('../legal_1812.py', import.meta.url), 'utf8').match(/^T1812_DESDE = (None|'(\d{4})-(\d{2})-(\d{2})')/m);
+if (!f18) throw new Error('legal_rg2_check: no encuentro T1812_DESDE en legal_1812.py');
 const MESES_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const MESES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const F = { es: `${Number(m[4])} de ${MESES_ES[Number(m[3]) - 1]} de ${m[2]}`, en: `${Number(m[4])} ${MESES_EN[Number(m[3]) - 1]} ${m[2]}` };
+const T18 = f18[1] === 'None' ? null : { es: `${Number(f18[4])} de ${MESES_ES[Number(f18[3]) - 1]} de ${f18[2]}`, en: `${Number(f18[4])} ${MESES_EN[Number(f18[3]) - 1]} ${f18[2]}`, dia: String(Number(f18[4])) };
+const PAGINAS_T18 = new Set(['/privacidad', '/en/privacy', '/terminos', '/en/terms']);
 // La versión no cambia: la de los términos (VERSION de build_legal.py) y la de las condiciones siguen en la del 15-12.
 const VERSION = '2026-12-15';
 const build = fs.readFileSync(new URL('../build_legal.py', import.meta.url), 'utf8');
@@ -43,11 +54,17 @@ let fallos = 0;
 const ok = (c, msg) => { if (!c) { fallos++; console.log('FALLO:', msg); } else console.log('ok:', msg); };
 ok(vb && vb[1] === VERSION, `build_legal.py: VERSION sigue en ${VERSION} (${vb && vb[1]})`);
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-// La línea del historial con la fecha del día: la primera (B4) o detrás de otras del mismo día (las de RG2, detrás de B4).
-const HES1 = (t) => new RegExp(`Historial de cambios\\s+(?:Ver el historial de cambios\\s+)?${esc(F.es)}: ${t}`);
-const HEN1 = (t) => new RegExp(`Change history\\s+(?:See the change history\\s+)?${esc(F.en)}: ${t}`);
-const HES = (t) => new RegExp(`Historial de cambios\\s+(?:Ver el historial de cambios\\s+)?(?:${esc(F.es)}: [^\\n]+\\s+)*${esc(F.es)}: ${t}`);
-const HEN = (t) => new RegExp(`Change history\\s+(?:See the change history\\s+)?(?:${esc(F.en)}: [^\\n]+\\s+)*${esc(F.en)}: ${t}`);
+// La línea del historial con la fecha del día: la primera del 17 (B4) o detrás de otras del mismo día (las de RG2,
+// detrás de B4). Encima puede ir la del 18-12 (privacidad y términos).
+const D18_ES = T18 ? `(?:${esc(T18.es)}: [^\\n]+\\s+)?` : '';
+const D18_EN = T18 ? `(?:${esc(T18.en)}: [^\\n]+\\s+)?` : '';
+const HES1 = (t) => new RegExp(`Historial de cambios\\s+(?:Ver el historial de cambios\\s+)?${D18_ES}${esc(F.es)}: ${t}`);
+const HEN1 = (t) => new RegExp(`Change history\\s+(?:See the change history\\s+)?${D18_EN}${esc(F.en)}: ${t}`);
+const HES = (t) => new RegExp(`Historial de cambios\\s+(?:Ver el historial de cambios\\s+)?${D18_ES}(?:${esc(F.es)}: [^\\n]+\\s+)*${esc(F.es)}: ${t}`);
+const HEN = (t) => new RegExp(`Change history\\s+(?:See the change history\\s+)?${D18_EN}(?:${esc(F.en)}: [^\\n]+\\s+)*${esc(F.en)}: ${t}`);
+// La del 18-12, la primera.
+const HES18 = (t) => new RegExp(`Historial de cambios\\s+(?:Ver el historial de cambios\\s+)?${esc(T18.es)}: ${t}`);
+const HEN18 = (t) => new RegExp(`Change history\\s+(?:See the change history\\s+)?${esc(T18.en)}: ${t}`);
 const SIN_AVISO_ES = 'Como aún no hay negocios usando Klendar, se aplica al publicarse, sin los 15 días de aviso.';
 const SIN_AVISO_EN = 'As no businesses are using Klendar yet, it applies on publication, without the 15 days\' notice.';
 
@@ -153,6 +170,49 @@ if (B4) {
     p[3].push(...fuera);
   }
 }
+// H-1, H-2, SE-1 y SE-2 (legal_1812.py): [ruta, lo que tiene que salir, lo que ya no puede salir fuera del historial].
+const PAGINAS_T18_TEXTOS = T18 ? [
+  ['/privacidad', [
+    /Mientras exista la cuenta\. Si el negocio deja Klendar, tu historial con él se queda en tu cuenta con el nombre del negocio de ese momento; si eliminas la cuenta, se borra con ella\. Las reseñas se muestran/,
+    /4\. Menores de edad\s+Klendar es solo para mayores de 18 años\.[^\n]+\s+Señales de edad de tu tienda de aplicaciones\. En la app de iPhone \(iOS 26 o posterior\) y de Android, Klendar pregunta a Apple o a Google Play si tienes menos de 18 años, cuando abres la app por primera vez, al crear la cuenta, al entrar y cada 30 días\./,
+    /La respuesta se usa solo en tu móvil: no la guardamos en nuestros sistemas ni la usamos para nada más\. En el móvil solo queda la fecha de la última consulta y, si la tienda dijo que eres menor, esa marca\. Compartir tu edad con las aplicaciones se decide en los ajustes de tu cuenta de Apple o de Google \(o los de tu familia\)\./,
+    // H-3 no cambia: cupones y regalos, 400 días.
+    /Los cupones y regalos, 400 días desde que te llegan/,
+    HES18('Si un negocio deja Klendar, tu historial con él se queda en tu cuenta con su nombre de ese momento[^\\n]+\\(apartado 4\\)\\.'),
+  ], []],
+  ['/en/privacy', [
+    /While the account exists\. If the business leaves Klendar, your history with it stays in your account with the business's name at that time; if you delete your account, it is deleted with it\./,
+    /Age signals from your app store\. In the iPhone app \(iOS 26 or later\) and the Android app, Klendar asks Apple or Google Play whether you are under 18/,
+    /The answer is only used on your phone: we don't store it on our systems or use it for anything else\./,
+    HEN18('If a business leaves Klendar, your history with it stays in your account[^\\n]+\\(section 4\\)\\.'),
+  ], []],
+  ['/terminos', [
+    /se lo puedes reclamar al negocio \(apartado 3 bis\)\. Lo que ya tenías de ese negocio \(códigos, reservas, premios, regalos, puntos y lo que has ahorrado\) sigue en tu historial, con el nombre que tenía el negocio, mientras tengas la cuenta; ya no lleva a su ficha\. Si Klendar desactiva/,
+    /eres tú quien falta a estos términos\. En la app, también tenemos en cuenta lo que diga tu tienda de aplicaciones sobre tu edad \(Apple o Google Play\)\. Si detectamos/,
+    HES18('Si un negocio deja Klendar, lo que ya tenías de él sigue en tu historial[^\\n]+Solo aclara: no hay versión nueva ni hay que volver a aceptar nada\\.'),
+  ], []],
+  ['/en/terms', [
+    /\(section 3a\)\. What you already had from that business \(codes, bookings, rewards, gifts, points and what you've saved\) stays in your history, with the name the business had, as long as you have your account; it no longer links to its page\./,
+    /you are the one breaching these terms\. In the app, we also take into account what your app store says about your age \(Apple or Google Play\)\./,
+    HEN18('If a business leaves Klendar, what you already had from it stays in your history[^\\n]+Clarification only: there\'s no new version and nothing to accept again\\.'),
+  ], []],
+] : [];
+for (const [ruta, esperas, fuera] of PAGINAS_T18_TEXTOS) {
+  const p = PAGINAS.find((x) => x[0] === ruta);
+  p[2].push(...esperas);
+  p[3].push(...fuera);
+}
+// En la privacidad y los términos, con los textos del 18-12, la cabecera dice esa fecha (y la privacidad, «En vigor desde»).
+if (T18) {
+  for (const p of PAGINAS) {
+    if (!PAGINAS_T18.has(p[0])) continue;
+    p[1] = p[1].replace(F.es, T18.es).replace(F.en, T18.en);
+    p[2] = p[2].map((re) => {
+      const s = re.source.replace(`En vigor desde el ${esc(F.es)}`, `En vigor desde el ${esc(T18.es)}`).replace(`In force since ${esc(F.en)}`, `In force since ${esc(T18.en)}`);
+      return s === re.source ? re : new RegExp(s, re.flags);
+    });
+  }
+}
 // RG2-8 no se publica: ningún proveedor nuevo de esos en la privacidad.
 const NUNCA = [/Cloud Vision/, /Natural Language/, /DeepL/, /Open-Meteo/];
 
@@ -200,8 +260,33 @@ const B4_IDIOMAS = {
   de: ['6 Jahre ab dem Löschen des Geschäfts', '12 Monate lang aufbewahrt, auch wenn das Event oder das Geschäft gelöscht wird', 'bis seine 12 Monate um sind.'],
   it: ['per 6 anni da quando l’attività viene eliminata', 'si conserva per 12 mesi, anche se l’evento o l’attività vengono eliminati', 'fino al compimento dei suoi 12 mesi.'],
 };
-const primeraDelHistorial = (h) => ((h.split('id="historial"')[1] || '').match(/<li>([\s\S]*?)<\/li>/) || [])[1] || '';
+// La línea n.º `n` (desde 0) del historial.
+const delHistorial = (h, n = 0) => [...(h.split('id="historial"')[1] || '').matchAll(/<li>([\s\S]*?)<\/li>/g)].map((x) => x[1])[n] || '';
+const primeraDelHistorial = (h) => delHistorial(h, 0);
+// Los textos del 18-12 en los 6 idiomas: [privacidad H-2, privacidad SE-1, términos H-1, términos SE-2].
+const T18_IDIOMAS = {
+  ca: ['el teu historial amb ell es queda al teu compte amb el nom que tenia el negoci en aquell moment', '<strong>Senyals d’edat de la teva botiga d’aplicacions.</strong>', 'continua al teu historial, amb el nom que tenia el negoci, mentre tinguis el compte; ja no porta a la seva fitxa.', 'el que digui la teva botiga d’aplicacions sobre la teva edat (Apple o Google Play).'],
+  gl: ['o teu historial con el queda na túa conta co nome que tiña o negocio nese momento', '<strong>Sinais de idade da túa tenda de aplicacións.</strong>', 'segue no teu historial, co nome que tiña o negocio, mentres teñas a conta; xa non leva á súa ficha.', 'o que diga a túa tenda de aplicacións sobre a túa idade (Apple ou Google Play).'],
+  eu: ['harekin duzun historia zure kontuan geratzen da, negozioak une hartan zuen izenarekin', '<strong>Zure aplikazio-dendaren adin-seinaleak.</strong>', 'zure historian geratzen da, negozioak zuen izenarekin, kontua duzun bitartean; jada ez darama haren fitxara.', 'zure aplikazio-dendak zure adinari buruz dioena ere kontuan hartzen dugu (Apple edo Google Play).'],
+  fr: ['ton historique avec lui reste dans ton compte avec le nom qu’avait le commerce à ce moment-là', '<strong>Signaux d’âge de ta boutique d’applications.</strong>', 'reste dans ton historique, avec le nom qu’avait le commerce, tant que tu as ton compte ; il ne mène plus à sa fiche.', 'ce que ta boutique d’applications indique sur ton âge (Apple ou Google Play).'],
+  de: ['bleibt dein Verlauf mit ihm in deinem Konto, mit dem Namen, den das Geschäft zu diesem Zeitpunkt hatte', '<strong>Alterssignale deines App-Stores.</strong>', 'bleibt in deinem Verlauf, mit dem Namen, den das Geschäft hatte, solange du dein Konto hast; es führt nicht mehr zu seiner Seite.', 'was dein App-Store über dein Alter sagt (Apple oder Google Play).'],
+  it: ['la tua cronologia con essa resta nel tuo account con il nome che l’attività aveva in quel momento', '<strong>Segnali di età del tuo store di app.</strong>', 'resta nella tua cronologia, con il nome che aveva l’attività, finché hai l’account; non porta più alla sua scheda.', 'ciò che dice il tuo store di app sulla tua età (Apple o Google Play).'],
+};
 for (const [l, fs_] of Object.entries(PAG)) {
+  if (T18) {
+    const [priv, term] = fs_;
+    const [h2, se1, h1, se2] = T18_IDIOMAS[l];
+    const hp = lee(priv);
+    const ht = lee(term);
+    const vp = hp.split('id="historial"')[0];
+    const vt = ht.split('id="historial"')[0];
+    ok(vp.includes(h2) && vp.includes(se1), `${l}: ${priv} con H-2 y SE-1`);
+    ok(vt.includes(h1) && vt.includes(se2), `${l}: ${term} con H-1 y SE-2`);
+    // SE-1, en el apartado 4, detrás del párrafo de la edad (antes del apartado 5).
+    ok(vp.indexOf(se1) > vp.indexOf('<h2>4.') && vp.indexOf(se1) < vp.indexOf('<h2>5.'), `${l}: ${priv}, SE-1 en el apartado 4`);
+    ok(new RegExp(`(?<!\\d)${T18.dia}(?!\\d)`).test(primeraDelHistorial(hp)) && primeraDelHistorial(hp).includes('Google Play') && primeraDelHistorial(hp).includes('18'), `${l}: ${priv}, la línea del 18-12 la primera del historial`);
+    ok(new RegExp(`(?<!\\d)${T18.dia}(?!\\d)`).test(primeraDelHistorial(ht)) && /App-Store|store di app|aplikazio-denda|botiga d|tenda de aplicacións|boutique d/.test(primeraDelHistorial(ht)), `${l}: ${term}, la línea del 18-12 la primera del historial`);
+  }
   if (B4) {
     const [priv, , neg] = fs_;
     const [b41, b42, b43] = B4_IDIOMAS[l];
@@ -210,14 +295,18 @@ for (const [l, fs_] of Object.entries(PAG)) {
     const vp = hp.split('id="historial"')[0];
     ok(vp.includes(b41) && vp.includes(b42), `${l}: ${priv} con B4-1 y B4-2`);
     ok(hn.split('id="historial"')[0].includes(b43), `${l}: ${neg} con B4-3`);
-    ok(primeraDelHistorial(hp).includes('6') && primeraDelHistorial(hp).includes('12') && /17/.test(primeraDelHistorial(hp)), `${l}: ${priv}, la línea de B4 la primera del historial`);
+    // Encima, la del 18-12 (si está).
+    const b4p = delHistorial(hp, T18 ? 1 : 0);
+    ok(b4p.includes('6') && b4p.includes('12') && /17/.test(b4p), `${l}: ${priv}, la línea de B4 la primera del 17 en el historial`);
     ok(primeraDelHistorial(hn).includes(b43.replace(/\.$/, '')) && /15/.test(primeraDelHistorial(hn)), `${l}: ${neg}, la línea de B4 la primera del historial (con los 15 días)`);
   }
   fs_.forEach((f, i) => {
     const h = lee(f);
     const es = lee(ES[i]);
     ok(!h.includes('<span lang="es">'), `${l}: ${f} sin trozos en español`);
-    ok(new RegExp(`<div class="meta">[^<]*2026[^<]*${VERSION}`).test(h) && /<div class="meta">[^<]*17/.test(h), `${l}: ${f}, cabecera del 17 con la versión ${VERSION}`);
+    // La privacidad y los términos (i 0 y 1), con los textos del 18-12, con esa fecha.
+    const dia = T18 && i < 2 ? T18.dia : '17';
+    ok(new RegExp(`<div class="meta">[^<]*2026[^<]*${VERSION}`).test(h) && new RegExp(`<div class="meta">[^<]*(?<!\\d)${dia}(?!\\d)`).test(h), `${l}: ${f}, cabecera del ${dia} con la versión ${VERSION}`);
     ok(cuenta(h, /<tr>/g) === cuenta(es, /<tr>/g) && cuenta(h, /<li>/g) === cuenta(es, /<li>/g), `${l}: ${f}, las mismas filas y puntos que en español`);
     ok(!/sorteosWeb/.test(h.split('id="historial"')[0]), `${l}: ${f} sin klendar.sorteosWeb fuera del historial`);
   });
