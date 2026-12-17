@@ -2142,6 +2142,7 @@ KL_DIC('it', {
   "Sin cerrar": "Aperte",
   "Sin ciudad": "Nessuna città",
   "Sin conexión: este es tu código guardado. Vale igual en el local.": "Nessuna connessione: questo è il tuo codice salvato. Vale lo stesso nel locale.",
+  "Sin conexión: estos son tus códigos guardados. Valen igual en el local.": "Nessuna connessione: questi sono i tuoi codici salvati. Valgono lo stesso nel locale.",
   "Sin confirmar": "Non confermata",
   "Sin contestar a tiempo": "Nessuna risposta in tempo",
   "Sin denuncias desde tu cuenta hasta el {fecha} a las {hora}": "Niente segnalazioni dal tuo account fino al {fecha} alle {hora}",

@@ -1036,7 +1036,7 @@ export async function businessPage(param, lang, search = '') {
   // ¿Ayer fue uno de sus días cerrados? (migración 20261284500030 de la app): la
   // madrugada de después sigue cerrada. Sin la función, como antes.
   const ayerCerradoP = rpc('business_closed_yesterday', { p_business: id }).then((x) => x === true).catch(() => false);
-  const [offers, cuentas, sellos, carta, opinionesRes, novedades, cierres, nVerificadas, local, partidosBar, grupoInfo, sorteos, organizador, enlacesNeg, fichaInfo, preguntasRes, preguntasLista, muni, catNeg, paraIrNeg, bonosVenta] = await Promise.all([
+  const [offers, cuentas, sellos, carta, opinionesRes, novedades, cierres, nVerificadas, local, partidosBar, grupoInfo, sorteos, organizador, enlacesNeg, fichaInfo, preguntasRes, preguntasLista, muni, catNeg, paraIrNeg, bonosVenta, agotadosNeg] = await Promise.all([
     ver ? [] : rpcAll('business_offers_page', { p_id: id, p_limit: POR_PAGINA_FICHA, p_offset: desde }),
     ver ? null : rpc('business_offer_counts', { p_id: id }).catch(() => null),
     rpcAll('stamp_cards_of', { p_business: id }).catch(() => []), // opcional: sin ella, la ficha sale igual
@@ -1083,6 +1083,9 @@ export async function businessPage(param, lang, search = '') {
     // Los bonos que vende (P09 · A-79, C64; migración 20261299801810 de la
     // app). Sin ella, nada.
     rpcAll('business_passes_for_sale', { p_business: id }).catch(() => []),
+    // Sus eventos agotados, con «Agotado: lista de espera» (revisión general
+    // 5, C2; migración 20261299803900 de la app). Sin ella, ninguno.
+    ver ? [] : rpcAll('business_sold_out_events', { p_id: id }).catch(() => []),
   ]);
   const tipoCarta = cartaDeCategoria(catNeg);
   // El negocio de revisión de las tiendas (`review_only`, migración
@@ -1233,12 +1236,26 @@ export async function businessPage(param, lang, search = '') {
       });
 
   const flash = offers.filter((o) => o.kind === 'flash_offer');
-  const events = offers.filter((o) => o.kind !== 'flash_offer');
+  const eventsBase = offers.filter((o) => o.kind !== 'flash_offer');
   // Cuántas hay de verdad (no las de esta página): los chips, la descripción
   // y las páginas.
   const nFlash = parado ? 0 : Number(cuentas?.flash ?? flash.length) || 0;
-  const nEvents = parado ? 0 : Number(cuentas?.events ?? events.length) || 0;
-  const paginas = Math.max(1, Math.ceil((nFlash + nEvents) / POR_PAGINA_FICHA));
+  const nEventsBase = parado ? 0 : Number(cuentas?.events ?? eventsBase.length) || 0;
+  const paginas = Math.max(1, Math.ceil((nFlash + nEventsBase) / POR_PAGINA_FICHA));
+  // Los agotados (C2), en su sitio por fecha entre los eventos de esta página:
+  // en la primera, los de antes del último evento de la página (todos si no
+  // hay más páginas); en las demás, los de entre el primero y el último de la
+  // página (todos desde el primero en la última). Como la app
+  // (`mergeSoldOutEvents`).
+  const agotados = parado || ver ? [] : (Array.isArray(agotadosNeg) ? agotadosNeg : [])
+    .filter((o) => o && isUuid(o.id) && o.event_at && !offers.some((x) => x.id === o.id))
+    .map((o) => ({ ...o, status: 'sold_out', seats_left: 0 }));
+  const cuando = (o) => Date.parse(o.event_at || o.redeem_start_at || '') || 0;
+  const desdeAg = pagina > 1 ? (eventsBase.length ? cuando(eventsBase[0]) : Infinity) : -Infinity;
+  const hastaAg = pagina < paginas ? (eventsBase.length ? cuando(eventsBase[eventsBase.length - 1]) : -Infinity) : Infinity;
+  const events = [...eventsBase, ...agotados.filter((o) => cuando(o) >= desdeAg && cuando(o) <= hastaAg)]
+    .sort((x, y) => cuando(x) - cuando(y));
+  const nEvents = nEventsBase + agotados.length;
   const enlacePagina = (n) => (n > 1 ? `${path}?p=${n}` : path);
   const paginador = (actual, total, enlace) => (total > 1 ? `<nav class="pager" aria-label="${esc(S.page)}">
     ${actual > 1 ? `<a class="pill" href="${esc(enlace(actual - 1))}" rel="prev">${esc(S.prev)}</a>` : ''}

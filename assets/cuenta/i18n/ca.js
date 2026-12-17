@@ -2142,6 +2142,7 @@ KL_DIC('ca', {
   "Sin cerrar": "Sense tancar",
   "Sin ciudad": "Sense ciutat",
   "Sin conexión: este es tu código guardado. Vale igual en el local.": "Sense connexió: aquest és el teu codi desat. Al local val igual.",
+  "Sin conexión: estos son tus códigos guardados. Valen igual en el local.": "Sense connexió: aquests són els teus codis desats. Al local valen igual.",
   "Sin confirmar": "Sense confirmar",
   "Sin contestar a tiempo": "Sense contestar a temps",
   "Sin denuncias desde tu cuenta hasta el {fecha} a las {hora}": "Sense denúncies des del teu compte fins al {fecha} a les {hora}",

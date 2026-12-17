@@ -229,6 +229,24 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   const key = yo.dataset.key;
   if (!code || !url || !key) return;
 
+  /** Se recuerda el enlace 12 horas en este navegador, o hasta el final de la
+   * sesión del local si ya se sabe (`session_ends_at`), como la app: «Tu
+   * cuenta» lo usa al conseguir un código sin el `?rp=` (revisión general 3,
+   * W-9; assets/cuenta/rrpp.js). Si eres el RRPP o del equipo, no. */
+  function recuerda(d) {
+    try {
+      if (d && (d.self || d.team)) { localStorage.removeItem('klendar.rp'); return; }
+      const r = { code, at: new Date().toISOString() };
+      // Lo que ya sabe la página (pintada en el servidor) o la respuesta.
+      const negocio = (d && d.business && d.business.id) || caja.dataset.negocio;
+      const hasta = (d && d.session_ends_at) || caja.dataset.hasta;
+      if (negocio) r.business_id = negocio;
+      if (hasta && !Number.isNaN(new Date(hasta).getTime())) r.until = hasta;
+      localStorage.setItem('klendar.rp', JSON.stringify(r));
+    } catch (e) { /* sin almacenamiento: solo con el ?rp= de cada ficha */ }
+  }
+  recuerda(null);
+
   function sesionGuardada(ref) {
     try {
       for (let i = 0; i < localStorage.length; i++) {
@@ -259,6 +277,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   /** Lo que la base dice del enlace, pintado aquí (solo si el servidor no
    * pudo). */
   function pinta(d, normales) {
+    if (d && d.ok === true) recuerda(d);
     if (!d || d.ok === false) {
       if (d && d.error === 'rate_limited') { error(); return; }
       caja.innerHTML = noVale(d && d.error, d && d.business, lang, d);
@@ -316,6 +335,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
         return sb.rpc('promoter_link_open', { p_code: code }).then((res) => {
           const d = res && res.data;
           if (res.error || !d) { if (pendiente) error(); return null; }
+          if (d.ok === true) recuerda(d);
           if (pendiente) {
             if (d.ok !== true) { pinta(d); return null; }
             return sb.rpc('business_offers', { p_id: d.business.id })

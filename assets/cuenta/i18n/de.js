@@ -2143,6 +2143,7 @@ KL_DIC('de', {
   "Sin cerrar": "Offen",
   "Sin ciudad": "Keine Stadt",
   "Sin conexión: este es tu código guardado. Vale igual en el local.": "Keine Verbindung: Das ist dein gespeicherter Code. Im Lokal gilt er genauso.",
+  "Sin conexión: estos son tus códigos guardados. Valen igual en el local.": "Keine Verbindung: Das sind deine gespeicherten Codes. Im Lokal gelten sie genauso.",
   "Sin confirmar": "Nicht bestätigt",
   "Sin contestar a tiempo": "Nicht rechtzeitig beantwortet",
   "Sin denuncias desde tu cuenta hasta el {fecha} a las {hora}": "Keine Meldungen von deinem Konto bis zum {fecha} um {hora}",

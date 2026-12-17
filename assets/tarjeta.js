@@ -668,6 +668,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
         // Como el botón de la app: «Conseguir el código» mientras se puede y
         // «Aún no disponible» antes o después (la página va en caché:
         // /assets/tarjetas.js lo pone al día con la hora del navegador).
+        // Un evento agotado (la ficha del negocio y la búsqueda; revisión
+        // general 5, C2): a su ficha, con la lista de espera, como la app.
+        if (!flash && agotado) return `<span class="tj-cta" aria-hidden="true">${ic('cal', 18)}<span>${esc(S.agotadoEspera)}</span></span>`;
         if (!flash) return `<span class="tj-cta" aria-hidden="true">${ic('cal', 18)}${esc(S.verEvento)}</span>`;
         // Sin código: «Voy» (se marca en la ficha), como en la app.
         if (o.style?.no_code === true) return `<span class="tj-cta" aria-hidden="true">${ic('voy', 18)}<span>${esc(S.voy)}</span></span>`;

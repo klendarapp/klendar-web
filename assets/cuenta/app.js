@@ -508,6 +508,9 @@ sb.auth.onAuthStateChange((ev, s) => {
       }
       localStorage.removeItem('klendar.biz');
       localStorage.removeItem('klendar.gustos');
+      // El enlace de un RRPP recordado (assets/cuenta/rrpp.js) era de esta
+      // persona, como en la app (`promoter_link`).
+      localStorage.removeItem('klendar.rp');
     } catch { /* sin permisos */ }
     window.KL_YO?.olvida?.();
     // La cookie de la edad la pone la cuenta mientras hay sesión: al salir,
@@ -3313,13 +3316,38 @@ function proximaCaducidad(lista, ahora) {
 
 // «Pasados», «Ver más» con los siguientes (`my_redemptions`, `p_offset`).
 const CODIGOS_POR_PARTE = 50;
+/** «Tus códigos» sin red (revisión general 3, S-4): los vivos guardados en
+ * este navegador, lo primero lo que toca antes, con el aviso de que valen
+ * igual en el local; cada uno abre su código guardado. Al volver la red, la
+ * lista de siempre. Sin ninguno guardado, `false` (sale lo de siempre). */
+function pintaCodigosSinRed() {
+  const ahoraMs = Date.now();
+  const g = Object.values(codigosGuardados())
+    .filter((x) => x?.offer_id && new Date(x.expires_at).getTime() > ahoraMs)
+    .sort((a, b) => focoCodigo(a, ahoraMs) - focoCodigo(b, ahoraMs));
+  if (!g.length) return false;
+  pinta(`
+    <p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
+    <div class="pl-titulo"><h1>${esc(t('Tus códigos'))}</h1></div>
+    <p class="aviso-inv" role="status">${esc(t('Sin conexión: estos son tus códigos guardados. Valen igual en el local.'))}</p>
+    <div class="olist">${g.map((x) => filaCanje({ ...x, status: 'pending', created_at: x.event_at || x.expires_at }, x.tz || undefined)).join('')}</div>`);
+  const vuelve = () => navegar();
+  window.addEventListener('online', vuelve, { once: true });
+  alSalir(() => window.removeEventListener('online', vuelve));
+  return true;
+}
+
 RUTAS.codigos = async (_partes, params) => {
   if (!exigeSesion('codigos')) return;
+  // Sin red, lo guardado en este navegador (no se espera a que falle).
+  if (navigator.onLine === false && pintaCodigosSinRed()) return;
   // Los regalos de cumpleaños van aparte y arriba; si fallan, los códigos
   // salen igual.
   // Los bonos y «Tu QR de cliente» ya no están aquí: en «Tarjetas y bonos»
   // (`/cuenta/tarjetas`; Iván, 30-11).
-  const [listaBase, regalos, premios, turnos, dados, pedidosListo, encargos] = await Promise.all([
+  let todo;
+  try {
+    todo = await Promise.all([
     llamar('my_redemptions', { p_limit: CODIGOS_POR_PARTE }),
     misRegalos().catch(() => []),
     // Los premios de las tarjetas de sellos, también aparte.
@@ -3337,7 +3365,13 @@ RUTAS.codigos = async (_partes, params) => {
     // ¿Se puede quitar de la lista? (la base de antes, no: sin botones).
     quitarEnBase(),
     quitarPremiosEnBase(),
-  ]);
+    ]);
+  } catch (e) {
+    // Se cortó la red a medias: lo guardado, si hay algo.
+    if (sinRedCuenta(e) && pintaCodigosSinRed()) return;
+    throw e;
+  }
+  const [listaBase, regalos, premios, turnos, dados, pedidosListo, encargos] = todo;
   const quitar = await quitarEnBase();
   const quitarPremios = await quitarPremiosEnBase();
   // A35: un grupo que ha entrado a medias sigue en «Para usar».

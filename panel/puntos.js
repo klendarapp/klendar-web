@@ -103,7 +103,11 @@ PAGES.puntos = async (v) => {
   const ro = edita ? '' : 'disabled';
   const p = d.program || {};
   const s = d.stats || {};
-  const modo = p.earn_mode || 'visit';
+  // Un programa nuevo empieza como en la app (`points_admin_screen`):
+  // encendido, por euro gastado y 1 punto (revisión general 3, W-22). Sin
+  // guardar, no se da ningún punto.
+  const nuevo = !p.earn_mode;
+  const modo = p.earn_mode || 'euro';
   const tope = p.daily_cap === undefined ? 500 : p.daily_cap;
   const [pend, premios] = [await (edita ? rpc('business_points_pending', { p_business: BIZ.id }).catch(() => null) : null), d.prizes || []];
   const movs = await puntosMovimientos();
@@ -119,7 +123,7 @@ PAGES.puntos = async (v) => {
     periodo: bi('Sin nombres: solo cifras.', 'No names: just figures.'),
     cuerpo: `${edita ? '' : fielLectura()}
     <form id="pf" class="form" novalidate>
-      <label class="f full" style="grid-template-columns:auto 1fr;align-items:center"><input type="checkbox" name="on" ${p.enabled ? 'checked' : ''} ${ro}><span><b>${esc(bi('Dar puntos', 'Give points'))}</b></span></label>
+      <label class="f full" style="grid-template-columns:auto 1fr;align-items:center"><input type="checkbox" name="on" ${p.enabled || nuevo ? 'checked' : ''} ${ro}><span><b>${esc(bi('Dar puntos', 'Give points'))}</b></span></label>
       <fieldset class="f full filtro-sellos"><legend>${esc(bi('Cómo se ganan (elige una)', 'How they are earned (choose one)'))}</legend>
         ${radio('euro', bi('Por euro gastado', 'Per euro spent'), bi('Al validar, el precio de la oferta por las plazas; si apuntas el importe del ticket, manda el ticket. Euros enteros, hacia abajo.', "When you validate, the offer price times the places; if you enter the receipt total, the receipt counts. Whole euros, rounded down."))}
         ${radio('visit', bi('Por visita', 'Per visit'), bi('Cada canje validado o el QR del local; como mucho una visita al día.', 'Each validated redemption or the venue QR; at most one visit a day.'))}

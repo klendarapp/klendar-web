@@ -64,7 +64,7 @@ function editorPreguntas(caja, { inicial = [], bloqueadas = 0, n = 0, salud = []
     if (!c) return;
     if (!dpaPend || !lista.some(esSalud)) { c.innerHTML = ''; return; }
     c.innerHTML = dpa.can_accept === true
-      ? `<label class="check"><input type="checkbox" data-p="dpa" ${dpaOk ? 'checked' : ''}> <span>${esc(tr('Acepto el Encargo de tratamiento para las respuestas de salud.'))}${dpa.url ? `<br><a href="${esc(dpa.url)}" target="_blank" rel="noopener">${esc(tr('Encargo de tratamiento'))}</a>` : ''}</span></label>`
+      ? `<label class="check"><input type="checkbox" data-p="dpa" ${dpaOk ? 'checked' : ''}> <span>${esc(tr('Acepto el Encargo de tratamiento para las respuestas de salud.'))}</span></label>${dpa.url ? `<p class="hint"><a href="${esc(dpa.url)}" target="_blank" rel="noopener">${esc(tr('Encargo de tratamiento'))}</a></p>` : ''}`
       : `<p class="hint">${esc(tr('Para preguntar por salud, el propietario del negocio tiene que aceptar antes el Encargo de tratamiento.'))}</p>`;
   };
   // La marca de salud y «Obligatoria» de una pregunta, sin repintar (no se

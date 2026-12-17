@@ -1693,6 +1693,25 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
     : Promise.resolve(null);
   // Sin foto: el icono de la categoría de cada publicación (§4zzz-sinfoto).
   const sinFotoP = categoriasSinFoto();
+  // Con una búsqueda, también los eventos agotados que encajan, con «Agotado:
+  // lista de espera» (revisión general 5, C2; como la lupa de la app). Solo
+  // sin otros filtros (la función busca por la palabra y la zona) y si se
+  // miran eventos. Sin la migración 20261299803900, ninguno.
+  const agotadosP = conNegociosArriba && pKind !== 'flash_offer'
+    && !(catsSel.length || price || when || soloDescuento || abierto || e.amigos || traits.length
+      || traitsMarcas(e).length || antesCierre || e.menuDia || e.comerAhora || e.momento)
+    ? rpcAll('search_sold_out_events', {
+      p_q: q, p_lat: cerca ? lat : centroCiudad?.lat ?? null, p_lng: cerca ? lng : centroCiudad?.lng ?? null,
+      p_radius_m: busqueda ? null : cerca ? radioM : centroCiudad ? centroCiudad.radius_m || RADIO_CIUDAD_M : null,
+      p_limit: 10,
+    }, H).then((l) => (l || []).filter((r) => r?.id && r.kind === 'future_event').map((r) => ({
+      id: r.id, kind: 'future_event', title: r.title, event_at: r.event_at, starts_at: r.starts_at,
+      images: r.image ? [r.image] : [], business_id: r.business_id,
+      business_name: String(r.subtitle || '').split(' · ')[0],
+      distance_m: r.distance_m, discount: r.discount, price_cents: r.price_cents, currency: r.currency,
+      status: 'sold_out', seats_left: 0,
+    }))).catch(() => [])
+    : Promise.resolve([]);
   const [res, cities, cats, cols, sitios, tiempo, todasCats, klendarCities, seccionPartidos, seccionArtistas] = await Promise.all([
     negocios
       ? rpc('public_places', {
@@ -1734,6 +1753,9 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   await sinFotoP;
   const populares0 = await popularesP;
   const items = res?.items || [];
+  // Los agotados, detrás de lo que se puede coger ya (sin repetir).
+  const vistos = new Set(items.map((o) => o?.id));
+  for (const o of await agotadosP) if (!vistos.has(o.id)) items.push(o);
   // Sin «Cerca de ti» de verdad, ninguna distancia como si fuera desde donde estás (I1).
   // Con la celda, la distancia desde su centro no es la tuya: la pone el
   // navegador (como con la zona de la conexión, que no la pone nadie).

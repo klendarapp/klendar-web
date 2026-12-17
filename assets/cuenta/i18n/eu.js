@@ -2142,6 +2142,7 @@ KL_DIC('eu', {
   "Sin cerrar": "Itxi gabeak",
   "Sin ciudad": "Hiririk gabe",
   "Sin conexión: este es tu código guardado. Vale igual en el local.": "Konexiorik ez: hau da gordetako zure kodea. Lokalean berdin balio du.",
+  "Sin conexión: estos son tus códigos guardados. Valen igual en el local.": "Konexiorik ez: hauek dira gordetako zure kodeak. Lokalean berdin balio dute.",
   "Sin confirmar": "Berretsi gabe",
   "Sin contestar a tiempo": "Garaiz erantzun gabe",
   "Sin denuncias desde tu cuenta hasta el {fecha} a las {hora}": "Salaketarik ez zure kontutik {fecha} arte ({hora})",

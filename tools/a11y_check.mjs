@@ -62,7 +62,7 @@ const evento = PLANES.find((p) => p.kind === 'future_event');
 const PUBLICAS = [
   '/', '/descubre', '/explorar', '/explorar?que=sitios', `/b/${NEGOCIOS[0].slug}`, `/o/${oferta.id}`, `/o/${evento.id}`,
   '/precios', '/para-negocios', '/para-entidades', '/como-funciona', '/preguntas', '/soporte', '/novedades', '/sobre',
-  '/accesibilidad', '/privacidad', '/en', '/alta', '/cuenta', '/panel',
+  '/accesibilidad', '/privacidad', '/en', '/fr', '/alta', '/cuenta', '/panel',
 ];
 const CON_SESION = [
   '/cuenta', '/cuenta/planes', '/cuenta/codigos', '/cuenta/tarjetas', '/cuenta/sigues', '/cuenta/favoritos', '/cuenta/ajustes',

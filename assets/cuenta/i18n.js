@@ -658,6 +658,8 @@ const APP_EN = {
   'Caduca en': 'Expires in',
   // Sin cobertura: el código guardado en el navegador (2026-10-26).
   'Sin conexión: este es tu código guardado. Vale igual en el local.': "You're offline: this is your saved code. It still works at the venue.",
+  // «Tus códigos» sin red (revisión general 3, S-4).
+  'Sin conexión: estos son tus códigos guardados. Valen igual en el local.': "You're offline: these are your saved codes. They still work at the venue.",
   // Botones de las notificaciones con acción.
   'Ver mi código': 'See my code',
   'Crear a partir de esta': 'Create from this one',

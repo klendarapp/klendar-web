@@ -26,10 +26,42 @@ Object.assign(ERRORES, {
 
 const RRPP_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** El código del enlace que trae la ruta (`?rp=`), o ''. */
+/** El enlace de un RRPP se recuerda en este navegador 12 horas (o hasta el
+ * final de la sesión del local, si se sabe), como la app (`PromoterRef`;
+ * revisión general 3, W-9): quien entra por /rp/<código> y vuelve a la
+ * ficha sin el `?rp=` (otra pestaña, el buscador, más tarde) sigue en su
+ * lista. La guarda también assets/rrpp-enlace.js; al salir de la cuenta o
+ * entrar con otra, fuera (`klendar.rp`, como `promoter_link` de la app). */
+const RRPP_GUARDADO = 'klendar.rp';
+const RRPP_HORAS = 12;
+function rrppRecuerda(code) {
+  try {
+    const antes = JSON.parse(localStorage.getItem(RRPP_GUARDADO) || 'null');
+    // El mismo código: se queda lo que se sabía (el negocio y el final).
+    if (antes && antes.code === code && rrppVigente(antes)) return;
+    localStorage.setItem(RRPP_GUARDADO, JSON.stringify({ code, at: new Date().toISOString() }));
+  } catch { /* sin almacenamiento: solo con el ?rp= */ }
+}
+function rrppVigente(r) {
+  const fin = r && r.until ? new Date(r.until) : new Date(new Date(r && r.at).getTime() + RRPP_HORAS * 3600e3);
+  return !Number.isNaN(fin.getTime()) && fin > new Date();
+}
+/** El código recordado, si sigue valiendo (si no, se borra), o ''. */
+function rrppGuardado() {
+  try {
+    const r = JSON.parse(localStorage.getItem(RRPP_GUARDADO) || 'null');
+    if (!r || !/^[a-z0-9]{8,16}$/.test(String(r.code || ''))) return '';
+    if (rrppVigente(r)) return r.code;
+    localStorage.removeItem(RRPP_GUARDADO);
+  } catch { /* sin almacenamiento */ }
+  return '';
+}
+/** El código del enlace que trae la ruta (`?rp=`, y se recuerda) o el
+ * recordado de las últimas 12 horas, o ''. */
 function rrppDeParams(params) {
   const c = String(params?.get?.('rp') || '').trim().toLowerCase();
-  return /^[a-z0-9]{8,16}$/.test(c) ? c : '';
+  if (/^[a-z0-9]{8,16}$/.test(c)) { rrppRecuerda(c); return c; }
+  return rrppGuardado();
 }
 /** klendar.app/rp/<código> (en local, el servidor de pruebas). */
 const rrppEnlace = (code) => `${location.origin.replace('://www.', '://')}/rp/${code}`;
