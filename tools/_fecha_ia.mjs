@@ -173,8 +173,14 @@ export const RG2 = frg2[1] === 'None' ? null : {
 };
 const PAGINAS_RG2 = ['/privacidad', '/en/privacy', '/terminos', '/en/terms', '/negocios', '/en/business-terms',
   '/cookies', '/en/cookies', '/eliminar-cuenta', '/en/delete-account'];
-// Líneas de historial que los textos del 17-12 ponen arriba de las de antes (la del día y la corrección de las traducciones).
-export const LINEAS_RG2 = RG2 ? 2 : 0;
+// B4 de la revisión general 4 (legal_b4.py, B4_DESDE; aprobada y publicada el 17-12-2026, después de RG2): una línea más
+// arriba del historial en la privacidad y en las condiciones para negocios. Sin versión nueva.
+const fb4 = fs.readFileSync(new URL('../legal_b4.py', import.meta.url), 'utf8').match(/^B4_DESDE = (None|'(\d{4})-(\d{2})-(\d{2})')/m);
+if (!fb4) throw new Error('_fecha_ia.mjs: no encuentro B4_DESDE en legal_b4.py');
+export const B4 = fb4[1] === 'None' ? null : { iso: `${fb4[2]}-${fb4[3]}-${fb4[4]}` };
+// Líneas de historial que los textos del 17-12 ponen arriba de las de antes (como mucho): las de RG2 (la del día y la
+// corrección de las traducciones) y la de B4.
+export const LINEAS_RG2 = (RG2 ? 2 : 0) + (B4 ? 1 : 0);
 // Lo que sustituyen los textos del 17-12: con RG2_DESDE puesto, esa comprobación de antes no se espera; lo nuevo lo mira
 // legal_rg2_check.mjs.
 export const soloSinRG2 = (re) => (RG2 ? /(?:)/ : re);
