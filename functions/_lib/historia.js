@@ -280,7 +280,7 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
     </div>
   </div>
   <script type="application/json" id="historia-datos">${jsonEnScript(datos)}</script>
-  <script src="/assets/zona.js?v=20261217cuelga" defer></script>
+  <script src="/assets/zona.js?v=3" defer></script>
   <script src="/assets/vendor/qrcode.js?v=1" defer></script>
   <script src="/assets/historia.js?v=4" defer></script>`;
 
