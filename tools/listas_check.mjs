@@ -240,6 +240,42 @@ async function panelPublicacionesBaseVieja(nav, n, t, vp) {
   await ctx.close();
 }
 
+// «En pausa» aparte de «Borradores» (P-5, migración 20261299804400 de la app):
+// solo si los recuentos lo separan; con una base de antes, todo en
+// «Borradores» y con `borrador`, como la app 0.1.15.
+async function panelEnPausa(nav, n, t, vp) {
+  for (const separa of [true, false]) {
+    const que = separa ? 'en pausa' : 'en pausa, base de antes';
+    const { ctx, p, estado, errores } = await contexto(nav, vp, PANEL({
+      my_business_offer_counts: { total: 45, todas: 45, activa: 37, activas: 37, terminada: 3, borrador: 5, ...(separa ? { pausada: 2, sin_publicar: 3 } : {}) },
+    }));
+    const pedidos = () => llamadas(estado, 'my_business_offers_page').map((a) => JSON.stringify(a.p_statuses || null));
+    await p.goto(`${BASE}/panel/publicaciones?estado=borrador`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('[data-filtro="borrador"]');
+    ok(pedidos().includes(separa ? '["sin_publicar"]' : '["borrador"]') && !(separa && pedidos().includes('["borrador"]')),
+      `${n}/${t} ${que}: «?estado=borrador» pide los suyos (${pedidos()})`);
+    const chips = (await p.locator('#filtroArch').innerText()).replace(/\s+/g, ' ');
+    ok(separa ? /Borradores 3/.test(chips) && /En pausa 2/.test(chips) : /Borradores 5/.test(chips) && !/En pausa/.test(chips), `${n}/${t} ${que}: los chips (${chips.trim()})`);
+    await p.click('[data-filtro="borrador"]');
+    if (separa) {
+      await p.waitForSelector('[data-filtro="borrador"][aria-pressed="false"]');
+      await p.click('[data-filtro="pausada"]');
+      await p.waitForSelector('[data-filtro="pausada"][aria-pressed="true"]');
+      ok(pedidos().pop() === '["pausada"]', `${n}/${t} ${que}: el chip pide las suyas (${pedidos().pop()})`);
+      await p.screenshot({ path: `${OUT}/web-panel-en-pausa-${n}-${t}.png`, fullPage: false });
+    }
+    // Sin nada a medias: WebKit cuenta como error lo que corta el cambio de página.
+    await p.waitForLoadState('networkidle');
+    await p.waitForTimeout(500);
+    await p.goto(`${BASE}/panel/publicar`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('a.pub-fila[href="/panel/publicaciones"]');
+    const resumen = await p.locator('a.pub-fila[href="/panel/publicaciones"] small').innerText();
+    ok(resumen === (separa ? '37 activas · 3 borradores · En pausa 2' : '37 activas · 5 borradores'), `${n}/${t} ${que}: el resumen de Publicar (${resumen})`);
+    ok(errores.length === 0, `${n}/${t} ${que}: sin errores JS ${errores.join(' | ')}`);
+    await ctx.close();
+  }
+}
+
 async function panelCalendario(nav, n, t, vp) {
   const { ctx, p, estado, errores } = await contexto(nav, vp, PANEL({
     my_business_offers_range: () => PUBS.slice(0, 3).map((o) => ({ ...o, redeem_start_at: new Date().toISOString() })),
@@ -498,7 +534,7 @@ if (!SOLO || SOLO.includes('ficha')) {
   servidorFicha = await serveDev(FICHA_PORT, { SUPABASE_URL: `http://localhost:${FALSO_PORT}`, SUPABASE_KEY: 'falsa' });
 }
 
-const PRUEBAS = { panelResumen, panelPublicaciones, panelPublicacionesBaseVieja, panelCalendario, panelResenas, panelCifras, panelCifrasAnos, panelAsistentes, cuentaAvisos, cuentaCodigos, cuentaPremios, cuentaAhorro, cuentaNegocioBorrado, ficha };
+const PRUEBAS = { panelResumen, panelPublicaciones, panelPublicacionesBaseVieja, panelEnPausa, panelCalendario, panelResenas, panelCifras, panelCifrasAnos, panelAsistentes, cuentaAvisos, cuentaCodigos, cuentaPremios, cuentaAhorro, cuentaNegocioBorrado, ficha };
 for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
   const nav = await tipo.launch();
   for (const [t, vp] of [['movil', { width: 390, height: 844 }], ['escritorio', { width: 1280, height: 900 }]]) {

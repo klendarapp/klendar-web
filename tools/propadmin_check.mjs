@@ -160,6 +160,7 @@ async function denuncias(nav, nombre, t, vp) {
   await p.goto(`${ADMIN}/denuncias/offer/${O1}`, { waitUntil: 'networkidle' });
   await p.waitForSelector('[data-dec="keep"]');
   await p.click('[data-dec="keep"]');
+  await p.waitForTimeout(300); // la hoja, quieta: WebKit de móvil perdía el clic del botón
   await p.click('#modal button[type=submit]');
   await p.waitForSelector('#todoRevisado');
   ok(/Denuncias abiertas/.test(await p.locator('#todoRevisado').innerText()), `${nombre}/${t} denuncias: la última cerrada, «Todo revisado»`);

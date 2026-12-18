@@ -12,8 +12,9 @@
 //     activa que toca. «Para negocios» una sola vez (Iván, 17-12): en «Más»
 //     solo si no está en la barra.
 //  2. Los 8 idiomas (elegidos en este navegador): una página pública se ve en
-//     su versión (ca, gl, eu → la española; fr, de, it → la inglesa), entera
-//     en ese idioma (cabecera y contenido) y el selector marca el elegido;
+//     su versión (cada idioma, la suya: la web pública está en los 8 desde
+//     diciembre, §4zzz-web8; antes ca, gl y eu iban a la española y fr, de e
+//     it a la inglesa), entera en ese idioma (cabecera y contenido) y el selector marca el elegido;
 //     «Tu cuenta» sale en ese idioma, con las pestañas con los nombres de la
 //     app (lib/l10n/app_<lang>.arb del repo de la app).
 //  3. Cambiar de idioma con el selector: lleva a la versión de esa página, se
@@ -95,7 +96,12 @@ const ARB = (() => {
   }
   return out;
 })();
-const LADO = (l) => (/^(en|fr|de|it)$/.test(l) ? 'en' : 'es');
+// El aviso legal en cada idioma (functions/_lib/rutas_idioma.js) y palabras
+// corrientes de ese idioma que no se escriben igual en los demás.
+const AVISO = { es: '/aviso-legal', en: '/en/legal-notice', ca: '/ca/avis-legal', gl: '/gl/aviso-legal', eu: '/eu/lege-oharra',
+  fr: '/fr/mentions-legales', de: '/de/impressum', it: '/it/note-legali' };
+const PALABRAS = { es: /(^|\s)(los|las|el|y)\s/i, en: /(^|\s)(the|and|of)\s/i, ca: /de l[’']article|(^|\s)(amb|els|aquest|aquesta|versió en castellà)[\s.]/i, gl: /(^|\s)(o|os|do|da|coa|e)\s/i,
+  eu: /(^|\s)(eta|da|du|hau)[\s,.]/i, fr: /(^|\s)(les|et|est|des)\s/i, de: /(^|\s)(und|der|die|ist)\s/i, it: /(^|\s)(e|il|della|di)\s/i };
 
 /** Lo que se ve de la cabecera, en orden, como «tipos» de botón (si la
  * página aún estaba pasando a su versión en otro idioma, se espera). */
@@ -239,14 +245,13 @@ await Promise.all([['chromium', chromium], ['webkit', webkit]].filter(([n]) => N
         let page = await ctx.newPage();
         const t = `[${nombre} ${forma} ${l}]`;
         page = await ve(page, `${BASE}/aviso-legal`);
-        await page.waitForURL(LADO(l) === 'en' ? /\/en\/legal-notice\// : /\/aviso-legal\//, { timeout: 8000 }).catch(() => {});
+        await page.waitForURL((u) => u.pathname === AVISO[l], { timeout: 8000 }).catch(() => {});
         await page.waitForTimeout(800);
         const f = await firma(page);
-        ok(f.lang === LADO(l), `${t} pública: en su versión (${LADO(l)}) — ${new URL(page.url()).pathname}`);
+        ok(f.lang === l && new URL(page.url()).pathname === AVISO[l], `${t} pública: en su versión (${l}) — ${new URL(page.url()).pathname}`);
         const textoMain = await page.evaluate(() => document.querySelector('main')?.innerText.slice(0, 400) || '');
-        const enIngles = /\b(the|and|of|is)\b/i.test(textoMain);
-        ok(LADO(l) === 'en' ? enIngles : !enIngles, `${t} pública: el contenido en ${LADO(l)}`);
-        ok(JSON.stringify(f.pestanas) === JSON.stringify(ARB[LADO(l)]), `${t} pública: la cabecera en el idioma de la página (${f.pestanas.join(', ')})`);
+        ok(PALABRAS[l].test(textoMain) && (l === 'en' || !PALABRAS.en.test(textoMain)), `${t} pública: el contenido en ${l}`);
+        ok(!ARB[l] || JSON.stringify(f.pestanas) === JSON.stringify(ARB[l]), `${t} pública: la cabecera en el idioma de la página (${f.pestanas.join(', ')})`);
         ok(f.marcado === l && f.cod === l.toUpperCase(), `${t} pública: el selector marca «${l}» (${f.marcado}, ${f.cod})`);
         page = await ve(page, `${BASE}/cuenta`);
         const a = await firma(page);
@@ -278,7 +283,7 @@ await Promise.all([['chromium', chromium], ['webkit', webkit]].filter(([n]) => N
         page = await ve(page, `${BASE}/descubre?cuando=finde`);
         await elige('de');
         const u1 = new URL(page.url());
-        ok(u1.pathname === '/en/discover' && u1.searchParams.get('when') === 'weekend', `${t} Deutsch: a la versión inglesa de la misma página, con sus filtros (${u1.pathname}${u1.search})`);
+        ok(u1.pathname === '/de/entdecken' && u1.searchParams.get('when') === 'weekend', `${t} Deutsch: a la versión alemana de la misma página, con sus filtros (${u1.pathname}${u1.search})`);
         const g1 = await page.evaluate(() => localStorage.getItem('klendar_lang'));
         ok(g1 === 'de', `${t} Deutsch: se recuerda (${g1})`);
         const f1 = await firma(page);
@@ -297,8 +302,8 @@ await Promise.all([['chromium', chromium], ['webkit', webkit]].filter(([n]) => N
         const f2 = await firma(page);
         ok(f2.lang === 'eu' && new URL(page.url()).pathname === antes, `${t} en «Tu cuenta», euskera en la misma pantalla (${f2.lang} ${antes} → ${new URL(page.url()).pathname})`);
         page = await ve(page, `${BASE}/en/explore`);
-        await page.waitForURL(/\/explorar\//, { timeout: 8000 }).catch(() => {});
-        ok(new URL(page.url()).pathname === '/explorar', `${t} euskera y una página inglesa: a la española (${new URL(page.url()).pathname})`);
+        await page.waitForURL((u) => u.pathname === '/eu/arakatu', { timeout: 8000 }).catch(() => {});
+        ok(new URL(page.url()).pathname === '/eu/arakatu', `${t} euskera y una página inglesa: a la suya (${new URL(page.url()).pathname})`);
         await ctx.close();
       });
     }
@@ -312,8 +317,8 @@ await Promise.all([['chromium', chromium], ['webkit', webkit]].filter(([n]) => N
         let page = await ctx.newPage();
         const t = `[${nombre} ${forma} idioma de la cuenta]`;
         page = await ve(page, `${BASE}/aviso-legal`);
-        await page.waitForURL(/\/en\/legal-notice\//, { timeout: 8000 }).catch(() => {});
-        ok(new URL(page.url()).pathname === '/en/legal-notice' && (await firma(page)).cod === 'FR', `${t} la sesión dice francés: la versión inglesa y «FR» (${new URL(page.url()).pathname})`);
+        await page.waitForURL((u) => u.pathname === AVISO.fr, { timeout: 8000 }).catch(() => {});
+        ok(new URL(page.url()).pathname === AVISO.fr && (await firma(page)).cod === 'FR', `${t} la sesión dice francés: la versión francesa y «FR» (${new URL(page.url()).pathname})`);
         // «Tu cuenta» se vuelve a cargar en el idioma del perfil. (WebKit para
         // Windows se cae a veces en una recarga mientras la página aún carga,
         // como al pasar del panel sin sesión a «Tu cuenta»: entonces, una

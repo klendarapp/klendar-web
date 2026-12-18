@@ -2883,11 +2883,14 @@ async function publicarCrea(v) {
   const oculto = !!klendar && klendar.kind !== 'leaving';
   const cuentas = cuentasRaw || {};
   const n = (k) => Number(cuentas[k]) || 0;
+  // En pausa, aparte de los borradores (como los chips de la lista; P-5).
+  const nBorr = n(clavePub('borrador', cuentas));
   const crear = BIZ.entity?.pending ? `<p class="muted crear-bloqueado">${esc(I18N.t('Podrás publicar cuando verifiquemos la entidad.'))}</p>`
     : await herrCrearHtml();
   const resumen = [
     n('activas') ? bi(n('activas') === 1 ? '1 activa' : `${n('activas')} activas`, `${n('activas')} active`) : '',
-    n('borrador') ? bi(n('borrador') === 1 ? '1 borrador' : `${n('borrador')} borradores`, n('borrador') === 1 ? '1 draft' : `${n('borrador')} drafts`) : '',
+    nBorr ? bi(nBorr === 1 ? '1 borrador' : `${nBorr} borradores`, nBorr === 1 ? '1 draft' : `${nBorr} drafts`) : '',
+    n('pausada') ? `${bi('En pausa', 'Paused')} ${n('pausada')}` : '',
   ].filter(Boolean).join(' · ') || (n('total') ? `${I18N.t('Terminadas')} ${n('terminada')}` : bi('Aún no has publicado nada', 'You haven’t published anything yet'));
   const fila = (href, icono, tit, sub, extra = '') => `<a class="pub-fila${extra}" href="${href}">${ms(icono)}<span class="pub-fila-txt"><b>${esc(tit)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${ms('chevron_right')}</a>`;
   const ultimos = (borradores || []).filter((o) => o.status === 'draft').slice(0, 3);
@@ -2938,10 +2941,13 @@ PAGES.publicar = async (v, modo) => {
   const qf = new URLSearchParams(location.search).get('estado');
   // Los chips pulsados (varios a la vez); `?estado=` entra con uno.
   const elegidos = new Set(FILTROS_PUB.some(([k]) => k === qf) ? [qf] : []);
-  const pulsados = () => FILTROS_PUB.map(([k]) => k).filter((k) => elegidos.has(k));
-  const [cuentasRaw, primera, otros] = await Promise.all([
-    rpc('my_business_offer_counts', { p_business: BIZ.id }),
-    pubsElegidas(pulsados()),
+  let cuentas = {};
+  const pulsados = () => FILTROS_PUB.map(([k]) => k).filter((k) => elegidos.has(k)).map((k) => clavePub(k, cuentas));
+  const cuentasP = rpc('my_business_offer_counts', { p_business: BIZ.id }).then((c) => { cuentas = c || {}; });
+  const [, primera, otros] = await Promise.all([
+    cuentasP,
+    // Con `?estado=`, primero los recuentos: dicen si «En pausa» va aparte.
+    elegidos.size ? cuentasP.then(() => pubsElegidas(pulsados())) : pubsElegidas([]),
     rpc('my_publishable_businesses', { p_except: BIZ.id }).catch(() => []),
     portadaNegocio(),
     // Qué publicar depende de su tipo (menú del día, antes de cerrar…): si
@@ -2950,7 +2956,6 @@ PAGES.publicar = async (v, modo) => {
     // C96: cuáles están en pausa (sin la migración, ninguna).
     cargaPausadas(),
   ]);
-  const cuentas = cuentasRaw || {};
   // «¿Qué quieres publicar?»: a quien gestiona. Una entidad aún sin
   // comprobar no publica (la base tampoco la deja); sin verificar, puede
   // preparar, con la línea de arriba (como la app).
@@ -2997,7 +3002,7 @@ PAGES.publicar = async (v, modo) => {
   };
   const render = () => {
     // Un botón por estado que tenga alguna (las archivadas, solo aquí).
-    const cuenta = (k) => Number(cuentas[k]) || 0;
+    const cuenta = (k) => Number(cuentas[clavePub(k, cuentas)]) || 0;
     const nTotal = Number(cuentas.total) || 0;
     // Sin «Todas» y de varios a la vez (Iván, 19-11): ninguno pulsado, todo
     // menos las archivadas; unos cuantos, solo esos estados. Las archivadas
@@ -3251,9 +3256,8 @@ function activaVideos(caja, mover = false) {
 /** R1 · A-157 · C96: las que están en pausa (pausadas con «Pausar»: en
  * borrador, ya salieron alguna vez y sin programar), de
  * `my_paused_offer_ids` (migración 20261299802810 de la app). Salen «En
- * pausa» con «Reanudar», no «Borrador» con «Activar». Siguen contando y
- * filtrándose con los borradores (la base no tiene otro estado). Sin la
- * migración (prod hasta que la lance Iván) o sin red, la lista se queda
+ * pausa» con «Reanudar», no «Borrador» con «Activar». Tienen su chip si los
+ * recuentos las separan (`filtrosPub`, P-5). Sin la migración (prod hasta que la lance Iván) o sin red, la lista se queda
  * vacía y todo sale como antes. */
 const PAUSADAS = { biz: null, ids: new Set() };
 async function cargaPausadas() {
@@ -3296,15 +3300,22 @@ const ESTADOS_PUB = {
 // Los mismos siete que la app (migración 20261240400000): cubren los diez
 // estados sin huecos. «Activas» lleva también las agotadas (una agotada de
 // esta noche sigue en curso), «Revisión» las que están en revisión y las
-// rechazadas, y «Terminadas» también las canceladas.
+// rechazadas, y «Terminadas» también las canceladas. «En pausa», aparte de
+// «Borradores», si la base los separa (P-5, migración 20261299804400): entonces
+// los recuentos traen `pausada` y `sin_publicar` (los dos juntos, `borrador`,
+// que es lo que sigue pidiendo la app 0.1.15). Sin ella, `pausada` no viene,
+// no sale su chip y «Borradores» son todos, como antes.
 const FILTROS_PUB = [
   ['activas', bi('Activas', 'Active')],
   ['programada', bi('Programadas', 'Scheduled')],
   ['borrador', bi('Borradores', 'Drafts')],
+  ['pausada', bi('En pausa', 'Paused')],
   ['revisiones', bi('Revisión', 'Review')],
   ['terminada', bi('Terminadas', 'Ended')],
   ['archivada', bi('Archivadas', 'Archived')],
 ];
+/** El estado de la base de cada chip, según lo que traigan los recuentos. */
+const clavePub = (k, cuentas) => (k === 'borrador' && cuentas && 'pausada' in cuentas ? 'sin_publicar' : k);
 /** Cerrado (por hoy o hasta nuevo aviso): una activa no la ve nadie. Como
  * «Oculta: estás cerrado» en «Para hoy» de la app. */
 const etiquetaOculta = (o) => ((pausado() || CIERRE_HOY) && sePuedePausar(o)

@@ -91,6 +91,7 @@ console.log('Escritorio');
   ok((await tarjeta(page, 'Burguer Kin').textContent()).includes('Por qué te llega'), 'negocio que no: «Por qué te llega»');
   const den = await tarjeta(page, 'El servicio fue lento').textContent();
   ok(den.includes('La IA cree que no pasa nada') && den.includes('92 %') && den.includes('decides tú'), 'la denuncia, con lo que opina la IA y su confianza', den);
+  ok(den.indexOf('Cerrar sin retirar…') >= 0 && den.indexOf('Cerrar sin retirar…') < den.indexOf('Retirar y cerrar…'), 'la denuncia: «Retirar y cerrar…», lo último', den);
   ok((await tarjeta(page, 'Asociación Vecinal El Palo').textContent()).includes('El documento coincide ✔'), 'entidad: «El documento coincide ✔»');
   ok((await tarjeta(page, 'Café Central').textContent()).includes('Código correcto ✔'), 'reclamación: «Código correcto ✔»');
   ok((await tarjeta(page, 'Ronda').textContent()).includes('Faltan las fiestas locales de Ronda (Málaga)'), 'festivos: «Faltan las fiestas locales de <municipio> (<año>)»');

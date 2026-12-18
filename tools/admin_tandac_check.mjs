@@ -154,6 +154,8 @@ async function adminDenuncias(nav, nombre, t, vp) {
   await p.screenshot({ path: `${OUT}/web-admin-denuncia-grupo-${nombre}-${t}.png`, fullPage: true });
   await p.goto(`${ADMIN}/denuncias/group_request/${PET}`, { waitUntil: 'networkidle' });
   await p.waitForSelector('.den-ficha');
+  // El que retira, el último (regla de los botones de un grupo, GLOSARIO › Aspecto; 18-12).
+  ok(JSON.stringify(await p.$$eval('.den-ficha button[data-dec]', (xs) => xs.filter((x) => x.classList.contains('btn')).map((x) => x.dataset.dec))) === '["keep","remove"]', `${nombre}/${t} admin denuncias: «Cerrar sin retirar» antes que «Retirar y cerrar todas»`);
   await p.click('.den-ficha [data-dec=remove]');
   await p.waitForSelector('#modal textarea[name=reason]');
   ok(/La petición se cierra para todos los negocios/.test(await p.locator('#modal').innerText()), `${nombre}/${t} admin denuncias: explica qué pasa al retirar una petición`);

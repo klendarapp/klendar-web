@@ -24,7 +24,7 @@ import KCe from '../../assets/celda.js';
 import { celdaDeConexion, zonaDeConexion } from './conexion.js';
 import { celdaDeZona, claveCelda } from './celda_zona.js';
 import {
-  agendaBase, bizPath, cityLinks, collectionBase, decodeSeg, discoverBase, exploreBase, firstPhoto, historiaBoton, isVideo, kidsBase, ldScript,
+  agendaBase, bizPath, cityLinks, collectionBase, datosDeNegocios, decodeSeg, discoverBase, exploreBase, firstPhoto, historiaBoton, isVideo, kidsBase, ldScript,
   listingLd, negociosPublicos, publicPage, todayBase,
 } from './public.js';
 import KC from '../../assets/categorias.js';
@@ -1710,7 +1710,13 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
       business_name: String(r.subtitle || '').split(' · ')[0],
       distance_m: r.distance_m, discount: r.discount, price_cents: r.price_cents, currency: r.currency,
       status: 'sold_out', seats_left: 0,
-    }))).catch(() => [])
+    }))).then(async (l) => {
+      // La hora del local (Canarias): la función no da su zona, así que se
+      // pide aparte, solo si hay alguno. Si no contesta, hora de Madrid.
+      if (!l.length) return l;
+      const { zonas } = await datosDeNegocios(l.map((r) => r.business_id));
+      return l.map((r) => ({ ...r, time_zone: zonas.get(r.business_id) }));
+    }).catch(() => [])
     : Promise.resolve([]);
   const [res, cities, cats, cols, sitios, tiempo, todasCats, klendarCities, seccionPartidos, seccionArtistas] = await Promise.all([
     negocios

@@ -38,7 +38,8 @@ ok(/promoters: \(o\.promoters \|\| \[\]\)\.filter\(\(x\) => x\.id === p\.id\)/.t
 const app = lee('assets/cuenta/app.js');
 ok(/\{ alta: !!rrppDeParams\(params\) \}/.test(app) && /\{ alta: !!rp \}/.test(app) && /alta \? 'registro' : 'entrar'/.test(app),
   'con `?rp=` y sin cuenta, «Conseguir el código» lleva a crear la cuenta');
-ok(/'entrada', 'rrpp-qr'\]/.test(app), 'la pantalla del QR tiene esqueleto');
+// En la lista «ficha» de ESQUELETO_DE, esté donde esté (tools/esqueletos_check.py mira que sea una de las que hay).
+ok(/\n  ficha: \[[^\]]*'rrpp-qr'[^\]]*\]/.test(app), 'la pantalla del QR tiene esqueleto');
 
 // ── En el navegador ──────────────────────────────────────────────────────
 const NEG = { id: 'b0000000-0000-4000-8000-0000000c0e51', name: 'Sala Clamores' };

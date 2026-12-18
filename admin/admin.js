@@ -3974,10 +3974,12 @@ async function decideDenuncias(tipo, id, decision, abiertas) {
   } catch (e) { toast(e.message, true); return false; }
 }
 
-/** Las dos decisiones a la vista y lo demás (en revisión, abrir…) en ⋮. */
+/** Las dos decisiones a la vista, la que retira la última (regla de los
+ * botones de un grupo, GLOSARIO › Aspecto), y lo demás (en revisión, abrir…)
+ * en ⋮. */
 const botonesDen = (g, extra = []) => `${g.open_count > 0 ? `
-  <button class="btn sm bad" data-dec="remove" ${g.state === 'deleted' ? 'disabled' : ''}>${g.state === 'removed' ? 'Cerrar (ya retirado)…' : 'Retirar y cerrar todas…'}</button>
-  <button class="btn sm ok" data-dec="keep">Cerrar sin retirar…</button>` : ''}
+  <button class="btn sm ok" data-dec="keep">Cerrar sin retirar…</button>
+  <button class="btn sm bad" data-dec="remove" ${g.state === 'deleted' ? 'disabled' : ''}>${g.state === 'removed' ? 'Cerrar (ya retirado)…' : 'Retirar y cerrar todas…'}</button>` : ''}
   ${menuAcciones([g.open_count > 0 && !g.reviewing ? itemMenu('data-dec="reviewing"', 'Marcar en revisión') : '', g.open_count > 0 && yaNoEstaDen(g) ? itemMenu('data-dec="gone"', 'Ya no está…') : '', ...extra], { icono: true, sm: true })}`;
 
 /** Las cifras de un grupo: denuncias, personas, con y sin cuenta, fechas. */

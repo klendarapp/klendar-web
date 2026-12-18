@@ -250,10 +250,11 @@ function tarjetasBandeja(d, k, ctx) {
         `${g.open_count} ${en ? (g.open_count === 1 ? 'open report' : 'open reports') : (g.open_count === 1 ? 'denuncia abierta' : 'denuncias abiertas')} · ${g.people} ${en ? (g.people === 1 ? 'person' : 'people') : (g.people === 1 ? 'persona' : 'personas')} · ${(g.reasons || []).map((m) => `${motivoDen(m.reason)} (${m.n})`).join(', ')}`],
       lineas: [bjOpinion(g.ai, modos.report_review?.enabled)].filter(Boolean),
       acciones: [
-        { t: g.state === 'removed' ? (en ? 'Close (already taken down)…' : 'Cerrar (ya retirado)…') : (en ? 'Take down and close…' : 'Retirar y cerrar…'), cls: 'bad ghost', fn: () => decideDenuncias(g.target_type, g.target_id, 'remove', g.open_count), off: g.state === 'deleted' },
         { t: en ? 'Close without taking down…' : 'Cerrar sin retirar…', fn: () => decideDenuncias(g.target_type, g.target_id, 'keep', g.open_count) },
         // P12 · A-108: lo que ya no se ve (borrado, oculto o negocio cerrado de verdad).
         ...(yaNoEstaDen({ ...g, nuevo: 'gravity' in g }) ? [{ t: en ? 'It’s no longer there…' : 'Ya no está…', cls: 'ghost', fn: () => decideDenuncias(g.target_type, g.target_id, 'gone', g.open_count) }] : []),
+        // La que retira, la última (GLOSARIO › Aspecto).
+        { t: g.state === 'removed' ? (en ? 'Close (already taken down)…' : 'Cerrar (ya retirado)…') : (en ? 'Take down and close…' : 'Retirar y cerrar…'), cls: 'bad ghost', fn: () => decideDenuncias(g.target_type, g.target_id, 'remove', g.open_count), off: g.state === 'deleted' },
       ],
       abrir: `/denuncias/${g.target_type}/${g.target_id}`,
     });

@@ -4,7 +4,8 @@
 //   - C2: un evento agotado sale en la ficha del negocio y en la búsqueda con
 //     «Agotado: lista de espera» y lleva a su ficha (donde está la lista de
 //     espera); en Descubre, no. Sin la migración 20261299803900 (la web en
-//     prod antes que la base), lo de siempre, sin errores.
+//     prod antes que la base), lo de siempre, sin errores. En la búsqueda, con
+//     la hora del local (uno de Canarias no sale con la de Madrid; 18-12).
 //   - A1: rrpp.js recuerda el enlace de un RRPP 12 h, como la app.
 //
 // Con la base de mentira (tools/_web_con_datos.mjs).
@@ -27,6 +28,12 @@ const AGOTADO = {
   moment: new Date(Date.now() + 3 * 864e5).toISOString(), images: [], status: 'sold_out', seats_left: 0, sold_out: true,
   audience: 'all', adults_only: false, distance_m: null, time_zone: 'Europe/Madrid',
 };
+// Un local de Canarias (18-12): la función de agotados no da su zona; la web la
+// pide aparte. Una hora menos que en Madrid, todo el año.
+const CANARIO = { ...NEG, id: 'b9decac0-0000-4000-8000-0000000000ca', name: 'Sala Teide', slug: 'sala-teide-las-palmas', time_zone: 'Atlantic/Canary' };
+const CUANDO_CAN = `${new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)}T20:37:00.000Z`;
+const horaEn = (tz) => new Date(CUANDO_CAN).toLocaleTimeString('es-ES', { timeZone: tz, hour: '2-digit', minute: '2-digit' });
+let sinZonas = false;
 let sinMigracion = false;
 const falla = () => { throw new Error('PGRST202'); };
 const web = await webConDatos({
@@ -38,7 +45,17 @@ const web = await webConDatos({
         ? [{ kind: 'future_event', id: AGOTADO.id, title: AGOTADO.title, subtitle: `${NEG.name} · Sala grande`, image: null,
           business_id: NEG.id, distance_m: 1200, event_at: AGOTADO.event_at, redeem_end_at: null, discount: null,
           price_cents: 1500, currency: 'EUR', rank: 1, starts_at: AGOTADO.event_at, sold_out: true }]
-        : []),
+        : String(a.p_q || '').toLowerCase().includes('teide')
+          ? [{ kind: 'future_event', id: 'a9decac0-0000-4000-8000-0000000000ca', title: 'Concierto Teide Decac', subtitle: CANARIO.name, image: null,
+            business_id: CANARIO.id, distance_m: null, event_at: CUANDO_CAN, redeem_end_at: null, discount: null,
+            price_cents: 1500, currency: 'EUR', rank: 1, starts_at: CUANDO_CAN, sold_out: true }]
+          : []),
+  },
+  tablas: {
+    businesses: (q) => {
+      if (sinZonas && String(q.get('select') || '').includes('time_zone')) throw new Error('caída');
+      return [...DATOS.NEGOCIOS, CANARIO];
+    },
   },
 });
 const { BASE, llamadas } = web;
@@ -71,6 +88,16 @@ try {
   {
     const { html } = await pide('/en/explore?ciudad=madrid&q=lleno&vista=lista');
     ok('búsqueda en inglés: «Sold out: waiting list»', !html || html.includes('Sold out: waiting list') || !html.includes('Concierto Lleno Decac'));
+  }
+  {
+    const { html } = await pide('/explorar?q=teide&vista=lista');
+    ok(`búsqueda: un agotado de Canarias, con la hora del local (${horaEn('Atlantic/Canary')}, no ${horaEn('Europe/Madrid')})`,
+      html.includes('Concierto Teide Decac') && html.includes(horaEn('Atlantic/Canary')) && !html.includes(horaEn('Europe/Madrid')));
+    sinZonas = true;
+    const r = await pide('/explorar?q=teide&vista=lista&x=1');
+    sinZonas = false;
+    ok('búsqueda: si la zona no contesta, sale igual (hora de Madrid)',
+      r.status === 200 && r.html.includes('Concierto Teide Decac') && r.html.includes(horaEn('Europe/Madrid')), String(r.status));
   }
   {
     const { de } = await pide('/explorar?ciudad=madrid&q=lleno&vista=lista&precio=gratis');
