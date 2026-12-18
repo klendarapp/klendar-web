@@ -2,6 +2,58 @@
  "_como": "Novedades de Klendar, de la más nueva a la más vieja. Para añadir una versión: un bloque arriba con 3 o 4 puntos cortos en los 8 idiomas (es, en, ca, gl, eu, fr, de, it), los mismos puntos en todos, traducidos a mano con los nombres de los .arb de cada idioma (sin precios ni fechas de cobro). «proxima»: true mientras esa versión no esté en las tiendas (la web la enseña como «Próximamente» y la app solo a quien ya la tiene). Después: python build_pages.py (falla si a una versión le falta un idioma) y subir. La app la lee de klendar.app/assets/novedades.json en el idioma de quien la usa (español si falta); no hace falta compilarla. RUNBOOK §2-bis de la app.",
  "versiones": [
   {
+   "version": "0.1.16",
+   "proxima": true,
+   "es": [
+    "¿Compraste la entrada en otro sitio? Con «Ya tengo entrada» la guardas en Klendar (su QR, una foto o el PDF) y la enseñas en la puerta, también sin conexión.",
+    "Si vais en grupo y falta alguien, toca «Una plaza menos» y conservas la reserva; y en la lista de espera dices cuántos sois y te avisamos cuando haya sitio para todos.",
+    "Ofertas sin código: si ves «No hace falta código», ve y pídela. Con «Voy» la tienes a mano en Planes.",
+    "Negocios: publicar es más rápido, con un formulario corto, «¿Se repite?» para lo de cada semana y «Enseñar QR» en tus publicaciones."
+   ],
+   "en": [
+    "Bought your ticket somewhere else? With “I already have a ticket” you keep it in Klendar (its QR code, a photo or the PDF) and show it at the door, even offline.",
+    "Going as a group and someone can't make it? Tap “One place fewer” and keep your reservation; and on the waiting list you say how many of you there are, and we let you know when there's room for everyone.",
+    "Offers without a code: if you see “No code needed”, just go and ask for it. Tap “I'm going” and you'll have it handy in Plans.",
+    "Businesses: publishing is quicker, with a short form, “Does it repeat?” for your weekly offers and events, and “Show QR” on your publications."
+   ],
+   "ca": [
+    "Has comprat l’entrada en un altre lloc? Amb «Ja tinc entrada» la guardes a Klendar (el seu QR, una foto o el PDF) i l’ensenyes a la porta, també sense connexió.",
+    "Si aneu en grup i falta algú, toca «Una plaça menys» i conserves la reserva; i a la llista d’espera dius quants sou i t’avisem quan hi hagi lloc per a tothom.",
+    "Ofertes sense codi: si veus «No cal cap codi», ves-hi i demana-la. Amb «Hi vaig» la tens a mà a Plans.",
+    "Negocis: publicar és més ràpid, amb un formulari curt, «Es repeteix?» per al que feu cada setmana i «Mostra el QR» a les teves publicacions."
+   ],
+   "gl": [
+    "Mercaches a entrada noutro sitio? Con «Xa teño entrada» gárdala en Klendar (o seu QR, unha foto ou o PDF) e ensínala na porta, tamén sen conexión.",
+    "Se ides en grupo e falta alguén, toca «Unha praza menos» e conservas a reserva; e na lista de espera dis cantos sodes e avisámoste cando haxa sitio para todos.",
+    "Ofertas sen código: se ves «Non fai falta código», vai e pídea. Con «Vou» tela a man en Plans.",
+    "Negocios: publicar é máis rápido, cun formulario curto, «Repítese?» para o de cada semana e «Amosar o QR» nas túas publicacións."
+   ],
+   "eu": [
+    "Sarrera beste nonbait erosi duzu? «Badut sarrera» aukerarekin Klendarren gordetzen duzu (haren QRa, argazki bat edo PDFa) eta atean erakusten duzu, baita konexiorik gabe ere.",
+    "Taldean bazoazte eta norbaitek huts egiten badu, ukitu «Plaza bat gutxiago» eta erreserbari eusten diozu; eta itxaron-zerrendan zenbat zareten esaten duzu, eta guztientzako lekua dagoenean abisatzen dizugu.",
+    "Koderik gabeko eskaintzak: «Ez da koderik behar» ikusten baduzu, joan eta eskatu. «Banoa» sakatuta, eskura duzu Planak atalean.",
+    "Negozioak: argitaratzea azkarragoa da, formulario labur batekin, «Errepikatzen da?» astero egiten duzunerako eta «Erakutsi QRa» zure argitalpenetan."
+   ],
+   "fr": [
+    "Tu as acheté ton billet ailleurs ? Avec « J’ai déjà un billet », tu le gardes dans Klendar (son QR, une photo ou le PDF) et tu le montres à l’entrée, même hors connexion.",
+    "Vous y allez en groupe et il manque quelqu’un ? Appuie sur « Une place de moins » et garde ta réservation ; et sur la liste d’attente, tu dis combien vous êtes et on te prévient quand il y a de la place pour tout le monde.",
+    "Offres sans code : si tu vois « Pas besoin de code », vas-y et demande-la. Avec « J’y vais », tu la retrouves dans Plans.",
+    "Commerces : publier va plus vite, avec un formulaire court, « Ça se répète ? » pour ce qui revient chaque semaine et « Montrer le QR » sur tes publications."
+   ],
+   "de": [
+    "Ticket woanders gekauft? Mit „Ich habe schon ein Ticket“ bewahrst du es in Klendar auf (QR-Code, Foto oder PDF) und zeigst es am Eingang, auch ohne Verbindung.",
+    "Ihr geht als Gruppe und jemand fällt aus? Tippe auf „Einen Platz weniger“ und behalte deine Reservierung; und auf der Warteliste sagst du, wie viele ihr seid, und wir melden uns, wenn Platz für alle ist.",
+    "Angebote ohne Code: Wenn du „Kein Code nötig“ siehst, geh einfach hin und frag danach. Mit „Bin dabei“ findest du es unter Pläne.",
+    "Geschäfte: Veröffentlichen geht schneller, mit einem kurzen Formular, „Wiederholt es sich?“ für alles, was jede Woche stattfindet, und „QR zeigen“ bei deinen Veröffentlichungen."
+   ],
+   "it": [
+    "Hai comprato il biglietto altrove? Con «Ho già il biglietto» lo conservi in Klendar (il suo QR, una foto o il PDF) e lo mostri all’ingresso, anche senza connessione.",
+    "Se andate in gruppo e manca qualcuno, tocca «Un posto in meno» e tieni la prenotazione; e nella lista d’attesa dici quanti siete e ti avvisiamo quando c’è posto per tutti.",
+    "Offerte senza codice: se vedi «Non serve nessun codice», vai e chiedila. Con «Ci vado» la ritrovi in Piani.",
+    "Attività: pubblicare è più veloce, con un modulo breve, «Si ripete?» per quello che fai ogni settimana e «Mostra il QR» nelle tue pubblicazioni."
+   ]
+  },
+  {
    "version": "0.1.15",
    "proxima": true,
    "es": [
