@@ -1365,6 +1365,9 @@ function guardaFiltros(e, lang, base, explorar = false) {
   const resto = new URLSearchParams();
   if (e.que === 'places') resto.set(K.what, lang === 'en' ? 'places' : 'sitios');
   if (e.q) resto.set('q', e.q);
+  // La lupa desde otra página (`?buscar=1`): sin esto, con filtros guardados
+  // se llegaba a Explorar con la hoja «Buscar» cerrada (21-12).
+  if (e.buscar) resto.set(lang === 'en' ? 'search' : 'buscar', '1');
   if (vistaEnUrl(e)) resto.set(K.view, enIdioma(vistaEnUrl(e), lang === 'en'));
   if (e.vista === 'calendar' && e.mes) resto.set(K.month, e.mes);
   if (e.vista === 'calendar' && e.dia) resto.set(K.day, e.dia);

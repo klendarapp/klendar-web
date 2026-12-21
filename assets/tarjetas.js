@@ -748,6 +748,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       var u = new URL(location.href);
       ['lat', 'lng', 'celda', 'cell', 'p', 'ciudad', 'city'].forEach(function (k) { u.searchParams.delete(k); });
       u.searchParams.set(/^\/en\//.test(u.pathname) ? 'cell' : 'celda', KCe.de(p.lat, p.lng));
+      // Con «Buscar» o «Selecciones» abierta (la lupa y ✨ desde otra página), sigue abierta.
+      var abierta = document.querySelector('details.hoja-lupa[open], details.hoja-lupa[data-abriendo]');
+      if (abierta) u.hash = abierta.id;
       // La página siguiente no recupera lo guardado (y, si saliera sin zona, no vuelve a probar).
       marcaPropia();
       location.replace(u.toString());
@@ -802,7 +805,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     if (!(hoja instanceof HTMLDetailsElement)) return;
     try { history.replaceState(history.state, '', location.pathname + location.search); } catch (x) { /* se queda */ }
     abridor = document.querySelector('header.top [data-abre-hoja="' + h + '"]');
-    setTimeout(function () { hoja.open = true; }, 0);
+    hoja.setAttribute('data-abriendo', '');
+    setTimeout(function () { hoja.open = true; hoja.removeAttribute('data-abriendo'); }, 0);
   })();
   // La lupa sin JavaScript lleva a Explorar con la hoja «Buscar» ya abierta
   // (`?buscar=1`, `?search=1`): con él, se quita de la dirección (al recargar
