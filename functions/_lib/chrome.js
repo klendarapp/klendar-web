@@ -93,13 +93,11 @@ export const FOOT_PRODUCT = [
   { es: 'Para ayuntamientos y asociaciones', en: 'For councils and associations', ca: "Per a ajuntaments i associacions", gl: "Para concellos e asociacións", eu: "Udal eta elkarteentzat", fr: "Pour les mairies et les associations", de: "Für Gemeinden und Vereine", it: "Per comuni e associazioni", hrefEs: '/para-entidades', hrefEn: '/en/for-organisations' },
   ...(PRECIOS ? [{ es: 'Precios', en: 'Pricing', ca: "Preus", gl: "Prezos", eu: "Prezioak", fr: "Tarifs", de: "Preise", it: "Prezzi", hrefEs: '/precios', hrefEn: '/en/pricing' }] : []),
   { es: 'Tu cuenta', en: 'Your account', ca: "El teu compte", gl: "A túa conta", eu: "Zure kontua", fr: "Ton compte", de: "Dein Konto", it: "Il tuo account", hrefEs: '/cuenta', hrefEn: '/cuenta?lang=en' },
-  { es: 'Acceso para negocios', en: 'Business login', ca: "Accés per a negocis", gl: "Acceso para negocios", eu: "Negozioentzako sarbidea", fr: "Accès commerces", de: "Zugang für Geschäfte", it: "Accesso per le attività", hrefEs: '/panel', hrefEn: '/panel' },
+  { es: 'Acceso para negocios', en: 'Business login', ca: "Accés per a negocis", gl: "Acceso para negocios", eu: "Negozioentzako sarbidea", fr: "Accès commerces", de: "Zugang für Geschäfte", it: "Accesso per le attività", hrefEs: '/panel', hrefEn: '/panel?lang=en' },
   { es: 'Preguntas frecuentes', en: 'FAQ', ca: "Preguntes freqüents", gl: "Preguntas frecuentes", eu: "Ohiko galderak", fr: "Questions fréquentes", de: "Häufige Fragen", it: "Domande frequenti", hrefEs: '/preguntas', hrefEn: '/en/faq' },
   { es: 'Soporte', en: 'Support', ca: "Suport", gl: "Soporte", eu: "Laguntza", fr: "Assistance", de: "Support", it: "Assistenza", hrefEs: '/soporte', hrefEn: '/en/support' },
   { es: 'Sobre Klendar', en: 'About', ca: "Sobre Klendar", gl: "Sobre Klendar", eu: "Klendarri buruz", fr: "À propos de Klendar", de: "Über Klendar", it: "Chi siamo", hrefEs: '/sobre', hrefEn: '/en/about' },
   { es: 'Prensa', en: 'Press', ca: "Premsa", gl: "Prensa", eu: "Prentsa", fr: "Presse", de: "Presse", it: "Stampa", hrefEs: '/prensa', hrefEn: '/en/press' },
-  // El otro idioma, solo en español e inglés (en los demás, el selector de arriba).
-  { es: 'English', en: 'Español', hrefEs: '/en', hrefEn: '/', soloEsEn: true },
 ];
 
 export const FOOT_LEGAL = [
@@ -338,7 +336,7 @@ const hrefDe = (n, lang) => {
   return deIngles(n.hrefEn, lang);
 };
 const item = (n, lang) => ({ label: n[lang] ?? n[esOEn(lang)], href: hrefDe(n, lang), cls: n.cls, legal: n.legal });
-const enIdioma = (lista, lang) => lista.filter((n) => !(n.soloEsEn && lang !== 'es' && lang !== 'en')).map((n) => item(n, lang));
+const enIdioma = (lista, lang) => lista.map((n) => item(n, lang));
 
 // Los ocho idiomas de Klendar, cada uno con su nombre en su idioma (los de
 // assets/i18n.js). Las páginas públicas solo están en español e inglés:
