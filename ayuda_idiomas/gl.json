@@ -139,8 +139,8 @@
   },
   "no-puedo-entrar": {
    "q": "Non podo entrar na miña conta",
-   "a": "En «Entrar», toca «Esqueciches o contrasinal?» e mandámosche unha ligazón para crear un novo, ou escolle «Entrar cun código por correo» e entra sen contrasinal. Se creaches a conta con Google ou con Apple, entra con ese mesmo botón. Se xa non podes abrir ese correo, escríbenos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a> desde outro enderezo e dinos con que correo creaches a conta.",
-   "v": "52c9bdc1ff"
+   "a": "En «Entrar», toca «Esqueciches o contrasinal?» e mandámosche unha ligazón para crear un novo, ou escolle «Entrar cun código por correo» e entra sen contrasinal. Se creaches a conta con Google ou con Apple, entra con ese mesmo botón. Na web e en Android non está o botón de Apple: escolle «Entrar cun código por correo» e usa o correo da túa conta de Klendar (velo na app de iPhone, en Conta). Se xa non podes abrir ese correo, escríbenos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a> desde outro enderezo e dinos con que correo creaches a conta.",
+   "v": "31050f0955"
   },
   "rrpp-que-ve": {
    "q": "Un RRPP pasoume a súa ligazón: que ve de min?",

@@ -1,5 +1,5 @@
 {
- "version": "b7c21879e5af",
+ "version": "cfa4956c9f32",
  "contact": "info@klendar.app",
  "tabs": {
   "es": {
@@ -471,7 +471,7 @@
     "q": "No puedo entrar en mi cuenta",
     "a": [
      {
-      "t": "En «Entrar», pulsa «¿Has olvidado la contraseña?» y te mandamos un enlace para crear una nueva, o elige «Entrar con un código por correo» y entra sin contraseña. Si creaste la cuenta con Google o con Apple, entra con ese mismo botón. Si ya no puedes abrir ese correo, escríbenos a "
+      "t": "En «Entrar», pulsa «¿Has olvidado la contraseña?» y te mandamos un enlace para crear una nueva, o elige «Entrar con un código por correo» y entra sin contraseña. Si creaste la cuenta con Google o con Apple, entra con ese mismo botón. En la web y en Android no está el botón de Apple: elige «Entrar con un código por correo» y usa el correo de tu cuenta de Klendar (lo ves en la app de iPhone, en Cuenta). Si ya no puedes abrir ese correo, escríbenos a "
      },
      {
       "t": "info@klendar.app",
@@ -1490,7 +1490,7 @@
     "q": "I can't log in to my account",
     "a": [
      {
-      "t": "On “Log in”, tap “Forgot your password?” and we'll send you a link to create a new one, or choose “Log in with an email code” and get in without a password. If you created the account with Google or Apple, log in with that same button. If you can no longer open that email, write to "
+      "t": "On “Log in”, tap “Forgot your password?” and we'll send you a link to create a new one, or choose “Log in with an email code” and get in without a password. If you created the account with Google or Apple, log in with that same button. The Apple button isn't on the website or on Android: choose “Log in with an email code” and use the email of your Klendar account (you can see it in the iPhone app, in Account). If you can no longer open that email, write to "
      },
      {
       "t": "info@klendar.app",
@@ -2509,7 +2509,7 @@
     "q": "No puc entrar al meu compte",
     "a": [
      {
-      "t": "A «Entra», prem «Has oblidat la contrasenya?» i t'enviem un enllaç per crear-ne una de nova, o tria «Entra amb un codi per correu» i entra sense contrasenya. Si vas crear el compte amb Google o amb Apple, entra amb aquest mateix botó. Si ja no pots obrir aquest correu, escriu-nos a "
+      "t": "A «Entra», prem «Has oblidat la contrasenya?» i t'enviem un enllaç per crear-ne una de nova, o tria «Entra amb un codi per correu» i entra sense contrasenya. Si vas crear el compte amb Google o amb Apple, entra amb aquest mateix botó. Al web i a Android no hi ha el botó d'Apple: tria «Entra amb un codi per correu» i fes servir el correu del teu compte de Klendar (el veus a l'app d'iPhone, a Compte). Si ja no pots obrir aquest correu, escriu-nos a "
      },
      {
       "t": "info@klendar.app",
@@ -3528,7 +3528,7 @@
     "q": "Non podo entrar na miña conta",
     "a": [
      {
-      "t": "En «Entrar», toca «Esqueciches o contrasinal?» e mandámosche unha ligazón para crear un novo, ou escolle «Entrar cun código por correo» e entra sen contrasinal. Se creaches a conta con Google ou con Apple, entra con ese mesmo botón. Se xa non podes abrir ese correo, escríbenos a "
+      "t": "En «Entrar», toca «Esqueciches o contrasinal?» e mandámosche unha ligazón para crear un novo, ou escolle «Entrar cun código por correo» e entra sen contrasinal. Se creaches a conta con Google ou con Apple, entra con ese mesmo botón. Na web e en Android non está o botón de Apple: escolle «Entrar cun código por correo» e usa o correo da túa conta de Klendar (velo na app de iPhone, en Conta). Se xa non podes abrir ese correo, escríbenos a "
      },
      {
       "t": "info@klendar.app",
@@ -4547,7 +4547,7 @@
     "q": "Ezin dut nire kontuan saioa hasi",
     "a": [
      {
-      "t": "«Hasi saioa» atalean, sakatu «Pasahitza ahaztu duzu?» eta esteka bat bidaliko dizugu berri bat sortzeko, edo aukeratu «Hasi saioa posta bidezko kode batekin» eta sartu pasahitzik gabe. Kontua Googlerekin edo Applerekin sortu bazenuen, sartu botoi berarekin. Helbide elektroniko hori ireki ezin baduzu jada, idatzi iezaguzu "
+      "t": "«Hasi saioa» atalean, sakatu «Pasahitza ahaztu duzu?» eta esteka bat bidaliko dizugu berri bat sortzeko, edo aukeratu «Hasi saioa posta bidezko kode batekin» eta sartu pasahitzik gabe. Kontua Googlerekin edo Applerekin sortu bazenuen, sartu botoi berarekin. Webgunean eta Androiden ez dago Appleren botoirik: aukeratu «Hasi saioa posta bidezko kode batekin» eta erabili zure Klendar kontuko helbide elektronikoa (iPhoneko aplikazioan ikusiko duzu, Kontua atalean). Helbide elektroniko hori ireki ezin baduzu jada, idatzi iezaguzu "
      },
      {
       "t": "info@klendar.app",
@@ -5566,7 +5566,7 @@
     "q": "Je n’arrive pas à me connecter à mon compte",
     "a": [
      {
-      "t": "Dans « Se connecter », touche « Mot de passe oublié ? » et on t’envoie un lien pour en créer un nouveau, ou choisis « Se connecter avec un code par e-mail » pour te connecter sans mot de passe. Si tu as créé ton compte avec Google ou Apple, connecte-toi avec ce même bouton. Si tu n’as plus accès à cette adresse e-mail, écris-nous à "
+      "t": "Dans « Se connecter », touche « Mot de passe oublié ? » et on t’envoie un lien pour en créer un nouveau, ou choisis « Se connecter avec un code par e-mail » pour te connecter sans mot de passe. Si tu as créé ton compte avec Google ou Apple, connecte-toi avec ce même bouton. Sur le site et sur Android, il n’y a pas de bouton Apple : choisis « Se connecter avec un code par e-mail » et utilise l’adresse e-mail de ton compte Klendar (tu la vois dans l’app iPhone, dans Compte). Si tu n’as plus accès à cette adresse e-mail, écris-nous à "
      },
      {
       "t": "info@klendar.app",
@@ -6585,7 +6585,7 @@
     "q": "Ich komme nicht in mein Konto",
     "a": [
      {
-      "t": "Tipp bei „Anmelden“ auf „Passwort vergessen?“, dann schicken wir dir einen Link, um ein neues zu erstellen, oder wähl „Mit E-Mail-Code anmelden“ und melde dich ohne Passwort an. Hast du das Konto mit Google oder Apple erstellt, melde dich mit genau diesem Button an. Kannst du diese E-Mail-Adresse nicht mehr öffnen, schreib uns von einer anderen Adresse an "
+      "t": "Tipp bei „Anmelden“ auf „Passwort vergessen?“, dann schicken wir dir einen Link, um ein neues zu erstellen, oder wähl „Mit E-Mail-Code anmelden“ und melde dich ohne Passwort an. Hast du das Konto mit Google oder Apple erstellt, melde dich mit genau diesem Button an. Auf der Website und unter Android gibt es keinen Apple-Button: Wähl „Mit E-Mail-Code anmelden“ und nimm die E-Mail-Adresse deines Klendar-Kontos (du siehst sie in der iPhone-App unter Konto). Kannst du diese E-Mail-Adresse nicht mehr öffnen, schreib uns von einer anderen Adresse an "
      },
      {
       "t": "info@klendar.app",
@@ -7604,7 +7604,7 @@
     "q": "Non riesco ad accedere al mio account",
     "a": [
      {
-      "t": "In «Accedi», tocca «Hai dimenticato la password?» e ti mandiamo un link per crearne una nuova, oppure scegli «Accedi con un codice via email» ed entra senza password. Se hai creato l’account con Google o con Apple, accedi con lo stesso pulsante. Se non riesci più ad aprire quell’email, scrivici a "
+      "t": "In «Accedi», tocca «Hai dimenticato la password?» e ti mandiamo un link per crearne una nuova, oppure scegli «Accedi con un codice via email» ed entra senza password. Se hai creato l’account con Google o con Apple, accedi con lo stesso pulsante. Sul sito e su Android il pulsante di Apple non c’è: scegli «Accedi con un codice via email» e usa l’email del tuo account Klendar (la vedi nell’app per iPhone, in Account). Se non riesci più ad aprire quell’email, scrivici a "
      },
      {
       "t": "info@klendar.app",

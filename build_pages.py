@@ -544,20 +544,21 @@ PAGINAS['accesibilidad'] = (
 <p class="lead">Queremos que Klendar se pueda usar con lector de pantalla, con el texto grande y sin depender del color. Esto es lo que hay hecho, lo que falta y cómo avisarnos si algo no funciona.</p>
 
 <h2>Estado</h2>
-<p><strong>Parcialmente conforme</strong> con las WCAG 2.2 nivel AA. Klendar es una microempresa y la Ley 11/2023 no le obliga a publicar esta información, pero queremos contar qué hay hecho y qué falta. Última revisión: septiembre de 2026.</p>
+<p><strong>Parcialmente conforme</strong> con las WCAG 2.2 nivel AA. Klendar es una microempresa y la Ley 11/2023 no le obliga a publicar esta información, pero queremos contar qué hay hecho y qué falta. Última revisión: diciembre de 2026.</p>
 
 <h2>Lo que ya está</h2>
 <ul>
-  <li>Contraste revisado en los textos y botones principales, en modo claro y oscuro.</li>
-  <li>La app respeta el tamaño de letra del sistema y se puede usar en vertical.</li>
-  <li>Etiquetas para lector de pantalla en los botones y las tarjetas de la app.</li>
-  <li>La web funciona sin JavaScript para leer el contenido, y las páginas públicas se navegan con el teclado.</li>
+  <li>Contraste revisado en las pantallas de la app y en las páginas principales de la web, en modo claro y oscuro.</li>
+  <li>La app respeta el tamaño de letra del sistema, y casi todo el texto puede crecer hasta el doble.</li>
+  <li>Los botones, las tarjetas y los campos de la app dicen su nombre y su estado al lector de pantalla.</li>
+  <li>Las páginas públicas de la web se leen sin JavaScript, y la web se puede usar con el teclado.</li>
   <li>Ninguna información depende solo del color: lo que se dice con color se dice también con texto.</li>
 </ul>
 
 <h2>Lo que sabemos que falta</h2>
 <ul>
-  <li>Un repaso completo con lector de pantalla (TalkBack y VoiceOver) de todas las pantallas de la app: está pendiente y es lo siguiente.</li>
+  <li>Una prueba completa en móviles reales con TalkBack y VoiceOver. Hemos revisado lo que leen las pantallas principales, pero no todas, ni con gestos de verdad.</li>
+  <li>Algunas barras y filtros crecen menos que el resto con la letra muy grande.</li>
   <li>El mapa no es cómodo con lector de pantalla; la misma información está en la lista y en la agenda, que sí lo son.</li>
   <li>Algunos vídeos que suben los negocios no llevan subtítulos, porque los pone quien publica.</li>
 </ul>
@@ -570,20 +571,21 @@ PAGINAS['accesibilidad'] = (
 <p class="lead">We want Klendar to work with a screen reader, with large text and without depending on colour. Here's what's done, what's missing and how to tell us when something doesn't work.</p>
 
 <h2>Status</h2>
-<p><strong>Partially compliant</strong> with WCAG 2.2 level AA. Klendar is a micro-enterprise and Spanish Law 11/2023 does not require it to publish this information, but we want to explain what has been done and what is still missing. Last reviewed: September 2026.</p>
+<p><strong>Partially compliant</strong> with WCAG 2.2 level AA. Klendar is a micro-enterprise and Spanish Law 11/2023 does not require it to publish this information, but we want to explain what has been done and what is still missing. Last reviewed: December 2026.</p>
 
 <h2>What's already in place</h2>
 <ul>
-  <li>Contrast reviewed on the main text and buttons, in light and dark mode.</li>
-  <li>The app respects the system font size and works in portrait.</li>
-  <li>Screen-reader labels on the app's buttons and cards.</li>
-  <li>The website can be read without JavaScript, and the public pages can be navigated with a keyboard.</li>
+  <li>Contrast reviewed on the app's screens and the website's main pages, in light and dark mode.</li>
+  <li>The app respects the system font size, and almost all text can grow to twice its size.</li>
+  <li>The app's buttons, cards and fields tell the screen reader their name and state.</li>
+  <li>The website's public pages can be read without JavaScript, and the website can be used with a keyboard.</li>
   <li>No information depends on colour alone: whatever colour says, words say too.</li>
 </ul>
 
 <h2>What we know is missing</h2>
 <ul>
-  <li>A full pass with a screen reader (TalkBack and VoiceOver) over every screen of the app: pending, and next on the list.</li>
+  <li>A full test on real phones with TalkBack and VoiceOver. We've checked what the main screens read out, but not every screen, nor with real gestures.</li>
+  <li>Some bars and filters grow less than the rest with very large text.</li>
   <li>The map isn't easy to use with a screen reader; the same information is in the list and the agenda, which are.</li>
   <li>Some videos uploaded by businesses have no captions, because adding them is up to the business that uploads them.</li>
 </ul>

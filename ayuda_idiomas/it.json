@@ -139,8 +139,8 @@
   },
   "no-puedo-entrar": {
    "q": "Non riesco ad accedere al mio account",
-   "a": "In «Accedi», tocca «Hai dimenticato la password?» e ti mandiamo un link per crearne una nuova, oppure scegli «Accedi con un codice via email» ed entra senza password. Se hai creato l’account con Google o con Apple, accedi con lo stesso pulsante. Se non riesci più ad aprire quell’email, scrivici a <a href=\"mailto:info@klendar.app\">info@klendar.app</a> da un altro indirizzo e dicci con quale email hai creato l’account.",
-   "v": "52c9bdc1ff"
+   "a": "In «Accedi», tocca «Hai dimenticato la password?» e ti mandiamo un link per crearne una nuova, oppure scegli «Accedi con un codice via email» ed entra senza password. Se hai creato l’account con Google o con Apple, accedi con lo stesso pulsante. Sul sito e su Android il pulsante di Apple non c’è: scegli «Accedi con un codice via email» e usa l’email del tuo account Klendar (la vedi nell’app per iPhone, in Account). Se non riesci più ad aprire quell’email, scrivici a <a href=\"mailto:info@klendar.app\">info@klendar.app</a> da un altro indirizzo e dicci con quale email hai creato l’account.",
+   "v": "31050f0955"
   },
   "rrpp-que-ve": {
    "q": "Un PR mi ha passato il suo link: cosa vede di me?",

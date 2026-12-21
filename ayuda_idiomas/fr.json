@@ -139,8 +139,8 @@
   },
   "no-puedo-entrar": {
    "q": "Je n’arrive pas à me connecter à mon compte",
-   "a": "Dans « Se connecter », touche « Mot de passe oublié ? » et on t’envoie un lien pour en créer un nouveau, ou choisis « Se connecter avec un code par e-mail » pour te connecter sans mot de passe. Si tu as créé ton compte avec Google ou Apple, connecte-toi avec ce même bouton. Si tu n’as plus accès à cette adresse e-mail, écris-nous à <a href=\"mailto:info@klendar.app\">info@klendar.app</a> depuis une autre adresse et dis-nous avec quelle adresse tu as créé le compte.",
-   "v": "52c9bdc1ff"
+   "a": "Dans « Se connecter », touche « Mot de passe oublié ? » et on t’envoie un lien pour en créer un nouveau, ou choisis « Se connecter avec un code par e-mail » pour te connecter sans mot de passe. Si tu as créé ton compte avec Google ou Apple, connecte-toi avec ce même bouton. Sur le site et sur Android, il n’y a pas de bouton Apple : choisis « Se connecter avec un code par e-mail » et utilise l’adresse e-mail de ton compte Klendar (tu la vois dans l’app iPhone, dans Compte). Si tu n’as plus accès à cette adresse e-mail, écris-nous à <a href=\"mailto:info@klendar.app\">info@klendar.app</a> depuis une autre adresse et dis-nous avec quelle adresse tu as créé le compte.",
+   "v": "31050f0955"
   },
   "rrpp-que-ve": {
    "q": "Un promoteur m’a envoyé son lien : que voit-il de moi ?",

@@ -1608,6 +1608,15 @@ for _slug, _cuando, _es, _en in reversed(legal_b4.cambios()):
 for _slug, _cuando, _es, _en in reversed(legal_1812.cambios()):
     _apunta(_slug, _cuando, _es, _en, primero=True)
 
+# ════════════════════════════════════════════════════════════════════════════
+# SOPORTE, «No puedo entrar en mi cuenta» (Iván, 21-12): cómo entrar en la web y
+# en Android si la cuenta se creó con Apple. El texto, en ayuda.py. Informativo.
+# ════════════════════════════════════════════════════════════════════════════
+_apunta('soporte', {'es': '21 de diciembre de 2026', 'en': '21 December 2026'},
+        '«No puedo entrar en mi cuenta»: cómo entrar en la web y en Android si creaste la cuenta con Apple.',
+        '“I can\'t log in to my account”: how to log in on the website and on Android if you created the account with Apple.',
+        primero=True)
+
 # Datos de EJEMPLO para la vista previa (--vista-previa). Claramente falsos:
 # el script se niega a publicar nada que los contenga.
 EJEMPLO_SL = dict(TITULAR_DATOS,

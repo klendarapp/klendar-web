@@ -139,8 +139,8 @@
   },
   "no-puedo-entrar": {
    "q": "Ich komme nicht in mein Konto",
-   "a": "Tipp bei „Anmelden“ auf „Passwort vergessen?“, dann schicken wir dir einen Link, um ein neues zu erstellen, oder wähl „Mit E-Mail-Code anmelden“ und melde dich ohne Passwort an. Hast du das Konto mit Google oder Apple erstellt, melde dich mit genau diesem Button an. Kannst du diese E-Mail-Adresse nicht mehr öffnen, schreib uns von einer anderen Adresse an <a href=\"mailto:info@klendar.app\">info@klendar.app</a> und sag uns, mit welcher E-Mail du das Konto erstellt hast.",
-   "v": "52c9bdc1ff"
+   "a": "Tipp bei „Anmelden“ auf „Passwort vergessen?“, dann schicken wir dir einen Link, um ein neues zu erstellen, oder wähl „Mit E-Mail-Code anmelden“ und melde dich ohne Passwort an. Hast du das Konto mit Google oder Apple erstellt, melde dich mit genau diesem Button an. Auf der Website und unter Android gibt es keinen Apple-Button: Wähl „Mit E-Mail-Code anmelden“ und nimm die E-Mail-Adresse deines Klendar-Kontos (du siehst sie in der iPhone-App unter Konto). Kannst du diese E-Mail-Adresse nicht mehr öffnen, schreib uns von einer anderen Adresse an <a href=\"mailto:info@klendar.app\">info@klendar.app</a> und sag uns, mit welcher E-Mail du das Konto erstellt hast.",
+   "v": "31050f0955"
   },
   "rrpp-que-ve": {
    "q": "Ein Promoter hat mir seinen Link geschickt: Was sieht er von mir?",

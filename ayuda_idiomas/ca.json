@@ -139,8 +139,8 @@
   },
   "no-puedo-entrar": {
    "q": "No puc entrar al meu compte",
-   "a": "A «Entra», prem «Has oblidat la contrasenya?» i t'enviem un enllaç per crear-ne una de nova, o tria «Entra amb un codi per correu» i entra sense contrasenya. Si vas crear el compte amb Google o amb Apple, entra amb aquest mateix botó. Si ja no pots obrir aquest correu, escriu-nos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a> des d'una altra adreça i digues-nos amb quin correu vas crear el compte.",
-   "v": "52c9bdc1ff"
+   "a": "A «Entra», prem «Has oblidat la contrasenya?» i t'enviem un enllaç per crear-ne una de nova, o tria «Entra amb un codi per correu» i entra sense contrasenya. Si vas crear el compte amb Google o amb Apple, entra amb aquest mateix botó. Al web i a Android no hi ha el botó d'Apple: tria «Entra amb un codi per correu» i fes servir el correu del teu compte de Klendar (el veus a l'app d'iPhone, a Compte). Si ja no pots obrir aquest correu, escriu-nos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a> des d'una altra adreça i digues-nos amb quin correu vas crear el compte.",
+   "v": "31050f0955"
   },
   "rrpp-que-ve": {
    "q": "Un RRPP m'ha passat el seu enllaç: què veu de mi?",

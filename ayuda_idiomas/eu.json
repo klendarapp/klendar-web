@@ -139,8 +139,8 @@
   },
   "no-puedo-entrar": {
    "q": "Ezin dut nire kontuan saioa hasi",
-   "a": "«Hasi saioa» atalean, sakatu «Pasahitza ahaztu duzu?» eta esteka bat bidaliko dizugu berri bat sortzeko, edo aukeratu «Hasi saioa posta bidezko kode batekin» eta sartu pasahitzik gabe. Kontua Googlerekin edo Applerekin sortu bazenuen, sartu botoi berarekin. Helbide elektroniko hori ireki ezin baduzu jada, idatzi iezaguzu <a href=\"mailto:info@klendar.app\">info@klendar.app</a> helbidera beste helbide batetik, eta esan zer helbiderekin sortu zenuen kontua.",
-   "v": "52c9bdc1ff"
+   "a": "«Hasi saioa» atalean, sakatu «Pasahitza ahaztu duzu?» eta esteka bat bidaliko dizugu berri bat sortzeko, edo aukeratu «Hasi saioa posta bidezko kode batekin» eta sartu pasahitzik gabe. Kontua Googlerekin edo Applerekin sortu bazenuen, sartu botoi berarekin. Webgunean eta Androiden ez dago Appleren botoirik: aukeratu «Hasi saioa posta bidezko kode batekin» eta erabili zure Klendar kontuko helbide elektronikoa (iPhoneko aplikazioan ikusiko duzu, Kontua atalean). Helbide elektroniko hori ireki ezin baduzu jada, idatzi iezaguzu <a href=\"mailto:info@klendar.app\">info@klendar.app</a> helbidera beste helbide batetik, eta esan zer helbiderekin sortu zenuen kontua.",
+   "v": "31050f0955"
   },
   "rrpp-que-ve": {
    "q": "RRPP batek bere esteka eman dit: zer ikusten du nitaz?",
