@@ -325,6 +325,8 @@
     var ruta = location.pathname.replace(/\/+$/, '') || '/';
     if (!cab || !cab.matches || !cab.matches('header.top') || (!android && !ios) || window.KL_BARRA_APP) return;
     if (/^\/(cuenta|panel|admin|tv|captcha|widget)(\/|$)/.test(ruta)) return;
+    // «Para negocios» (la página de los QR del kit): es para dueños, no para quien busca planes.
+    if (/^\/(?:(?:en|ca|gl|eu|fr|de|it)\/)?(para-negocios|for-business|per-a-negocis|negozioentzat|commerces|fuer-geschaefte|per-attivita)$/.test(ruta)) return;
     if (/pagina-(feed|descubre)/.test(document.body.className) || window.matchMedia('(display-mode: standalone)').matches) return;
     var enlace = ENLACE.test(ruta);
     // La oferta, el negocio y el enlace de amigo ya llevan su «Abrir en la

@@ -6,7 +6,7 @@
 <script src="/assets/errores.js?v=20261215p15" async></script>
 <script src="/assets/web-i18n/fr.js?v=f48aad466d"></script><script src="/assets/web-idioma.js?v=f48aad466d"></script>
 <title>Pour les commerces · Klendar</title>
-<meta name="description" content="Attire de nouveaux clients, remplis tes événements et fais-les revenir. Sans commission par utilisation et sans engagement.">
+<meta name="description" content="Publie des offres et des événements en une minute et fais-toi trouver par les gens du coin. Gratuit pour l’instant, sans commission par utilisation et sans engagement.">
 <link rel="canonical" href="https://klendar.app/fr/commerces">
 <link rel="alternate" hreflang="es" href="https://klendar.app/para-negocios">
 <link rel="alternate" hreflang="en" href="https://klendar.app/en/for-business">
@@ -18,7 +18,7 @@
 <link rel="alternate" hreflang="it" href="https://klendar.app/it/per-attivita">
 <link rel="alternate" hreflang="x-default" href="https://klendar.app/para-negocios">
 <meta property="og:title" content="Pour les commerces · Klendar">
-<meta property="og:description" content="Attire de nouveaux clients, remplis tes événements et fais-les revenir. Sans commission par utilisation et sans engagement.">
+<meta property="og:description" content="Publie des offres et des événements en une minute et fais-toi trouver par les gens du coin. Gratuit pour l’instant, sans commission par utilisation et sans engagement.">
 <meta property="og:image" content="https://klendar.app/assets/og.png">
 <meta property="og:url" content="https://klendar.app/fr/commerces">
 <meta property="og:type" content="website">
@@ -31,7 +31,7 @@
 <link rel="preload" href="/assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=20261217botones">
 <link rel="stylesheet" href="/assets/public.css?v=20261202horizontal">
-
+<link rel="stylesheet" href="/assets/negocios.css?v=20261222">
 </head>
 <body>
 <!--email_off-->
@@ -67,53 +67,81 @@
 <nav class="tabbar" aria-label="Rubriques"><a class="tab" data-tab="descubre" href="/fr/decouvrir"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="ic-off" fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5.5-2.5 7.51-3.49L17.5 6.5 9.99 9.99 6.5 17.5zm5.5-6.6c.61 0 1.1.49 1.1 1.1s-.49 1.1-1.1 1.1-1.1-.49-1.1-1.1.49-1.1 1.1-1.1z"/><path class="ic-on" fill="currentColor" d="M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z"/></svg><span>Découvrir</span></a><a class="tab" data-tab="explorar" href="/fr/explorer"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.3 16.9c.4-.7.7-1.5.7-2.4 0-2.5-2-4.5-4.5-4.5S11 12 11 14.5s2 4.5 4.5 4.5c.9 0 1.7-.3 2.4-.7l3.2 3.2 1.4-1.4-3.2-3.2zm-3.8.1c-1.4 0-2.5-1.1-2.5-2.5s1.1-2.5 2.5-2.5 2.5 1.1 2.5 2.5-1.1 2.5-2.5 2.5zM12 20v2C6.48 22 2 17.52 2 12S6.48 2 12 2c4.84 0 8.87 3.44 9.8 8h-2.07c-.64-2.46-2.4-4.47-4.73-5.41V5c0 1.1-.9 2-2 2h-2v2c0 .55-.45 1-1 1H8v2h2v3H9l-4.79-4.79C4.08 10.79 4 11.38 4 12c0 4.41 3.59 8 8 8z"/></svg><span>Explorer</span></a><a class="tab" data-tab="planes" href="/cuenta/planes?lang=fr"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="ic-off" fill="currentColor" d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z"/><path class="ic-on" fill="currentColor" d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg><span>Plans</span></a><a class="tab" data-tab="cuenta" href="/cuenta?lang=fr"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="ic-off" fill="currentColor" d="M12 6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2m0 9c2.7 0 5.8 1.29 6 2v1H6v-.99c.2-.72 3.3-2.01 6-2.01M12 4C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 9c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4z"/><path class="ic-on" fill="currentColor" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span>Compte</span></a></nav>
 <script src="/assets/cabecera.js?v=20261214p17" defer></script><script src="/assets/sin-red.js?v=20261129sinred" defer></script>
 
-<main class="doc" id="contenido">
-<h1>Klendar pour les commerces</h1>
+<main class="neg" id="contenido">
 
-<p class="lead">Tu veux te faire connaître de nouvelles personnes, remplir la dégustation du jeudi ou faire revenir ceux qui sont venus une fois. Klendar sert à ça : tu publies une offre ou un événement en une minute et ceux qui sont près de toi <strong>maintenant</strong> le voient.</p>
+<section class="neg-portada" aria-labelledby="neg-titulo">
+  <div>
+    <p class="neg-etiqueta">Klendar pour les commerces</p>
+    <h1 id="neg-titulo">De nouveaux clients, des événements complets et des gens qui reviennent.</h1>
+    <p class="neg-lead">Tu publies une offre ou un événement en une minute et <strong>ceux qui sont à côté et cherchent quoi faire</strong> le voient. Ils viennent, te montrent leur code et tu le valides avec ton téléphone.</p>
+    <div class="neg-botones">
+    <a class="pill accent" href="/alta">Inscrire mon commerce</a>
+    <span class="neg-dos"><a class="pill ghost" href="https://wa.me/34672924587?text=Bonjour.%20J%E2%80%99ai%20un%20commerce%20et%20j%E2%80%99aimerais%20voir%20comment%20fonctionne%20Klendar." target="_blank" rel="noopener"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.8 19.6z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .9c-1-.4-1.9-1.3-2.3-2.3l.9-1-1-2z"/></svg>WhatsApp</a>
+    <a class="pill ghost" href="tel:+34672924587"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Appeler</a></span>
+  </div>
+    <p class="neg-nota"><strong>Gratuit pour l’instant</strong>, le temps du lancement · Sans commission par utilisation · Sans engagement</p>
+  </div>
+  <figure class="neg-movil"><img src="/assets/screens/negocio-descubre.webp" width="540" height="1212" alt="Une offre dans Klendar : « 2 pour 1 sur la pizza à la part » chez Forno Nata, à 6 minutes à pied, avec son compte à rebours, les places restantes et le bouton « Obtenir le code »." fetchpriority="high"></figure>
+</section>
 
-<h2>Comment ça marche</h2>
-<ol>
-  <li><strong>Tu inscris ton commerce</strong> depuis l’app ou depuis l’<a href="/panel">espace pro sur le web</a> (il faut l’emplacement exact du lieu). Nous le vérifions, généralement sous 24 à 48 heures.</li>
-  <li><strong>Tu publies</strong> une offre (avec compte à rebours et capacité) ou un événement daté. Depuis ton téléphone ou depuis l’<a href="/panel">espace pro sur ordinateur</a>.</li>
-  <li><strong>Les gens l’utilisent</strong> en te montrant un QR code à usage unique. Tu le valides avec la caméra ou en tapant le code ; la capacité se met à jour toute seule.</li>
-</ol>
+<div class="neg-cifras"><div class="neg-cifra"><b>Gratuit pour l’instant</b><span>Le temps du lancement, et sans carte bancaire. On te prévient au moins 30 jours avant que ça devienne payant.</span></div><div class="neg-cifra"><b>0 € par utilisation</b><span>Jamais de commission. Ce que tu encaisses est entièrement à toi.</span></div><div class="neg-cifra"><b>Juste ton téléphone</b><span>Sans TPE, sans appareil et sans toucher à ta caisse.</span></div></div>
 
-<h2>Ce que tu y gagnes</h2>
-<ul>
-  <li><strong>Aucune commission par utilisation.</strong> Ce que tu encaisses sur place est entièrement à toi : Klendar ne touche pas à l’argent.</li>
-  <li><strong>De nouveaux clients.</strong> L’app montre ce qui est proche et commence bientôt, pas ce qui paie le plus.</li>
-  <li><strong>Tu sais ce qui a marché.</strong> Vues, codes et utilisations de chaque publication, avec le détail de qui a validé chacun ; exportable pour ton comptable.</li>
-  <li><strong>Ton équipe, chacun à sa place.</strong> Tu peux donner accès à la personne au comptoir pour valider les codes, sans lui ouvrir le reste.</li>
-  <li><strong>Sans engagement.</strong> Tu résilies quand tu veux : tu continues jusqu’à la fin de la période payée et ça ne se renouvelle pas.</li>
-</ul>
+<section aria-labelledby="neg-como">
+  <h2 id="neg-como">Aussi simple que ça</h2>
+  <p class="neg-sub">Depuis l’app, ou depuis klendar.app/panel sur ordinateur.</p>
+  <ol class="neg-pasos">
+    <li class="neg-paso"><div><h3>Tu publies</h3><p>Une offre ou un événement, avec des idées pour ton type de commerce. Tu choisis le jour, l’heure et les places, et ça peut se répéter tout seul chaque semaine.</p></div>
+      <figure><img src="/assets/screens/negocio-publicar.webp" width="540" height="1212" loading="lazy" alt="L’écran de nouvelle offre : titre, description, photos, quand l’utiliser et la réduction."></figure></li>
+    <li class="neg-paso"><div><h3>Les gens du coin le voient</h3><p>Dans l’app et sur le site, ceux qui cherchent quoi faire près de chez eux. Ceux qui t’ont en favori reçoivent une alerte.</p></div>
+      <figure><img src="/assets/screens/map.webp" width="540" height="1212" loading="lazy" alt="La carte de Klendar avec les lieux à proximité et ce qu’ils proposent en ce moment."></figure></li>
+    <li class="neg-paso"><div><h3>Tu valides</h3><p>Ils te montrent leur QR code, tu le scannes avec la caméra et ils paient à ta caisse, comme d’habitude. Les places se décomptent toutes seules.</p></div>
+      <figure><img src="/assets/screens/negocio-valido.webp" width="540" height="1212" loading="lazy" alt="« Utilisation valide ! » : l’offre, ce qu’il faut appliquer au client et son prénom."></figure></li>
+  </ol>
+</section>
 
-<h2>Ce que ça coûte</h2>
-<p class="callout"><strong>On te l’explique en personne, sans engagement</strong> : écris-nous à <a href="mailto:info@klendar.app?subject=Quiero%20saber%20lo%20que%20cuesta%20Klendar">info@klendar.app</a> et on regarde ton cas. Sans engagement et sans commission par utilisation.</p>
+<section aria-labelledby="neg-ideas">
+  <h2 id="neg-ideas">Des idées pour ton commerce</h2>
+  <p class="neg-sub">Quand tu publies, l’espace pro te propose celles de ton type de commerce : tu en touches une, tu l’ajustes et c’est prêt.</p>
+  <div class="neg-ideas">
+<article class="neg-gremio"><p class="neg-etiqueta">Bars et restaurants</p><h3>On dîne chez toi ce soir ?</h3><ul><li><b>Tapa offerte avec la boisson</b>Du mardi au jeudi, de 17 h à 19 h. Ça se répète tout seul.</li><li><b>Le menu du jour</b>Tu le publies chaque matin en une minute.</li><li><b>Le match, c’est chez toi</b>Ceux qui cherchent où le regarder trouvent ton bar.</li></ul></article>
+<article class="neg-gremio"><p class="neg-etiqueta">Cafés et boulangeries</p><h3>Le petit-déj du jour, chez toi.</h3><ul><li><b>Café et tartine</b>De 10 h à 12 h, à prix spécial en semaine.</li><li><b>Le 10e café offert</b>Ta carte de fidélité, sans papier, sur son téléphone.</li><li><b>Avant la fermeture</b>Ce qu’il te reste aujourd’hui, publié en deux touches.</li></ul></article>
+<article class="neg-gremio"><p class="neg-etiqueta">Coiffure et esthétique</p><h3>Quelqu’un cherche un créneau.</h3><ul><li><b>−20 % sur la coupe cet après-midi</b>Tu fixes les créneaux ; quand ils sont pris, ça se ferme.</li><li><b>Carnet de 5 séances</b>C’est toi qui encaisses, le téléphone tient le compte.</li><li><b>Cadeau d’anniversaire</b>Une attention ce jour-là pour ceux qui t’ont en favori.</li></ul></article>
+<article class="neg-gremio"><p class="neg-etiqueta">Salles de sport et studios</p><h3>Le premier cours, c’est celui qui accroche.</h3><ul><li><b>Cours ouvert</b>Samedi à 10 h, 12 places sur réservation.</li><li><b>Première visite seulement</b>Une offre pour ceux qui ne te connaissent pas encore.</li><li><b>Carnet de 10 cours</b>Fini les cartes en carton : chaque passage est scanné.</li></ul></article>
+<article class="neg-gremio"><p class="neg-etiqueta">Boutiques</p><h3>Qu’ils entrent voir les nouveautés.</h3><ul><li><b>Nouvel arrivage</b>Une photo, et ceux qui t’ont en favori le voient.</li><li><b>Le 2e article à moitié prix</b>Aujourd’hui, ce week-end ou quand tu veux.</li><li><b>Un tampon par achat</b>Et une fois la carte remplie, sa récompense.</li></ul></article>
+<article class="neg-gremio"><p class="neg-etiqueta">Salles et culture</p><h3>Que personne ne l’apprenne trop tard.</h3><ul><li><b>Ton événement, sur réservation</b>Ils réservent une place et montrent leur code à l’entrée.</li><li><b>Liste d’attente</b>Si quelqu’un se désiste, la place passe au suivant.</li><li><b>Ta programmation, suivie</b>Ceux qui la suivent reçoivent une alerte à chaque date.</li></ul></article>
+  </div>
+  <p class="neg-desliza">Fais glisser pour en voir plus →</p>
+</section>
 
-<h2>Fais le calcul</h2>
-<p>Avec tes chiffres, pas les nôtres. C’est une estimation pour voir si ça vaut le coup, pas une promesse.</p>
-<div class="calc" id="calc">
-  <div class="calc-fila"><label for="c-ticket">Panier moyen</label><span class="calc-campo"><input type="number" id="c-ticket" value="12" min="1" step="0.5" inputmode="decimal"><span class="calc-ud">€</span></span></div>
-  <div class="calc-fila"><label for="c-desc">Réduction</label><span class="calc-campo"><input type="number" id="c-desc" value="20" min="0" max="90" step="5" inputmode="decimal"><span class="calc-ud">%</span></span></div>
-  <div class="calc-fila"><label for="c-gente">Personnes par mois</label><span class="calc-campo"><input type="number" id="c-gente" value="25" min="1" step="1" inputmode="decimal"><span class="calc-ud" aria-hidden="true"></span></span></div>
-  <div class="calc-fila"><label for="c-margen">Marge sur le panier</label><span class="calc-campo"><input type="number" id="c-margen" value="60" min="5" max="100" step="5" inputmode="decimal"><span class="calc-ud">%</span></span></div>
-  <output id="c-out" for="c-ticket c-desc c-gente c-margen" aria-live="polite"></output>
-</div>
-<script src="/assets/calculadora.js?v=2" defer></script>
+<section aria-labelledby="neg-mas">
+  <h2 id="neg-mas">Et tout ça, inclus</h2>
+  <div class="neg-mas"><div><b>Favoris et alertes</b><span>Ceux qui t’enregistrent sont au courant des nouveautés, une alerte par jour maximum.</span></div><div><b>Cartes de fidélité</b><span>Sans papier : à chaque visite, un tampon sur son téléphone.</span></div><div><b>Réservations et liste d’attente</b><span>Des places, des codes à l’entrée, et une place libérée passe au suivant.</span></div><div><b>Tes chiffres</b><span>Vues, codes et utilisations de chaque publication.</span></div><div><b>Ton équipe</b><span>La personne au comptoir valide, sans toucher au reste.</span></div><div><b>En 8 langues</b><span>Ce que tu écris arrive traduit aux visiteurs du coin.</span></div></div>
+  <p class="neg-enlace"><a href="/assets/kit/klendar-dossier-negocios.pdf" hreflang="es">Tout ce que fait Klendar, fonction par fonction (PDF, en espagnol)</a></p>
+</section>
 
-<h2>Ce que nous ne faisons pas</h2>
-<p>Nous ne vendons ni tes données ni celles de tes clients, nous ne facturons pas par utilisation et nous ne mettons pas ton offre devant une autre parce que tu paies plus : <a href="/fr/faq">dans l’app, l’ordre par défaut est « Recommandé »</a> (la météo du jour, le plus récent et les goûts de chacun) et chacun peut le changer dans les filtres (« Le plus proche », « Commence le plus tôt » ou « Le plus récent ») ; ce que tu paies ne compte pas. Aujourd’hui, la mise en avant des publications n’est pas vendue ; si un jour c’est possible, ce sera <strong>indiqué</strong> sur chacune.</p>
+<section class="neg-preguntas" aria-labelledby="neg-preg">
+  <h2 id="neg-preg">Ce qu’on nous demande</h2>
+<details><summary>Combien ça coûte ?</summary><p><strong>Pour l’instant, rien.</strong> Le temps que Klendar se lance, c’est gratuit et on ne te demande pas de carte bancaire. Plus tard, ce sera payant : on te le dira au moins 30 jours à l’avance et rien n’est facturé tant que tu n’as pas choisi comment payer. Si ça ne vaut plus le coup pour toi, tu arrêtes : il n’y a pas d’engagement. Ce que ça coûtera, on te l’explique en personne, <a href="mailto:info@klendar.app?subject=J%E2%80%99aimerais%20que%20vous%20me%20montriez%20Klendar&amp;body=Bonjour%2C%0A%0AJ%E2%80%99aimerais%20que%20vous%20me%20montriez%20Klendar.%0A%0ACommerce%C2%A0%3A%20%0AVille%C2%A0%3A%20%0AT%C3%A9l%C3%A9phone%C2%A0%3A%20%0AMeilleure%20heure%20pour%20m%E2%80%99appeler%C2%A0%3A%20%0A">sans obligation</a>. Et on ne prend jamais de commission par utilisation.</p></details>
+<details><summary>Combien de temps pour démarrer ?</summary><p>L’inscription prend environ 10 minutes et, si tu veux, on la fait ensemble dans ton établissement. On la vérifie avant de la rendre publique, en général sous 24 à 48 heures. Publier une offre : une minute.</p></details>
+<details><summary>De quoi j’ai besoin ?</summary><p>Un téléphone avec appareil photo (ou un ordinateur), ton numéro fiscal espagnol (NIF ou CIF), l’adresse de l’établissement, les horaires et quelques photos. Sans TPE, sans appareil et sans toucher à ta caisse.</p></details>
+<details><summary>Et si personne ne vient ?</summary><p>On ne va pas te promettre des chiffres : on démarre. Quand tu publies, on prévient ceux qui t’ont en favori, et l’affiche avec QR code dans ton établissement fait venir tes habitués.</p></details>
+<details><summary>Qui apparaît en premier dans l’app ?</summary><p>Personne ne peut payer pour apparaître en premier. Par défaut, l’ordre est « Recommandé » (le plus récent, la météo du jour et les goûts de chacun) et chacun peut le changer. Ce que tu paies ne compte pas.</p></details>
+<details><summary>Et si je veux arrêter ?</summary><p>Quand tu veux, sans pénalité : tu peux mettre ton abonnement en pause, fermer quelques jours ou supprimer ton commerce depuis l’espace pro, et télécharger tes données avant.</p></details>
+<details><summary>Qu’est-ce qu’on ne peut pas annoncer ?</summary><p>Le tabac, la vape et les jeux d’argent. Les boissons alcoolisées, oui, dans le respect de la réglementation. Le côté juridique est dans les <a href="/fr/conditions-commerces">conditions pour les commerces</a>.</p></details>
+</section>
 
-<h2>Commencer</h2>
-<p>Nous démarrons, alors si personne n’est encore inscrit dans ta ville, écris-nous et on lance ça avec toi : <a href="mailto:info@klendar.app">info@klendar.app</a>.</p>
-<p class="acciones" style="margin-top:18px">
-  <a class="pill accent" href="mailto:info@klendar.app?subject=Quiero%20dar%20de%20alta%20mi%20negocio">Écris-nous</a>
-  <a class="pill ghost" href="/panel">Accéder à l’espace pro</a>
-</p>
-<p>Tu es une mairie, un conseil de quartier, une association ou une ONG ? Pour toi, Klendar est gratuit pour toujours : <a href="/fr/organisations">Klendar pour les mairies et les associations</a>.</p>
-<p class="note">Kit pour ton établissement (en espagnol) : <a href="/assets/kit/klendar-guia-negocios.pdf">guide d’une page (PDF)</a> · <a href="/assets/kit/klendar-cartel.pdf">affiche avec QR code (PDF)</a>. Le côté juridique, dans les <a href="/fr/conditions-commerces">conditions pour les commerces</a>.</p>
+<section class="neg-final" aria-labelledby="neg-fin">
+  <h2 id="neg-fin">On te montre ça en cinq minutes ?</h2>
+  <p>On passe dans ton établissement ou on regarde ensemble en visio, et si ça te plaît, on te laisse tout configuré.</p>
+  <div class="neg-botones">
+    <a class="pill accent" href="/alta">Inscrire mon commerce</a>
+    <span class="neg-dos"><a class="pill ghost" href="https://wa.me/34672924587?text=Bonjour.%20J%E2%80%99ai%20un%20commerce%20et%20j%E2%80%99aimerais%20voir%20comment%20fonctionne%20Klendar." target="_blank" rel="noopener"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.8 19.6z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .9c-1-.4-1.9-1.3-2.3-2.3l.9-1-1-2z"/></svg>WhatsApp</a>
+    <a class="pill ghost" href="tel:+34672924587"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Appeler</a></span>
+  </div>
+  <p class="neg-datos"><a href="tel:+34672924587">+34 672 92 45 87</a> · <a href="mailto:info@klendar.app?subject=J%E2%80%99aimerais%20que%20vous%20me%20montriez%20Klendar&amp;body=Bonjour%2C%0A%0AJ%E2%80%99aimerais%20que%20vous%20me%20montriez%20Klendar.%0A%0ACommerce%C2%A0%3A%20%0AVille%C2%A0%3A%20%0AT%C3%A9l%C3%A9phone%C2%A0%3A%20%0AMeilleure%20heure%20pour%20m%E2%80%99appeler%C2%A0%3A%20%0A">info@klendar.app</a></p>
+</section>
 
+<p class="neg-pie">Tu as déjà un compte ? <a href="/panel?lang=fr">Accède à ton espace pro</a>. Tu es une mairie, une association ou une ONG ? <a href="/fr/organisations">Pour vous, c’est gratuit</a>.</p>
 </main>
 
 <footer><div class="wrap">

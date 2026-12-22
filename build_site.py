@@ -115,7 +115,7 @@ T = {
     how_tab='Cómo funciona · Klendar',
     how_desc='Cómo funciona Klendar: ofertas con cuenta atrás y eventos de tu barrio, ordenados por cercanía; se guardan en tus planes o se canjean con un QR de un solo uso.',
     band_h2='¿Tienes un bar, una tienda o una sala?',
-    band_text='Publica una oferta cuando tengas un hueco y llena tus eventos. Sin comisiones por venta. Gratis hasta el 31 de marzo de 2027.',
+    band_text='Publica una oferta cuando tengas un hueco y llena tus eventos. Sin comisiones por venta.',
     band_more='Cómo funciona para negocios', band_panel='Entrar a mi panel',
     faq_all='Todas las preguntas', faq_support='Soporte',
     app_h2='Llévalo en el bolsillo',
@@ -143,7 +143,7 @@ T = {
     biz_eyebrow='Para negocios', biz_h2='¿Tienes un bar, una tienda, una sala?',
     biz_sub='Publica una oferta cuando tengas un hueco, anuncia tus eventos y valida los canjes con la cámara del móvil. Sin comisiones por venta: una cuota mensual fija.',
     biz_points=['Alta en 2 minutos desde la app; verificamos tu negocio en 24–48 h.', 'Ofertas con cuenta atrás y aforo: tú decides cuántas y hasta cuándo.', 'Estadísticas de vistas, favoritos y canjes por publicación.', 'Equipo: añade encargados y empleados para validar códigos.'],
-    biz_cta='Escríbenos', biz_terms='Ver condiciones', biz_note='Gratis hasta el 31 de marzo de 2027.',
+    biz_cta='Escríbenos', biz_terms='Ver condiciones', biz_note='',
     biz_page_url='/para-negocios', pricing_url='/precios', faq_url='/preguntas',
     live_eyebrow='Ahora mismo', live_h2='Lo que hay estos días',
     live_note='La ciudad con más movimiento ahora mismo. No pedimos tu ubicación: eso es cosa de la app.',
@@ -186,7 +186,7 @@ T = {
     how_tab='How it works · Klendar',
     how_desc='How Klendar works: offers with a countdown and events from your neighbourhood, sorted by distance; save them to your plans or redeem with a single-use QR code.',
     band_h2='Got a bar, a shop or a venue?',
-    band_text='Post a deal when you have a quiet hour and fill your events. No sales commission. Free until 31 March 2027.',
+    band_text='Post a deal when you have a quiet hour and fill your events. No sales commission.',
     band_more='How it works for businesses', band_panel='Log in to my dashboard',
     faq_all='All questions', faq_support='Support',
     app_h2='Take it in your pocket',
@@ -214,7 +214,7 @@ T = {
     biz_eyebrow='For businesses', biz_h2='Got a bar, a shop, a venue?',
     biz_sub='Post an offer when you have a quiet hour, announce your events and validate redemptions with your phone camera. No sales commission: one flat monthly fee.',
     biz_points=['Sign up in 2 minutes from the app; we verify your business in 24–48 h.', 'Deals with a countdown and capacity: you decide how many and until when.', 'Stats for views, favourites and redemptions per publication.', 'Team: add managers and staff to validate codes.'],
-    biz_cta='Email us', biz_terms='Business terms', biz_note='Free until 31 March 2027.',
+    biz_cta='Email us', biz_terms='Business terms', biz_note='',
     biz_page_url='/en/for-business', pricing_url='/en/pricing', faq_url='/en/faq',
     live_eyebrow='Right now', live_h2='What\'s on this week',
     live_note='The busiest city right now. We don\u2019t ask for your location here: that\u2019s the app\u2019s job.',
@@ -399,25 +399,28 @@ def _chrome(fn, *args):
     return _json.loads(out.stdout)
 
 
-# Los precios del plan y las fechas del «Gratis de lanzamiento»: el
-# interruptor de `functions/_lib/chrome.js` (`PRECIOS`). Apagados (Iván,
-# 2026-11-11), la portada no da precio, cuota ni fecha.
+# Los precios del plan: el interruptor de `functions/_lib/chrome.js`
+# (`PRECIOS`). Apagados (Iván, 2026-11-11), la portada no da precio, cuota ni
+# fecha; desde el 22-12-2026 dice «Ahora, gratis» mientras Klendar arranca (más
+# adelante será de pago, avisando con al menos 30 días; lo que costará, en
+# persona). Nunca una fecha. Encendidos, build_site.py y build_pages.py no
+# generan nada (los textos con precio están por rehacer).
 PRECIOS = _chrome('precios')
 SIN_PRECIOS = {
     'es': dict(
-        band_text='Publica una oferta cuando tengas un hueco y llena tus eventos. Sin comisiones por venta y sin permanencia.',
+        band_text='Publica una oferta cuando tengas un hueco y llena tus eventos. Ahora es gratis, sin comisiones por venta y sin permanencia.',
         biz_sub='Publica una oferta cuando tengas un hueco, anuncia tus eventos y valida los canjes con la cámara del móvil. Sin comisiones por venta y sin permanencia.',
-        biz_note='¿Cuánto cuesta? Te lo explicamos en persona, sin compromiso.',
+        biz_note='¿Cuánto cuesta? Ahora, nada: es gratis mientras Klendar arranca.',
     ),
     'en': dict(
-        band_text='Post a deal when you have a quiet hour and fill your events. No sales commission and no lock-in.',
+        band_text='Post a deal when you have a quiet hour and fill your events. Free for now, with no sales commission and no lock-in.',
         biz_sub='Post an offer when you have a quiet hour, announce your events and validate redemptions with your phone camera. No sales commission and no lock-in.',
-        biz_note="What does it cost? We'll explain it in person, with no obligation.",
+        biz_note="What does it cost? Nothing for now: it's free while Klendar gets started.",
     ),
 }
 SIN_PRECIOS_FAQ = {
-    'es': ('¿Klendar es gratis?', 'Sí, para las personas usuarias es gratis y sin anuncios. Si tienes un negocio, te explicamos en persona lo que cuesta, sin compromiso.'),
-    'en': ('Is Klendar free?', "Yes, for users it's free and ad-free. If you run a business, we'll explain what it costs in person, with no obligation."),
+    'es': ('¿Klendar es gratis?', 'Sí, para las personas usuarias es gratis y sin anuncios. Si tienes un negocio, ahora también: mientras Klendar arranca no pagas nada ni te pedimos tarjeta. Más adelante será de pago, con al menos 30 días de aviso, y lo que costará te lo contamos en persona. Nunca cobramos comisión por canje.'),
+    'en': ('Is Klendar free?', "Yes, for users it's free and ad-free. If you run a business, it's free for now too: while Klendar is getting started you pay nothing and we don't ask for a card. Later on it will be paid, with at least 30 days' notice, and we'll tell you what it will cost in person. We never charge commission per redemption."),
 }
 if not PRECIOS:
     for _l in ('es', 'en'):
@@ -648,7 +651,7 @@ def doc_page(t, path, title, desc, body, pestana=None, extra=''):
 SITEMAP_ES = ['/', '/como-funciona', '/descubre', '/explorar', '/partidos', '/grupos', '/agenda', '/para-negocios', '/para-entidades', '/precios', '/preguntas', '/novedades', '/prensa', '/sobre', '/accesibilidad', '/estado', '/fuentes', '/negocios', '/soporte', '/privacidad', '/terminos', '/aviso-legal', '/cookies', '/normas', '/eliminar-cuenta']
 SITEMAP_EN = ['/en', '/en/how-it-works', '/en/discover', '/en/explore', '/en/matches', '/en/groups', '/en/whats-on', '/en/for-business', '/en/for-organisations', '/en/pricing', '/en/faq', '/en/whats-new', '/en/press', '/en/about', '/en/accessibility', '/en/status', '/en/sources', '/en/business-terms', '/en/support', '/en/privacy', '/en/terms', '/en/legal-notice', '/en/cookies', '/en/community-guidelines', '/en/delete-account']
 ALT_PAIRS = dict(zip(SITEMAP_ES, SITEMAP_EN))
-# Con los precios apagados, /precios solo dice «te lo explicamos en persona»
+# Con los precios apagados, /precios dice «Ahora, gratis» y lo demás en persona
 # (noindex): fuera del sitemap. ALT_PAIRS sigue con el par para el hreflang.
 if not PRECIOS:
     SITEMAP_ES = [p for p in SITEMAP_ES if p != '/precios']
@@ -763,6 +766,10 @@ def sitemap():
 
 
 if __name__ == '__main__':
+    if PRECIOS:
+        raise SystemExit('PRECIOS está encendido (functions/_lib/chrome.js), pero desde el 22-12-2026 el precio se cuenta '
+                         'como «Ahora, gratis», sin fecha, cuota ni prueba de 30 días: rehaz los textos con precio de '
+                         'build_site.py, build_pages.py, portada_idiomas.py y paginas_idiomas.py antes de encenderlo.')
     os.makedirs('en', exist_ok=True)
     io.open('index.html', 'w', encoding='utf-8', newline='\n').write(landing(T['es']))
     io.open('en.html', 'w', encoding='utf-8', newline='\n').write(landing(T['en']))

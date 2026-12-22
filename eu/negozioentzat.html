@@ -6,7 +6,7 @@
 <script src="/assets/errores.js?v=20261215p15" async></script>
 <script src="/assets/web-i18n/eu.js?v=f48aad466d"></script><script src="/assets/web-idioma.js?v=f48aad466d"></script>
 <title>Negozioentzat · Klendar</title>
-<meta name="description" content="Erakarri bezero berriak, bete zure ekitaldiak eta egin itzul daitezen. Trukeko komisiorik eta iraupen-konpromisorik gabe.">
+<meta name="description" content="Argitaratu eskaintzak eta ekitaldiak minutu batean, eta aurki zaitzala inguruan dagoenak. Orain, doan; trukeko komisiorik eta iraupen-konpromisorik gabe.">
 <link rel="canonical" href="https://klendar.app/eu/negozioentzat">
 <link rel="alternate" hreflang="es" href="https://klendar.app/para-negocios">
 <link rel="alternate" hreflang="en" href="https://klendar.app/en/for-business">
@@ -18,7 +18,7 @@
 <link rel="alternate" hreflang="it" href="https://klendar.app/it/per-attivita">
 <link rel="alternate" hreflang="x-default" href="https://klendar.app/para-negocios">
 <meta property="og:title" content="Negozioentzat · Klendar">
-<meta property="og:description" content="Erakarri bezero berriak, bete zure ekitaldiak eta egin itzul daitezen. Trukeko komisiorik eta iraupen-konpromisorik gabe.">
+<meta property="og:description" content="Argitaratu eskaintzak eta ekitaldiak minutu batean, eta aurki zaitzala inguruan dagoenak. Orain, doan; trukeko komisiorik eta iraupen-konpromisorik gabe.">
 <meta property="og:image" content="https://klendar.app/assets/og.png">
 <meta property="og:url" content="https://klendar.app/eu/negozioentzat">
 <meta property="og:type" content="website">
@@ -31,7 +31,7 @@
 <link rel="preload" href="/assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=20261217botones">
 <link rel="stylesheet" href="/assets/public.css?v=20261202horizontal">
-
+<link rel="stylesheet" href="/assets/negocios.css?v=20261222">
 </head>
 <body>
 <!--email_off-->
@@ -67,53 +67,81 @@
 <nav class="tabbar" aria-label="Atalak"><a class="tab" data-tab="descubre" href="/eu/aurkitu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="ic-off" fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5.5-2.5 7.51-3.49L17.5 6.5 9.99 9.99 6.5 17.5zm5.5-6.6c.61 0 1.1.49 1.1 1.1s-.49 1.1-1.1 1.1-1.1-.49-1.1-1.1.49-1.1 1.1-1.1z"/><path class="ic-on" fill="currentColor" d="M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z"/></svg><span>Aurkitu</span></a><a class="tab" data-tab="explorar" href="/eu/arakatu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.3 16.9c.4-.7.7-1.5.7-2.4 0-2.5-2-4.5-4.5-4.5S11 12 11 14.5s2 4.5 4.5 4.5c.9 0 1.7-.3 2.4-.7l3.2 3.2 1.4-1.4-3.2-3.2zm-3.8.1c-1.4 0-2.5-1.1-2.5-2.5s1.1-2.5 2.5-2.5 2.5 1.1 2.5 2.5-1.1 2.5-2.5 2.5zM12 20v2C6.48 22 2 17.52 2 12S6.48 2 12 2c4.84 0 8.87 3.44 9.8 8h-2.07c-.64-2.46-2.4-4.47-4.73-5.41V5c0 1.1-.9 2-2 2h-2v2c0 .55-.45 1-1 1H8v2h2v3H9l-4.79-4.79C4.08 10.79 4 11.38 4 12c0 4.41 3.59 8 8 8z"/></svg><span>Arakatu</span></a><a class="tab" data-tab="planes" href="/cuenta/planes?lang=eu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="ic-off" fill="currentColor" d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z"/><path class="ic-on" fill="currentColor" d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg><span>Planak</span></a><a class="tab" data-tab="cuenta" href="/cuenta?lang=eu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="ic-off" fill="currentColor" d="M12 6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2m0 9c2.7 0 5.8 1.29 6 2v1H6v-.99c.2-.72 3.3-2.01 6-2.01M12 4C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 9c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4z"/><path class="ic-on" fill="currentColor" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span>Kontua</span></a></nav>
 <script src="/assets/cabecera.js?v=20261214p17" defer></script><script src="/assets/sin-red.js?v=20261129sinred" defer></script>
 
-<main class="doc" id="contenido">
-<h1>Klendar negozioentzat</h1>
+<main class="neg" id="contenido">
 
-<p class="lead">Jende berriak ezagutzea nahi duzu, osteguneko dastatzea betetzea edo behin etorri zena itzultzea. Horretarako da Klendar: eskaintza edo ekitaldi bat minutu batean argitaratzen duzu, eta <strong>orain</strong> inguruan dagoenak ikusten du.</p>
+<section class="neg-portada" aria-labelledby="neg-titulo">
+  <div>
+    <p class="neg-etiqueta">Klendar negozioentzat</p>
+    <h1 id="neg-titulo">Bezero berriak, ekitaldi beteak eta itzultzen den jendea.</h1>
+    <p class="neg-lead">Eskaintza edo ekitaldi bat minutu batean argitaratzen duzu, eta <strong>inguruan zer egin bilatzen ari denak</strong> ikusten du. Etortzen dira, beren kodea erakusten dizute eta zure mugikorrarekin baliozkotzen duzu.</p>
+    <div class="neg-botones">
+    <a class="pill accent" href="/alta">Eman alta nire negozioari</a>
+    <span class="neg-dos"><a class="pill ghost" href="https://wa.me/34672924587?text=Kaixo.%20Negozio%20bat%20daukat%20eta%20Klendar%20nola%20dabilen%20ikusi%20nahiko%20nuke." target="_blank" rel="noopener"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.8 19.6z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .9c-1-.4-1.9-1.3-2.3-2.3l.9-1-1-2z"/></svg>WhatsApp</a>
+    <a class="pill ghost" href="tel:+34672924587"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Deitu</a></span>
+  </div>
+    <p class="neg-nota"><strong>Orain, doan</strong> abian jartzen ari garen bitartean · Trukeko komisiorik gabe · Iraupen-konpromisorik gabe</p>
+  </div>
+  <figure class="neg-movil"><img src="/assets/screens/negocio-descubre.webp" width="540" height="1212" alt="Eskaintza bat Klendarren: «2x1 pizza zatitan» Forno Natan, oinez 6 minutura, atzerako kontaketarekin, geratzen diren plazekin eta «Lortu kodea» botoiarekin." fetchpriority="high"></figure>
+</section>
 
-<h2>Nola dabilen</h2>
-<ol>
-  <li><strong>Zure negozioari alta ematen diozu</strong> aplikaziotik edo <a href="/panel">web paneletik</a> (lokalaren kokapen zehatza behar da). Berrikusi eta egiaztatu egiten dugu, normalean 24-48 ordutan.</li>
-  <li><strong>Argitaratzen duzu</strong> eskaintza bat (atzerako kontaketarekin eta edukierarekin) edo datadun ekitaldi bat. Mugikorretik edo <a href="/panel">ordenagailuko paneletik</a>.</li>
-  <li><strong>Jendeak trukatu egiten du</strong> erabilera bakarreko QR kode bat erakutsiz. Kamerarekin edo kodea idatziz baliozkotzen duzu; edukiera berez jaisten da.</li>
-</ol>
+<div class="neg-cifras"><div class="neg-cifra"><b>Orain, doan</b><span>Abian jartzen ari garen bitartean, eta txartelik gabe. Ordainpekoa izan baino gutxienez 30 egun lehenago abisatuko dizugu.</span></div><div class="neg-cifra"><b>0 € trukeko</b><span>Ez dugu inoiz komisiorik kobratzen. Kobratzen duzuna osorik da zurea.</span></div><div class="neg-cifra"><b>Zure mugikorra soilik</b><span>Datafonorik gabe, gailurik gabe eta zure kutxa ukitu gabe.</span></div></div>
 
-<h2>Zer irabazten duzun</h2>
-<ul>
-  <li><strong>Trukeko komisiorik gabe.</strong> Lokalean kobratzen duzuna osorik da zurea: Klendarrek ez du dirua ukitzen.</li>
-  <li><strong>Bezero berriak.</strong> Aplikazioak hurbil dagoena eta laster hasten dena erakusten du, ez gehien ordaintzen duena.</li>
-  <li><strong>Badakizu zerk funtzionatu duen.</strong> Argitalpen bakoitzaren ikustaldiak, kodeak eta trukeak, bakoitza nork baliozkotu duen zehaztuta; zure gestoriarako esporta daiteke.</li>
-  <li><strong>Zure taldea, bere lekuan.</strong> Barran dagoenari sarbidea eman diezaiokezu kodeak baliozkotzeko, gainerakorako sarbiderik eman gabe.</li>
-  <li><strong>Iraupen-konpromisorik gabe.</strong> Nahi duzunean bertan behera uzten duzu: ordaindutako aldia amaitu arte jarraitzen duzu eta ez da berritzen.</li>
-</ul>
+<section aria-labelledby="neg-como">
+  <h2 id="neg-como">Hain erraza</h2>
+  <p class="neg-sub">Aplikaziotik edo ordenagailuan klendar.app/panel helbidetik.</p>
+  <ol class="neg-pasos">
+    <li class="neg-paso"><div><h3>Argitaratzen duzu</h3><p>Eskaintza edo ekitaldi bat, zure negozio motarako ideiekin. Zuk jartzen dituzu eguna, ordua eta plazak, eta astero errepika daiteke bere kabuz.</p></div>
+      <figure><img src="/assets/screens/negocio-publicar.webp" width="540" height="1212" loading="lazy" alt="Eskaintza berriaren pantaila: izenburua, deskribapena, argazkiak, noiz truka daitekeen eta deskontua."></figure></li>
+    <li class="neg-paso"><div><h3>Inguruan ikusten dute</h3><p>Aplikazioan eta webgunean, inguruan zer egin bilatzen ari denak. Gogokoetan zaituenak abisu bat jasotzen du.</p></div>
+      <figure><img src="/assets/screens/map.webp" width="540" height="1212" loading="lazy" alt="Klendarren mapa, inguruko lekuekin eta orain dutenarekin."></figure></li>
+    <li class="neg-paso"><div><h3>Baliozkotzen duzu</h3><p>Beren QR kodea erakusten dizute, kamerarekin eskaneatzen duzu eta zure kutxan ordaintzen dizute, betiko moduan. Plazak berez jaisten dira.</p></div>
+      <figure><img src="/assets/screens/negocio-valido.webp" width="540" height="1212" loading="lazy" alt="«Truke baliozkoa!»: eskaintza, bezeroari zer aplikatu eta haren izena."></figure></li>
+  </ol>
+</section>
 
-<h2>Zenbat balio duen</h2>
-<p class="callout"><strong>Aurrez aurre azalduko dizugu, konpromisorik gabe</strong>: idatz iezaguzu helbide honetara: <a href="mailto:info@klendar.app?subject=Quiero%20saber%20lo%20que%20cuesta%20Klendar">info@klendar.app</a> eta zure kasua aztertuko dugu. Iraupen-konpromisorik eta trukeko komisiorik gabe.</p>
+<section aria-labelledby="neg-ideas">
+  <h2 id="neg-ideas">Ideiak zure negoziorako</h2>
+  <p class="neg-sub">Argitaratzean, panelak zure negozio motakoak proposatzen dizkizu: bat ukitu, doitu eta kito.</p>
+  <div class="neg-ideas">
+<article class="neg-gremio"><p class="neg-etiqueta">Tabernak eta jatetxeak</p><h3>Gaur zure lokalean afalduko dugu?</h3><ul><li><b>Pintxoa doan edariarekin</b>Asteartetik ostegunera, 17:00etatik 19:00etara. Bere kabuz errepikatzen da.</li><li><b>Eguneko menua</b>Goizero argitaratzen duzu minutu batean.</li><li><b>Partida zuk jartzen duzu</b>Non ikusi bilatzen ari denak zure lokala aurkitzen du.</li></ul></article>
+<article class="neg-gremio"><p class="neg-etiqueta">Kafetegiak eta okindegiak</p><h3>Gaurko gosaria, zurekin.</h3><ul><li><b>Kafea eta txigorkia</b>10:00etatik 12:00etara, prezio berezian astegunetan.</li><li><b>Hamargarren kafea, doan</b>Zure zigilu-txartela, paperik gabe eta haren mugikorrean.</li><li><b>Itxi aurretik</b>Gaur geratzen zaizuna, bi ukitutan argitaratuta.</li></ul></article>
+<article class="neg-gremio"><p class="neg-etiqueta">Ile-apaindegia eta estetika</p><h3>Norbait ordu bila dabil.</h3><ul><li><b>−20 % ile-mozketan gaur arratsaldean</b>Zuk jartzen dituzu hutsuneak; betetzen direnean, ixten da.</li><li><b>5 saioko bonua</b>Zuk kobratzen duzu eta mugikorrak eramaten du kontua.</li><li><b>Urtebetetze-oparia</b>Xehetasun bat egun horretan gogokoetan zaituenarentzat.</li></ul></article>
+<article class="neg-gremio"><p class="neg-etiqueta">Gimnasioak eta estudioak</p><h3>Lehen klasea da harrapatzen duena.</h3><ul><li><b>Klase irekia</b>Larunbatean 10:00etan, 12 plaza erreserbarekin.</li><li><b>Lehen bisitarako soilik</b>Oraindik ezagutzen ez zaituenarentzako eskaintza.</li><li><b>10 klaseko bonua</b>Kartoizko txartelik gabe: erabilera bakoitza, eskaneatuta.</li></ul></article>
+<article class="neg-gremio"><p class="neg-etiqueta">Dendak</p><h3>Sar daitezela berria ikustera.</h3><ul><li><b>Salgai berria iritsi da</b>Argazki bat, eta gogokoetan zaituenak ikusten du.</li><li><b>Bigarren unitatea erdi prezioan</b>Gaur, asteburu honetan edo zuk esaten duzunean.</li><li><b>Zigilu bat erosketa bakoitzeko</b>Eta txartela betetzean, bere saria.</li></ul></article>
+<article class="neg-gremio"><p class="neg-etiqueta">Aretoak eta kultura</p><h3>Inor ez dadila berandu enteratu.</h3><ul><li><b>Zure ekitaldia, erreserbarekin</b>Plaza erreserbatzen dute eta kodea atean erakusten dute.</li><li><b>Itxaron-zerrenda</b>Norbaitek huts egiten badu, plaza hurrengoari pasatzen zaio.</li><li><b>Zure zikloa, jarraituta</b>Jarraitzen duenak data bakoitzaren abisua jasotzen du.</li></ul></article>
+  </div>
+  <p class="neg-desliza">Irristatu gehiago ikusteko →</p>
+</section>
 
-<h2>Egin kontuak</h2>
-<p>Zure zenbakiekin, ez gureekin. Merezi duen ikusteko estimazio bat da, ez promesa bat.</p>
-<div class="calc" id="calc">
-  <div class="calc-fila"><label for="c-ticket">Batez besteko tiketa</label><span class="calc-campo"><input type="number" id="c-ticket" value="12" min="1" step="0.5" inputmode="decimal"><span class="calc-ud">€</span></span></div>
-  <div class="calc-fila"><label for="c-desc">Deskontua</label><span class="calc-campo"><input type="number" id="c-desc" value="20" min="0" max="90" step="5" inputmode="decimal"><span class="calc-ud">%</span></span></div>
-  <div class="calc-fila"><label for="c-gente">Pertsonak hilean</label><span class="calc-campo"><input type="number" id="c-gente" value="25" min="1" step="1" inputmode="decimal"><span class="calc-ud" aria-hidden="true"></span></span></div>
-  <div class="calc-fila"><label for="c-margen">Tiketaren gaineko marjina</label><span class="calc-campo"><input type="number" id="c-margen" value="60" min="5" max="100" step="5" inputmode="decimal"><span class="calc-ud">%</span></span></div>
-  <output id="c-out" for="c-ticket c-desc c-gente c-margen" aria-live="polite"></output>
-</div>
-<script src="/assets/calculadora.js?v=2" defer></script>
+<section aria-labelledby="neg-mas">
+  <h2 id="neg-mas">Eta hau guztia, barne</h2>
+  <div class="neg-mas"><div><b>Gogokoak eta abisuak</b><span>Gordetzen zaituenak berri izaten du berria, gehienez abisu bat egunean.</span></div><div><b>Zigilu-txartelak</b><span>Paperik gabe: bisita bakoitzean, zigilu bat haren mugikorrean.</span></div><div><b>Erreserbak eta itxaron-zerrenda</b><span>Plazak, kodeak atean eta hutsunea hurrengoari pasatzen zaio.</span></div><div><b>Zure zifrak</b><span>Argitalpen bakoitzaren ikustaldiak, kodeak eta trukeak.</span></div><div><b>Zure taldea</b><span>Barran dagoenak baliozkotzen du, gainerakoa ukitu gabe.</span></div><div><b>8 hizkuntzatan</b><span>Idazten duzuna itzulita iristen zaio eremua bisitatzen duenari.</span></div></div>
+  <p class="neg-enlace"><a href="/assets/kit/klendar-dossier-negocios.pdf" hreflang="es">Klendarrek egiten duen guztia, funtzioz funtzio (PDF, gaztelaniaz)</a></p>
+</section>
 
-<h2>Egiten ez duguna</h2>
-<p>Ez ditugu zure datuak ez zure bezeroenak saltzen, ez dugu trukeagatik kobratzen eta ez dugu zure eskaintza beste baten aurretik jartzen gehiago ordaintzeagatik: <a href="/eu/galderak">aplikazioan ordena lehenetsia «Gomendatua» da</a> (gaurko eguraldia, berrienak eta pertsona bakoitzaren gustuak), eta bakoitzak iragazkietan alda dezake («Hurbilen», «Lehenago hasten dena» edo «Berrienak»); ordaintzen duzunak ez du kontatzen. Gaur ez da argitalpenak nabarmentzea saltzen; egunen batean ahal bada, bakoitzean <strong>esango da</strong>.</p>
+<section class="neg-preguntas" aria-labelledby="neg-preg">
+  <h2 id="neg-preg">Galdetzen digutena</h2>
+<details><summary>Zenbat balio du?</summary><p><strong>Orain, ezer ez.</strong> Klendar abian jartzen ari den bitartean doan da, eta ez dizugu txartelik eskatzen. Aurrerago ordainpekoa izango da: gutxienez 30 egun lehenago esango dizugu, eta ez da ezer kobratzen nola ordaindu aukeratu arte. Orduan merezi ez badizu, utzi egiten duzu: ez dago iraupen-konpromisorik. Zenbat balioko duen aurrez aurre azalduko dizugu, <a href="mailto:info@klendar.app?subject=Klendar%20erakustea%20nahi%20nuke&amp;body=Kaixo%3A%0A%0AKlendar%20erakustea%20gustatuko%20litzaidake.%0A%0ANegozioa%3A%20%0AHiria%3A%20%0ATelefonoa%3A%20%0ADeitzeko%20ordu%20onena%3A%20%0A">konpromisorik gabe</a>. Eta ez dugu inoiz trukeko komisiorik kobratzen.</p></details>
+<details><summary>Zenbat denbora behar da hasteko?</summary><p>Alta ematea 10 minutu ingurukoa da eta, nahi baduzu, elkarrekin egingo dugu zure lokalean. Publiko egin aurretik berrikusten dugu, normalean 24–48 ordutan. Eskaintza bat argitaratzea, minutu bat.</p></details>
+<details><summary>Zer behar dut?</summary><p>Kameradun mugikor bat (edo ordenagailu bat), IFZ edo IFK, lokalaren helbidea, ordutegia eta argazki pare bat. Datafonorik gabe, gailurik gabe eta zure kutxa ukitu gabe.</p></details>
+<details><summary>Eta inor etortzen ez bada?</summary><p>Ez dizugu zifrarik aginduko: hasten ari gara. Argitaratzen duzunean gogokoetan zaituztenei abisatzen diegu, eta zure lokaleko QR kartelak betiko bezeroak ekartzen ditu.</p></details>
+<details><summary>Nor ateratzen da lehenago aplikazioan?</summary><p>Inork ezin du ordaindu lehenago ateratzeko. Berez, ordena «Gomendatua» da (berrienak, gaurko eguraldia eta pertsona bakoitzaren gustuak), eta bakoitzak alda dezake. Ordaintzen duzunak ez du kontatzen.</p></details>
+<details><summary>Eta utzi nahi badut?</summary><p>Nahi duzunean, zigorrik gabe: plana pausatu, egun batzuk itxi edo negozioa ezabatu dezakezu paneletik, eta aurretik zure datuak deskargatu.</p></details>
+<details><summary>Zer ezin da iragarri?</summary><p>Tabakoa, zigarro elektronikoak eta apustuak. Edari alkoholdunak bai, araudia betez. Lege-alderdia, hemen: <a href="/eu/negozio-baldintzak">negozioentzako baldintzak</a>.</p></details>
+</section>
 
-<h2>Hasi</h2>
-<p>Hasten ari gara; beraz, zure hirian oraindik inor ez badago, idatz iezaguzu eta zurekin abiaraziko dugu: <a href="mailto:info@klendar.app">info@klendar.app</a>.</p>
-<p class="acciones" style="margin-top:18px">
-  <a class="pill accent" href="mailto:info@klendar.app?subject=Quiero%20dar%20de%20alta%20mi%20negocio">Idatz iezaguzu</a>
-  <a class="pill ghost" href="/panel">Sartu panelera</a>
-</p>
-<p>Udala, barrutiko batzordea, elkartea edo GKE bat zara? Zuretzat Klendar doan da betiko: <a href="/eu/erakundeentzat">Klendar udal eta elkarteentzat</a>.</p>
-<p class="note">Zure lokalerako kita (gaztelaniaz): <a href="/assets/kit/klendar-guia-negocios.pdf">orrialde bateko gida (PDF)</a> · <a href="/assets/kit/klendar-cartel.pdf">QR duen kartela (PDF)</a>. Lege-alderdia, hemen: <a href="/eu/negozio-baldintzak">negozioentzako baldintzak</a>.</p>
+<section class="neg-final" aria-labelledby="neg-fin">
+  <h2 id="neg-fin">Bost minututan erakutsiko dizugu?</h2>
+  <p>Zure lokaletik pasatuko gara edo bideodei bidez ikusiko dugu, eta konbentzitzen bazaitu, prest utziko dizugu.</p>
+  <div class="neg-botones">
+    <a class="pill accent" href="/alta">Eman alta nire negozioari</a>
+    <span class="neg-dos"><a class="pill ghost" href="https://wa.me/34672924587?text=Kaixo.%20Negozio%20bat%20daukat%20eta%20Klendar%20nola%20dabilen%20ikusi%20nahiko%20nuke." target="_blank" rel="noopener"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.8 19.6z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .9c-1-.4-1.9-1.3-2.3-2.3l.9-1-1-2z"/></svg>WhatsApp</a>
+    <a class="pill ghost" href="tel:+34672924587"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Deitu</a></span>
+  </div>
+  <p class="neg-datos"><a href="tel:+34672924587">+34 672 92 45 87</a> · <a href="mailto:info@klendar.app?subject=Klendar%20erakustea%20nahi%20nuke&amp;body=Kaixo%3A%0A%0AKlendar%20erakustea%20gustatuko%20litzaidake.%0A%0ANegozioa%3A%20%0AHiria%3A%20%0ATelefonoa%3A%20%0ADeitzeko%20ordu%20onena%3A%20%0A">info@klendar.app</a></p>
+</section>
 
+<p class="neg-pie">Kontua baduzu jada? <a href="/panel?lang=eu">Sartu zure panelera</a>. Udala, elkartea edo GKE bat zara? <a href="/eu/erakundeentzat">Zuentzat doan da</a>.</p>
 </main>
 
 <footer><div class="wrap">

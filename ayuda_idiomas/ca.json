@@ -23,9 +23,9 @@
   "cuanto-cuesta": {
    "q": "Quant costa fer servir Klendar?",
    "a": "Per a qui busca plans, res. Per als negocis hi ha un sol pla, després de 30 dies de prova gratuïta; els detalls són a <a href=\"/precios\">preus</a>.",
-   "a_sin_precios": "Per a qui busca plans, res. Si tens un negoci, t'ho expliquem en persona i sense compromís: escriu-nos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "a_sin_precios": "Per a qui busca plans, res. Si tens un negoci, ara tampoc: mentre Klendar arrenca és gratis i sense targeta. Més endavant serà de pagament, amb almenys 30 dies d’antelació, i el que costarà t’ho expliquem en persona: escriu-nos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
    "a_app": "Per a qui busca plans, res: Klendar és gratuït. El que bescanviïs o reservis, si costa alguna cosa, es paga al local.",
-   "v": "a82cbe45e3"
+   "v": "ecfd47f81c"
   },
   "cuenta-para-mirar": {
    "q": "Cal un compte per mirar?",
@@ -220,8 +220,8 @@
   "precio-negocio": {
    "q": "Quant em costa?",
    "a": "El <strong>proves gratis</strong>: 30 dies amb tot quan et dones d'alta, sense targeta. Després, un sol pla amb tot inclòs: 19,90 € + IVA al mes per local (24,08 € amb IVA), sense límits, sense permanència i sense comissió per bescanvi. <a href=\"/precios\">Mostra els preus</a>.",
-   "a_sin_precios": "T'ho expliquem en persona i sense compromís: escriu-nos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a> i ho mirem per al teu cas. Sense permanència i <strong>sense comissió per bescanvi</strong>.",
-   "v": "1bb11a4aaf"
+   "a_sin_precios": "<strong>Ara, res.</strong> Mentre Klendar arrenca és gratis i no et demanem targeta. Més endavant serà de pagament: t’ho direm amb almenys 30 dies d’antelació i no es cobra res fins que triïs com pagar. El que costarà t’ho expliquem en persona, sense compromís: escriu-nos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>. Sense permanència i <strong>sense comissió per bescanvi</strong>.",
+   "v": "64c64883c5"
   },
   "comision": {
    "q": "Klendar es queda una comissió del que venc?",

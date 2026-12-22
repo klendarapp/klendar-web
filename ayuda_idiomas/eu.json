@@ -23,9 +23,9 @@
   "cuanto-cuesta": {
    "q": "Zenbat balio du Klendar erabiltzeak?",
    "a": "Planak bilatzen dituenarentzat, ezer ez. Negozioentzat plan bakarra dago, 30 eguneko doako probaren ondoren; xehetasunak <a href=\"/precios\">prezioak</a> orrian daude.",
-   "a_sin_precios": "Planak bilatzen dituenarentzat, ezer ez. Negozio bat baduzu, aurrez aurre eta konpromisorik gabe azalduko dizugu: idatzi iezaguzu <a href=\"mailto:info@klendar.app\">info@klendar.app</a> helbidera.",
+   "a_sin_precios": "Planak bilatzen dituenarentzat, ezer ez. Negozio bat baduzu, orain ere ez: Klendar abian jartzen ari den bitartean doan da eta txartelik gabe. Aurrerago ordainpekoa izango da, gutxienez 30 egun lehenago abisatuta, eta zenbat balioko duen aurrez aurre azalduko dizugu: idatzi iezaguzu <a href=\"mailto:info@klendar.app\">info@klendar.app</a> helbidera.",
    "a_app": "Planak bilatzen dituenarentzat, ezer ez: Klendar doakoa da. Trukatzen edo erreserbatzen duzunak zerbait balio badu, lokalean ordaintzen da.",
-   "v": "a82cbe45e3"
+   "v": "ecfd47f81c"
   },
   "cuenta-para-mirar": {
    "q": "Kontua behar al da begiratzeko?",
@@ -220,8 +220,8 @@
   "precio-negocio": {
    "q": "Zenbat ordaindu behar dut?",
    "a": "<strong>Doan probatzen duzu</strong>: 30 egun dena barne izena ematean, txartelik gabe. Gero, plan bakarra, dena barne: 19,90 € + BEZ hilean lokal bakoitzeko (24,08 € BEZarekin), mugarik gabe, iraunkortasunik gabe eta trukeko komisiorik gabe. <a href=\"/precios\">Ikusi prezioak</a>.",
-   "a_sin_precios": "Aurrez aurre eta konpromisorik gabe azalduko dizugu: idatzi iezaguzu <a href=\"mailto:info@klendar.app\">info@klendar.app</a> helbidera eta zure kasua aztertuko dugu. Iraunkortasunik gabe eta <strong>trukeko komisiorik gabe</strong>.",
-   "v": "1bb11a4aaf"
+   "a_sin_precios": "<strong>Orain, ezer ez.</strong> Klendar abian jartzen ari den bitartean doan da, eta ez dizugu txartelik eskatzen. Aurrerago ordainpekoa izango da: gutxienez 30 egun lehenago esango dizugu, eta ez da ezer kobratzen nola ordaindu aukeratu arte. Zenbat balioko duen aurrez aurre azalduko dizugu, konpromisorik gabe: idatzi iezaguzu <a href=\"mailto:info@klendar.app\">info@klendar.app</a> helbidera. Iraunkortasunik gabe eta <strong>trukeko komisiorik gabe</strong>.",
+   "v": "64c64883c5"
   },
   "comision": {
    "q": "Klendarrek komisiorik hartzen al du saltzen dudanetik?",

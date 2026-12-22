@@ -23,9 +23,9 @@
   "cuanto-cuesta": {
    "q": "Was kostet Klendar?",
    "a": "Für alle, die Pläne suchen: nichts. Für Geschäfte gibt es einen einzigen Tarif, nach 30 Tagen kostenloser Testphase; die Details findest du unter <a href=\"/en/pricing\">Preise</a>.",
-   "a_sin_precios": "Für alle, die Pläne suchen: nichts. Wenn du ein Geschäft hast, erklären wir es dir persönlich und unverbindlich: Schreib uns an <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "a_sin_precios": "Für alle, die Pläne suchen: nichts. Wenn du ein Geschäft hast, im Moment auch nichts: Solange Klendar startet, ist es kostenlos und ohne Karte. Später wird es kostenpflichtig, mit mindestens 30 Tagen Vorlauf, und was es kosten wird, erklären wir dir persönlich: Schreib uns an <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
    "a_app": "Für alle, die Pläne suchen: nichts, Klendar ist kostenlos. Was du einlöst oder reservierst, zahlst du im Lokal, falls es etwas kostet.",
-   "v": "a82cbe45e3"
+   "v": "ecfd47f81c"
   },
   "cuenta-para-mirar": {
    "q": "Brauche ich ein Konto, um mich umzusehen?",
@@ -220,8 +220,8 @@
   "precio-negocio": {
    "q": "Was kostet es mich?",
    "a": "Du <strong>testest kostenlos</strong>: 30 Tage mit allem ab der Anmeldung, ohne Karte. Danach ein einziger Tarif mit allem inklusive: 19,90 € + MwSt. pro Monat und Lokal (24,08 € mit MwSt.), ohne Limits, ohne Mindestlaufzeit und ohne Provision pro Einlösung. <a href=\"/en/pricing\">Preise ansehen</a>.",
-   "a_sin_precios": "Wir erklären es dir persönlich und unverbindlich: Schreib uns an <a href=\"mailto:info@klendar.app\">info@klendar.app</a>, und wir schauen uns deinen Fall an. Ohne Mindestlaufzeit und <strong>ohne Provision pro Einlösung</strong>.",
-   "v": "1bb11a4aaf"
+   "a_sin_precios": "<strong>Im Moment nichts.</strong> Solange Klendar startet, ist es kostenlos, und wir fragen nicht nach einer Karte. Später wird es kostenpflichtig: Wir sagen es dir mindestens 30 Tage vorher, und es wird nichts berechnet, bis du eine Zahlungsart wählst. Was es kosten wird, erklären wir dir persönlich und unverbindlich: Schreib uns an <a href=\"mailto:info@klendar.app\">info@klendar.app</a>. Ohne Mindestlaufzeit und <strong>ohne Provision pro Einlösung</strong>.",
+   "v": "64c64883c5"
   },
   "comision": {
    "q": "Bekommt Klendar eine Provision von dem, was ich verkaufe?",

@@ -6,7 +6,7 @@
 <script src="/assets/errores.js?v=20261215p15" async></script>
 <script src="/assets/web-i18n/ca.js?v=f48aad466d"></script><script src="/assets/web-idioma.js?v=f48aad466d"></script>
 <title>Per a negocis · Klendar</title>
-<meta name="description" content="Atreu clients nous, omple els teus esdeveniments i fes que tornin. Sense comissions per bescanvi i sense permanència.">
+<meta name="description" content="Publica ofertes i esdeveniments en un minut i que et trobi qui és a prop. Ara, gratis; sense comissió per bescanvi i sense permanència.">
 <link rel="canonical" href="https://klendar.app/ca/per-a-negocis">
 <link rel="alternate" hreflang="es" href="https://klendar.app/para-negocios">
 <link rel="alternate" hreflang="en" href="https://klendar.app/en/for-business">
@@ -18,7 +18,7 @@
 <link rel="alternate" hreflang="it" href="https://klendar.app/it/per-attivita">
 <link rel="alternate" hreflang="x-default" href="https://klendar.app/para-negocios">
 <meta property="og:title" content="Per a negocis · Klendar">
-<meta property="og:description" content="Atreu clients nous, omple els teus esdeveniments i fes que tornin. Sense comissions per bescanvi i sense permanència.">
+<meta property="og:description" content="Publica ofertes i esdeveniments en un minut i que et trobi qui és a prop. Ara, gratis; sense comissió per bescanvi i sense permanència.">
 <meta property="og:image" content="https://klendar.app/assets/og.png">
 <meta property="og:url" content="https://klendar.app/ca/per-a-negocis">
 <meta property="og:type" content="website">
@@ -31,7 +31,7 @@
 <link rel="preload" href="/assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=20261217botones">
 <link rel="stylesheet" href="/assets/public.css?v=20261202horizontal">
-
+<link rel="stylesheet" href="/assets/negocios.css?v=20261222">
 </head>
 <body>
 <!--email_off-->
@@ -67,53 +67,81 @@
 <nav class="tabbar" aria-label="Seccions"><a class="tab" data-tab="descubre" href="/ca/descobreix"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="ic-off" fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5.5-2.5 7.51-3.49L17.5 6.5 9.99 9.99 6.5 17.5zm5.5-6.6c.61 0 1.1.49 1.1 1.1s-.49 1.1-1.1 1.1-1.1-.49-1.1-1.1.49-1.1 1.1-1.1z"/><path class="ic-on" fill="currentColor" d="M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z"/></svg><span>Descobreix</span></a><a class="tab" data-tab="explorar" href="/ca/explora"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.3 16.9c.4-.7.7-1.5.7-2.4 0-2.5-2-4.5-4.5-4.5S11 12 11 14.5s2 4.5 4.5 4.5c.9 0 1.7-.3 2.4-.7l3.2 3.2 1.4-1.4-3.2-3.2zm-3.8.1c-1.4 0-2.5-1.1-2.5-2.5s1.1-2.5 2.5-2.5 2.5 1.1 2.5 2.5-1.1 2.5-2.5 2.5zM12 20v2C6.48 22 2 17.52 2 12S6.48 2 12 2c4.84 0 8.87 3.44 9.8 8h-2.07c-.64-2.46-2.4-4.47-4.73-5.41V5c0 1.1-.9 2-2 2h-2v2c0 .55-.45 1-1 1H8v2h2v3H9l-4.79-4.79C4.08 10.79 4 11.38 4 12c0 4.41 3.59 8 8 8z"/></svg><span>Explora</span></a><a class="tab" data-tab="planes" href="/cuenta/planes?lang=ca"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="ic-off" fill="currentColor" d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z"/><path class="ic-on" fill="currentColor" d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg><span>Plans</span></a><a class="tab" data-tab="cuenta" href="/cuenta?lang=ca"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="ic-off" fill="currentColor" d="M12 6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2m0 9c2.7 0 5.8 1.29 6 2v1H6v-.99c.2-.72 3.3-2.01 6-2.01M12 4C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 9c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4z"/><path class="ic-on" fill="currentColor" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span>Compte</span></a></nav>
 <script src="/assets/cabecera.js?v=20261214p17" defer></script><script src="/assets/sin-red.js?v=20261129sinred" defer></script>
 
-<main class="doc" id="contenido">
-<h1>Klendar per a negocis</h1>
+<main class="neg" id="contenido">
 
-<p class="lead">Vols que et conegui gent nova, omplir el tast de dijous o que qui va venir una vegada torni. Klendar és per a això: publiques una oferta o un esdeveniment en un minut i ho veu qui és a prop <strong>ara</strong>.</p>
+<section class="neg-portada" aria-labelledby="neg-titulo">
+  <div>
+    <p class="neg-etiqueta">Klendar per a negocis</p>
+    <h1 id="neg-titulo">Clients nous, esdeveniments plens i gent que torna.</h1>
+    <p class="neg-lead">Publiques una oferta o un esdeveniment en un minut i ho veu <strong>qui és a prop i busca què fer</strong>. Vénen, t’ensenyen el seu codi i el valides amb el mòbil.</p>
+    <div class="neg-botones">
+    <a class="pill accent" href="/alta">Donar d’alta el meu negoci</a>
+    <span class="neg-dos"><a class="pill ghost" href="https://wa.me/34672924587?text=Hola.%20Tinc%20un%20negoci%20i%20m%E2%80%99agradaria%20veure%20com%20funciona%20Klendar." target="_blank" rel="noopener"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.8 19.6z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .9c-1-.4-1.9-1.3-2.3-2.3l.9-1-1-2z"/></svg>WhatsApp</a>
+    <a class="pill ghost" href="tel:+34672924587"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Trucar</a></span>
+  </div>
+    <p class="neg-nota"><strong>Ara, gratis</strong> mentre arrenquem · Sense comissió per bescanvi · Sense permanència</p>
+  </div>
+  <figure class="neg-movil"><img src="/assets/screens/negocio-descubre.webp" width="540" height="1212" alt="Una oferta a Klendar: «2x1 en pizza al tall» a Forno Nata, a 6 minuts a peu, amb el compte enrere, les places que queden i el botó «Aconsegueix el codi»." fetchpriority="high"></figure>
+</section>
 
-<h2>Com funciona</h2>
-<ol>
-  <li><strong>Dones d’alta el teu negoci</strong> des de l’app o des del <a href="/panel">tauler web</a> (cal la ubicació exacta del local). El revisem i el verifiquem, normalment en 24-48 hores.</li>
-  <li><strong>Publiques</strong> una oferta (amb compte enrere i aforament) o un esdeveniment amb data. Des del mòbil o des del <a href="/panel">tauler de l’ordinador</a>.</li>
-  <li><strong>La gent la bescanvia</strong> ensenyant-te un codi QR d’un sol ús. El valides amb la càmera o escrivint el codi; l’aforament baixa sol.</li>
-</ol>
+<div class="neg-cifras"><div class="neg-cifra"><b>Ara, gratis</b><span>Mentre arrenquem, i sense targeta. T’avisem com a mínim 30 dies abans que sigui de pagament.</span></div><div class="neg-cifra"><b>0 € per bescanvi</b><span>Mai no cobrem comissió. El que cobres és tot teu.</span></div><div class="neg-cifra"><b>Només el teu mòbil</b><span>Sense datàfon, sense aparells i sense tocar la teva caixa.</span></div></div>
 
-<h2>Què hi guanyes</h2>
-<ul>
-  <li><strong>Sense comissions per bescanvi.</strong> El que cobres al local és tot teu: Klendar no toca els diners.</li>
-  <li><strong>Clients nous.</strong> L’app ensenya el que és a prop i comença aviat, no el que més paga.</li>
-  <li><strong>Saps què ha funcionat.</strong> Visualitzacions, codis i bescanvis de cada publicació, amb el detall de qui ha validat cadascun; exportable per al teu gestor.</li>
-  <li><strong>El teu equip, amb el seu lloc.</strong> Pots donar accés a qui sigui a la barra perquè validi codis, sense donar-li accés a la resta.</li>
-  <li><strong>Sense permanència.</strong> Cancel·les quan vulguis: continues fins al final del període pagat i no es renova.</li>
-</ul>
+<section aria-labelledby="neg-como">
+  <h2 id="neg-como">Així de fàcil</h2>
+  <p class="neg-sub">Des de l’app o des de klendar.app/panel a l’ordinador.</p>
+  <ol class="neg-pasos">
+    <li class="neg-paso"><div><h3>Publiques</h3><p>Una oferta o un esdeveniment, amb idees per al teu tipus de negoci. Tu poses el dia, l’hora i les places, i es pot repetir sola cada setmana.</p></div>
+      <figure><img src="/assets/screens/negocio-publicar.webp" width="540" height="1212" loading="lazy" alt="La pantalla de nova oferta: títol, descripció, fotos, quan es pot bescanviar i el descompte."></figure></li>
+    <li class="neg-paso"><div><h3>Ho veuen a prop</h3><p>A l’app i al web, qui busca què fer a prop. Qui et té als preferits rep un avís.</p></div>
+      <figure><img src="/assets/screens/map.webp" width="540" height="1212" loading="lazy" alt="El mapa de Klendar amb els llocs propers i el que tenen ara."></figure></li>
+    <li class="neg-paso"><div><h3>Ho valides</h3><p>T’ensenyen el seu codi QR, l’escaneges amb la càmera i et paguen a la teva caixa, com sempre. Les places baixen soles.</p></div>
+      <figure><img src="/assets/screens/negocio-valido.webp" width="540" height="1212" loading="lazy" alt="«Bescanvi vàlid!»: l’oferta, què cal aplicar al client i el seu nom."></figure></li>
+  </ol>
+</section>
 
-<h2>El que costa</h2>
-<p class="callout"><strong>T’ho expliquem en persona, sense compromís</strong>: escriu-nos a <a href="mailto:info@klendar.app?subject=Quiero%20saber%20lo%20que%20cuesta%20Klendar">info@klendar.app</a> i ho mirem amb el teu cas. Sense permanència i sense comissió per bescanvi.</p>
+<section aria-labelledby="neg-ideas">
+  <h2 id="neg-ideas">Idees per al teu negoci</h2>
+  <p class="neg-sub">Quan publiques, el tauler et proposa les del teu tipus de negoci: en toques una, l’ajustes i llestos.</p>
+  <div class="neg-ideas">
+<article class="neg-gremio"><p class="neg-etiqueta">Bars i restaurants</p><h3>Sopem avui al teu local?</h3><ul><li><b>Tapa gratis amb la consumició</b>De dimarts a dijous, de 17:00 a 19:00. Es repeteix sola.</li><li><b>El menú del dia</b>El publiques cada matí en un minut.</li><li><b>El partit el poses tu</b>Qui busca on veure’l troba el teu local.</li></ul></article>
+<article class="neg-gremio"><p class="neg-etiqueta">Cafeteries i forns</p><h3>L’esmorzar d’avui, amb tu.</h3><ul><li><b>Cafè i torrada</b>De 10:00 a 12:00, a un preu especial entre setmana.</li><li><b>Al desè cafè, un de gratis</b>La teva targeta de segells, sense paper i al seu mòbil.</li><li><b>Abans de tancar</b>El que et queda avui, publicat en dos tocs.</li></ul></article>
+<article class="neg-gremio"><p class="neg-etiqueta">Perruqueria i estètica</p><h3>Hi ha algú buscant hora.</h3><ul><li><b>−20 % en tall aquesta tarda</b>Tu poses els forats; quan s’omplen, es tanca.</li><li><b>Bo de 5 sessions</b>El cobres tu i el mòbil porta el compte.</li><li><b>Regal d’aniversari</b>Un detall aquell dia per a qui et té als preferits.</li></ul></article>
+<article class="neg-gremio"><p class="neg-etiqueta">Gimnasos i estudis</p><h3>La primera classe és la que enganxa.</h3><ul><li><b>Classe oberta</b>Dissabte a les 10:00, 12 places amb reserva.</li><li><b>Només primera visita</b>Una oferta per a qui encara no et coneix.</li><li><b>Bo de 10 classes</b>Sense targetes de cartró: cada ús, escanejat.</li></ul></article>
+<article class="neg-gremio"><p class="neg-etiqueta">Botigues</p><h3>Que entrin a veure el que és nou.</h3><ul><li><b>Ha arribat gènere</b>Una foto, i ho veu qui et té als preferits.</li><li><b>Segona unitat a meitat de preu</b>Avui, aquest cap de setmana o quan tu diguis.</li><li><b>Un segell per compra</b>I en completar la targeta, el seu premi.</li></ul></article>
+<article class="neg-gremio"><p class="neg-etiqueta">Sales i cultura</p><h3>Que ningú no se n’assabenti tard.</h3><ul><li><b>El teu esdeveniment, amb reserva</b>Reserven plaça i ensenyen el codi a la porta.</li><li><b>Llista d’espera</b>Si algú falla, la plaça passa al següent.</li><li><b>El teu cicle, seguit</b>Qui el segueix rep un avís de cada data.</li></ul></article>
+  </div>
+  <p class="neg-desliza">Llisca per veure’n més →</p>
+</section>
 
-<h2>Fes números</h2>
-<p>Amb els teus números, no amb els nostres. És una estimació per veure si surt a compte, no una promesa.</p>
-<div class="calc" id="calc">
-  <div class="calc-fila"><label for="c-ticket">Tiquet mitjà</label><span class="calc-campo"><input type="number" id="c-ticket" value="12" min="1" step="0.5" inputmode="decimal"><span class="calc-ud">€</span></span></div>
-  <div class="calc-fila"><label for="c-desc">Descompte</label><span class="calc-campo"><input type="number" id="c-desc" value="20" min="0" max="90" step="5" inputmode="decimal"><span class="calc-ud">%</span></span></div>
-  <div class="calc-fila"><label for="c-gente">Persones al mes</label><span class="calc-campo"><input type="number" id="c-gente" value="25" min="1" step="1" inputmode="decimal"><span class="calc-ud" aria-hidden="true"></span></span></div>
-  <div class="calc-fila"><label for="c-margen">Marge sobre el tiquet</label><span class="calc-campo"><input type="number" id="c-margen" value="60" min="5" max="100" step="5" inputmode="decimal"><span class="calc-ud">%</span></span></div>
-  <output id="c-out" for="c-ticket c-desc c-gente c-margen" aria-live="polite"></output>
-</div>
-<script src="/assets/calculadora.js?v=2" defer></script>
+<section aria-labelledby="neg-mas">
+  <h2 id="neg-mas">I tot això, inclòs</h2>
+  <div class="neg-mas"><div><b>Preferits i avisos</b><span>Qui et desa s’assabenta del que és nou, com a molt un avís al dia.</span></div><div><b>Targetes de segells</b><span>Sense paper: cada visita, un segell al seu mòbil.</span></div><div><b>Reserves i llista d’espera</b><span>Places, codis a la porta i el forat passa al següent.</span></div><div><b>Les teves xifres</b><span>Visualitzacions, codis i bescanvis de cada publicació.</span></div><div><b>El teu equip</b><span>Qui és a la barra valida, sense tocar la resta.</span></div><div><b>En 8 idiomes</b><span>El que escrius li arriba traduït a qui visita la zona.</span></div></div>
+  <p class="neg-enlace"><a href="/assets/kit/klendar-dossier-negocios.pdf" hreflang="es">Tot el que fa Klendar, funció per funció (PDF, en castellà)</a></p>
+</section>
 
-<h2>El que no fem</h2>
-<p>No venem les teves dades ni les dels teus clients, no cobrem per bescanvi i no posem la teva oferta per davant d’una altra perquè paguis més: <a href="/ca/preguntes">a l’app l’ordre per defecte és «Recomanat»</a> (el temps d’avui, el més nou i els gustos de cada persona) i cadascú el pot canviar als filtres («Més a prop», «Comença abans» o «El més nou»); el que paguis no hi compta. Avui no es ven destacar publicacions; si algun dia es pot, <strong>es dirà</strong> a cadascuna.</p>
+<section class="neg-preguntas" aria-labelledby="neg-preg">
+  <h2 id="neg-preg">El que ens pregunten</h2>
+<details><summary>Quant costa?</summary><p><strong>Ara, res.</strong> Mentre Klendar arrenca és gratis i no et demanem targeta. Més endavant serà de pagament: t’ho direm amb almenys 30 dies d’antelació i no es cobra res fins que triïs com pagar. Si llavors no et compensa, ho deixes: no hi ha permanència. El que costarà t’ho expliquem en persona, <a href="mailto:info@klendar.app?subject=Vull%20que%20m%E2%80%99ensenyeu%20Klendar&amp;body=Hola%3A%0A%0AM%E2%80%99agradaria%20que%20m%E2%80%99enseny%C3%A9ssiu%20Klendar.%0A%0ANegoci%3A%20%0ACiutat%3A%20%0ATel%C3%A8fon%3A%20%0AMillor%20hora%20per%20trucar%3A%20%0A">sense compromís</a>. I mai no cobrem comissió per bescanvi.</p></details>
+<details><summary>Quant es triga a començar?</summary><p>L’alta són uns 10 minuts i, si vols, la fem junts al teu local. La revisem abans de fer-la pública, normalment en 24–48 hores. Publicar una oferta, un minut.</p></details>
+<details><summary>Què necessito?</summary><p>Un mòbil amb càmera (o un ordinador), el NIF o CIF, l’adreça del local, l’horari i un parell de fotos. Sense datàfon, sense aparells i sense tocar la teva caixa.</p></details>
+<details><summary>I si no ve ningú?</summary><p>No et prometrem xifres: estem començant. Quan publiques avisem qui et té als preferits, i el cartell amb QR del teu local porta la teva clientela de sempre.</p></details>
+<details><summary>Qui surt abans a l’app?</summary><p>Ningú no pot pagar per sortir abans. Per defecte, l’ordre és «Recomanat» (el més nou, el temps d’avui i els gustos de cada persona) i cadascú el pot canviar. El que pagues no hi compta.</p></details>
+<details><summary>I si ho vull deixar?</summary><p>Quan vulguis, sense penalització: pots pausar el pla, tancar uns dies o eliminar el negoci des del tauler, i abans descarregar les teves dades.</p></details>
+<details><summary>Què no es pot anunciar?</summary><p>Tabac, vapeig i apostes. Les begudes amb alcohol, sí, complint la normativa. La part legal, a les <a href="/ca/condicions-negocis">condicions per a negocis</a>.</p></details>
+</section>
 
-<h2>Començar</h2>
-<p>Estem començant, així que si a la teva ciutat encara no hi ha ningú, escriu-nos i ho engeguem amb tu: <a href="mailto:info@klendar.app">info@klendar.app</a>.</p>
-<p class="acciones" style="margin-top:18px">
-  <a class="pill accent" href="mailto:info@klendar.app?subject=Quiero%20dar%20de%20alta%20mi%20negocio">Escriu-nos</a>
-  <a class="pill ghost" href="/panel">Entra al tauler</a>
-</p>
-<p>Ets un ajuntament, una junta de districte, una associació o una ONG? Per a tu Klendar és gratis per sempre: <a href="/ca/per-a-entitats">Klendar per a ajuntaments i associacions</a>.</p>
-<p class="note">Kit per al teu local (en castellà): <a href="/assets/kit/klendar-guia-negocios.pdf">guia d’1 pàgina (PDF)</a> · <a href="/assets/kit/klendar-cartel.pdf">cartell amb QR (PDF)</a>. La part legal, a les <a href="/ca/condicions-negocis">condicions per a negocis</a>.</p>
+<section class="neg-final" aria-labelledby="neg-fin">
+  <h2 id="neg-fin">T’ho ensenyem en cinc minuts?</h2>
+  <p>Passem pel teu local o ho mirem per videotrucada, i si et convenç t’ho deixem muntat.</p>
+  <div class="neg-botones">
+    <a class="pill accent" href="/alta">Donar d’alta el meu negoci</a>
+    <span class="neg-dos"><a class="pill ghost" href="https://wa.me/34672924587?text=Hola.%20Tinc%20un%20negoci%20i%20m%E2%80%99agradaria%20veure%20com%20funciona%20Klendar." target="_blank" rel="noopener"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.8 19.6z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .9c-1-.4-1.9-1.3-2.3-2.3l.9-1-1-2z"/></svg>WhatsApp</a>
+    <a class="pill ghost" href="tel:+34672924587"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Trucar</a></span>
+  </div>
+  <p class="neg-datos"><a href="tel:+34672924587">+34 672 92 45 87</a> · <a href="mailto:info@klendar.app?subject=Vull%20que%20m%E2%80%99ensenyeu%20Klendar&amp;body=Hola%3A%0A%0AM%E2%80%99agradaria%20que%20m%E2%80%99enseny%C3%A9ssiu%20Klendar.%0A%0ANegoci%3A%20%0ACiutat%3A%20%0ATel%C3%A8fon%3A%20%0AMillor%20hora%20per%20trucar%3A%20%0A">info@klendar.app</a></p>
+</section>
 
+<p class="neg-pie">Ja tens compte? <a href="/panel?lang=ca">Entra al teu tauler</a>. Ets un ajuntament, una associació o una ONG? <a href="/ca/per-a-entitats">Per a vosaltres és gratis</a>.</p>
 </main>
 
 <footer><div class="wrap">

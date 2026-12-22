@@ -1,5 +1,6 @@
 # Páginas de contenido de klendar.app (las que no son legales ni la portada):
-# para negocios, precios, preguntas, prensa, accesibilidad, estado y sobre.
+# para negocios (sus textos, en negocios_pagina.py), precios, preguntas, prensa,
+# accesibilidad, estado y sobre.
 #
 # En español y en inglés, cada una con su URL propia. Se generan igual que las
 # legales (`build_legal.py`) para que compartan cabecera, pie y estilo.
@@ -25,109 +26,6 @@ PLANES = [
 ]
 
 PAGINAS = {}  # slug ES -> (slug EN, título ES, título EN, desc ES, desc EN, cuerpo ES, cuerpo EN)
-
-
-# ── Para negocios ───────────────────────────────────────────────────────────
-PAGINAS['para-negocios'] = (
-    'for-business',
-    'Klendar para negocios', 'Klendar for businesses',
-    'Atrae clientes nuevos, llena tus eventos y haz que vuelvan. Pruébalo gratis, sin comisiones por canje y sin permanencia.',
-    'Bring in new customers, fill your events and get people coming back. Try it free, no commission per redemption, no lock-in.',
-    '''
-<p class="lead">Quieres que te conozca gente nueva, llenar la cata del jueves o que quien vino una vez vuelva. Klendar es para eso: publicas una oferta o un evento en un minuto y lo ve quien está cerca <strong>ahora</strong>.</p>
-
-<h2>Cómo funciona</h2>
-<ol>
-  <li><strong>Das de alta tu negocio</strong> desde la app o desde el <a href="/panel">panel web</a> (hace falta la ubicación exacta del local). Lo revisamos y lo verificamos, normalmente en 24-48 horas.</li>
-  <li><strong>Publicas</strong> una oferta (con cuenta atrás y aforo) o un evento con fecha. Desde el móvil o desde el <a href="/panel">panel del ordenador</a>.</li>
-  <li><strong>La gente la canjea</strong> enseñándote un código QR de un solo uso. Lo validas con la cámara o escribiendo el código; el aforo baja solo.</li>
-</ol>
-
-<h2>Qué ganas</h2>
-<ul>
-  <li><strong>Sin comisiones por canje.</strong> Lo que cobras en el local es tuyo entero: Klendar no toca el dinero.</li>
-  <li><strong>Clientes nuevos.</strong> La app enseña lo que está cerca y empieza pronto, no lo que más paga.</li>
-  <li><strong>Sabes qué funcionó.</strong> Vistas, códigos y canjes de cada publicación, con el detalle de quién validó cada uno; exportable para tu gestor.</li>
-  <li><strong>Tu equipo, con su sitio.</strong> Puedes dar acceso a quien esté en barra para que valide códigos, sin darle acceso a lo demás.</li>
-  <li><strong>Sin permanencia.</strong> Cancelas cuando quieras: sigues hasta el final del periodo pagado y no se renueva.</li>
-</ul>
-
-<h2>Lo que cuesta</h2>
-<p>Lo <strong>pruebas gratis</strong>: 30 días con todo al darte de alta, sin tarjeta. Después, un solo plan con todo incluido: 19,90 € + IVA al mes por local (24,08 € con IVA), sin límites, sin permanencia y sin comisión por canje. <a href="/precios">Ver precios</a>.</p>
-<p class="callout"><strong>Gratis hasta el 31 de marzo de 2027</strong> (te avisamos 7 días y 1 día antes).</p>
-
-<h2>Echa la cuenta</h2>
-<p>Con tus números, no con los nuestros. Es una estimación para ver si sale a cuenta, no una promesa.</p>
-<div class="calc" id="calc" data-plan="19.9">
-  <div class="calc-fila"><label for="c-ticket">Ticket medio</label><span class="calc-campo"><input type="number" id="c-ticket" value="12" min="1" step="0.5" inputmode="decimal"><span class="calc-ud">€</span></span></div>
-  <div class="calc-fila"><label for="c-desc">Descuento</label><span class="calc-campo"><input type="number" id="c-desc" value="20" min="0" max="90" step="5" inputmode="decimal"><span class="calc-ud">%</span></span></div>
-  <div class="calc-fila"><label for="c-gente">Personas al mes</label><span class="calc-campo"><input type="number" id="c-gente" value="25" min="1" step="1" inputmode="decimal"><span class="calc-ud" aria-hidden="true"></span></span></div>
-  <div class="calc-fila"><label for="c-margen">Margen sobre el ticket</label><span class="calc-campo"><input type="number" id="c-margen" value="60" min="5" max="100" step="5" inputmode="decimal"><span class="calc-ud">%</span></span></div>
-  <output id="c-out" for="c-ticket c-desc c-gente c-margen" aria-live="polite"></output>
-</div>
-<script src="/assets/calculadora.js?v=2" defer></script>
-
-<h2>Lo que no hacemos</h2>
-<p>No vendemos tus datos ni los de tus clientes, no cobramos por canje y no ponemos tu oferta por delante de otra porque pagues más: <a href="/preguntas">en la app el orden de serie es «Recomendado»</a> (el tiempo de hoy, lo más nuevo y los gustos de cada persona) y cada uno puede cambiarlo en los filtros («Más cerca», «Empieza antes» o «Lo más nuevo»); la cuota no cuenta. Hoy no se vende destacar publicaciones; si algún día se puede, <strong>se dirá</strong> en cada una.</p>
-
-<h2>Empezar</h2>
-<p>Estamos empezando, así que si en tu ciudad todavía no hay nadie, escríbenos y lo arrancamos contigo: <a href="mailto:info@klendar.app">info@klendar.app</a>.</p>
-<p class="acciones" style="margin-top:18px">
-  <a class="pill accent" href="mailto:info@klendar.app?subject=Quiero%20dar%20de%20alta%20mi%20negocio">Escríbenos</a>
-  <a class="pill ghost" href="/panel">Entrar al panel</a>
-  <a class="pill ghost" href="/precios">Ver precios</a>
-</p>
-<p>¿Eres un ayuntamiento, una junta de distrito, una asociación o una ONG? Para ti Klendar es gratis para siempre: <a href="/para-entidades">Klendar para ayuntamientos y asociaciones</a>.</p>
-<p class="note">Kit para tu local: <a href="/assets/kit/klendar-guia-negocios.pdf">guía de 1 página (PDF)</a> · <a href="/assets/kit/klendar-cartel.pdf">cartel con QR (PDF)</a>. Lo legal, en las <a href="/negocios">condiciones para negocios</a>.</p>
-''',
-    '''
-<p class="lead">You want new people to discover you, a full house for Thursday's tasting, or the customers who came once to come back. That's what Klendar is for: you post an offer or an event in a minute and people nearby see it <strong>now</strong>.</p>
-
-<h2>How it works</h2>
-<ol>
-  <li><strong>Register your business</strong> from the app or from the <a href="/panel">web dashboard</a> (it needs the venue's exact location). We review and verify it, usually within 24–48 hours.</li>
-  <li><strong>Publish</strong> an offer (with a countdown and a capacity) or an event with a date. From your phone or from the <a href="/panel">dashboard on a computer</a>.</li>
-  <li><strong>People redeem it</strong> by showing you a single-use QR code. You validate it with the camera or by typing the code; the capacity updates automatically.</li>
-</ol>
-
-<h2>What you get</h2>
-<ul>
-  <li><strong>No commission per redemption.</strong> What you charge at the venue is yours: Klendar never touches the money.</li>
-  <li><strong>New customers.</strong> The app shows what's nearby and starting soon, not whoever pays most.</li>
-  <li><strong>You know what worked.</strong> Views, codes and redemptions for each publication, with who validated each one; exportable for your accountant.</li>
-  <li><strong>Your team, with its own access.</strong> Whoever is behind the bar can validate codes without getting access to everything else.</li>
-  <li><strong>No lock-in.</strong> Cancel whenever you like: you keep everything until the end of the period you've paid for and it doesn't renew.</li>
-</ul>
-
-<h2>What it costs</h2>
-<p>You <strong>try it free</strong>: 30 days with everything when you register, no card. After that, one plan with everything included: €19.90 + VAT a month per venue (€24.08 incl. VAT), with no limits, no lock-in and no commission per redemption. <a href="/en/pricing">See pricing</a>.</p>
-<p class="callout"><strong>Free until 31 March 2027</strong> (we remind you 7 days and 1 day before).</p>
-
-<h2>Do the maths</h2>
-<p>With your numbers, not ours. It's an estimate to see whether it adds up, not a promise.</p>
-<div class="calc" id="calc" data-plan="19.9">
-  <div class="calc-fila"><label for="c-ticket">Average ticket</label><span class="calc-campo"><input type="number" id="c-ticket" value="12" min="1" step="0.5" inputmode="decimal"><span class="calc-ud">€</span></span></div>
-  <div class="calc-fila"><label for="c-desc">Discount</label><span class="calc-campo"><input type="number" id="c-desc" value="20" min="0" max="90" step="5" inputmode="decimal"><span class="calc-ud">%</span></span></div>
-  <div class="calc-fila"><label for="c-gente">People per month</label><span class="calc-campo"><input type="number" id="c-gente" value="25" min="1" step="1" inputmode="decimal"><span class="calc-ud" aria-hidden="true"></span></span></div>
-  <div class="calc-fila"><label for="c-margen">Margin on the ticket</label><span class="calc-campo"><input type="number" id="c-margen" value="60" min="5" max="100" step="5" inputmode="decimal"><span class="calc-ud">%</span></span></div>
-  <output id="c-out" for="c-ticket c-desc c-gente c-margen" aria-live="polite"></output>
-</div>
-<script src="/assets/calculadora.js?v=2" defer></script>
-
-<h2>What we don't do</h2>
-<p>We don't sell your data or your customers' data, we don't charge per redemption, and we don't put your offer ahead of another because you pay more: <a href="/en/faq">in the app the default order is “Recommended”</a> (today's weather, what's newest and each person's interests) and anyone can change it in the filters (“Nearest”, “Starts soonest” or “Newest”); your plan doesn't count. Featuring publications isn't sold today; if it ever is, each one <strong>will say so</strong>.</p>
-
-<h2>Getting started</h2>
-<p>We're just getting started, so if nobody in your city is on Klendar yet, email us and we'll get it going with you: <a href="mailto:info@klendar.app">info@klendar.app</a>.</p>
-<p class="acciones" style="margin-top:18px">
-  <a class="pill accent" href="mailto:info@klendar.app?subject=I%20want%20to%20register%20my%20business">Email us</a>
-  <a class="pill ghost" href="/panel">Go to the dashboard</a>
-  <a class="pill ghost" href="/en/pricing">See pricing</a>
-</p>
-<p>Are you a council, a district council, an association or an NGO? For you, Klendar is free for good: <a href="/en/for-organisations">Klendar for councils and associations</a>.</p>
-<p class="note">Kit for your venue (Spanish): <a href="/assets/kit/klendar-guia-negocios.pdf">one-page guide (PDF)</a> · <a href="/assets/kit/klendar-cartel.pdf">poster with QR (PDF)</a>. The legal part is in the <a href="/en/business-terms">business terms</a>.</p>
-''',
-)
 
 
 # ── Para ayuntamientos y asociaciones ───────────────────────────────────────
@@ -275,7 +173,6 @@ PAGINAS['precios'] = (
     f'''
 <p class="lead">Un solo plan con todo incluido, sin límites y sin comisiones por canje. Lo que cobras en tu local es tuyo entero.</p>
 <p class="callout"><strong>Gratis de lanzamiento.</strong> Mientras Klendar arranca, podemos dar más tiempo gratis a los negocios: un mapa vacío no le sirve ni a los negocios ni a la gente. El día en que termina te lo decimos con al menos un mes de antelación, y te lo recordamos 7 días y 1 día antes.</p>
-<p class="callout"><strong>Gratis hasta el 31 de marzo de 2027</strong> (te avisamos 7 días y 1 día antes).</p>
 {tabla_planes('es')}
 <p class="note">Precio por local, IVA no incluido: 19,90 € + 21 % de IVA son 24,08 € al mes.</p>
 <p>¿Ayuntamiento, asociación u ONG? <a href="/para-entidades">Gratis para siempre</a>.</p>
@@ -303,7 +200,6 @@ PAGINAS['precios'] = (
     f'''
 <p class="lead">One plan with everything included, no limits and no commission per redemption. What you charge at your venue is yours.</p>
 <p class="callout"><strong>Launch, free.</strong> While Klendar is starting, we may give businesses more free time: an empty map is no use to businesses or to people. We tell you the day it ends at least a month in advance, and remind you 7 days and 1 day before.</p>
-<p class="callout"><strong>Free until 31 March 2027</strong> (we remind you 7 days and 1 day before).</p>
 {tabla_planes('en')}
 <p class="note">Price per venue, VAT not included: €19.90 + 21% VAT comes to €24.08 a month.</p>
 <p>Council, association or NGO? <a href="/en/for-organisations">Free, for good</a>.</p>
@@ -776,42 +672,18 @@ PAGINAS['fuentes'] = (
 # Con el interruptor apagado (`PRECIOS` en functions/_lib/chrome.js; Iván,
 # 2026-11-11: hasta que la gestoría le aclare si tiene que darse de alta como
 # autónomo), ni el precio del plan, ni la cuota, ni el IVA, ni la prueba de
-# 30 días, ni el «gratis hasta…»: «¿Cuánto cuesta? Te lo explicamos en
-# persona», como el kit impreso (docs/kit de la app). «Sin comisión por canje»
-# y «sin permanencia» se quedan. /precios sigue existiendo (los enlaces
-# viejos, el kit y las condiciones para negocios la nombran), sin indexar.
+# 30 días, ni el «gratis hasta…» con fecha. Desde el 22-12-2026 (Iván) el
+# precio se cuenta así en toda la web: «Ahora, gratis» mientras Klendar arranca,
+# sin tarjeta; más adelante será de pago, avisando con al menos 30 días; lo que
+# costará, en persona. Nunca una fecha. «Sin comisión por canje» y «sin
+# permanencia» se quedan. /precios sigue existiendo (los enlaces viejos, el kit
+# y las condiciones para negocios la nombran), sin indexar. «Para negocios»
+# (negocios_pagina.py) ya se escribe así y no pasa por aquí.
 # Cada cambio tiene que encontrar su texto: si alguien lo reescribe arriba,
 # esto falla en vez de dejar un precio a la vista.
 ASUNTO_ES = 'Quiero%20saber%20lo%20que%20cuesta%20Klendar'
 ASUNTO_EN = 'What%20does%20Klendar%20cost'
 SIN_PRECIOS = {
-    'para-negocios': (
-        [  # español
-            ('Pruébalo gratis, sin comisiones por canje y sin permanencia.',
-             'Sin comisiones por canje y sin permanencia.'),
-            ('<p>Lo <strong>pruebas gratis</strong>: 30 días con todo al darte de alta, sin tarjeta. Después, un solo plan con todo incluido: 19,90 € + IVA al mes por local (24,08 € con IVA), sin límites, sin permanencia y sin comisión por canje. <a href="/precios">Ver precios</a>.</p>\n'
-             '<p class="callout"><strong>Gratis hasta el 31 de marzo de 2027</strong> (te avisamos 7 días y 1 día antes).</p>',
-             f'<p class="callout"><strong>Te lo explicamos en persona, sin compromiso</strong>: escríbenos a <a href="mailto:info@klendar.app?subject={ASUNTO_ES}">info@klendar.app</a> y lo vemos con tu caso. Sin permanencia y sin comisión por canje.</p>'),
-            # La calculadora (assets/calculadora.js) sin `data-plan` no dice lo que cuesta el plan.
-            ('<div class="calc" id="calc" data-plan="19.9">', '<div class="calc" id="calc">'),
-            ('; la cuota no cuenta.', '; lo que pagues no cuenta.'),
-            ('  <a class="pill ghost" href="/panel">Entrar al panel</a>\n'
-             '  <a class="pill ghost" href="/precios">Ver precios</a>',
-             '  <a class="pill ghost" href="/panel">Entrar al panel</a>'),
-        ],
-        [  # inglés
-            ('Try it free, no commission per redemption, no lock-in.',
-             'No commission per redemption and no lock-in.'),
-            ('<p>You <strong>try it free</strong>: 30 days with everything when you register, no card. After that, one plan with everything included: €19.90 + VAT a month per venue (€24.08 incl. VAT), with no limits, no lock-in and no commission per redemption. <a href="/en/pricing">See pricing</a>.</p>\n'
-             '<p class="callout"><strong>Free until 31 March 2027</strong> (we remind you 7 days and 1 day before).</p>',
-             f'<p class="callout"><strong>We\'ll explain it in person, with no obligation</strong>: email us at <a href="mailto:info@klendar.app?subject={ASUNTO_EN}">info@klendar.app</a> and we\'ll look at your case. No lock-in and no commission per redemption.</p>'),
-            # La calculadora (assets/calculadora.js) sin `data-plan` no dice lo que cuesta el plan.
-            ('<div class="calc" id="calc" data-plan="19.9">', '<div class="calc" id="calc">'),
-            ('  <a class="pill ghost" href="/panel">Go to the dashboard</a>\n'
-             '  <a class="pill ghost" href="/en/pricing">See pricing</a>',
-             '  <a class="pill ghost" href="/panel">Go to the dashboard</a>'),
-        ],
-    ),
     'sobre': (
         [('Con el plan de los negocios (<a href="/precios">precios</a>), y solo con eso.',
           'Con el plan que pagan los negocios, y solo con eso.')],
@@ -846,13 +718,14 @@ if not PRECIOS:
         PAGINAS[_slug] = tuple(_p)
     PAGINAS['precios'] = (
         'pricing',
-        '¿Cuánto cuesta?', 'What does it cost?',
-        'Te lo explicamos en persona, sin compromiso. Sin comisiones por canje y sin permanencia.',
-        "We'll explain it in person, with no obligation. No commission per redemption and no lock-in.",
+        'Ahora, gratis', 'Free for now',
+        'Mientras Klendar arranca, gratis para los negocios y sin tarjeta. Más adelante será de pago, avisando con al menos 30 días. Sin comisión por canje y sin permanencia.',
+        "While Klendar is getting started, it's free for businesses and needs no card. Later it will be paid, with at least 30 days' notice. No commission per redemption and no lock-in.",
         f'''
-<p class="lead">Te lo explicamos en persona, sin compromiso: escríbenos y lo vemos con tu caso.</p>
+<p class="lead"><strong>Mientras Klendar arranca, tener tu negocio en Klendar es gratis</strong> y no te pedimos tarjeta. Más adelante será de pago: te lo diremos con al menos 30 días de antelación, y lo que costará te lo contamos en persona, sin compromiso.</p>
 <p class="acciones" style="margin-top:18px"><a class="pill accent" href="mailto:info@klendar.app?subject={ASUNTO_ES}">Escríbenos</a> <a class="pill ghost" href="/para-negocios">Cómo funciona</a></p>
 <ul>
+  <li><strong>Sin tarjeta y sin sorpresas.</strong> No se cobra nada hasta que elijas cómo pagar; si entonces no te compensa, lo dejas.</li>
   <li><strong>Nunca cobramos por canje.</strong> Ni porcentaje ni euros por código: lo que cobras en tu local es tuyo entero.</li>
   <li><strong>Sin permanencia.</strong> Lo dejas cuando quieras, sin penalización.</li>
   <li><strong>Varios locales con un solo acceso.</strong> Cada local tiene su propia suscripción; publicar en varios a la vez va incluido.</li>
@@ -861,9 +734,10 @@ if not PRECIOS:
 <p class="note">Lo legal, en las <a href="/negocios">condiciones para negocios</a>.</p>
 ''',
         f'''
-<p class="lead">We'll explain it in person, with no obligation: email us and we'll look at your case.</p>
+<p class="lead"><strong>While Klendar is getting started, having your business on Klendar is free</strong> and we don't ask for a card. Later on it will be paid: we'll tell you at least 30 days in advance, and we'll explain what it will cost in person, with no obligation.</p>
 <p class="acciones" style="margin-top:18px"><a class="pill accent" href="mailto:info@klendar.app?subject={ASUNTO_EN}">Email us</a> <a class="pill ghost" href="/en/for-business">How it works</a></p>
 <ul>
+  <li><strong>No card, no surprises.</strong> Nothing is charged until you choose how to pay; if it isn't worth it for you then, you leave.</li>
   <li><strong>We never charge per redemption.</strong> No percentage, no euros per code: what you charge at your venue is yours.</li>
   <li><strong>No lock-in.</strong> Leave whenever you like, with no penalty.</li>
   <li><strong>Several venues, one login.</strong> Each venue has its own subscription; publishing to several at once is included.</li>
@@ -874,23 +748,44 @@ if not PRECIOS:
     )
 
 
-# El título de la pestaña de las que dicen «Klendar» en el h1 (formato de la
-# web, «Página · Klendar», sin repetir la marca; también va en og:title).
+# El título de la pestaña cuando no es «<h1> · Klendar»: las que dicen
+# «Klendar» en el h1 (formato de la web, «Página · Klendar», sin repetir la
+# marca) y /precios, cuyo h1 es «Ahora, gratis». También va en og:title.
 PESTANAS = {
-    'para-negocios': ('Para negocios · Klendar', 'For businesses · Klendar'),
+    'precios': ('Precios · Klendar', 'Pricing · Klendar'),
     'para-entidades': ('Para ayuntamientos y asociaciones · Klendar', 'For councils and associations · Klendar'),
     'sobre': ('Sobre nosotros · Klendar', 'About us · Klendar'),
 }
 
 
 if __name__ == '__main__':
+    # Con los precios encendidos, /precios y la portada volverían a enseñar la
+    # cuota y la prueba de 30 días, que ya no se cuentan así (Iván, 22-12-2026:
+    # «Ahora, gratis», sin fechas): mejor no generar nada a medias.
+    if PRECIOS:
+        raise SystemExit('PRECIOS está encendido (functions/_lib/chrome.js), pero desde el 22-12-2026 el precio se cuenta '
+                         'como «Ahora, gratis», sin fecha, cuota ni prueba de 30 días: rehaz los textos con precio de '
+                         'build_pages.py, build_site.py, paginas_idiomas.py y portada_idiomas.py antes de encenderlo.')
+    # «Para negocios» (la página de los QR del kit): en los 8 idiomas, de negocios_pagina.py.
+    import negocios_pagina as NP
+    for l in ['es', 'en'] + list(NUEVOS):
+        path = '/para-negocios' if l == 'es' else de_ingles('/en/for-business', l)
+        t = NP.TEXTOS[l]
+        cuerpo = NP.cuerpo(l)
+        if l != 'es':
+            cuerpo = relocaliza(cuerpo, l)
+        os.makedirs(os.path.dirname(path[1:]) or '.', exist_ok=True)
+        io.open(f'{path[1:]}.html', 'w', encoding='utf-8', newline='\n').write(
+            head(T[l], path, t['pestana'], t['desc'], extra=NP.CSS) + cuerpo + footer(T[l]))
+    print('ok para-negocios ·', ', '.join(['en'] + list(NUEVOS)))
+
     for es_slug, (en_slug, t_es, t_en, d_es, d_en, b_es, b_en) in PAGINAS.items():
         for lang, slug, title, desc, body in (
             ('es', es_slug, t_es, d_es, b_es),
             ('en', 'en/' + en_slug, t_en, d_en, b_en),
         ):
             path = '/' + slug
-            # /precios sin precios: solo «te lo explicamos en persona», sin indexar.
+            # /precios sin precios: «Ahora, gratis» y lo demás en persona, sin indexar.
             noindex = '<meta name="robots" content="noindex">' if es_slug == 'precios' and not PRECIOS else ''
             io.open(slug + '.html', 'w', encoding='utf-8', newline='\n').write(
                 doc_page(T[lang], path, title, desc, body,
@@ -929,7 +824,7 @@ if __name__ == '__main__':
             noindex = '<meta name="robots" content="noindex">' if es_slug == 'precios' and not PRECIOS else ''
             io.open(f'{path[1:]}.html', 'w', encoding='utf-8', newline='\n').write(
                 doc_page(T[l], path, title, desc, body, pestana=tab, extra=noindex))
-        print('ok', l, len(PAGINAS), 'páginas')
+        print('ok', l, len(PAGINAS) + 1, 'páginas')
 
     # El centro de ayuda para la app (la descarga y la guarda; lleva una
     # copia dentro: `python tool/sync_help.py` en el repo de la app).
