@@ -48,10 +48,10 @@ const PAGINAS = [
     /Maps\s+Maps, addresses and walking routes come from Mapbox, with data © OpenStreetMap contributors \(ODbL licence\)/,
   ], [/football-data/i]],
   ['/para-negocios', [
-    /en la app el orden de serie es «Recomendado» \(el tiempo de hoy, lo más nuevo y los gustos de cada persona\) y cada uno puede cambiarlo en los filtros/,
+    /De serie, el orden es «Recomendado» \(lo más nuevo, el tiempo de hoy y los gustos de cada persona\) y cada uno puede cambiarlo/,
   ], [/el orden lo elige la persona/]],
   ['/en/for-business', [
-    /in the app the default order is “Recommended” \(today's weather, what's newest and each person's interests\)/,
+    /By default the order is “Recommended” \(what’s newest, today’s weather and each person’s interests\)/,
   ], [/the order is chosen by the person/]],
 ];
 

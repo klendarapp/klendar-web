@@ -116,16 +116,18 @@ const PAGINAS = [
       /Neither the fee nor the number of publications affects the order\./,
     ], [...YA_NO_EN, /What “featured” means/, /beyond that/], []],
   ], [
-    ['/precios', 'Te lo explicamos en persona', PRECIOS_APAGADO.es, [...YA_NO_ES, ...NUNCA_PRECIO, /Qué es un «destacado»/], []],
-    ['/en/pricing', "We'll explain it in person", PRECIOS_APAGADO.en, [...YA_NO_EN, ...NUNCA_PRECIO, /What “featured” means/], []],
+    ['/precios', 'Ahora, gratis', PRECIOS_APAGADO.es, [...YA_NO_ES, ...NUNCA_PRECIO, /Qué es un «destacado»/], []],
+    ['/en/pricing', 'Free for now', PRECIOS_APAGADO.en, [...YA_NO_EN, ...NUNCA_PRECIO, /What “featured” means/], []],
   ]),
-  ['/para-negocios', 'Lo que no hacemos', [
-    // «la cuota» solo con los precios a la vista; si no, «lo que pagues».
-    segunPrecios(/la cuota no cuenta\. Hoy no se vende destacar publicaciones; si algún día se puede, se dirá en cada una\./,
-      /lo que pagues no cuenta\. Hoy no se vende destacar publicaciones; si algún día se puede, se dirá en cada una\./),
+  // La landing nueva (22-12-2026) lo dice en «¿Quién sale antes en la app?»;
+  // lo de «si algún día se puede, se dirá en cada una» sigue en /preguntas,
+  // /sobre y las condiciones.
+  ['/para-negocios', '¿Quién sale antes en la app?', [
+    /Nadie puede pagar por salir antes\. De serie, el orden es «Recomendado»/,
+    /Lo que pagas no cuenta\./,
   ], YA_NO_ES, []],
-  ['/en/for-business', "What we don't do", [
-    /your plan doesn't count\. Featuring publications isn't sold today; if it ever is, each one will say so\./,
+  ['/en/for-business', 'Nobody can pay to appear first', [
+    /Nobody can pay to appear first\. By default the order is “Recommended”/,
   ], YA_NO_EN, []],
   ['/sobre', 'Lo que no vamos a hacer', [
     /no hay publicidad de terceros\. Hoy nadie puede pagar por salir antes\./,

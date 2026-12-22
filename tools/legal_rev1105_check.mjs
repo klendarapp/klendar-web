@@ -46,12 +46,13 @@ const PAGINAS = [
   ['/', '', [
     // Con los precios apagados (PRECIOS, 11-11), sin «gratis hasta…».
     segunPrecios(/Sin comisiones por venta\. Gratis hasta el 31 de marzo de 2027\./,
-      /Sin comisiones por venta y sin permanencia\./),
+      // Desde el 22-12-2026, «Ahora es gratis» (sin fecha).
+      /Ahora es gratis, sin comisiones por venta y sin permanencia\./),
     /¿En qué ciudades está\?\s*Klendar funciona en toda España\. Si en la tuya/,
   ], [/primeras semanas/, /Empezamos ciudad a ciudad/, /provincia de Málaga, gratis/], []],
   ['/en', '', [
     segunPrecios(/No sales commission\. Free until 31 March 2027\./,
-      /No sales commission and no lock-in\./),
+      /Free for now, with no sales commission and no lock-in\./),
     /Which cities\?\s*Klendar works all over Spain\. If yours/,
   ], [/first weeks/, /starting city by city/, /province of Málaga, free/], []],
   ['/para-negocios', '', segunPrecios([MALAGA_ES], []), segunPrecios([], NUNCA_PRECIO), []],
