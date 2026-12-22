@@ -29,7 +29,7 @@ TEL = '+34 672 92 45 87'
 DIGITOS = re.sub(r'\D', '', TEL)
 CORREO = 'info@klendar.app'
 DOSSIER = '/assets/kit/klendar-dossier-negocios.pdf'
-CSS = '<link rel="stylesheet" href="/assets/negocios.css?v=20261222">'
+CSS = '<link rel="stylesheet" href="/assets/negocios.css?v=20261222d">'
 
 IDIOMAS = ('es', 'en', 'ca', 'gl', 'eu', 'fr', 'de', 'it')
 
@@ -833,7 +833,7 @@ def cuerpo(l):
 <section aria-labelledby="neg-ideas">
   <h2 id="neg-ideas">{t['ideas_h2']}</h2>
   <p class="neg-sub">{t['ideas_sub']}</p>
-  <div class="neg-ideas">
+  <div class="neg-ideas" tabindex="0" role="region" aria-labelledby="neg-ideas">
 {gremios}  </div>
   <p class="neg-desliza">{t['desliza']}</p>
 </section>

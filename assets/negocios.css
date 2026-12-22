@@ -9,6 +9,9 @@
 .neg .neg-sub { color: var(--ink-2); font-size: 17px; margin: 0 0 22px; max-width: 620px; }
 .neg section:not(.neg-portada):not(.neg-final) { margin-top: 56px; padding: 0; }
 .neg .neg-final { margin-top: 56px; }
+/* Palabras largas (alemán, euskera) a 320 px: se parten antes que salirse. */
+.neg h1, .neg h2, .neg h3, .neg b, .neg summary { overflow-wrap: break-word; hyphens: auto; }
+.neg-portada > div, .neg-paso > div, .neg-cifra, .neg-mas > div { min-width: 0; }
 .neg-botones { display: flex; flex-wrap: wrap; gap: 10px; }
 .neg-botones .pill { min-height: 52px; padding: 14px 22px; font-size: 16px; }
 .neg-dos { display: flex; gap: 10px; }
@@ -16,13 +19,13 @@
 .neg-datos { margin: 18px 0 0 !important; font-size: 16px; }
 .neg-datos a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 420px) { .neg-botones > .pill.accent { flex: 1 1 100%; justify-content: center; }
-  .neg-dos { flex: 1 1 100%; } .neg-dos .pill { flex: 1; justify-content: center; } }
+  .neg-dos { flex: 1 1 100%; flex-wrap: wrap; } .neg-dos .pill { flex: 1 1 auto; justify-content: center; } }
 
 /* La portada: un bloque de tinta, como el frente del flyer. */
 .neg-portada { margin-top: 12px; background: var(--neg-tinta); color: #fff; border-radius: var(--radius);
   padding: 32px 22px 0; display: grid; gap: 28px; overflow: hidden; border: 1px solid var(--neg-borde); }
 .neg-etiqueta { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--neg-gris); margin: 0 0 14px; }
-.neg-portada h1 { font-family: var(--display); font-size: clamp(36px, 10vw, 62px); line-height: 1; letter-spacing: -.045em; margin: 0 0 16px; color: #fff; }
+.neg-portada h1 { font-family: var(--display); font-size: clamp(32px, 10vw, 62px); line-height: 1; letter-spacing: -.045em; margin: 0 0 16px; color: #fff; }
 .neg-portada .neg-lead { font-size: 18px; line-height: 1.45; color: #D6D6D6; margin: 0 0 24px; max-width: 520px; }
 .neg-portada .neg-lead strong { color: #fff; }
 .neg-portada .pill.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
@@ -39,7 +42,7 @@
 
 /* Tres pasos, cada uno con su pantalla. */
 .neg-pasos { display: grid; gap: 22px; counter-reset: paso; padding: 0; margin: 0; list-style: none; }
-.neg-paso { display: grid; grid-template-columns: 1fr 112px; gap: 16px; align-items: center; }
+.neg-paso { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 16px; align-items: center; }
 .neg-paso h3 { font-family: var(--display); font-size: 22px; letter-spacing: -.02em; margin: 0 0 6px; display: flex; align-items: center; gap: 12px; }
 .neg-paso h3::before { counter-increment: paso; content: counter(paso); flex: none; width: 34px; height: 34px; border-radius: 50%;
   background: var(--ink); color: var(--surface); display: grid; place-items: center; font-size: 16px; }
@@ -50,6 +53,7 @@
 /* Ideas por gremio: tarjetas que se deslizan de lado. */
 .neg-ideas { display: grid; grid-auto-flow: column; grid-auto-columns: min(84%, 330px); gap: 12px; overflow-x: auto;
   scroll-snap-type: x mandatory; padding: 2px 16px 12px; margin: 0 -16px; scrollbar-width: none; }
+.neg-ideas:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 22px; }
 .neg-ideas::-webkit-scrollbar { display: none; }
 .neg-gremio { scroll-snap-align: start; background: var(--neg-tinta); color: #fff; border-radius: 22px; padding: 20px; border: 1px solid var(--neg-borde); }
 .neg-gremio .neg-etiqueta { margin-bottom: 8px; }
@@ -63,7 +67,8 @@
 .neg-mas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .neg-mas div { background: var(--elevated); border: 1px solid var(--glass-border); border-radius: 18px; padding: 14px 16px; }
 .neg-mas b { display: block; font-size: 15px; margin-bottom: 2px; }
-.neg-mas span { font-size: 14px; color: var(--ink-2); line-height: 1.35; display: block; }
+.neg-mas span { font-size: 14px; color: var(--ink-2); line-height: 1.35; display: block; overflow-wrap: break-word; hyphens: auto; }
+@media (max-width: 360px) { .neg-mas { grid-template-columns: 1fr; } }
 .neg-enlace { margin: 14px 0 0; font-size: 15px; }
 .neg-enlace a { text-decoration: underline; text-underline-offset: 2px; }
 
