@@ -17,7 +17,8 @@
  *   (`admin_city_waitlist`) con «Activar ciudad…» y «Avisar ahora» (los dos
  *   avisan a gente: no tienen vuelta atrás, se confirman), el «Gratis de
  *   lanzamiento»: arriba, «Gratis para todos» (migración 20261289000000 de
- *   la app: una fecha para todos los negocios, estén donde estén); debajo,
+ *   la app: una fecha para todos los negocios, estén donde estén; desde la
+ *   20261299804600, también «sin fecha de fin»); debajo,
  *   por provincia (20261260100003: las provincias con el gratis puesto o con
  *   negocios, «Sin provincia» y un selector para encender cualquier otra) y
  *   las ciudades de Klendar con Encender / Apagar.
@@ -47,6 +48,8 @@ const CR_ERR = {
   invalid_zone: () => bi('Esa zona no vale.', "That area isn't valid."),
   free_end_too_soon: () => bi('Para adelantar el fin del «Gratis de lanzamiento» hace falta un mes de aviso: la fecha, como pronto dentro de 30 días. Alargarlo se puede siempre.', 'Bringing the end of “Free launch” forward needs a month’s notice: the date must be at least 30 days away. Extending it is always possible.'),
   launch_free_until_past: () => bi('La fecha, como pronto mañana.', 'The date must be tomorrow at the earliest.'),
+  // Base sin la migración 20261299804600 (la función de «Sin fecha de fin» no existe).
+  admin_set_launch_free_all_open: () => bi('Falta la migración 20261299804600 de la app en esta base: hasta entonces, solo con fecha.', 'This database is missing app migration 20261299804600: until then, only with a date.'),
   invalid_province: () => bi('Esa provincia no existe.', "That province doesn't exist."),
   stripe_managed: () => bi('Uno de los negocios ya paga con tarjeta: cancélalo antes en Stripe.', 'One of the businesses already pays by card: cancel it in Stripe first.'),
 };
@@ -60,7 +63,7 @@ const crGratisReglaAlta = (en = false) => (en
 const crNegocios = (n) => bi(Number(n) === 1 ? '1 negocio' : `${fmtNum(n || 0)} negocios`, Number(n) === 1 ? '1 business' : `${fmtNum(n || 0)} businesses`);
 /** La fila de una provincia: «Málaga · gratis hasta el 31 mar 2027 · 12
  * negocios · 0 en prueba», y debajo lo que conviene saber. */
-function crGratisProvincia(p) {
+function crGratisProvincia(p, abierto = false) {
   const cuentas = `${crNegocios(p.businesses)} · ${bi(`${fmtNum(p.trials || 0)} en prueba`, `${fmtNum(p.trials || 0)} on trial`)}`;
   const notas = [esc(p.region_name || '')];
   let estado;
@@ -74,8 +77,9 @@ function crGratisProvincia(p) {
     notas.push(esc(bi(`${fmtNum(p.free_launch || 0)} con el gratis hasta esa fecha`, `${fmtNum(p.free_launch || 0)} free until that date`)));
     if (!p.signups_free) notas.push(esc(bi('las altas nuevas ya van a la prueba (queda menos de un mes)', 'new sign-ups already get the trial (less than a month left)')));
   } else {
-    estado = bi('altas con prueba', 'sign-ups on trial');
+    estado = abierto ? bi('altas gratis sin fecha (para todos)', 'sign-ups free with no end date (everyone)') : bi('altas con prueba', 'sign-ups on trial');
   }
+  if (abierto && p.launch_free_until) notas.push(esc(bi('mientras «para todos» no tenga fecha, manda el sin fecha', 'while “everyone” has no end date, no end date wins')));
   if (Number(p.free_open) > 0) notas.push(esc(bi(`${fmtNum(p.free_open)} gratis sin fecha`, `${fmtNum(p.free_open)} free with no end date`)));
   return `<span><b>${esc(p.name)}</b> · ${esc(estado)} · ${esc(cuentas)}</span><span class="sub">${notas.filter(Boolean).join(' · ')}</span>`;
 }
@@ -449,6 +453,11 @@ PAGES.crecer = async (v) => {
   // `all_until` y el bloque lo dice en vez de enseñar botones que fallarían.
   const CON_TODOS = Object.prototype.hasOwnProperty.call(G, 'all_until');
   const TODOS = G.all_until || null;
+  // «Sin fecha de fin» (20261299804600): sin la migración, la lista no trae
+  // `all_open` y no se ofrece (lo dice).
+  const CON_ABIERTO = Object.prototype.hasOwnProperty.call(G, 'all_open');
+  const ABIERTO = G.all_open === true;
+  const SIN_FECHA_N = Number(G.launch_open) || 0;
   // Para el selector: las provincias que no están ya en la lista.
   const OTRAS = (G.all || []).filter((x) => !P.some((p) => p.code === x.code));
   v.innerHTML = `
@@ -505,7 +514,9 @@ PAGES.crecer = async (v) => {
   // prueba); se arreglan en su ficha con «Cambiar plan…».
   const sinProvincia = Number(SIN.businesses) > 0
     ? `<div class="cr-sinprov"><p style="margin:12px 0 4px"><b>${esc(bi('Sin provincia', 'No province'))}</b> · ${esc(crNegocios(SIN.businesses))} · ${esc(bi(`${fmtNum(SIN.trials || 0)} en prueba`, `${fmtNum(SIN.trials || 0)} on trial`))}</p>
-       <p class="muted small" style="margin:0 0 6px">${esc(TODOS
+       <p class="muted small" style="margin:0 0 6px">${esc(ABIERTO
+         ? bi('Ni código postal en la dirección ni un punto dentro de España. Con el «Gratis para todos» sin fecha, también entran gratis, sin fecha.', 'No postcode in the address and no point inside Spain. With “Free for everyone” with no end date, they are also free, with no end date.')
+         : TODOS
          ? bi('Ni código postal en la dirección ni un punto dentro de España. Con el «Gratis para todos» puesto, también entran gratis hasta esa fecha.', 'No postcode in the address and no point inside Spain. With “Free for everyone” on, they are also free until that date.')
          : bi('Ni código postal en la dirección ni un punto dentro de España: entran en la prueba de 30 días. Si alguno debería tener el gratis, ábrelo y usa «Cambiar plan…».', 'No postcode in the address and no point inside Spain: they get the 30-day trial. If one should be free, open it and use “Change plan…”.'))}</p>
        <ul class="cr-lista">${(SIN.list || []).map((b) => `<li><span><a class="link" href="/negocios/${esc(b.id)}">${esc(b.name)}</a>${b.city ? `<span class="sub">${esc(b.city)}</span>` : ''}</span></li>`).join('')}</ul></div>`
@@ -514,34 +525,55 @@ PAGES.crecer = async (v) => {
     ? `<button type="button" class="btn sm" data-gratis-fecha="${i}">${esc(bi('Cambiar la fecha…', 'Change the date…'))}</button><button type="button" class="btn sm" data-gratis-quita="${i}">${esc(bi('Quitar el gratis…', 'Stop free sign-ups…'))}</button>`
     : `<button type="button" class="btn sm" data-gratis="${i}">${esc(bi('Gratis de lanzamiento…', 'Free launch…'))}</button>`}</div>`;
   $('#crProvincias').innerHTML = (P.length
-    ? `<ul class="cr-lista cr-prov">${P.map((p, i) => `<li><span>${crGratisProvincia(p)}</span>${accionesGratis(p, i)}</li>`).join('')}</ul>`
+    ? `<ul class="cr-lista cr-prov">${P.map((p, i) => `<li><span>${crGratisProvincia(p, ABIERTO)}</span>${accionesGratis(p, i)}</li>`).join('')}</ul>`
     : `<p class="muted">${esc(bi('Ninguna provincia tiene el gratis puesto ni negocios todavía.', 'No province has free launch on or any businesses yet.'))}</p>`) + sinProvincia;
 
   // «Gratis de lanzamiento para todos» (20261289000000 de la app): una fecha
-  // para todos los negocios, estén donde estén (también fuera de España).
+  // para todos los negocios, estén donde estén (también fuera de España); o,
+  // desde la 20261299804600, sin fecha de fin (lo que dicen las condiciones:
+  // «Mientras no tenga fecha de fin, no termina»).
+  const enMarcha = TODOS && TODOS >= KZ.hoy('Europe/Madrid');
+  const estadoTodos = ABIERTO
+    ? `<b>${esc(bi('Gratis para todos, sin fecha de fin', 'Free for everyone, with no end date'))}</b>`
+    : TODOS
+      ? `<b>${esc(bi(`Gratis hasta el ${crDiaLargo(TODOS)}`, `Free until ${crDiaLargo(TODOS)}`))}</b>${enMarcha ? '' : ` · ${esc(bi('ya terminó', 'already ended'))}`}`
+      : `<b>${esc(bi('Sin gratis para todos', 'No free launch for everyone'))}</b> · ${esc(bi('cada provincia, con lo suyo (abajo)', 'each province on its own (below)'))}`;
+  const quedanSin = !ABIERTO && SIN_FECHA_N > 0
+    ? `<p class="muted small" style="margin:0 0 6px">${esc(bi(`${crNegocios(SIN_FECHA_N)} siguen con el gratis sin fecha: lo conservan hasta que pongas una fecha para todos (con un mes de aviso).`,
+      `${crNegocios(SIN_FECHA_N)} still have it with no end date: they keep it until you set a date for everyone (with a month’s notice).`))}</p>`
+    : '';
   $('#crTodos').innerHTML = !CON_TODOS
     ? `<p class="muted">${esc(bi('Falta la migración 20261289000000 de la app en esta base: hasta entonces, solo por provincia (abajo).', 'This database is missing app migration 20261289000000: until then, by province only (below).'))}</p>`
-    : `<p style="margin:0 0 6px">${TODOS
-      ? `<b>${esc(bi(`Gratis hasta el ${crDiaLargo(TODOS)}`, `Free until ${crDiaLargo(TODOS)}`))}</b>${TODOS < KZ.hoy('Europe/Madrid') ? ` · ${esc(bi('ya terminó', 'already ended'))}` : ''}`
-      : `<b>${esc(bi('Sin gratis para todos', 'No free launch for everyone'))}</b> · ${esc(bi('cada provincia, con lo suyo (abajo)', 'each province on its own (below)'))}`}</p>
-       <p class="muted small" style="margin:0 0 8px">${esc(bi(
-        `Todos los negocios que se den de alta, estén donde estén (también fuera de España), entran gratis hasta ese día en vez de la prueba de 30 días; las pruebas que acaben antes pasan también a gratis. Si su provincia tiene una fecha más tardía, la suya. ${crGratisReglaAlta()} Para volver a limitarlo por provincias: quítalo aquí y deja o pon la fecha en las provincias que quieras.`,
-        `Every business that signs up, wherever it is (also outside Spain), is free until that day instead of getting the 30-day trial; trials ending earlier also become free. If its province has a later date, that one. ${crGratisReglaAlta(true)} To limit it by province again: switch it off here and keep or set the date in the provinces you want.`))}</p>
-       <div class="cr-acciones">${TODOS
-        ? `<button type="button" class="btn sm" id="crTodosFecha">${esc(bi('Cambiar la fecha…', 'Change the date…'))}</button><button type="button" class="btn sm" id="crTodosQuita">${esc(bi('Quitar el gratis para todos…', 'Stop free for everyone…'))}</button>`
-        : `<button type="button" class="btn sm" id="crTodosFecha">${esc(bi('Gratis para todos…', 'Free for everyone…'))}</button>`}</div>`;
+    : `<p style="margin:0 0 6px">${estadoTodos}</p>${quedanSin}
+       <p class="muted small" style="margin:0 0 8px">${esc(ABIERTO
+        ? bi(`Todos los negocios que se den de alta, estén donde estén (también fuera de España), entran gratis sin fecha de fin en vez de la prueba de 30 días, y nadie recibe avisos de fin ni se bloquea. Tampoco se enseña ninguna fecha (ni en la app ni en el panel). Para empezar a cobrar: «Poner fecha de fin…», como pronto dentro de 30 días; entonces todos los que lo tienen sin fecha pasan a esa fecha y reciben los avisos de siempre.`,
+          `Every business that signs up, wherever it is (also outside Spain), is free with no end date instead of getting the 30-day trial, and nobody gets end-of-period notices or is blocked. No date is shown anywhere (app or dashboard). To start charging: “Set an end date…”, 30 days away at the earliest; then everyone who has it with no end date moves to that date and gets the usual notices.`)
+        : bi(`Todos los negocios que se den de alta, estén donde estén (también fuera de España), entran gratis hasta ese día en vez de la prueba de 30 días; las pruebas que acaben antes pasan también a gratis. Si su provincia tiene una fecha más tardía, la suya. ${crGratisReglaAlta()} Para volver a limitarlo por provincias: quítalo aquí y deja o pon la fecha en las provincias que quieras.`,
+          `Every business that signs up, wherever it is (also outside Spain), is free until that day instead of getting the 30-day trial; trials ending earlier also become free. If its province has a later date, that one. ${crGratisReglaAlta(true)} To limit it by province again: switch it off here and keep or set the date in the provinces you want.`))}</p>
+       ${CON_ABIERTO ? '' : `<p class="muted small" style="margin:0 0 8px">${esc(bi('«Sin fecha de fin» necesita la migración 20261299804600 de la app en esta base.', '“No end date” needs app migration 20261299804600 in this database.'))}</p>`}
+       <div class="cr-acciones">${ABIERTO
+        ? `<button type="button" class="btn sm" id="crTodosFecha">${esc(bi('Poner fecha de fin…', 'Set an end date…'))}</button><button type="button" class="btn sm" id="crTodosQuita">${esc(bi('Quitar el gratis para todos…', 'Stop free for everyone…'))}</button>`
+        : TODOS
+          ? `<button type="button" class="btn sm" id="crTodosFecha">${esc(bi('Cambiar la fecha…', 'Change the date…'))}</button>${CON_ABIERTO ? `<button type="button" class="btn sm" id="crTodosSin">${esc(bi('Sin fecha de fin…', 'No end date…'))}</button>` : ''}<button type="button" class="btn sm" id="crTodosQuita">${esc(bi('Quitar el gratis para todos…', 'Stop free for everyone…'))}</button>`
+          : `${CON_ABIERTO ? `<button type="button" class="btn sm" id="crTodosSin">${esc(bi('Gratis para todos, sin fecha…', 'Free for everyone, no end date…'))}</button>` : ''}<button type="button" class="btn sm" id="crTodosFecha">${esc(bi('Gratis para todos hasta una fecha…', 'Free for everyone until a date…'))}</button>`}</div>`;
   const todosFecha = $('#crTodosFecha', v);
   if (todosFecha) {
     todosFecha.onclick = () => esperando(todosFecha, async () => {
-      const manana = KZ.hoy('Europe/Madrid', 1);
+      // Ponérsela a quien lo tiene sin fecha es adelantar el fin: un mes de aviso.
+      const desdeSin = ABIERTO || SIN_FECHA_N > 0;
+      const minimo = KZ.hoy('Europe/Madrid', desdeSin ? 30 : 1);
       const r = await modal({
-        title: TODOS ? bi('Cambiar la fecha para todos', 'Change the date for everyone') : bi('Gratis de lanzamiento para todos', 'Free launch for everyone'),
-        intro: esc(bi(`Para todos los negocios, estén donde estén. Las pruebas sin tarjeta que acaben antes de la fecha y los que tienen la fecha de antes pasan a gratis hasta ese día. Alargar se puede siempre; adelantarla, solo con un mes de aviso (como pronto dentro de 30 días). ${crGratisReglaAlta()}`,
-          `For every business, wherever it is. Trials without a card that end before the date, and those on the previous date, become free until that day. Extending is always possible; bringing it forward only with a month’s notice (30 days away at the earliest). ${crGratisReglaAlta(true)}`)),
+        title: ABIERTO ? bi('Poner fecha de fin para todos', 'Set an end date for everyone')
+          : TODOS ? bi('Cambiar la fecha para todos', 'Change the date for everyone') : bi('Gratis de lanzamiento para todos', 'Free launch for everyone'),
+        intro: esc(desdeSin
+          ? bi(`Para todos los negocios, estén donde estén. Los que lo tienen sin fecha${SIN_FECHA_N ? ` (${crNegocios(SIN_FECHA_N)})` : ''} pasan a esta fecha (o a la de su provincia, si es más tardía), y las pruebas sin tarjeta que acaben antes, también. Es poner fin a lo que no lo tenía: como pronto dentro de 30 días (un mes de aviso, como dicen las condiciones). ${crGratisReglaAlta()}`,
+            `For every business, wherever it is. Those who have it with no end date${SIN_FECHA_N ? ` (${crNegocios(SIN_FECHA_N)})` : ''} move to this date (or their province’s, if later), and so do trials without a card that end earlier. It puts an end to something that had none: 30 days away at the earliest (a month’s notice, as the terms say). ${crGratisReglaAlta(true)}`)
+          : bi(`Para todos los negocios, estén donde estén. Las pruebas sin tarjeta que acaben antes de la fecha y los que tienen la fecha de antes pasan a gratis hasta ese día. Alargar se puede siempre; adelantarla, solo con un mes de aviso (como pronto dentro de 30 días). ${crGratisReglaAlta()}`,
+            `For every business, wherever it is. Trials without a card that end before the date, and those on the previous date, become free until that day. Extending is always possible; bringing it forward only with a month’s notice (30 days away at the earliest). ${crGratisReglaAlta(true)}`)),
         warn: esc(bi('Un mes antes del fin, cada negocio recibe una notificación y un correo, y otra vez 7 días y 1 día antes. Después, para seguir, el plan tiene que estar al día.',
           'A month before the end, each business gets a notification and an email, and again 7 days and 1 day before. After that, the plan has to be paid to keep going.')),
-        fields: [{ name: 'until', label: bi('Gratis hasta el (incluido)', 'Free until (inclusive)'), type: 'date', value: TODOS && TODOS >= manana ? TODOS : '', min: manana, required: true }],
-        submit: TODOS ? bi('Cambiar la fecha', 'Change the date') : bi('Encender', 'Switch on'),
+        fields: [{ name: 'until', label: bi('Gratis hasta el (incluido)', 'Free until (inclusive)'), type: 'date', value: TODOS && TODOS >= minimo ? TODOS : '', min: minimo, required: true }],
+        submit: ABIERTO ? bi('Poner la fecha', 'Set the date') : TODOS ? bi('Cambiar la fecha', 'Change the date') : bi('Encender', 'Switch on'),
       });
       if (!r) return;
       try {
@@ -552,13 +584,31 @@ PAGES.crecer = async (v) => {
       } catch (e) { toast(crError(e), true); }
     });
   }
+  const todosSin = $('#crTodosSin', v);
+  if (todosSin) {
+    todosSin.onclick = () => esperando(todosSin, async () => {
+      if (!await confirmDlg(bi('¿Gratis para todos, sin fecha de fin?', 'Free for everyone, with no end date?'), esc(TODOS
+        ? bi(`Los que lo tienen hasta el ${crDiaLargo(TODOS)} (y los de la fecha de su provincia) pasan a sin fecha, y las pruebas sin tarjeta, a gratis sin fecha. Las altas nuevas, gratis sin fecha. Nadie recibe avisos de fin ni se bloquea, y no se enseña ninguna fecha. Los avisos del fin que ya hayan salido no se pueden retirar.`,
+          `Those who have it until ${crDiaLargo(TODOS)} (and those on their province’s date) move to no end date, and trials without a card become free with no end date. New sign-ups, free with no end date. Nobody gets end-of-period notices or is blocked, and no date is shown. End notices already sent can’t be withdrawn.`)
+        : bi('Todos los negocios, estén donde estén, entran gratis sin fecha de fin; las pruebas sin tarjeta (también las ya acabadas) pasan a gratis sin fecha, y los que tienen el gratis de lanzamiento con fecha, a sin fecha. Nadie recibe avisos de fin ni se bloquea. Los regalos a mano («Cambiar plan…») y lo pagado no se tocan.',
+          'Every business, wherever it is, is free with no end date; trials without a card (also ended ones) become free with no end date, and those with the free launch period until a date move to no end date. Nobody gets end-of-period notices or is blocked. Manual gifts (“Change plan…”) and paid plans are not touched.')),
+      { submit: bi('Sin fecha de fin', 'No end date') })) return;
+      try {
+        const x = await rpc('admin_set_launch_free_all_open');
+        toast(bi(`Hecho: gratis para todos, sin fecha de fin. Cambiados ahora: ${fmtNum(x?.businesses || 0)}.`,
+          `Done: free for everyone, with no end date. Changed now: ${fmtNum(x?.businesses || 0)}.`));
+        route();
+      } catch (e) { toast(faltaFirma(e) ? CR_ERR.admin_set_launch_free_all_open() : crError(e), true); }
+    });
+  }
   const todosQuita = $('#crTodosQuita', v);
   if (todosQuita) {
     todosQuita.onclick = () => esperando(todosQuita, async () => {
-      const hasta = crDiaLargo(TODOS);
-      if (!await confirmDlg(bi('¿Quitar el gratis para todos?', 'Stop free for everyone?'), esc(
-        bi(`Las altas nuevas vuelven a la prueba de 30 días, salvo en las provincias que tengan su fecha (abajo). Los negocios que ya tienen el gratis lo conservan hasta el ${hasta}.`,
-          `New sign-ups go back to the 30-day trial, except in provinces with their own date (below). Businesses that already have it keep it until ${hasta}.`)),
+      if (!await confirmDlg(bi('¿Quitar el gratis para todos?', 'Stop free for everyone?'), esc(ABIERTO
+        ? bi('Las altas nuevas vuelven a la prueba de 30 días, salvo en las provincias que tengan su fecha (abajo). Los negocios que ya lo tienen lo conservan sin fecha, hasta que pongas una fecha para todos (con un mes de aviso).',
+          'New sign-ups go back to the 30-day trial, except in provinces with their own date (below). Businesses that already have it keep it with no end date, until you set a date for everyone (with a month’s notice).')
+        : bi(`Las altas nuevas vuelven a la prueba de 30 días, salvo en las provincias que tengan su fecha (abajo). Los negocios que ya tienen el gratis lo conservan hasta el ${crDiaLargo(TODOS)}.`,
+          `New sign-ups go back to the 30-day trial, except in provinces with their own date (below). Businesses that already have it keep it until ${crDiaLargo(TODOS)}.`)),
       { submit: bi('Quitar', 'Stop') })) return;
       try {
         await rpc('admin_set_launch_free_all', { p_until: null });

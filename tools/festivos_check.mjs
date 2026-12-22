@@ -18,6 +18,10 @@
 //     gratis…» (`admin_set_province_launch_free`).
 //  5. «Gratis de lanzamiento para todos» (20261289000000): la fecha de todos,
 //     cambiarla y quitarla (`admin_set_launch_free_all`); sin la migración, lo dice.
+//  6. «Sin fecha de fin» (20261299804600): el bloque «Gratis para todos, sin
+//     fecha de fin», encenderlo (`admin_set_launch_free_all_open`), «Poner
+//     fecha de fin…» con 30 días como pronto, quitarlo, los que se quedan sin
+//     fecha; con la base de antes, no se ofrece (y si falta la función, lo dice).
 //
 // Chromium y WebKit, móvil y escritorio. Capturas en OUT.
 //
@@ -101,6 +105,8 @@ function supabaseFalso(estado) {
       const fn = p.slice('/rest/v1/rpc/'.length);
       estado.llamadas.push([fn, body]);
       const r = estado.rpc[fn];
+      // Un error de PostgREST: { __error: {...}, __status }.
+      if (r && r.__error) return json(r.__error, r.__status || 400);
       if (r !== undefined) return json(typeof r === 'function' ? r(body) : r);
       return json(null);
     }
@@ -470,8 +476,9 @@ async function gratis(nav, nombre, t, vp) {
  * 23-11-2026): la fecha de todos, cambiarla y quitarla; sin la migración
  * (la lista sin `all_until`), lo dice y no hay botones. */
 async function gratisTodos(nav, nombre, t, vp) {
-  const lista = (todos) => ({
+  const lista = (todos, extra = {}) => ({
     ...(todos === undefined ? {} : { all_until: todos }),
+    ...extra,
     provinces: [
       { code: '29', name: 'Málaga', region: 'AN', region_name: 'Andalucía', launch_free_until: '2027-03-31', signups_free: true, businesses: 12, free_launch: 12, free_open: 0, trials: 0 },
     ],
@@ -490,6 +497,8 @@ async function gratisTodos(nav, nombre, t, vp) {
   const v = (await p.locator('#crTodos').innerText()).replace(/\s+/g, ' ');
   ok(/Gratis hasta el 31 mar 2027/.test(v) && /estén donde estén/.test(v) && await p.locator('#crTodosQuita').count() === 1,
     `${nombre}/${t} todos: «Gratis hasta el 31 mar 2027», para todos, con «Cambiar la fecha…» y «Quitar…»`);
+  ok(await p.locator('#crTodosSin').count() === 0 && /necesita la migración 20261299804600/.test(v),
+    `${nombre}/${t} todos (base sin la 20261299804600): sin «Sin fecha de fin…» y lo dice`);
   const sin = (await p.locator('#crProvincias').innerText()).replace(/\s+/g, ' ');
   ok(/también entran gratis hasta esa fecha/.test(sin), `${nombre}/${t} todos: «Sin provincia» dice que también entran gratis`);
   await p.screenshot({ path: `${OUT}/web-admin-crecer-todos-${nombre}-${t}.png`, fullPage: true });
@@ -523,6 +532,108 @@ async function gratisTodos(nav, nombre, t, vp) {
   await b.ctx.close();
 }
 
+/** «Sin fecha de fin» (migración 20261299804600 de la app, 22-12-2026). */
+async function gratisSinFecha(nav, nombre, t, vp) {
+  const hoyMas = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+  const lista = (extra) => ({
+    all_until: null, all_open: false, launch_open: 0, ...extra,
+    provinces: [
+      { code: '29', name: 'Málaga', region: 'AN', region_name: 'Andalucía', launch_free_until: '2027-03-31', signups_free: true, businesses: 12, free_launch: 0, free_open: 12, trials: 0 },
+      { code: '28', name: 'Madrid', region: 'MD', region_name: 'Comunidad de Madrid', launch_free_until: null, signups_free: false, businesses: 3, free_launch: 0, free_open: 3, trials: 0 },
+    ],
+    unknown: { businesses: 1, trials: 0, list: [{ id: SIN_PROV, name: 'Bar Sonda Lisboa', city: 'Lisboa', plan: 'free', status: 'active', period_end: null }] },
+    all: [{ code: '28', name: 'Madrid' }, { code: '29', name: 'Málaga' }],
+  });
+  const rpcs = (l, extra = {}) => ({
+    ...BASE_RPC, admin_city_waitlist: [], admin_klendar_cities: [], admin_launch_free_provinces: l,
+    admin_set_launch_free_all: (b) => ({ until: b.p_until, open: false, converted: 0, moved: 15, businesses: 15 }),
+    admin_set_launch_free_all_open: { until: null, open: true, converted: 1, moved: 14, businesses: 15 },
+    ...extra,
+  });
+
+  // a) Encendido sin fecha.
+  {
+    const { ctx, p, estado, errores } = await contexto(nav, vp, rpcs(lista({ all_open: true, launch_open: 15 })));
+    await p.goto(`${ADMIN}/crecer`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('#crTodos #crTodosFecha');
+    const v = (await p.locator('#crTodos').innerText()).replace(/\s+/g, ' ');
+    ok(/Gratis para todos, sin fecha de fin/.test(v) && !/Gratis hasta el/.test(v) && /Poner fecha de fin/.test(v)
+      && await p.locator('#crTodosQuita').count() === 1 && await p.locator('#crTodosSin').count() === 0,
+      `${nombre}/${t} sin fecha: «Gratis para todos, sin fecha de fin», con «Poner fecha de fin…» y «Quitar…»`);
+    const prov = (await p.locator('#crProvincias').innerText()).replace(/\s+/g, ' ');
+    ok(/manda el sin fecha/.test(prov) && /altas gratis sin fecha/.test(prov) && /también entran gratis, sin fecha/.test(prov),
+      `${nombre}/${t} sin fecha: las provincias y «Sin provincia» lo dicen`);
+    await p.screenshot({ path: `${OUT}/web-admin-crecer-sinfecha-${nombre}-${t}.png`, fullPage: true });
+    await p.click('#crTodosFecha');
+    await p.waitForSelector('#modal input[name=until]');
+    const min = await p.locator('#modal input[name=until]').getAttribute('min');
+    ok(min === hoyMas(30) && /15 negocios/.test(await p.locator('#modal').innerText()),
+      `${nombre}/${t} sin fecha: «Poner fecha de fin…», como pronto dentro de 30 días (${min}) y cuántos cambian`);
+    await p.locator('#modal input[name=until]').fill(hoyMas(45));
+    await p.click('#modal button[type=submit]');
+    await p.waitForTimeout(400);
+    const cam = estado.llamadas.find(([fn, a]) => fn === 'admin_set_launch_free_all' && a.p_until);
+    ok(cam && cam[1].p_until === hoyMas(45), `${nombre}/${t} sin fecha: manda la fecha ${JSON.stringify(cam?.[1])}`);
+    await p.waitForSelector('#crTodosQuita');
+    await p.click('#crTodosQuita');
+    await p.waitForSelector('#modal[open] button[type=submit]');
+    ok(/lo conservan sin fecha/.test(await p.locator('#modal').innerText()), `${nombre}/${t} sin fecha: «Quitar» dice que lo conservan sin fecha`);
+    await p.click('#modal button[type=submit]');
+    await p.waitForTimeout(400);
+    ok(estado.llamadas.some(([fn, a]) => fn === 'admin_set_launch_free_all' && a.p_until === null),
+      `${nombre}/${t} sin fecha: «Quitar» manda la fecha vacía`);
+    ok(errores.length === 0, `${nombre}/${t} sin fecha sin errores JS ${errores.join(' | ')}`);
+    await ctx.close();
+  }
+  // b) Con fecha y la base nueva: «Sin fecha de fin…».
+  {
+    const { ctx, p, estado, errores } = await contexto(nav, vp, rpcs(lista({ all_until: '2027-03-31' })));
+    await p.goto(`${ADMIN}/crecer`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('#crTodos #crTodosSin');
+    ok(/Gratis hasta el 31 mar 2027/.test(await p.locator('#crTodos').innerText()), `${nombre}/${t} con fecha: «Sin fecha de fin…» junto a la fecha`);
+    await p.click('#crTodosSin');
+    await p.waitForSelector('#modal[open] button[type=submit]');
+    ok(/pasan a sin fecha/.test(await p.locator('#modal').innerText()), `${nombre}/${t} con fecha: el aviso dice quién pasa a sin fecha`);
+    await p.click('#modal button[type=submit]');
+    await p.waitForTimeout(400);
+    ok(estado.llamadas.some(([fn]) => fn === 'admin_set_launch_free_all_open'), `${nombre}/${t} con fecha: llama a admin_set_launch_free_all_open`);
+    ok(errores.length === 0, `${nombre}/${t} con fecha → sin fecha, sin errores JS ${errores.join(' | ')}`);
+    await ctx.close();
+  }
+  // c) Quitado, con negocios que lo conservan sin fecha: lo dice y pide 30 días.
+  {
+    const { ctx, p, errores } = await contexto(nav, vp, rpcs(lista({ launch_open: 3 })));
+    await p.goto(`${ADMIN}/crecer`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('#crTodos #crTodosSin');
+    const v = (await p.locator('#crTodos').innerText()).replace(/\s+/g, ' ');
+    ok(/Sin gratis para todos/.test(v) && /3 negocios siguen con el gratis sin fecha/.test(v),
+      `${nombre}/${t} quitado: «3 negocios siguen con el gratis sin fecha»`);
+    await p.click('#crTodosFecha');
+    await p.waitForSelector('#modal input[name=until]');
+    const min = await p.locator('#modal input[name=until]').getAttribute('min');
+    ok(min === hoyMas(30), `${nombre}/${t} quitado: la fecha, como pronto dentro de 30 días (${min})`);
+    ok(errores.length === 0, `${nombre}/${t} quitado sin errores JS ${errores.join(' | ')}`);
+    await ctx.close();
+  }
+  // d) La lista dice que sí pero falta la función: lo dice en vez de romperse.
+  {
+    const { ctx, p, errores } = await contexto(nav, vp, rpcs(lista({}), {
+      admin_set_launch_free_all_open: { __status: 404, __error: { code: 'PGRST202', details: null, hint: null,
+        message: 'Could not find the function public.admin_set_launch_free_all_open without parameters in the schema cache' } },
+    }));
+    await p.goto(`${ADMIN}/crecer`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('#crTodos #crTodosSin');
+    await p.click('#crTodosSin');
+    await p.waitForSelector('#modal[open] button[type=submit]');
+    await p.click('#modal button[type=submit]');
+    await p.waitForSelector('.toast.bad');
+    ok(/Falta la migración 20261299804600/.test(await p.locator('.toast.bad').last().innerText()),
+      `${nombre}/${t} sin la función: «Falta la migración 20261299804600»`);
+    ok(errores.length === 0, `${nombre}/${t} sin la función, sin errores JS ${errores.join(' | ')}`);
+    await ctx.close();
+  }
+}
+
 for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
   const nav = await tipo.launch();
   for (const [t, vp] of [['movil', { width: 390, height: 844 }], ['escritorio', { width: 1280, height: 900 }]]) {
@@ -533,6 +644,7 @@ for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
     await crecer(nav, nombre, t, vp);
     await gratis(nav, nombre, t, vp);
     await gratisTodos(nav, nombre, t, vp);
+    await gratisSinFecha(nav, nombre, t, vp);
   }
   await nav.close();
 }
