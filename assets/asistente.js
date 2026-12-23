@@ -450,16 +450,33 @@
 
   function cierra() { if (dialogo && dialogo.open) dialogo.close(); }
 
-  // Las páginas publicadas están en dos idiomas: igual que `esOrEn` de la app.
+  // Sin páginas propias del idioma, la española o la inglesa: igual que `esOrEn` de la app.
   var enIngles = function () { return ['en', 'fr', 'de', 'it'].indexOf(idioma()) >= 0; };
-  // En «Tu cuenta» y el panel la Ayuda está dentro y en los 8 idiomas
-  // (assets/ayuda-vista.js, /cuenta/ayuda y /panel/ayuda); las páginas
-  // públicas (/preguntas, /en/faq), solo en español e inglés.
+  // Las palabras de las tres páginas a las que manda el asistente, en los
+  // idiomas nuevos (las mismas que SLUGS de functions/_lib/idioma.js;
+  // tools/web8_check.mjs mira que coincidan).
+  var PALABRAS = {
+    faq: { ca: 'preguntes', gl: 'preguntas', eu: 'galderak', fr: 'faq', de: 'faq', it: 'domande' },
+    privacy: { ca: 'privadesa', gl: 'privacidade', eu: 'pribatutasuna', fr: 'confidentialite', de: 'datenschutz', it: 'privacy' },
+    'delete-account': { ca: 'eliminar-compte', gl: 'eliminar-conta', eu: 'kontua-ezabatu', fr: 'supprimer-compte', de: 'konto-loeschen', it: 'elimina-account' },
+  };
+  /** La página pública en el idioma de quien pregunta: la suya si la web la
+   * tiene encendida (la cabecera lo dice en `data-idiomas`, como
+   * `I18N.web` de assets/i18n.js); si no, la española o la inglesa. */
+  function webUrl(es, palabra) {
+    var l = idioma();
+    var cab = document.querySelector('header.top[data-idiomas]');
+    var publicos = cab ? cab.getAttribute('data-idiomas').split(/\s+/) : [];
+    if (l !== 'es' && l !== 'en' && publicos.indexOf(l) >= 0 && PALABRAS[palabra]) return '/' + l + '/' + PALABRAS[palabra][l];
+    return enIngles() ? '/en/' + palabra : es;
+  }
+  // En «Tu cuenta» y el panel la Ayuda está dentro (assets/ayuda-vista.js,
+  // /cuenta/ayuda y /panel/ayuda); en las páginas públicas, la de su idioma.
   function ayudaDentro() {
     if (!window.KL_AYUDA) return null;
     return location.pathname.indexOf('/panel') === 0 ? '/panel/ayuda' : '/cuenta/ayuda';
   }
-  function ayudaUrl() { return ayudaDentro() || (enIngles() ? '/en/faq' : '/preguntas'); }
+  function ayudaUrl() { return ayudaDentro() || webUrl('/preguntas', 'faq'); }
 
   /** El correo, con la conversación solo si la persona ha marcado la casilla. */
   function mailto(adjunta) {
@@ -510,7 +527,7 @@
       el('p', { texto: t('introBody') }),
       el('p', { texto: t('introPrivacy') }),
       el('p', { texto: t('introEmergency') }),
-      el('p', {}, [el('a', { href: enIngles() ? '/en/privacy' : '/privacidad', target: '_blank', rel: 'noopener', texto: t('more') })]),
+      el('p', {}, [el('a', { href: webUrl('/privacidad', 'privacy'), target: '_blank', rel: 'noopener', texto: t('more') })]),
       el('div', { class: 'asis-botones' }, [entra, el('button', { type: 'button', class: 'pill', texto: t('notNow'), clic: cierra })])
     );
     entra.focus();
@@ -635,7 +652,7 @@
       hijos.push(a);
     });
     if (r.screen && PANTALLAS[r.screen]) {
-      var dir = r.screen === 'eliminar_cuenta' && enIngles() ? '/en/delete-account' : PANTALLAS[r.screen];
+      var dir = r.screen === 'eliminar_cuenta' ? webUrl(PANTALLAS.eliminar_cuenta, 'delete-account') : PANTALLAS[r.screen];
       hijos.push(el('a', { class: 'asis-enlace', href: dir, target: '_blank', rel: 'noopener', texto: t('goTo', t('s_' + r.screen)) }));
     }
     if (r.text) {

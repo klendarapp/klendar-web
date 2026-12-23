@@ -90,6 +90,18 @@ for (const l of NUEVOS) {
   const enWeb = existsSync(web) ? /globalThis\.KL_WEB_SLUGS = (.*);/.exec(readFileSync(web, 'utf8'))?.[1] : null;
   if (enWeb !== JSON.stringify(m)) falla(`assets/web-i18n/${l}.js (KL_WEB_SLUGS) no cuadra con SLUGS: python tools/web8_dic.py --web.`);
 }
+// Las palabras que lleva dentro el asistente (assets/asistente.js, PALABRAS).
+{
+  const src = readFileSync(join(RAIZ, 'assets/asistente.js'), 'utf8');
+  for (const k of ['faq', 'privacy', 'delete-account']) {
+    const m = new RegExp(`'?${k}'?: \\{([^}]*)\\}`).exec(src);
+    if (!m) { falla(`assets/asistente.js: falta PALABRAS.${k}.`); continue; }
+    for (const l of NUEVOS) {
+      const v = new RegExp(`\\b${l}: '([^']*)'`).exec(m[1])?.[1];
+      if (v !== SLUGS[l][k]) falla(`assets/asistente.js (PALABRAS.${k}.${l} = «${v}») no cuadra con SLUGS (${SLUGS[l][k]}).`);
+    }
+  }
+}
 // Un enlace de `l` con la palabra inglesa donde tiene la suya (`/fr/discover`).
 const palabraInglesa = (h, l) => {
   const malas = Object.entries(SLUGS[l]).filter(([k, v]) => k !== v).map(([k]) => k);

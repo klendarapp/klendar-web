@@ -359,8 +359,9 @@ function tarjetasBandeja(d, k, ctx) {
         sub: [[x.city, `${en ? 'joined' : 'alta'} ${fmtDay(x.created_at)}`, `${c.name}: ${I18N.t(c.verification_status || '')}`].filter(Boolean).join(' · ')],
         lineas: [c.safe ? bjLinea('ok', bjT('Coinciden con seguridad ✔ (nombre, dirección y teléfono o web)', 'Safe match ✔ (name, address and phone or website)')) : bjLinea('warn', motivoDuplicado(c, en))],
         acciones: [
-          { t: en ? 'Merge…' : 'Fusionar…', cls: 'bad ghost', fn: () => fusionar(x, c, { ir: false }) },
+          // La que no se deshace, la última (GLOSARIO › Aspecto), como en Duplicados.
           { t: en ? 'Not a duplicate' : 'No es duplicado', fn: () => noEsDuplicado(x.id, c.id) },
+          { t: en ? 'Merge…' : 'Fusionar…', cls: 'bad ghost', fn: () => fusionar(x, c, { ir: false }) },
         ],
         abrir: `/negocios/${x.id}?ver=duplicados`,
       });
