@@ -77,6 +77,8 @@ if [ -n "$PW" ]; then
   PW="$PW" node tools/puntos_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/puntos_check.mjs (node tools/puntos_check.mjs para ver qué); no se sube."; exit 1; }
   # La barra «Klendar va mejor en la app» (A-141): en los 8 idiomas en Android, iPhone e iPad y nada en el escritorio, «Ábrelo en la app» en los enlaces (también uno que ya no existe), intent:// a la misma dirección, cerrada 7 días (1 en enlaces), contraste en claro y oscuro y lector de pantalla (Chromium y WebKit; unos 15 s).
   PW="$PW" node tools/enlaces_app_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/enlaces_app_check.mjs (node tools/enlaces_app_check.mjs para ver qué); no se sube."; exit 1; }
+  # Las fechas en los 8 idiomas («otsailaren 21a», «1 d’abril»), iguales en Chrome y Safari, y los diccionarios sin «{fecha}(e)an» (sin red; unos 5 s).
+  PW="$PW" node tools/fechas_idiomas_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/fechas_idiomas_check.mjs (node tools/fechas_idiomas_check.mjs para ver qué); no se sube."; exit 1; }
   # Ayudas de IA para negocios (panel, «Tu cuenta» y admin; sin llamar a ninguna IA): apagado no sale nada, el permiso sin marcar, la propuesta sin pisar ni publicar, deshacer, ideas y borradores de reseña, en francés (solo Chromium; unos 60 s; A-117, 11-12).
   PW="$PW" node tools/ayudas_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/ayudas_check.mjs (node tools/ayudas_check.mjs para ver qué); no se sube."; exit 1; }
   # Textos legales, tanda 2 (legal_textos2.py): la cabecera «En vigor desde», la versión nueva de los términos y de las condiciones, las frases nuevas, el historial y los 6 idiomas (Chromium y WebKit, también en modo oscuro; unos 2 min).

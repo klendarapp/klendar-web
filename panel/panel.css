@@ -1415,6 +1415,8 @@ body[data-cabecera] nav.tabbar:not(#tabbar) { display: none; }
 .hoy-cifra b small { font-size: .9375rem; color: var(--ink-2); font-weight: 700; }
 .hoy-cifra span { color: var(--ink-2); font-size: .8125rem; font-weight: 600; }
 .hoy-cifra { min-width: 0; } .hoy-cifra span, .hoy-cifra b { overflow-wrap: anywhere; } /* dentro de su casilla con la letra grande (§4zzz-solapes-web) */
+/* En un móvil estrecho, sin partir palabras a la mitad («erreserb/ak», «validate/d»). */
+@media (max-width: 380px) { .hoy-cifra { padding: 10px; } .hoy-cifra span { font-size: .75rem; } }
 .hoy-bloque { margin: 18px 0 0; }
 .hoy-tit { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 8px; }
 .hoy-tit h2 { font-size: 1.0625rem; margin: 0; }

@@ -325,19 +325,21 @@ function makeI18N(EN, opts = {}) {
  * Chrome (escritorio y Android) no trae los datos de fecha de `gl` ni de `eu`:
  * `Intl.DateTimeFormat('gl-ES', { month: 'long' })` sale «M11» o en inglés.
  * Si al navegador le faltan, se formatea en español y se cambian los nombres
- * de los meses y de los días por los de cada idioma (el orden queda el del
- * español: «20 de novembro», «20 de azaroa»). WebKit sí los trae y no se toca
- * nada. Vale para `Intl.DateTimeFormat` y para `Date#toLocale*String`. */
+ * de los meses y de los días por los de cada idioma. En gallego el orden es el
+ * del español («20 de novembro»); en euskera la fecha se compone entera
+ * (`enEuskera`): «azaroaren 20a», no «20 de azaroa». WebKit sí trae los dos: el
+ * gallego se deja; el euskera no, porque escribe «2026(e)ko azaroaren 20(a)».
+ * Vale para `Intl.DateTimeFormat` y para `Date#toLocale*String`. */
 (function klFechasGlEu() {
   if (typeof Intl === 'undefined' || !Intl.DateTimeFormat) return;
   const Orig = Intl.DateTimeFormat;
   const faltan = ['gl', 'eu'].filter((l) => {
+    if (l === 'eu') return true;
     try {
       return Orig.supportedLocalesOf([l]).length === 0
         || /M11|Nov/.test(new Orig(l + '-ES', { month: 'long' }).format(new Date(2026, 10, 20)));
     } catch (_) { return true; }
   });
-  if (!faltan.length) return;
   const NOMBRES = {
     gl: {
       month: {
@@ -384,6 +386,36 @@ function makeI18N(EN, opts = {}) {
     }
     return p;
   });
+  /** «2026ko», «2025eko», «1990eko»: la terminación va con cómo se lee el
+   * número (bat, bost, hamar y hamabost acaban en consonante, y ehun). */
+  const anioEu = (a) => {
+    const n = Number(a);
+    const eko = n % 100 === 0 ? n % 1000 !== 0 : [1, 5, 10, 15].includes(n % 20);
+    return `${a}${eko ? 'eko' : 'ko'}`;
+  };
+  /** Las partes de una fecha en español, con los nombres ya en euskera, en el
+   * orden del euskera: «2026ko otsailaren 21a, larunbata, 20:30», «ots. 21a,
+   * lr.», «2026ko otsaila» y, en cifras, «2026/2/21». Lo que no lleva mes (la
+   * hora, un día de la semana) va tal cual. */
+  const enEuskera = (parts) => {
+    const de = (tipo) => parts.find((p) => p.type === tipo);
+    const [anio, mes, dia, semana] = ['year', 'month', 'day', 'weekday'].map(de);
+    if (!mes || !(dia || anio)) return parts;
+    const lit = (value) => ({ type: 'literal', value });
+    const out = [];
+    if (/^\d+$/.test(mes.value)) {
+      for (const p of [anio, mes, dia]) if (p) out.push(...(out.length ? [lit('/')] : []), p);
+    } else {
+      if (anio) out.push(anio, lit(`${anioEu(anio.value).slice(anio.value.length)} `));
+      // Con el día, el mes va en genitivo: «otsaila» → «otsailaren».
+      const i = NOMBRES.eu.month.long.indexOf(mes.value);
+      out.push(dia && i >= 0 ? { type: 'month', value: `${mes.value}ren` } : mes);
+      if (dia) out.push(lit(' '), dia, lit('a'));
+    }
+    if (semana) out.push(lit(', '), semana);
+    const h = parts.findIndex((p) => p.type === 'hour');
+    return h < 0 ? out : [...out, lit(', '), ...parts.slice(h)];
+  };
   const idiomaDe = (loc) => {
     const l = String((Array.isArray(loc) ? loc[0] : loc) || '').slice(0, 2).toLowerCase();
     return faltan.includes(l) ? l : null;
@@ -392,7 +424,10 @@ function makeI18N(EN, opts = {}) {
     const lang = idiomaDe(loc);
     if (!lang) return new Orig(loc, opts);
     const f = new Orig('es-ES', opts);
-    const partes = (d) => cambia(lang, f.formatToParts(d));
+    const partes = (d) => {
+      const p = cambia(lang, f.formatToParts(d));
+      return lang === 'eu' ? enEuskera(p) : p;
+    };
     return {
       format: (d) => partes(d).map((p) => p.value).join(''),
       formatToParts: partes,

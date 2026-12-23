@@ -2660,7 +2660,7 @@ PAGES.hoy = async (v) => {
     cifras = `<section class="hoy-cifras" aria-label="${esc(bi('Cifras de hoy', 'Today’s numbers'))}">
       ${valida ? cifra(nV, null, nV === 1 ? bi('validado hoy', 'validated today') : bi('validados hoy', 'validated today')) : ''}
       ${cifra(nVi, null, nVi === 1 ? bi('vista hoy', 'view today') : bi('vistas hoy', 'views today'))}
-      ${conReserva.length ? cifra(cogidas, aforo, bi('reservas de hoy', 'reservations today')) : ''}</section>`;
+      ${conReserva.length ? cifra(cogidas, aforo, bi('reservas de hoy', 'booked today')) : ''}</section>`;
     // C81 (P15): «Ver todo» abre la lista (Publicaciones), no la de crear.
     const verTodo = ent && prox.length >= 5
       ? `<a class="linkbtn" href="/panel/publicaciones">${esc(bi('Ver todo', 'See all'))}</a>` : '';
