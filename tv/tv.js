@@ -816,6 +816,24 @@
     p.innerHTML = html;
   }
 
+  /** Quita una pantalla y para su vídeo. */
+  function quita(x) {
+    if (!x || !x.parentNode) return;
+    x.parentNode.removeChild(x);
+    var v = x.querySelector('video');
+    if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+  }
+
+  /** Deja solo la que se ve (y la devuelve): fuera la que ya salía y la que no
+   *  llegó a entrar. Si la que se ve estaba a medio fundir, se pone entera, que
+   *  debajo ya no queda nada: así nunca hay negro. */
+  function despeja(escena) {
+    var vista = escena.querySelector('.pase.visible');
+    [].slice.call(escena.querySelectorAll('.pase')).forEach(function (x) { if (x !== vista) quita(x); });
+    if (vista) vista.style.transition = 'none';
+    return vista;
+  }
+
   function muestra(d, primera) {
     var escena = $('#escena');
     if (!escena || !d) return;
@@ -827,32 +845,44 @@
     var nueva = tmp.firstChild;
     nueva.style.setProperty('--dur', (segundos() + 2) + 's');
     if (Math.random() < 0.5) nueva.classList.add('al-reves');
+    // Como mucho dos a la vez: la que se ve y la que entra. Sin esto, con el
+    // mando pulsado o la página tapada se apilaban cientos.
+    var vista = despeja(escena);
     escena.appendChild(nueva);
-    var viejas = [].slice.call(escena.querySelectorAll('.pase')).filter(function (x) { return x !== nueva; });
     var hecho = false;
+    var espera;
     var entra = function () {
       if (hecho) return;
       hecho = true;
-      // Dos fotogramas: el navegador pinta la nueva transparente y luego la funde.
-      requestAnimationFrame(function () { requestAnimationFrame(function () {
+      clearTimeout(espera);
+      // La quitó otra que llegó después: ya no entra.
+      if (nueva.parentNode !== escena) return;
+      // Dos fotogramas: el navegador pinta la nueva transparente y luego la
+      // funde. Con la página tapada no hay fotogramas: entra por el reloj.
+      var puesta = false;
+      var pon = function () {
+        if (puesta || nueva.parentNode !== escena) return;
+        puesta = true;
+        window.getComputedStyle(nueva).opacity;
         nueva.classList.add('visible');
         var v = nueva.querySelector('video');
         if (v && v.play) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
-        viejas.forEach(function (x) {
-          x.classList.remove('visible');
-          x.classList.add('sale');
-          var vv = x.querySelector('video');
-          setTimeout(function () { if (vv) { vv.pause(); vv.removeAttribute('src'); vv.load(); } if (x.parentNode) x.parentNode.removeChild(x); }, reducido ? 500 : 1600);
-        });
-      }); });
+        if (!vista) return;
+        vista.style.transition = '';
+        vista.classList.remove('visible');
+        vista.classList.add('sale');
+        setTimeout(function () { quita(vista); }, reducido ? 500 : 1600);
+      };
+      requestAnimationFrame(function () { requestAnimationFrame(pon); });
+      setTimeout(pon, 400);
     };
     // Espera a la foto (como mucho 2,5 s): mejor un momento más la anterior
-    // que fundir a negro.
+    // que fundir a negro. Sin ninguna a la vista, entra ya.
     var img = nueva.querySelector('img.m');
-    if (img && !img.complete && !primera) {
+    if (img && !img.complete && !primera && vista) {
       img.addEventListener('load', entra);
       img.addEventListener('error', entra);
-      setTimeout(entra, 2500);
+      espera = setTimeout(entra, 2500);
     } else entra();
     pintaQr(d);
     pintaProgreso();
