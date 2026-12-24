@@ -59,6 +59,9 @@ admin y las páginas públicas, solo en español e inglés.
   que solo se descargan si es el idioma elegido (los escribe el motor con
   `document.write` según `data-dic` de su `<script>`). Las claves admiten huecos
   (`'Quedan {n} plazas'`).
+- Las fechas en gallego y euskera salen de un solo sitio, `assets/fechas.js` (Chrome no trae
+  ninguno de los dos), para «Tu cuenta», el panel, la tele, las páginas públicas y las Functions.
+  Al tocarlo: `python tools/web8_dic.py --web` y `node tools/fechas_idiomas_check.mjs`.
 - En el código, `EN ? 'inglés' : 'español'` sigue igual: en un idioma nuevo se
   pinta el español y lo traduce el motor. `LANG`/`I18N.lang` es el idioma real
   (fechas con `Intl`, `profiles.locale`) y `PUB_EN`/`I18N.pub` dice qué versión de

@@ -17,6 +17,8 @@
 // apagado, `en` es '' o 'en' y todo es exactamente lo de antes.
 
 import { NUEVOS_PUBLICOS, deIngles } from './idioma.js';
+// Las fechas en gallego y euskera, iguales aquí y en el navegador.
+import '../../assets/fechas.js';
 import { WEB_I18N_V } from './i18n/version.js';
 import ca from './i18n/ca.js';
 import gl from './i18n/gl.js';

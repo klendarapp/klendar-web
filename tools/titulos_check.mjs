@@ -41,6 +41,14 @@ const EXACTOS = {
   '/en/a/no-existe': "This artist isn't here · Klendar",
   '/rp/NOEXISTE': 'Este enlace no existe · Klendar',
   '/en/rp/NOEXISTE': "This link doesn't exist · Klendar",
+  '/widget/no-existe': 'No disponible ahora mismo · Klendar',
+  '/widget/no-existe?lang=en': 'Not available right now · Klendar',
+  '/widget/no-existe?lang=ca': 'No disponible ara mateix · Klendar',
+  '/widget/no-existe?lang=gl': 'Non dispoñible agora mesmo · Klendar',
+  '/widget/no-existe?lang=eu': 'Ez dago erabilgarri une honetan · Klendar',
+  '/widget/no-existe?lang=fr': 'Indisponible pour le moment · Klendar',
+  '/widget/no-existe?lang=de': 'Gerade nicht verfügbar · Klendar',
+  '/widget/no-existe?lang=it': 'Non disponibile al momento · Klendar',
 };
 const RUTAS = [
   ...Object.keys(EXACTOS),

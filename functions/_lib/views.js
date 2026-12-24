@@ -12,6 +12,7 @@ import { enDe, nombreEn, rx, trObj, tx } from './traduce.js';
 import { categoriasSinFoto } from './sinfoto.js';
 import { enlaceCuenta } from './cuenta.js';
 import { ARRANQUE, compilaAlArrancar, esc, fmtWhen, html, isUuid, rpc, rpcAll, rows, supabasePublic, jsonEnScript } from './page.js';
+import KF from '../../assets/fechas.js';
 import KZ from '../../assets/zona.js';
 import { decodeSeg,
   agendaBase, BASE, benefit, bizPath, breadcrumbLd, cityLinks, citySeg, datosDeNegocios, discoverBase, exploreBase,
@@ -514,7 +515,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
   const finRango = flash ? o.redeem_end_at : o.event_end_at;
   const iniRango = flash ? o.redeem_start_at : o.event_at;
   const cruzaAno = !!(iniRango && finRango && anoDe(iniRango) !== anoDe(finRango));
-  const conAno = (txt, iso) => (cruzaAno ? `${txt} ${anoDe(iso)}` : txt);
+  const conAno = (txt, iso) => (cruzaAno ? KF.conAnio(txt, anoDe(iso), lang) : txt);
   const when = flash
     ? `${conAno(fmtLong(o.redeem_start_at, lang, tz), o.redeem_start_at)} – ${conAno(fmtEnd(o.redeem_start_at, o.redeem_end_at, lang, tz), o.redeem_end_at)}`
     : diaEntero
@@ -1333,7 +1334,7 @@ export async function businessPage(param, lang, search = '') {
       ? (c.ends_on === hoyIso ? S.closedToday : S.closedUntil(dia(c.ends_on)))
       : (c.starts_on === c.ends_on ? S.closingDay(dia(c.starts_on))
         // «Del 12 al 13 de octubre» si es el mismo mes.
-        : S.closing(c.starts_on.slice(0, 7) === c.ends_on.slice(0, 7) ? String(Number(c.starts_on.slice(8, 10))) : dia(c.starts_on), dia(c.ends_on)));
+        : S.closing(...(c.starts_on.slice(0, 7) === c.ends_on.slice(0, 7) ? KF.mismoMes(dia(c.starts_on), dia(c.ends_on), lang) : [dia(c.starts_on), dia(c.ends_on)])));
     return `<p class="cierre${ahora ? ' ahora' : ''}">${icono('cerrado', 18)}<span><b>${esc(txt)}</b>${c.reason ? ` · ${esc(c.reason)}` : ''}</span></p>`;
   })();
 

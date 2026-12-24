@@ -282,7 +282,7 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
   <script type="application/json" id="historia-datos">${jsonEnScript(datos)}</script>
   <script src="/assets/zona.js?v=3" defer></script>
   <script src="/assets/vendor/qrcode.js?v=1" defer></script>
-  <script src="/assets/historia.js?v=4" defer></script>`;
+  <script src="/assets/historia.js?v=5" defer></script>`;
 
   const estilo = `<meta name="robots" content="noindex, follow">
 <style>

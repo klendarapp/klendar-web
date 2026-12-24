@@ -86,7 +86,7 @@
     const loc = D.loc || (D.lang === 'en' ? 'en-GB' : 'es-ES');
     const tz = D.tz;
     const hm = (iso) => KZ.fmt(iso, tz, loc, { hour: '2-digit', minute: '2-digit' });
-    const dia = (iso) => KZ.fmt(iso, tz, loc, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/[.,]/g, '');
+    const dia = (iso) => KZ.fmt(iso, tz, loc, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '').replace(/^(\p{L}+),/u, '$1');
     const a = Date.parse(D.start);
     const b = D.end ? Date.parse(D.end) : NaN;
     let txt;

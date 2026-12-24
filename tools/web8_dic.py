@@ -71,12 +71,15 @@ def web():
     slugs = json.loads(subprocess.run(
         ['node', '-e', "import('./functions/_lib/idioma.js').then(m=>process.stdout.write(JSON.stringify(m.SLUGS)))"],
         cwd=RAIZ, capture_output=True, text=True, encoding='utf-8', check=True).stdout)
+    # Las fechas de gl y eu (assets/fechas.js), detrás de su diccionario.
+    fechas = io.open(os.path.join(RAIZ, 'assets', 'fechas.js'), encoding='utf-8').read()
     for l in IDIOMAS:
         d = lee(l)
         js = ('// Generado por python tools/web8_dic.py --web desde functions/_lib/i18n/%s.js (§4zzz-web8): no se edita a mano.' % l + NL
               + 'globalThis.KL_WEB_DIC = %s;' % json.dumps(dict(sorted(d.items())), ensure_ascii=False, separators=(',', ':')) + NL
               # Las palabras de sus direcciones (`SLUGS` de functions/_lib/idioma.js).
-              + 'globalThis.KL_WEB_SLUGS = %s;' % json.dumps(slugs[l], ensure_ascii=False, separators=(',', ':')) + NL)
+              + 'globalThis.KL_WEB_SLUGS = %s;' % json.dumps(slugs[l], ensure_ascii=False, separators=(',', ':')) + NL
+              + (NL + fechas if l in ('gl', 'eu') else ''))
         io.open(os.path.join(RAIZ, 'assets', 'web-i18n', f'{l}.js'), 'w', encoding='utf-8', newline=NL).write(js)
         h.update(js.encode('utf-8'))
     # Las mismas palabras en assets/i18n.js («Tu cuenta» y el panel: `I18N.web`).

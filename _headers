@@ -277,6 +277,8 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/i18n.js
   Cache-Control: public, max-age=31536000, immutable
+/assets/fechas.js
+  Cache-Control: public, max-age=31536000, immutable
 /assets/live.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/visita.js

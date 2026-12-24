@@ -509,10 +509,10 @@ function cuandoEnMapa(o, lang) {
   const tz = KZ.de(o);
   const loc = tx(enDe(lang), 'es-ES', 'en-GB');
   const empezada = o.kind === 'flash_offer' && o.starts_at && Date.parse(o.starts_at) <= Date.now() && o.redeem_end_at;
-  if (empezada) return MAPA_T[lang === 'en' ? 'en' : 'es'].hasta(KZ.fmt(o.redeem_end_at, tz, loc, { hour: '2-digit', minute: '2-digit' }));
+  if (empezada) return trObj(enDe(lang), MAPA_T.es, MAPA_T.en).hasta(KZ.fmt(o.redeem_end_at, tz, loc, { hour: '2-digit', minute: '2-digit' }));
   // «sáb 21 nov · 16:30», como la app.
   if (!o.starts_at) return '';
-  const dia = KZ.fmt(o.starts_at, tz, loc, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/,/g, '');
+  const dia = KZ.fmt(o.starts_at, tz, loc, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/^(\p{L}+\.?),/u, '$1');
   return `${dia} · ${KZ.fmt(o.starts_at, tz, loc, { hour: '2-digit', minute: '2-digit' })}`;
 }
 

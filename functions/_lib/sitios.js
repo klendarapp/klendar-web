@@ -89,7 +89,7 @@ export function filaSitio(p, lang, { conDistancia = true } = {}) {
     <span class="sitio-cuerpo">
       <b>${esc(p.name)}</b>
       ${meta || precioLocal || geo ? `<span class="muted">${esc(meta)}${geo ? '<span class="tj-dist" hidden></span>' : ''}${precioLocal ? `${meta ? ' · ' : ''}<span aria-label="${esc(KM.t(lang).priceA11y + KM.significado(Number(p.price_level), lang))}">${precioLocal}</span>` : ''}</span>` : ''}
-      ${KS.detallesHtml(p, en ? 'en' : 'es')}
+      ${KS.detallesHtml(p, lang)}
     </span>
     <span class="ncard-ir" aria-hidden="true">${ic('der', 20)}</span>
   </a>`;
@@ -111,7 +111,7 @@ export function mapaSitios({ lang, centro, zoom, filtros, desde = null, zona = '
 export const SITIOS_SCRIPTS = `<script src="/assets/zona.js?v=3" defer></script>
 <script src="/assets/iconos-mapa.js?v=2" defer></script>
 <script src="/assets/mapa.js?v=12a9" defer></script>
-<script src="/assets/sitios.js?v=13" defer></script>`;
+<script src="/assets/sitios.js?v=14" defer></script>`;
 
 export const SITIOS_CSS = `<style>
 /* Sin saltos al cambiar entre Planes y Sitios: la barra de desplazamiento

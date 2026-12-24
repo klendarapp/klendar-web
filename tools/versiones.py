@@ -34,7 +34,7 @@ CARPETAS = ('/admin/', '/panel/', '/assets/cuenta/')
 # (ni las Functions ni otro JS los piden con `?v=`). Uno nuevo: aquí y en `_headers`.
 # '/assets/i18n.js' desde el 17-12: con ?v=7 a mano desde octubre, quien guardó el
 # de antes del 2-12 se quedaba con «Cargando…» para siempre en «Tu cuenta» (I18N.web no existía).
-SUELTOS = {'/assets/i18n.js', '/assets/acceso.js', '/assets/identidad.js', '/assets/cajon.js', '/assets/fotogramas.js', '/assets/retenido.js', '/assets/fotos.js', '/assets/esqueleto.js', '/assets/aviso-error.js', '/assets/ayuda-vista.js'}
+SUELTOS = {'/assets/i18n.js', '/assets/fechas.js', '/assets/acceso.js', '/assets/identidad.js', '/assets/cajon.js', '/assets/fotogramas.js', '/assets/retenido.js', '/assets/fotos.js', '/assets/esqueleto.js', '/assets/aviso-error.js', '/assets/ayuda-vista.js'}
 REF = re.compile(r'(\b(?:src|href)=")(/[A-Za-z0-9_./-]+)\?v=([A-Za-z0-9_.-]*)(")')
 SIN_V = re.compile(r'\b(?:src|href)="(/[A-Za-z0-9_./-]+\.(?:js|css))"')
 DIC = re.compile(r'(\bdata-dic=")(/[A-Za-z0-9_./-]+/)(" data-dic-v=")([A-Za-z0-9_.-]*)(")')

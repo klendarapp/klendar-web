@@ -24,6 +24,12 @@
 (function () {
   'use strict';
 
+  // En un idioma nuevo de la web (catalán, gallego…): la tabla española pasada
+  // por su diccionario, y sus fechas, como textos-grupos.js.
+  const idioma = (lang) => (globalThis.KL_WEB ? globalThis.KL_WEB.lang : lang);
+  const tabla = (lang) => (idioma(lang) === 'en' ? T.en : globalThis.KL_TABLA ? globalThis.KL_TABLA(T.es, idioma(lang)) : T.es);
+  const loc = (lang) => (globalThis.KL_LOCALE ? globalThis.KL_LOCALE(idioma(lang)) : lang === 'en' ? 'en-GB' : 'es-ES');
+
   const T = {
     es: {
       open: 'Abierto',
@@ -37,7 +43,6 @@
       opensAt: (t) => `abre a las ${t}`,
       opensTomorrow: (t) => `abre mañana a las ${t}`,
       opensOn: (d, t) => `abre el ${d} a las ${t}`,
-      loc: 'es-ES',
       holidayOpens: (d, h) => `Abre el festivo del ${d} (${h})`,
       holidayClosed: (d) => `Cerrado el festivo del ${d}`,
       holidayUnknown: (d) => `Festivo del ${d}: horario sin confirmar`,
@@ -65,7 +70,6 @@
       opensAt: (t) => `opens at ${t}`,
       opensTomorrow: (t) => `opens tomorrow at ${t}`,
       opensOn: (d, t) => `opens on ${d} at ${t}`,
-      loc: 'en-GB',
       holidayOpens: (d, h) => `Open on the ${d} holiday (${h})`,
       holidayClosed: (d) => `Closed on the ${d} holiday`,
       holidayUnknown: (d) => `${d} holiday: hours not confirmed`,
@@ -90,7 +94,7 @@
   function horaTexto(h, tz, lang, ahora) {
     if (!h) return { texto: '', abierto: false };
     const KZ = globalThis.KlendarZona;
-    const L = T[lang === 'en' ? 'en' : 'es'];
+    const L = tabla(lang);
     const now = Number.isFinite(ahora) ? ahora : Date.now();
     const z = KZ ? KZ.zona(tz) : 'Europe/Madrid';
     const hhmm = (iso) => {
@@ -126,7 +130,7 @@
     const dias = Math.round((Date.parse(`${dia}T12:00:00Z`) - Date.parse(`${hoy}T12:00:00Z`)) / 864e5);
     const cuando = dias <= 0 ? L.opensAt(x.t)
       : dias === 1 ? L.opensTomorrow(x.t)
-        : L.opensOn(KZ.fmt(h.opens_at, z, L.loc, { weekday: 'long' }), x.t);
+        : L.opensOn(KZ.fmt(h.opens_at, z, loc(lang), { weekday: 'long' }), x.t);
     return { texto: `${L.closed} · ${cuando}`, abierto: false };
   }
 
@@ -155,13 +159,13 @@
    */
   function partes(p, lang, ahora) {
     const en = lang === 'en';
-    const L = T[en ? 'en' : 'es'];
+    const L = tabla(lang);
     const KZ = globalThis.KlendarZona;
     const tz = KZ ? KZ.zona(p.time_zone) : 'Europe/Madrid';
     const h = p.holiday;
     let festivo = null;
     if (h && /^\d{4}-\d{2}-\d{2}$/.test(String(h.day))) {
-      const dia = new Intl.DateTimeFormat(L.loc, { day: 'numeric', month: 'long', timeZone: 'UTC' })
+      const dia = new Intl.DateTimeFormat(loc(lang), { day: 'numeric', month: 'long', timeZone: 'UTC' })
         .format(new Date(`${h.day}T00:00:00Z`));
       const tramos = (Array.isArray(h.hours) ? h.hours : []).filter((t) => Array.isArray(t)).map((t) => `${t[0]}–${t[1]}`).join(', ');
       festivo = {
@@ -178,7 +182,7 @@
     return {
       tz,
       // Sin horario (ficha a medias): «Horario no indicado», en gris.
-      hora: p.hours ? horaTexto(p.hours, tz, en ? 'en' : 'es', ahora) : { texto: L.noHours, abierto: false, sinHorario: true },
+      hora: p.hours ? horaTexto(p.hours, tz, lang, ahora) : { texto: L.noHours, abierto: false, sinHorario: true },
       festivo,
       extra,
       planes: n ? L.plansToday(n) : '',
@@ -283,7 +287,7 @@
       window.KlendarMapaSitios = m;
       if (!antes && vista && vista.r) globalThis.KlendarAgrupa.encuadra(m, vista);
       if (cam) cam.sigue(m, d.zona);
-      const L = T[d.lang === 'en' ? 'en' : 'es'];
+      const L = tabla(d.lang);
       const KA = globalThis.KlendarAgrupa;
       let pedido = 0;
       let espera = null;

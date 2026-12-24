@@ -67,7 +67,7 @@ export async function onRequestGet(ctx) {
 <html lang="${lang}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 ${erroresScript()}
-<title>${esc(fuera ? 'Klendar' : `${b.name} · Klendar`)}</title>
+<title>${esc(`${fuera ? S.unavailable.replace(/\.$/, '') : b.name} · Klendar`)}</title>
 <meta name="robots" content="noindex">
 <style>
   /* Neutros como el resto de Klendar; el coral, solo en lo que es la oferta. */

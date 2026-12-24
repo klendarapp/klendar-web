@@ -209,7 +209,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   /** «sáb 12 oct · 23:30» en la hora del sitio. */
   function cuando(iso, tz, lang) {
     if (!iso || !KZ()) return '';
-    const dia = KZ().fmt(iso, tz, loc(lang), { weekday: 'short', day: 'numeric', month: 'short' }).replace(/,/g, '').replace(/\./g, '');
+    const dia = KZ().fmt(iso, tz, loc(lang), { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '').replace(/^(\p{L}+),/u, '$1');
     const hora = KZ().fmt(iso, tz, loc(lang), { hour: '2-digit', minute: '2-digit' });
     return `${dia} · ${hora}`;
   }

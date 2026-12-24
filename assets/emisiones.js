@@ -267,7 +267,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     const d = dia(iso, tz);
     if (d === KZ().hoy(tz)) return t(lang).today;
     if (d === KZ().hoy(tz, 1)) return t(lang).tomorrow;
-    return KZ().fmt(iso, tz, loc(lang), { weekday: 'long', day: 'numeric' }).replace(',', '');
+    return KZ().fmt(iso, tz, loc(lang), { weekday: 'long', day: 'numeric' }).replace(/^(\p{L}+),/u, '$1');
   }
 
   /** «sábado 11 de octubre» (o Hoy / Mañana) para la cabecera del detalle. */
@@ -275,7 +275,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     const d = dia(iso, tz);
     if (d === KZ().hoy(tz)) return t(lang).today;
     if (d === KZ().hoy(tz, 1)) return t(lang).tomorrow;
-    const s = KZ().fmt(iso, tz, loc(lang), { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
+    const s = KZ().fmt(iso, tz, loc(lang), { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^(\p{L}+),/u, '$1');
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
