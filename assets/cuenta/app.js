@@ -166,6 +166,16 @@ const MARCA_HECHO = '<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden
 })();
 document.documentElement.lang = LANG;
 document.title = `${t('Tu cuenta')} · Klendar`;
+/** La pestaña del navegador (y el historial) dice en qué pantalla se está:
+ * «Tus códigos · Klendar». La portada, «Tu cuenta»; la cola y «Te aviso»
+ * ponen el suyo (cola.js, listo.js: «¡Te toca! · …»). */
+function ponTitulo() {
+  const nombre = rutaActual().partes[0] || '';
+  if (nombre === 'cola' || nombre === 'listo') return;
+  const h = nombre ? document.querySelector('#view h1') : null;
+  const txt = (h?.textContent || '').replace(/\s+/g, ' ').trim().replace(/[.:…]+$/, '');
+  document.title = `${txt ? (txt.length > 60 ? `${txt.slice(0, 59).trim()}…` : txt) : t('Tu cuenta')} · Klendar`;
+}
 
 // ── Formatos ──────────────────────────────────────────────────────────────
 // El código para leerlo o dictarlo, de cuatro en cuatro («0882 7EC7 …»),
@@ -905,6 +915,7 @@ async function navegar() {
   }
   clearTimeout(esqueletoT);
   I18N.translate(view);
+  ponTitulo();
   if (pantallaNueva) anunciaPantalla();
 }
 /** Al llegar a otra pantalla, el lector dice su título (no la pantalla
@@ -944,6 +955,7 @@ let movNueva = false;
 const pinta = (html) => {
   clearTimeout(esqueletoT);
   view.innerHTML = html;
+  ponTitulo();
   if (movNueva) { movNueva = false; movEntra(view); } else view.classList.remove('mov-entra');
 };
 /** Ir a otra ruta. Si ya estás en ella, el navegador no avisa del cambio:
@@ -972,6 +984,7 @@ const VUELTA_PARAMS = {
   extend: /^[0-9a-f-]{36}$/i,
   estado: /^[a-z_]{1,20}$/,
   dia: /^\d{4}-\d{2}-\d{2}$/,
+  day: /^\d{4}-\d{2}-\d{2}$/,
   idea: /^(1|before_closing)$/,
   primera: /^1$/,
   exclusiva: /^1$/,
@@ -2768,7 +2781,8 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
     ...savedPast.map((o) => ({ cuando: momentoPlan(o), html: tarjeta(o, zona(o)) })),
   ].sort((a, b) => b.cuando - a.cuando);
 
-  const cabecera = `<p class="crumbs"><a href="/cuenta">${esc(t('Tu cuenta'))}</a></p>
+  // Sin «Tu cuenta» encima: Planes es una pestaña propia, no cuelga de ella.
+  const cabecera = `
     <div class="pl-titulo"><h1>${esc(t('Tus planes'))}</h1>${vistasPlanes(enCalendario)}</div>`;
   if (enCalendario) {
     // C47 (R1): «Añadir a mi calendario» (la suscripción, /cuenta/ajustes/
@@ -3858,6 +3872,26 @@ async function avisoEdad(id, rp, volver) {
   });
 }
 
+/** ¿Tienes ya un código sin usar de esta publicación? Lo dice la base (uno
+ * guardado aquí pudo anularse desde otro sitio, y entonces abrir el enlace
+ * sacaría otro). Con [plazas], solo si son las mismas: pedir más desde un
+ * enlace se pregunta. Si la base no contesta, la copia de este navegador
+ * (`'copia'`: ya pintada) o, sin copia, `false`: se pregunta, como siempre. */
+async function yaTengoCodigo(id, plazas, guardado) {
+  const ruta = rutaActual().crudo;
+  const copia = guardado && !guardado.named ? guardado : null;
+  const espera = copia ? setTimeout(() => { if (rutaActual().crudo === ruta) pintaCodigoGuardado(copia); }, 2500) : null;
+  try {
+    const { data, error } = await sb.from('redemptions').select('seats').eq('offer_id', id).eq('user_id', YO.id)
+      .eq('status', 'pending').gt('expires_at', new Date().toISOString()).limit(1);
+    if (error) throw error;
+    return !!data?.length && (plazas == null || (data[0].seats || 1) === plazas);
+  } catch (e) {
+    if (!copia || !sinRedCuenta(e)) return false;
+    if (rutaActual().crudo === ruta) pintaCodigoGuardado(copia);
+    return 'copia';
+  } finally { clearTimeout(espera); }
+}
 RUTAS.codigo = async ([id], params, crudo) => {
   // `?rp=` se queda en la ruta si antes hay que entrar o crear la cuenta.
   if (!exigeSesion(`codigo/${id}${params.toString() ? `?${params}` : ''}`, { alta: !!rrppDeParams(params) })) return;
@@ -3869,9 +3903,14 @@ RUTAS.codigo = async ([id], params, crudo) => {
   // así que no hace falta confirmar nada).
   const guardado = codigoGuardado(id);
   if (navigator.onLine === false && guardado) { pintaCodigoGuardado(guardado); return; }
-  // Abierto desde fuera, no se saca el código (ni se reservan plazas) sin
-  // pulsar: si ya lo tienes, el botón te lo enseña igual.
-  if (!(await confirmaEnlace(crudo, {
+  // Recargar la página o volver a su enlace con el código ya sacado (en la
+  // puerta, el navegador del móvil la descarga y la recarga): se enseña.
+  const pulsado = hayIntencion(crudo);
+  const vivo = pulsado ? false : await yaTengoCodigo(id, params.has('plazas') ? plazas : null, guardado);
+  if (vivo === 'copia') return; // sin red a medias: ya está pintada la guardada
+  // Abierto desde fuera y sin tenerlo, no se saca el código (ni se reservan
+  // plazas) sin pulsar.
+  if (!pulsado && !vivo && !(await confirmaEnlace(crudo, {
     // Como la app: el mismo título y botón con una plaza o con varias, y por
     // qué se pregunta.
     titulo: t('¿Conseguir tu código?'), que: await queOferta(id, rp),
@@ -3879,7 +3918,7 @@ RUTAS.codigo = async ([id], params, crudo) => {
     boton: t('Conseguir el código'), volver: `${pre}/o/${encodeURIComponent(id)}${conRp}`,
   }))) return;
   // «Para ir» +16/+21/+25 y tu edad no llega ese día: un aviso antes (A15).
-  if (!guardado && !(await avisoEdad(id, rp, `${pre}/o/${encodeURIComponent(id)}${conRp}`))) return;
+  if (!guardado && !vivo && !(await avisoEdad(id, rp, `${pre}/o/${encodeURIComponent(id)}${conRp}`))) return;
   // La zona del negocio, para «vale hasta el…» y la hora del canje.
   let tk;
   let tz;

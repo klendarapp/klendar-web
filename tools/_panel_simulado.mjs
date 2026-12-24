@@ -71,7 +71,15 @@ export function rpcs(papel = 'owner', { reservas = true } = {}) {
   };
 }
 export async function conSesion(ctx, R) {
-  await ctx.addInitScript(([k, v]) => { try { localStorage.clear(); localStorage.setItem(k, v); localStorage.setItem('klendar_lang', 'es'); } catch { /* */ } }, [`sb-${REF}-auth-token`, SESION]);
+  // La pestaña ya está en su primer local: con varios y sin `?biz=`, «Tu plan»,
+  // Cifras… preguntan «¿De qué negocio?» (lo mira avisos_destino_check).
+  const negocio = Array.isArray(R.my_businesses) ? R.my_businesses[0]?.id || '' : '';
+  await ctx.addInitScript(([k, v, b]) => {
+    try {
+      localStorage.clear(); localStorage.setItem(k, v); localStorage.setItem('klendar_lang', 'es');
+      if (b && !sessionStorage.getItem('klendar.biz')) sessionStorage.setItem('klendar.biz', b);
+    } catch { /* */ }
+  }, [`sb-${REF}-auth-token`, SESION, negocio]);
   await ctx.route(`${SUPA}/**`, async (route) => {
     const p = new URL(route.request().url()).pathname;
     const json = (b) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });

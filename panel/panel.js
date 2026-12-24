@@ -1317,6 +1317,7 @@ const VUELTA_PARAMS = {
   extend: /^[0-9a-f-]{36}$/i,
   estado: /^[a-z_]{1,20}$/,
   dia: /^\d{4}-\d{2}-\d{2}$/,
+  day: /^\d{4}-\d{2}-\d{2}$/,
   idea: /^(1|before_closing)$/,
   primera: /^1$/,
   exclusiva: /^1$/,
@@ -1326,12 +1327,15 @@ const VUELTA_PARAMS = {
 function rutaDeVuelta() {
   // `/panel/<pantalla>` y hasta dos trozos más (`/panel/sellos/<id>/editar`).
   const m = /^\/panel\/([a-z0-9-]{1,30})((\/[A-Za-z0-9-]{1,40}){0,2})$/.exec(location.pathname);
-  // rrpp.js, series.js, partidos.js, bonos.js, sorteos.js, grupos.js y
-  // cola.js se cargan después: sus pantallas también valen.
-  const conocida = m && (Object.hasOwn(PAGES, m[1]) || ['rrpp', 'series', 'partidos', 'bonos', 'sorteos', 'grupos', 'cola', 'pedidos', 'fidelizar', 'cupon', 'habituales', 'puntos'].includes(m[1]));
+  // No se mira en `PAGES`: sus ficheros cargan detrás y, sin sesión, esto
+  // puede correr antes (el aviso de los encargos acababa en Hoy). El servidor
+  // ya solo sirve el panel en sus pantallas (functions/_lib/panel.js).
+  const conocida = !!m;
   const dentro = new URLSearchParams(location.search);
   const fuera = new URLSearchParams();
   if (dentro.has('alta')) fuera.set('alta', '1');
+  // El idioma con el que venía el correo, también después de entrar.
+  if (/^[a-z]{2}$/.test(dentro.get('lang') || '')) fuera.set('lang', dentro.get('lang'));
   // `/panel` (Hoy) también lleva los suyos (`/panel?biz=…`).
   if (conocida || location.pathname === '/panel') {
     for (const [k, re] of Object.entries(VUELTA_PARAMS)) {
@@ -1365,6 +1369,7 @@ function olvidaColas() {
     // Qué negocio llevabas: tampoco se queda para quien entre después. Ni los
     // toques de la puerta sin enviar ni la marca de cuenta completa (M-4).
     localStorage.removeItem('klendar.biz');
+    sessionStorage.removeItem('klendar.biz');
     localStorage.removeItem('klendar.aforo.pendiente');
     localStorage.removeItem('klendar_cuenta_completa');
   } catch { /* sin permisos */ }
@@ -1375,8 +1380,9 @@ function olvidaColas() {
 
 /** Dentro del panel, solo el menú del negocio, como el modo negocio de la
  * app (Iván, 23-11; RUNBOOK §4zzz-tabletojo): de la barra de la web se
- * quedan la campana y el idioma, y en lugar del logo, «← Volver a Klendar»
- * (Descubre, como «Volver al modo cliente» de la app). Las pestañas de
+ * quedan la campana y el idioma, y en lugar del logo, «Volver a Klendar»
+ * (Descubre, como «Volver al modo cliente» de la app), con la brújula y no con
+ * una flecha: la flecha parecía «atrás» y sacaba del panel. Las pestañas de
  * cliente, «Para negocios», tu cuenta y ☰ se esconden (panel.css,
  * `body.en-panel`). */
 function cabeceraDePanel() {
@@ -1387,7 +1393,7 @@ function cabeceraDePanel() {
     const a = document.createElement('a');
     a.className = 'panel-volver';
     a.href = en ? '/en/discover' : '/descubre';
-    a.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>'
+    a.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z"/></svg>'
       + `<span>${esc(en ? 'Back to Klendar' : I18N.t('Volver a Klendar'))}</span>`;
     wrap.prepend(a);
   }
@@ -1396,7 +1402,7 @@ function cabeceraDePanel() {
 
 /** En el escritorio y la tablet tumbada (con menú lateral, desde 901 px), sin
  * barra de arriba (§4zzz-sinfoto, Iván 24-11): la campana va arriba del menú,
- * junto al logo, y «← Volver a Klendar» y el idioma abajo, encima de la
+ * junto al logo, y «Volver a Klendar» y el idioma abajo, encima de la
  * sesión. En el móvil y la tablet en vertical (barra de abajo de 4) vuelven a
  * la cabecera mínima de siempre. Se mueven los mismos elementos (no copias):
  * la campana sigue con su cifra (/assets/cabecera.js) y el idioma con su
@@ -1524,12 +1530,20 @@ async function boot() {
     const camino = currentRoute()[0] === 'alta' ? location.pathname : '/panel/alta';
     history.replaceState(null, '', `${camino}${q.toString() ? `?${q}` : ''}`);
   }
-  if (!BIZZES.length) return noBusiness();
+  // ?biz= (un aviso o un correo) manda; si no, el de esta pestaña (con dos
+  // locales en dos pestañas, recargar una no la cambia al de la otra) y, si
+  // no, el último usado.
+  const pedido = bizPedido();
+  if (!BIZZES.length) {
+    if (!pedido || currentRoute()[0] === 'alta') return noBusiness();
+    sinEseNegocio($('#view'));
+    ponTitulo($('#view'));
+    return;
+  }
+  const deEsta = bizDeLaPestana();
   const saved = lsGet('klendar.biz');
-  // ?biz= (desde un aviso de otro de tus locales) manda sobre el último usado.
-  const pedido = new URLSearchParams(location.search).get('biz');
-  BIZ = BIZZES.find((b) => b.id === pedido) || BIZZES.find((b) => b.id === saved) || BIZZES[0];
-  if (pedido && BIZ.id === pedido) lsSet('klendar.biz', BIZ.id);
+  BIZ = BIZZES.find((b) => b.id === pedido) || BIZZES.find((b) => b.id === deEsta) || BIZZES.find((b) => b.id === saved) || BIZZES[0];
+  PREGUNTA_NEGOCIO = !pedido && !deEsta && BIZZES.length > 1 && DE_UN_CORREO.includes(currentRoute().join('/')) && !vieneDelPropioPanel();
   await preparaNegocio();
   renderBizPicker();
   CATS = await categoriasP;
@@ -1538,6 +1552,77 @@ async function boot() {
   route();
   // Lo escaneado sin conexión se manda solo, en cualquier pantalla.
   vigilaColas();
+}
+// ── Qué local (los avisos, los correos y varias pestañas) ───────────────────
+/** El local que pide la dirección (`?biz=`), si tiene forma de id. */
+const bizPedido = () => {
+  const b = new URLSearchParams(location.search).get('biz') || '';
+  return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(b) ? b.toLowerCase() : null;
+};
+/** El que se estaba llevando en esta pestaña (`sessionStorage`). */
+const bizDeLaPestana = () => { try { return sessionStorage.getItem('klendar.biz'); } catch { return null; } };
+/** El elegido: en esta pestaña y, para la próxima vez, en el navegador. */
+function recuerdaNegocio(id) {
+  try { sessionStorage.setItem('klendar.biz', id); } catch { /* sin permisos */ }
+  lsSet('klendar.biz', id);
+}
+/** Las pantallas a las que llevan los correos. Los enviados hasta ahora no
+ * dicen de qué local son (`/panel/plan`): con varios, se pregunta una vez en
+ * vez de abrir el último usado (dar de baja o pagar el que no era). */
+const DE_UN_CORREO = ['plan', 'baja', 'informe', 'equipo', 'rrpp', 'ficha'];
+let PREGUNTA_NEGOCIO = false;
+/** ¿Se abrió desde el propio panel («Abrir en otra pestaña»)? */
+const vieneDelPropioPanel = () => {
+  try {
+    const u = new URL(document.referrer);
+    return u.origin === location.origin && /^\/panel(\/|$)/.test(u.pathname);
+  } catch { return false; }
+};
+/** Pasa a otro de tus locales (quien llama pinta la pantalla después). */
+async function cambiaNegocio(negocio) {
+  BIZ = negocio;
+  recuerdaNegocio(BIZ.id);
+  for (const sel of $$('#bizSelect, #bizTop')) sel.value = BIZ.id;
+  await preparaNegocio();
+}
+/** «¿De qué negocio?»: el correo no lo decía y tienes varios. */
+function preguntaNegocio(v) {
+  v.innerHTML = `<section class="vacio" aria-labelledby="queNegocioT">
+      <span class="vacio-ic" aria-hidden="true">${ms('storefront')}</span>
+      <h1 id="queNegocioT">${esc(I18N.t('¿De qué negocio?'))}</h1>
+      <p>${esc(I18N.t('Tienes varios. Elige cuál quieres abrir.'))}</p>
+      <div class="vacio-botones">${BIZZES.map((b) => `<button type="button" class="btn" data-negocio="${esc(b.id)}">${esc(b.name)}</button>`).join('')}</div></section>`;
+  for (const b of $$('[data-negocio]', v)) {
+    b.onclick = () => enBoton(b, async () => {
+      PREGUNTA_NEGOCIO = false;
+      await cambiaNegocio(BIZZES.find((x) => x.id === b.dataset.negocio));
+      route();
+    });
+  }
+}
+/** El enlace es de un local que no es tuyo (te quitaron del equipo, ya no
+ * está en Klendar, o el aviso era de otra cuenta). Antes se abría otro local
+ * en su lugar, sin decirlo. La dirección se queda: con otra cuenta, sigue. */
+function sinEseNegocio(v) {
+  if (!BIZ) {
+    $('#nav').innerHTML = '';
+    $('#tabbar').innerHTML = '';
+    $('.bizpick').hidden = true;
+    $('#bizTop').hidden = true;
+  }
+  const quien = ME?.email || ME?.phone || '';
+  v.innerHTML = `<section class="vacio" aria-labelledby="sinNegocioT">
+      <span class="vacio-ic" aria-hidden="true">${ms('storefront')}</span>
+      <h1 id="sinNegocioT">${esc(I18N.t('No puedes abrir este negocio'))}</h1>
+      <p>${esc(I18N.t('Ya no estás en su equipo, el negocio ya no está en Klendar o el enlace era para otra cuenta.'))}</p>
+      ${quien ? `<p class="muted">${esc(I18N.t('Has entrado con {cuenta}').replace('{cuenta}', quien))}</p>` : ''}
+      <div class="vacio-botones">${BIZ
+    ? `<a class="btn primary" href="/panel/hoy">${esc(I18N.t('Ir a {negocio}').replace('{negocio}', BIZ.name))}</a>`
+    : `<a class="btn primary" href="/cuenta">${esc(I18N.t('Ir a tu cuenta'))}</a>`}
+        <button type="button" class="btn" id="otraCuenta">${esc(I18N.t('Entrar con otra cuenta'))}</button></div></section>`;
+  // Al cerrar la sesión, `onAuthStateChange` guarda aparte lo escaneado sin
+  // conexión y lleva a entrar, con vuelta a esta misma dirección.
+  $('#otraCuenta', v).onclick = (e) => enBoton(e.currentTarget, () => sb.auth.signOut({ scope: 'local' }));
 }
 /** Sin sesión: a la pantalla de entrar de siempre (la de «Tu cuenta»), que
  * devuelve aquí, a la misma página del panel, al entrar. Una sola cuenta y
@@ -1565,6 +1650,7 @@ async function noBusiness() {
     await PAGES.alta(v);
     sinDobleEnvio(v);
     I18N.translate(v);
+    ponTitulo(v);
   } catch (e) {
     v.innerHTML = `<section class="vacio"><h2>Algo ha fallado</h2><p>${esc(friendly(e.message))}</p><div class="vacio-botones"><button class="btn primary" data-recargar>Reintentar</button></div></section>`;
     $('[data-recargar]', v).onclick = () => location.reload();
@@ -1601,10 +1687,8 @@ function renderBizPicker() {
         return;
       }
       if (!await puedeSalir()) { sel.value = BIZ.id; return; }
-      BIZ = BIZZES.find((b) => b.id === elegido);
-      lsSet('klendar.biz', BIZ.id);
-      for (const otro of $$('#bizSelect, #bizTop')) otro.value = BIZ.id;
-      await preparaNegocio();
+      PREGUNTA_NEGOCIO = false;
+      await cambiaNegocio(BIZZES.find((b) => b.id === elegido));
       const [pag, param] = currentRoute();
       if (param) { go(`/panel/${pag}`); return; }
       // El `?biz=` de la dirección era del otro local: fuera (al recargar,
@@ -1698,6 +1782,16 @@ I18N.translate(document.body);
 window.KL_CABECERA?.();
 document.documentElement.lang = I18N.lang;
 document.title = `${I18N.t('Panel del negocio')} · Klendar`;
+/** La pestaña del navegador (y el historial) dice la pantalla y el local:
+ * «Reseñas · Bar Sonda · Klendar» (con varias abiertas no se distinguían). */
+function ponTitulo(v, page = '') {
+  // Hoy lleva la fecha de título: aquí, «Hoy».
+  const h = page === 'hoy' ? I18N.t('Hoy') : ($('h1', v)?.textContent || '');
+  const txt = h.replace(/\s+/g, ' ').trim().replace(/[.:…]+$/, '') || I18N.t('Panel del negocio');
+  const partes = [txt.length > 60 ? `${txt.slice(0, 59).trim()}…` : txt];
+  if (BIZ?.name && BIZ.name !== txt) partes.push(BIZ.name);
+  document.title = `${partes.join(' · ')} · Klendar`;
+}
 
 // ── Navegación ──────────────────────────────────────────────────────────────
 // Iconos que no están en la fuente recortada del panel (Material Symbols,
@@ -1827,6 +1921,24 @@ function pintaSoloGestion(v) {
       <h1 id="soloGestionT">Esta sección es del propietario o de un encargado</h1>
       <div class="vacio-botones"><a class="btn primary" href="/panel/hoy">Ir a Hoy</a></div></section>`;
   I18N.translate(v);
+}
+
+/** «Negocio ›» encima del título de una herramienta (en una entidad,
+ * «Entidad ›»), como «Tu cuenta › Ajustes»: en el móvil no había forma de
+ * subir un nivel desde la propia pantalla. Va fuera de la caja de la pantalla
+ * (hay algunas que se repintan solas). Las de dentro de una herramienta y las
+ * que ya dicen de dónde cuelgan, con lo suyo. */
+const CON_SU_VUELTA = ['negocio', 'baja', 'cartel-local'];
+function migaNegocio(page, param) {
+  if (param || seccionDe(page) !== 'negocio' || CON_SU_VUELTA.includes(page)) return null;
+  const p = document.createElement('p');
+  p.className = 'crumbs miga-negocio';
+  p.dataset.de = page;
+  const grupo = grupoDe(page);
+  const [href, txt] = page === 'encargos-cosas' ? ['/panel/encargos', bi('Encargos', 'Pre-orders')]
+    : [grupo && !bloqueado() ? `/panel/negocio/${grupo}` : '/panel/negocio', nombreSeccion(SECCIONES[3])[1]];
+  p.innerHTML = `<a href="${href}">${esc(txt)}</a> <span aria-hidden="true">›</span>`;
+  return p;
 }
 
 /** El menú de la izquierda y la barra de abajo: las mismas secciones. En el
@@ -2003,6 +2115,18 @@ async function confirmaSalir() {
   return confirmDlg(I18N.t('¿Salir sin guardar?'), I18N.t('Hay cambios que todavía no has guardado.'),
     { submit: I18N.t('Salir sin guardar'), danger: true });
 }
+/** Un formulario suelto de una herramienta (un bono, una tarjeta, un
+ * encargo, un mensaje): si lo escrito ha cambiado, salir pregunta. Se compara
+ * con lo que había (deshacer un cambio a mano no pregunta) y se llama con el
+ * formulario ya pintado. `extra`: lo que no es un campo (la foto). Lo que se
+ * guarda al tocarlo lleva `data-al-momento` y no cuenta. Al guardar o borrar,
+ * `GUARDA = null` antes de irse. */
+function guardaFormulario(f, extra = () => '') {
+  const estado = () => JSON.stringify([extra(), [...f.querySelectorAll('input:not([type="file"]):not([data-al-momento]), select, textarea, [aria-pressed]')]
+    .map((x) => (x.hasAttribute('aria-pressed') ? x.getAttribute('aria-pressed') : ['checkbox', 'radio'].includes(x.type) ? x.checked : x.value))]);
+  const antes = estado();
+  GUARDA = { sucia: () => f.isConnected && estado() !== antes };
+}
 window.addEventListener('beforeunload', (e) => {
   if (GUARDA && GUARDA.sucia()) { e.preventDefault(); e.returnValue = ''; }
   // A-211: sin red, recargar o cerrar deja sin panel hasta que vuelva (la web
@@ -2073,6 +2197,33 @@ async function routeDentro() {
   // Con la barra de abajo del móvil, que el formulario de publicación esconde.
   document.body.classList.remove('con-barra-pub');
   let [page, param] = currentRoute();
+  // El local de la dirección: si es otro de los tuyos («Atrás» a un aviso
+  // después de cambiar de local), se pasa a él; si no es tuyo, se dice.
+  const pedido = bizPedido();
+  if (pedido && pedido !== BIZ.id && page !== 'alta') {
+    const otro = BIZZES.find((b) => b.id === pedido);
+    if (!otro) {
+      renderNav('hoy');
+      const caja = document.createElement('div');
+      sinEseNegocio(caja);
+      $('#view').replaceChildren(caja);
+      ponTitulo(caja);
+      return;
+    }
+    await cambiaNegocio(otro);
+    if (n !== RUTA_N) return;
+  }
+  if (PREGUNTA_NEGOCIO && DE_UN_CORREO.includes(currentRoute().join('/'))) {
+    renderNav(page);
+    const caja = document.createElement('div');
+    preguntaNegocio(caja);
+    $('#view').replaceChildren(caja);
+    ponTitulo(caja);
+    return;
+  }
+  // Ya se sabe con cuál se está (esta pestaña no vuelve a preguntar).
+  PREGUNTA_NEGOCIO = false;
+  recuerdaNegocio(BIZ.id);
   // Sin aceptar los términos nuevos, solo «Dar de baja el negocio» (P04).
   if (SOLO_BAJA && page !== 'baja') {
     location.href = `/cuenta/ultimo-paso?volver=${encodeURIComponent(rutaDeVuelta())}`;
@@ -2095,6 +2246,7 @@ async function routeDentro() {
     const v = document.createElement('div');
     pintaSoloGestion(v);
     $('#view').replaceChildren(v);
+    ponTitulo(v);
     return;
   }
   if (!gestiona() && SOLO_GESTION.includes(page)) page = 'hoy';
@@ -2130,11 +2282,12 @@ async function routeDentro() {
   // de lectura en una pantalla ancha (panel.css, `data-pagina`).
   v.dataset.pagina = page;
   v.innerHTML = esqueletoPanel(page);
-  $('#view').replaceChildren(v);
+  $('#view').replaceChildren(...[migaNegocio(page, param), v].filter(Boolean));
   try {
     await (PAGES[page] || PAGES.hoy)(v, param);
     if (n === RUTA_N) {
       sinDobleEnvio(v); palabrasEntidadEn(v); I18N.translate(v);
+      ponTitulo(v, page);
       // Cambiar de pantalla con el teclado o un lector de pantalla: el foco va
       // al título de la nueva (si no, se queda en un enlace que ya no está).
       if (FOCO_AL_TITULO) {
@@ -3730,7 +3883,12 @@ async function offerForm(v, id, kindDefault, desde = null) {
     // Un enlace viejo o de otro de tus negocios: a la lista, como el cartel
     // y los asistentes (antes salía «Editar» con el formulario en blanco).
     const mia = await miPublicacion(id);
-    if (!mia) { go('/panel/publicar', true); return; }
+    if (!mia) {
+      // La borraste (o el aviso es viejo): se dice, y a la lista.
+      toast(I18N.t('Esa publicación ya no está en {negocio}.').replace('{negocio}', BIZ.name));
+      go('/panel/publicaciones', true);
+      return;
+    }
     o = mia;
   } else if (!desde?.from) {
     // Como la app: una oferta empieza ya y dura 3 h; un evento, mañana
@@ -8145,8 +8303,10 @@ async function tarjetaForm(v, id) {
           ` We’ve told ${r.notified === 1 ? '1 person' : `${r.notified} people`} about the new goal.`)
         : '';
     toast(r.status === 'review' ? I18N.t(EN_REVISION_USO) + meta : meta ? bi('Guardado.', 'Saved.') + meta : 'Guardado');
+    GUARDA = null;
     go(`/panel/sellos/${r.card.id}`);
   };
+  guardaFormulario(f);
   const borrar = $('#borrar', v);
   if (borrar) {
     borrar.onclick = async () => {
@@ -8154,7 +8314,7 @@ async function tarjetaForm(v, id) {
         esc(I18N.t('Deja de verse en la app y en la web. Los premios ya entregados se quedan en el historial.')),
         { danger: true, submit: 'Borrar' })) return;
       const r = await rpc('delete_stamp_card', { p_card: c.id }).catch((err) => ({ ok: false, error: err.message }));
-      if (r?.ok) { toast('Tarjeta borrada'); go('/panel/sellos'); return; }
+      if (r?.ok) { GUARDA = null; toast('Tarjeta borrada'); go('/panel/sellos'); return; }
       if (r?.error === 'card_in_use') {
         const n = r.people || 1;
         // A46: en vez de ponerlas a 0 una a una, «Retirar la tarjeta».
@@ -8171,6 +8331,7 @@ async function tarjetaForm(v, id) {
           if (!x?.ok) { toast(errSellos(x?.error), true); return; }
           toast(x.deleted ? I18N.t('Tarjeta borrada')
             : I18N.t('Tarjeta retirada: se borra sola el {date}.').replace('{date}', diaRetira(x)));
+          GUARDA = null;
           go('/panel/sellos');
           return;
         }
@@ -9551,6 +9712,8 @@ PAGES.mensajes = async (v) => {
   f.elements.oferta.onchange = pintaRecuento;
   f.elements.clientes.onchange = pintaRecuento;
   pintaRecuento();
+  // Al enviarlo se repinta la pantalla (`route`), y con ella se quita.
+  guardaFormulario(f);
 
   const error = (clave, datos) => {
     $('#msgErr', v).textContent = clave === 'too_soon' && datos?.next_at

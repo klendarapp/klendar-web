@@ -190,7 +190,7 @@ async function bonoForm(v, id) {
         ${meses.sort((a, b) => a - b).map((m) => `<option value="${m}"${t?.valid_months === m || (m === 3 && t?.valid_months > 0 && t.valid_months < 3) ? ' selected' : ''}>${esc(bi(m === 1 ? '1 mes desde la compra' : `${m} meses desde la compra`, m === 1 ? '1 month from purchase' : `${m} months from purchase`))}</option>`).join('')}
       </select></label>
       <label class="f"><span>Condiciones (opcional)</span><textarea name="terms" rows="3" maxlength="500" placeholder="Uno por visita. No se cambia por dinero.">${esc(t?.terms || '')}</textarea></label>
-      ${t && d.is_owner && (Number(d.owner_venues) >= 2 || t.all_venues) ? `<label class="f full casilla"><input type="checkbox" id="bono-todos"${t.all_venues ? ' checked' : ''}>
+      ${t && d.is_owner && (Number(d.owner_venues) >= 2 || t.all_venues) ? `<label class="f full casilla"><input type="checkbox" id="bono-todos" data-al-momento${t.all_venues ? ' checked' : ''}>
         <span><b>${esc(I18N.t('Vale en todos mis locales'))}</b> <small class="muted">${esc(I18N.t('Se puede usar en cualquier local tuyo en Klendar. Afecta a los que se vendan desde ahora.'))}</small></span></label>` : ''}
       <p class="err" id="bono-err" role="alert"></p>
       <div class="foot"><button class="btn primary" type="submit">${esc(I18N.t(t ? 'Guardar' : 'Crear el bono'))}</button></div>
@@ -222,6 +222,7 @@ async function bonoForm(v, id) {
         p_terms: f.terms.value.trim() || null,
       });
       toast(t ? 'Bono guardado. Lo ya vendido no cambia.' : 'Bono creado');
+      GUARDA = null;
       go('/panel/bonos');
     } catch (e2) { err.textContent = e2.message; }
   };
@@ -240,6 +241,8 @@ async function bonoForm(v, id) {
   const pausa = $('#bono-pausa', v);
   if (pausa) {
     pausa.onclick = () => enBoton(pausa, async () => {
+      // Al pausar se vuelve a pintar: lo escrito sin guardar se perdería.
+      if (GUARDA?.sucia() && !(await confirmaSalir())) return;
       try {
         await bonoRpc('set_pass_type_status', { p_id: t.id, p_status: t.status === 'paused' ? 'active' : 'paused' });
         toast(t.status === 'paused' ? 'El bono vuelve a estar a la venta' : 'Bono en pausa');
@@ -254,12 +257,14 @@ async function bonoForm(v, id) {
       try {
         await bonoRpc('delete_pass_type', { p_id: t.id });
         toast('Bono quitado');
+        GUARDA = null;
         go('/panel/bonos');
       } catch (e) { toast(e.message, true); }
     };
   }
   // Se repinta sola al pausar (sin `route()`): «Guardar», una vez cada vez.
   sinDobleEnvio(v);
+  guardaFormulario(f);
 }
 
 /** Una lista de usos: cuándo, quién, a mano, deshecho y «Deshacer». */

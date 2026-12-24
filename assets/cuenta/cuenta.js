@@ -72,10 +72,68 @@ async function subeFoto(carpeta, archivo, tam = KFotos.TAM.foto) {
 
 
 // ── Avisos ────────────────────────────────────────────────────────────────
-/** Las rutas de la app, llevadas a la web. */
-function destinoWeb(ruta) {
+// <destinos> (tools/avisos_destino_check.mjs saca este trozo y lo prueba solo)
+/** Cada pantalla de `/my-business/<id>/…` de la app y la del panel que hace
+ * lo mismo. **Al añadir una a la app, también aquí** (lo mira
+ * tools/avisos_destino_check.mjs): lo que no está abre Hoy de ese local. */
+const PANEL_DE_LA_APP = {
+  today: 'hoy', publish: 'publicar', edit: 'ficha', entity: 'ficha/entidad', promoters: 'rrpp', team: 'equipo',
+  groups: 'grupos', giveaways: 'sorteos', queue: 'cola', orders: 'pedidos', preorders: 'encargos',
+  'preorders/items': 'encargos-cosas', passes: 'bonos', stamps: 'sellos', menu: 'carta', rules: 'series', series: 'series',
+  agenda: 'ficha', partidos: 'partidos', offers: 'publicaciones', calendar: 'calendario', reviews: 'resenas',
+  closures: 'cerrados', highlights: 'novedades', questions: 'preguntas', 'estaba-cerrado': 'estaba-cerrado',
+  leave: 'baja', report: 'informe', aforo: 'aforo', 'table-qr': 'wifi-clientes', poster: 'cartel-local', tv: 'tele',
+  message: 'mensajes', tools: 'negocio', loyalty: 'fidelizar', 'loyalty/coupon': 'cupon', 'loyalty/points': 'puntos',
+  'loyalty/thanks': 'habituales', birthday: 'cumpleanos', 'offer/new': 'publicar',
+};
+/** Un aviso del negocio: la pantalla del panel que toca, **siempre con su
+ * local** (`?biz=`): sin él, el panel abría el último que se usó, que con
+ * varios puede ser otro. Los que llevan la ruta a secas (`/my-business/<id>`:
+ * casi todos los enviados hasta ahora) dicen de qué son en `datos` y `clase`:
+ * el cobro, a «Tu plan»; el resumen de la semana, a Cifras; una publicación
+ * o una novedad, a ella; lo demás, a Hoy, que lo cuenta arriba. */
+function destinoPanel(r, datos, clase) {
+  const m = /^\/my-business\/([0-9a-f-]{36})(?=[/?#]|$)([^?#]*)(?:\?([^#]*))?/i.exec(r);
+  if (!m) return '/panel';
+  const uuid = /^[0-9a-f-]{36}$/i;
+  const d = datos && typeof datos === 'object' ? datos : {};
+  const q = new URLSearchParams(m[3] || '');
+  const en = (pantalla, mas = '') => `/panel/${pantalla}?biz=${m[1]}${mas}`;
+  const trozos = m[2].split('/').filter(Boolean);
+  // Hoy (`/today`), igual que a secas: el cobro va a «Tu plan», que la app no tiene.
+  if (!trozos.length || trozos.join('/') === 'today') {
+    // «Tu oferta termina en 1 h»: con la pregunta de ampliarla hecha.
+    if (uuid.test(q.get('extend') || '')) return en('publicar', `&extend=${q.get('extend')}`);
+    // «¿Te ha sobrado algo hoy?» y el menú del día sin poner.
+    if (q.get('before_closing') === '1') return en('antes-de-cerrar');
+    if (q.get('daily_menu') === '1') return en('menu-del-dia');
+    if (d.billing === true) return en('plan');
+    if (clase === 'weekly_digest') return en('informe');
+    // Un código escaneado sin conexión que no valió: no es de la publicación.
+    if (clase !== 'offline_rejected') {
+      if (uuid.test(d.offer_id || '')) return en(`publicaciones/${d.offer_id}`);
+      if (uuid.test(d.post_id || '')) return en('novedades');
+    }
+    return en('hoy');
+  }
+  // Una publicación: su formulario, sus asistentes o su cartel.
+  if (trozos[0] === 'offer' && uuid.test(trozos[1] || '')) {
+    return en(`${{ attendees: 'asistentes', share: 'cartel' }[trozos[2]] || 'publicaciones'}/${trozos[1]}`);
+  }
+  // «¿Abres el 1 de noviembre?»: la pregunta de ese festivo.
+  if (trozos[0] === 'holiday') return /^\d{4}-\d{2}-\d{2}$/.test(trozos[1] || '') ? en(`festivo/${trozos[1]}`) : en('cerrados');
+  // Los encargos, en su día.
+  if (trozos[0] === 'preorders' && !trozos[1] && /^\d{4}-\d{2}-\d{2}$/.test(q.get('day') || '')) return en('encargos', `&day=${q.get('day')}`);
+  const k = [trozos.slice(0, 2).join('/'), trozos[0]].find((x) => Object.hasOwn(PANEL_DE_LA_APP, x));
+  return en(k ? PANEL_DE_LA_APP[k] : 'hoy');
+}
+
+/** Las rutas de la app, llevadas a la web. `datos` y `clase`: los del aviso
+ * (`notifications.data` y `kind`), para los que llevan la ruta a secas. */
+function destinoWeb(ruta, datos = null, clase = '') {
   const r = String(ruta || '');
   let m;
+  if (/^\/my-business([/?#]|$)/.test(r)) return destinoPanel(r, datos, clase);
   if ((m = r.match(/^\/offer\/([0-9a-f-]{36})/i))) return `${pre}/o/${m[1]}`;
   if (/^\/my-reports/.test(r)) return '/cuenta/denuncias';
   // La reseña. Desde el aviso «¿Qué tal en …?» (`&from=quetal`), con
@@ -88,31 +146,7 @@ function destinoWeb(ruta) {
   if ((m = r.match(/^\/business\/([0-9a-f-]{36})\/questions(?:\?q=([0-9a-f-]{36}))?/i))) {
     return `/cuenta/preguntar/${m[1]}${m[2] ? `?q=${m[2]}` : ''}`;
   }
-  if ((m = r.match(/^\/my-business\/([0-9a-f-]{36})\/questions/i))) return `/panel/preguntas?biz=${m[1]}`;
-  // «Estaba cerrado»: al negocio, en el panel.
-  if ((m = r.match(/^\/my-business\/([0-9a-f-]{36})\/estaba-cerrado/i))) return `/panel/estaba-cerrado?biz=${m[1]}`;
-  // «¿Abres el 1 de noviembre?»: la pregunta del festivo, en el panel.
-  if ((m = r.match(/^\/my-business\/([0-9a-f-]{36})\/holiday\/(\d{4}-\d{2}-\d{2})/i))) return `/panel/festivo/${m[2]}?biz=${m[1]}`;
   if ((m = r.match(/^\/business\/([0-9a-f-]{36})/i))) return `${pre}/b/${m[1]}`;
-  // «Tu oferta termina en 1 h»: al panel, con la pregunta de ampliarla hecha.
-  if ((m = r.match(/^\/my-business\/([0-9a-f-]{36})\?extend=([0-9a-f-]{36})/i))) {
-    return `/panel/publicar?biz=${m[1]}&extend=${m[2]}`;
-  }
-  // «Tu mensaje ya se ha enviado» / «…no se ha enviado»: a «Avisar a mis
-  // clientes» de ese negocio en el panel.
-  if ((m = r.match(/^\/my-business\/([0-9a-f-]{36})\/message/i))) return `/panel/mensajes?biz=${m[1]}`;
-  // «… ya es RRPP de …», «Un RRPP lo deja»: a «RRPP» de ese negocio.
-  if ((m = r.match(/^\/my-business\/([0-9a-f-]{36})\/promoters/i))) return `/panel/rrpp?biz=${m[1]}`;
-  // «¿Te ha sobrado algo hoy?»: a «Antes de cerrar» de ese negocio.
-  if ((m = r.match(/^\/my-business\/([0-9a-f-]{36})\?before_closing=1/i))) return `/panel/antes-de-cerrar?biz=${m[1]}`;
-  // Grupos y Sorteos (tanda C): la bandeja de peticiones y los sorteos del
-  // negocio, en el panel.
-  if ((m = r.match(/^\/my-business\/([0-9a-f-]{36})\/groups/i))) return `/panel/grupos?biz=${m[1]}`;
-  if ((m = r.match(/^\/my-business\/([0-9a-f-]{36})\/giveaways/i))) return `/panel/sorteos?biz=${m[1]}`;
-  // «Tus clientes más fieles del mes» (Fidelizar): agradecer a los habituales.
-  if ((m = r.match(/^\/my-business\/([0-9a-f-]{36})\/loyalty\/thanks/i))) return `/panel/habituales?biz=${m[1]}`;
-  if ((m = r.match(/^\/my-business\/([0-9a-f-]{36})\/loyalty/i))) return `/panel/fidelizar?biz=${m[1]}`;
-  if (r.startsWith('/my-business')) return '/panel';
   // «X te ha enviado una propuesta»: la petición. «¡Has ganado…!»: la página
   // del sorteo, que con tu sesión enseña lo tuyo.
   if ((m = r.match(/^\/groups\/requests\/([0-9a-f-]{36})/i))) return `/cuenta/grupos/${m[1]}`;
@@ -167,6 +201,7 @@ function destinoWeb(ruta) {
   if (r.startsWith('/artists')) return '/cuenta/sigues?apartado=artistas';
   return '';
 }
+// </destinos>
 
 /** Lo último que se ha mandado marcar como leído: el número de la portada
  * espera a que termine (si no, al volver aún contaba las que acabas de ver). */
@@ -235,7 +270,7 @@ function filaAviso(n) {
   // Las de antes de que la ruta llevara `?offer=`: se completa con los datos.
   const ruta = n.route === '/my-redemptions' && /^[0-9a-f-]{36}$/i.test(n.data?.offer_id || '')
     ? `${n.route}?offer=${n.data.offer_id}` : n.route;
-  const destino = accion?.href || destinoWeb(ruta);
+  const destino = accion?.href || destinoWeb(ruta, n.data, n.kind);
   return `<div class="aviso-caja"><a class="aviso${n.read_at ? '' : ' nuevo'}" href="${esc(destino || '/cuenta/notificaciones')}" data-id="${esc(n.id)}">
     <b>${esc(n.title)}</b>
     ${n.body ? `<span>${esc(n.body)}</span>` : ''}

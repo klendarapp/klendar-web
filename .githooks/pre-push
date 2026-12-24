@@ -41,6 +41,8 @@ node tools/cpu_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/cpu_ch
 node tools/admin_dominio_check.mjs --sin-navegador >/dev/null 2>&1 || { echo "pre-push: falla tools/admin_dominio_check.mjs --sin-navegador (el admin en su subdominio); no se sube."; exit 1; }
 # El panel con direcciones limpias (§4zzz-panellimpio): qué sirve el servidor en cada ruta, la barra final, las cabeceras, _routes.json y ningún `#/` (sin navegador, 1 s).
 node tools/panel_rutas_check.mjs --sin-navegador >/dev/null 2>&1 || { echo "pre-push: falla tools/panel_rutas_check.mjs --sin-navegador (las direcciones del panel); no se sube."; exit 1; }
+# Cada dirección de aviso que manda la base (y cada pantalla del negocio de la app) tiene la suya en el panel y dice su local; las manipuladas no salen de la web (menos de 1 s).
+node tools/avisos_destino_check.mjs --sin-navegador >/dev/null 2>&1 || { echo "pre-push: falla tools/avisos_destino_check.mjs --sin-navegador (un aviso sin su pantalla: PANEL_DE_LA_APP en assets/cuenta/cuenta.js); no se sube."; exit 1; }
 [ -n "${PW:-}" ] || PW=$(ls -d "$HOME"/AppData/Local/npm-cache/_npx/*/node_modules/playwright 2>/dev/null | head -1)
 if [ -n "$PW" ]; then
   PW="$PW" node tools/seguir_optimista_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/seguir_optimista_check.mjs; no se sube."; exit 1; }
@@ -97,6 +99,8 @@ if [ -n "$PW" ]; then
   PW="$PW" node tools/admin_dominio_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/admin_dominio_check.mjs (node tools/admin_dominio_check.mjs para ver qué); no se sube."; exit 1; }
   # Las direcciones del panel en Chromium y WebKit: cada sección en su ruta sin `#` ni recargar, atrás y adelante, recargar, la barra final y `#/x` a /panel (unos 30 s).
   PW="$PW" node tools/panel_rutas_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/panel_rutas_check.mjs (node tools/panel_rutas_check.mjs para ver qué); no se sube."; exit 1; }
+  # Los avisos y los correos abren su local: otro local, uno que ya no es tuyo, sin sesión, publicación borrada, bloqueado, dos pestañas, «Atrás»; y recargar tu código, el nombre de la pestaña, «Negocio ›» y «¿Salir sin guardar?» (unos 60 s).
+  PW="$PW" node tools/avisos_destino_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/avisos_destino_check.mjs (node tools/avisos_destino_check.mjs para ver qué); no se sube."; exit 1; }
   # El panel con las cuatro secciones de la app (§4zzz-panelapp): menú o barra según el tamaño, papeles, entidad, direcciones viejas (unos 25 s).
   PW="$PW" node tools/panel_app_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/panel_app_check.mjs (node tools/panel_app_check.mjs para ver qué); no se sube."; exit 1; }
   # Las baldosas con filas equilibradas (§4zzz-baldosas): la regla de la app en CSS, Publicar y Negocio en cuatro tamaños (unos 20 s).

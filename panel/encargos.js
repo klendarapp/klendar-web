@@ -187,15 +187,22 @@ PAGES['encargos-cosas'] = async (v) => {
     <div id="encForm"></div>`;
   v.querySelectorAll('[data-estado]').forEach((b) => {
     b.onclick = async () => {
+      // Se vuelve a pintar la lista: el formulario a medias se perdería.
+      if (GUARDA?.sucia() && !(await confirmaSalir())) return;
       if (b.dataset.estado === 'deleted' && !(await confirmDlg(bi('¿Quitar de Encargos?', 'Remove from Pre-orders?'),
         esc(I18N.t('Deja de salir en tu ficha. Los encargos que ya tienes siguen igual.')), { submit: bi('Quitar', 'Remove'), danger: true }))) return;
       await enBoton(b, async () => {
         try { await encRpc('set_preorder_item_status', { p_id: b.dataset.id, p_status: b.dataset.estado }); } catch (e) { toast(e.message, true); }
       });
+      GUARDA = null;
       PAGES['encargos-cosas'](v);
     };
   });
-  const abre = (i) => encFormulario($('#encForm', v), d, i, () => PAGES['encargos-cosas'](v));
+  // Abrir otro con uno a medias pregunta, como salir.
+  const abre = async (i) => {
+    if (GUARDA?.sucia() && !(await confirmaSalir())) return;
+    encFormulario($('#encForm', v), d, i, () => { GUARDA = null; PAGES['encargos-cosas'](v); });
+  };
   $('#encNuevo', v)?.addEventListener('click', () => abre(null));
   // Desde Publicar («Encargos», `?nuevo=1`): el formulario ya abierto.
   if (new URLSearchParams(location.search).get('nuevo') === '1' && d.can_edit && d.enabled) {
@@ -291,4 +298,5 @@ function encFormulario(caja, d, i, hecho) {
   // Se pinta al tocar, después de la pantalla: sin esto, un doble clic en
   // «Crear» creaba dos iguales.
   sinDobleEnvio(caja);
+  guardaFormulario(f, () => foto);
 }

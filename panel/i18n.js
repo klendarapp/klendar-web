@@ -2511,4 +2511,14 @@ const I18N = makeI18N({
   "«{titulo}», guardado el {date}": "“{titulo}”, saved on {date}",
   "Sin título, guardado el {date}": "Untitled, saved on {date}",
   "Borrador a medias descartado": "Half-done draft discarded",
+  // Un aviso o un correo de otro de tus locales (tools/avisos_destino_check.mjs).
+  "¿De qué negocio?": "Which business?",
+  "Tienes varios. Elige cuál quieres abrir.": "You have more than one. Choose which one to open.",
+  "No puedes abrir este negocio": "You can’t open this business",
+  "Ya no estás en su equipo, el negocio ya no está en Klendar o el enlace era para otra cuenta.": "You’re no longer on its team, the business is no longer on Klendar or the link was for another account.",
+  "Entrar con otra cuenta": "Log in with another account",
+  "Has entrado con {cuenta}": "You’re logged in as {cuenta}",
+  "Ir a tu cuenta": "Go to your account",
+  "Esa publicación ya no está en {negocio}.": "That publication is no longer at {negocio}.",
+  "Ir a {negocio}": "Go to {negocio}",
 });

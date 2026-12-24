@@ -2524,7 +2524,6 @@ async function businessDetail(v, id) {
   v.innerHTML = `
     <div class="page-head"><a class="btn sm ghost" href="/negocios">← Negocios</a></div>
     ${pendiente ? avisoSiguiente('negocios') : ''}
-    ${baja ? tarjetaBajaKlendar(baja, tz) : ''}
     <div class="detail-head">
       ${b.logo_url ? `<img src="${esc(b.logo_url)}" alt="">` : `<div class="ph">${ms('storefront')}</div>`}
       <div><h1>${esc(b.name)}</h1><div class="tags">${b.closed_permanently_at ? `<span class="tag bad">${I18N.lang === 'en' ? 'closed for good' : 'cerrado de verdad'}</span> ` : ''}${tag(b.verification_status)} ${b.is_active ? tag('active') : tag('inactive', 'st-inactive')} ${tag(cur?.plan || 'free', 'dim')} ${cur ? tag(cur.status) : ''} ${b.entity_kind ? `<span class="tag">${esc(nombreEntidad(b.entity_kind))}</span>` : ''} ${b.sensitive_manual ? `<span class="tag warn">${esc(I18N.lang === 'en' ? 'Sensitive place (by hand)' : 'Sitio sensible (a mano)')}</span>` : ''} ${b.entity_requested ? `<span class="tag warn">${esc(I18N.lang === 'en' ? 'Asks to be an organisation' : 'Pide ser entidad')}</span>` : ''} ${b.closed_indefinitely_at ? `<span class="tag bad">${esc(I18N.lang === 'en' ? 'Closed until further notice' : 'Cerrado hasta nuevo aviso')}</span>` : ''} ${pausa ? `<span class="tag bad">${esc(I18N.lang === 'en' ? 'Paused by a suspension' : 'En pausa por una suspensión')}</span>` : ''} ${porRevisar ? `<span class="tag warn">${esc(I18N.lang === 'en' ? 'Review again' : 'Revisar de nuevo')}</span>` : ''} ${etiquetasCobro(b, cobro)}</div></div>
@@ -2552,6 +2551,7 @@ async function businessDetail(v, id) {
         ${appEnlace('/b/' + b.id)}
       </div>
     </div>
+    ${baja ? tarjetaBajaKlendar(baja, tz) : ''}
     ${tarjetaCobro(b, cobro, tz)}
     ${retenido?.deactivation ? `<div class="card"><b>${I18N.lang === 'en' ? 'Deactivated on' : 'Desactivado el'}</b> ${fmtDate(retenido.deactivation.created_at, tz)}<p style="margin:6px 0 0">${I18N.lang === 'en' ? 'Reason (the owner and managers were told)' : 'Motivo (se dijo al propietario y a los encargados)'}: ${esc(retenido.deactivation.reason || '')}</p></div>` : ''}
     ${b.closed_permanently_at ? `<div class="card"><b>${I18N.lang === 'en' ? 'Marked as closed for good on' : 'Marcado como cerrado de verdad el'}</b> ${fmtDate(b.closed_permanently_at, tz)}${b.closed_permanently_note ? ` · ${esc(b.closed_permanently_note)}` : ''}<div class="muted small" style="margin-top:4px">${I18N.lang === 'en' ? 'It no longer appears on Klendar; its address says “This business has closed”. Use “Reopen” if it is a mistake.' : 'Ya no sale en Klendar; su dirección dice «Este negocio ha cerrado». «Reabrir» si es un error.'}</div></div>` : ''}

@@ -1650,7 +1650,15 @@ body.en-panel header.top .top-acciones { flex: none; }
    Los bloques de dentro (tarjetas, filas, cifras, campos, rejillas) van de
    borde a borde de su pantalla; los botones pequeños, a su texto. */
 #view { --panel-lectura: 820px; }
+/* «Negocio ›» encima del título de una herramienta (panel.js, `migaNegocio`):
+   el ancho de su pantalla y altura de dedo. */
+.miga-negocio { margin: 0 0 2px; font-size: 14px; color: var(--ink-2); }
+.miga-negocio a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); font-weight: 600; }
+.miga-negocio a:hover { color: var(--ink); }
 @media (min-width: 901px) {
+  #view > .miga-negocio { max-width: var(--panel-lectura); margin-inline: auto; }
+  #view > .miga-negocio:is([data-de="publicaciones"], [data-de="calendario"], [data-de="informe"], [data-de="antes-de-cerrar"]) { max-width: none; margin-inline: 0; }
+  .miga-negocio a { min-height: 28px; }
   #view > [data-pagina] { max-width: var(--panel-lectura); margin-inline: auto; }
   #view > :is([data-pagina="publicar"], [data-pagina="publicaciones"], [data-pagina="negocio"], [data-pagina="calendario"],
     [data-pagina="informe"], [data-pagina="antes-de-cerrar"]) { max-width: none; margin-inline: 0; }
