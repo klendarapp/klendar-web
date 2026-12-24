@@ -952,7 +952,10 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       if (d.classList.contains('hoja')) {
         document.body.classList.add('con-hoja');
         var primero = d.querySelector('.hoja-cuerpo input:checked') || d.querySelector('.hoja-cuerpo input:not([type=hidden])');
-        if (primero) setTimeout(function () { primero.focus({ preventScroll: true }); }, 30);
+        // Si ya se ha tocado algo de la hoja, el foco se queda ahí: quitarlo cortaba lo que se escribía.
+        if (primero) setTimeout(function () {
+          if (!d.querySelector('.hoja-cuerpo')?.contains(document.activeElement)) primero.focus({ preventScroll: true });
+        }, 30);
       }
     } else if (d.classList.contains('hoja')) {
       document.body.classList.remove('con-hoja');
