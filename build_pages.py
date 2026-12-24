@@ -47,7 +47,7 @@ PAGINAS['para-entidades'] = (
 <ul>
   <li><strong>Tus actividades, donde la gente mira.</strong> Lo que publicas sale en Descubre, en Explorar, en el mapa y en la agenda de tu ciudad, y en la ficha de tu entidad. Hay un filtro, «Agenda pública», para ver solo lo de ayuntamientos, asociaciones y ONG.</li>
   <li><strong>Con tu sello.</strong> Tu ficha y tus publicaciones llevan el sello de tu tipo de entidad (Ayuntamiento, Junta de distrito, Asociación de comerciantes, Asociación vecinal, ONG o Entidad), para que se sepa quién lo organiza.</li>
-  <li><strong>Avisos sin agobiar.</strong> Quien te tiene en favoritos recibe un aviso de lo nuevo que publicas, como mucho uno al día.</li>
+  <li><strong>Avisos sin agobiar.</strong> Quien te tiene en favoritos recibe un aviso de lo nuevo que publicas, y puede apagar los avisos cuando quiera.</li>
   <li><strong>Lo que se repite, solo.</strong> En «Series y repeticiones», el mercadillo de cada domingo o el taller de los martes se publican solos.</li>
   <li><strong>Tu equipo y tus cifras.</strong> Puedes dar acceso a otras personas de la entidad y ver cuánta gente ve cada publicación.</li>
 </ul>
@@ -81,7 +81,7 @@ PAGINAS['para-entidades'] = (
 <ul>
   <li><strong>Your activities, where people look.</strong> What you publish shows in Discover, Explore, the map and your city's agenda, and on your organisation's page. There's a “Public listings” filter to see only what councils, associations and NGOs publish.</li>
   <li><strong>With your badge.</strong> Your page and your publications carry the badge for your type of organisation (Council, District council, Traders' association, Residents' association, NGO or Organisation), so people know who's behind it.</li>
-  <li><strong>Notifications without overdoing it.</strong> People who have you in their favourites get a notification about what you publish, one a day at most.</li>
+  <li><strong>Notifications without overdoing it.</strong> People who have you in their favourites get a notification about what you publish, and can turn notifications off at any time.</li>
   <li><strong>Repeats, on their own.</strong> In “Series and repeats”, the Sunday market or the Tuesday workshop publish themselves.</li>
   <li><strong>Your team and your numbers.</strong> You can give other people at the organisation access and see how many people view each publication.</li>
 </ul>

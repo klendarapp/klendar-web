@@ -139,6 +139,9 @@ for (const [nombreNav, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
       await page.goto(`${BASE}/avisame/${que}/enlace-falso-de-prueba-0000000?lang=es`, { waitUntil: 'networkidle' });
       const robots = await page.locator('meta[name=robots]').getAttribute('content');
       ok(`/avisame/${que}: noindex`, /noindex/.test(robots || ''), robots);
+      // Por su nombre: desde «Edad 18» (81f59592, 9-12) todas las páginas
+      // públicas llevan otro botón de enviar, el «Continuar» de la fecha de
+      // nacimiento (`data-edad-fecha`), escondido hasta que hace falta.
       await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle' }), page.getByRole('button', { name: que === 'confirmar' ? 'Confirmar' : 'Borrarme', exact: true }).click()]);
       const h1 = (await page.locator('h1').first().textContent()) || '';
       ok(`/avisame/${que}: un enlace falso «ya no vale»`, /ya no vale/i.test(h1), h1);
