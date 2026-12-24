@@ -376,7 +376,7 @@ ERRORES = '<script src="/assets/errores.js?v=20261215p15" async></script>'
 LIVE_SCRIPTS = (
     '<script src="/config.js?v=4"></script>'
     '<script src="/assets/zona.js?v=3" defer></script>'
-    '<script src="/assets/live.js?v=20261217cuelgadec" defer></script>'
+    '<script src="/assets/live.js?v=20261224idiomas" defer></script>'
 )
 
 
