@@ -8646,6 +8646,34 @@ PAGES.carta = async (v) => {
   // clic mandaba la carta dos veces) y sigue bloqueado aunque se repinte.
   // Lo que se toque mientras tanto no se da por guardado.
   let guardando = false;
+  /** Por qué no cabe la carta, con dónde está el problema (`save_business_menu` rechaza sin tocar lo guardado). */
+  const porQueNo = (r) => {
+    const n = r?.count;
+    const max = r?.max;
+    const seccion = r?.section || '';
+    const plato = r?.item || '';
+    switch (r?.error) {
+      case 'too_many_dishes':
+        return bi(`En «${seccion}» hay ${n} y caben ${max} por sección. Divídela en dos y vuelve a guardar: no se ha perdido nada.`,
+          `“${seccion}” has ${n} and each section holds ${max}. Split it in two and save again: nothing has been lost.`);
+      case 'too_many_sections':
+        return max ? bi(`Hay ${n} secciones y caben ${max}. Junta alguna y vuelve a guardar: no se ha perdido nada.`,
+          `There are ${n} sections and ${max} fit. Merge some and save again: nothing has been lost.`) : friendly(r.error);
+      case 'menu_text_too_long': {
+        const texto = r.field === 'section' ? seccion : plato;
+        return r.field === 'description'
+          ? bi(`La descripción de «${texto}» es demasiado larga: caben ${max} letras.`, `The description of “${texto}” is too long: ${max} characters fit.`)
+          : bi(`«${texto}» es demasiado largo: caben ${max} letras.`, `“${texto}” is too long: ${max} characters fit.`);
+      }
+      case 'menu_name_missing':
+        return seccion ? bi(`En «${seccion}» hay algo sin nombre. Pónselo o quítalo.`, `Something in “${seccion}” has no name. Add one or remove it.`)
+          : bi('Hay una sección sin nombre. Pónselo o quítala.', 'A section has no name. Add one or remove it.');
+      case 'menu_bad_price':
+        return bi(`Revisa el precio de «${plato}».`, `Check the price of “${plato}”.`);
+      default:
+        return r?.error ? friendly(r.error) : 'No se ha podido guardar';
+    }
+  };
   const estadoCarta = () => JSON.stringify({ enlace: enlace.trim(), archivos: archivos.map((x) => [x.url, x.name || '']), carta });
   const guardar = async () => {
     if (guardando) return;
@@ -8661,8 +8689,16 @@ PAGES.carta = async (v) => {
       const r = await rpc('save_business_menu', { p_business: BIZ.id, p_menu: JSON.parse(enviado).carta })
         .catch((e) => ({ ok: false, error: e.message }));
       ok = !!r?.ok;
-      if (ok) { sucia = estadoCarta() !== enviado; toast(carta2([bi('Carta guardada', 'Menu saved'), bi('Lista guardada', 'Price list saved')])); }
-      else toast(r?.error ? friendly(r.error) : 'No se ha podido guardar', true);
+      // Una base sin la migración 20261299805000 guarda 80 por sección y dice que sí: se cuenta lo que ha
+      // guardado y, si falta algo, se dice y sigue aquí.
+      const total = JSON.parse(enviado).carta.reduce((a, x) => a + (x.items || []).filter((i) => String(i.name || '').trim()).length, 0);
+      const n = r?.items;
+      if (ok && n != null && n < total) {
+        ok = false;
+        toast(bi(`Solo se han guardado ${n} de ${total}: hay una sección con demasiados. Divídela en dos y vuelve a guardar; lo que falta sigue aquí.`,
+          `Only ${n} of ${total} were saved: one section has too many. Split it in two and save again; what is missing is still here.`), true);
+      } else if (ok) { sucia = estadoCarta() !== enviado; toast(carta2([bi('Carta guardada', 'Menu saved'), bi('Lista guardada', 'Price list saved')])); }
+      else toast(porQueNo(r), true);
     } catch (e) {
       toast(friendly(e.message), true);
     } finally {
