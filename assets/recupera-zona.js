@@ -22,7 +22,8 @@
   try {
     var q = new URLSearchParams(location.search);
     var P = location.pathname;
-    var EN = /^\/en(\/|$)/.test(P);
+    // En los idiomas nuevos, los parámetros son los de la inglesa.
+    var EN = /^\/(en|ca|gl|eu|fr|de|it)(\/|$)/.test(P);
     var KC = EN ? 'cell' : 'celda';
     var s = sessionStorage;
     var sin = s.getItem('klendar.filtros.sin');

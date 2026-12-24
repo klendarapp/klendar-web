@@ -1,4 +1,5 @@
-import { enDe, tx, rx } from './traduce.js';
+import { enDe, trObj, tx, rx } from './traduce.js';
+import { normal } from './idioma.js';
 import { esc, html, rpc } from './page.js';
 import { guard, publicPage } from './public.js';
 
@@ -10,26 +11,27 @@ import { guard, publicPage } from './public.js';
 // antivirus y los correos que abren los enlaces por su cuenta lo harían sin
 // que la persona pulsase nada; lo hace el POST (el botón de la página, o la
 // «baja en un clic» de Gmail y Outlook, RFC 8058). Sin índice ni caché, el
-// testigo nunca en la canónica. Español o inglés según `?lang=` (los correos
-// van en 8 idiomas; catalán, gallego y euskera ven la española y francés,
-// alemán e italiano la inglesa, como el resto de páginas públicas). Una
-// pregunta y una respuesta sueltas: centradas (`.vacio`).
+// testigo nunca en la canónica. En los 8 idiomas, como los correos (`?lang=`;
+// sin él, español). Una pregunta y una respuesta sueltas: centradas
+// (`.vacio`).
 
 /** El idioma de la página a partir del `?lang=` del correo. */
-export const idiomaAvisame = (url) => (['en', 'fr', 'de', 'it'].includes(String(url.searchParams.get('lang') || '').slice(0, 2)) ? 'en' : 'es');
+export const idiomaAvisame = (url) => normal(String(url.searchParams.get('lang') || '').slice(0, 2).toLowerCase());
 
 const TEXTOS = {
   confirmar: {
     es: {
       title: 'Confirma tu correo', body: 'Pulsa el botón y te avisaremos una sola vez, cuando Klendar llegue a tu zona.',
       go: 'Confirmar', no: 'Ahora no',
-      ok: (z) => `Listo: te avisaremos cuando Klendar llegue a ${z || 'tu zona'}`,
+      ok: (z) => `Listo: te avisaremos cuando Klendar llegue a ${z}`,
+      okSin: 'Listo: te avisaremos cuando Klendar llegue a tu zona',
       okBody: 'Una sola vez. En cada correo que te mandemos tendrás el enlace para borrarte.',
     },
     en: {
       title: 'Confirm your email', body: "Press the button and we'll let you know once, when Klendar arrives in your area.",
       go: 'Confirm', no: 'Not now',
-      ok: (z) => `Done: we'll let you know when Klendar arrives in ${z || 'your area'}`,
+      ok: (z) => `Done: we'll let you know when Klendar arrives in ${z}`,
+      okSin: "Done: we'll let you know when Klendar arrives in your area",
       okBody: "Just once. Every email we send you has a link to remove yourself.",
     },
   },
@@ -64,7 +66,7 @@ export function preguntaAvisame(ctx, que) {
   const url = new URL(ctx.request.url);
   const lang = idiomaAvisame(url);
   const en = enDe(lang);
-  const S = TEXTOS[que][lang];
+  const S = trObj(en, TEXTOS[que].es, TEXTOS[que].en);
   const token = String(ctx.params.token || '').slice(0, 64);
   const accion = `/avisame/${que}/${encodeURIComponent(token)}${url.searchParams.get('lang') ? `?lang=${encodeURIComponent(String(url.searchParams.get('lang')).slice(0, 2))}` : ''}`;
   const body = `
@@ -90,14 +92,16 @@ export function haceAvisame(ctx, que) {
       ? await rpc(que === 'confirmar' ? 'confirm_city_waitlist' : 'leave_city_waitlist', { p_token: token })
       : { ok: false };
     const ok = r?.ok === true;
-    const S = TEXTOS[que][lang];
-    const titulo = ok ? S.ok(r.zone ? String(r.zone) : '') : MALO[lang].title;
-    const texto = ok ? S.okBody : MALO[lang].body;
+    const S = trObj(en, TEXTOS[que].es, TEXTOS[que].en);
+    const M = trObj(en, MALO.es, MALO.en);
+    const zona = r?.zone ? String(r.zone) : '';
+    const titulo = !ok ? M.title : zona || que === 'baja' ? S.ok(zona) : S.okSin;
+    const texto = ok ? S.okBody : M.body;
     const body = `
   <section class="vacio">
     <h1>${esc(titulo)}</h1>
     <p>${esc(texto)}</p>
-    <div class="vacio-botones"><a class="pill accent" href="/${tx(en, 'descubre/', 'en/discover/')}">${esc(tx(en, 'Ir a Descubre', 'Go to Discover'))}</a></div>
+    <div class="vacio-botones"><a class="pill accent" href="${rx(en, '/descubre', '/en/discover')}">${esc(tx(en, 'Ir a Descubre', 'Go to Discover'))}</a></div>
   </section>`;
     return pagina(lang, titulo, texto, body);
   });

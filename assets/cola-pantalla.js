@@ -12,15 +12,11 @@
   var D; try { D = JSON.parse(el ? el.textContent : 'null'); } catch (e) { D = null; }
   if (!D) return;
   var S = D.S || {};
-  // Con una página de antes (sin `waitMany` ni `no`), como antes: español o inglés.
-  var esperaTxt = function (m) {
-    if (m <= 1) return S.waitOne || (D.en ? 'Approximate wait: 1 min' : 'Espera aproximada: 1 min');
-    return (S.waitMany || (D.en ? 'Approximate wait: about {0} min' : 'Espera aproximada: unos {0} min')).replace('{0}', m);
-  };
+  var esperaTxt = function (m) { return m <= 1 ? S.waitOne : S.waitMany.replace('{0}', m); };
   var caja = document.querySelector('.lado .qr');
   if (caja && typeof qrcode === 'function') { var qr = qrcode(0, 'M'); qr.addData(D.joinUrl); qr.make(); caja.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); }
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
-  var pre = (S.no || (D.en ? 'No.' : 'Nº')) + ' ';
+  var pre = S.no + ' ';
   function pinta(d) {
     var b = (d && d.business) || {}; var q = d && d.queue;
     var h = '<h1>' + esc(b.name) + '</h1>';

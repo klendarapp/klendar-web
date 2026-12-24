@@ -160,7 +160,7 @@ export async function tableQrPage(token, lang) {
   const body = `
   ${wifiHtml}
   <div class="mesa-acc">
-    <a class="pill" data-solo-publico data-fav="${esc(b.id)}" href="${enlaceCuenta(en ? 'en' : 'es', `seguir/${encodeURIComponent(b.id)}`)}"><span>${esc(S.fav)}</span></a>
+    <a class="pill" data-solo-publico data-fav="${esc(b.id)}" href="${enlaceCuenta(en || 'es', `seguir/${encodeURIComponent(b.id)}`)}"><span>${esc(S.fav)}</span></a>
     <a class="pill" href="${esc(ficha)}"><span>${esc(S.ficha)}</span></a>
   </div>
   <h2>${esc(S.today)}${w ? ` · ${esc(b.name)}` : ''}</h2>

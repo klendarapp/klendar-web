@@ -8,6 +8,9 @@
 //    página (`[data-edad-fuera]`), con la ayuda, los textos legales y «¿Te
 //    has equivocado?»: la fecha de nacimiento entera y, con 18 o más, entra.
 //    La fecha no se guarda ni se envía: solo cambia la cookie.
+// Es lo primero que se contesta y nada la tapa (Iván, 24-12): va encima de
+// todo y los demás avisos flotantes (el idioma, el sello de la visita…)
+// esperan a `klendar:edad`, que se lanza al decir que tienes 18 o más.
 // Antes en línea; la CSP de scripts no lo deja (RUNBOOK §4zzz-csp).
 (function () {
   var pregunta = document.querySelector('[data-edad]');
@@ -42,12 +45,20 @@
     if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
   }
   function entra() {
+    var dentro = (pregunta && pregunta.contains(document.activeElement)) || (fuera && fuera.contains(document.activeElement));
     guarda('1');
     sinInert();
-    if (pregunta) { pregunta.hidden = true; pregunta.style.cssText = ''; pregunta.removeAttribute('role'); pregunta.removeAttribute('aria-modal'); }
+    if (pregunta) { pregunta.hidden = true; pregunta.style.cssText = ''; pregunta.removeAttribute('role'); pregunta.removeAttribute('aria-modal'); pregunta.removeAttribute('aria-describedby'); }
     if (fuera) { fuera.hidden = true; fuera.style.cssText = ''; }
     document.documentElement.classList.remove('edad-tapada');
     document.documentElement.style.overflow = '';
+    // El foco estaba en el botón que se acaba de ir: al principio de la página.
+    var main = document.getElementById('contenido');
+    if (dentro && main) {
+      if (!main.hasAttribute('tabindex')) { main.setAttribute('tabindex', '-1'); main.style.outline = 'none'; }
+      main.focus({ preventScroll: true });
+    }
+    document.dispatchEvent(new Event('klendar:edad'));
   }
   // Años cumplidos el día de hoy con esa fecha (AAAA-MM-DD).
   function edad(iso) {
@@ -67,13 +78,15 @@
   function persona() {
     try {
       if (navigator.webdriver) return false;
-      return !/bot|crawl|spider|slurp|mediapartners|facebookexternalhit|facebot|embedly|preview|whatsapp|telegram|discord|pinterest|lighthouse|inspectiontool|headless/i
+      // Los robots de Telegram, Discord y Pinterest ya dicen «bot»; con su
+      // nombre a secas entraban también los navegadores de esas apps (personas).
+      return !/bot|crawl|spider|slurp|mediapartners|facebookexternalhit|facebot|embedly|preview|whatsapp|lighthouse|inspectiontool|headless/i
         .test(navigator.userAgent || '');
     } catch (e) { return false; }
   }
   function tapaPregunta() {
     var texto = pregunta.querySelector('[data-edad-texto]');
-    if (texto) texto.hidden = false;
+    if (texto) { texto.hidden = false; texto.id = 'edad-texto'; pregunta.setAttribute('aria-describedby', 'edad-texto'); }
     pregunta.setAttribute('role', 'dialog');
     pregunta.setAttribute('aria-modal', 'true');
     pregunta.style.cssText = 'position:fixed;inset:0;z-index:1000;overflow:auto;background:var(--surface,#fff);color:var(--ink,#111);'
@@ -91,17 +104,26 @@
     if (si) si.focus();
   }
   // Lo de detrás de lo que tapa no se alcanza con el tabulador ni con el lector.
+  // Tampoco lo que se añade después (un aviso de otro script), y al quitarlo
+  // solo se toca lo que se puso aquí.
+  var mira = null;
   function aisla(capa) {
     var main = document.getElementById('contenido');
-    Array.prototype.forEach.call(document.body.children, function (el) {
-      if (el !== main && !el.contains(capa) && el.tagName !== 'SCRIPT') el.setAttribute('inert', '');
-    });
-    if (main) Array.prototype.forEach.call(main.children, function (el) {
-      if (el !== capa && el.tagName !== 'SCRIPT') el.setAttribute('inert', '');
-    });
+    var quita = function (el) {
+      if (el.nodeType !== 1 || el === main || el.contains(capa) || /^(SCRIPT|STYLE)$/.test(el.tagName) || el.hasAttribute('inert')) return;
+      el.setAttribute('inert', '');
+      el.setAttribute('data-edad-inert', '');
+    };
+    Array.prototype.forEach.call(document.body.children, quita);
+    if (main) Array.prototype.forEach.call(main.children, quita);
+    if (!window.MutationObserver) return;
+    mira = new MutationObserver(function (cambios) { cambios.forEach(function (c) { c.addedNodes.forEach(quita); }); });
+    mira.observe(document.body, { childList: true });
+    if (main) mira.observe(main, { childList: true });
   }
   function sinInert() {
-    document.querySelectorAll('[inert]').forEach(function (el) { el.removeAttribute('inert'); });
+    if (mira) { mira.disconnect(); mira = null; }
+    document.querySelectorAll('[data-edad-inert]').forEach(function (el) { el.removeAttribute('inert'); el.removeAttribute('data-edad-inert'); });
   }
 
   var v = cookie();
@@ -114,7 +136,7 @@
     // principal de la ficha, la franja «Sin conexión a internet»…): sale
     // cuando la página ya está pintada y, en la página, la movería entera
     // (CLS); en Descubre, además, la tapaba la cabecera fija.
-    pregunta.style.cssText = 'position:fixed;z-index:40;left:12px;right:12px;max-width:560px;margin:0 auto;'
+    pregunta.style.cssText = 'position:fixed;z-index:1000;left:12px;right:12px;max-width:560px;margin:0 auto;'
       + 'background:var(--elevated,#fff);color:var(--ink,#111);box-shadow:0 6px 24px rgba(0,0,0,.25)';
     // Cuánto sube: lo fijo pegado abajo (pestañas, el botón de la ficha) y,
     // encima, la franja «Sin conexión a internet». Se calcula antes de

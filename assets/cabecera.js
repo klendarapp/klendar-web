@@ -279,6 +279,47 @@
     de: ['Lieber auf Deutsch lesen?', 'Auf Deutsch lesen', 'Schließen'],
     it: ['Preferisci leggerla in italiano?', 'Leggi in italiano', 'Chiudi'],
   };
+  // Con «¿Tienes 18 años o más?» sin contestar (assets/edad.js), nada más pide
+  // atención: sale después (Iván, 24-12). Con la respuesta ya dada, con sesión
+  // o en una página que no lo pregunta, al momento.
+  function trasLaEdad(hecho) {
+    if (!document.querySelector('[data-edad]') || /(?:^|;\s*)klendar_18=1/.test(document.cookie) || token()) hecho();
+    else document.addEventListener('klendar:edad', hecho, { once: true });
+  }
+  // Los avisos flotantes de abajo, siempre por encima de lo que ya hay ahí (las
+  // pestañas, el botón principal de la ficha, «Pedir sitio», la franja sin red
+  // y, con `sobre`, otro aviso): ninguno tapa un botón. `recoloca()`, cuando
+  // uno sale, cambia de tamaño o se cierra.
+  const FIJOS_ABAJO = '.tabbar, .barra-accion, .grupos-pedir, .sin-red';
+  const colocan = [];
+  let ticAvisos = 0;
+  const recoloca = () => { if (!ticAvisos) ticAvisos = requestAnimationFrame(() => { ticAvisos = 0; colocan.forEach((f) => f()); }); };
+  function sobreLoFijo(el, { sobre = '', alColocar = null } = {}) {
+    const pon = () => {
+      if (!el.isConnected || el.hidden) return;
+      const alto = window.innerHeight;
+      let y = 16;
+      for (const b of document.querySelectorAll(FIJOS_ABAJO + (sobre ? `, ${sobre}` : ''))) {
+        const s = getComputedStyle(b);
+        const r = b.getBoundingClientRect();
+        // Solo lo que de verdad está abajo (no una barra aún sin colocar).
+        if (s.display === 'none' || s.visibility === 'hidden' || !r.height || r.height > alto / 2 || r.top >= alto || r.bottom < alto / 2) continue;
+        y = Math.max(y, Math.round(alto - r.top) + 8);
+      }
+      el.style.bottom = `${y}px`;
+      if (alColocar) alColocar(y);
+    };
+    if (!colocan.length) {
+      addEventListener('scroll', recoloca, { passive: true });
+      addEventListener('resize', recoloca, { passive: true });
+      for (const e of ['offline', 'online']) addEventListener(e, () => setTimeout(recoloca, 120));
+      new MutationObserver(recoloca).observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'] });
+    }
+    // Primero los de debajo: el que va `sobre` otro mira dónde ha quedado.
+    if (sobre) colocan.push(pon); else colocan.unshift(pon);
+    pon();
+  }
+  window.KL_AVISOS = { trasLaEdad, sobreLoFijo, recoloca };
   function sugiereIdioma() {
     if (deHerramienta || PUBLICOS.length <= 2 || leeIdioma()) return;
     try { if (localStorage.getItem('klendar_lang_sug')) return; } catch { return; }
@@ -292,13 +333,14 @@
     const v = otraVersion(nav);
     if (!v || !document.querySelector(`link[rel="alternate"][hreflang="${nav}"]`)) return;
     const [texto, boton, cerrar] = SUGIERE[nav];
+    let fuera = () => {};
     const f = document.createElement('div');
     f.className = 'idioma-sugerencia';
     f.setAttribute('role', 'region');
     f.setAttribute('aria-label', texto);
     f.lang = nav;
     Object.assign(f.style, {
-      position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))',
+      position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: '16px',
       zIndex: '60', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'nowrap',
       width: 'max-content', maxWidth: 'min(560px, calc(100vw - 24px))', boxSizing: 'border-box', padding: '10px 10px 10px 16px',
       background: 'var(--bg, #fff)', color: 'var(--ink, #0a0a0a)', border: '1px solid var(--line, #e6e6e6)',
@@ -322,12 +364,24 @@
     Object.assign(x.style, { flex: 'none', minWidth: '44px', minHeight: '44px', border: '0', background: 'transparent', color: 'inherit', fontSize: '22px', cursor: 'pointer' });
     x.addEventListener('click', () => {
       try { localStorage.setItem('klendar_lang_sug', '1'); } catch { /* sin almacenamiento */ }
-      f.remove();
+      fuera();
     });
     f.append(t, a, x);
+    // El hueco al final de la página (o, en Descubre, debajo de la tarjeta):
+    // lo último y lo que se alcanza con el tabulador se ven siempre.
+    const feed = document.body.classList.contains('pagina-feed');
+    const hueco = document.createElement('div');
+    if (!feed) document.body.append(hueco);
     document.body.append(f);
+    const deja = (px) => {
+      if (feed) document.body.style.setProperty('--feed-abajo', px ? `${px}px` : '');
+      else hueco.style.height = `${px}px`;
+      document.documentElement.style.scrollPaddingBottom = px ? `${px}px` : '';
+    };
+    fuera = () => { f.remove(); hueco.remove(); deja(0); recoloca(); };
+    sobreLoFijo(f, { sobre: '.visita', alColocar: (y) => deja(Math.round(y + f.getBoundingClientRect().height + 8)) });
   }
-  sugiereIdioma();
+  trasLaEdad(sugiereIdioma);
   // Guarda el idioma en tu cuenta (si hay sesión): el perfil y los datos de
   // la sesión, como «Ajustes › Idioma». Como mucho 2,5 s: si no llega, se
   // queda en este navegador y la próxima vez lo intenta «Ajustes».

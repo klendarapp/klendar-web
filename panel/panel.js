@@ -135,6 +135,8 @@ const fmtHora = (s) => new Date(s).toLocaleTimeString(LOC(), { hour: '2-digit', 
 // El mismo idioma que las fechas y los números: «2,50 €» / «€2.50».
 const fmtMoney = (c, cur = 'EUR') => (c == null ? '—' : (c / 100).toLocaleString(LOC(), { style: 'currency', currency: cur || 'EUR' }));
 const fmtNum = (n) => (n ?? 0).toLocaleString(LOC());
+/** «20 %» / «20%», según el idioma, como la app (`Formatters.percent`). */
+const fmtPct = (n, dec = 2) => (Number(n) / 100).toLocaleString(LOC(), { style: 'percent', maximumFractionDigits: dec }).replace(/\u202f/g, '\u00a0');
 const LABELS = {
   active: 'activa', draft: 'borrador', expired: 'terminada', sold_out: 'agotada', cancelled: 'cancelada',
   archived: 'archivada',
@@ -667,7 +669,7 @@ function caben(archivos, hay, max) {
 /** «−20 %», «2x1», «Gratis»… lo que hay que leer de un vistazo. */
 function etiquetaDescuento(d) {
   if (!d) return '';
-  if (d.type === 'percent') return `−${d.value} %`;
+  if (d.type === 'percent') return `−${fmtPct(d.value)}`;
   if (d.type === 'fixed') return fmtMoney(Math.round(Number(d.value) * 100));
   if (d.type === '2x1') return '2x1';
   if (d.type === 'free') return 'Gratis';
@@ -3739,7 +3741,7 @@ async function cifrasDialogo(o, boton = null) {
   };
   const vistas = d.reduce((a, x) => a + (x.views || 0), 0);
   const canjes = d.reduce((a, x) => a + (x.redemptions || 0), 0);
-  const conv = vistas ? `${(canjes / vistas * 100).toFixed(1).replace('.', I18N.lang === 'en' ? '.' : ',')} %` : '—';
+  const conv = vistas ? fmtPct(canjes / vistas * 100, 1) : '—';
   const max = Math.max(1, ...d.map((x) => x.views || 0));
   // `day` es una fecha sin hora («2026-09-27»): se lee tal cual, sin zona.
   const dia = (s) => new Date(`${String(s).slice(0, 10)}T12:00:00Z`).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -9998,7 +10000,7 @@ PAGES.informe = async (v, param) => {
     ? await canjesParte(r.from, null, CANJES_POR_PARTE, r.until).catch(() => (r.redemptions || []).slice(0, CANJES_POR_PARTE))
     : (r.redemptions || []);
   let canjesHayMas = gestiona() && Number(r.redemptions_total ?? 0) > canjes.length && !!canjes[canjes.length - 1]?.id;
-  const pct = (a, b) => (!b ? '—' : Math.round((a * 100) / b) + ' %');
+  const pct = (a, b) => (!b ? '—' : fmtPct((a * 100) / b, 0));
   const hours = r.by_hour || [];
   const best = hours.slice().sort((a, b) => b.redeemed - a.redeemed)[0];
   const maxDay = Math.max(1, ...(r.daily || []).map((d) => Math.max(d.views, d.codes)));

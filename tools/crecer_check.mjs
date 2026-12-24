@@ -139,7 +139,7 @@ for (const [nombreNav, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
       await page.goto(`${BASE}/avisame/${que}/enlace-falso-de-prueba-0000000?lang=es`, { waitUntil: 'networkidle' });
       const robots = await page.locator('meta[name=robots]').getAttribute('content');
       ok(`/avisame/${que}: noindex`, /noindex/.test(robots || ''), robots);
-      await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle' }), page.locator('form button[type=submit]').click()]);
+      await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle' }), page.getByRole('button', { name: que === 'confirmar' ? 'Confirmar' : 'Borrarme', exact: true }).click()]);
       const h1 = (await page.locator('h1').first().textContent()) || '';
       ok(`/avisame/${que}: un enlace falso «ya no vale»`, /ya no vale/i.test(h1), h1);
       // Lo ha preguntado a la base (no basta con que la página diga «ya no vale»).

@@ -58,7 +58,7 @@ try {
     ok(qrDe(h)[0] === `https://klendar.app/o/${flash.id}`, 'cartel: el QR lleva a su ficha', qrDe(h)[0]);
     ok(h.includes('Escanea y consigue tu código'), 'cartel de una oferta: «Escanea y consigue tu código»');
     ok(h.includes('Café y tostada') && h.includes(flash.business_name), 'cartel: el título y el local');
-    ok(/class="precio">−2\s€</.test(h), 'cartel: el descuento en grande («−2 €»)', (h.match(/class="precio">[^<]*/) || [])[0]);
+    ok(/class="precio">2\s€</.test(h), 'cartel: el precio fijo en grande («2 €»), sin menos: es lo que cuesta, como en la app', (h.match(/class="precio">[^<]*/) || [])[0]);
     ok(/@page \{ size: A4; margin: 0; \}/.test(h) && /aria-current="page">A4</.test(h), 'cartel: A4 de serie');
     ok(/<html lang="es">/.test(h) && /noindex/.test(h), 'cartel: español y sin buscadores');
     ok(!/<script>(?!<\/script>)/.test(h) && !/onclick=/.test(h), 'cartel: sin código en línea (CSP)');
@@ -75,7 +75,7 @@ try {
   }
   {
     const { h } = await pide(`/cartel/${rebaja.id}`);
-    ok(/−30 %/.test(h) && /Antes <s>20\s€<\/s>/u.test(h), 'rebaja: el precio de antes tachado', (h.match(/class="antes">.*?<\/span>/) || [])[0]);
+    ok(/−30\u00a0%/.test(h) && /Antes <s>20\s€<\/s>/u.test(h), 'rebaja: el precio de antes tachado', (h.match(/class="antes">.*?<\/span>/) || [])[0]);
   }
   {
     const { st, h } = await pide(`/en/poster/${flash.id}`);

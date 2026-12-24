@@ -203,9 +203,24 @@ try {
     // pantalla (abajo está la barra de pestañas).
     await pg.waitForLoadState('load');
     await pg.waitForFunction(() => typeof window.KL_MES?.diaFoco === 'function');
+    // Explorar recarga con `#dia` y va hasta la lista con un scroll suave que
+    // sigue después de «load»: con el dedo puesto a medio camino, la cabecera
+    // ya no estaba donde se midió (fallaba 1 de cada 2 veces con el ordenador
+    // ocupado). Se espera a que no se mueva durante 15 fotogramas.
+    const quieta = () => pg.waitForFunction(() => new Promise((listo) => {
+      let y = null; let n = 0;
+      const mira = () => {
+        const t = document.querySelector('[data-dia-cab]')?.getBoundingClientRect().top;
+        if (t !== undefined && t === y) n += 1; else { n = 0; y = t; }
+        if (n >= 15) listo(true); else requestAnimationFrame(mira);
+      };
+      mira();
+    }));
+    await quieta();
     // Sin animación: si la cabecera queda más abajo (como con la línea de la
     // edad arriba, Edad 18), el scroll suave aún no ha llegado al medir.
     await pg.locator('[data-dia-cab]').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await quieta();
     const b = await pg.locator('[data-dia-cab] h2').boundingBox();
     const x0 = b.x + b.width / 2;
     // Un punto del título que no tape nada (la barra de pestañas va fija abajo).

@@ -588,7 +588,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   function beneficio(o) {
     var d = o.discount || null;
     var loc = KLW.t(en, 'es-ES', 'en-GB');
-    if (d && d.type === 'percent') return '−' + d.value + ' %';
+    if (d && d.type === 'percent') return '−' + (Number(d.value) / 100).toLocaleString(loc, { style: 'percent', maximumFractionDigits: 2 }).replace(/\u202f/g, '\u00a0');
     if (d && d.type === '2x1') return '2x1';
     if (d && d.type === 'free') return T.free;
     if (d && d.type === 'fixed' && typeof d.value === 'number') {

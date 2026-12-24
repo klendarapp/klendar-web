@@ -1,4 +1,5 @@
 import { configure, pickLang } from '../_lib/page.js';
+import { TODOS } from '../_lib/idioma.js';
 import { guard } from '../_lib/public.js';
 import { ordersPublicPage } from '../_lib/listo.js';
 
@@ -9,8 +10,8 @@ import { ordersPublicPage } from '../_lib/listo.js';
 export const onRequestGet = (ctx) => {
   configure(ctx.env);
   const url = new URL(ctx.request.url);
-  const pedido = url.searchParams.get('lang');
-  const lang = pedido === 'en' || pedido === 'es' ? pedido : pickLang(ctx.request);
+  const pedido = String(url.searchParams.get('lang') || '').toLowerCase();
+  const lang = TODOS.includes(pedido) ? pedido : pickLang(ctx.request);
   return guard(lang, url.pathname, () => ordersPublicPage(String(ctx.params.code || ''), lang));
 };
 

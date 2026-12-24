@@ -13,12 +13,14 @@
 
 import { enRuta } from './idioma.js';
 import { textoCarta, tipoCartaDe } from './carta.js';
+import { enDe, rx, trObj } from './traduce.js';
 import { erroresScript, esc, html, isUuid, rpc } from './page.js';
 import { zonaDe } from './public.js';
 import { notFound } from './views.js';
 import { NOMBRE_IDIOMA, TP, diaCorto, diaLargo, dinero, hora, idiomaCartel, webDe } from './cartel_idiomas.js';
 import KR from '../../assets/rrpp-enlace.js';
 import KZ from '../../assets/zona.js';
+import KT from '../../assets/tarjeta.js';
 
 /** La versión de /assets/cartel.js (el QR y «Imprimir» de los carteles). */
 export const CARTEL_JS_V = '20261123a';
@@ -116,8 +118,8 @@ function cuandoDe(o, lang) {
 function beneficioDe(o, S, lang) {
   const d = o.discount || null;
   let tag = '';
-  if (d?.type === 'percent' && d.value) tag = `−${d.value} %`;
-  else if (d?.type === 'fixed' && d.value) tag = `−${dinero(Math.round(Number(d.value) * 100), d.currency || o.currency, lang)}`;
+  if (d?.type === 'percent' && d.value) tag = KT.descuento(d.value, lang);
+  else if (d?.type === 'fixed' && d.value) tag = dinero(Math.round(Number(d.value) * 100), d.currency || o.currency, lang); // «Precio fijo»: es lo que cuesta, no una rebaja
   else if (d?.type === '2x1') tag = '2x1';
   else if (d?.type === 'free') tag = S.free;
   else if (d?.type === 'other' && d.value) tag = String(d.value);
@@ -317,6 +319,9 @@ export function direccionCorta(address, city) {
   return `${calle}, ${c}`;
 }
 
+/** Los textos de un cartel en el idioma de la página (los ocho). */
+const enIdioma = (T, lang) => ({ ...trObj(enDe(lang), T.es, T.en), lang: enDe(lang) || 'es' });
+
 const CABEZA = (S, titulo) => `<!doctype html>
 <html lang="${S.lang}">
 <head>
@@ -329,8 +334,8 @@ ${erroresScript()}
 <style>${FUENTES}</style>`;
 
 export async function venuePosterPage(token, lang, mesa, agenda = false) {
-  const S = TV[lang === 'en' ? 'en' : 'es'];
-  const base = lang === 'en' ? '/en/poster/venue' : '/cartel/local';
+  const S = enIdioma(TV, lang);
+  const base = rx(enDe(lang), '/cartel/local', '/en/poster/venue');
   const valido = /^[A-Za-z0-9_-]{16}$/.test(token || '');
   const info = valido ? await rpc('visit_qr_info', { p_token: token }) : null;
   if (info?.error === 'token_changed') {
@@ -478,7 +483,7 @@ const TM = {
 };
 
 export async function tablePosterPage(token, lang, mesas) {
-  const S = TM[lang === 'en' ? 'en' : 'es'];
+  const S = enIdioma(TM, lang);
   const valido = /^[A-Za-z0-9_-]{16}$/.test(token || '');
   const info = valido ? await rpc('table_qr_info', { p_token: token }) : null;
   if (info?.error === 'token_changed') {
@@ -490,7 +495,7 @@ export async function tablePosterPage(token, lang, mesas) {
 </div></main></body></html>`, 410, 'no-store');
   }
   const b = info?.ok ? info.business : null;
-  if (!b?.name) return notFound(S.lang, `${lang === 'en' ? '/en/poster/table' : '/cartel/mesa'}/${token}`, 'b');
+  if (!b?.name) return notFound(S.lang, `${rx(enDe(lang), '/cartel/mesa', '/en/poster/table')}/${token}`, 'b');
   const n = Math.min(Math.max(parseInt(mesas, 10) || 0, 0), 200);
   // «Ofertas y carta» o «Ofertas y servicios»… según su tipo (Iván, 18-11).
   const tipo = info.has_wifi ? 'menu' : await tipoCartaDe(b.id);
@@ -534,7 +539,7 @@ const TQ = {
 };
 
 export async function queuePosterPage(code, lang) {
-  const S = TQ[lang === 'en' ? 'en' : 'es'];
+  const S = enIdioma(TQ, lang);
   const valido = /^[A-Za-z0-9_-]{16}$/.test(code || '');
   const info = valido ? await rpc('queue_info', { p_code: code }) : null;
   const b = info?.ok === true ? info.business : null;
@@ -587,7 +592,7 @@ const TL = {
 };
 
 export async function ordersPosterPage(code, lang) {
-  const S = TL[lang === 'en' ? 'en' : 'es'];
+  const S = enIdioma(TL, lang);
   const valido = /^[A-Za-z0-9_-]{16}$/.test(code || '');
   const info = valido ? await rpc('orders_info', { p_code: code }) : null;
   // La base nueva (con `kind` o «Pide en el mostrador…»): el cartel ya no se usa.

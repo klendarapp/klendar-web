@@ -135,7 +135,7 @@ const ultima = (fn) => pedidas.filter((p) => p.u.endsWith(`/rpc/${fn}`)).pop()?.
   ok('2. …la misma para toda la celda: en caché compartida, sin buscadores ni contador', /public/.test(zona.r.headers.get('cache-control')) && zona.h.includes('noindex')
     && !zona.h.includes('cloudflareinsights') && !sinZona.h.includes('cloudflareinsights'));
   ok('2. …los filtros conservan la celda', zona.h.includes(`?celda=${celda}&amp;km=10&amp;cuando=`));
-  ok('2. …recupera la zona guardada solo sin municipio', zona.h.includes('/assets/recupera-zona.js?v=2') && !(await pagina('/guia/navidad/malaga')).h.includes('recupera-zona'));
+  ok('2. …recupera la zona guardada solo sin municipio', zona.h.includes('/assets/recupera-zona.js?v=3') && !(await pagina('/guia/navidad/malaga')).h.includes('recupera-zona'));
   const conexion = await pagina('/guia/navidad', 'es', new Request('https://klendar.app/guia/navidad', { cf: { country: 'ES', latitude: '36.7', longitude: '-4.4' } }));
   const req = new Request('https://klendar.app/guia/navidad');
   Object.defineProperty(req, 'cf', { value: { country: 'ES', latitude: '36.7', longitude: '-4.4' } });

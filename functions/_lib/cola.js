@@ -14,7 +14,7 @@ import { esc, html, rpc, supabasePublic, jsonEnScript } from './page.js';
 import { publicPage } from './public.js';
 import KC from '../../assets/cola.js';
 
-export const COLA_JS_V = 5;
+export const COLA_JS_V = 6;
 
 const HEAD = `<meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -142,7 +142,7 @@ ${vale ? `<script type="application/json" id="cola-pantalla-datos">${jsonEnScrip
   S, en, joinUrl, info, url: sp.url, key: sp.key, code,
 })}</script>
 <script src="/assets/vendor/qrcode.js?v=1"></script>
-<script src="/assets/cola-pantalla.js?v=2"></script>` : ''}
+<script src="/assets/cola-pantalla.js?v=3"></script>` : ''}
 </body>
 </html>`, vale ? 200 : 404, 'private, no-store');
 }

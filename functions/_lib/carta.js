@@ -6,6 +6,7 @@
 // app y `tipoCarta` del panel.
 import KC from '../../assets/categorias.js';
 import { isUuid, rows } from './page.js';
+import { enDe, trObj } from './traduce.js';
 
 /** La categoría principal de un negocio (`{ slug, category_group }`) o null.
  * `categoryId` si ya se sabe; si no, se lee del negocio `id`. La usan el
@@ -64,9 +65,9 @@ const TEXTOS = {
   },
 };
 
-/** El texto `clave` del tipo `tipo` en `lang` ('en' o el español). */
+/** El texto `clave` del tipo `tipo` en `lang` (los ocho idiomas). */
 export function textoCarta(clave, tipo, lang) {
-  const lista = TEXTOS[lang === 'en' ? 'en' : 'es'][clave];
+  const lista = trObj(enDe(lang), TEXTOS.es, TEXTOS.en)[clave];
   const i = I[tipo] ?? I.prices;
   return lista[lista.length === 2 ? Math.min(i, 1) : i];
 }

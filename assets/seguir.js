@@ -52,8 +52,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       // Los textos de la app (watchTooMany, watchFollowedSnack,
       // watchUnfollowedSnack) y los de «Tu cuenta» (assets/cuenta/partidos.js).
       tope: KLW.t(en, 'Puedes seguir 30 equipos, deportistas y competiciones como mucho', 'You can follow up to 30 teams, athletes and competitions'),
-      on: function (n) { return en ? "You're following " + n + ": we'll let you know before their matches" : 'Sigues a ' + n + ': te avisamos antes de sus partidos'; },
-      off: function (n) { return en ? "You're no longer following " + n : 'Ya no sigues a ' + n; },
+      on: function (n) { return KLW.t(en, 'Sigues a {0}: te avisamos antes de sus partidos', "You're following {0}: we'll let you know before their matches", [n]); },
+      off: function (n) { return KLW.t(en, 'Ya no sigues a {0}', "You're no longer following {0}", [n]); },
     },
     {
       attr: 'data-seguir-artista', ruta: 'artistas', param: 'p_artist',

@@ -269,7 +269,7 @@ ${siteHeader(lang, '/', '/en')}
   <h1>${esc(t)}</h1>
   <p class="meta">${esc(desc)}</p>
   <div class="vacio-botones">${botones}</div>
-  <p style="margin-top:16px;font-size:13px"><a href="/">${S.home}</a></p>
+  <p style="margin-top:16px;font-size:13px"><a href="${rx(en, '/', '/en')}">${S.home}</a></p>
 </div></div>
 <script src="/assets/abrir-app.js?v=1" data-modo="salta"></script>
 ${CONTADOR}

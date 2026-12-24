@@ -223,8 +223,10 @@ async function zonasDe(filas) {
   await Promise.all([...new Set(ids.map((id) => ZONAS_PIDIENDO.get(id)).filter(Boolean))]);
   return (fila) => ZONAS.get(fila?.business_id) || (KZ ? KZ.de(fila) : undefined);
 }
+// «−20 %» / «−20%», como la app (`Formatters.discountPercent`).
+const descuento = (v) => `−${(Number(v) / 100).toLocaleString(LOC, { style: 'percent', maximumFractionDigits: 2 }).replace(/\u202f/g, '\u00a0')}`;
 function beneficio(d, precio, moneda) {
-  if (d?.type === 'percent') return `−${d.value} %`;
+  if (d?.type === 'percent') return descuento(d.value);
   if (d?.type === 'fixed') return money(Math.round(Number(d.value) * 100), moneda);
   if (d?.type === '2x1') return '2x1';
   if (d?.type === 'free') return t('Gratis');

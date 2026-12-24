@@ -92,15 +92,26 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   var AGUJA = '<svg class="mov-cargando" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6.8A25.2 25.2 0 1 1 8.03 24.21" fill="none" stroke="#FF4D6D" stroke-width="8.4" stroke-linecap="round"/>' +
     '<g class="simbolo-aguja"><path d="M32 32V19.4" stroke="currentColor" stroke-width="5.6" stroke-linecap="round"/></g><circle cx="32" cy="32" r="5.6" fill="currentColor"/></svg>';
   function pinta(icono, lineas, accion) {
+    // Con «¿Tienes 18 años o más?» sin contestar, después (Iván, 24-12).
+    var A = window.KL_AVISOS;
+    if (A && !caja.parentNode) { A.trasLaEdad(function () { muestra(icono, lineas, accion); }); return; }
+    muestra(icono, lineas, accion);
+  }
+  function muestra(icono, lineas, accion) {
     caja.innerHTML = '<span class="v-ic" aria-hidden="true">' + icono + '</span><div>' +
       lineas.map(function (l, i) { return '<p class="' + (i === 0 || l.fuerte ? '' : 'v-2') + '">' + (i === 0 || l.fuerte ? '<b>' : '') + esc(l.t || l) + (i === 0 || l.fuerte ? '</b>' : '') + '</p>'; }).join('') +
       '</div><button class="v-x" type="button" aria-label="' + esc(T.close) + '">×</button>' +
       (accion ? '<div class="v-acc">' + (accion.href ? '<a href="' + esc(accion.href) + '">' + esc(accion.texto) + '</a>' : '<button type="button" class="v-go">' + esc(accion.texto) + '</button>') + '</div>' : '');
-    caja.querySelector('.v-x').onclick = function () { caja.hidden = true; };
+    caja.querySelector('.v-x').onclick = function () { caja.hidden = true; if (window.KL_AVISOS) window.KL_AVISOS.recoloca(); };
     var go = caja.querySelector('.v-go');
     if (go && accion.fn) go.onclick = accion.fn;
     caja.hidden = false;
-    if (!caja.parentNode) document.body.appendChild(caja);
+    if (!caja.parentNode) {
+      document.body.appendChild(caja);
+      // Encima de las pestañas y del botón principal de la ficha, sin taparlos.
+      if (window.KL_AVISOS) window.KL_AVISOS.sobreLoFijo(caja);
+    }
+    if (window.KL_AVISOS) window.KL_AVISOS.recoloca();
   }
 
   // Un solo cliente por página (amigos.js usa el mismo y con las mismas

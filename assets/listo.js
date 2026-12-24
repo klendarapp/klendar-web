@@ -74,11 +74,16 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     },
   };
 
+  // En los ocho idiomas: en la Function llega el de verdad; en el navegador,
+  // el diccionario de la página (assets/web-idioma.js). El español de siempre
+  // si no es ninguno de los dos.
+  const textos = (lang) => (lang === 'es' ? T.es : globalThis.KL_OBJ ? globalThis.KL_OBJ(T.es, T.en, lang) : lang === 'en' ? T.en : T.es);
+  const ruta = (lang, es, ing) => (lang === 'es' ? es : globalThis.KL_RUTA ? globalThis.KL_RUTA(es, ing, lang) : lang === 'en' ? ing : es);
   /** «Tu cuenta» en el idioma de la página. */
-  const cuenta = (lang, ruta = '') => { const r = lang === 'en' ? ruta.replace(/\?|$/, (m) => (m ? '?lang=en&' : '?lang=en')) : ruta; return `/cuenta${r && r[0] !== '?' ? '/' : ''}${r}`; };
+  const cuenta = (lang, donde = '') => { const l = (globalThis.KL_WEB && globalThis.KL_WEB.lang) || lang; const r = l === 'es' ? donde : donde.replace(/\?|$/, (m) => (m ? `?lang=${l}&` : `?lang=${l}`)); return `/cuenta${r && r[0] !== '?' ? '/' : ''}${r}`; };
   /** Entrar y volver al pedido en «Tu cuenta». */
   const entrar = (lang, code) => `${cuenta(lang, `entrar?siguiente=${encodeURIComponent(`listo/${code}`)}`)}`;
-  const ficha = (lang, b) => `${KLW.r(lang === 'en', '', '/en')}/b/${encodeURIComponent(b?.slug || b?.id || '')}`;
+  const ficha = (lang, b) => `${ruta(lang, '', '/en')}/b/${encodeURIComponent(b?.slug || b?.id || '')}`;
 
   function direccionCorta(address, city) {
     const calle = String(address || '').split(',')[0].trim();
@@ -102,8 +107,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   /** Lo que se ve, según `orders_info` (`null` o `{ok:false}` sin local = no
    * vale). */
   function cuerpo(info, lang, code) {
-    const en = lang === 'en';
-    const S = T[en ? 'en' : 'es'];
+    const S = textos(lang);
     const porQue = aviso(info);
     if (porQue) {
       const b = info.business;
@@ -114,7 +118,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     }
     if (!info || info.ok !== true || !info.business) {
       return vacio(S, S.bad, S.badBody,
-        `<a class="pill accent" href="${KLW.r(en, '/descubre', '/en/discover')}">${esc(S.explore)}</a>`);
+        `<a class="pill accent" href="${ruta(lang, '/descubre', '/en/discover')}">${esc(S.explore)}</a>`);
     }
     const b = info.business;
     const verLocal = (cls) => `<a class="pill${cls ? ` ${cls}` : ''}" href="${esc(ficha(lang, b))}">${esc(S.venue)}</a>`;
@@ -141,7 +145,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   }
 
   function titulo(info, lang) {
-    const S = T[lang === 'en' ? 'en' : 'es'];
+    const S = textos(lang);
     if (aviso(info)) return `${S.kicker} · ${info.business.name || ''}`;
     if (!info || info.ok !== true || !info.business) return S.bad;
     return `${S.kicker} · ${info.business.name || ''}`;

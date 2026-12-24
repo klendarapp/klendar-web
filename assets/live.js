@@ -25,6 +25,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (c, cur = 'EUR') => (c == null ? '' : (c / 100)
     .toLocaleString(KLW.t(en, 'es-ES', 'en-IE'), { style: 'currency', currency: cur }));
+  // «−20 %» / «−20%», como `descuento` de assets/tarjeta.js (y la app).
+  const descuento = (v) => `−${(Number(v) / 100).toLocaleString(LOC, { style: 'percent', maximumFractionDigits: 2 }).replace(/\u202f/g, '\u00a0')}`;
   // Cada hora, la de su negocio (Canarias va una por detrás): ver
   // `/assets/zona.js`. Si no ha cargado, Madrid.
   const KZ = window.KlendarZona;
@@ -45,7 +47,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   };
   const etiqueta = (d, price, cur) => {
     if (d) {
-      if (d.type === 'percent') return `−${d.value} %`;
+      if (d.type === 'percent') return descuento(d.value);
       if (d.type === 'fixed') return money(Math.round(Number(d.value) * 100), d.currency || cur);
       if (d.type === '2x1') return '2x1';
       if (d.type === 'free') return KLW.t(en, 'Gratis', 'Free');
@@ -79,7 +81,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   let tarjetaJs = null;
   const conArte = () => tarjetaJs || (tarjetaJs = Promise.all([
     cargar('link', { rel: 'stylesheet', href: '/assets/tarjeta.css?v=20261126p1p2' }),
-    globalThis.KlendarTarjeta ? null : cargar('script', { src: '/assets/tarjeta.js?v=20261224idiomas' }),
+    globalThis.KlendarTarjeta ? null : cargar('script', { src: '/assets/tarjeta.js?v=20261224d' }),
     // Sin foto, el hueco de siempre (§4zzz-sinfoto).
     globalThis.KlendarSinFoto ? null : cargar('script', { src: '/assets/sin-foto.js?v=1' }),
   ]).then(() => globalThis.KlendarTarjeta || null));
@@ -109,9 +111,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     if (!Array.isArray(items) || !vigente()) return false;
     if (!items.length) {
       if (!nombre) return false;
-      lista.innerHTML = `<p class="live-vacio" style="grid-column:1/-1;margin:0">${en
-        ? `Nothing posted in ${esc(nombre)} in the next few days.`
-        : `Nada publicado en ${esc(nombre)} en los próximos días.`} <a href="${enlaceAgenda(ciudad)}">${KLW.t(en, 'Ver la agenda', 'See what&#39;s on')}</a></p>`;
+      lista.innerHTML = `<p class="live-vacio" style="grid-column:1/-1;margin:0">${KLW.t(en, 'Nada publicado en {0} en los próximos días.', 'Nothing posted in {0} in the next few days.', [esc(nombre)])} <a href="${enlaceAgenda(ciudad)}">${KLW.t(en, 'Ver la agenda', 'See what&#39;s on')}</a></p>`;
       const todas = document.getElementById('liveAll');
       if (todas) todas.href = enlaceAgenda(ciudad);
       return true;
@@ -191,7 +191,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
           else sel.value = pintada;
         };
       } else {
-        donde.textContent = `${en ? 'in' : 'en'} ${ciudades[0].city}`;
+        donde.textContent = KLW.t(en, 'en {0}', 'in {0}', [ciudades[0].city]);
       }
     }
     seccion.hidden = false;

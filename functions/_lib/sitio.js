@@ -58,7 +58,7 @@ const POR_ID = Object.fromEntries(SITIO.map((s) => [s.id, s]));
 export const SITIO_IDS = SITIO.map((s) => s.id);
 
 /** El nombre de un atributo en el idioma de la página. */
-export const nombreSitio = (id, en) => (POR_ID[id] ? POR_ID[id][en ? 'en' : 'es'] : '');
+export const nombreSitio = (id, en) => (POR_ID[id] ? tx(en, POR_ID[id].es, POR_ID[id].en) : '');
 
 /** En la dirección, en el idioma de la página (`?sitio=terraza`). */
 export const SITIO_ES = {
@@ -113,6 +113,6 @@ export function sitioFicha(ids, lang) {
   const dietas = listaSitio(buenos.filter(esDieta), lang);
   if (!local && !dietas) return '';
   return `${local}${dietas ? `<h3 class="sitio-dietas-t">${tx(en, 'Alérgenos y dietas', 'Allergens and diets')}</h3>${dietas}
-    <p class="note sitio-dietas-nota">${en ? 'Allergens and diets: declared by the business. If you have an allergy or coeliac disease, check with the venue.'
-    : 'Alérgenos y dietas: lo declara el negocio. Si tienes alergia o celiaquía, confírmalo en el local.'}</p>` : ''}`;
+    <p class="note sitio-dietas-nota">${tx(en, 'Alérgenos y dietas: lo declara el negocio. Si tienes alergia o celiaquía, confírmalo en el local.',
+    'Allergens and diets: declared by the business. If you have an allergy or coeliac disease, check with the venue.')}</p>` : ''}`;
 }

@@ -252,10 +252,12 @@ const estado2 = { on: false };
 }
 
 // ── Si falla: mensaje claro, a mano, y lo escrito sigue ───────────────────
-for (const [why, frase] of [['nothing', /No vemos ningún cartel/], ['cap', /Este mes no se pueden/], ['daily', /Hoy ya se han leído/], ['off', /Ahora no se pueden/], ['failed', /No hemos podido leer/], ['unreadable', /No hemos podido leer/], ['red', /Sin conexión/]]) {
+for (const [why, frase] of [['nothing', /No vemos ningún cartel/], ['cap', /Este mes no se pueden/], ['daily', /Hoy ya se han leído/], ['off', /Ahora no se pueden/], ['failed', /No hemos podido leer/], ['unreadable', /No se lee bien\. Prueba con otra foto/], ['red', /Sin conexión/]]) {
   const { ctx, p, errores, estado } = await contexto(nav, { rpc: { photo_fill_status: estadoFoto() }, leer: () => (why === 'red' ? 'red' : { ok: false, why }) });
   await nueva(p);
   await p.fill('[name=title]', 'Lo mío');
+  // La descripción va plegada en su fila (desde «Publicar fácil», 2-12).
+  await p.click('#bDesc > summary');
   await p.fill('[name=description]', 'Mi texto');
   await abreFuentes(p);
   await subeFoto(p);

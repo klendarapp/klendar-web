@@ -289,7 +289,12 @@ function supabasePublico(estado) {
 }
 
 async function publico(nav, nombre, t, vp, estado) {
-  const ctx = await nav.newContext({ viewport: vp, locale: 'es-ES' });
+  // El WebKit de Playwright para Windows se cae («Page crashed») al saltar de una
+  // página a otra mientras carga, con la View Transition entre páginas de
+  // site.css: 13 de 88 veces; con «Reducir movimiento» (que la quita), ninguna de
+  // 80 (24-12). Como en listas_check y crecer_check: aquí no se mira el
+  // movimiento (eso es movimiento_check).
+  const ctx = await nav.newContext({ viewport: vp, locale: 'es-ES', reducedMotion: nombre === 'webkit' ? 'reduce' : 'no-preference' });
   const p = await ctx.newPage();
   const errores = [];
   p.on('pageerror', (e) => errores.push(e.message));

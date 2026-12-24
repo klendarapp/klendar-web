@@ -97,7 +97,7 @@ export const PARTIDOS_CSS = '<link rel="stylesheet" href="/assets/partidos.css?v
  *  solo hace algo con sesión. */
 export const seguirScript = (lang) => {
   const sp = supabasePublic();
-  return `<script src="/assets/seguir.js?v=20261201sigues" defer data-url="${esc(sp.url)}" data-key="${esc(sp.key)}" data-lang="${lang === 'en' ? 'en' : 'es'}"></script>`;
+  return `<script src="/assets/seguir.js?v=20261224d" defer data-url="${esc(sp.url)}" data-key="${esc(sp.key)}" data-lang="${lang === 'en' ? 'en' : 'es'}"></script>`;
 };
 
 /** «350 m», «1,2 km». */
@@ -203,7 +203,7 @@ export function zonaMenu(e, lang, ciudades, link) {
  * como en Explorar. Los enlaces de la propia página dejan una marca para no
  * pisarse (`klendar.filtros.sin`, /assets/tarjetas.js). */
 // En assets/recupera-zona.js, sin `defer` (CSP de scripts, RUNBOOK §4zzz-csp).
-export const recuperaZona = () => '<script src="/assets/recupera-zona.js?v=2"></script>';
+export const recuperaZona = () => '<script src="/assets/recupera-zona.js?v=3"></script>';
 
 // ── Una fila de partido ───────────────────────────────────────────────────
 /** «Lo ponen 3 bares cerca · 1 con oferta» (lo de la oferta, en coral: es

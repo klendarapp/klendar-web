@@ -231,6 +231,9 @@ window.KFotoRellena = (() => {
       p.className = 'foto-duda';
       p.innerHTML = `${OJO}<span>${esc(texto)}</span>`;
       el.after(p);
+      // En una fila plegada («Descripción», «Dónde») no se vería lo que hay que mirar.
+      const fila = p.closest('details:not([open])');
+      if (fila) fila.open = true;
       marcas.push(p);
     };
     const d = new Set(r.doubts || []);

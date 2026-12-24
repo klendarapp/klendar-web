@@ -159,7 +159,7 @@ const nav = await chromium.launch();
   const { ctx, p, errores, estado } = await contexto(nav, { rpc: { link_fill_status: estadoEnlace({ consent: false, asked: false }) } });
   await nuevo(p);
   await p.waitForSelector('#enlaceCta');
-  ok(/Rellenar desde…/.test(await p.locator('#enlaceCta').innerText()), 'encendido: «Rellenar desde…»');
+  ok(/Rellenar con una foto, un enlace o un texto/.test(await p.locator('#enlaceCta').innerText()), 'encendido: «Rellenar con una foto, un enlace o un texto»');
   await p.screenshot({ path: `${OUT}/web-rellenar-desde.png` });
   await p.click('#enlaceCta');
   await p.waitForSelector('#modal[open] [name=de]');

@@ -93,10 +93,17 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       : `${fmtDay(endIso, lang, tz)} ${fmtTime(endIso, lang, tz)}`;
   }
 
+  /** Un descuento como en la app (`Formatters.discountPercent`): «−20 %», con
+   *  el menos de verdad y el espacio que no parte la línea; en inglés e
+   *  italiano, «−20%». */
+  const descuento = (v, lang = 'es') => (Number.isFinite(Number(v))
+    ? `−${(Number(v) / 100).toLocaleString(klLoc(lang), { style: 'percent', maximumFractionDigits: 2 }).replace(/\u202f/g, '\u00a0')}`
+    : `−${v} %`);
+
   /** El beneficio en una etiqueta: «−20 %», «2x1», «12 €». */
   function benefit(d, priceCents, currency, lang = 'es') {
     if (d) {
-      if (d.type === 'percent') return `−${d.value} %`;
+      if (d.type === 'percent') return descuento(d.value, lang);
       if (d.type === 'fixed') {
         return money(Math.round(Number(d.value) * 100), d.currency || currency, lang);
       }
@@ -693,7 +700,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
 
   const KlendarTarjeta = {
     PLANTILLAS, tarjeta, rejilla, distancia, colorSeguro, estiloDe, sobreAcento, plataformaEntradas, sitioDe,
-    cuandoCorto, money, fmtDay, fmtTime, sameDay, fmtEnd, benefit, priorPrice, isVideo, esc,
+    cuandoCorto, money, fmtDay, fmtTime, sameDay, fmtEnd, benefit, descuento, priorPrice, isVideo, esc,
     galeria, miniatura, miniaturas, visor, soloWeb, piezasDe, duracionTxt, arteDe, arteHtml, esGenerica, AGENDA_ARTE, nombreFoto,
     huellaVista, fnv,
     nombrePieza: (video, i, n, lang) => klBi(T, lang).pieza(video, i, n),

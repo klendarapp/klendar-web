@@ -423,8 +423,8 @@ async function afdAjustes(v) {
     texto: (n) => (n === 1 ? bi('1 persona', '1 person') : bi(`${n} personas`, `${n} people`)),
   })}
       <small class="err-txt full" data-err="max" hidden></small>
-      ${Deslizador.html({ name: 'almost', etiqueta: bi('Casi lleno desde', 'Nearly full from'), valor: st.almost_pct ?? 70, min: 10, max: 95, paso: 5, texto: (n) => `${n} %` })}
-      ${Deslizador.html({ name: 'full', etiqueta: bi('Lleno desde', 'Full from'), valor: st.full_pct ?? 95, min: 15, max: 100, paso: 5, texto: (n) => `${n} %` })}
+      ${Deslizador.html({ name: 'almost', etiqueta: bi('Casi lleno desde', 'Nearly full from'), valor: st.almost_pct ?? 70, min: 10, max: 95, paso: 5, texto: (n) => fmtPct(n) })}
+      ${Deslizador.html({ name: 'full', etiqueta: bi('Lleno desde', 'Full from'), valor: st.full_pct ?? 95, min: 15, max: 100, paso: 5, texto: (n) => fmtPct(n) })}
       <p class="hint full" id="afdCasiTxt">${esc(casiTxt(st.almost_pct ?? 70))}</p>
       <small class="err-txt full" data-err="pct" hidden></small>
       <p class="help full afd-aviso">${esc(bi('El aforo lo pones y lo cuentas tú, y tiene que ser real. Klendar no controla el aforo legal de tu local.', 'You set the capacity and you do the counting, and it has to be real. Klendar doesn’t check your venue’s legal capacity.'))}</p>

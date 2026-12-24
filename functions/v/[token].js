@@ -1,4 +1,5 @@
 import { configure, pickLang, render, html, rpc } from '../_lib/page.js';
+import { enRuta } from '../_lib/idioma.js';
 import { guard } from '../_lib/public.js';
 
 // klendar.app/v/<código>: la dirección que va dentro del QR del cartel del
@@ -23,7 +24,7 @@ export const onRequestGet = (ctx) => {
     }
     // `ref=local_qr`: la ficha cuenta la visita como llegada desde el cartel
     // del local (las «Cifras» del admin) y quita el parámetro.
-    const ficha = `${lang === 'en' ? '/en' : ''}/b/${encodeURIComponent(slug)}?visita=${encodeURIComponent(token)}&ref=local_qr`;
+    const ficha = `${enRuta(lang, '', '/en')}/b/${encodeURIComponent(slug)}?visita=${encodeURIComponent(token)}&ref=local_qr`;
     // Relativa: se queda en el mismo sitio (klendar.app o el de pruebas).
     return new Response(null, {
       status: 302,

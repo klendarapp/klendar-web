@@ -76,12 +76,17 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     },
   };
 
+  // En los ocho idiomas: en la Function llega el de verdad; en el navegador,
+  // el diccionario de la página (assets/web-idioma.js). El español de siempre
+  // si no es ninguno de los dos.
+  const textos = (lang) => (lang === 'es' ? T.es : globalThis.KL_OBJ ? globalThis.KL_OBJ(T.es, T.en, lang) : lang === 'en' ? T.en : T.es);
+  const ruta = (lang, es, ing) => (lang === 'es' ? es : globalThis.KL_RUTA ? globalThis.KL_RUTA(es, ing, lang) : lang === 'en' ? ing : es);
   /** «Tu cuenta» en el idioma de la página. */
-  const cuenta = (lang, ruta = '') => { const r = lang === 'en' ? ruta.replace(/\?|$/, (m) => (m ? '?lang=en&' : '?lang=en')) : ruta; return `/cuenta${r && r[0] !== '?' ? '/' : ''}${r}`; };
+  const cuenta = (lang, donde = '') => { const l = (globalThis.KL_WEB && globalThis.KL_WEB.lang) || lang; const r = l === 'es' ? donde : donde.replace(/\?|$/, (m) => (m ? `?lang=${l}&` : `?lang=${l}`)); return `/cuenta${r && r[0] !== '?' ? '/' : ''}${r}`; };
   /** Entrar y volver a la cola en «Tu cuenta». */
   const entrar = (lang, code) => `${cuenta(lang, `entrar?siguiente=${encodeURIComponent(`cola/${code}`)}`)}`;
   /** La ficha del negocio. */
-  const ficha = (lang, b) => `${KLW.r(lang === 'en', '', '/en')}/b/${encodeURIComponent(b?.slug || b?.id || '')}`;
+  const ficha = (lang, b) => `${ruta(lang, '', '/en')}/b/${encodeURIComponent(b?.slug || b?.id || '')}`;
 
   /** «Calle Mayor 12, Madrid» (lo mismo que el cartel). */
   function direccionCorta(address, city) {
@@ -105,11 +110,10 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
    * = el código no vale).
    */
   function cuerpo(info, lang, code) {
-    const en = lang === 'en';
-    const S = T[en ? 'en' : 'es'];
+    const S = textos(lang);
     if (!info || info.ok !== true || !info.business) {
       return vacio(S, S.bad, S.badBody,
-        `<a class="pill accent" href="${KLW.r(en, '/descubre', '/en/discover')}">${esc(S.explore)}</a>`);
+        `<a class="pill accent" href="${ruta(lang, '/descubre', '/en/discover')}">${esc(S.explore)}</a>`);
     }
     const b = info.business;
     const q = info.queue;
@@ -118,7 +122,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     // sin verificar o cerrado): no es que el cartel no funcione.
     if (info.unavailable) {
       return vacio(S, S.unavailable, S.unavailableBody(b.name || ''),
-        `<a class="pill accent" href="${KLW.r(en, '/descubre', '/en/discover')}">${esc(S.explore)}</a>`);
+        `<a class="pill accent" href="${ruta(lang, '/descubre', '/en/discover')}">${esc(S.explore)}</a>`);
     }
     // Terminada hoy («Terminar por hoy») no es lo mismo que sin abrir.
     if (!q && info.ended_today) return vacio(S, S.ended, S.endedBody(b.name || ''), verLocal('accent'));
@@ -159,7 +163,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
 
   /** El título de la pestaña. */
   function titulo(info, lang) {
-    const S = T[lang === 'en' ? 'en' : 'es'];
+    const S = textos(lang);
     if (!info || info.ok !== true || !info.business) return S.bad;
     return `${S.kicker} · ${info.business.name || ''}`;
   }

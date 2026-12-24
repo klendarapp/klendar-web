@@ -67,7 +67,7 @@ const rrppMenos = (iso, n) => {
 /** «Esta noche» o «vie, 3 oct». */
 const rrppNocheTxt = (iso, hoy) => (iso === hoy ? bi('Esta noche', 'Tonight')
   : new Intl.DateTimeFormat(LOC(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`)));
-const rrppPct = (a, b) => (!b ? '—' : `${Math.round((a * 100) / b)} %`);
+const rrppPct = (a, b) => (!b ? '—' : fmtPct((a * 100) / b, 0));
 const rrppDia = (iso) => KZ.fmt(iso, TZ, LOC(), { day: 'numeric', month: 'long' });
 
 // ── Enlaces y QR ────────────────────────────────────────────────────────────

@@ -27,7 +27,7 @@ export function celdaDeUrl(qs) {
 }
 
 /** La clave de la celda en cada idioma (la de Explorar). */
-export const claveCelda = (lang) => (lang === 'en' ? 'cell' : 'celda');
+export const claveCelda = (lang) => (!lang || lang === 'es' ? 'celda' : 'cell');
 
 /** Un enlace de antes con `?lat=&lng=`: la misma página con su celda (301,
  * como Explorar). Lo demás de la dirección se queda. */

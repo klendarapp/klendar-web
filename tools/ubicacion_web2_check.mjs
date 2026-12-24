@@ -104,7 +104,7 @@ const ultima = (fn) => [...web.llamadas].reverse().find((l) => l.fn === fn)?.arg
   ok(ex.includes(`/grupos?celda=${CELDA}`) && !/\/(partidos|grupos|sorteos)\?lat=/.test(ex), 'servidor: Explorar pasa la celda a Grupos y Sorteos');
   const de = await (await pide(`/descubre?celda=${CELDA}`)).text();
   ok(!/\/guia\/[^"]*\?lat=/.test(de), 'servidor: Descubre no pasa el punto a la guía');
-  ok((await (await pide('/guia/navidad')).text()).includes('/assets/recupera-zona.js?v=2'), 'servidor: la guía sin municipio recupera la zona');
+  ok((await (await pide('/guia/navidad')).text()).includes('/assets/recupera-zona.js?v=3'), 'servidor: la guía sin municipio recupera la zona');
   // 3. La cabecera (la de functions/_middleware.js).
   for (const [ruta, si] of [['/b/bar-sonda-madrid', true], ['/en/b/bar-sonda-madrid', true], ['/b/bar-sonda-madrid?visita=x', true], ['/guia/navidad', true], ['/en/guide/navidad', true],
     ['/partidos', true], ['/o/123', false], ['/agenda', false], ['/m/abc', false]]) {

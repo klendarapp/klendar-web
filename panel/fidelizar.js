@@ -75,7 +75,7 @@ PAGES.fidelizar = async (v) => {
   const c = d.coupon || {};
   const t = d.thanks || {};
   const edit = d.can_edit === true;
-  const regalo = c.kind === 'percent' ? (c.percent ? `−${c.percent} %` : '') : (c.gift || '');
+  const regalo = c.kind === 'percent' ? (c.percent ? `−${fmtPct(c.percent)}` : '') : (c.gift || '');
   const mes = fielMes(t.month);
   const dados = c.given_month || 0;
   const canjeados = c.redeemed_month || 0;
@@ -225,7 +225,7 @@ PAGES.cupon = async (v) => {
         <label class="opcion"><input type="radio" name="kind" value="gift" ${c.kind === 'gift' ? 'checked' : ''} ${ro}><span>${esc(bi('Un regalo', 'A gift'))}</span></label>
       </fieldset>
       <label class="f" id="pctRow"><span>${esc(bi('Descuento', 'Discount'))}</span><select name="pct" ${ro}>
-        ${pcts.map((p) => `<option value="${p}" ${Number(c.percent || 10) === p ? 'selected' : ''}>−${p} %</option>`).join('')}</select></label>
+        ${pcts.map((p) => `<option value="${p}" ${Number(c.percent || 10) === p ? 'selected' : ''}>−${fmtPct(p)}</option>`).join('')}</select></label>
       <label class="f full" id="regaloRow"><span>${esc(bi('El regalo', 'The gift'))}</span>
         <input name="regalo" maxlength="80" placeholder="${esc(bi('Por ejemplo: Un café gratis', 'For example: A free coffee'))}" value="${esc(c.gift || '')}" autocomplete="off" ${ro}></label>
       <label class="f full"><span>${esc(bi('Condiciones (opcional)', 'Conditions (optional)'))}</span>

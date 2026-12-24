@@ -593,7 +593,7 @@ const sinKlendarHtml = ({ S, lang, lat, lng, cobertura, link, zonaFija = '' }) =
     : cobertura?.status === 'coming' && cobertura.city_name ? String(cobertura.city_name) : '';
   const sp = supabasePublic();
   const pos = { lat: posUrl(lat), lng: posUrl(lng) };
-  const app = `${enlaceCuenta(en ? 'en' : 'es', `avisame?${new URLSearchParams({ ...pos, ...(zona ? { zona } : {}) })}`)}`;
+  const app = `${enlaceCuenta(en || 'es', `avisame?${new URLSearchParams({ ...pos, ...(zona ? { zona } : {}) })}`)}`;
   const textos = { notHere: S.notHere, notHereIn: S.notHereIn('{zona}'), ...avisameTextos(en) };
   return `${AVISAME_CSS}<section class="vacio avisame" aria-labelledby="finTitulo" data-avisame data-lat="${esc(pos.lat)}" data-lng="${esc(pos.lng)}" data-zona="${esc(zona)}">
     <span class="vacio-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="${IC.lugar}"/></svg></span>
@@ -1076,7 +1076,7 @@ const CLAVES = {
 const EDAD_URL = { '0-3': '0_3', '4-8': '4_8', '9-12': '9_12', '13-17': '13_17' };
 const edadAUrl = (id) => id.replace('_', '-');
 const CARNE_URL = { estudiantes: 'student', jovenes: 'youth', mayores: 'senior', students: 'student', young: 'youth', seniors: 'senior' };
-const carneAUrl = (c, en) => (trObj(en, { student: 'estudiantes', youth: 'jovenes', senior: 'mayores' }, { student: 'students', youth: 'young', senior: 'seniors' }))[c] || '';
+const carneAUrl = (c, en) => (en ? { student: 'students', youth: 'young', senior: 'seniors' } : { student: 'estudiantes', youth: 'jovenes', senior: 'mayores' })[c] || '';
 /** Lo que se le pide a la base por las marcas (los mismos `traits` que la
  * app): edades solo con «Con niños». */
 /** «Precio del local»: €, €€ y €€€, uno o varios (con «o»; Iván, 11-11;
@@ -1409,7 +1409,7 @@ function resumenFiltros(e, S) {
   // Cómo es el sitio y alérgenos.
   if (e.preciosLocal?.length) partes.push(e.preciosLocal.map((l) => '€'.repeat(l)).join(', '));
   const sitio = sitioSinNinos(e);
-  if (sitio.length === 1) partes.push(nombreSitio(sitio[0], lang === 'en'));
+  if (sitio.length === 1) partes.push(nombreSitio(sitio[0], enDe(lang)));
   else if (sitio.length > 1) partes.push(S.placeN(sitio.length));
   // Más.
   if (!sitios && e.solidario) partes.push(marca('charity'));
@@ -2289,7 +2289,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   // Va con «Ver N resultados», como lo demás de la hoja. Las casillas van
   // seguidas de un oculto con el valor de apagado: marcada, manda los dos y
   // gana la casilla (`tiempoOff`, `sinGustos`).
-  const gustosHref = `${enlaceCuenta(en ? 'en' : 'es', 'gustos')}`;
+  const gustosHref = `${enlaceCuenta(en || 'es', 'gustos')}`;
   const radioOrden = (v, label, ayuda) => `<label class="op-orden"><input type="radio" name="${K.sort}" value="${esc(v ? enIdioma(v, en) : '')}"${(v || ORDEN_DEFECTO) === ordenBase ? ' checked' : ''}>
         <span><span class="op-t">${label}</span><small>${esc(ayuda)}</small></span></label>`;
   const ordenBloque = conOrden ? `<fieldset class="hoja-orden"><legend>${esc(S.sortBy)}</legend>
@@ -2517,7 +2517,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
         <button type="button" class="feed-aviso-x" data-ubic-x aria-label="${esc(S.travelClose)}" title="${esc(S.travelClose)}">${ic('x', 18)}</button></p>`
     : '';
 
-  const alertaHref = `${enlaceCuenta(en ? 'en' : 'es', `alerta/nueva?${new URLSearchParams({
+  const alertaHref = `${enlaceCuenta(en || 'es', `alerta/nueva?${new URLSearchParams({
     origen: descubre ? 'descubre' : 'explorar',
     ...(esOfertas ? { tipo: 'flash_offer' } : esEventos ? { tipo: 'future_event' } : {}),
     ...(cat ? { cat } : {}),
@@ -2542,7 +2542,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   const palabra = q.trim().slice(0, 40);
   const lineaAvisame = !descubre && !negocios && !sinKlendar && palabra.replace(/[^\p{L}\p{N}]/gu, '').length >= 3
     ? `<div class="avisame-palabra" data-avisame-palabra="${esc(palabra)}" data-si="${esc(S.alertWordOn(palabra))}" data-si-hint="${esc(S.alertWordOnHint)}">
-      <a href="${esc(`${enlaceCuenta(en ? 'en' : 'es', `avisame-palabra?palabra=${encodeURIComponent(palabra)}`)}`)}">
+      <a href="${esc(`${enlaceCuenta(en || 'es', `avisame-palabra?palabra=${encodeURIComponent(palabra)}`)}`)}">
         ${ic('campana', 22)}<span><b>${esc(S.alertWord(palabra))}</b><small>${esc(S.alertWordHint)}</small></span></a>
     </div>
     <script src="/assets/palabras.js?v=20261208a10" defer data-lang="${en ? 'en' : 'es'}" data-url="${esc(supabasePublic().url)}" data-key="${esc(supabasePublic().key)}"></script>` : '';
@@ -2573,7 +2573,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
     <div class="mf-fila"${mfCliente ? ' data-mf' : ''}><h3>${esc(S.kidsIn)}</h3><p>${ciudadesMas.map((c, i) => `<a${mfAttr(c, i)} href="${kidsBase(lang)}/${CITY(c.slug || c.city)}">${esc(c.slug ? c.city : PRETTY(c.city))}</a>`).join('')}</p></div>` : ''}
     ${ciudadSeo && (cats || []).length ? `<div class="mf-fila"><h3>${esc(S.byCat)} · ${esc(PRETTY(ciudadSeo))}</h3><p>${(cats || []).map((c) => `<a href="${agendaBase(lang)}/${CITY(ciudadSeo)}/${encodeURIComponent(c.slug)}">${esc(catName(c, en))}</a>`).join('')}</p></div>` : ''}
     ${cols.length ? `<div class="mf-fila"><h3>${esc(S.picks)}</h3><p>${cols.map((c) => `<a href="${collectionBase(lang)}/${encodeURIComponent(c.slug)}${city && !cerca ? `/${CITY(city)}` : ''}">${esc(colTitle(c, en))}</a>`).join('')}</p></div>` : ''}
-    <p class="mf-cta"><a class="pill" href="${enlaceCuenta(en ? 'en' : 'es', 'registro')}" data-sin-sesion>${esc(S.app)}</a> <a class="pill" href="${rx(en, '/para-negocios', '/en/for-business')}">${esc(S.biz)}</a></p>
+    <p class="mf-cta"><a class="pill" href="${enlaceCuenta(en || 'es', 'registro')}" data-sin-sesion>${esc(S.app)}</a> <a class="pill" href="${rx(en, '/para-negocios', '/en/for-business')}">${esc(S.biz)}</a></p>
   </section>${mfScript}`;
 
   // Cuántas hay y «Quitar filtros»: la página limpia del todo (también la zona).
@@ -2596,7 +2596,7 @@ export async function explorePage(url, lang, modo = 'explorar', request = null) 
   // primera, pone lo visto al final (en las demás, el orden de la base).
   const vistosJs = conVistos && !vacio
     ? `
-<script src="/assets/vistos.js?v=2" defer data-ordena="${page === 1 ? '1' : ''}" data-t="${esc(JSON.stringify({ title: S.seenTitle, body: S.seenBody, more: S.seeMore, change: S.seenChange, settings: `${enlaceCuenta(en ? 'en' : 'es', 'ajustes/lo-que-ves')}` }))}"></script>`
+<script src="/assets/vistos.js?v=2" defer data-ordena="${page === 1 ? '1' : ''}" data-t="${esc(JSON.stringify({ title: S.seenTitle, body: S.seenBody, more: S.seeMore, change: S.seenChange, settings: `${enlaceCuenta(en || 'es', 'ajustes/lo-que-ves')}` }))}"></script>`
     : '';
   // El selector de idioma lleva a esta misma página con estos filtros, cada
   // idioma con sus palabras (`?cuando=finde` ↔ `?when=weekend`).
@@ -2856,7 +2856,7 @@ function feedHtml({ S, en, lang, items, page, paginas, link, barra, final, vacio
     <button type="button" class="feed-ir" data-feed-ir="1" aria-label="${esc(S.nextItem)}">${ic('abajo', 24)}</button>
   </nav>
   ${masFormas}
-  ${page === 1 ? `<script src="/assets/fijada.js?v=20261224idiomas" defer data-lang="${en ? 'en' : 'es'}"></script>` : ''}`;
+  ${page === 1 ? `<script src="/assets/fijada.js?v=20261224d" defer data-lang="${en ? 'en' : 'es'}"></script>` : ''}`;
 }
 
 // ── Una categoría en una ciudad ────────────────────────────────────────────
@@ -3073,7 +3073,7 @@ export async function kidsPage(rawCity, lang) {
         emptyBody: "There aren't any published right now. Have a look at what's on in the city today or this week: businesses publish every day.",
         today: 'Things to do today', inExplore: 'See it in Explore',
         note: "Each business says whether it's child-friendly. If in doubt, ask at the venue.",
-      });
+      }, [city]);
 
   const sitios = lugares.length ? `<section class="daygroup"><h2>${esc(K.places)}</h2>
     <div class="cities">${lugares.map((b) => `<a href="${esc(bizPath(lang, b.slug || b.id))}">${esc(b.name)}</a>`).join('')}</div></section>` : '';

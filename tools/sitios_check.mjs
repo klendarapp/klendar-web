@@ -91,7 +91,12 @@ const ok = (c, m) => { if (!c) { fallos++; console.log('FALLA:', m); } else cons
 for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]]) {
   const nav = await tipo.launch();
   for (const [forma, vp] of [['movil', { width: 375, height: 812 }], ['escritorio', { width: 1280, height: 900 }]]) {
-    const ctx = await nav.newContext({ viewport: vp, locale: 'es-ES' });
+    // El WebKit de Playwright para Windows se cae («Page crashed») al saltar de una
+    // página a otra mientras carga, con la View Transition entre páginas de
+    // site.css: 13 de 88 veces; con «Reducir movimiento» (que la quita), ninguna de
+    // 80 (24-12). Como en listas_check y crecer_check: aquí no se mira el
+    // movimiento (eso es movimiento_check).
+    const ctx = await nav.newContext({ viewport: vp, locale: 'es-ES', reducedMotion: nombre === 'webkit' ? 'reduce' : 'no-preference' });
     await ctx.addInitScript((q) => { try { localStorage.setItem('klendar.cerca', JSON.stringify({ ...q, t: Date.now() })); } catch { /* nada */ } }, PUNTO);
     const page = await ctx.newPage();
     const errores = [];

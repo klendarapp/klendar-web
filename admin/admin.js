@@ -3320,7 +3320,7 @@ PAGES.publicaciones = async (v, id) => {
 };
 const discountLabel = (d) => {
   if (!d) return '';
-  if (d.type === 'percent') return `−${d.value} %`;
+  if (d.type === 'percent') return `−${(Number(d.value) / 100).toLocaleString(LOC(), { style: 'percent', maximumFractionDigits: 2 })}`;
   if (d.type === 'fixed') return `${Number(d.value).toFixed(2).replace('.', ',')} €`;
   if (d.type === '2x1') return d.alcohol ? '2x1 (con alcohol)' : '2x1';
   if (d.type === 'free') return 'Gratis';

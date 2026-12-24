@@ -354,7 +354,7 @@
   }
   function beneficio(d, precio, moneda) {
     if (d) {
-      if (d.type === 'percent') return '−' + d.value + ' %';
+      if (d.type === 'percent') return '−' + (Number(d.value) / 100).toLocaleString(LOC, { style: 'percent', maximumFractionDigits: 2 }).replace(/\u202f/g, '\u00a0'); // como la app
       if (d.type === 'fixed') return dinero(Math.round(Number(d.value) * 100), d.currency || moneda);
       if (d.type === '2x1') return '2x1';
       if (d.type === 'free') return T.gratis;
