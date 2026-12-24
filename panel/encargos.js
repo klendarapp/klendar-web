@@ -219,7 +219,7 @@ function encFormulario(caja, d, i, hecho) {
       <label class="btn sm">${esc(bi('Añadir foto', 'Add photo'))}<input type="file" accept="image/*" id="encFoto" hidden></label></p>
     <label class="f"><span>${esc(bi('Nombre', 'Name'))}</span><input name="name" required maxlength="80" value="${esc(i?.name || '')}" placeholder="${esc(bi('Ej.: Tarta de fresas', 'E.g. Strawberry cake'))}"></label>
     <label class="f"><span>${esc(bi('Descripción (opcional)', 'Description (optional)'))}</span><textarea name="description" maxlength="500" rows="3">${esc(i?.description || '')}</textarea></label>
-    <label class="f"><span>${esc(bi('Precio orientativo (opcional)', 'Approximate price (optional)'))}</span><input name="price" inputmode="decimal" value="${i?.price_from_cents == null ? '' : (i.price_from_cents / 100).toString().replace('.', ',')}"></label>
+    <label class="f"><span>${esc(bi('Precio orientativo (opcional)', 'Approximate price (optional)'))}</span><input name="price" inputmode="decimal" value="${i?.price_from_cents == null ? '' : (i.price_from_cents / 100).toString().replace('.', I18N.lang === 'en' ? '.' : ',')}"></label>
     <fieldset><legend>${esc(d.food ? bi('Alérgenos', 'Allergens') : bi('Alérgenos (opcional)', 'Allergens (optional)'))}</legend>
       <p class="muted">${esc(I18N.t('Marca los que lleva (Reglamento (UE) 1169/2011). Se enseñan antes de encargar.'))}</p>
       ${ENC_ALERGENOS.map(([k, es, en]) => `<label><input type="checkbox" name="al" value="${k}" ${(i?.allergens || []).includes(k) ? 'checked' : ''}> ${esc(bi(es, en))}</label>`).join('<br>')}

@@ -321,8 +321,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     const n = Number(m);
     if (m == null || !Number.isFinite(n)) return '';
     if (n < 1000) return `${Math.max(10, Math.round(n / 10) * 10)} m`;
-    const km = (n / 1000).toFixed(n < 10000 ? 1 : 0);
-    return `${L(lang) === 'en' ? km : km.replace('.', ',')} km`;
+    const dec = n < 10000 ? 1 : 0;
+    return `${Number((n / 1000).toFixed(dec)).toLocaleString(loc(lang), { minimumFractionDigits: dec, maximumFractionDigits: dec })} km`;
   }
 
   const KlendarGrupos = { KINDS, t, plural, singular, error, fecha, cuando, dinero, linea, distancia };

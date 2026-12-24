@@ -592,7 +592,7 @@ RUTAS.alerta = async ([id], params, crudo) => {
       <div class="aviso alerta" id="ciudad-oferta" role="status" hidden></div>
       <label class="check"><input type="checkbox" name="descuento"${a.discount_only ? ' checked' : ''}> ${esc(t('Solo con descuento'))}</label>
       <label>${esc(t('Precio máximo'))} <small>${esc(t('(opcional)'))}</small>
-        <input name="precio" inputmode="decimal" value="${a.max_price_cents != null ? esc((a.max_price_cents / 100).toLocaleString(LOC, { minimumFractionDigits: 2 })) : ''}"></label>
+        <input name="precio" inputmode="decimal" value="${a.max_price_cents != null ? esc((a.max_price_cents / 100).toLocaleString(LOC, { minimumFractionDigits: 2, useGrouping: false })) : ''}"></label>
       <p class="err" id="err" role="alert"></p>
       <button class="pill accent big" id="guardar">${esc(t('Guardar'))}</button>
     </form>`);

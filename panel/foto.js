@@ -91,7 +91,7 @@ window.KFotoRellena = (() => {
   };
   const leer = async (tipo, file) => (await leerTodo(tipo, file)).read;
 
-  const dinero = (c) => (c / 100).toFixed(2).replace('.', ',');
+  const dinero = textoTicket;
   const DUDA = () => t('Míralo bien: no se leía del todo.');
   // El ojo de «míralo», aquí mismo: la fuente de iconos del panel solo lleva los que usa.
   const OJO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';

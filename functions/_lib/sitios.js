@@ -4,7 +4,7 @@
 // sin horario, después de los completos: migración 20261274500000). Aquí, lo
 // que pinta cada fila, el mapa y sus estilos; la página la arma `explore.js`.
 
-import { enDe, nombreEn, rx, trObj } from './traduce.js';
+import { enDe, kilometros, nombreEn, rx, trObj } from './traduce.js';
 import { esc, supabasePublic } from './page.js';
 import { bizPath } from './public.js';
 import KZ from '../../assets/zona.js';
@@ -49,12 +49,11 @@ export const TS = (en) => (trObj(en, {
     }));
 
 /** «350 m», «1,2 km» (como la app). */
-export function distancia(m, en) {
+export function distancia(m, lang) {
   if (!Number.isFinite(m)) return '';
   if (m < 1000) return `${Math.round(m)} m`;
   const km = m / 1000;
-  const s = km < 10 ? km.toFixed(1) : String(Math.round(km));
-  return `${en ? s : s.replace('.', ',')} km`;
+  return kilometros(km, lang, km < 10 ? 1 : 0);
 }
 
 
@@ -77,7 +76,7 @@ const ic = (n, s = 16) => `<svg class="ic" viewBox="0 0 24 24" width="${s}" heig
 export function filaSitio(p, lang, { conDistancia = true } = {}) {
   const en = enDe(lang);
   const cat = nombreEn(en, p.names) || p.names?.es || '';
-  const dist = p.distance_txt || (conDistancia ? distancia(p.distance_m, en) : '');
+  const dist = p.distance_txt || (conDistancia ? distancia(p.distance_m, lang) : '');
   const meta = [cat, dist].filter(Boolean).join(' · ');
   const precioLocal = KM.simbolo(Number(p.price_level));
   // Sin distancia de la página (con la celda de «Cerca de mí»), la pone el
@@ -111,7 +110,7 @@ export function mapaSitios({ lang, centro, zoom, filtros, desde = null, zona = '
 export const SITIOS_SCRIPTS = `<script src="/assets/zona.js?v=3" defer></script>
 <script src="/assets/iconos-mapa.js?v=2" defer></script>
 <script src="/assets/mapa.js?v=12a9" defer></script>
-<script src="/assets/sitios.js?v=14" defer></script>`;
+<script src="/assets/sitios.js?v=15" defer></script>`;
 
 export const SITIOS_CSS = `<style>
 /* Sin saltos al cambiar entre Planes y Sitios: la barra de desplazamiento

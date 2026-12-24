@@ -29,7 +29,7 @@ const lee = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 // ── En el código ─────────────────────────────────────────────────────────
 const enlace = lee('assets/rrpp-enlace.js');
 ok(/deSuLista = new Set\(\(d\.offers/.test(enlace) && /!deSuLista\.has\(o\.id\)/.test(enlace), '/rp/: «Más de …» sin las de su lista');
-ok(/rrpp-enlace\.js\?v=20261217decac/.test(lee('functions/_lib/rrpp.js')), '/rp/ carga la versión nueva de rrpp-enlace.js');
+ok(/rrpp-enlace\.js\?v=20261224idiomas/.test(lee('functions/_lib/rrpp.js')), '/rp/ carga la versión nueva de rrpp-enlace.js');
 const panel = lee('panel/panel.js');
 ok(/estadoPub\(o\) === 'activa' && o\.audience === 'all' && seComparte\(o\)/.test(panel) && /data-act="qr"/.test(panel)
   && /function qrPublicacion\(o, volver = null\)/.test(panel), 'panel: «Enseñar QR» solo en una activa y abierta a todos');

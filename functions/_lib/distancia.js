@@ -28,7 +28,7 @@ export function ajustaDistancias(lista, { cerca, aprox, centro, nombre, lang }) 
     if (cerca || !centro || !nombre || !Number.isFinite(m)) continue;
     const radio = Number(centro.radius_m) || RADIO_CIUDAD_M;
     o.distance_txt = m <= radio ? (tx(en, 'En {0}', 'In {0}', [nombre]))
-      : en ? `${distancia(m, 'en')} from ${nombre}` : `A ${distancia(m, 'es')} de ${nombre}`;
+      : tx(en, 'A {0} de {1}', '{0} from {1}', [distancia(m, lang), nombre]);
   }
   return lista;
 }

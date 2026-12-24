@@ -1,4 +1,5 @@
-// Las fechas en gallego y en euskera: un solo sitio para toda la web.
+// Las fechas, los números y el dinero en gallego y en euskera: un solo sitio
+// para toda la web.
 //
 // Chrome (escritorio y Android) no trae los datos de fecha de `gl` ni de `eu`
 // y escribe en el idioma del navegador («mié, 23 dic»); Safari y el servidor
@@ -12,6 +13,14 @@
 // Quien pide una fecha no hace nada: `Intl.DateTimeFormat` y los
 // `Date#toLocale*String` de siempre pasan por aquí si el idioma es uno de los
 // dos; con los demás no cambia nada.
+//
+// Con los números y el dinero, igual: Chrome tampoco los trae y ponía
+// «€1,234.50» o «1234,50 €» según el navegador de quien mira. Los dos se
+// escriben como en alemán, «1.234,50 €», «1,2» y «30 %», que es como los dan
+// Safari y el servidor (en euskera el «%» va detrás, como en la app). Solo
+// el formato: el número que llega es el que sale. Quien pinta un precio, unos
+// kilómetros o una nota usa `Intl` con el idioma de la página, nunca comas a
+// mano. Y las listas: «a, b e c», «a, b eta c».
 //
 // Lo cargan «Tu cuenta», el panel y la tele (<script>, antes que los
 // demás), las Pages Functions (functions/_lib/traduce.js) y las páginas
@@ -153,6 +162,41 @@
   parchea('toLocaleDateString', FECHA);
   parchea('toLocaleTimeString', HORA);
   parchea('toLocaleString', { ...FECHA, ...HORA });
+
+  // ── Los números ──────────────────────────────────────────────────────────
+  const OrigNum = Intl.NumberFormat;
+  function NumberFormat(loc, opts) {
+    const lang = idiomaDe(loc);
+    if (!lang) return new OrigNum(loc, opts);
+    const f = new OrigNum('de-DE', opts);
+    return {
+      format: (n) => f.format(n),
+      formatToParts: (n) => f.formatToParts(n),
+      resolvedOptions: () => ({ ...f.resolvedOptions(), locale: `${lang}-ES` }),
+    };
+  }
+  NumberFormat.supportedLocalesOf = OrigNum.supportedLocalesOf.bind(OrigNum);
+  NumberFormat.prototype = OrigNum.prototype;
+  Intl.NumberFormat = NumberFormat;
+  const numAntes = Number.prototype.toLocaleString;
+  Number.prototype.toLocaleString = function (loc, opts) {
+    return numAntes.call(this, idiomaDe(loc) ? 'de-DE' : loc, opts);
+  };
+
+  // ── Las listas ───────────────────────────────────────────────────────────
+  const OrigLista = Intl.ListFormat;
+  if (OrigLista) {
+    const Y = { gl: { conjunction: ' e ', disjunction: ' ou ' }, eu: { conjunction: ' eta ', disjunction: ' edo ' } };
+    const ListFormat = function (loc, opts) {
+      const lang = idiomaDe(loc);
+      if (!lang) return new OrigLista(loc, opts);
+      const y = Y[lang][(opts && opts.type) || 'conjunction'] || ', ';
+      return { format: (xs) => { const l = [...xs]; const fin = l.pop(); return l.length ? `${l.join(', ')}${y}${fin}` : fin || ''; } };
+    };
+    ListFormat.supportedLocalesOf = OrigLista.supportedLocalesOf.bind(OrigLista);
+    ListFormat.prototype = OrigLista.prototype;
+    Intl.ListFormat = ListFormat;
+  }
 
   /** Un texto que ya lleva su fecha sin año y el año aparte: «28 dic 2026»,
    * y en euskera delante, «2026ko abe. 28a». */

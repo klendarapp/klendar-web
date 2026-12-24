@@ -59,7 +59,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   const monedas = new Map();
   const money = (cents, currency = 'EUR', lang = 'es') => {
     if (cents == null) return '';
-    const locale = lang === 'en' ? 'en-IE' : klLoc(lang);
+    // El de la página: en un idioma nuevo, el navegador recibe 'en' (`klLoc`).
+    const locale = klLoc(lang);
     const clave = `${locale}|${currency}`;
     let f = monedas.get(clave);
     if (!f) {

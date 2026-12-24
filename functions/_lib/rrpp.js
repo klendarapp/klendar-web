@@ -14,7 +14,7 @@
 // «Tu cuenta» si la hay (para apuntar a la persona en esta sesión del
 // local). Fuera del horario de la lista, dice cuándo abre (`link_closed`).
 
-import { enDe, rx, trObj, tx } from './traduce.js';
+import { enDe, rx, tx } from './traduce.js';
 import { esc, html, rpc, rpcAll, supabasePublic } from './page.js';
 import { datosDeNegocios, publicPage } from './public.js';
 import './tarjeta.js';
@@ -33,11 +33,11 @@ export async function promoterLinkPage(rawCode, lang) {
   const en = enDe(lang);
   const code = KR.codigoValido(rawCode);
   const path = `${rx(en, '', '/en')}/rp/${code || encodeURIComponent(String(rawCode || '').slice(0, 32))}`;
-  const S = trObj(en, KR.T.es, KR.T.en);
+  const S = KR.textos(lang);
   const sp = supabasePublic();
   // El script del navegador: la sesión (apuntarse) y, si el servidor no ha
   // podido, abrir el enlace desde aquí.
-  const script = (pendiente) => `${pendiente ? '<script src="/assets/zona.js?v=3" defer></script>\n<script src="/assets/tarjeta.js?v=20261217decac" defer></script>\n' : ''}<script src="/assets/rrpp-enlace.js?v=20261217decac" defer data-lang="${en ? 'en' : 'es'}" data-url="${esc(sp.url)}" data-key="${esc(sp.key)}"></script>`;
+  const script = (pendiente) => `${pendiente ? '<script src="/assets/zona.js?v=3" defer></script>\n<script src="/assets/tarjeta.js?v=20261224idiomas" defer></script>\n' : ''}<script src="/assets/rrpp-enlace.js?v=20261224idiomas" defer data-lang="${en ? 'en' : 'es'}" data-url="${esc(sp.url)}" data-key="${esc(sp.key)}"></script>`;
   const pagina = ({ body, title, description, status = 200, image }) => privada(publicPage({
     // Los avisos llevan punto; en la pestaña, «Este enlace ha caducado · Klendar».
     lang, path, body, title: title.replace(/\.$/, ''), description, image, head: HEAD, contador: false, privada: true,

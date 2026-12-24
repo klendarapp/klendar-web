@@ -4102,7 +4102,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
         ${elige('discount_type', [['', I18N.t('Sin descuento')], ['percent', '%'], ['fixed', I18N.t('Precio fijo')], ['2x1', '2x1'], ['free', I18N.t('Gratis')], ['other', I18N.t('Otro')]], disc.type || '', I18N.t('Descuento'))}
         <div class="dos" id="descFila">
           <label class="f" id="valorRow"><span id="valorTxt">${esc(I18N.t('Descuento'))}</span><input name="discount_value" value="${esc(cifraDescuento(disc))}"></label>
-          <label class="f" id="antesRow"><span>${esc(I18N.t('Precio anterior'))}</span><input name="prior_price" inputmode="decimal" value="${disc.compare_at_cents != null ? (disc.compare_at_cents / 100).toFixed(2).replace('.', ',') : ''}" placeholder="${esc(I18N.t('Precio anterior (€)'))}" aria-label="${esc(I18N.t('Precio anterior'))}"></label>
+          <label class="f" id="antesRow"><span>${esc(I18N.t('Precio anterior'))}</span><input name="prior_price" inputmode="decimal" value="${textoTicket(disc.compare_at_cents)}" placeholder="${esc(I18N.t('Precio anterior (€)'))}" aria-label="${esc(I18N.t('Precio anterior'))}"></label>
         </div>
         <p class="hint" id="antesAyuda">El más bajo de los últimos 30 días.</p>
         <div id="alcRow" class="bl-fila">
@@ -4111,7 +4111,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
           <p class="hint" id="alcAyuda">Comprueba que tu comunidad lo permite.</p>
         </div>
       </fieldset></div>
-      <label class="f solo-negocio" id="precioRow"><span id="precioTxt">Precio <small>(opcional)</small></span><input name="price" inputmode="decimal" value="${o.price_cents == null ? '' : (o.price_cents / 100).toFixed(2).replace('.', ',')}" placeholder="12,00"></label>
+      <label class="f solo-negocio" id="precioRow"><span id="precioTxt">Precio <small>(opcional)</small></span><input name="price" inputmode="decimal" value="${textoTicket(o.price_cents)}" placeholder="12,00"></label>
       <fieldset class="f plano" id="entradaSet"><legend>Entrada</legend>
         ${elige('entrada', [['free', I18N.t('Gratis')], ...(entidadPub ? [] : [['price', I18N.t('Con precio')]]), ['link', I18N.t('Enlace de entradas')]], entradaDe(), I18N.t('Entrada'))}
         <div id="entradaCampos">
@@ -5289,7 +5289,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
   $('#form').addEventListener('change', () => { pintaPrevia(); resumenes(); });
 
   // ── Ideas y «Tus plantillas» ────────────────────────────────────────────
-  const precioTxt = (x) => (x == null || x === '' ? '' : String(x).replace('.', ','));
+  const precioTxt = (x) => (x == null || x === '' ? '' : String(x).replace('.', I18N.lang === 'en' ? '.' : ','));
   const aplicarIdea = (t) => {
     pon('title', textoIdea(t, 'es'));
     const desc = textoIdea(t, 'descEs');
@@ -5355,7 +5355,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     const ds = d.discount || {};
     pon('discount_type', ds.type || '');
     pon('discount_value', ds.type === 'other' ? ds.value : precioTxt(ds.value));
-    pon('prior_price', ds.compare_at_cents != null ? (ds.compare_at_cents / 100).toFixed(2).replace('.', ',') : '');
+    pon('prior_price', textoTicket(ds.compare_at_cents));
     pon('alcohol', ds.alcohol === true ? 'yes' : ds.alcohol === false ? 'no' : '');
     images = [...(d.images || [])];
     if (d.style) estilo = limpiaEstilo(d.style);
@@ -8855,7 +8855,7 @@ PAGES.carta = async (v) => {
         fields: [
           { name: 'name', label: 'Nombre', value: it.name, required: true, placeholder: tc.ej, maxlength: 80 },
           { name: 'description', label: 'Descripción (opcional)', value: it.description || '', maxlength: 200 },
-          { name: 'price', label: 'Precio (€)', value: it.price_cents == null ? '' : (it.price_cents / 100).toFixed(2).replace('.', ',') },
+          { name: 'price', label: 'Precio (€)', value: textoTicket(it.price_cents) },
           ...ALERGENOS.filter((a) => conAlergenos || (it.allergens || []).includes(a[0])).map((a) => ({
             name: `a_${a[0]}`, type: 'checkbox', label: a[1],
             value: (it.allergens || []).includes(a[0]),

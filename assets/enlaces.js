@@ -166,8 +166,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     const b = Number(bytes) || 0;
     if (b <= 0) return '';
     if (b < 1024 * 1024) return `${Math.ceil(b / 1024)} KB`;
-    const mb = (Math.round((b / (1024 * 1024)) * 10) / 10).toFixed(1).replace(/\.0$/, '');
-    return `${lang === 'en' ? mb : mb.replace('.', ',')} MB`;
+    const mb = Math.round((b / (1024 * 1024)) * 10) / 10;
+    return `${mb.toLocaleString(klLoc(lang), { maximumFractionDigits: 1 })} MB`;
   }
 
   const FUERA = 'target="_blank" rel="noopener noreferrer nofollow"';

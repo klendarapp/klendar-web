@@ -27,7 +27,7 @@
 // (sin buscadores, sin caché compartida y sin contador).
 
 import { LOCALE } from './idioma.js';
-import { enDe, nombreEn, rx, trObj, tx } from './traduce.js';
+import { decimal, enDe, nombreEn, rx, trObj, tx } from './traduce.js';
 import { esc, html, isUuid, rows, rpc, rpcAll, jsonEnScript } from './page.js';
 import {
   arteDe, AGENDA_COLOR, BASE, benefit, bizPath, collectionBase, esGenerica, firstPhoto, isSlug, isVideo, publicPage, slugDe, zonaDe,
@@ -186,7 +186,7 @@ export async function storyPage(kind, ref, lang, rpRaw = '', para = '') {
       fallback: firstPhoto(fotos),
       subtitle: [categoria, b.city].filter(Boolean).join(' · '),
       rating: b.rating && b.ratings
-        ? `${Number(b.rating).toLocaleString(tx(en, 'es-ES', 'en-GB'), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${b.ratings})`
+        ? `${decimal(b.rating, lang)} (${b.ratings})`
         : null,
       path: `/b/${slug || b.id}`,
     };

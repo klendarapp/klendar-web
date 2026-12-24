@@ -8,7 +8,7 @@
 // (guardar, seguir, pedir el código, opinar, denunciar) lleva a «Tu cuenta»
 // (/cuenta), que hace lo mismo que la app desde el navegador.
 
-import { enDe, nombreEn, rx, trObj, tx } from './traduce.js';
+import { decimal, enDe, nombreEn, rx, trObj, tx } from './traduce.js';
 import { categoriasSinFoto } from './sinfoto.js';
 import { enlaceCuenta } from './cuenta.js';
 import { ARRANQUE, compilaAlArrancar, esc, fmtWhen, html, isUuid, rpc, rpcAll, rows, supabasePublic, jsonEnScript } from './page.js';
@@ -195,9 +195,7 @@ function icsHref(o, lugar, url, finAuto = null) {
 const cuenta = enlaceCuenta;
 /** Solo enlaces web: lo que escribe un negocio no puede ser un javascript:. */
 // «4,0» en español y «4.0» en inglés, como la app.
-// Los formateadores, uno por idioma y al cargar (no uno por nota; RUNBOOK §4zzz-cpu-web).
-const NOTA = { en: new Intl.NumberFormat('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), es: new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) };
-const nota = (r, lang) => NOTA[lang === 'en' ? 'en' : 'es'].format(Number(r));
+const nota = (r, lang) => decimal(r, lang);
 
 const seguro = (u) => (/^https?:\/\//i.test(String(u || '')) ? String(u) : '');
 /** Una publicación que ya acabó o se borró, o un negocio que ya no está: con
@@ -683,7 +681,7 @@ async function fichaOferta(id, lang, rpRaw, H, conSesion = false) {
         // con el enlace: ni invitar a un amigo, ni guardarla en Planes (luego
         // no se abriría); compartirla, solo con el enlace del RRPP.
         const cerradaHtml = listaCerrada
-          ? `<p class="note"><b>${esc(KR.abre(prom.opens_at, lang, tz))}</b> ${esc(trObj(en, KR.T.es, KR.T.en).closedBody)}</p>` : '';
+          ? `<p class="note"><b>${esc(KR.abre(prom.opens_at, lang, tz))}</b> ${esc(KR.textos(lang).closedBody)}</p>` : '';
         const nominativaHtml = nominativa ? `<p class="note">${esc(tx(en,
           'Entrada nominativa: solo para quien reserva. No se puede pasar a otra persona.',
           "Named ticket: only for the person who books. It can't be passed on to anyone else."))}</p>` : '';
@@ -1547,7 +1545,7 @@ export async function businessPage(param, lang, search = '') {
       consulta: '?ver=carta', privada: esDeRevision,
       head: `<meta name="robots" content="${esDeRevision ? 'noindex, nofollow' : 'noindex, follow'}">
 ${traducir(lang, `business:${b.id}`, carta.length ? `menu:${b.id}` : '')}${cuentaToques ? `
-<script src="/assets/enlaces.js?v=3" defer data-url="${esc(supabasePublic().url)}" data-key="${esc(supabasePublic().key)}" data-biz="${esc(b.id)}"></script>` : ''}`,
+<script src="/assets/enlaces.js?v=4" defer data-url="${esc(supabasePublic().url)}" data-key="${esc(supabasePublic().key)}" data-biz="${esc(b.id)}"></script>` : ''}`,
     })));
   }
   if (ver) {
@@ -1798,14 +1796,14 @@ ${traducir(lang, `business:${b.id}`, '')}${ver === 'preguntas' ? `\n${PREGUNTAS_
   const conVisita = /^[A-Za-z0-9_-]{16}$/.test(visita)
     ? `<script src="/assets/vendor/supabase-js-2.117.2.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous" defer></script>
 <script src="/config.js?v=4" defer></script>
-<script src="/assets/visita.js?v=20261217cuelga" defer data-token="${esc(visita)}" data-lang="${en ? 'en' : 'es'}"></script>`
+<script src="/assets/visita.js?v=20261224idiomas" defer data-token="${esc(visita)}" data-lang="${en ? 'en' : 'es'}"></script>`
     : '';
   return deRevision(html(publicPage({
     lang, path, body: body + MENU_JS + COMPARTIR_JS, title: conCiudad ? `${b.name} · ${b.city}` : b.name, description, image: b.cover || b.logo,
     consulta: pagina > 1 ? `?p=${pagina}` : '', privada: esDeRevision,
     head: `<meta name="robots" content="${esDeRevision ? 'noindex, nofollow' : conVisita || b.closed_indefinitely || parado ? 'noindex' : pagina > 1 ? 'noindex, follow' : 'index, follow'}">
 ${esDeRevision ? '' : ldScript(jsonLd)}${cuentaToques ? `
-<script src="/assets/enlaces.js?v=3" defer data-url="${esc(supabasePublic().url)}" data-key="${esc(supabasePublic().key)}" data-biz="${esc(b.id)}"></script>` : ''}${horario ? '\n<script src="/assets/zona.js?v=3" defer></script>\n<script src="/assets/horario.js?v=20261202web8" defer></script>\n<script src="/assets/cerrado.js?v=1" defer></script>' : ''}${conVisita ? `\n${conVisita}` : ''}${crowdOn ? `\n${sitioAhoraScripts(lang)}` : ''}${colaFicha ? `\n<script src="/assets/cola-ficha.js?v=1" defer data-url="${esc(supabasePublic().url)}" data-key="${esc(supabasePublic().key)}"></script>` : ''}${parado ? '' : `\n<script src="/assets/encargo-ficha.js?v=1" defer data-url="${esc(supabasePublic().url)}" data-key="${esc(supabasePublic().key)}"></script>`}
+<script src="/assets/enlaces.js?v=4" defer data-url="${esc(supabasePublic().url)}" data-key="${esc(supabasePublic().key)}" data-biz="${esc(b.id)}"></script>` : ''}${horario ? '\n<script src="/assets/zona.js?v=3" defer></script>\n<script src="/assets/horario.js?v=20261202web8" defer></script>\n<script src="/assets/cerrado.js?v=1" defer></script>' : ''}${conVisita ? `\n${conVisita}` : ''}${crowdOn ? `\n${sitioAhoraScripts(lang)}` : ''}${colaFicha ? `\n<script src="/assets/cola-ficha.js?v=1" defer data-url="${esc(supabasePublic().url)}" data-key="${esc(supabasePublic().key)}"></script>` : ''}${parado ? '' : `\n<script src="/assets/encargo-ficha.js?v=1" defer data-url="${esc(supabasePublic().url)}" data-key="${esc(supabasePublic().key)}"></script>`}
 ${traducir(lang, `business:${b.id}`, carta.length ? `menu:${b.id}` : '')}${conPreguntas ? `
 ${PREGUNTAS_CSS}
 ${preguntasScript}` : ''}${partidos ? `

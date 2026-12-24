@@ -121,6 +121,9 @@
     r: function (en, es, ing) { return ruta(es, ing); },
     o: function (en, es, ing) { return objeto(es || {}, ing || {}); },
   };
+  // Los de frases con datos y direcciones dentro (assets/rrpp-enlace.js).
+  globalThis.KL_OBJ = objeto;
+  globalThis.KL_RUTA = ruta;
   // Para los módulos compartidos (assets/tarjeta.js, momentos.js…): su tabla
   // española por el diccionario, y el formato de fechas del idioma.
   if (!globalThis.KL_TABLA) {

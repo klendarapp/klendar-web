@@ -60,7 +60,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   function distancia(m) {
     if (m < 1000) return Math.round(m) + ' m';
     var km = m / 1000;
-    if (km < 10) return (en ? km.toFixed(1) : km.toFixed(1).replace('.', ',')) + ' km';
+    if (km < 10) return Number(km.toFixed(1)).toLocaleString(KLW.t(en, 'es-ES', 'en-GB'), { minimumFractionDigits: 1 }) + ' km';
     return Math.round(km) + ' km';
   }
   function esc(s) {

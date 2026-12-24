@@ -19,7 +19,7 @@
 // Desde Edad 18 (9-12-2026) no hay bares +18: todos salen (con prod aún sin
 // la migración, la web pide como mayor, `x-klendar-18`).
 
-import { enDe, rx, trObj, tx } from './traduce.js';
+import { enDe, kilometros, rx, trObj, tx } from './traduce.js';
 import { enlaceCuenta } from './cuenta.js';
 import { esc, html, rows, rpc, rpcAll, supabasePublic, isUuid } from './page.js';
 import KZ from '../../assets/zona.js';
@@ -104,8 +104,7 @@ export const seguirScript = (lang) => {
 function distancia(m, lang) {
   if (!Number.isFinite(m)) return '';
   if (m < 1000) return `${Math.max(10, Math.round(m / 10) * 10)} m`;
-  const km = (m / 1000).toFixed(m < 10000 ? 1 : 0);
-  return `${lang === 'en' ? km : km.replace('.', ',')} km`;
+  return kilometros(m / 1000, lang, m < 10000 ? 1 : 0);
 }
 
 // ── La zona: una ciudad o «Cerca de mí» (su celda) ────────────────────────

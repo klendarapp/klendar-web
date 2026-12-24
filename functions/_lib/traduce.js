@@ -17,7 +17,8 @@
 // apagado, `en` es '' o 'en' y todo es exactamente lo de antes.
 
 import { NUEVOS_PUBLICOS, deIngles } from './idioma.js';
-// Las fechas en gallego y euskera, iguales aquí y en el navegador.
+// Las fechas, los números y el dinero en gallego y euskera, iguales aquí y en
+// el navegador.
 import '../../assets/fechas.js';
 import { WEB_I18N_V } from './i18n/version.js';
 import ca from './i18n/ca.js';
@@ -231,6 +232,26 @@ export function trObj(en, es, ing, fijos = []) {
   if (l === 'en') return ing;
   return traduceObj(l, es, ing, fijos);
 }
+
+// Los módulos compartidos con frases con datos y direcciones dentro
+// (assets/rrpp-enlace.js): lo mismo que `KL_WEB.o` y `KL_WEB.r` en el
+// navegador, con el idioma que se le pide.
+if (typeof globalThis.document === 'undefined') {
+  globalThis.KL_OBJ ||= (es, ing, lang) => trObj(enDe(lang), es, ing);
+  globalThis.KL_RUTA ||= (es, ing, lang) => rx(enDe(lang), es, ing);
+}
+
+// Los formateadores, uno por idioma y número de decimales (crear uno por
+// número es lo caro; RUNBOOK §4zzz-cpu-web).
+const DECIMALES = new Map();
+/** Un número con sus decimales en el idioma de la página: «4,5», «1.2». */
+export function decimal(n, lang, dec = 1) {
+  const k = `${lang}|${dec}`;
+  if (!DECIMALES.has(k)) DECIMALES.set(k, new Intl.NumberFormat(globalThis.KL_LOCALE(lang), { minimumFractionDigits: dec, maximumFractionDigits: dec }));
+  return DECIMALES.get(k).format(Number(n));
+}
+/** Unos kilómetros: «1,2 km» («1.2 km» en inglés), con espacio que no se parte. */
+export const kilometros = (km, lang, dec = 1) => `${decimal(Number(km.toFixed(dec)), lang, dec)}\u00a0km`;
 
 /** En el <head> de una página en un idioma nuevo encendido: el diccionario
  * del navegador y assets/web-idioma.js (antes que los demás scripts). En

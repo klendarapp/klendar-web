@@ -18,8 +18,8 @@
 //
 // Necesita `assets/zona.js` y `assets/tarjeta.js` cargados antes para pintar
 // (en el servidor los importa `functions/_lib/rrpp.js`).
-// Los idiomas nuevos de la web pública (§4zzz-web8): con assets/web-idioma.js, su diccionario; sin él, español o inglés, como siempre.
-globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ? globalThis.KL_WEB.t(en, es, ing, v) : String(en ? ing : es).replace(/\{(\d+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m))), r: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.r(en, es, ing) : en ? ing : es), o: (en, es, ing) => (globalThis.KL_WEB ? globalThis.KL_WEB.o(en, es, ing) : en ? ing : es) };
+// En un idioma nuevo de la web pública (§4zzz-web8), con su diccionario: `KL_OBJ`
+// (functions/_lib/traduce.js en el servidor, assets/web-idioma.js en el navegador).
 (function () {
   'use strict';
 
@@ -45,7 +45,10 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       none: 'Ahora mismo no hay nada publicado. Suele cambiar: échale un ojo en la app.',
       promoterOffer: 'Oferta de RRPP',
       left: (n, nombre) => (n === 1 ? `Queda 1 plaza en la lista de ${nombre}` : `Quedan ${n} plazas en la lista de ${nombre}`),
-      until: (h) => `El código vale ${hastaLa(h, 'es')}`,
+      left0: (nombre) => `Ya no quedan plazas en la lista de ${nombre}`,
+      // Con «1» al final, a la una («a la 1:00» y «a las 22:00»).
+      until: (t) => `El código vale hasta las ${t}`,
+      until1: (t) => `El código vale hasta la ${t}`,
       hours: (n) => (n === 1 ? 'El código vale 1 hora desde que lo consigues' : `El código vale ${n} horas desde que lo consigues`),
       self: 'Este es tu enlace: quien entre por él se apunta a tu lista.',
       team: (b) => `Eres del equipo de ${b}: lo que hagas con este enlace no cuenta.`,
@@ -54,9 +57,12 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       expired: 'Este enlace ha caducado.',
       inactive: 'Este enlace ya no funciona.',
       closedNow: 'Esta lista está cerrada ahora.',
-      opensToday: (h, t) => `Esta lista abre hoy ${h === 1 ? 'a la' : 'a las'} ${t}`,
-      opensTomorrow: (h, t) => `Esta lista abre mañana ${h === 1 ? 'a la' : 'a las'} ${t}`,
-      opensOn: (d, h, t) => `Esta lista abre el ${d} ${h === 1 ? 'a la' : 'a las'} ${t}`,
+      opensToday: (t) => `Esta lista abre hoy a las ${t}`,
+      opensToday1: (t) => `Esta lista abre hoy a la ${t}`,
+      opensTomorrow: (t) => `Esta lista abre mañana a las ${t}`,
+      opensTomorrow1: (t) => `Esta lista abre mañana a la ${t}`,
+      opensOn: (d, t) => `Esta lista abre el ${d} a las ${t}`,
+      opensOn1: (d, t) => `Esta lista abre el ${d} a la ${t}`,
       closedBody: 'Hasta entonces no se puede conseguir la oferta de la lista.',
       see: (b) => `Ver ${b}`,
       explore: 'Ir a Descubre',
@@ -75,7 +81,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       none: 'Nothing published right now. It changes often — take a look in the app.',
       promoterOffer: 'Promoter offer',
       left: (n, nombre) => (n === 1 ? `1 place left on ${nombre}'s list` : `${n} places left on ${nombre}'s list`),
-      until: (h) => `The code is valid ${hastaLa(h, 'en')}`,
+      left0: (nombre) => `There are no places left on ${nombre}'s list`,
+      until: (t) => `The code is valid until ${t}`,
+      until1: (t) => `The code is valid until ${t}`,
       hours: (n) => (n === 1 ? 'The code is valid for 1 hour after you get it' : `The code is valid for ${n} hours after you get it`),
       self: 'This is your link: people who use it join your list.',
       team: (b) => `You're on the ${b} team: nothing you do through this link counts.`,
@@ -84,9 +92,12 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       expired: 'This link has expired.',
       inactive: 'This link no longer works.',
       closedNow: 'This list is closed right now.',
-      opensToday: (h, t) => `This list opens today at ${t}`,
-      opensTomorrow: (h, t) => `This list opens tomorrow at ${t}`,
-      opensOn: (d, h, t) => `This list opens on ${d} at ${t}`,
+      opensToday: (t) => `This list opens today at ${t}`,
+      opensToday1: (t) => `This list opens today at ${t}`,
+      opensTomorrow: (t) => `This list opens tomorrow at ${t}`,
+      opensTomorrow1: (t) => `This list opens tomorrow at ${t}`,
+      opensOn: (d, t) => `This list opens on ${d} at ${t}`,
+      opensOn1: (d, t) => `This list opens on ${d} at ${t}`,
       closedBody: "Until then, the offers on this list aren't available.",
       see: (b) => `See ${b}`,
       explore: 'Go to Discover',
@@ -95,15 +106,33 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       retry: 'Try again',
     },
   };
-  const S = (lang) => T[lang === 'en' ? 'en' : 'es'];
+  /** El idioma de la página: en los nuevos, los scripts reciben 'en' en el
+   * navegador y el suyo está en `KL_WEB`; en el servidor llega el suyo. */
+  const idioma = (lang) => (globalThis.KL_WEB ? globalThis.KL_WEB.lang : lang || 'es');
+  const POR_IDIOMA = new Map();
+  /** Los textos en el idioma de la página. En uno nuevo, por su diccionario
+   * (`KL_OBJ`: functions/_lib/traduce.js en el servidor, web-idioma.js en el
+   * navegador); lo que falte, en inglés. */
+  const S = (lang) => {
+    const l = idioma(lang);
+    if (l === 'es' || l === 'en') return T[l];
+    if (!globalThis.KL_OBJ) return T.es;
+    if (!POR_IDIOMA.has(l)) POR_IDIOMA.set(l, globalThis.KL_OBJ(T.es, T.en, l));
+    return POR_IDIOMA.get(l);
+  };
+  /** Una dirección en el idioma de la página ('' y '/en' → '/eu'). */
+  const ruta = (lang, es, ing) => {
+    const l = idioma(lang);
+    return l === 'es' ? es : l === 'en' || !globalThis.KL_RUTA ? ing : globalThis.KL_RUTA(es, ing, l);
+  };
 
-  /** «hasta la 1:00», «hasta las 2:30» / «until 01:00». */
-  function hastaLa(hhmm, lang) {
+  /** «El código vale hasta las 2:30», «… hasta la 1:00» / «… until 01:00»:
+   * [s], los textos; [k], cuál; [hhmm], la hora; [d], el día si lo lleva. */
+  function conHora(s, k, hhmm, lang, d) {
     const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm || ''));
-    if (!m) return String(hhmm || '');
-    const h = Number(m[1]);
-    if (lang === 'en') return `until ${String(h).padStart(2, '0')}:${m[2]}`;
-    return `${h === 1 ? 'hasta la' : 'hasta las'} ${h}:${m[2]}`;
+    const h = m ? Number(m[1]) : NaN;
+    const t = m ? `${idioma(lang) === 'en' ? String(h).padStart(2, '0') : h}:${m[2]}` : String(hhmm || '');
+    return s[h === 1 ? `${k}1` : k](...(d === undefined ? [t] : [d, t]));
   }
 
   /** «Usuario de Klendar» si el RRPP no tiene nombre (nunca su correo). */
@@ -121,8 +150,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   function lineas(o, nombre, lang) {
     const s = S(lang);
     const out = [];
-    if (o && o.quota_left != null) out.push(s.left(Number(o.quota_left), nombre));
-    if (o && o.code_until) out.push(s.until(o.code_until));
+    if (o && o.quota_left != null) out.push(Number(o.quota_left) > 0 ? s.left(Number(o.quota_left), nombre) : s.left0(nombre));
+    if (o && o.code_until) out.push(conHora(s, 'until', o.code_until, lang));
     else if (o && o.code_hours) out.push(s.hours(Number(o.code_hours)));
     return out;
   }
@@ -134,9 +163,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   const aviso = (nombre, negocio, lang) => `<p class="exclusiva rp-aviso">${ICONO_AVISO}<span>${esc(S(lang).notice(nombre, negocio))}</span></p>`;
 
   /** La dirección de la ficha del negocio (por su dirección con nombre). */
-  const fichaNegocio = (b, lang) => `${KLW.r(lang === 'en', '', '/en')}/b/${encodeURIComponent((b && (b.slug || b.id)) || '')}`;
+  const fichaNegocio = (b, lang) => `${ruta(lang, '', '/en')}/b/${encodeURIComponent((b && (b.slug || b.id)) || '')}`;
   /** La ficha de una publicación con el código del enlace. */
-  const fichaOferta = (id, code, lang) => `${KLW.r(lang === 'en', '', '/en')}/o/${encodeURIComponent(id)}?rp=${encodeURIComponent(code)}`;
+  const fichaOferta = (id, code, lang) => `${ruta(lang, '', '/en')}/o/${encodeURIComponent(id)}?rp=${encodeURIComponent(code)}`;
 
   /**
    * El contenido de la página con el enlace válido: `d` es la respuesta de
@@ -181,16 +210,16 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     const t = iso ? new Date(iso) : null;
     if (!t || Number.isNaN(t.getTime())) return s.closedNow;
     const zona = tz || 'Europe/Madrid';
-    const loc = KLW.t(lang === 'en', 'es-ES', 'en-GB');
+    const l = idioma(lang);
+    const loc = l === 'en' ? 'en-GB' : globalThis.KL_LOCALE ? globalThis.KL_LOCALE(l) : 'es-ES';
     const f = (o) => new Intl.DateTimeFormat(loc, { ...o, timeZone: zona }).format(t);
     const diaDe = (x) => new Intl.DateTimeFormat('en-CA', { timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit' }).format(x);
-    const hora = f({ hour: lang === 'en' ? '2-digit' : 'numeric', minute: '2-digit', hour12: false });
-    const h = Number(hora.split(':')[0]);
+    const hora = new Intl.DateTimeFormat('en-GB', { timeZone: zona, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(t);
     const dia = diaDe(t);
-    if (dia === diaDe(new Date())) return s.opensToday(h, hora);
-    if (dia === diaDe(new Date(Date.now() + 864e5))) return s.opensTomorrow(h, hora);
+    if (dia === diaDe(new Date())) return conHora(s, 'opensToday', hora, lang);
+    if (dia === diaDe(new Date(Date.now() + 864e5))) return conHora(s, 'opensTomorrow', hora, lang);
     const lejos = t.getTime() - Date.now() > 6 * 864e5;
-    return s.opensOn(f(lejos ? { weekday: 'long', day: 'numeric', month: 'short' } : { weekday: 'long' }), h, hora);
+    return conHora(s, 'opensOn', hora, lang, f(lejos ? { weekday: 'long', day: 'numeric', month: 'short' } : { weekday: 'long' }));
   }
 
   /** Un enlace que no vale: el motivo y, si se sabe, «Ver <negocio>». Fuera
@@ -202,7 +231,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       : error === 'link_paused' ? s.paused : error === 'link_expired' ? s.expired
         : error === 'link_inactive' ? s.inactive : s.notFound;
     // «Ir a Descubre», como la app (`rrppGoDiscover`).
-    const explorar = KLW.r(lang === 'en', '/descubre', '/en/discover');
+    const explorar = ruta(lang, '/descubre', '/en/discover');
     const quien = cerrada ? [s.list(nombreDe(d && d.promoter, lang)), b && b.name].filter(Boolean).join(' · ') : '';
     return `
   <section class="vacio">
@@ -213,7 +242,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   </section>`;
   }
 
-  const KlendarRrpp = { T, codigoValido, hastaLa, nombreDe, lineas, aviso, cuerpo, noVale, abre, fichaOferta };
+  const KlendarRrpp = { textos: S, codigoValido, nombreDe, lineas, aviso, cuerpo, noVale, abre, fichaOferta };
   globalThis.KlendarRrpp = KlendarRrpp;
   if (typeof module === 'object' && module && module.exports) module.exports = KlendarRrpp;
 
@@ -274,17 +303,36 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     body: JSON.stringify(args),
   }).then((r) => (r.ok ? r.json() : null));
 
+  /** La zona horaria del negocio, que `promoter_link_open` no trae: sin ella,
+   * en Canarias salía la hora de Madrid. Si falla, Madrid, como antes. */
+  const zonaDe = (d) => {
+    const id = d && d.business && d.business.id;
+    if (!id) return Promise.resolve(undefined);
+    return fetch(`${url}/rest/v1/businesses?select=time_zone&id=eq.${encodeURIComponent(id)}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    }).then((r) => (r.ok ? r.json() : null)).then((x) => {
+      const tz = Array.isArray(x) && x[0] ? x[0].time_zone : undefined;
+      if (tz) new Intl.DateTimeFormat('en', { timeZone: tz });
+      return tz || undefined;
+    }).catch(() => undefined);
+  };
+
   /** Lo que la base dice del enlace, pintado aquí (solo si el servidor no
    * pudo). */
-  function pinta(d, normales) {
+  const pinta = (d, normales) => zonaDe(d).then((tz) => pintaCon(d, normales, tz));
+  // La pestaña, como la del servidor (que solo sabía «Lista de RRPP»).
+  const titulo = (t) => { document.title = `${t.replace(/\.$/, '')} · Klendar`; };
+  function pintaCon(d, normales, tz) {
     if (d && d.ok === true) recuerda(d);
     if (!d || d.ok === false) {
       if (d && d.error === 'rate_limited') { error(); return; }
-      caja.innerHTML = noVale(d && d.error, d && d.business, lang, d);
+      caja.innerHTML = noVale(d && d.error, d && d.business, lang, d, tz);
+      titulo(caja.querySelector('h1').textContent);
       return;
     }
     if (!KT()) { error(); return; }
-    caja.innerHTML = cuerpo(d, normales || [], lang);
+    caja.innerHTML = cuerpo(d, normales || [], lang, tz);
+    titulo([caja.querySelector('h1').textContent, d.business && d.business.name].filter(Boolean).join(' · '));
     caja.dataset.estado = 'ok';
     if (!sesionGuardada()) pistaEntrar();
   }
@@ -312,7 +360,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     pistaEntrar();
     if (!pendiente) return;
     sinSesion('promoter_link_open', { p_code: code }).then((d) => {
-      if (!d || d.ok !== true) { pinta(d); return null; }
+      if (!d || d.ok !== true) return pinta(d);
       return sinSesion('business_offers', { p_id: d.business.id }).catch(() => [])
         .then((normales) => pinta(d, Array.isArray(normales) ? normales : []));
     }).catch(error);
@@ -337,9 +385,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
           if (res.error || !d) { if (pendiente) error(); return null; }
           if (d.ok === true) recuerda(d);
           if (pendiente) {
-            if (d.ok !== true) { pinta(d); return null; }
+            if (d.ok !== true) return pinta(d);
             return sb.rpc('business_offers', { p_id: d.business.id })
-              .then((x) => { pinta(d, (x && x.data) || []); nota(d); });
+              .then((x) => pinta(d, (x && x.data) || [])).then(() => nota(d));
           }
           nota(d);
           return null;

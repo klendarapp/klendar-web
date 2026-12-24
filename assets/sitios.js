@@ -147,8 +147,8 @@
   }
 
   /** «12,50 €» / «€12.50». */
-  const precio = (c, en) => (Number.isFinite(c)
-    ? (en ? `€${(c / 100).toFixed(2)}` : `${(c / 100).toFixed(2).replace('.', ',')} €`) : '');
+  const precio = (c, lang) => (Number.isFinite(c)
+    ? (c / 100).toLocaleString(loc(lang), { style: 'currency', currency: 'EUR' }) : '');
 
   /**
    * Lo que dice un sitio debajo de su nombre, igual en la fila de la lista y
@@ -158,7 +158,6 @@
    * `place_card`.
    */
   function partes(p, lang, ahora) {
-    const en = lang === 'en';
     const L = tabla(lang);
     const KZ = globalThis.KlendarZona;
     const tz = KZ ? KZ.zona(p.time_zone) : 'Europe/Madrid';
@@ -176,7 +175,7 @@
     }
     const menu = p.daily_menu;
     const extra = menu
-      ? { tipo: 'menu', texto: [L.dailyMenu, precio(Number(menu.price_cents), en)].filter(Boolean).join(' · ') }
+      ? { tipo: 'menu', texto: [L.dailyMenu, precio(Number(menu.price_cents), lang)].filter(Boolean).join(' · ') }
       : p.highlight && p.highlight.title ? { tipo: 'estrella', texto: L.highlight(p.highlight.title) } : null;
     const n = Number(p.plans_today) || 0;
     return {

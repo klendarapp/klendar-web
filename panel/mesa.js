@@ -34,7 +34,7 @@ const mesaCents = (txt) => {
   const n = Number(String(txt || '').trim().replace(',', '.'));
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null;
 };
-const mesaPrecioTxt = (c) => (c == null ? '' : (c % 100 === 0 ? String(c / 100) : (c / 100).toFixed(2).replace('.', ',')));
+const mesaPrecioTxt = (c) => (c == null ? '' : (c % 100 === 0 ? String(c / 100) : textoTicket(c)));
 
 /** Sube una foto (reducida como en la app) y devuelve su dirección. */
 async function mesaSubeFoto(file) {
