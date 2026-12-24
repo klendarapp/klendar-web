@@ -32,7 +32,7 @@ TEL = '+34 672 92 45 87'
 DIGITOS = re.sub(r'\D', '', TEL)
 CORREO = 'info@klendar.app'
 DOSSIER = '/assets/kit/klendar-dossier-negocios.pdf'
-CSS = '<link rel="stylesheet" href="/assets/negocios.css?v=20261222d">'
+CSS = '<link rel="stylesheet" href="/assets/negocios.css?v=20261224a">'
 
 IDIOMAS = ('es', 'en', 'ca', 'gl', 'eu', 'fr', 'de', 'it')
 

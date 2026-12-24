@@ -11,6 +11,8 @@
 .neg .neg-final { margin-top: 56px; }
 /* Palabras largas (alemán, euskera) a 320 px: se parten antes que salirse. */
 .neg h1, .neg h2, .neg h3, .neg b, .neg summary { overflow-wrap: break-word; hyphens: auto; }
+/* Los titulares grandes no se parten con guion («nue-vos», 24-12): pasan de línea enteros. */
+.neg h1, .neg h2 { hyphens: manual; }
 .neg-portada > div, .neg-paso > div, .neg-cifra, .neg-mas > div { min-width: 0; }
 .neg-botones { display: flex; flex-wrap: wrap; gap: 10px; }
 .neg-botones .pill { min-height: 52px; padding: 14px 22px; font-size: 16px; }
@@ -25,7 +27,8 @@
 .neg-portada { margin-top: 12px; background: var(--neg-tinta); color: #fff; border-radius: var(--radius);
   padding: 32px 22px 0; display: grid; gap: 28px; overflow: hidden; border: 1px solid var(--neg-borde); }
 .neg-etiqueta { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--neg-gris); margin: 0 0 14px; }
-.neg-portada h1 { font-family: var(--display); font-size: clamp(32px, 10vw, 62px); line-height: 1; letter-spacing: -.045em; margin: 0 0 16px; color: #fff; }
+.neg-portada h1 { font-family: var(--display); font-size: clamp(30px, 9.4vw, 62px); line-height: 1; letter-spacing: -.045em; margin: 0 0 16px; color: #fff; }
+@media (max-width: 340px) { .neg-portada h1 { font-size: 28px; } }
 .neg-portada .neg-lead { font-size: 18px; line-height: 1.45; color: #D6D6D6; margin: 0 0 24px; max-width: 520px; }
 .neg-portada .neg-lead strong { color: #fff; }
 .neg-portada .pill.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
