@@ -2779,8 +2779,9 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
   const pasados = [
     ...reds.filter((r) => r.status === 'validated')
       .map((r) => ({ cuando: new Date(r.validated_at || r.created_at).getTime(), html: filaCanje(r, zona(r)) })),
-    ...saved.filter(pasado).map((o) => ({ cuando: momentoPlan(o), html: tarjeta(o, zona(o)) })),
-    ...savedPast.map((o) => ({ cuando: momentoPlan(o), html: tarjeta(o, zona(o)) })),
+    // Acabado, pero con el código aún vivo: ya sale arriba, una sola vez.
+    ...saved.filter((o) => pasado(o) && !conCodigo.has(o.id)).map((o) => ({ cuando: momentoPlan(o), html: tarjeta(o, zona(o)) })),
+    ...savedPast.filter((o) => !conCodigo.has(o.id)).map((o) => ({ cuando: momentoPlan(o), html: tarjeta(o, zona(o)) })),
   ].sort((a, b) => b.cuando - a.cuando);
 
   // Sin «Tu cuenta» encima: Planes es una pestaña propia, no cuelga de ella.
