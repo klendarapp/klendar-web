@@ -312,7 +312,11 @@ const apunta = (donde, lineas) => {
 try {
   for (const [grupo, rutas, sesion] of [['sin sesión', PUBLICAS, false], ['con sesión', CON_SESION, true], ['admin', ADMIN, 'admin']]) {
     for (const tema of ['light', 'dark']) {
-      const ctx = await nav.newContext({ viewport: VENTANA, colorScheme: tema, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true });
+      // Con «Reducir movimiento»: con el equipo cargado, Chrome corta la
+      // transición entre páginas (`@view-transition` de site.css) y lo cuenta
+      // como error de JavaScript («Transition was aborted…»); la página está
+      // bien. Fallaba a ratos en el pre-push (24-12); igual que avisos_correo_check.
+      const ctx = await nav.newContext({ viewport: VENTANA, colorScheme: tema, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true, reducedMotion: 'reduce' });
       await web.conDatos(ctx);
       if (sesion === 'admin') await conAdmin(ctx);
       else if (sesion) await conSesion(ctx);

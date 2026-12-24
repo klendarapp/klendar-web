@@ -95,6 +95,7 @@ function supabaseFalso(estado) {
     if (p.startsWith('/rest/v1/rpc/')) {
       const fn = p.slice('/rest/v1/rpc/'.length);
       estado.llamadas.push([fn, body]);
+      if (estado.tarda?.[fn]) await new Promise((ya) => { setTimeout(ya, estado.tarda[fn]); });
       const r = estado.rpc[fn];
       if (r !== undefined) return json(typeof r === 'function' ? r(body) : r);
       return json(null);
@@ -258,8 +259,18 @@ async function pedidos(nav, nombre, t, vp) {
   ok(llamadas(estado, 'order_set_ready').some(([, b]) => b.p_ticket === 'o24'), `${nombre}/${t} pedidos: «Listo» → order_set_ready(o24)`);
   ok(/Avisado el 24/.test(await p.locator('body').innerText()), `${nombre}/${t} pedidos: «Avisado el 24»`);
   // «Recogido» en el 23.
+  // Con el servidor lento: lo que se abre o se escribe mientras contesta sigue
+  // ahí al repintar la lista (el ⋮ se cerraba y la nota se borraba; 24-12).
+  estado.tarda = { order_set_status: 900 };
   await p.click('.listo-fila[data-pedido="o23"] button[data-recogido]');
-  await p.waitForTimeout(500);
+  await p.fill('#listoNuevo input[name=nota]', 'Mesa 4');
+  await p.click('.listo-fila[data-pedido="o26"] details.mas summary');
+  await p.waitForFunction(() => !document.querySelector('.listo-fila[data-pedido="o23"]'), null, { timeout: 10000 }).catch(() => {});
+  ok(await p.locator('.listo-fila[data-pedido="o26"] details.mas[open]').count() === 1, `${nombre}/${t} pedidos: el menú abierto no se cierra al llegar la respuesta`);
+  ok(await p.locator('#listoNuevo input[name=nota]').inputValue() === 'Mesa 4', `${nombre}/${t} pedidos: la nota a medio escribir no se borra`);
+  if (await p.locator('.listo-fila[data-pedido="o26"] details.mas[open]').count()) await p.click('.listo-fila[data-pedido="o26"] details.mas summary');
+  await p.fill('#listoNuevo input[name=nota]', '');
+  estado.tarda = null;
   ok(llamadas(estado, 'order_set_status').some(([, b]) => b.p_ticket === 'o23' && b.p_status === 'picked_up'), `${nombre}/${t} pedidos: «Recogido» → picked_up`);
   // «Quitar» el 26, con su pregunta.
   await p.click('.listo-fila[data-pedido="o26"] details.mas summary');

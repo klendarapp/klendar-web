@@ -171,6 +171,25 @@ for (const [nav, tipo] of Object.entries(NAVS)) {
       if (process.env.FOTOS) await p.screenshot({ path: `${process.env.FOTOS}/${nav}-${tam}-${ruta.split('/')[1]}.png` });
       await ctx.close();
     }
+    // 3 bis. La franja del idioma con la letra al 200 %, en los 8 idiomas: nada
+    // queda fuera de la pantalla (el «×» se salía a 390 px; 24-12) y se cierra.
+    for (const idioma of ['es-ES', 'en-US', 'ca-ES', 'gl-ES', 'eu-ES', 'fr-FR', 'de-DE', 'it-IT']) {
+      const { ctx, p } = await abre({ idioma, galleta: true });
+      await va(p, idioma === 'es-ES' ? '/en' : '/como-funciona');
+      for (const veces of [1, 2]) {
+        const m = await p.evaluate((v) => {
+          const f = document.querySelector('.idioma-sugerencia');
+          if (!f) return ['no sale'];
+          if (v > 1) for (const [e, px] of [f, ...f.querySelectorAll('*')].map((x) => [x, parseFloat(getComputedStyle(x).fontSize)])) e.style.fontSize = `${px * v}px`;
+          return [f, ...f.querySelectorAll('span, a, button')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 0.5; }).map((e) => e.className || e.tagName);
+        }, veces);
+        ok(!m.length, `${t} ${idioma}: la franja del idioma cabe con la letra al ${veces * 100} %`, m.join(', '));
+        if (process.env.FOTOS) await p.locator('.idioma-sugerencia').screenshot({ path: `${process.env.FOTOS}/franja-${nav}-${tam}-${idioma.slice(0, 2)}-${veces}.png` }).catch(() => {});
+      }
+      await p.locator('.idioma-sugerencia button').click();
+      ok(!(await p.locator('.idioma-sugerencia').count()), `${t} ${idioma}: la franja se cierra`);
+      await ctx.close();
+    }
     // 4. Donde no se pregunta (una página fija) o ya contestada: al momento.
     {
       const { ctx, p } = await abre();

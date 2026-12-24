@@ -366,7 +366,11 @@ async function textos(nav, nombre, t, vp) {
   await p.goto(`${BASE}/cuenta/cola/ABCDEFGHIJKLMNOP`, { waitUntil: 'networkidle' });
   await p.waitForSelector('.cola-turno');
   let v = await p.locator('#view').innerText();
-  ok(/Espera aproximada: unos 15 min/.test(v) && /Solo para mayores de 18 años/.test(v), `${nombre}/${t} cola: espera redondeada con la cola vacía y +18`);
+  // Con un local `adults_only` a propósito: desde «Edad 18» (81f59592, 9-12)
+  // Klendar entero es para mayores de 18, así que la marca «Solo para mayores
+  // de 18 años» se quitó de la cola, en la web y en la app. Lo que tiene que
+  // salir hoy es la espera, y que la marca no vuelva.
+  ok(/Espera aproximada: unos 15 min/.test(v) && !/mayores de 18/.test(v), `${nombre}/${t} cola: espera redondeada con la cola vacía, sin marca +18 (Edad 18)`);
   await p.goto(`${BASE}/cuenta/pedidos`, { waitUntil: 'networkidle' });
   await p.waitForSelector('.avisos');
   v = await p.locator('#view').innerText();

@@ -89,6 +89,27 @@ async function panel(cola) {
     entries: [entrada(1, 'waiting', 30)] });
   ok(r.tag === 'Abierta' && !/personas de/.test(r.txt), 'panel: sin tope, sin la línea ni «Llena»', JSON.stringify(r));
 }
+// Con el servidor lento, el ⋮ que se abre mientras contesta «Ha llegado» sigue
+// abierto al repintar la cola (24-12; lo mismo que en «Pedidos listos»).
+{
+  const con = (estado1) => ({ ok: true, can_manage: true, code: 'ABCDEFGHIJKLMNOP', max_people: 20, call_minutes: 5, join_from_profile: false, contact: false, now: new Date().toISOString(),
+    queue: { id: 'q1', status: 'open', max_people: 20, call_minutes: 5, waiting: 2, served: estado1 === 'served' ? 1 : 0, entries: [entrada(1, estado1, 2), entrada(2, 'waiting', 2), entrada(3, 'waiting', 2)] } });
+  const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+  await web.conDatos(ctx);
+  await conSesion(ctx, { ...rpcs('owner'), business_queue: con('called') });
+  await ctx.route('**/rest/v1/rpc/queue_set_status', async (route) => {
+    await new Promise((ya) => { setTimeout(ya, 900); });
+    await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(con('served')) });
+  });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errores.push(String(e)));
+  await p.goto(`${web.BASE}/panel/cola`, { waitUntil: 'networkidle' });
+  await p.click('button[data-llega="e1"]');
+  await p.click('.cola-fila[data-entrada="e3"] details.mas summary');
+  const llego = await p.waitForFunction(() => !document.querySelector('button[data-llega="e1"]'), null, { timeout: 10000 }).then(() => true, () => false);
+  ok(llego && await p.locator('.cola-fila[data-entrada="e3"] details.mas[open]').count() === 1, 'panel: el menú abierto no se cierra al llegar la respuesta');
+  await ctx.close();
+}
 ok(!errores.length, 'sin errores JS', errores.join(' | '));
 await nav.close();
 await web.cierra?.();

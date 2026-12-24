@@ -235,11 +235,14 @@ PAGES.cola = async (v) => {
       desfase();
     } catch (e) { if (nuevo === null) return; toast(e.message, true); return; }
     if (!v.isConnected) return;
-    if (nuevo || firmaDe(d) !== firma) { pinta(); I18N.translate(v); }
+    if (nuevo || firmaDe(d) !== firma) { repintaViva(v, 'entrada', null, pinta); I18N.translate(v); }
   };
   /** Una acción que devuelve la cola entera. */
   const haz = async (boton, fn, args, ok) => {
     if (boton) boton.disabled = true;
+    // Lo elegido en un ⋮ lo cierra (repintaViva dejaría abierto el de su fila).
+    const suyo = boton?.closest('details.mas');
+    if (suyo) suyo.open = false;
     try {
       const r = await colaRpc(fn, args);
       if (ok) toast(I18N.t(ok));

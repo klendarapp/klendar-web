@@ -237,10 +237,13 @@ PAGES.pedidos = async (v) => {
       d = nuevo || await listoRpc('business_orders', { p_business: BIZ.id });
     } catch (e) { if (nuevo === null) return; toast(e.message, true); return; }
     if (!v.isConnected) return;
-    if (nuevo || firmaDe(d) !== firma) { pinta(); I18N.translate(v); }
+    if (nuevo || firmaDe(d) !== firma) { repintaViva(v, 'pedido', '#listoNuevo input[name=nota]', pinta); I18N.translate(v); }
   };
   const haz = async (boton, fn, args, ok) => {
     if (boton) boton.disabled = true;
+    // Lo elegido en un ⋮ lo cierra (repintaViva dejaría abierto el de su fila).
+    const suyo = boton?.closest('details.mas');
+    if (suyo) suyo.open = false;
     try {
       const r = await listoRpc(fn, args);
       if (ok) toast(typeof ok === 'string' ? I18N.t(ok) : ok(r));

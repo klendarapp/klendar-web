@@ -203,9 +203,13 @@
     document.querySelectorAll('header.top').forEach(function (cab) {
       var fila = cab.querySelector('.wrap');
       if (!fila || !cab.querySelector('.top-iconos')) return;
-      cab.classList.remove('top-justa');
       var a = cab.querySelector('.top-acciones');
       var b = cab.querySelector('.brand');
+      // Con «Reducir movimiento», site.css deja a todo una transición de 0,01 ms:
+      // al quitar la clase, el logo aún medía 0 y la cabecera se salía de la
+      // pantalla a 320 px (24-12). El logo, sin transición: se mide lo que es.
+      if (b) [b].concat([].slice.call(b.querySelectorAll('*'))).forEach(function (e) { e.style.transitionProperty = 'none'; });
+      cab.classList.remove('top-justa');
       // La cabecera escondida (la del otro idioma en «Tu cuenta») no mide.
       if (!a || !b || !fila.offsetParent) return;
       // También si lo de la derecha pasa del borde de la pantalla: en el móvil,

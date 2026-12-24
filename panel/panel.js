@@ -22,6 +22,23 @@ const sb = window.KL_SUPABASE();
 
 // ── Utilidades ──────────────────────────────────────────────────────────────
 const $ = (s, r = document) => r.querySelector(s);
+/** Repinta una lista viva (pedidos, cola) sin quitar lo que la persona tiene
+ * entre manos si la respuesta llega tarde: el ⋮ abierto de una fila
+ * ([clave], el `data-…` de la fila) y la nota a medio escribir ([campo]). */
+function repintaViva(v, clave, campo, pinta) {
+  const menu = $('details.mas[open]', v);
+  const fila = menu?.closest(`[data-${clave}]`)?.getAttribute(`data-${clave}`);
+  const enMenu = !!menu?.contains(document.activeElement);
+  const antes = campo && $(campo, v);
+  const escrito = antes?.value || '';
+  const enNota = !!antes && document.activeElement === antes;
+  pinta();
+  const otro = fila && $(`[data-${clave}="${CSS.escape(fila)}"] details.mas`, v);
+  if (otro) { otro.open = true; if (enMenu) $('summary', otro)?.focus({ preventScroll: true }); }
+  const nota = campo && $(campo, v);
+  if (nota && escrito) nota.value = escrito;
+  if (nota && enNota) nota.focus({ preventScroll: true });
+}
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // Iconos de Material Symbols, como en «Tu cuenta» y en la app (no emojis).
 const ms = (name) => `<span class="ms" aria-hidden="true">${name}</span>`;

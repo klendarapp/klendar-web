@@ -348,7 +348,7 @@
     });
     const t = document.createElement('span');
     t.textContent = texto;
-    t.style.flex = '1 1 auto';
+    t.style.flex = '1 1 6.5em';
     const a = document.createElement('a');
     a.href = v;
     a.className = 'pill';
@@ -366,7 +366,12 @@
       try { localStorage.setItem('klendar_lang_sug', '1'); } catch { /* sin almacenamiento */ }
       fuera();
     });
-    f.append(t, a, x);
+    // La frase y el botón, uno al lado del otro; con la letra muy grande no
+    // caben y el botón baja: antes el «×» se quedaba fuera de la pantalla.
+    const dos = document.createElement('div');
+    Object.assign(dos.style, { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', flex: '1 1 auto', minWidth: '0' });
+    dos.append(t, a);
+    f.append(dos, x);
     // El hueco al final de la página (o, en Descubre, debajo de la tarjeta):
     // lo último y lo que se alcanza con el tabulador se ven siempre.
     const feed = document.body.classList.contains('pagina-feed');

@@ -2,9 +2,10 @@
 // navegador (Chromium y WebKit, móvil y escritorio) abre «Tu cuenta» y el
 // panel sin sesión, mira que la página dice su idioma (`<html lang>`), que el
 // botón «Entrar» y el título salen traducidos, que el selector trae los 8,
-// que en los idiomas sin textos legales propios sale la nota y los enlaces
-// van a la versión que toca (fr/de/it → /en/…) y que no hay errores en la
-// consola. Además: `/legal/<doc>` con Accept-Language. Capturas en OUT.
+// que los enlaces legales van a la página en su idioma (desde el 3-12-2026 la
+// web pública está en los 8, §4zzz-web8; antes iban a la española o la
+// inglesa), que sale la nota de «traducción informativa: vale la española»
+// y que no hay errores en la consola. Además: `/legal/<doc>` con Accept-Language. Capturas en OUT.
 //
 //   SUPABASE_BLOQUEADO=1 PORT=8791 node tools/serve_dev.mjs &
 //   OUT=<carpeta> node tools/idiomas_check.mjs
@@ -29,7 +30,15 @@ const ok = (c, m) => { if (!c) { fallos++; console.log('FALLO:', m); } else cons
 const ENTRAR = { es: 'Entrar', en: 'Log in', ca: 'Entra', gl: 'Entrar', eu: 'Hasi saioa', fr: 'Se connecter', de: 'Anmelden', it: 'Accedi' };
 const LANGS = Object.keys(ENTRAR);
 const NUEVOS = ['ca', 'gl', 'eu', 'fr', 'de', 'it'];
-const EN_PUB = ['en', 'fr', 'de', 'it'];
+// Las páginas legales de cada idioma (a mano, no de `SLUGS`: si una cambia sin
+// querer, aquí se ve).
+const LEGAL = {
+  en: ['/en/privacy', '/en/terms'], ca: ['/ca/privadesa', '/ca/termes'], gl: ['/gl/privacidade', '/gl/termos'], eu: ['/eu/pribatutasuna', '/eu/baldintzak'],
+  fr: ['/fr/confidentialite', '/fr/conditions'], de: ['/de/datenschutz', '/de/nutzungsbedingungen'], it: ['/it/privacy', '/it/termini'],
+};
+// Lo que dice la nota de cada idioma: que es una traducción y que vale la española.
+const NOTA = { ca: /traducció informativa.*espanyol|castell/is, gl: /tradución informativa.*(español|castelán)/is, eu: /itzulpen.*(gaztelania|espainiera)/is,
+  fr: /traduction.*espagnol/is, de: /Übersetzung.*spanisch/is, it: /traduzione.*spagnol/is };
 
 // /legal/<doc>: la redirección por idioma del navegador.
 {
@@ -39,10 +48,11 @@ const EN_PUB = ['en', 'fr', 'de', 'it'];
     return mod.onRequestGet({ request: new Request(url, { headers: { 'accept-language': al } }), params: { doc: 'privacy' } })
       .headers.get('location');
   };
-  ok(ir('fr-FR,fr;q=0.9').endsWith('/en/privacy'), 'legal: francés → inglés');
-  ok(ir('de-DE').endsWith('/en/privacy'), 'legal: alemán → inglés');
-  ok(ir('ca-ES-valencia,ca;q=0.9').endsWith('/privacidad'), 'legal: valenciano → español');
-  ok(ir('eu-ES').endsWith('/privacidad'), 'legal: euskera → español');
+  ok(ir('fr-FR,fr;q=0.9').endsWith('klendar.app/fr/confidentialite'), 'legal: francés → el suyo');
+  ok(ir('de-DE').endsWith('klendar.app/de/datenschutz'), 'legal: alemán → el suyo');
+  ok(ir('ca-ES-valencia,ca;q=0.9').endsWith('klendar.app/ca/privadesa'), 'legal: valenciano → catalán');
+  ok(ir('eu-ES').endsWith('klendar.app/eu/pribatutasuna'), 'legal: euskera → el suyo');
+  ok(ir('pt-PT').endsWith('klendar.app/privacidad'), 'legal: un idioma sin web → español');
   ok(ir('es-ES').endsWith('/privacidad'), 'legal: español');
   ok(ir('en-GB').endsWith('/en/privacy'), 'legal: inglés');
   ok(ir('fr', 'es').endsWith('/privacidad'), 'legal: ?lang=es manda');
@@ -81,9 +91,10 @@ for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]].filter
       const ancho = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       ok(ancho <= 1, `${nombre}/${disp}/${lang}: nada se sale a lo ancho (${ancho}px)`);
       if (NUEVOS.includes(lang) || lang === 'en') {
-        const pie = await page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')).filter((h) => /privac|terminos|terms/.test(h)));
-        const quiere = EN_PUB.includes(lang) ? /\/en\// : /^\/(privacidad|terminos)/;
-        ok(pie.length > 0 && pie.every((h) => quiere.test(h) || /legal\//.test(h)), `${nombre}/${disp}/${lang}: enlaces legales a ${EN_PUB.includes(lang) ? 'inglés' : 'español'} (${pie.slice(0, 2).join(', ')})`);
+        // Los de privacidad y términos, en cualquier idioma: todos, los del suyo.
+        const todas = ['/privacidad', '/terminos', ...Object.values(LEGAL).flat()];
+        const pie = await page.evaluate((t) => [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href').replace(/[?#].*$/, '')).filter((h) => t.includes(h)), todas);
+        ok(pie.length > 0 && LEGAL[lang].every((h) => pie.includes(h)) && pie.every((h) => LEGAL[lang].includes(h)), `${nombre}/${disp}/${lang}: enlaces legales a los de su idioma (${[...new Set(pie)].join(', ')})`);
       }
       await page.screenshot({ path: join(OUT, `cuenta-${lang}-${nombre}-${disp}.png`) });
 
@@ -92,7 +103,7 @@ for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]].filter
       await page.waitForTimeout(1200);
       const texto = await page.evaluate(() => document.body.innerText);
       if (NUEVOS.includes(lang)) {
-        ok(/castell|castelán|gaztelaniaz|anglais|Englisch|inglese|espagnol|Spanisch|spagnol|ingelesez|inglés|anglès/i.test(texto), `${nombre}/${disp}/${lang}: crear cuenta dice en qué idioma están los textos legales`);
+        ok(NOTA[lang].test(texto), `${nombre}/${disp}/${lang}: crear cuenta dice que los textos legales son una traducción y que vale el español`);
       }
       await page.screenshot({ path: join(OUT, `registro-${lang}-${nombre}-${disp}.png`), fullPage: true });
 
@@ -114,7 +125,9 @@ for (const [nombre, tipo] of [['chromium', chromium], ['webkit', webkit]].filter
       await page.waitForTimeout(1500);
       await page.unroute('**/cuenta/**');
       const dUrl = destino ? new URL(destino) : null;
-      ok(dUrl && dUrl.pathname === '/cuenta/entrar' && dUrl.searchParams.get('destino') === '/panel'
+      ok(dUrl && dUrl.pathname === '/cuenta/entrar' && /^\/panel(\?lang=[a-z]{2})?$/.test(dUrl.searchParams.get('destino') || '')
+        // El destino lleva el idioma del enlace (`rutaDeVuelta` del panel): al entrar se vuelve en ese idioma.
+        && (new URL(dUrl.searchParams.get('destino'), BASE).searchParams.get('lang') || lang) === lang
         && (dUrl.searchParams.get('lang') || 'es') === lang, `${nombre}/${disp}/${lang}: el panel sin sesión manda a entrar en su idioma (${destino})`);
       if (destino) {
         await page.goto(destino, { waitUntil: 'domcontentloaded' });
