@@ -315,9 +315,9 @@
   },
   "kit": {
    "q": "Ba al dago zerbait lokalean jartzeko?",
-   "a": "Bai: <a href=\"/assets/kit/klendar-guia-negocios.pdf\">orrialde bateko gida bat (PDF)</a> eta <a href=\"/assets/kit/klendar-cartel.pdf\">QR duen kartel bat (PDF)</a>. Lege-kontuak, <a href=\"/negocios\">negozioentzako baldintzetan</a>.",
+   "a": "Bai: <a href=\"/assets/kit/klendar-guia-negocios.pdf\">hasteko gida bat (PDF, gaztelaniaz)</a> eta <a href=\"/assets/kit/klendar-cartel.pdf\">QR duen kartel bat (PDF)</a>. Lege-kontuak, <a href=\"/negocios\">negozioentzako baldintzetan</a>.",
    "a_app": "Bai: <a href=\"/assets/kit/klendar-cartel.pdf\">QR duen kartel bat (PDF)</a>. Lege-kontuak, <a href=\"/negocios\">negozioentzako baldintzetan</a>.",
-   "v": "951eab71ff"
+   "v": "900b02ec24"
   },
   "deshacer-validacion": {
    "q": "Oker balidatu dut: desegin daiteke?",

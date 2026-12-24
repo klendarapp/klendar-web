@@ -315,9 +315,9 @@
   },
   "kit": {
    "q": "Y a-t-il quelque chose à mettre dans l’établissement ?",
-   "a": "Oui : un <a href=\"/assets/kit/klendar-guia-negocios.pdf\">guide d’une page (PDF)</a> et une <a href=\"/assets/kit/klendar-cartel.pdf\">affiche avec QR (PDF)</a>. Côté juridique, tout est dans les <a href=\"/en/business-terms\">conditions pour les commerces</a>.",
+   "a": "Oui : un <a href=\"/assets/kit/klendar-guia-negocios.pdf\">guide pour démarrer (PDF, en espagnol)</a> et une <a href=\"/assets/kit/klendar-cartel.pdf\">affiche avec QR (PDF)</a>. Côté juridique, tout est dans les <a href=\"/en/business-terms\">conditions pour les commerces</a>.",
    "a_app": "Oui : une <a href=\"/assets/kit/klendar-cartel.pdf\">affiche avec QR (PDF)</a>. Côté juridique, tout est dans les <a href=\"/en/business-terms\">conditions pour les commerces</a>.",
-   "v": "951eab71ff"
+   "v": "900b02ec24"
   },
   "deshacer-validacion": {
    "q": "Je me suis trompé en validant, on peut annuler ?",

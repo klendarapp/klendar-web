@@ -496,9 +496,9 @@ PREGUNTAS = [
       app=False),
     P('kit', 'negocios',
       '¿Hay algo para poner en el local?',
-      'Sí: una <a href="/assets/kit/klendar-guia-negocios.pdf">guía de 1 página (PDF)</a> y un <a href="/assets/kit/klendar-cartel.pdf">cartel con QR (PDF)</a>. Lo legal, en las <a href="/negocios">condiciones para negocios</a>.',
+      'Sí: una <a href="/assets/kit/klendar-guia-negocios.pdf">guía para empezar (PDF)</a> y un <a href="/assets/kit/klendar-cartel.pdf">cartel con QR (PDF)</a>. Lo legal, en las <a href="/negocios">condiciones para negocios</a>.',
       'Do you have anything to put up at the venue?',
-      'Yes: a <a href="/assets/kit/klendar-guia-negocios.pdf">1-page guide (PDF)</a> and a <a href="/assets/kit/klendar-cartel.pdf">poster with a QR code (PDF)</a>. The legal side is in the <a href="/en/business-terms">business terms</a>.',
+      'Yes: a <a href="/assets/kit/klendar-guia-negocios.pdf">getting-started guide (PDF, Spanish)</a> and a <a href="/assets/kit/klendar-cartel.pdf">poster with a QR code (PDF)</a>. The legal side is in the <a href="/en/business-terms">business terms</a>.',
       a_app_es='Sí: un <a href="/assets/kit/klendar-cartel.pdf">cartel con QR (PDF)</a>. Lo legal, en las <a href="/negocios">condiciones para negocios</a>.',
       a_app_en='Yes: a <a href="/assets/kit/klendar-cartel.pdf">poster with a QR code (PDF)</a>. The legal side is in the <a href="/en/business-terms">business terms</a>.'),
     # Validar, fidelizar, varios locales y dar de baja (Iván, 26-11)

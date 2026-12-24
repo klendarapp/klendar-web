@@ -724,26 +724,26 @@ if not PRECIOS:
         "For now, having your business on Klendar is free. Later on it will be paid: we'll let you know at least 30 days in advance and you decide whether to carry on. No commission per redemption and no lock-in.",
         f'''
 <p class="lead"><strong>Ahora, tener tu negocio en Klendar no cuesta nada.</strong> Más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues.</p>
-<p class="acciones" style="margin-top:18px"><a class="pill accent" href="mailto:info@klendar.app?subject={ASUNTO_ES}">Escríbenos</a> <a class="pill ghost" href="/para-negocios">Cómo funciona</a></p>
+<p class="acciones" style="margin-top:18px"><a class="pill accent" href="/alta">Dar de alta mi negocio</a> <a class="pill ghost" href="/para-negocios">Cómo funciona</a></p>
 <ul>
   <li><strong>Sin sorpresas.</strong> No se cobra nada hasta que elijas cómo pagar; si entonces no te compensa, lo dejas.</li>
   <li><strong>Nunca cobramos por canje.</strong> Ni porcentaje ni euros por código: lo que cobras en tu local es tuyo entero.</li>
   <li><strong>Sin permanencia.</strong> Lo dejas cuando quieras, sin penalización.</li>
   <li><strong>Varios locales con un solo acceso.</strong> Cada local tiene su propia suscripción; publicar en varios a la vez va incluido.</li>
 </ul>
-<p>Por correo: <a href="mailto:info@klendar.app">info@klendar.app</a>. ¿Ayuntamiento, asociación u ONG? <a href="/para-entidades">Gratis para siempre</a>.</p>
+<p>Por correo: <a href="mailto:info@klendar.app?subject={ASUNTO_ES}">info@klendar.app</a>. ¿Ayuntamiento, asociación u ONG? <a href="/para-entidades">Gratis para siempre</a>.</p>
 <p class="note">Lo legal, en las <a href="/negocios">condiciones para negocios</a>.</p>
 ''',
         f'''
 <p class="lead"><strong>Right now, having your business on Klendar costs nothing.</strong> Later on it will be paid: we'll let you know at least 30 days in advance and you decide whether to carry on.</p>
-<p class="acciones" style="margin-top:18px"><a class="pill accent" href="mailto:info@klendar.app?subject={ASUNTO_EN}">Email us</a> <a class="pill ghost" href="/en/for-business">How it works</a></p>
+<p class="acciones" style="margin-top:18px"><a class="pill accent" href="/alta">Register my business</a> <a class="pill ghost" href="/en/for-business">How it works</a></p>
 <ul>
   <li><strong>No surprises.</strong> Nothing is charged until you choose how to pay; if it isn't worth it for you then, you leave.</li>
   <li><strong>We never charge per redemption.</strong> No percentage, no euros per code: what you charge at your venue is yours.</li>
   <li><strong>No lock-in.</strong> Leave whenever you like, with no penalty.</li>
   <li><strong>Several venues, one login.</strong> Each venue has its own subscription; publishing to several at once is included.</li>
 </ul>
-<p>By email: <a href="mailto:info@klendar.app">info@klendar.app</a>. Council, association or NGO? <a href="/en/for-organisations">Free, for good</a>.</p>
+<p>By email: <a href="mailto:info@klendar.app?subject={ASUNTO_EN}">info@klendar.app</a>. Council, association or NGO? <a href="/en/for-organisations">Free, for good</a>.</p>
 <p class="note">The legal side is in the <a href="/en/business-terms">business terms</a>.</p>
 ''',
     )

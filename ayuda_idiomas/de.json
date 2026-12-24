@@ -315,9 +315,9 @@
   },
   "kit": {
    "q": "Gibt es etwas, das ich im Lokal aufhängen kann?",
-   "a": "Ja: eine <a href=\"/assets/kit/klendar-guia-negocios.pdf\">Anleitung auf 1 Seite (PDF)</a> und ein <a href=\"/assets/kit/klendar-cartel.pdf\">Plakat mit QR-Code (PDF)</a>. Das Rechtliche steht in den <a href=\"/en/business-terms\">Bedingungen für Geschäfte</a>.",
+   "a": "Ja: eine <a href=\"/assets/kit/klendar-guia-negocios.pdf\">Anleitung für den Einstieg (PDF, auf Spanisch)</a> und ein <a href=\"/assets/kit/klendar-cartel.pdf\">Plakat mit QR-Code (PDF)</a>. Das Rechtliche steht in den <a href=\"/en/business-terms\">Bedingungen für Geschäfte</a>.",
    "a_app": "Ja: ein <a href=\"/assets/kit/klendar-cartel.pdf\">Plakat mit QR-Code (PDF)</a>. Das Rechtliche steht in den <a href=\"/en/business-terms\">Bedingungen für Geschäfte</a>.",
-   "v": "951eab71ff"
+   "v": "900b02ec24"
   },
   "deshacer-validacion": {
    "q": "Ich habe mich beim Prüfen vertan: Kann ich das rückgängig machen?",

@@ -315,9 +315,9 @@
   },
   "kit": {
    "q": "Hi ha alguna cosa per posar al local?",
-   "a": "Sí: una <a href=\"/assets/kit/klendar-guia-negocios.pdf\">guia d'1 pàgina (PDF)</a> i un <a href=\"/assets/kit/klendar-cartel.pdf\">cartell amb QR (PDF)</a>. La part legal, a les <a href=\"/negocios\">condicions per a negocis</a>.",
+   "a": "Sí: una <a href=\"/assets/kit/klendar-guia-negocios.pdf\">guia per començar (PDF, en castellà)</a> i un <a href=\"/assets/kit/klendar-cartel.pdf\">cartell amb QR (PDF)</a>. La part legal, a les <a href=\"/negocios\">condicions per a negocis</a>.",
    "a_app": "Sí: un <a href=\"/assets/kit/klendar-cartel.pdf\">cartell amb QR (PDF)</a>. La part legal, a les <a href=\"/negocios\">condicions per a negocis</a>.",
-   "v": "951eab71ff"
+   "v": "900b02ec24"
   },
   "deshacer-validacion": {
    "q": "M'he equivocat en validar, es pot desfer?",
