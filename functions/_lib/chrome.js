@@ -36,7 +36,8 @@ export const TABS = [
 // Apagado (false): ni precio, ni cuota, ni IVA, ni prueba de 30 días, ni
 // «gratis hasta…» en la portada, Para negocios, Preguntas, Sobre, la guía en
 // PDF ni «Tu cuenta»; «Precios» sale del menú, del pie y del sitemap, y
-// /precios dice «¿Cuánto cuesta? Te lo explicamos en persona» (noindex).
+// /precios dice «Ahora, gratis» y «Más adelante será de pago: te avisaremos al
+// menos 30 días antes y tú decides si sigues» (noindex; Iván, 24-12-2026).
 // «Sin comisión por canje» y «sin permanencia» se quedan: son ciertos y no
 // son precio. Lo leen las páginas al vuelo (este fichero), `build_site.py`,
 // `build_pages.py`, `ayuda.py` (y con ella el asistente de la app,

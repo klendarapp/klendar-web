@@ -152,10 +152,10 @@ function planEstado(sub, bill, st) {
       ? bi(`Prueba gratis hasta el ${fin}. Después se cobrará con la forma de pago que elegiste.`,
         `Free trial until ${fin}. After that, it will be charged to the payment method you chose.`)
       : conBloqueo
-        ? bi(`Prueba con todo hasta el ${fin}, sin tarjeta y sin renovación automática. Para seguir después, paga el plan; si no, tu negocio quedará bloqueado (no se borra nada).`,
-          `Everything included until ${fin}, no card and no automatic renewal. To carry on afterwards, pay for the plan; otherwise your business will be blocked (nothing is deleted).`)
-        : bi(`Prueba con todo hasta el ${fin}, sin tarjeta y sin renovación automática. Después, de momento, sigues gratis.`,
-          `Everything included until ${fin}, no card and no automatic renewal. After that, for now, it stays free.`)];
+        ? bi(`Prueba con todo hasta el ${fin}, sin renovación automática. Para seguir después, paga el plan; si no, tu negocio quedará bloqueado (no se borra nada).`,
+          `Everything included until ${fin}, with no automatic renewal. To carry on afterwards, pay for the plan; otherwise your business will be blocked (nothing is deleted).`)
+        : bi(`Prueba con todo hasta el ${fin}, sin renovación automática. Después, de momento, sigues gratis.`,
+          `Everything included until ${fin}, with no automatic renewal. After that, for now, it stays free.`)];
   }
   if (sub.plan_slug === 'free') {
     return ['dim', bi('GRATIS', 'FREE'), conBloqueo && fin

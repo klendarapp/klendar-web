@@ -401,26 +401,26 @@ def _chrome(fn, *args):
 
 # Los precios del plan: el interruptor de `functions/_lib/chrome.js`
 # (`PRECIOS`). Apagados (Iván, 2026-11-11), la portada no da precio, cuota ni
-# fecha; desde el 22-12-2026 dice «Ahora, gratis» mientras Klendar arranca (más
-# adelante será de pago, avisando con al menos 30 días; lo que costará, en
-# persona). Nunca una fecha. Encendidos, build_site.py y build_pages.py no
+# fecha: ahora es gratis y «Más adelante será de pago: te avisaremos al menos 30
+# días antes y tú decides si sigues» (Iván, 24-12-2026; sin «mientras arranca»,
+# «sin tarjeta» ni «en persona»). Nunca una fecha. Encendidos, build_site.py y build_pages.py no
 # generan nada (los textos con precio están por rehacer).
 PRECIOS = _chrome('precios')
 SIN_PRECIOS = {
     'es': dict(
         band_text='Publica una oferta cuando tengas un hueco y llena tus eventos. Ahora es gratis, sin comisiones por venta y sin permanencia.',
         biz_sub='Publica una oferta cuando tengas un hueco, anuncia tus eventos y valida los canjes con la cámara del móvil. Sin comisiones por venta y sin permanencia.',
-        biz_note='¿Cuánto cuesta? Ahora, nada: es gratis mientras Klendar arranca.',
+        biz_note='¿Cuánto cuesta? Ahora, nada. Más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues.',
     ),
     'en': dict(
         band_text='Post a deal when you have a quiet hour and fill your events. Free for now, with no sales commission and no lock-in.',
         biz_sub='Post an offer when you have a quiet hour, announce your events and validate redemptions with your phone camera. No sales commission and no lock-in.',
-        biz_note="What does it cost? Nothing for now: it's free while Klendar gets started.",
+        biz_note="What does it cost? Right now, nothing. Later on it will be paid: we'll let you know at least 30 days in advance and you decide whether to carry on.",
     ),
 }
 SIN_PRECIOS_FAQ = {
-    'es': ('¿Klendar es gratis?', 'Sí, para las personas usuarias es gratis y sin anuncios. Si tienes un negocio, ahora también: mientras Klendar arranca no pagas nada ni te pedimos tarjeta. Más adelante será de pago, con al menos 30 días de aviso, y lo que costará te lo contamos en persona. Nunca cobramos comisión por canje.'),
-    'en': ('Is Klendar free?', "Yes, for users it's free and ad-free. If you run a business, it's free for now too: while Klendar is getting started you pay nothing and we don't ask for a card. Later on it will be paid, with at least 30 days' notice, and we'll tell you what it will cost in person. We never charge commission per redemption."),
+    'es': ('¿Klendar es gratis?', 'Sí, para las personas usuarias es gratis y sin anuncios. Si tienes un negocio, ahora también lo es; más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues. Nunca cobramos comisión por canje.'),
+    'en': ('Is Klendar free?', "Yes, for users it's free and ad-free. If you run a business, it's free for now too; later on it will be paid: we'll let you know at least 30 days in advance and you decide whether to carry on. We never charge commission per redemption."),
 }
 if not PRECIOS:
     for _l in ('es', 'en'):

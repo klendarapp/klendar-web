@@ -36,13 +36,13 @@ for (const id of ['precio-negocio', 'si-no-pago', 'pausar-plan', 'permanencia', 
 ok(ids.includes('cuanto-cuesta') && ids.includes('publicar'), 'lo demás sigue');
 ok(datos.es.negocios.find((e) => e.id === 'publicar').a.every((t) => !t.u), 'el panel se queda en texto, sin enlace');
 // La web sí puede hablar de precios, si están a la vista (PRECIOS en
-// functions/_lib/chrome.js); apagados (11-11), «te lo explicamos en persona».
+// functions/_lib/chrome.js); apagados (11-11), «Ahora, nada» y el aviso de 30 días (24-12).
 if (PRECIOS) {
   ok(paginaEs.includes('19,90') && paginaEs.includes('/precios'), '/preguntas sigue hablando de precios');
   ok(paginaEn.includes('19.90') && paginaEn.includes('/en/pricing'), '/en/faq también');
 } else {
-  ok(/te lo explicamos en persona/i.test(paginaEs) && !/19,90|24,08/.test(paginaEs), '/preguntas: «te lo explicamos en persona», sin precio');
-  ok(/explain it in person/i.test(paginaEn) && !/19\.90|24\.08/.test(paginaEn), '/en/faq también');
+  ok(/Ahora, nada\.<\/strong> Más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues/.test(paginaEs) && !/19,90|24,08/.test(paginaEs), '/preguntas: «Ahora, nada» y el aviso de 30 días, sin precio');
+  ok(/Right now, nothing\.<\/strong> Later on it will be paid: we'll let you know at least 30 days in advance/.test(paginaEn) && !/19\.90|24\.08/.test(paginaEn), '/en/faq también');
 }
 
 // ── 2 y 3. «Personas bloqueadas» ────────────────────────────────────────────

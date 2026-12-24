@@ -23,9 +23,9 @@
   "cuanto-cuesta": {
    "q": "Canto custa usar Klendar?",
    "a": "Para quen busca plans, nada. Para os negocios hai un só plan, despois de 30 días de proba gratis; os detalles están en <a href=\"/precios\">prezos</a>.",
-   "a_sin_precios": "Para quen busca plans, nada. Se tes un negocio, agora tampouco: mentres Klendar arrinca é de balde e sen tarxeta. Máis adiante será de pago, avisando con polo menos 30 días de antelación, e o que custará contámoscho en persoa: escríbenos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "a_sin_precios": "Para quen busca plans, nada. Se tes un negocio, agora tampouco; máis adiante será de pago: avisarémoste polo menos 30 días antes e ti decides se segues.",
    "a_app": "Para quen busca plans, nada: Klendar é gratis. O que canxees ou reserves, se custa algo, págase no local.",
-   "v": "ecfd47f81c"
+   "v": "7b442468d0"
   },
   "cuenta-para-mirar": {
    "q": "Fai falta conta para mirar?",
@@ -219,9 +219,9 @@
   },
   "precio-negocio": {
    "q": "Canto me custa?",
-   "a": "<strong>Próbalo gratis</strong>: 30 días con todo ao darte de alta, sen tarxeta. Despois, un só plan con todo incluído: 19,90 € + IVE ao mes por local (24,08 € con IVE), sen límites, sen permanencia e sen comisión por canxe. <a href=\"/precios\">Ver prezos</a>.",
-   "a_sin_precios": "<strong>Agora, nada.</strong> Mentres Klendar arrinca é de balde e non che pedimos tarxeta. Máis adiante será de pago: dirémoscho con polo menos 30 días de antelación e non se cobra nada ata que escollas como pagar. O que custará contámoscho en persoa, sen compromiso: escríbenos a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>. Sen permanencia e <strong>sen comisión por canxe</strong>.",
-   "v": "64c64883c5"
+   "a": "<strong>Próbalo gratis</strong>: 30 días con todo ao darte de alta. Despois, un só plan con todo incluído: 19,90 € + IVE ao mes por local (24,08 € con IVE), sen límites, sen permanencia e sen comisión por canxe. <a href=\"/precios\">Ver prezos</a>.",
+   "a_sin_precios": "<strong>Agora, nada.</strong> Máis adiante será de pago: avisarémoste polo menos 30 días antes e ti decides se segues. Non se cobra nada ata que escollas como pagar. Sen permanencia e <strong>sen comisión por canxe</strong>.",
+   "v": "9dc0ff16e1"
   },
   "comision": {
    "q": "Klendar lévase unha comisión do que vendo?",

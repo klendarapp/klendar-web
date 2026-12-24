@@ -23,9 +23,9 @@
   "cuanto-cuesta": {
    "q": "Combien coûte Klendar ?",
    "a": "Si tu cherches des plans, rien. Pour les établissements, il y a une seule formule, après 30 jours d’essai gratuit ; tous les détails sur la page <a href=\"/en/pricing\">tarifs</a>.",
-   "a_sin_precios": "Si tu cherches des plans, rien. Si tu as un établissement, rien pour l’instant non plus : le temps que Klendar se lance, c’est gratuit et sans carte bancaire. Plus tard, ce sera payant, avec au moins 30 jours de préavis, et ce que ça coûtera, on te l’explique en personne : écris-nous à <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "a_sin_precios": "Si tu cherches des plans, rien. Si tu as un établissement, rien pour l’instant non plus ; plus tard, ce sera payant : on te préviendra au moins 30 jours avant et c’est toi qui décideras si tu continues.",
    "a_app": "Si tu cherches des plans, rien : Klendar est gratuit. Ce que tu utilises ou réserves, si c’est payant, se paie sur place.",
-   "v": "ecfd47f81c"
+   "v": "7b442468d0"
   },
   "cuenta-para-mirar": {
    "q": "Faut-il un compte pour regarder ?",
@@ -219,9 +219,9 @@
   },
   "precio-negocio": {
    "q": "Combien ça me coûte ?",
-   "a": "Tu <strong>l’essaies gratuitement</strong> : 30 jours avec tout inclus dès l’inscription, sans carte bancaire. Ensuite, une seule formule tout compris : 19,90 € HT par mois et par établissement (24,08 € TTC), sans limites, sans engagement et sans commission par utilisation. <a href=\"/en/pricing\">Voir les tarifs</a>.",
-   "a_sin_precios": "<strong>Pour l’instant, rien.</strong> Le temps que Klendar se lance, c’est gratuit et on ne te demande pas de carte bancaire. Plus tard, ce sera payant : on te le dira au moins 30 jours à l’avance et rien n’est facturé tant que tu n’as pas choisi comment payer. Ce que ça coûtera, on te l’explique en personne et sans obligation : écris-nous à <a href=\"mailto:info@klendar.app\">info@klendar.app</a>. Sans engagement et <strong>sans commission par utilisation</strong>.",
-   "v": "64c64883c5"
+   "a": "Tu <strong>l’essaies gratuitement</strong> : 30 jours avec tout inclus dès l’inscription. Ensuite, une seule formule tout compris : 19,90 € HT par mois et par établissement (24,08 € TTC), sans limites, sans engagement et sans commission par utilisation. <a href=\"/en/pricing\">Voir les tarifs</a>.",
+   "a_sin_precios": "<strong>Pour l’instant, rien.</strong> Plus tard, ce sera payant : on te préviendra au moins 30 jours avant et c’est toi qui décideras si tu continues. Rien n’est facturé tant que tu n’as pas choisi comment payer. Sans engagement et <strong>sans commission par utilisation</strong>.",
+   "v": "9dc0ff16e1"
   },
   "comision": {
    "q": "Klendar prend-il une commission sur mes ventes ?",

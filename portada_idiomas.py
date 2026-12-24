@@ -10,8 +10,9 @@
 #
 # Con los precios apagados (`PRECIOS` de functions/_lib/chrome.js), la franja
 # de negocios y la primera pregunta no dan precio: `band_text` y `faqs[0]`
-# ya van así, con «Ahora, gratis» (Iván, 22-12-2026: más adelante será de pago,
-# avisando con al menos 30 días; lo que costará, en persona; nunca una fecha);
+# ya van así: ahora es gratis y más adelante será de pago, avisando al menos 30
+# días antes, y cada uno decide si sigue (Iván, 24-12-2026; sin «mientras
+# arranca», «sin tarjeta» ni «en persona»; nunca una fecha);
 # con los precios encendidos, `band_text_precios`, `faq0_precios` (hoy los
 # generadores no corren con ellos encendidos).
 
@@ -57,7 +58,7 @@ T_NUEVOS = {
     play='Google Play · molt aviat', appstore='App Store · molt aviat',
     live_eyebrow='Ara mateix', live_h2='El que hi ha aquests dies',
     faq_eyebrow='Preguntes freqüents', faq_h2='Dubtes habituals',
-    faqs=[('Klendar és gratis?', 'Sí, per a les persones usuàries és gratis i sense anuncis. Si tens un negoci, ara també: mentre Klendar arrenca no pagues res ni et demanem targeta. Més endavant serà de pagament, amb almenys 30 dies d’avís, i el que costarà t’ho expliquem en persona. Mai no cobrem comissió per bescanvi.'),
+    faqs=[('Klendar és gratis?', 'Sí, per a les persones usuàries és gratis i sense anuncis. Si tens un negoci, ara també ho és; més endavant serà de pagament: t’avisarem almenys 30 dies abans i tu decideixes si continues. Mai no cobrem comissió per bescanvi.'),
           ('Necessito un compte?', 'Pots mirar el feed, l’agenda i el mapa sense compte. Per bescanviar, desar preferits o rebre avisos cal un compte (correu o Google). Edat mínima: 18 anys.'),
           ('Com funciona el bescanvi?', 'Prems «Aconsegueix el codi», et surt un QR d’un sol ús i el negoci l’escaneja amb el mòbil (o escriu el codi). Alguns duren poc (ho tria el negoci), així que demana’l quan ja siguis al local; els altres valen fins que s’acaba l’oferta.'),
           ('Què feu amb la meva ubicació?', 'S’utilitza per ordenar per proximitat i, si ho actives, per avisar-te d’ofertes a prop (amb l’última ubicació coneguda, que s’esborra als 7 dies; no en guardem cap historial). Mai no es comparteix amb altres persones usuàries, i els negocis només veuen xifres agregades de distància, sense saber de qui són.'),
@@ -106,7 +107,7 @@ T_NUEVOS = {
     play='Google Play · moi pronto', appstore='App Store · moi pronto',
     live_eyebrow='Agora mesmo', live_h2='O que hai estes días',
     faq_eyebrow='Preguntas frecuentes', faq_h2='Dúbidas habituais',
-    faqs=[('Klendar é de balde?', 'Si, para as persoas usuarias é de balde e sen anuncios. Se tes un negocio, agora tamén: mentres Klendar arrinca non pagas nada nin che pedimos tarxeta. Máis adiante será de pago, con polo menos 30 días de aviso, e o que custará contámoscho en persoa. Nunca cobramos comisión por canxe.'),
+    faqs=[('Klendar é de balde?', 'Si, para as persoas usuarias é de balde e sen anuncios. Se tes un negocio, agora tamén o é; máis adiante será de pago: avisarémoste polo menos 30 días antes e ti decides se segues. Nunca cobramos comisión por canxe.'),
           ('Necesito conta?', 'Podes mirar o feed, a axenda e o mapa sen conta. Para canxear, gardar favoritos ou recibir avisos cómpre unha conta (correo ou Google). Idade mínima: 18 anos.'),
           ('Como funciona o canxe?', 'Premes «Conseguir o código», sáeche un QR dun só uso e o negocio escanéao co seu móbil (ou escribe o código). Algúns duran pouco (escólleo o negocio), así que pídeo cando xa esteas no local; os demais valen ata que remata a oferta.'),
           ('Que facedes coa miña localización?', 'Úsase para ordenar por proximidade e, se o activas, para avisarte de ofertas preto (coa última localización coñecida, que se borra aos 7 días; non gardamos ningún historial). Nunca se comparte con outras persoas usuarias, e os negocios só ven cifras agregadas de distancia, sen saber de quen son.'),
@@ -155,7 +156,7 @@ T_NUEVOS = {
     play='Google Play · laster', appstore='App Store · laster',
     live_eyebrow='Oraintxe', live_h2='Egun hauetan dagoena',
     faq_eyebrow='Ohiko galderak', faq_h2='Ohiko zalantzak',
-    faqs=[('Doakoa da Klendar?', 'Bai, erabiltzaileentzat doakoa da eta iragarkirik gabe. Negozio bat baduzu, orain hori ere bai: Klendar abian jartzen ari den bitartean ez duzu ezer ordaintzen eta ez dizugu txartelik eskatzen. Aurrerago ordainpekoa izango da, gutxienez 30 egun lehenago abisatuta, eta zenbat balioko duen aurrez aurre azalduko dizugu. Ez dugu inoiz trukeko komisiorik kobratzen.'),
+    faqs=[('Doakoa da Klendar?', 'Bai, erabiltzaileentzat doakoa da eta iragarkirik gabe. Negozio bat baduzu, orain zuretzat ere bai; aurrerago ordainpekoa izango da: gutxienez 30 egun lehenago abisatuko dizugu, eta zuk erabakiko duzu jarraitu ala ez. Ez dugu inoiz trukeko komisiorik kobratzen.'),
           ('Kontua behar dut?', 'Feeda, agenda eta mapa kontu gabe ikus ditzakezu. Trukatzeko, gogokoak gordetzeko edo abisuak jasotzeko kontu bat behar da (posta elektronikoa edo Google). Gutxieneko adina: 18 urte.'),
           ('Nola dabil trukea?', '«Lortu kodea» sakatzen duzu, erabilera bakarreko QR bat agertzen zaizu eta negozioak bere mugikorrarekin eskaneatzen du (edo kodea idazten du). Batzuek gutxi irauten dute (negozioak aukeratzen du); beraz, eskatu lokalean zaudenean. Besteek eskaintza amaitu arte balio dute.'),
           ('Zer egiten duzue nire kokapenarekin?', 'Hurbiltasunaren arabera ordenatzeko erabiltzen da eta, aktibatzen baduzu, inguruko eskaintzen berri emateko (azken kokapen ezagunarekin, 7 egunen buruan ezabatzen dena; ez dugu historiarik gordetzen). Ez da inoiz beste erabiltzaileekin partekatzen, eta negozioek distantziaren zifra bateratuak baino ez dituzte ikusten, norenak diren jakin gabe.'),
@@ -204,7 +205,7 @@ T_NUEVOS = {
     play='Google Play · très bientôt', appstore='App Store · très bientôt',
     live_eyebrow='En ce moment', live_h2='Ce qui se passe ces jours-ci',
     faq_eyebrow='Questions fréquentes', faq_h2='Questions courantes',
-    faqs=[('Klendar est-il gratuit ?', 'Oui, pour les utilisateurs c’est gratuit et sans publicité. Si tu as un commerce, pour l’instant aussi : le temps que Klendar se lance, tu ne paies rien et on ne te demande pas de carte bancaire. Plus tard, ce sera payant, avec au moins 30 jours de préavis, et ce que ça coûtera, on te l’explique en personne. On ne prend jamais de commission par utilisation.'),
+    faqs=[('Klendar est-il gratuit ?', 'Oui, pour les utilisateurs c’est gratuit et sans publicité. Si tu as un commerce, ça l’est aussi pour l’instant ; plus tard, ce sera payant : on te préviendra au moins 30 jours avant et c’est toi qui décideras si tu continues. On ne prend jamais de commission par utilisation.'),
           ('Ai-je besoin d’un compte ?', 'Tu peux parcourir le fil, l’agenda et la carte sans compte. Pour utiliser une offre, enregistrer des favoris ou recevoir des alertes, il faut un compte (e-mail ou Google). Âge minimum : 18 ans.'),
           ('Comment utiliser une offre ?', 'Appuie sur « Obtenir le code » : un QR code à usage unique s’affiche et le commerce le scanne avec son téléphone (ou tape le code). Certains ne durent pas longtemps (c’est le commerce qui choisit), alors demande-le une fois sur place ; les autres sont valables jusqu’à la fin de l’offre.'),
           ('Que faites-vous de ma position ?', 'Elle sert à classer par distance et, si tu l’actives, à te prévenir des offres proches (avec ta dernière position connue, effacée au bout de 7 jours ; nous ne gardons aucun historique). Elle n’est jamais partagée avec d’autres utilisateurs, et les commerces ne voient que des chiffres de distance agrégés, sans savoir à qui ils correspondent.'),
@@ -253,7 +254,7 @@ T_NUEVOS = {
     play='Google Play · bald verfügbar', appstore='App Store · bald verfügbar',
     live_eyebrow='Gerade jetzt', live_h2='Was diese Tage los ist',
     faq_eyebrow='Häufige Fragen', faq_h2='Häufige Fragen',
-    faqs=[('Ist Klendar kostenlos?', 'Ja, für Nutzerinnen und Nutzer ist es kostenlos und ohne Werbung. Wenn du ein Geschäft hast, im Moment auch: Solange Klendar startet, zahlst du nichts, und wir fragen nicht nach einer Karte. Später wird es kostenpflichtig, mit mindestens 30 Tagen Vorlauf, und was es kosten wird, erklären wir dir persönlich. Provision pro Einlösung nehmen wir nie.'),
+    faqs=[('Ist Klendar kostenlos?', 'Ja, für Nutzerinnen und Nutzer ist es kostenlos und ohne Werbung. Wenn du ein Geschäft hast, im Moment auch; später wird es kostenpflichtig: Wir sagen dir mindestens 30 Tage vorher Bescheid, und du entscheidest, ob du weitermachst. Provision pro Einlösung nehmen wir nie.'),
           ('Brauche ich ein Konto?', 'Feed, Kalender und Karte kannst du ohne Konto ansehen. Zum Einlösen, für Favoriten oder Mitteilungen brauchst du ein Konto (E-Mail oder Google). Mindestalter: 18 Jahre.'),
           ('Wie funktioniert das Einlösen?', 'Tipp auf „Code holen“, dann erscheint ein einmaliger QR-Code, den das Geschäft mit seinem Handy scannt (oder es tippt den Code ein). Manche gelten nur kurz (das entscheidet das Geschäft), hol ihn dir also erst, wenn du schon vor Ort bist; die anderen gelten bis zum Ende des Angebots.'),
           ('Was macht ihr mit meinem Standort?', 'Er wird genutzt, um nach Entfernung zu sortieren und, wenn du es aktivierst, dich über Angebote in der Nähe zu informieren (mit deinem letzten bekannten Standort, der nach 7 Tagen gelöscht wird; wir speichern keinen Verlauf). Er wird nie mit anderen Nutzerinnen und Nutzern geteilt, und Geschäfte sehen nur zusammengefasste Entfernungswerte, ohne zu wissen, von wem sie stammen.'),
@@ -302,7 +303,7 @@ T_NUEVOS = {
     play='Google Play · presto', appstore='App Store · presto',
     live_eyebrow='Proprio ora', live_h2='Quello che c’è in questi giorni',
     faq_eyebrow='Domande frequenti', faq_h2='Dubbi comuni',
-    faqs=[('Klendar è gratis?', 'Sì, per chi usa l’app è gratis e senza pubblicità. Se hai un’attività, per ora anche: mentre Klendar parte non paghi nulla e non ti chiediamo la carta. Più avanti sarà a pagamento, con almeno 30 giorni di preavviso, e quanto costerà te lo spieghiamo di persona. Non prendiamo mai commissioni per riscatto.'),
+    faqs=[('Klendar è gratis?', 'Sì, per chi usa l’app è gratis e senza pubblicità. Se hai un’attività, per ora lo è anche per te; più avanti sarà a pagamento: ti avviseremo almeno 30 giorni prima e deciderai tu se continuare. Non prendiamo mai commissioni per riscatto.'),
           ('Mi serve un account?', 'Puoi guardare il feed, l’agenda e la mappa senza account. Per riscattare, salvare i preferiti o ricevere avvisi serve un account (e-mail o Google). Età minima: 18 anni.'),
           ('Come funziona il riscatto?', 'Tocchi «Ottieni il codice», compare un QR monouso e l’attività lo scansiona con il telefono (o digita il codice). Alcuni durano poco (lo sceglie l’attività), quindi chiedilo quando sei già nel locale; gli altri valgono fino alla fine dell’offerta.'),
           ('Cosa fate con la mia posizione?', 'Serve per ordinare per vicinanza e, se lo attivi, per avvisarti delle offerte vicine (con l’ultima posizione nota, che si cancella dopo 7 giorni; non teniamo alcuno storico). Non viene mai condivisa con altri utenti, e le attività vedono solo dati aggregati sulla distanza, senza sapere di chi sono.'),

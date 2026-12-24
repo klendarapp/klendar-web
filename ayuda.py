@@ -61,9 +61,10 @@ def _precios():
 
 
 # Apagado (Iván, 2026-11-11): sin precio, prueba de 30 días ni fechas; las
-# preguntas con `sin_precios_es/en` dicen «Ahora, gratis» mientras Klendar
-# arranca, que más adelante será de pago avisando con al menos 30 días y que
-# lo que costará se cuenta en persona (Iván, 22-12-2026; nunca una fecha).
+# preguntas con `sin_precios_es/en` dicen «Ahora, nada. Más adelante será de
+# pago: te avisaremos al menos 30 días antes y tú decides si sigues» (Iván,
+# 24-12-2026; nunca una fecha, ni «mientras arranca», ni «sin tarjeta», ni que
+# lo que costará se cuenta en persona).
 PRECIOS = _precios()
 
 
@@ -84,8 +85,8 @@ PREGUNTAS = [
       'Para quien busca planes, nada. Para los negocios hay un solo plan, después de 30 días de prueba gratis; los detalles están en <a href="/precios">precios</a>.',
       'How much does Klendar cost?',
       'For people looking for plans, nothing. For businesses there is a single plan, after a 30-day free trial; the details are in <a href="/en/pricing">pricing</a>.',
-      sin_precios_es='Para quien busca planes, nada. Si tienes un negocio, ahora tampoco: mientras Klendar arranca es gratis y sin tarjeta. Más adelante será de pago, avisando con al menos 30 días de antelación, y lo que costará te lo contamos en persona: escríbenos a <a href="mailto:info@klendar.app">info@klendar.app</a>.',
-      sin_precios_en="For people looking for plans, nothing. If you run a business, nothing for now either: while Klendar is getting started it's free, with no card. Later on it will be paid, with at least 30 days' notice, and we'll tell you what it will cost in person: email us at <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+      sin_precios_es='Para quien busca planes, nada. Si tienes un negocio, ahora tampoco; más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues.',
+      sin_precios_en="For people looking for plans, nothing. If you run a business, nothing for now either; later on it will be paid: we'll let you know at least 30 days in advance and you decide whether to carry on.",
       a_app_es='Para quien busca planes, nada: Klendar es gratis. Lo que canjees o reserves, si cuesta algo, se paga en el local.',
       a_app_en='For people looking for plans, nothing: Klendar is free. Whatever you redeem or reserve, if it costs anything, is paid at the venue.'),
     P('cuenta-para-mirar', 'ti',
@@ -386,11 +387,11 @@ PREGUNTAS = [
       soporte=9, ayuda=False),
     P('precio-negocio', 'negocios',
       '¿Cuánto me cuesta?',
-      'Lo <strong>pruebas gratis</strong>: 30 días con todo al darte de alta, sin tarjeta. Después, un solo plan con todo incluido: 19,90 € + IVA al mes por local (24,08 € con IVA), sin límites, sin permanencia y sin comisión por canje. <a href="/precios">Ver precios</a>.',
+      'Lo <strong>pruebas gratis</strong>: 30 días con todo al darte de alta. Después, un solo plan con todo incluido: 19,90 € + IVA al mes por local (24,08 € con IVA), sin límites, sin permanencia y sin comisión por canje. <a href="/precios">Ver precios</a>.',
       'How much does it cost me?',
-      'You <strong>try it free</strong>: 30 days with everything when you register, no card. After that, one plan with everything included: €19.90 + VAT a month per venue (€24.08 incl. VAT), with no limits, no lock-in and no commission per redemption. <a href="/en/pricing">See pricing</a>.',
-      sin_precios_es='<strong>Ahora, nada.</strong> Mientras Klendar arranca es gratis y no te pedimos tarjeta. Más adelante será de pago: te lo diremos con al menos 30 días de antelación y no se cobra nada hasta que elijas cómo pagar. Lo que costará te lo contamos en persona, sin compromiso: escríbenos a <a href="mailto:info@klendar.app">info@klendar.app</a>. Sin permanencia y <strong>sin comisión por canje</strong>.',
-      sin_precios_en="<strong>Right now, nothing.</strong> While Klendar is getting started it's free and we don't ask for a card. Later on it will be paid: we'll tell you at least 30 days in advance and nothing is charged until you choose how to pay. We'll explain what it will cost in person, with no obligation: email us at <a href=\"mailto:info@klendar.app\">info@klendar.app</a>. No lock-in and <strong>no commission per redemption</strong>.",
+      'You <strong>try it free</strong>: 30 days with everything when you register. After that, one plan with everything included: €19.90 + VAT a month per venue (€24.08 incl. VAT), with no limits, no lock-in and no commission per redemption. <a href="/en/pricing">See pricing</a>.',
+      sin_precios_es='<strong>Ahora, nada.</strong> Más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues. No se cobra nada hasta que elijas cómo pagar. Sin permanencia y <strong>sin comisión por canje</strong>.',
+      sin_precios_en="<strong>Right now, nothing.</strong> Later on it will be paid: we'll let you know at least 30 days in advance and you decide whether to carry on. Nothing is charged until you choose how to pay. No lock-in and <strong>no commission per redemption</strong>.",
       app=False),
     P('comision', 'negocios',
       '¿Klendar se lleva una comisión de lo que vendo?',

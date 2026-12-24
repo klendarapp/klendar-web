@@ -140,7 +140,7 @@ def tabla_planes(lang):
       <p class="tag">{'Para empezar' if es else 'To start'}</p>
       <h2>{'Prueba gratis' if es else 'Free trial'}</h2>
       <p class="price"><b>{'0 €' if es else '€0'}</b><span>{'· 30 días' if es else '· 30 days'}</span></p>
-      <p class="note">{'Sin tarjeta y sin renovación automática' if es else 'No card and no automatic renewal'}</p>
+      <p class="note">{'Sin renovación automática' if es else 'No automatic renewal'}</p>
       <ul>
         {''.join(f'<li>{p}</li>' for p in prueba)}
       </ul>
@@ -172,7 +172,7 @@ PAGINAS['precios'] = (
     'No commission per redemption and no lock-in.',
     f'''
 <p class="lead">Un solo plan con todo incluido, sin límites y sin comisiones por canje. Lo que cobras en tu local es tuyo entero.</p>
-<p class="callout"><strong>Gratis de lanzamiento.</strong> Mientras Klendar arranca, podemos dar más tiempo gratis a los negocios: un mapa vacío no le sirve ni a los negocios ni a la gente. El día en que termina te lo decimos con al menos un mes de antelación, y te lo recordamos 7 días y 1 día antes.</p>
+<p class="callout"><strong>Gratis de lanzamiento.</strong> Podemos dar más tiempo gratis a los negocios: un mapa vacío no le sirve ni a los negocios ni a la gente. El día en que termina te lo decimos con al menos un mes de antelación, y te lo recordamos 7 días y 1 día antes.</p>
 {tabla_planes('es')}
 <p class="note">Precio por local, IVA no incluido: 19,90 € + 21 % de IVA son 24,08 € al mes.</p>
 <p>¿Ayuntamiento, asociación u ONG? <a href="/para-entidades">Gratis para siempre</a>.</p>
@@ -184,7 +184,7 @@ PAGINAS['precios'] = (
 
 <h2>La letra pequeña</h2>
 <ul>
-  <li><strong>Prueba.</strong> Al dar de alta el negocio tienes 30 días con todo, sin tarjeta y sin que se renueve solo.</li>
+  <li><strong>Prueba.</strong> Al dar de alta el negocio tienes 30 días con todo, sin que se renueve solo.</li>
   <li><strong>Cómo se paga.</strong> Mientras no tengamos pago con tarjeta, por transferencia: escribes a <a href="mailto:info@klendar.app">info@klendar.app</a> y lo dejamos activado. En Canarias, Ceuta y Melilla, sin IVA.</li>
   <li><strong>Si no pagas</strong>, tu negocio <strong>puede bloquearse</strong> hasta que pagues: no se borra nada y puedes seguir validando lo que ya tiene la gente. Si va a pasar, te avisamos 7 días y 1 día antes (apartado 4 bis de las <a href="/negocios">condiciones</a>).</li>
   <li><strong>Pausa por cierre.</strong> Hasta 6 meses sin pagar; lo que ya tenías pagado se guarda para cuando vuelvas. Mientras, tu negocio está parado.</li>
@@ -199,7 +199,7 @@ PAGINAS['precios'] = (
 ''',
     f'''
 <p class="lead">One plan with everything included, no limits and no commission per redemption. What you charge at your venue is yours.</p>
-<p class="callout"><strong>Launch, free.</strong> While Klendar is starting, we may give businesses more free time: an empty map is no use to businesses or to people. We tell you the day it ends at least a month in advance, and remind you 7 days and 1 day before.</p>
+<p class="callout"><strong>Launch, free.</strong> We may give businesses more free time: an empty map is no use to businesses or to people. We tell you the day it ends at least a month in advance, and remind you 7 days and 1 day before.</p>
 {tabla_planes('en')}
 <p class="note">Price per venue, VAT not included: €19.90 + 21% VAT comes to €24.08 a month.</p>
 <p>Council, association or NGO? <a href="/en/for-organisations">Free, for good</a>.</p>
@@ -211,7 +211,7 @@ PAGINAS['precios'] = (
 
 <h2>The small print</h2>
 <ul>
-  <li><strong>Trial.</strong> When you register your business you get 30 days with everything, no card and no automatic renewal.</li>
+  <li><strong>Trial.</strong> When you register your business you get 30 days with everything and no automatic renewal.</li>
   <li><strong>How you pay.</strong> Until we have card payments, by bank transfer: email <a href="mailto:info@klendar.app">info@klendar.app</a> and we'll activate it. In the Canary Islands, Ceuta and Melilla, no VAT.</li>
   <li><strong>If you don't pay</strong>, your business <strong>may be blocked</strong> until you do: nothing is deleted and you can still validate what people already have. If it's going to happen, we remind you 7 days and 1 day before (section 4a of the <a href="/en/business-terms">business terms</a>).</li>
   <li><strong>Seasonal pause.</strong> Up to 6 months without paying; what you'd already paid for is kept for when you come back. Meanwhile, your business is stopped.</li>
@@ -672,10 +672,11 @@ PAGINAS['fuentes'] = (
 # Con el interruptor apagado (`PRECIOS` en functions/_lib/chrome.js; Iván,
 # 2026-11-11: hasta que la gestoría le aclare si tiene que darse de alta como
 # autónomo), ni el precio del plan, ni la cuota, ni el IVA, ni la prueba de
-# 30 días, ni el «gratis hasta…» con fecha. Desde el 22-12-2026 (Iván) el
-# precio se cuenta así en toda la web: «Ahora, gratis» mientras Klendar arranca,
-# sin tarjeta; más adelante será de pago, avisando con al menos 30 días; lo que
-# costará, en persona. Nunca una fecha. «Sin comisión por canje» y «sin
+# 30 días, ni el «gratis hasta…» con fecha. Desde el 24-12-2026 (Iván) el
+# precio se cuenta así en toda la web, como en el flyer: «Ahora, nada. Más
+# adelante será de pago: te avisaremos al menos 30 días antes y tú decides si
+# sigues». Sin «mientras arranca», «sin tarjeta», «lo que costará, en persona»
+# ni «te lo dejamos montado». Nunca una fecha. «Sin comisión por canje» y «sin
 # permanencia» se quedan. /precios sigue existiendo (los enlaces viejos, el kit
 # y las condiciones para negocios la nombran), sin indexar. «Para negocios»
 # (negocios_pagina.py) ya se escribe así y no pasa por aquí.
@@ -719,13 +720,13 @@ if not PRECIOS:
     PAGINAS['precios'] = (
         'pricing',
         'Ahora, gratis', 'Free for now',
-        'Mientras Klendar arranca, gratis para los negocios y sin tarjeta. Más adelante será de pago, avisando con al menos 30 días. Sin comisión por canje y sin permanencia.',
-        "While Klendar is getting started, it's free for businesses and needs no card. Later it will be paid, with at least 30 days' notice. No commission per redemption and no lock-in.",
+        'Ahora, tener tu negocio en Klendar es gratis. Más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues. Sin comisión por canje y sin permanencia.',
+        "For now, having your business on Klendar is free. Later on it will be paid: we'll let you know at least 30 days in advance and you decide whether to carry on. No commission per redemption and no lock-in.",
         f'''
-<p class="lead"><strong>Mientras Klendar arranca, tener tu negocio en Klendar es gratis</strong> y no te pedimos tarjeta. Más adelante será de pago: te lo diremos con al menos 30 días de antelación, y lo que costará te lo contamos en persona, sin compromiso.</p>
+<p class="lead"><strong>Ahora, tener tu negocio en Klendar no cuesta nada.</strong> Más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues.</p>
 <p class="acciones" style="margin-top:18px"><a class="pill accent" href="mailto:info@klendar.app?subject={ASUNTO_ES}">Escríbenos</a> <a class="pill ghost" href="/para-negocios">Cómo funciona</a></p>
 <ul>
-  <li><strong>Sin tarjeta y sin sorpresas.</strong> No se cobra nada hasta que elijas cómo pagar; si entonces no te compensa, lo dejas.</li>
+  <li><strong>Sin sorpresas.</strong> No se cobra nada hasta que elijas cómo pagar; si entonces no te compensa, lo dejas.</li>
   <li><strong>Nunca cobramos por canje.</strong> Ni porcentaje ni euros por código: lo que cobras en tu local es tuyo entero.</li>
   <li><strong>Sin permanencia.</strong> Lo dejas cuando quieras, sin penalización.</li>
   <li><strong>Varios locales con un solo acceso.</strong> Cada local tiene su propia suscripción; publicar en varios a la vez va incluido.</li>
@@ -734,10 +735,10 @@ if not PRECIOS:
 <p class="note">Lo legal, en las <a href="/negocios">condiciones para negocios</a>.</p>
 ''',
         f'''
-<p class="lead"><strong>While Klendar is getting started, having your business on Klendar is free</strong> and we don't ask for a card. Later on it will be paid: we'll tell you at least 30 days in advance, and we'll explain what it will cost in person, with no obligation.</p>
+<p class="lead"><strong>Right now, having your business on Klendar costs nothing.</strong> Later on it will be paid: we'll let you know at least 30 days in advance and you decide whether to carry on.</p>
 <p class="acciones" style="margin-top:18px"><a class="pill accent" href="mailto:info@klendar.app?subject={ASUNTO_EN}">Email us</a> <a class="pill ghost" href="/en/for-business">How it works</a></p>
 <ul>
-  <li><strong>No card, no surprises.</strong> Nothing is charged until you choose how to pay; if it isn't worth it for you then, you leave.</li>
+  <li><strong>No surprises.</strong> Nothing is charged until you choose how to pay; if it isn't worth it for you then, you leave.</li>
   <li><strong>We never charge per redemption.</strong> No percentage, no euros per code: what you charge at your venue is yours.</li>
   <li><strong>No lock-in.</strong> Leave whenever you like, with no penalty.</li>
   <li><strong>Several venues, one login.</strong> Each venue has its own subscription; publishing to several at once is included.</li>
@@ -785,7 +786,7 @@ if __name__ == '__main__':
             ('en', 'en/' + en_slug, t_en, d_en, b_en),
         ):
             path = '/' + slug
-            # /precios sin precios: «Ahora, gratis» y lo demás en persona, sin indexar.
+            # /precios sin precios: «Ahora, gratis» y el aviso de 30 días, sin indexar.
             noindex = '<meta name="robots" content="noindex">' if es_slug == 'precios' and not PRECIOS else ''
             io.open(slug + '.html', 'w', encoding='utf-8', newline='\n').write(
                 doc_page(T[lang], path, title, desc, body,

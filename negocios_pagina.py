@@ -3,10 +3,13 @@
 # a la que llevan los QR del kit impreso, en los 8 idiomas de la web. La escribe
 # build_pages.py (`pagina(l)`); aquí solo los textos y el HTML.
 #
-# Mismas reglas que el kit (docs/kit de la app) y que la decisión de Iván del
-# 22-12-2026 sobre el precio: «Ahora, gratis» mientras Klendar arranca, sin
-# tarjeta; más adelante será de pago, avisando con al menos 30 días; lo que
-# costará, en persona. NUNCA una fecha, ni un precio, ni la cuota, ni el IVA, ni
+# Mismas reglas que el kit (docs/kit de la app). El precio se cuenta así (Iván,
+# 24-12-2026, como el flyer): «Ahora, nada. Más adelante será de pago: te
+# avisaremos al menos 30 días antes y tú decides si sigues»; no se cobra nada
+# hasta que el negocio elija cómo pagar. NO se dice «gratis mientras
+# arrancamos», ni «sin tarjeta», ni que lo que costará se cuenta en persona, ni
+# «te lo dejamos montado» (cada negocio se da de alta por su cuenta; la ayuda es
+# para quien la quiera). NUNCA una fecha, ni un precio, ni la cuota, ni el IVA, ni
 # «30 días de prueba». Sin prometer clientes ni cifras; «sin comisión por
 # canje» y «sin permanencia», sí. El coral, solo en el botón principal.
 #
@@ -33,8 +36,8 @@ CSS = '<link rel="stylesheet" href="/assets/negocios.css?v=20261222d">'
 
 IDIOMAS = ('es', 'en', 'ca', 'gl', 'eu', 'fr', 'de', 'it')
 
-# Por idioma: pestaña y descripción (head), y el cuerpo. En `preguntas`,
-# `{mail}` es el mailto con su asunto y su cuerpo. Las ideas por gremio, las
+# Por idioma: pestaña y descripción (head), y el cuerpo. En `preguntas`
+# se puede usar `{mail}` (el mailto con su asunto y su cuerpo). Las ideas por gremio, las
 # mismas que las postales del kit (GREMIOS en docs/kit/kit.py de la app).
 TEXTOS = {
   'es': dict(
@@ -44,9 +47,9 @@ TEXTOS = {
     h1='Clientes nuevos, eventos llenos y gente que vuelve.',
     lead='Publicas una oferta o un evento en un minuto y lo ve <strong>quien está cerca y busca qué hacer</strong>. Vienen, te enseñan su código y lo validas con tu móvil.',
     alta='Dar de alta mi negocio', llamar='Llamar',
-    nota='<strong>Ahora, gratis</strong> mientras arrancamos · Sin comisión por canje · Sin permanencia',
+    nota='<strong>Ahora, gratis</strong> · Sin comisión por canje · Sin permanencia',
     alt_portada='Una oferta en Klendar: «2x1 en pizza al corte» en Forno Nata, a 6 minutos andando, con su cuenta atrás, las plazas que quedan y el botón «Conseguir el código».',
-    cifras=[('Ahora, gratis', 'Mientras arrancamos, y sin tarjeta. Te avisamos al menos 30 días antes de que sea de pago.'),
+    cifras=[('Ahora, gratis', 'Más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues.'),
             ('0 € por canje', 'Nunca cobramos comisión. Lo que cobras es tuyo entero.'),
             ('Solo tu móvil', 'Sin datáfono, sin aparatos y sin tocar tu caja.')],
     como_h2='Así de fácil', como_sub='Desde la app o desde klendar.app/panel en el ordenador.',
@@ -96,10 +99,8 @@ TEXTOS = {
     preg_h2='Lo que nos preguntan',
     preguntas=[
         ('¿Cuánto cuesta?',
-         '<strong>Ahora, nada.</strong> Mientras Klendar arranca es gratis y no te pedimos tarjeta. Más adelante será de pago: '
-         'te lo diremos con al menos 30 días de antelación y no se cobra nada hasta que elijas cómo pagar. Si entonces no te '
-         'compensa, lo dejas: no hay permanencia. Lo que costará te lo contamos en persona, <a href="{mail}">sin compromiso</a>. '
-         'Y nunca cobramos comisión por canje.'),
+         '<strong>Ahora, nada.</strong> Más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues. '
+         'No se cobra nada hasta que elijas cómo pagar, no hay permanencia y nunca cobramos comisión por canje.'),
         ('¿Cuánto se tarda en empezar?',
          'El alta son unos 10 minutos y, si quieres, la hacemos juntos en tu local. La revisamos antes de hacerla '
          'pública, normalmente en 24–48 horas. Publicar una oferta, un minuto.'),
@@ -120,7 +121,7 @@ TEXTOS = {
          '<a href="/negocios">condiciones para negocios</a>.'),
     ],
     fin_h2='¿Te lo enseñamos en cinco minutos?',
-    fin_p='Nos pasamos por tu local o lo vemos por videollamada, y si te convence te lo dejamos montado.',
+    fin_p='Llámanos o escríbenos y lo vemos en tu local o por videollamada. También puedes darte de alta por tu cuenta en unos 10 minutos y, si prefieres que te ayudemos, lo hacemos juntos.',
     pie='¿Ya tienes cuenta? <a href="/panel">Entra en tu panel</a>. ¿Eres un ayuntamiento, una asociación o una ONG? <a href="/para-entidades">Para vosotros es gratis</a>.',
     asunto='Quiero que me enseñéis Klendar',
     cuerpo='Hola:\n\nMe gustaría que me enseñaseis Klendar.\n\nNegocio: \nCiudad: \nTeléfono: \nMejor hora para llamar: \n',
@@ -133,9 +134,9 @@ TEXTOS = {
     h1='New customers, full events and people who come back.',
     lead='You post an offer or an event in a minute and it’s seen by <strong>people nearby looking for something to do</strong>. They come in, show you their code and you validate it with your phone.',
     alta='Register my business', llamar='Call',
-    nota='<strong>Free for now</strong> while we get started · No commission per redemption · No lock-in',
+    nota='<strong>Free for now</strong> · No commission per redemption · No lock-in',
     alt_portada='An offer on Klendar: “2-for-1 pizza by the slice” at Forno Nata, a 6-minute walk away, with its countdown, the places left and the “Get the code” button.',
-    cifras=[('Free for now', 'While we get started, and no card needed. We’ll tell you at least 30 days before it becomes paid.'),
+    cifras=[('Free for now', 'Later on it will be paid: we’ll let you know at least 30 days in advance and you decide whether to carry on.'),
             ('€0 per redemption', 'We never charge commission. What you take is all yours.'),
             ('Just your phone', 'No card terminal, no devices and no changes to your till.')],
     como_h2='It’s this easy', como_sub='From the app, or from klendar.app/panel on a computer.',
@@ -185,10 +186,8 @@ TEXTOS = {
     preg_h2='What people ask us',
     preguntas=[
         ('How much does it cost?',
-         '<strong>Right now, nothing.</strong> While Klendar is getting started it’s free and we don’t ask for a card. Later on it will be paid: '
-         'we’ll tell you at least 30 days in advance and nothing is charged until you choose how to pay. If it isn’t worth it for you then, '
-         'you leave: there’s no lock-in. We’ll tell you what it will cost in person, <a href="{mail}">with no obligation</a>. '
-         'And we never charge commission per redemption.'),
+         '<strong>Right now, nothing.</strong> Later on it will be paid: we’ll let you know at least 30 days in advance and you decide whether to carry on. '
+         'Nothing is charged until you choose how to pay, there’s no lock-in and we never charge commission per redemption.'),
         ('How long does it take to get started?',
          'Signing up takes about 10 minutes and, if you like, we’ll do it together at your place. We review it before it goes public, '
          'usually within 24–48 hours. Posting an offer: one minute.'),
@@ -209,7 +208,7 @@ TEXTOS = {
          '<a href="/negocios">business terms</a>.'),
     ],
     fin_h2='Shall we show you in five minutes?',
-    fin_p='We’ll drop by your place or show you on a video call, and if you like it we’ll leave it all set up for you.',
+    fin_p='Call or message us and we’ll show you at your place or on a video call. You can also sign up on your own in about 10 minutes and, if you’d rather have some help, we’ll do it together.',
     pie='Already have an account? <a href="/panel">Go to your dashboard</a>. Are you a council, an association or an NGO? <a href="/para-entidades">For you it’s free</a>.',
     asunto='I’d like you to show me Klendar',
     cuerpo='Hello,\n\nI’d like you to show me Klendar.\n\nBusiness: \nCity: \nPhone: \nBest time to call: \n',
@@ -222,9 +221,9 @@ TEXTOS = {
     h1='Clients nous, esdeveniments plens i gent que torna.',
     lead='Publiques una oferta o un esdeveniment en un minut i ho veu <strong>qui és a prop i busca què fer</strong>. Vénen, t’ensenyen el seu codi i el valides amb el mòbil.',
     alta='Donar d’alta el meu negoci', llamar='Trucar',
-    nota='<strong>Ara, gratis</strong> mentre arrenquem · Sense comissió per bescanvi · Sense permanència',
+    nota='<strong>Ara, gratis</strong> · Sense comissió per bescanvi · Sense permanència',
     alt_portada='Una oferta a Klendar: «2x1 en pizza al tall» a Forno Nata, a 6 minuts a peu, amb el compte enrere, les places que queden i el botó «Aconsegueix el codi».',
-    cifras=[('Ara, gratis', 'Mentre arrenquem, i sense targeta. T’avisem com a mínim 30 dies abans que sigui de pagament.'),
+    cifras=[('Ara, gratis', 'Més endavant serà de pagament: t’avisarem almenys 30 dies abans i tu decideixes si continues.'),
             ('0 € per bescanvi', 'Mai no cobrem comissió. El que cobres és tot teu.'),
             ('Només el teu mòbil', 'Sense datàfon, sense aparells i sense tocar la teva caixa.')],
     como_h2='Així de fàcil', como_sub='Des de l’app o des de klendar.app/panel a l’ordinador.',
@@ -274,10 +273,8 @@ TEXTOS = {
     preg_h2='El que ens pregunten',
     preguntas=[
         ('Quant costa?',
-         '<strong>Ara, res.</strong> Mentre Klendar arrenca és gratis i no et demanem targeta. Més endavant serà de pagament: '
-         't’ho direm amb almenys 30 dies d’antelació i no es cobra res fins que triïs com pagar. Si llavors no et compensa, '
-         'ho deixes: no hi ha permanència. El que costarà t’ho expliquem en persona, <a href="{mail}">sense compromís</a>. '
-         'I mai no cobrem comissió per bescanvi.'),
+         '<strong>Ara, res.</strong> Més endavant serà de pagament: t’avisarem almenys 30 dies abans i tu decideixes si continues. '
+         'No es cobra res fins que triïs com pagar, no hi ha permanència i mai no cobrem comissió per bescanvi.'),
         ('Quant es triga a començar?',
          'L’alta són uns 10 minuts i, si vols, la fem junts al teu local. La revisem abans de fer-la pública, '
          'normalment en 24–48 hores. Publicar una oferta, un minut.'),
@@ -298,7 +295,7 @@ TEXTOS = {
          '<a href="/negocios">condicions per a negocis</a>.'),
     ],
     fin_h2='T’ho ensenyem en cinc minuts?',
-    fin_p='Passem pel teu local o ho mirem per videotrucada, i si et convenç t’ho deixem muntat.',
+    fin_p='Truca’ns o escriu-nos i ho mirem al teu local o per videotrucada. També pots donar-te d’alta pel teu compte en uns 10 minuts i, si prefereixes que t’ajudem, ho fem junts.',
     pie='Ja tens compte? <a href="/panel">Entra al teu tauler</a>. Ets un ajuntament, una associació o una ONG? <a href="/para-entidades">Per a vosaltres és gratis</a>.',
     asunto='Vull que m’ensenyeu Klendar',
     cuerpo='Hola:\n\nM’agradaria que m’ensenyéssiu Klendar.\n\nNegoci: \nCiutat: \nTelèfon: \nMillor hora per trucar: \n',
@@ -311,9 +308,9 @@ TEXTOS = {
     h1='Clientes novos, eventos cheos e xente que volve.',
     lead='Publicas unha oferta ou un evento nun minuto e veo <strong>quen está preto e busca que facer</strong>. Veñen, amósanche o seu código e valídalo co teu móbil.',
     alta='Dar de alta o meu negocio', llamar='Chamar',
-    nota='<strong>Agora, de balde</strong> mentres arrincamos · Sen comisión por canxe · Sen permanencia',
+    nota='<strong>Agora, de balde</strong> · Sen comisión por canxe · Sen permanencia',
     alt_portada='Unha oferta en Klendar: «2x1 en pizza ao corte» en Forno Nata, a 6 minutos a pé, coa súa conta atrás, as prazas que quedan e o botón «Conseguir o código».',
-    cifras=[('Agora, de balde', 'Mentres arrincamos, e sen tarxeta. Avisámoste polo menos 30 días antes de que sexa de pago.'),
+    cifras=[('Agora, de balde', 'Máis adiante será de pago: avisarémoste polo menos 30 días antes e ti decides se segues.'),
             ('0 € por canxe', 'Nunca cobramos comisión. O que cobras é todo teu.'),
             ('Só o teu móbil', 'Sen datáfono, sen aparellos e sen tocar a túa caixa.')],
     como_h2='Así de doado', como_sub='Desde a app ou desde klendar.app/panel no ordenador.',
@@ -363,10 +360,8 @@ TEXTOS = {
     preg_h2='O que nos preguntan',
     preguntas=[
         ('Canto custa?',
-         '<strong>Agora, nada.</strong> Mentres Klendar arrinca é de balde e non che pedimos tarxeta. Máis adiante será de pago: '
-         'dirémoscho con polo menos 30 días de antelación e non se cobra nada ata que escollas como pagar. Se entón non che '
-         'compensa, déixalo: non hai permanencia. O que custará contámoscho en persoa, <a href="{mail}">sen compromiso</a>. '
-         'E nunca cobramos comisión por canxe.'),
+         '<strong>Agora, nada.</strong> Máis adiante será de pago: avisarémoste polo menos 30 días antes e ti decides se segues. '
+         'Non se cobra nada ata que escollas como pagar, non hai permanencia e nunca cobramos comisión por canxe.'),
         ('Canto se tarda en comezar?',
          'A alta son uns 10 minutos e, se queres, facémola xuntos no teu local. Revisámola antes de facela pública, '
          'normalmente en 24–48 horas. Publicar unha oferta, un minuto.'),
@@ -387,7 +382,7 @@ TEXTOS = {
          '<a href="/negocios">condicións para negocios</a>.'),
     ],
     fin_h2='Ensinámoscho en cinco minutos?',
-    fin_p='Pasamos polo teu local ou mirámolo por videochamada, e se te convence deixámoscho montado.',
+    fin_p='Chámanos ou escríbenos e mirámolo no teu local ou por videochamada. Tamén podes darte de alta pola túa conta nuns 10 minutos e, se prefires que te axudemos, facémolo xuntos.',
     pie='Xa tes conta? <a href="/panel">Entra no teu panel</a>. Es un concello, unha asociación ou unha ONG? <a href="/para-entidades">Para vós é de balde</a>.',
     asunto='Quero que me ensinedes Klendar',
     cuerpo='Ola:\n\nGustaríame que me ensinásedes Klendar.\n\nNegocio: \nCidade: \nTeléfono: \nMellor hora para chamar: \n',
@@ -400,9 +395,9 @@ TEXTOS = {
     h1='Bezero berriak, ekitaldi beteak eta itzultzen den jendea.',
     lead='Eskaintza edo ekitaldi bat minutu batean argitaratzen duzu, eta <strong>inguruan zer egin bilatzen ari denak</strong> ikusten du. Etortzen dira, beren kodea erakusten dizute eta zure mugikorrarekin baliozkotzen duzu.',
     alta='Eman alta nire negozioari', llamar='Deitu',
-    nota='<strong>Orain, doan</strong> abian jartzen ari garen bitartean · Trukeko komisiorik gabe · Iraupen-konpromisorik gabe',
+    nota='<strong>Orain, doan</strong> · Trukeko komisiorik gabe · Iraupen-konpromisorik gabe',
     alt_portada='Eskaintza bat Klendarren: «2x1 pizza zatitan» Forno Natan, oinez 6 minutura, atzerako kontaketarekin, geratzen diren plazekin eta «Lortu kodea» botoiarekin.',
-    cifras=[('Orain, doan', 'Abian jartzen ari garen bitartean, eta txartelik gabe. Ordainpekoa izan baino gutxienez 30 egun lehenago abisatuko dizugu.'),
+    cifras=[('Orain, doan', 'Aurrerago ordainpekoa izango da: gutxienez 30 egun lehenago abisatuko dizugu, eta zuk erabakiko duzu jarraitu ala ez.'),
             ('0 € trukeko', 'Ez dugu inoiz komisiorik kobratzen. Kobratzen duzuna osorik da zurea.'),
             ('Zure mugikorra soilik', 'Datafonorik gabe, gailurik gabe eta zure kutxa ukitu gabe.')],
     como_h2='Hain erraza', como_sub='Aplikaziotik edo ordenagailuan klendar.app/panel helbidetik.',
@@ -452,10 +447,8 @@ TEXTOS = {
     preg_h2='Galdetzen digutena',
     preguntas=[
         ('Zenbat balio du?',
-         '<strong>Orain, ezer ez.</strong> Klendar abian jartzen ari den bitartean doan da, eta ez dizugu txartelik eskatzen. '
-         'Aurrerago ordainpekoa izango da: gutxienez 30 egun lehenago esango dizugu, eta ez da ezer kobratzen nola ordaindu '
-         'aukeratu arte. Orduan merezi ez badizu, utzi egiten duzu: ez dago iraupen-konpromisorik. Zenbat balioko duen aurrez '
-         'aurre azalduko dizugu, <a href="{mail}">konpromisorik gabe</a>. Eta ez dugu inoiz trukeko komisiorik kobratzen.'),
+         '<strong>Orain, ezer ez.</strong> Aurrerago ordainpekoa izango da: gutxienez 30 egun lehenago abisatuko dizugu, eta zuk erabakiko duzu jarraitu ala ez. '
+         'Ez da ezer kobratzen nola ordaindu aukeratu arte, ez dago iraupen-konpromisorik eta ez dugu inoiz trukeko komisiorik kobratzen.'),
         ('Zenbat denbora behar da hasteko?',
          'Alta ematea 10 minutu ingurukoa da eta, nahi baduzu, elkarrekin egingo dugu zure lokalean. Publiko egin aurretik '
          'berrikusten dugu, normalean 24–48 ordutan. Eskaintza bat argitaratzea, minutu bat.'),
@@ -476,7 +469,7 @@ TEXTOS = {
          '<a href="/negocios">negozioentzako baldintzak</a>.'),
     ],
     fin_h2='Bost minututan erakutsiko dizugu?',
-    fin_p='Zure lokaletik pasatuko gara edo bideodei bidez ikusiko dugu, eta konbentzitzen bazaitu, prest utziko dizugu.',
+    fin_p='Deitu edo idatzi iezaguzu, eta zure lokalean edo bideodei bidez ikusiko dugu. Zure kontura ere eman dezakezu alta, 10 minutu inguruan, eta laguntza nahiago baduzu, elkarrekin egingo dugu.',
     pie='Kontua baduzu jada? <a href="/panel">Sartu zure panelera</a>. Udala, elkartea edo GKE bat zara? <a href="/para-entidades">Zuentzat doan da</a>.',
     asunto='Klendar erakustea nahi nuke',
     cuerpo='Kaixo:\n\nKlendar erakustea gustatuko litzaidake.\n\nNegozioa: \nHiria: \nTelefonoa: \nDeitzeko ordu onena: \n',
@@ -489,9 +482,9 @@ TEXTOS = {
     h1='De nouveaux clients, des événements complets et des gens qui reviennent.',
     lead='Tu publies une offre ou un événement en une minute et <strong>ceux qui sont à côté et cherchent quoi faire</strong> le voient. Ils viennent, te montrent leur code et tu le valides avec ton téléphone.',
     alta='Inscrire mon commerce', llamar='Appeler',
-    nota='<strong>Gratuit pour l’instant</strong>, le temps du lancement · Sans commission par utilisation · Sans engagement',
+    nota='<strong>Gratuit pour l’instant</strong> · Sans commission par utilisation · Sans engagement',
     alt_portada='Une offre dans Klendar : « 2 pour 1 sur la pizza à la part » chez Forno Nata, à 6 minutes à pied, avec son compte à rebours, les places restantes et le bouton « Obtenir le code ».',
-    cifras=[('Gratuit pour l’instant', 'Le temps du lancement, et sans carte bancaire. On te prévient au moins 30 jours avant que ça devienne payant.'),
+    cifras=[('Gratuit pour l’instant', 'Plus tard, ce sera payant : on te préviendra au moins 30 jours avant et c’est toi qui décideras si tu continues.'),
             ('0 € par utilisation', 'Jamais de commission. Ce que tu encaisses est entièrement à toi.'),
             ('Juste ton téléphone', 'Sans TPE, sans appareil et sans toucher à ta caisse.')],
     como_h2='Aussi simple que ça', como_sub='Depuis l’app, ou depuis klendar.app/panel sur ordinateur.',
@@ -541,10 +534,8 @@ TEXTOS = {
     preg_h2='Ce qu’on nous demande',
     preguntas=[
         ('Combien ça coûte ?',
-         '<strong>Pour l’instant, rien.</strong> Le temps que Klendar se lance, c’est gratuit et on ne te demande pas de carte bancaire. '
-         'Plus tard, ce sera payant : on te le dira au moins 30 jours à l’avance et rien n’est facturé tant que tu n’as pas choisi '
-         'comment payer. Si ça ne vaut plus le coup pour toi, tu arrêtes : il n’y a pas d’engagement. Ce que ça coûtera, on te '
-         'l’explique en personne, <a href="{mail}">sans obligation</a>. Et on ne prend jamais de commission par utilisation.'),
+         '<strong>Pour l’instant, rien.</strong> Plus tard, ce sera payant : on te préviendra au moins 30 jours avant et c’est toi qui décideras si tu continues. '
+         'Rien n’est facturé tant que tu n’as pas choisi comment payer, il n’y a pas d’engagement et on ne prend jamais de commission par utilisation.'),
         ('Combien de temps pour démarrer ?',
          'L’inscription prend environ 10 minutes et, si tu veux, on la fait ensemble dans ton établissement. On la vérifie avant de la '
          'rendre publique, en général sous 24 à 48 heures. Publier une offre : une minute.'),
@@ -565,7 +556,7 @@ TEXTOS = {
          'juridique est dans les <a href="/negocios">conditions pour les commerces</a>.'),
     ],
     fin_h2='On te montre ça en cinq minutes ?',
-    fin_p='On passe dans ton établissement ou on regarde ensemble en visio, et si ça te plaît, on te laisse tout configuré.',
+    fin_p='Appelle-nous ou écris-nous, et on te montre ça dans ton établissement ou en visio. Tu peux aussi t’inscrire par toi-même en 10 minutes environ et, si tu préfères qu’on t’aide, on le fait ensemble.',
     pie='Tu as déjà un compte ? <a href="/panel">Accède à ton espace pro</a>. Tu es une mairie, une association ou une ONG ? <a href="/para-entidades">Pour vous, c’est gratuit</a>.',
     asunto='J’aimerais que vous me montriez Klendar',
     cuerpo='Bonjour,\n\nJ’aimerais que vous me montriez Klendar.\n\nCommerce : \nVille : \nTéléphone : \nMeilleure heure pour m’appeler : \n',
@@ -578,9 +569,9 @@ TEXTOS = {
     h1='Neue Kundschaft, volle Events und Leute, die wiederkommen.',
     lead='Du veröffentlichst in einer Minute ein Angebot oder ein Event, und es sehen <strong>Leute in der Nähe, die etwas unternehmen wollen</strong>. Sie kommen vorbei, zeigen dir ihren Code, und du prüfst ihn mit deinem Handy.',
     alta='Mein Geschäft anmelden', llamar='Anrufen',
-    nota='<strong>Jetzt kostenlos</strong>, solange wir starten · Ohne Provision pro Einlösung · Ohne Mindestlaufzeit',
+    nota='<strong>Jetzt kostenlos</strong> · Ohne Provision pro Einlösung · Ohne Mindestlaufzeit',
     alt_portada='Ein Angebot in Klendar: „2 für 1 auf Pizza am Stück“ bei Forno Nata, 6 Minuten zu Fuß, mit Countdown, den freien Plätzen und dem Button „Code holen“.',
-    cifras=[('Jetzt kostenlos', 'Solange wir starten, und ohne Karte. Bevor es etwas kostet, sagen wir dir mindestens 30 Tage vorher Bescheid.'),
+    cifras=[('Jetzt kostenlos', 'Später wird es kostenpflichtig: Wir sagen dir mindestens 30 Tage vorher Bescheid, und du entscheidest, ob du weitermachst.'),
             ('0 € pro Einlösung', 'Wir nehmen nie Provision. Was du kassierst, gehört ganz dir.'),
             ('Nur dein Handy', 'Ohne Kartenterminal, ohne Geräte und ohne Eingriff in deine Kasse.')],
     como_h2='So einfach geht’s', como_sub='In der App oder am Computer unter klendar.app/panel.',
@@ -630,10 +621,8 @@ TEXTOS = {
     preg_h2='Was man uns fragt',
     preguntas=[
         ('Was kostet es?',
-         '<strong>Im Moment nichts.</strong> Solange Klendar startet, ist es kostenlos, und wir fragen nicht nach einer Karte. '
-         'Später wird es kostenpflichtig: Wir sagen es dir mindestens 30 Tage vorher, und es wird nichts berechnet, bis du eine '
-         'Zahlungsart wählst. Lohnt es sich dann für dich nicht, hörst du auf: keine Mindestlaufzeit. Was es kosten wird, erklären '
-         'wir dir persönlich, <a href="{mail}">unverbindlich</a>. Und wir nehmen nie Provision pro Einlösung.'),
+         '<strong>Im Moment nichts.</strong> Später wird es kostenpflichtig: Wir sagen dir mindestens 30 Tage vorher Bescheid, und du entscheidest, ob du weitermachst. '
+         'Es wird nichts berechnet, bis du eine Zahlungsart wählst, es gibt keine Mindestlaufzeit, und wir nehmen nie Provision pro Einlösung.'),
         ('Wie lange dauert der Start?',
          'Die Anmeldung dauert etwa 10 Minuten, und wenn du willst, machen wir sie gemeinsam bei dir vor Ort. Wir prüfen sie, bevor '
          'sie öffentlich wird, meist innerhalb von 24–48 Stunden. Ein Angebot veröffentlichen: eine Minute.'),
@@ -654,7 +643,7 @@ TEXTOS = {
          '<a href="/negocios">Bedingungen für Geschäfte</a>.'),
     ],
     fin_h2='Sollen wir es dir in fünf Minuten zeigen?',
-    fin_p='Wir kommen bei dir vorbei oder zeigen es dir per Videoanruf, und wenn es dich überzeugt, richten wir alles für dich ein.',
+    fin_p='Ruf uns an oder schreib uns, und wir zeigen es dir bei dir vor Ort oder per Videoanruf. Du kannst dich auch selbst in etwa 10 Minuten anmelden, und wenn du lieber Hilfe möchtest, machen wir es gemeinsam.',
     pie='Du hast schon ein Konto? <a href="/panel">Zu deinem Dashboard</a>. Du bist eine Gemeinde, ein Verein oder eine NGO? <a href="/para-entidades">Für euch ist es kostenlos</a>.',
     asunto='Bitte zeigt mir Klendar',
     cuerpo='Hallo,\n\nich würde mir Klendar gern zeigen lassen.\n\nGeschäft: \nStadt: \nTelefon: \nBeste Zeit für einen Anruf: \n',
@@ -667,9 +656,9 @@ TEXTOS = {
     h1='Clienti nuovi, eventi pieni e gente che torna.',
     lead='Pubblichi un’offerta o un evento in un minuto e lo vede <strong>chi è nei dintorni e cerca cosa fare</strong>. Arrivano, ti mostrano il loro codice e lo convalidi con il telefono.',
     alta='Registra la mia attività', llamar='Chiama',
-    nota='<strong>Ora, gratis</strong> mentre partiamo · Senza commissioni per riscatto · Senza vincoli',
+    nota='<strong>Ora, gratis</strong> · Senza commissioni per riscatto · Senza vincoli',
     alt_portada='Un’offerta su Klendar: «2x1 sulla pizza al taglio» da Forno Nata, a 6 minuti a piedi, con il conto alla rovescia, i posti rimasti e il pulsante «Ottieni il codice».',
-    cifras=[('Ora, gratis', 'Mentre partiamo, e senza carta. Ti avvisiamo almeno 30 giorni prima che diventi a pagamento.'),
+    cifras=[('Ora, gratis', 'Più avanti sarà a pagamento: ti avviseremo almeno 30 giorni prima e deciderai tu se continuare.'),
             ('0 € per riscatto', 'Non prendiamo mai commissioni. Quello che incassi è tutto tuo.'),
             ('Solo il tuo telefono', 'Senza POS, senza apparecchi e senza toccare la tua cassa.')],
     como_h2='Facile così', como_sub='Dall’app o da klendar.app/panel sul computer.',
@@ -719,10 +708,8 @@ TEXTOS = {
     preg_h2='Quello che ci chiedono',
     preguntas=[
         ('Quanto costa?',
-         '<strong>Per ora, niente.</strong> Mentre Klendar parte è gratis e non ti chiediamo la carta. Più avanti sarà a pagamento: '
-         'te lo diremo con almeno 30 giorni di anticipo e non si paga nulla finché non scegli come pagare. Se allora non ti conviene, '
-         'lasci: non ci sono vincoli. Quanto costerà te lo spieghiamo di persona, <a href="{mail}">senza impegno</a>. '
-         'E non prendiamo mai commissioni per riscatto.'),
+         '<strong>Per ora, niente.</strong> Più avanti sarà a pagamento: ti avviseremo almeno 30 giorni prima e deciderai tu se continuare. '
+         'Non si paga nulla finché non scegli come pagare, non ci sono vincoli e non prendiamo mai commissioni per riscatto.'),
         ('Quanto ci vuole per iniziare?',
          'La registrazione richiede circa 10 minuti e, se vuoi, la facciamo insieme nel tuo locale. La controlliamo prima di renderla '
          'pubblica, di solito in 24–48 ore. Pubblicare un’offerta, un minuto.'),
@@ -743,7 +730,7 @@ TEXTOS = {
          '<a href="/negocios">condizioni per le attività</a>.'),
     ],
     fin_h2='Te lo mostriamo in cinque minuti?',
-    fin_p='Passiamo dal tuo locale o lo vediamo in videochiamata, e se ti convince te lo lasciamo già pronto.',
+    fin_p='Chiamaci o scrivici e lo vediamo nel tuo locale o in videochiamata. Puoi anche registrarti per conto tuo in circa 10 minuti e, se preferisci una mano, lo facciamo insieme.',
     pie='Hai già un account? <a href="/panel">Entra nel tuo pannello</a>. Sei un comune, un’associazione o una ONG? <a href="/para-entidades">Per voi è gratis</a>.',
     asunto='Vorrei che mi mostraste Klendar',
     cuerpo='Ciao,\n\nmi piacerebbe che mi mostraste Klendar.\n\nAttività: \nCittà: \nTelefono: \nOrario migliore per chiamare: \n',

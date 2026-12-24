@@ -23,9 +23,9 @@
   "cuanto-cuesta": {
    "q": "Quanto costa usare Klendar?",
    "a": "Per chi cerca piani, niente. Per le attività c’è un solo piano, dopo 30 giorni di prova gratuita; i dettagli sono nella pagina dei <a href=\"/en/pricing\">prezzi</a>.",
-   "a_sin_precios": "Per chi cerca piani, niente. Se hai un’attività, per ora nemmeno: mentre Klendar parte è gratis e senza carta. Più avanti sarà a pagamento, con almeno 30 giorni di preavviso, e quanto costerà te lo spieghiamo di persona: scrivici a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>.",
+   "a_sin_precios": "Per chi cerca piani, niente. Se hai un’attività, per ora nemmeno; più avanti sarà a pagamento: ti avviseremo almeno 30 giorni prima e deciderai tu se continuare.",
    "a_app": "Per chi cerca piani, niente: Klendar è gratis. Quello che riscatti o prenoti, se costa qualcosa, si paga nel locale.",
-   "v": "ecfd47f81c"
+   "v": "7b442468d0"
   },
   "cuenta-para-mirar": {
    "q": "Serve un account per guardare?",
@@ -219,9 +219,9 @@
   },
   "precio-negocio": {
    "q": "Quanto mi costa?",
-   "a": "Lo <strong>provi gratis</strong>: 30 giorni con tutto incluso dalla registrazione, senza carta. Poi, un solo piano con tutto incluso: 19,90 € + IVA al mese per locale (24,08 € IVA inclusa), senza limiti, senza vincoli e senza commissioni sui riscatti. <a href=\"/en/pricing\">Vedi i prezzi</a>.",
-   "a_sin_precios": "<strong>Per ora, niente.</strong> Mentre Klendar parte è gratis e non ti chiediamo la carta. Più avanti sarà a pagamento: te lo diremo con almeno 30 giorni di anticipo e non si paga nulla finché non scegli come pagare. Quanto costerà te lo spieghiamo di persona, senza impegno: scrivici a <a href=\"mailto:info@klendar.app\">info@klendar.app</a>. Senza vincoli e <strong>senza commissioni sui riscatti</strong>.",
-   "v": "64c64883c5"
+   "a": "Lo <strong>provi gratis</strong>: 30 giorni con tutto incluso dalla registrazione. Poi, un solo piano con tutto incluso: 19,90 € + IVA al mese per locale (24,08 € IVA inclusa), senza limiti, senza vincoli e senza commissioni sui riscatti. <a href=\"/en/pricing\">Vedi i prezzi</a>.",
+   "a_sin_precios": "<strong>Per ora, niente.</strong> Più avanti sarà a pagamento: ti avviseremo almeno 30 giorni prima e deciderai tu se continuare. Non si paga nulla finché non scegli come pagare. Senza vincoli e <strong>senza commissioni sui riscatti</strong>.",
+   "v": "9dc0ff16e1"
   },
   "comision": {
    "q": "Klendar prende una commissione su ciò che vendo?",
