@@ -16,6 +16,7 @@
 //   9. «Activar» no sale en un borrador que ya ha terminado.
 //  10. «Primeros pasos»: un borrador no es «ya has publicado» (`publicadas`).
 //  11. Los textos nuevos, en los 6 idiomas del panel además de es/en.
+//  12. El resumen de «Quién actúa» dice los nombres (decía «undefined +1»).
 //
 //   node tools/publicar_check.mjs
 import { readFileSync } from 'node:fs';
@@ -64,6 +65,18 @@ const limpia = new Function('PLANTILLAS', 'colorSeguro',
 const est = limpia({ template: 'glass', badge: 'daily_menu', meal: 'lunch' });
 ok('7. el «Menú del día» se lee', est.daily_menu === true && est.meal === 'lunch');
 ok('7. y se vuelve a guardar en una flash', tiene("estilo.daily_menu && kind === 'flash_offer' ? { badge: 'daily_menu', ...(estilo.meal ? { meal: estilo.meal } : {}) }"));
+
+// 12: el trozo del resumen, con dos artistas, uno y ninguno.
+{
+  const pide = panel.match(/arts = flash \? \[\] : (artistas\.\w+\(\));/)?.[1];
+  const pinta = panel.match(/\.\.\.\((arts\.length \? \[[^\n]*)\),\n/)?.[1];
+  const resumen = pide && pinta ? new Function('elegidos', `
+    const artistas = { lista: () => elegidos.map((a) => a.id || \`+\${a.name}\`), nombres: () => elegidos.map((a) => a.name) };
+    const arts = ${pide}; return (${pinta})[0];`) : () => 'no encontrado';
+  ok('12. artistas: «DJ Nano +1», «DJ Nano» y nada', resumen([{ id: 'x1', name: 'DJ Nano' }, { id: null, name: 'Lola' }]) === 'DJ Nano +1'
+    && resumen([{ id: 'x1', name: 'DJ Nano' }]) === 'DJ Nano' && resumen([]) === undefined);
+  ok('12. y se pone al día al añadir o quitar uno', tiene('quienActuaEngancha(v, artistasIni, () => resumenes());'));
+}
 
 // 8
 ok('8. publicar algo ya terminado: no', tiene("if (publicar && !alas && acaba && new Date(acaba) <= new Date()) {")

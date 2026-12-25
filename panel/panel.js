@@ -4966,7 +4966,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
   $$('[name=no_code]', v).forEach((r) => r.addEventListener('change', () => { syncKind(); resumenes(); pintaPrevia(); }));
   rrppFormularioEngancha(v);
   // «Quién actúa» (panel/artistas.js): chips, buscador y «Añadir … como nuevo».
-  const artistas = quienActuaEngancha(v, artistasIni);
+  const artistas = quienActuaEngancha(v, artistasIni, () => resumenes());
   // «Añadir a «<Guía>»» (guías de temporada, panel/guias.js), como la app.
   const guias = guiasEngancha(v, id, () => ({ kind, audiencia: val('audience') || 'all' }));
 
@@ -5357,7 +5357,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     const set = val('setting');
     // «Quién actúa» (eventos): el primero y cuántos más, como la app.
     let arts = [];
-    try { arts = flash ? [] : artistas.lista(); } catch { /* aún no está */ }
+    try { arts = flash ? [] : artistas.nombres(); } catch { /* aún no está */ }
     const mayus = (x) => (x ? x.charAt(0).toUpperCase() + x.slice(1) : x);
     const desc = String(campo('description').value || '').trim().replace(/\s+/g, ' ');
     $('#bDescRes', v).innerHTML = t(desc ? (desc.length <= 48 ? desc : `${desc.slice(0, 47)}…`) : I18N.t('Añadir'));
@@ -5367,7 +5367,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
         ...(campo('first_visit')?.checked && aud !== 'promoters' ? [bi('Primera visita', 'First visit')] : [])].join(' · '));
     }
     $('#bActuaRes', v).innerHTML = t([
-      ...(arts.length ? [arts.length > 1 ? `${arts[0].name} +${arts.length - 1}` : arts[0].name] : []),
+      ...(arts.length ? [arts.length > 1 ? `${arts[0]} +${arts.length - 1}` : arts[0]] : []),
       ...(!flash && String(campo('listen_url').value || '').trim() ? [bi('para escuchar antes', 'listen first')] : []),
     ].join(' · ') || I18N.t('Añadir artistas'));
     const mas = [

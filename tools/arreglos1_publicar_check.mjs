@@ -34,7 +34,8 @@ ok('1. un fin antes del inicio pasa al día siguiente y se dice', /d\.setUTCDate
 // 2
 ok('2. lee la moderación al publicar', /async function textoRevisionOferta\(id\)/.test(panel)
   && /select\('moderation_status, moderation_flags'\)\.eq\('id', id\)/.test(panel));
-ok('2. y lo dice en vez de «Publicada»', /if \(revision\) toast\(revision\);\s+else if \(!alas && data\.status === 'active' && !enVivo\) hechoBreve\('Publicada'\);/.test(panel));
+ok('2. y lo dice en vez de «Publicada»', /if \(revision\) toast\(revision\);\s+else if \(conDialogo\) \{[^\n]*\}\s+else if \(!alas && data\.status === 'active' && !enVivo\) hechoBreve\('Publicada'\);/.test(panel)
+  && /const conDialogo = [^;\n]*&& !revision && /.test(panel)); // el cuadro «Publicada» (C85), nunca en revisión
 
 // 3
 ok('3. el periodo de las cifras', (panel.match(/<h3 style="margin:6px 0 0">\$\{esc\(periodoCifras\(d, dia\)\)\}<\/h3>/g) || []).length === 2
