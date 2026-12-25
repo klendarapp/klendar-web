@@ -118,7 +118,7 @@ ok(KZ.diaNocheFin(madrid('2026-12-12T09:00'), M) === '2026-12-12', 'diaNocheFin:
   ok(f.diaNoche(madrid('2026-12-12T01:00')) === '2026-12-11', 'Planes: la 1:00 del sábado, el viernes');
   ok(f.diaNoche(madrid('2026-12-12T00:00')) === '2026-12-12', 'Planes: las 00:00 justas, su día');
   ok(f.diaNocheFin(madrid('2026-12-13T00:00')) === '2026-12-12', 'Planes: hasta las 00:00, no cuenta el día siguiente');
-  ok(/const hoy = diaNoche\(/.test(src) && /pon\(diaNoche\(o\.event_at\), 'ev'/.test(src), 'Planes: «Hoy» y los eventos con diaNoche');
+  ok(/const hoy = (diaNoche|hoyNoche)\(/.test(src) && /pon(Guardado)?\(diaNoche\(o\.event_at(, tz)?\), 'ev'/.test(src), 'Planes: «Hoy» y los eventos con diaNoche');
 }
 
 console.log(fallos ? `\n${fallos} FALLO(S)` : '\nTodo bien');
