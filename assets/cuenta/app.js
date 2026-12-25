@@ -2593,7 +2593,8 @@ const mesMas = (ym, n) => { const [y, m] = ym.split('-').map(Number); const d = 
 // que estás (con la plaza que se te guarda; `my_waitlists`, sin la migración
 // 20261298400000 no sale ninguna) y los grupos aceptados de hoy en adelante.
 function planesExtras(encargos, esperas, grupos) {
-  const hoy = diaLocal(new Date());
+  // De madrugada, lo de esta noche aún es de hoy (hasta las 6:00).
+  const hoy = diaNoche(new Date(Date.now() - 1));
   return {
     encargos: (Array.isArray(encargos) ? encargos : []).filter((x) => encargoVivo(x))
       .sort((a, b) => String(a.pickup_day).localeCompare(String(b.pickup_day))),
@@ -2636,24 +2637,37 @@ function planesCalendario({ saved, reds, zona, params, extras = planesExtras() }
   const mes = [pedidoMes || pedidoDia.slice(0, 7) || hoyMes].map((m) => (m < min ? min : m > max ? max : m))[0];
   const dia = pedidoDia && pedidoDia.startsWith(mes) ? pedidoDia : hoy.startsWith(mes) ? hoy : `${mes}-01`;
   const porDia = new Map();
-  const pon = (d, tipo, html) => { if (!porDia.has(d)) porDia.set(d, { ev: 0, fl: 0, filas: [] }); const x = porDia.get(d); x[tipo] += 1; if (html) x.filas.push(html); };
+  const pon = (d, tipo, html, codigoDe) => {
+    if (!porDia.has(d)) porDia.set(d, { ev: 0, fl: 0, filas: [], codigos: new Set() });
+    const x = porDia.get(d);
+    x[tipo] += 1;
+    if (html) x.filas.push(html);
+    if (codigoDe) x.codigos.add(codigoDe);
+  };
+  // Lo guardado que ese día ya sale con su código, vivo o usado: una sola vez
+  // (como la app). Si es un evento, con el punto de «Eventos».
+  const ponGuardado = (d, tipo, o) => {
+    const x = porDia.get(d);
+    if (!x?.codigos.has(o.id)) { pon(d, tipo, tarjeta(o, zona(o))); return; }
+    if (tipo === 'ev') { x.codigos.delete(o.id); x.ev += 1; x.fl -= 1; }
+  };
   for (const r of reds.filter((x) => x.status === 'validated')) {
-    pon(diaNoche(r.validated_at || r.created_at), 'fl', filaCanje(r, zona(r)));
+    pon(diaNoche(r.validated_at || r.created_at), 'fl', filaCanje(r, zona(r)), r.offer_id);
   }
   // Un código activo cuenta el día de su oferta: el del evento, o hoy si es
   // de una oferta (se pide mientras dura). Antes ese día no se marcaba.
   const ya = Date.now();
   for (const r of reds.filter((x) => x.status === 'pending' && new Date(x.expires_at).getTime() > ya)) {
-    pon(diaNoche(r.event_at || r.created_at), 'fl', filaCanje(r, zona(r)));
+    pon(diaNoche(r.event_at || r.created_at), 'fl', filaCanje(r, zona(r)), r.offer_id);
   }
   for (const o of saved) {
-    if (o.kind === 'future_event' && o.event_at) { pon(diaNoche(o.event_at), 'ev', tarjeta(o, zona(o))); continue; }
+    if (o.kind === 'future_event' && o.event_at) { ponGuardado(diaNoche(o.event_at), 'ev', o); continue; }
     if (!o.redeem_start_at || !o.redeem_end_at) continue;
     const [y0, m0, d0] = diaNoche(o.redeem_start_at).split('-').map(Number);
     const d = new Date(y0, m0 - 1, d0, 12);
     const fin = diaNocheFin(o.redeem_end_at);
     for (let i = 0; i < 31 && diaLocal(d) <= fin; i++) {
-      pon(diaLocal(d), 'fl', tarjeta(o, zona(o)));
+      ponGuardado(diaLocal(d), 'fl', o);
       d.setDate(d.getDate() + 1);
     }
   }
@@ -2776,12 +2790,14 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
     ...saved.filter((o) => !pasado(o) && !conCodigo.has(o.id)).map((o) => ({ cuando: inicioPlan(o), html: tarjeta(o, zona(o)) })),
     ...vivos.filter(otroDia).map((r) => ({ cuando: Date.parse(r.event_at), html: filaCanje(r, zona(r)) })),
   ].map((x, i) => ({ ...x, i })).sort((x, y) => x.cuando - y.cuando || x.i - y.i);
+  // Acabado, pero con el código aún vivo: ya sale arriba, una sola vez. Y si
+  // se usó, sale en «Pasados» su canje.
+  const conCanje = new Set([...conCodigo, ...reds.filter((r) => r.status === 'validated').map((r) => r.offer_id)]);
   const pasados = [
     ...reds.filter((r) => r.status === 'validated')
       .map((r) => ({ cuando: new Date(r.validated_at || r.created_at).getTime(), html: filaCanje(r, zona(r)) })),
-    // Acabado, pero con el código aún vivo: ya sale arriba, una sola vez.
-    ...saved.filter((o) => pasado(o) && !conCodigo.has(o.id)).map((o) => ({ cuando: momentoPlan(o), html: tarjeta(o, zona(o)) })),
-    ...savedPast.filter((o) => !conCodigo.has(o.id)).map((o) => ({ cuando: momentoPlan(o), html: tarjeta(o, zona(o)) })),
+    ...saved.filter((o) => pasado(o) && !conCanje.has(o.id)).map((o) => ({ cuando: momentoPlan(o), html: tarjeta(o, zona(o)) })),
+    ...savedPast.filter((o) => !conCanje.has(o.id)).map((o) => ({ cuando: momentoPlan(o), html: tarjeta(o, zona(o)) })),
   ].sort((a, b) => b.cuando - a.cuando);
 
   // Sin «Tu cuenta» encima: Planes es una pestaña propia, no cuelga de ella.
@@ -2835,7 +2851,7 @@ RUTAS.planes = async (_partes, params = new URLSearchParams()) => {
         const z = await zonasDe(parte);
         const caja = $('.olist.pasado');
         const antes = caja ? caja.children.length : 0;
-        caja?.insertAdjacentHTML('beforeend', parte.map((o) => tarjeta(o, z(o))).join(''));
+        caja?.insertAdjacentHTML('beforeend', parte.filter((o) => !conCanje.has(o.id)).map((o) => tarjeta(o, z(o))).join(''));
         caja?.children[antes]?.querySelector('a')?.focus();
         if (parte.length < PASADOS_POR_PARTE) mas.closest('.ver-mas').remove();
         else mas.disabled = false;
