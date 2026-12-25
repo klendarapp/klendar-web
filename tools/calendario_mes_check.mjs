@@ -85,7 +85,8 @@ const foco = (p) => p.evaluate(() => (document.activeElement?.matches('.mes-titu
 /** Un deslizamiento con el dedo sobre la rejilla del mes (dx < 0: a la izquierda). */
 async function desliza(p, cdp, dx, { soltar = true } = {}) {
   const r = p.locator('[data-mes-rejilla]');
-  await r.scrollIntoViewIfNeeded();
+  // En el centro: pegada arriba, el dedo caía en la barra fija del panel y no en la rejilla.
+  await r.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
   const b = await r.boundingBox();
   const x0 = b.x + b.width / 2;
   const y0 = b.y + Math.min(b.height / 2, 100);
