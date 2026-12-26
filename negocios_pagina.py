@@ -102,7 +102,7 @@ TEXTOS = {
          '<strong>Ahora, nada.</strong> Más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues. '
          'No se cobra nada hasta que elijas cómo pagar, no hay permanencia y nunca cobramos comisión por canje.'),
         ('¿Cuánto se tarda en empezar?',
-         'El alta son unos 10 minutos y, si quieres, la hacemos juntos en tu local. La revisamos antes de hacerla '
+         'El alta son unos 5 minutos y, si quieres, la hacemos juntos en tu local. La revisamos antes de hacerla '
          'pública, normalmente en 24–48 horas. Publicar una oferta, un minuto.'),
         ('¿Qué necesito?',
          'Un móvil con cámara (o un ordenador), el NIF o CIF, la dirección del local, el horario y un par de fotos. '
@@ -121,7 +121,7 @@ TEXTOS = {
          '<a href="/negocios">condiciones para negocios</a>.'),
     ],
     fin_h2='¿Te lo enseñamos en cinco minutos?',
-    fin_p='Llámanos o escríbenos y lo vemos en tu local o por videollamada. También puedes darte de alta por tu cuenta en unos 10 minutos y, si prefieres que te ayudemos, lo hacemos juntos.',
+    fin_p='Llámanos o escríbenos y lo vemos en tu local o por videollamada. También puedes darte de alta por tu cuenta en unos 5 minutos y, si prefieres que te ayudemos, lo hacemos juntos.',
     pie='¿Ya tienes cuenta? <a href="/panel">Entra en tu panel</a>. ¿Eres un ayuntamiento, una asociación o una ONG? <a href="/para-entidades">Para vosotros es gratis</a>.',
     asunto='Quiero que me enseñéis Klendar',
     cuerpo='Hola:\n\nMe gustaría que me enseñaseis Klendar.\n\nNegocio: \nCiudad: \nTeléfono: \nMejor hora para llamar: \n',
@@ -189,7 +189,7 @@ TEXTOS = {
          '<strong>Right now, nothing.</strong> Later on it will be paid: we’ll let you know at least 30 days in advance and you decide whether to carry on. '
          'Nothing is charged until you choose how to pay, there’s no lock-in and we never charge commission per redemption.'),
         ('How long does it take to get started?',
-         'Signing up takes about 10 minutes and, if you like, we’ll do it together at your place. We review it before it goes public, '
+         'Signing up takes about 5 minutes and, if you like, we’ll do it together at your place. We review it before it goes public, '
          'usually within 24–48 hours. Posting an offer: one minute.'),
         ('What do I need?',
          'A phone with a camera (or a computer), your Spanish tax number (NIF or CIF), the venue’s address, your opening hours and a couple of photos. '
@@ -208,7 +208,7 @@ TEXTOS = {
          '<a href="/negocios">business terms</a>.'),
     ],
     fin_h2='Shall we show you in five minutes?',
-    fin_p='Call or message us and we’ll show you at your place or on a video call. You can also sign up on your own in about 10 minutes and, if you’d rather have some help, we’ll do it together.',
+    fin_p='Call or message us and we’ll show you at your place or on a video call. You can also sign up on your own in about 5 minutes and, if you’d rather have some help, we’ll do it together.',
     pie='Already have an account? <a href="/panel">Go to your dashboard</a>. Are you a council, an association or an NGO? <a href="/para-entidades">For you it’s free</a>.',
     asunto='I’d like you to show me Klendar',
     cuerpo='Hello,\n\nI’d like you to show me Klendar.\n\nBusiness: \nCity: \nPhone: \nBest time to call: \n',
@@ -276,7 +276,7 @@ TEXTOS = {
          '<strong>Ara, res.</strong> Més endavant serà de pagament: t’avisarem almenys 30 dies abans i tu decideixes si continues. '
          'No es cobra res fins que triïs com pagar, no hi ha permanència i mai no cobrem comissió per bescanvi.'),
         ('Quant es triga a començar?',
-         'L’alta són uns 10 minuts i, si vols, la fem junts al teu local. La revisem abans de fer-la pública, '
+         'L’alta són uns 5 minuts i, si vols, la fem junts al teu local. La revisem abans de fer-la pública, '
          'normalment en 24–48 hores. Publicar una oferta, un minut.'),
         ('Què necessito?',
          'Un mòbil amb càmera (o un ordinador), el NIF o CIF, l’adreça del local, l’horari i un parell de fotos. '
@@ -295,7 +295,7 @@ TEXTOS = {
          '<a href="/negocios">condicions per a negocis</a>.'),
     ],
     fin_h2='T’ho ensenyem en cinc minuts?',
-    fin_p='Truca’ns o escriu-nos i ho mirem al teu local o per videotrucada. També pots donar-te d’alta pel teu compte en uns 10 minuts i, si prefereixes que t’ajudem, ho fem junts.',
+    fin_p='Truca’ns o escriu-nos i ho mirem al teu local o per videotrucada. També pots donar-te d’alta pel teu compte en uns 5 minuts i, si prefereixes que t’ajudem, ho fem junts.',
     pie='Ja tens compte? <a href="/panel">Entra al teu tauler</a>. Ets un ajuntament, una associació o una ONG? <a href="/para-entidades">Per a vosaltres és gratis</a>.',
     asunto='Vull que m’ensenyeu Klendar',
     cuerpo='Hola:\n\nM’agradaria que m’ensenyéssiu Klendar.\n\nNegoci: \nCiutat: \nTelèfon: \nMillor hora per trucar: \n',
@@ -363,7 +363,7 @@ TEXTOS = {
          '<strong>Agora, nada.</strong> Máis adiante será de pago: avisarémoste polo menos 30 días antes e ti decides se segues. '
          'Non se cobra nada ata que escollas como pagar, non hai permanencia e nunca cobramos comisión por canxe.'),
         ('Canto se tarda en comezar?',
-         'A alta son uns 10 minutos e, se queres, facémola xuntos no teu local. Revisámola antes de facela pública, '
+         'A alta son uns 5 minutos e, se queres, facémola xuntos no teu local. Revisámola antes de facela pública, '
          'normalmente en 24–48 horas. Publicar unha oferta, un minuto.'),
         ('Que necesito?',
          'Un móbil con cámara (ou un ordenador), o NIF ou CIF, o enderezo do local, o horario e un par de fotos. '
@@ -382,7 +382,7 @@ TEXTOS = {
          '<a href="/negocios">condicións para negocios</a>.'),
     ],
     fin_h2='Ensinámoscho en cinco minutos?',
-    fin_p='Chámanos ou escríbenos e mirámolo no teu local ou por videochamada. Tamén podes darte de alta pola túa conta nuns 10 minutos e, se prefires que te axudemos, facémolo xuntos.',
+    fin_p='Chámanos ou escríbenos e mirámolo no teu local ou por videochamada. Tamén podes darte de alta pola túa conta nuns 5 minutos e, se prefires que te axudemos, facémolo xuntos.',
     pie='Xa tes conta? <a href="/panel">Entra no teu panel</a>. Es un concello, unha asociación ou unha ONG? <a href="/para-entidades">Para vós é de balde</a>.',
     asunto='Quero que me ensinedes Klendar',
     cuerpo='Ola:\n\nGustaríame que me ensinásedes Klendar.\n\nNegocio: \nCidade: \nTeléfono: \nMellor hora para chamar: \n',
@@ -450,7 +450,7 @@ TEXTOS = {
          '<strong>Orain, ezer ez.</strong> Aurrerago ordainpekoa izango da: gutxienez 30 egun lehenago abisatuko dizugu, eta zuk erabakiko duzu jarraitu ala ez. '
          'Ez da ezer kobratzen nola ordaindu aukeratu arte, ez dago iraupen-konpromisorik eta ez dugu inoiz trukeko komisiorik kobratzen.'),
         ('Zenbat denbora behar da hasteko?',
-         'Alta ematea 10 minutu ingurukoa da eta, nahi baduzu, elkarrekin egingo dugu zure lokalean. Publiko egin aurretik '
+         'Alta ematea 5 minutu ingurukoa da eta, nahi baduzu, elkarrekin egingo dugu zure lokalean. Publiko egin aurretik '
          'berrikusten dugu, normalean 24–48 ordutan. Eskaintza bat argitaratzea, minutu bat.'),
         ('Zer behar dut?',
          'Kameradun mugikor bat (edo ordenagailu bat), IFZ edo IFK, lokalaren helbidea, ordutegia eta argazki pare bat. '
@@ -469,7 +469,7 @@ TEXTOS = {
          '<a href="/negocios">negozioentzako baldintzak</a>.'),
     ],
     fin_h2='Bost minututan erakutsiko dizugu?',
-    fin_p='Deitu edo idatzi iezaguzu, eta zure lokalean edo bideodei bidez ikusiko dugu. Zure kontura ere eman dezakezu alta, 10 minutu inguruan, eta laguntza nahiago baduzu, elkarrekin egingo dugu.',
+    fin_p='Deitu edo idatzi iezaguzu, eta zure lokalean edo bideodei bidez ikusiko dugu. Zure kontura ere eman dezakezu alta, 5 minutu inguruan, eta laguntza nahiago baduzu, elkarrekin egingo dugu.',
     pie='Kontua baduzu jada? <a href="/panel">Sartu zure panelera</a>. Udala, elkartea edo GKE bat zara? <a href="/para-entidades">Zuentzat doan da</a>.',
     asunto='Klendar erakustea nahi nuke',
     cuerpo='Kaixo:\n\nKlendar erakustea gustatuko litzaidake.\n\nNegozioa: \nHiria: \nTelefonoa: \nDeitzeko ordu onena: \n',
@@ -537,7 +537,7 @@ TEXTOS = {
          '<strong>Pour l’instant, rien.</strong> Plus tard, ce sera payant : on te préviendra au moins 30 jours avant et c’est toi qui décideras si tu continues. '
          'Rien n’est facturé tant que tu n’as pas choisi comment payer, il n’y a pas d’engagement et on ne prend jamais de commission par utilisation.'),
         ('Combien de temps pour démarrer ?',
-         'L’inscription prend environ 10 minutes et, si tu veux, on la fait ensemble dans ton établissement. On la vérifie avant de la '
+         'L’inscription prend environ 5 minutes et, si tu veux, on la fait ensemble dans ton établissement. On la vérifie avant de la '
          'rendre publique, en général sous 24 à 48 heures. Publier une offre : une minute.'),
         ('De quoi j’ai besoin ?',
          'Un téléphone avec appareil photo (ou un ordinateur), ton numéro fiscal espagnol (NIF ou CIF), l’adresse de l’établissement, '
@@ -556,7 +556,7 @@ TEXTOS = {
          'juridique est dans les <a href="/negocios">conditions pour les commerces</a>.'),
     ],
     fin_h2='On te montre ça en cinq minutes ?',
-    fin_p='Appelle-nous ou écris-nous, et on te montre ça dans ton établissement ou en visio. Tu peux aussi t’inscrire par toi-même en 10 minutes environ et, si tu préfères qu’on t’aide, on le fait ensemble.',
+    fin_p='Appelle-nous ou écris-nous, et on te montre ça dans ton établissement ou en visio. Tu peux aussi t’inscrire par toi-même en 5 minutes environ et, si tu préfères qu’on t’aide, on le fait ensemble.',
     pie='Tu as déjà un compte ? <a href="/panel">Accède à ton espace pro</a>. Tu es une mairie, une association ou une ONG ? <a href="/para-entidades">Pour vous, c’est gratuit</a>.',
     asunto='J’aimerais que vous me montriez Klendar',
     cuerpo='Bonjour,\n\nJ’aimerais que vous me montriez Klendar.\n\nCommerce : \nVille : \nTéléphone : \nMeilleure heure pour m’appeler : \n',
@@ -624,7 +624,7 @@ TEXTOS = {
          '<strong>Im Moment nichts.</strong> Später wird es kostenpflichtig: Wir sagen dir mindestens 30 Tage vorher Bescheid, und du entscheidest, ob du weitermachst. '
          'Es wird nichts berechnet, bis du eine Zahlungsart wählst, es gibt keine Mindestlaufzeit, und wir nehmen nie Provision pro Einlösung.'),
         ('Wie lange dauert der Start?',
-         'Die Anmeldung dauert etwa 10 Minuten, und wenn du willst, machen wir sie gemeinsam bei dir vor Ort. Wir prüfen sie, bevor '
+         'Die Anmeldung dauert etwa 5 Minuten, und wenn du willst, machen wir sie gemeinsam bei dir vor Ort. Wir prüfen sie, bevor '
          'sie öffentlich wird, meist innerhalb von 24–48 Stunden. Ein Angebot veröffentlichen: eine Minute.'),
         ('Was brauche ich?',
          'Ein Handy mit Kamera (oder einen Computer), deine spanische Steuernummer (NIF oder CIF), die Adresse deines Lokals, '
@@ -643,7 +643,7 @@ TEXTOS = {
          '<a href="/negocios">Bedingungen für Geschäfte</a>.'),
     ],
     fin_h2='Sollen wir es dir in fünf Minuten zeigen?',
-    fin_p='Ruf uns an oder schreib uns, und wir zeigen es dir bei dir vor Ort oder per Videoanruf. Du kannst dich auch selbst in etwa 10 Minuten anmelden, und wenn du lieber Hilfe möchtest, machen wir es gemeinsam.',
+    fin_p='Ruf uns an oder schreib uns, und wir zeigen es dir bei dir vor Ort oder per Videoanruf. Du kannst dich auch selbst in etwa 5 Minuten anmelden, und wenn du lieber Hilfe möchtest, machen wir es gemeinsam.',
     pie='Du hast schon ein Konto? <a href="/panel">Zu deinem Dashboard</a>. Du bist eine Gemeinde, ein Verein oder eine NGO? <a href="/para-entidades">Für euch ist es kostenlos</a>.',
     asunto='Bitte zeigt mir Klendar',
     cuerpo='Hallo,\n\nich würde mir Klendar gern zeigen lassen.\n\nGeschäft: \nStadt: \nTelefon: \nBeste Zeit für einen Anruf: \n',
@@ -711,7 +711,7 @@ TEXTOS = {
          '<strong>Per ora, niente.</strong> Più avanti sarà a pagamento: ti avviseremo almeno 30 giorni prima e deciderai tu se continuare. '
          'Non si paga nulla finché non scegli come pagare, non ci sono vincoli e non prendiamo mai commissioni per riscatto.'),
         ('Quanto ci vuole per iniziare?',
-         'La registrazione richiede circa 10 minuti e, se vuoi, la facciamo insieme nel tuo locale. La controlliamo prima di renderla '
+         'La registrazione richiede circa 5 minuti e, se vuoi, la facciamo insieme nel tuo locale. La controlliamo prima di renderla '
          'pubblica, di solito in 24–48 ore. Pubblicare un’offerta, un minuto.'),
         ('Cosa mi serve?',
          'Un telefono con fotocamera (o un computer), il codice fiscale spagnolo (NIF o CIF), l’indirizzo del locale, gli orari e un '
@@ -730,7 +730,7 @@ TEXTOS = {
          '<a href="/negocios">condizioni per le attività</a>.'),
     ],
     fin_h2='Te lo mostriamo in cinque minuti?',
-    fin_p='Chiamaci o scrivici e lo vediamo nel tuo locale o in videochiamata. Puoi anche registrarti per conto tuo in circa 10 minuti e, se preferisci una mano, lo facciamo insieme.',
+    fin_p='Chiamaci o scrivici e lo vediamo nel tuo locale o in videochiamata. Puoi anche registrarti per conto tuo in circa 5 minuti e, se preferisci una mano, lo facciamo insieme.',
     pie='Hai già un account? <a href="/panel">Entra nel tuo pannello</a>. Sei un comune, un’associazione o una ONG? <a href="/para-entidades">Per voi è gratis</a>.',
     asunto='Vorrei che mi mostraste Klendar',
     cuerpo='Ciao,\n\nmi piacerebbe che mi mostraste Klendar.\n\nAttività: \nCittà: \nTelefono: \nOrario migliore per chiamare: \n',
