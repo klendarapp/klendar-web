@@ -9540,7 +9540,6 @@ PAGES.equipo = async (v) => {
     const form = $('#anadir', v);
     form.onsubmit = async (ev) => {
       ev.preventDefault();
-      const boton = $('button[type="submit"]', form);
       const email = form.elements.email.value.trim();
       // Un correo mal escrito no se manda (como la app).
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
@@ -9548,12 +9547,12 @@ PAGES.equipo = async (v) => {
         form.elements.email.focus();
         return;
       }
-      if (boton.disabled) return;
-      boton.disabled = true;
+      // Sin mirar aquí si el botón está desactivado: ya lo desactiva
+      // `sinDobleEnvio` antes de llamar, y no se enviaba nada (26-12).
       try {
-        if (!await invita(email, esPropietario ? form.elements.role.value : 'staff')) { boton.disabled = false; return; }
+        if (!await invita(email, esPropietario ? form.elements.role.value : 'staff')) return;
         route();
-      } catch (e) { toast(friendly(e.message), true); boton.disabled = false; }
+      } catch (e) { toast(friendly(e.message), true); }
     };
     // «Volver a invitar» (P07, A-84): la base la reenvía (correo y aviso) si
     // hace más de 10 minutos, como mucho 3 veces.
