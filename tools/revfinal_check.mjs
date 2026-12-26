@@ -48,9 +48,11 @@ ok('pidePopulares existe', ini > 0 && fin > ini);
   ok('un fallo da una lista vacía', Array.isArray(a) && a.length === 0);
   ok('…y la próxima vez se vuelve a pedir', llamadas === 2 && b.length === 1);
 }
-ok('el ?v= de gustos.js, nuevo en sus dos sitios',
-  /gustos\.js\?v=20261129revfinal/.test(lee('cuenta.html'))
-  && /gustos\.js\?v=20261129revfinal/.test(lee('functions/_lib/explore.js')));
+{
+  // El mismo en los dos (antes, uno escrito a mano que caducaba con cada cambio).
+  const v = (f) => (/gustos\.js\?v=(\w+)/.exec(lee(f)) || [])[1];
+  ok('el ?v= de gustos.js, el mismo en sus dos sitios', !!v('cuenta.html') && v('cuenta.html') === v('functions/_lib/explore.js'));
+}
 
 // 3. Avisos de «Tu cuenta» para el lector.
 const html = lee('cuenta.html');
