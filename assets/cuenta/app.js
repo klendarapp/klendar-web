@@ -554,7 +554,7 @@ function exigeSesion(ruta, { alta = false } = {}) {
 // se usa al entrar, sea cual sea el camino. 20 minutos como mucho y una vez.
 const VUELTA = 'klendar.vuelta';
 const RUTA_VUELTA = /^[a-z0-9-]{1,30}(\/[A-Za-z0-9_-]{1,64}){0,2}(\?[A-Za-z0-9_=&%.-]{0,200})?$/;
-const WEB_VUELTA = /^\/(?:en\/)?(o|rp|r|v|m|c|coleccion|collection)\/[A-Za-z0-9_-]{1,80}$/;
+const WEB_VUELTA = /^\/(?:(?:en|ca|gl|eu|fr|de|it)\/)?(o|rp|r|v|m|c|coleccion|collection|col-leccio|bilduma|sammlung|raccolta)\/[A-Za-z0-9_-]{1,80}$/;
 function guardaVuelta(v) {
   try { localStorage.setItem(VUELTA, JSON.stringify({ r: v, t: Date.now() })); } catch { /* sin almacenamiento */ }
 }

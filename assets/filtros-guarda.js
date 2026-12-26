@@ -42,8 +42,8 @@ if(ok)document.addEventListener('click',function(ev){var t=ev.target instanceof 
 // deja usar la ubicación (nunca se pide al cargar), se busca la posición desde ya y /assets/tarjetas.js vuelve a pedir
 // la página con su celda (una vez, sin entrada nueva en el historial). Si antes se toca algo (¿Dónde?, la edad, pasar), nada.
 var qz=new URLSearchParams(location.search),li=ls.getItem('klendar_lang'),dl=(document.documentElement.lang||'es').slice(0,2);
-if(libre&&/^\/(en\/)?(explorar|explore|descubre|discover)$/.test(location.pathname)&&!['celda','cell','lat','lng','ciudad','city','todas','visita','visit','p'].some(function(k){return qz.has(k);})
-&&!(li&&/^(es|en|ca|gl|eu|fr|de|it)$/.test(li)&&(/^(en|fr|de|it)$/.test(li)?'en':'es')!==dl)&&navigator.geolocation&&navigator.permissions&&navigator.permissions.query){
+if(libre&&location.pathname===d.b&&!['celda','cell','lat','lng','ciudad','city','todas','visita','visit','p'].some(function(k){return qz.has(k);})
+&&!(li&&/^(es|en|ca|gl|eu|fr|de|it)$/.test(li)&&(d.I.indexOf(li)>=0?li:/^(en|fr|de|it)$/.test(li)?'en':'es')!==dl)&&navigator.geolocation&&navigator.permissions&&navigator.permissions.query){
 var toc=false,fu=function(){toc=true;};['pointerdown','keydown','wheel','touchmove'].forEach(function(e){addEventListener(e,fu,{capture:true,passive:true});});
 window.KLENDAR_CERCA_SOLA={tocado:function(){return toc;},pos:navigator.permissions.query({name:'geolocation'}).then(function(p){if(p.state!=='granted'||toc)return null;
 return new Promise(function(ok){navigator.geolocation.getCurrentPosition(function(x){ok({lat:x.coords.latitude,lng:x.coords.longitude});},function(){ok(null);},{maximumAge:3e5,timeout:1e4});});}).catch(function(){return null;})};}

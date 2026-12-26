@@ -237,7 +237,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
     var z = { p_radius_m: 5000, p_lat: null, p_lng: null, p_city: null };
     try {
       var g = JSON.parse(localStorage.getItem('klendar.filtros') || 'null');
-      var a = new URLSearchParams((g && (g[/^\/en(\/|$)/.test(location.pathname) ? 'en' : 'es'])) || '');
+      var a = new URLSearchParams((g && (g[/^\/(en|ca|gl|eu|fr|de|it)(\/|$)/.test(location.pathname) ? 'en' : 'es'])) || '');
       var km = parseInt(a.get('km') || '', 10);
       // La barra de Explorar: de 1 a 100 km.
       if (isFinite(km)) z.p_radius_m = Math.min(Math.max(km, 1), 100) * 1000;

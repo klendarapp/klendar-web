@@ -709,6 +709,8 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
   var errCerca = document.getElementById('cercaErr');
   // Salen ya en el HTML (sin saltos al cargar); sin ubicación en el
   // navegador, se quitan.
+  // En los idiomas nuevos, los parámetros son los de la inglesa.
+  var claveCelda = function (u) { return /^\/(en|ca|gl|eu|fr|de|it)(\/|$)/.test(u.pathname) ? 'cell' : 'celda'; };
   document.querySelectorAll('[data-cerca]').forEach(function (b) {
     if (!navigator.geolocation) { b.hidden = true; return; }
     b.hidden = false; // los de otras páginas (Partidos) aún vienen ocultos
@@ -719,11 +721,10 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
         // `data-cerca-a`: los atajos de la lupa van a Descubre (no a esta página).
         var u = new URL(b.getAttribute('data-cerca-a') || location.href, location.href);
         // La celda (unos 5 km; assets/celda.js): tu punto se queda aquí. En
-        // Explorar y Descubre y también en Partidos, Grupos y Sorteos (Iván,
+        // todas las páginas con «Cerca de mí» y en los ocho idiomas (Iván,
         // 25-11; RUNBOOK §4zzz-ubicacion-web2; antes, el punto redondeado).
-        var conCelda = KCe && /^\/(en\/)?(explorar|explore|descubre|discover|partidos|matches|grupos|groups|sorteos|giveaways)(\/|$)/.test(u.pathname);
         ['lat', 'lng', 'celda', 'cell'].forEach(function (k) { u.searchParams.delete(k); });
-        if (conCelda) u.searchParams.set(/^\/en\//.test(u.pathname) ? 'cell' : 'celda', KCe.de(lat, lng));
+        if (KCe) u.searchParams.set(claveCelda(u), KCe.de(lat, lng));
         else { u.searchParams.set('lat', posUrl(lat)); u.searchParams.set('lng', posUrl(lng)); }
         ['p', 'ciudad', 'city'].forEach(function (k) { u.searchParams.delete(k); });
         new URLSearchParams(b.getAttribute('data-mas') || '').forEach(function (v, k) { u.searchParams.set(k, v); });
@@ -747,7 +748,7 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
       window.KL_CERCA(p.lat, p.lng);
       var u = new URL(location.href);
       ['lat', 'lng', 'celda', 'cell', 'p', 'ciudad', 'city'].forEach(function (k) { u.searchParams.delete(k); });
-      u.searchParams.set(/^\/en\//.test(u.pathname) ? 'cell' : 'celda', KCe.de(p.lat, p.lng));
+      u.searchParams.set(claveCelda(u), KCe.de(p.lat, p.lng));
       // Con «Buscar» o «Selecciones» abierta (la lupa y ✨ desde otra página), sigue abierta.
       var abierta = document.querySelector('details.hoja-lupa[open], details.hoja-lupa[data-abriendo]');
       if (abierta) u.hash = abierta.id;

@@ -454,9 +454,9 @@ export function siteHeader(pedido, esPath = '/', enPath = '/en', actual = '', ex
     <label class="menu-toggle" for="menu" aria-hidden="true" title="${T.mas}"><span></span><span></span><span></span></label>
   </div>
 </div></header>
-<script src="/assets/cabecera-yo.js?v=20261224justa"></script>
+<script src="/assets/cabecera-yo.js?v=20261226web"></script>
 <nav class="tabbar" aria-label="${T.secciones}">${pestanas('tab')}</nav>
-<script src="/assets/cabecera.js?v=20261224franja" defer></script><script src="/assets/sin-red.js?v=20261129sinred" defer></script>`;
+<script src="/assets/cabecera.js?v=20261226web" defer></script><script src="/assets/sin-red.js?v=20261129sinred" defer></script>`;
 }
 
 /**

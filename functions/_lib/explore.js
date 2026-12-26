@@ -15,6 +15,7 @@
 //   JavaScript y con él) y se ve también en el mapa; la lista de Planes
 //   (`?vista=lista`) es solo de la web, para quien llega desde Google.
 
+import { IDIOMAS_PUBLICOS } from './idioma.js';
 import { enDe, nombreEn, rx, trObj, tx } from './traduce.js';
 import { categoriasSinFoto } from './sinfoto.js';
 import { enlaceCuenta } from './cuenta.js';
@@ -1374,13 +1375,14 @@ function guardaFiltros(e, lang, base, explorar = false) {
   if (e.vista === 'map' && e.ambiente) resto.set(K.buzz, '1');
   const vacia = !compartido.es;
   const datos = JSON.stringify({
-    A: compartido, L: lang, v: vacia, r: resto.toString(), b: `${base}`, g: (e.gustos || []).join(','), vi: enVisita(e) ? 1 : 0, u: e.avisoUbic || 0,
+    // En los idiomas nuevos, los parámetros son los de la inglesa (y lo guardado, en su clave).
+    A: compartido, L: lang === 'es' ? 'es' : 'en', I: IDIOMAS_PUBLICOS, v: vacia, r: resto.toString(), b: `${base}`, g: (e.gustos || []).join(','), vi: enVisita(e) ? 1 : 0, u: e.avisoUbic || 0,
     // Una búsqueda (que se ve en lista) no cambia la vista que se recuerda.
     ...(explorar ? { ex: 1, ...(e.q ? {} : { x: { es: vistaDe('es'), en: vistaDe('en') } }) } : {}),
   }).replace(/</g, '\\u003c');
   // En assets/filtros-guarda.js, sin `defer` (la CSP de scripts no deja nada en
   // línea, RUNBOOK §4zzz-csp): los datos, como JSON que no se ejecuta.
-  return `<script type="application/json" id="klFiltros">${datos}</script><script src="/assets/filtros-guarda.js?v=3"></script>`;
+  return `<script type="application/json" id="klFiltros">${datos}</script><script src="/assets/filtros-guarda.js?v=20261226web"></script>`;
 }
 
 /** «El sitio» de la hoja: todo menos «Apto para niños», que es «Con niños»

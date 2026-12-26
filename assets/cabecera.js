@@ -133,8 +133,16 @@
   // La pestaña activa (Descubre, Explorar, Planes, Cuenta), arriba y en la
   // barra de abajo. Las páginas dinámicas ya la traen marcada; aquí se marca
   // en las estáticas y en «Tu cuenta», que cambia de pestaña sin recargar.
+  // La misma dirección en inglés (`/de/entdecken` → `/en/discover`): en los
+  // idiomas nuevos, con sus palabras (`KL_WEB_SLUGS`, assets/web-i18n/).
+  const enIngles = (ruta) => {
+    const m = /^\/(?:ca|gl|eu|fr|de|it)(?:\/([^/]*))?(\/.*)?$/.exec(ruta);
+    if (!m) return ruta;
+    const S = globalThis.KL_WEB_SLUGS || {};
+    return `/en${m[1] ? `/${Object.keys(S).find((k) => S[k] === m[1]) || m[1]}` : ''}${m[2] || ''}`;
+  };
   function pestanaActiva() {
-    const p = location.pathname;
+    const p = enIngles(location.pathname);
     if (/^\/(en\/)?(descubre|discover)(\/|$)/.test(p)) return 'descubre';
     if (/^\/(en\/)?(explorar|explore|agenda|whats-on|hoy|today|coleccion|collection)(\/|$)/.test(p)) return 'explorar';
     // «Planes» también mientras pide entrar para ir a Planes (/cuenta/entrar?siguiente=planes).
@@ -167,7 +175,7 @@
   // Cuenta y la portada, la View Transition entre páginas se salta (antes
   // todo se fundía 150 ms); de una tarjeta a su ficha, y al volver, sigue
   // la foto que vuela. Lo decide la página que se va (`pageswap`).
-  const esRaiz = (u) => /^\/((en\/)?(descubre|discover|explorar|explore)|en)?$|^\/cuenta(\/planes)?$/.test(u.pathname);
+  const esRaiz = (u) => /^\/((en\/)?(descubre|discover|explorar|explore)|en)?$|^\/cuenta(\/planes)?$/.test(enIngles(u.pathname));
   addEventListener('pageswap', (ev) => {
     if (!ev.viewTransition) return;
     let a;
@@ -176,7 +184,7 @@
   });
   try {
     const t = document.querySelector('[data-tab][aria-current="page"]')?.dataset.tab;
-    if (t && !/^\/(en\/)?(o|b)\//.test(location.pathname)) sessionStorage.setItem('klendar.tab', t);
+    if (t && !/^\/(en\/)?(o|b)\//.test(enIngles(location.pathname))) sessionStorage.setItem('klendar.tab', t);
   } catch { /* sin almacenamiento */ }
 
   // ── El idioma (Iván, 2026-11-02: «el tema de los idiomas va mal») ──────
@@ -448,7 +456,7 @@
     if (g && Date.now() - g.t < 216e5) {
       document.querySelectorAll('a[data-tab="descubre"], a[data-tab="explorar"]').forEach((a) => {
         const href = (a.getAttribute('href') || '').split('?')[0];
-        const q = g[/^\/en(\/|$)/.test(href) ? 'en' : 'es'];
+        const q = g[/^\/en(\/|$)/.test(enIngles(href)) ? 'en' : 'es'];
         if (q) a.setAttribute('href', `${href}?${q}`);
       });
     }

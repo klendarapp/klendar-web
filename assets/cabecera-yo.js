@@ -228,9 +228,14 @@
   // la cuenta (assets/cuenta/app.js, `tomaVuelta`). Caduca a los 20 min.
   var DE_CUENTA = { amigo: 'amigo', friend: 'amigo', cola: 'cola', queue: 'cola', sorteo: 'sorteo', giveaway: 'sorteo', listo: 'listo', ready: 'listo' };
   function vueltaDe(path) {
-    var m = /^\/(?:en\/)?(amigo|friend|cola|queue|sorteo|giveaway|listo|ready)\/([A-Za-z0-9_-]{1,64})$/.exec(path);
+    // En los idiomas nuevos, con sus palabras (`KL_WEB_SLUGS`): las de la inglesa.
+    var S = window.KL_WEB_SLUGS || {};
+    var x = path.replace(/^\/(?:ca|gl|eu|fr|de|it)\/([^/]+)/, function (_, w) {
+      return '/en/' + (Object.keys(S).filter(function (k) { return S[k] === w; })[0] || w);
+    });
+    var m = /^\/(?:en\/)?(amigo|friend|cola|queue|sorteo|giveaway|listo|ready)\/([A-Za-z0-9_-]{1,64})$/.exec(x);
     if (m) return 'cuenta:' + DE_CUENTA[m[1]] + '/' + m[2];
-    if (/^\/(?:en\/)?(o|rp|r|v|m|c|coleccion|collection)\/[A-Za-z0-9_-]{1,80}$/.test(path)) return 'web:' + path;
+    if (/^\/(?:en\/)?(o|rp|r|v|m|c|coleccion|collection)\/[A-Za-z0-9_-]{1,80}$/.test(x)) return 'web:' + path;
     return '';
   }
   document.addEventListener('click', function (ev) {

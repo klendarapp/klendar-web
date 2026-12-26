@@ -67,6 +67,8 @@ if [ -n "$PW" ]; then
   PW="$PW" node tools/captcha_sitio_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/captcha_sitio_check.mjs; no se sube."; exit 1; }
   # «Cerca de mí» sola con el permiso ya dado (§4zzz-ubicacion-web): Explorar y Descubre a su celda una vez, lo elegido sin pisar, sin permiso nada; y el mapa en su zona sin resultados (el mapa, solo en Chromium; unos 2 min).
   PW="$PW" UBIC_RAPIDO=1 node tools/ubicacion_sola_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/ubicacion_sola_check.mjs (node tools/ubicacion_sola_check.mjs para ver qué); no se sube."; exit 1; }
+  # Lo que el navegador decide mirando la dirección, igual en los ocho idiomas (revisión de uso, 26-12): filtros recordados, «Cerca de mí» con la celda, la pestaña de la ficha y volver tras «Entrar» (unos 20 s).
+  PW="$PW" node tools/ocho_idiomas_uso_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/ocho_idiomas_uso_check.mjs (node tools/ocho_idiomas_uso_check.mjs para ver qué); no se sube."; exit 1; }
   # La ubicación como la app, 2.ª parte (§4zzz-ubicacion-web2): Partidos, Grupos, Sorteos y guías con la celda (y lat/lng de antes con 301), solas con el permiso ya dado;
   # el sello por visita y «Estaba cerrado» sin pedirla al cargar; «Avísame si…» con tu ciudad (solo Chromium; unos 90 s).
   PW="$PW" UBIC2_RAPIDO=1 node tools/ubicacion_web2_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/ubicacion_web2_check.mjs (node tools/ubicacion_web2_check.mjs para ver qué); no se sube."; exit 1; }
