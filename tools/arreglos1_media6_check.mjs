@@ -225,10 +225,14 @@ try {
   {
     // Un evento de tres días dentro de un mismo mes y una regla de los
     // domingos sin crear.
-    let a = 2; while (diaMadrid(a).slice(0, 7) !== diaMadrid(a + 2).slice(0, 7)) a++;
+    // El domingo tiene que caer en ese mismo mes: a final de mes puede no quedar
+    // ninguno (26-12-2026), y entonces se busca en el mes siguiente.
+    const mes = (n) => diaMadrid(n).slice(0, 7);
+    const domingo = (n) => n + (7 - new Date(`${diaMadrid(n)}T12:00:00Z`).getUTCDay()) % 7;
+    let a = 2; while (mes(a) !== mes(a + 2) || mes(a) !== mes(domingo(a))) a++;
     const evento = { id: 'e1', kind: 'future_event', title: 'Feria de tres días', status: 'active', moderation_status: 'approved',
       event_at: `${diaMadrid(a)}T18:00:00Z`, event_end_at: `${diaMadrid(a + 2)}T20:00:00Z`, images: [], views: 0, redemptions_count: 0, panel_state: 'activa' };
-    let dom = a; while (new Date(`${diaMadrid(dom)}T12:00:00Z`).getUTCDay() !== 0 || diaMadrid(dom).slice(0, 7) !== diaMadrid(a).slice(0, 7)) dom++;
+    const dom = domingo(a);
     const { ctx, p, estado, errores } = await contexto(nav, { rpc: {
       my_business_offers_range: [evento],
       my_offer_rules: [{ id: 'r1', title: 'Brunch del domingo', weekdays: [0], start_time: '11:00:00', duration_min: 180, is_active: true, series_id: 's1', ends_on: null }],
