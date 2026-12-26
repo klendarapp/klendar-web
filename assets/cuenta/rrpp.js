@@ -514,7 +514,7 @@ function rrppEnganchaInvitaciones(lista, repinta) {
     } catch (e) {
       const motivo = {
         expired: t('Esta invitación ha caducado.'),
-        not_found: t('Esta invitación ha caducado.'),
+        not_found: t('Esta invitación ya no está: la han cancelado o ha caducado.'),
         account_suspended: t('Tu cuenta está suspendida y no puede publicar ni canjear. Si crees que es un error, escribe a info@klendar.app.'),
         // 18 años y la fecha en el perfil (20261299800991).
         adult_required: t('Para entrar hace falta tener 18 años y la fecha de nacimiento en tu perfil. Ponla en Ajustes y vuelve a aceptarlo.'),

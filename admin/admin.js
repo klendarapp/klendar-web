@@ -158,7 +158,7 @@ class Obsoleta extends Error {
 }
 // Las RPC que escriben: aunque se cambie de pantalla mientras van, terminan y
 // dicen si ha ido bien (las que solo leen se cortan con `Obsoleta`).
-const ESCRIBE = /^admin_(set|record|send|delete|upsert|resolve|review|add|remove|push_retry|save|hide|collection_(add|remove|move)|run|update|dismiss|merge|handle_cancellation|mark_business_closed|release_suspension_pause|change_user_email|transfer_ownership|health_access|broadcast_cancel)|^set_business_amenities$|^admin_((un)?link_venue|rename_venue|(de)?activate_city|notify_city)/;
+const ESCRIBE = /^admin_(set|record|send|delete|upsert|resolve|review(?!s$)|add|remove|push_retry|save|hide|collection_(add|remove|move)|run|update|dismiss|merge|handle_cancellation|mark_business_closed|release_suspension_pause|change_user_email|transfer_ownership|health_access|broadcast_cancel|group_menu_decide|take_down|takedown_decide|reopen_report|sanction_user|(annul|lift)_sanction|(terminate|unblock)_business|cancel_business_termination|change_business_owner|approve_ready|archive_guide|artist_link_decide|(ai_help|assistant|link_fill|photo_fill)_set|ai_report_seen|billing_run|confirm_holidays|content_decide|decide_no_show|launch_business_terms_notice|media_(approve_bulk|decide)|piloto_(list_add|list_remove|mode|set|undo)|police_note|void_giveaway_entry|offensive_(add|remove))|^set_business_amenities$|^admin_((un)?link_venue|rename_venue|(de)?activate_city|notify_city)/;
 /** Una lista que se vuelve a pedir (buscador, «Siguiente», filtros): nunca dos
  *  a la vez. Si se pide otra mientras va una, se hace una sola más al acabar
  *  (con lo último escrito o pulsado): la respuesta vieja ya no puede pintarse
@@ -2650,7 +2650,7 @@ async function businessDetail(v, id) {
   $$('[data-rm]').forEach((btn) => { btn.onclick = () => esperando(btn, async () => { if (!await confirmDlg('Quitar del equipo', 'Esta persona dejará de poder gestionar el negocio ni validar códigos.', { danger: true, submit: 'Quitar' })) return; try { await rpc('admin_set_member_role', { p_business: id, p_user: btn.dataset.rm, p_role: null }); toast('Quitado'); route(); } catch (e) { toast(e.message, true); } }); });
   $$('[data-delreview]').forEach((btn) => { btn.onclick = () => esperando(btn, () => deleteReview(btn.dataset.delreview)); });
   $$('[data-delpost]').forEach((btn) => { btn.onclick = () => esperando(btn, () => deletePost(btn.dataset.delpost)); });
-  $$('[data-a]').forEach((btn) => { btn.onclick = () => esperando(btn, () => businessAction(btn.dataset.a, b, d)); });
+  $$('[data-a]').forEach((btn) => { btn.onclick = () => esperando(btn, () => businessAction(btn.dataset.a, b, d, { baja, retenido, tz })); });
   activaBajas(document.getElementById('view'));
   activaCambios(document.getElementById('view'));
   activaPausas(document.getElementById('view'));
@@ -2798,7 +2798,9 @@ async function rechazarNegocio(b) {
   return true;
 }
 
-async function businessAction(a, b, d) {
+/** `baja`, `retenido` y `tz`: lo que ha leído la ficha (sin ellos, «Activar»,
+ * «Reabrir…» y «Dar de baja…» fallaban siempre). */
+async function businessAction(a, b, d, { baja, retenido, tz }) {
   try {
     if (a === 'closed') {
       // No es una retirada por incumplir las normas: el negocio ha cerrado.

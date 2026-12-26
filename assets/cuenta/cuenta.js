@@ -1359,7 +1359,13 @@ RUTAS.ajustes = async ([sub]) => {
       // También los móviles que entraban con huella (A-13): sin esto, seguían
       // pudiendo entrar. Sin la migración de P02 o sin red, como antes.
       await llamar('revoke_other_device_logins', { p_keep_hash: null }).catch(() => {});
-      await sb.auth.signOut({ scope: 'global' });
+      // Primero los demás: si no se puede (sin red), se dice y todo sigue
+      // abierto, como la app. Con `global`, supabase-js cierra solo este
+      // navegador, devuelve el error sin lanzarlo y aquí se decía que se
+      // habían cerrado todos.
+      const { error } = await sb.auth.signOut({ scope: 'others' });
+      if (error) throw new Error(errAuth(error));
+      await sb.auth.signOut({ scope: 'local' }).catch(() => {});
       toast(t('Has cerrado sesión en todos los dispositivos'));
       vuelve('');
     });
@@ -1442,7 +1448,7 @@ async function eliminarMiCuenta(boton, { puerta = false } = {}) {
     } catch (e) {
       if (!(await cuentaYaBorrada())) throw e;
     }
-    try { await sb.auth.signOut({ scope: 'local' }); } catch { /* la sesión ya no existe */ }
+    await saleSinPintar();
     pintaCuentaEliminada();
   });
 }
@@ -3041,7 +3047,7 @@ async function contenidoDeUrl(texto) {
     || /(^|\.)klendar\.app$|\.klendar-web\.pages\.dev$|^localhost$|^127\.0\.0\.1$/i.test(u.hostname);
   if (!/^https?:$/.test(u.protocol) || !propio) return null;
   const hash = decodeURIComponent(u.hash || '');
-  const camino = u.pathname.replace(/^\/en(?=\/)/, '');
+  const camino = u.pathname.replace(/^\/(?:en|ca|gl|eu|fr|de|it)(?=\/)/, '');
   let m = camino.match(new RegExp(`^/cuenta/denunciar/(offer|business|review_media|review|post|question_answer|question)/(${UUID_DENUNCIA})`, 'i'));
   if (m) return { tipo: m[1], id: m[2].toLowerCase() };
   m = camino.match(new RegExp(`^/(?:o|cartel|poster|widget)/(${UUID_DENUNCIA})`, 'i'));
@@ -3500,7 +3506,7 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
       const r = await descarta();
       if (r === null) throw new Error(amable(''));
       if (r === false) { await borrarEntera(boton); return; }
-      await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+      await saleSinPintar();
       eliminada();
     });
   };
@@ -3620,7 +3626,7 @@ RUTAS['ultimo-paso'] = async (_p, params) => {
   const menor = async () => {
     const r = await descarta();
     if (r === false) { $('#err').textContent = t('Tu cuenta tiene un negocio o es de un equipo, así que no la hemos eliminado: escríbenos a info@klendar.app.'); return; }
-    await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+    await saleSinPintar();
     CONSENTIMIENTO = { ...SIN_PASOS };
     pinta(`
       <div class="ticket" style="text-align:left">

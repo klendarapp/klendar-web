@@ -455,6 +455,12 @@ async function sesion() {
 }
 /** «Cerrar sesión» pulsado aquí (lo de después lo pinta él). */
 let SALIENDO = false;
+/** Sale en este navegador sin que se pinte «Tu cuenta» encima de lo que viene
+ * después («Tu cuenta se ha eliminado», «Klendar es para mayores de 18»…). */
+async function saleSinPintar() {
+  SALIENDO = true;
+  try { await sb.auth.signOut({ scope: 'local' }); } catch { /* sin red o la cuenta ya no existe */ } finally { SALIENDO = false; }
+}
 /** Borra la cookie `klendar_18` (la respuesta a «¿Tienes 18 años o más?»). */
 function borraCookieEdad() {
   try {
@@ -4786,7 +4792,7 @@ RUTAS.tarjetas = async (_partes, params = new URLSearchParams()) => {
  * (`/cola/`) abren lo mismo que con la cámara del móvil. Lo demás: «Este QR
  * no es de un local de Klendar». Chrome y Android traen `BarcodeDetector`;
  * Safari y Firefox no, y para ellos se carga jsQR (solo entonces). */
-const RUTA_QR = /^(?:\/en)?\/(m|v|listo|ready|cola|queue)\/([A-Za-z0-9_.-]{6,80})\/?$/;
+const RUTA_QR = /^(?:\/(?:en|ca|gl|eu|fr|de|it))?\/(m|v|listo|ready|cola|queue)\/([A-Za-z0-9_.-]{6,80})\/?$/;
 function destinoQr(texto) {
   let u;
   try { u = new URL(String(texto || '').trim()); } catch { return null; }

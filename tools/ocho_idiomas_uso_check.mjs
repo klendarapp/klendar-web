@@ -2,10 +2,14 @@
 // (revisión de uso, 26-12): en /ca/, /gl/, /eu/, /fr/, /de/ e /it/ no se
 // recordaban los filtros ni la ciudad, «Cerca de mí» no salía sola y mandaba
 // el punto en la dirección (no la celda), la ficha perdía la pestaña de la que
-// venías y «Entrar» no volvía a la ficha. Con las Functions de verdad y datos
+// venías y «Entrar» no volvía a la ficha. Y (revisión de uso 2, 26-12) en el
+// buscador solo salía «Pedir un local», las visitas desde el cartel o una
+// historia no se contaban al negocio, y «Escanear un QR» y el formulario de
+// denuncia no reconocían sus direcciones. Con las Functions de verdad y datos
 // de mentira.
 //
 //   PW=<ruta a playwright> [PORT=…] node tools/ocho_idiomas_uso_check.mjs
+import { readFileSync } from 'node:fs';
 import { playwright } from './_supabase_simulado.mjs';
 import { PLANES, webConDatos } from './_web_con_datos.mjs';
 import { SLUGS, TODOS } from '../functions/_lib/idioma.js';
@@ -66,6 +70,53 @@ for (const l of TODOS) {
     await p.evaluate(() => document.querySelector('[data-cerca]').click());
     ok(await llega(p, `${explorar}?${celda}`) === `${explorar}?${celda}`, `${l}: «Cerca de mí» al pulsar`, donde(p));
     ok(!conPunto.length, `${l}: el punto no sale del navegador`, conPunto.join(' '));
+    await c.close();
+  }
+}
+// 4. Los atajos del buscador, la visita con `?ref=`, el QR y la denuncia.
+{
+  const cuenta = readFileSync(new URL('../assets/cuenta/cuenta.js', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../assets/cuenta/app.js', import.meta.url), 'utf8');
+  const RUTA_QR = new RegExp(/const RUTA_QR = \/(.+)\/;/.exec(app)[1]);
+  const deDenuncia = new Function('location', 'QUE', `${/const UUID_DENUNCIA = .+/.exec(cuenta)[0]}
+    ${/async function contenidoDeUrl[\s\S]+?\n}\n/.exec(cuenta)[0].replace(/await llamar\([^)]*\)/, "{ id: 'x' }")} return contenidoDeUrl(QUE);`);
+  for (const l of TODOS) {
+    const ES = l === 'es';
+    const pre = ES ? '' : `/${l}`;
+    const t = (es, en) => (ES ? `/${es}` : `${pre}/${SLUGS[l]?.[en] || en}`);
+    const c = await nav.newContext({ viewport: { width: 390, height: 800 } });
+    await c.addInitScript((x) => { try { localStorage.setItem('klendar_lang', x); } catch { /* nada */ } Object.defineProperty(navigator, 'webdriver', { get: () => false }); }, l);
+    const p = await c.newPage();
+    await p.goto(web.BASE + t('explorar', 'explore'));
+    await p.waitForFunction(() => window.KlendarGustos).catch(() => {});
+    await p.evaluate(() => { const d = document.querySelector('details.hoja-lupa'); if (d) d.open = true; });
+    await p.waitForSelector('.busq-atajo', { state: 'attached', timeout: 5000 }).catch(() => {});
+    const atajos = await p.evaluate(() => [...document.querySelectorAll('.busq-atajo')].map((a) => a.getAttribute('href').split('?')[0]));
+    ok(atajos.includes(t('partidos', 'matches')) && atajos.includes(t('grupos', 'groups')), `${l}: «Más formas de buscar» con Partidos y Grupos`, atajos.join(' '));
+    for (const [ruta, tipo] of [[`${pre}/o/${O}`, 'offer'], [`${pre}/b/${PLANES[0].business_slug}`, 'business'], [`${t('coleccion', 'collection')}/con-ninos`, 'collection']]) {
+      web.llamadas.length = 0;
+      await p.goto(`${web.BASE}${ruta}?ref=stories`); await p.waitForTimeout(250);
+      ok(web.llamadas.some((x) => x.fn === 'log_ref_visit' && x.args.p_kind === tipo), `${l}: la visita desde una historia cuenta (${tipo})`);
+      ok(!/ref=/.test(p.url()), `${l}: y se quita de la dirección (${tipo})`, p.url());
+    }
+    await c.close();
+    for (const r of [`${pre}/m/Ab3-_9Zx01Qw7Rt4`, `${t('cola', 'queue')}/Ab3-_9Zx01Qw7Rt4`, `${t('listo', 'ready')}/Ab3-_9Zx01Qw7Rt4`]) ok(RUTA_QR.test(r), `${l}: «Escanear un QR» conoce ${r}`);
+    const loc = { host: 'klendar.app' };
+    ok((await deDenuncia(loc, `https://klendar.app${pre}/o/${O}`))?.tipo === 'offer', `${l}: denunciar una publicación pegando su enlace`);
+    ok((await deDenuncia(loc, `https://klendar.app${pre}/b/bar-sonda-madrid`))?.tipo === 'business', `${l}: denunciar un negocio pegando su enlace`);
+  }
+}
+// La portada, en el idioma elegido en el selector y en el del correo del que
+// se llega (`/?lang=fr`: «Tu cuenta se ha eliminado» y «Has cambiado tu
+// correo»), que no se miraba: salía en español.
+for (const l of TODOS) {
+  const buena = l === 'es' ? '/' : `/${l}`;
+  for (const [como, elegido, url] of [['elegido', l, '/'], ['de un correo', null, l === 'es' ? '/' : `/?lang=${l}`]]) {
+    const c = await nav.newContext({ locale: 'es-ES' });
+    await c.addInitScript((x) => { try { if (x) localStorage.setItem('klendar_lang', x); } catch { /* nada */ } }, elegido);
+    const p = await c.newPage();
+    await p.goto(web.BASE + url).catch(() => {});
+    ok((await llega(p, buena)) === buena, `${l}: la portada, con el idioma ${como}`, donde(p));
     await c.close();
   }
 }

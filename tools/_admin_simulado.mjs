@@ -52,10 +52,15 @@ const AUDIT = [
 const lista = (rows) => ({ total: rows.length, rows, items: rows, counts: {}, pending: 0 });
 
 /** Lo que contesta el admin de mentira (lo que no esté, la bandeja o `VACIO`). */
+/** Los negocios de mentira (`admin_botones_check.mjs`). */
+export const NEGOCIOS_ADMIN = NEGS;
+
 export const RPC_ADMIN = {
   is_admin: true,
   // Sin la llamada de una vez: los números del menú, uno a uno (la bandeja).
   admin_badges: null,
+  // Sin baja en marcha ni nada que lo tenga oculto (lo normal).
+  admin_business_termination: null, admin_business_holds: null,
   admin_config: {},
   admin_mfa_status: { required: true, enrolled: true },
   admin_businesses_page: lista(NEGS),

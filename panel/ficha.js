@@ -108,6 +108,16 @@ function resumenHorario(horas) {
   return partes.join(' · ');
 }
 
+/** De un apartado de la ficha, solo lo que cambia respecto a como se abrió
+ * (como `soloCambios` con las publicaciones y `changedInPart` de la app). */
+const soloLoTocado = (antes, ahora) => {
+  if (!antes) return ahora;
+  const juntas = [['no_fixed_venue', 'address', 'city', 'lat', 'lng'], ['category_id', 'extra_category_ids'], ['adults_only', 'min_age']];
+  const cambia = (k) => JSON.stringify(antes[k]) !== JSON.stringify(ahora[k]);
+  return Object.fromEntries(Object.entries(ahora)
+    .filter(([k]) => (juntas.find((g) => g.includes(k)) || [k]).some(cambia)));
+};
+
 /** El editor del horario, el mismo que la app: una tarjeta por día con
  * «Abierto», sus tramos (hasta tres, con las horas a la vista), «+ Tramo» y
  * «Copiar a…» (de lunes a viernes, fin de semana, todos o uno a uno). Un
@@ -895,6 +905,11 @@ async function parteFicha(v, parte, b, cats) {
   };
 
   let inicial = null;
+  // Lo que había al abrir, clave a clave: al guardar se manda solo lo tocado
+  // (con el apartado abierto en dos sitios, el segundo no borra lo que guardó
+  // el primero). Dónde está y las categorías, enteros o nada.
+  let alAbrir = null;
+  let enlacesAlAbrir = '';
   const pinta = (foco) => {
     v.innerHTML = `${cab}<form id="parte" class="form ficha-form" novalidate>${cuerpo()}
       </form>${barraGuardar('parte')}`;
@@ -997,17 +1012,22 @@ async function parteFicha(v, parte, b, cats) {
     }
     try {
       if (parte === 'local') {
-        const p = patch();
-        await rpc('set_business_amenities', { p_business: BIZ.id, p_amenities: p.amenities });
-        await rpc('set_business_place_extras', { p_business: BIZ.id, p_price_level: p.price_level, p_crowd_enabled: p.crowd_enabled });
-        await rpc('set_business_moments', { p_business: BIZ.id, p_moments: p.moments });
-        b.moments = p.moments;
+        const p = soloLoTocado(alAbrir, patch());
+        if ('amenities' in p) await rpc('set_business_amenities', { p_business: BIZ.id, p_amenities: p.amenities });
+        if ('price_level' in p || 'crowd_enabled' in p) {
+          const { price_level: precio, crowd_enabled: aforo } = patch();
+          await rpc('set_business_place_extras', { p_business: BIZ.id, p_price_level: precio, p_crowd_enabled: aforo });
+        }
+        if ('moments' in p) {
+          await rpc('set_business_moments', { p_business: BIZ.id, p_moments: p.moments });
+          b.moments = p.moments;
+        }
         if (p.para_ir) {
           await rpc('set_business_para_ir', { p_business: BIZ.id, p_dress: p.para_ir.dress, p_dress_banned: p.para_ir.banned, p_music: p.para_ir.music });
         }
       } else {
-        const p = patch();
-        await rpc('update_business', { p_id: BIZ.id, p_patch: p });
+        const p = soloLoTocado(alAbrir, patch());
+        if (Object.keys(p).length) await rpc('update_business', { p_id: BIZ.id, p_patch: p });
         if (parte === 'horario') {
           // Sin horario del local no hay cocina aparte.
           const k = cocinaOn && horario?.valor() && cocina?.valor() ? cocina.valor() : null;
@@ -1015,7 +1035,7 @@ async function parteFicha(v, parte, b, cats) {
           if (r && r.ok === false) throw new Error(r.error);
           b.kitchen_hours = k;
         }
-        if (parte === 'contacto') {
+        if (parte === 'contacto' && JSON.stringify(enlaces) !== enlacesAlAbrir) {
           const guardados = await rpc('set_business_links', { p_business: BIZ.id, p_links: enlaces.map((l) => ({
             ...(l.id ? { id: l.id } : {}), kind: l.kind, url: l.url, ...(l.kind === 'other' ? { label: l.label } : {}) })) });
           if (Array.isArray(guardados)) enlaces.splice(0, enlaces.length, ...guardados);
@@ -1042,6 +1062,8 @@ async function parteFicha(v, parte, b, cats) {
     : parte === 'horario' ? [patch(), cocinaOn, cocinaOn && cocina ? cocina.valor() : null] : patch());
   pinta();
   inicial = estado();
+  alAbrir = patch();
+  enlacesAlAbrir = JSON.stringify(enlaces);
   GUARDA = { sucia: () => !!f() && estado() !== inicial };
   f()?.dispatchEvent(new Event('change'));
 }

@@ -69,6 +69,12 @@ if [ -n "$PW" ]; then
   PW="$PW" UBIC_RAPIDO=1 node tools/ubicacion_sola_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/ubicacion_sola_check.mjs (node tools/ubicacion_sola_check.mjs para ver qué); no se sube."; exit 1; }
   # Lo que el navegador decide mirando la dirección, igual en los ocho idiomas (revisión de uso, 26-12): filtros recordados, «Cerca de mí» con la celda, la pestaña de la ficha y volver tras «Entrar» (unos 20 s).
   PW="$PW" node tools/ocho_idiomas_uso_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/ocho_idiomas_uso_check.mjs (node tools/ocho_idiomas_uso_check.mjs para ver qué); no se sube."; exit 1; }
+  # Revisión de uso 2 (26-12): «Cerrar sesión en todos» no miente sin red y se ve «Tu cuenta se ha eliminado»; el filtro de amigos vacío; cada RPC del admin dice si escribe; y los botones de la ficha de un negocio funcionan (entera, a mano: unos 3 min).
+  PW="$PW" node tools/salir_en_todos_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/salir_en_todos_check.mjs (node tools/salir_en_todos_check.mjs para ver qué); no se sube."; exit 1; }
+  PW="$PW" node tools/amigos_filtro_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/amigos_filtro_check.mjs (node tools/amigos_filtro_check.mjs para ver qué); no se sube."; exit 1; }
+  PW="$PW" node tools/ficha_dos_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/ficha_dos_check.mjs (node tools/ficha_dos_check.mjs para ver qué); no se sube."; exit 1; }
+  PW="$PW" node tools/admin_escribe_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/admin_escribe_check.mjs (node tools/admin_escribe_check.mjs para ver qué); no se sube."; exit 1; }
+  PW="$PW" SOLO=negocio-desactivado,negocio-pendiente node tools/admin_botones_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/admin_botones_check.mjs (node tools/admin_botones_check.mjs para ver qué); no se sube."; exit 1; }
   # La ubicación como la app, 2.ª parte (§4zzz-ubicacion-web2): Partidos, Grupos, Sorteos y guías con la celda (y lat/lng de antes con 301), solas con el permiso ya dado;
   # el sello por visita y «Estaba cerrado» sin pedirla al cargar; «Avísame si…» con tu ciudad (solo Chromium; unos 90 s).
   PW="$PW" UBIC2_RAPIDO=1 node tools/ubicacion_web2_check.mjs >/dev/null 2>&1 || { echo "pre-push: falla tools/ubicacion_web2_check.mjs (node tools/ubicacion_web2_check.mjs para ver qué); no se sube."; exit 1; }

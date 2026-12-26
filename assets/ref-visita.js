@@ -8,7 +8,9 @@
 // Supabase público en data-url y data-key. Antes en línea (`desdeHistorias`
 // en functions/_lib/public.js); la CSP de scripts no lo deja (RUNBOOK §4zzz-csp).
 (function(){try{var s=document.currentScript,D=(s&&s.dataset)||{};var q=new URLSearchParams(location.search);var ref=q.get('ref');if(['stories','whatsapp','tv','local_qr'].indexOf(ref)<0||navigator.webdriver)return;
-var p=location.pathname.split('/').filter(Boolean);if(p[0]==='en')p.shift();
+var p=location.pathname.split('/').filter(Boolean);if(/^(en|ca|gl|eu|fr|de|it)$/.test(p[0]))p.shift();
+// En los idiomas nuevos, sus palabras (`SLUGS` de functions/_lib/idioma.js).
+if(/^(col-leccio|bilduma|sammlung|raccolta)$/.test(p[0]))p[0]='collection';if(/^(sorteig|zozketa|tirage|gewinnspiel|concorso)$/.test(p[0]))p[0]='giveaway';
 var k={o:'offer',b:'business',coleccion:'collection',collection:'collection',sorteo:'business',giveaway:'business'}[p[0]];if(!k||!p[1])return;
 if(p[0]==='sorteo'||p[0]==='giveaway'){var n=document.querySelector('[data-ref-negocio]');p[1]=n&&n.getAttribute('data-ref-negocio');if(!p[1]||p.length>2)return;}
 var key=D.key;

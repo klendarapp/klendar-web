@@ -134,7 +134,7 @@ ok('A-07: el admin no guarda una fecha de menor y ofrece eliminar la cuenta',
   const i = cuenta.indexOf("$('#salir-todo').addEventListener");
   const trozo = cuenta.slice(i, i + 1200);
   const a = trozo.indexOf('revoke_other_device_logins');
-  const b = trozo.indexOf("signOut({ scope: 'global' })");
+  const b = trozo.indexOf("signOut({ scope: 'others' })");
   ok('A-13: «Cerrar sesión en todos» quita los móviles con huella antes de cerrar', a > 0 && b > a);
   ok('A-13: «Dispositivos con huella» con «Quitar»', /my_device_logins/.test(cuenta) && /revoke_device_login_id/.test(cuenta));
 }

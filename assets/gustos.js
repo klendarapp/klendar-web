@@ -318,8 +318,9 @@
     // verlo», «Grupos y empresas», «Sorteos» y «Pedir un local», en 2×2 y
     // sin su explicación a la vista (la dice el lector; está dentro de cada
     // página).
-    var atajos = [[T.partidos, /^\/(en\/matches|partidos)([/?]|$)/, BALON],
-      [T.grupos, /^\/(en\/groups|grupos)([/?]|$)/, GRUPOS], [T.sorteos, /^\/(en\/giveaways|sorteos)([/?]|$)/, SORTEO],
+    // La dirección la escribe el servidor en el idioma de la página
+    // (`/partidos`, `/en/matches`, `/fr/matchs`…): vale cualquiera de esta web.
+    var atajos = [[T.partidos, /^\/[a-z]/, BALON], [T.grupos, /^\/[a-z]/, GRUPOS], [T.sorteos, /^\/[a-z]/, SORTEO],
       // «Pedir un local» (a «Tu cuenta»), como la app.
       [T.pedir, /^\/cuenta\/pedir-local/, TIENDA]]
       .filter(function (x) { return x[0] && x[0].t && x[1].test(String(x[0].href || '')); });

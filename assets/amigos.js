@@ -768,6 +768,9 @@ globalThis.KLW = globalThis.KLW || { t: (en, es, ing, v) => (globalThis.KL_WEB ?
         return;
       }
       var sinAmigos = amigos === 0;
+      // «Quitar»: esta misma página sin el filtro.
+      var otra = new URL(location.href);
+      otra.searchParams.delete('amigos');
       caja.innerHTML = '<section class="vacio"><h2>' + esc(sinAmigos ? T.sinT : T.vacioT) + '</h2>' +
         '<p>' + esc(sinAmigos ? T.sinB : T.vacioB) + '</p><div class="vacio-botones">' +
         '<a class="pill accent" href="' + esc(cuenta(sinAmigos ? 'amigos/anadir' : 'amigos')) + '">' + esc(sinAmigos ? T.anadir : T.verAmigos) + '</a>' +

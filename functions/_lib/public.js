@@ -463,7 +463,7 @@ ${siteHeader(lang, esc(es + (consultas ? consultas.es : consulta)), esc(enPath +
 <main class="pub wrap" id="contenido">${puertaEdadHtml(en)}${body}</main>
 ${siteFooter(lang)}
 ${conTarjetas || conAmigos ? `<script src="/assets/celda.js?v=1" defer></script>
-` : ''}${conAmigos ? `<script src="/assets/amigos.js?v=20261224d" defer data-lang="${en ? 'en' : 'es'}"></script>
+` : ''}${conAmigos ? `<script src="/assets/amigos.js?v=20261226web2" defer data-lang="${en ? 'en' : 'es'}"></script>
 ` : ''}${conVisor ? `<script src="/assets/tarjeta.js?v=20261224d" defer></script>
 ` : ''}${conTarjetas ? `<script src="/assets/tarjetas.js?v=20261226web" defer></script>
 ` : ''}${/class="detail[" ]/.test(body) ? `<script src="/assets/barra.js?v=5" defer></script>
@@ -485,7 +485,7 @@ function desdeHistorias() {
   const sp = supabasePublic();
   // En un fichero (CSP de scripts, RUNBOOK §4zzz-csp) y sin `defer`, como
   // cuando iba en línea: quita `?ref=` antes de que corran los demás.
-  return `<script src="/assets/ref-visita.js?v=1" data-url="${esc(sp.url)}" data-key="${esc(sp.key)}"></script>`;
+  return `<script src="/assets/ref-visita.js?v=2" data-url="${esc(sp.url)}" data-key="${esc(sp.key)}"></script>`;
 }
 
 /** «Compartir en historias»: la imagen vertical para Instagram y compañía
