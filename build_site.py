@@ -97,10 +97,10 @@ T = {
   'es': dict(
     lang='es', dir='', other='en', other_url='/en',
     title='Ofertas y planes cerca de ti, hoy · Klendar',
-    desc='Ofertas con cuenta atrás y eventos de los bares, restaurantes, tiendas y salas de tu barrio, ordenados por cercanía. Gratis y sin anuncios.',
+    desc='Ofertas con cuenta atrás y eventos de los bares, restaurantes, tiendas y salas de tu zona, ordenados por cercanía. Gratis y sin anuncios.',
     hero_eyebrow='Ofertas que se acaban. Planes que empiezan.',
     hero_h1='Ofertas y planes <em>cerca de ti</em>, hoy',
-    hero_lead='Ofertas con cuenta atrás y eventos de los bares, restaurantes, tiendas y salas de tu barrio, ordenados por cercanía. Gratis y sin anuncios.',
+    hero_lead='Ofertas con cuenta atrás y eventos de los bares, restaurantes, tiendas y salas de tu zona, ordenados por cercanía. Gratis y sin anuncios.',
     cta_explore='Ver qué hay cerca', cta_explore_url='/descubre',
     cta_register='Crear cuenta gratis', cta_register_url='/cuenta/registro',
     cities_label='Qué hacer hoy en', cities_fallback='tu ciudad', agenda_url='/agenda',
@@ -113,7 +113,7 @@ T = {
     how_url='/como-funciona', how_more='Todo lo que hace Klendar →',
     how_title='Cómo funciona Klendar',
     how_tab='Cómo funciona · Klendar',
-    how_desc='Cómo funciona Klendar: ofertas con cuenta atrás y eventos de tu barrio, ordenados por cercanía; se guardan en tus planes o se canjean con un QR de un solo uso.',
+    how_desc='Cómo funciona Klendar: ofertas con cuenta atrás y eventos de tu zona, ordenados por cercanía; se guardan en tus planes o se canjean con un QR de un solo uso.',
     band_h2='¿Tienes un bar, una tienda o una sala?',
     band_text='Publica una oferta cuando tengas un hueco y llena tus eventos. Sin comisiones por venta.',
     band_more='Cómo funciona para negocios', band_panel='Entrar a mi panel',
@@ -123,7 +123,7 @@ T = {
     nav_how='Cómo funciona', nav_biz='Para negocios', nav_faq='Preguntas', nav_support='Soporte',
     a_how='como', a_feat='funciones', a_screens='pantallas', a_biz='negocios', a_faq='preguntas',
     h1='Ofertas que se acaban. <em>Planes que empiezan.</em>',
-    lead='Lo que pasa cerca de ti, ahora mismo: ofertas con cuenta atrás y eventos de tu barrio, ordenados por cercanía. Marca tus favoritos, recibe avisos y canjea con un QR de un solo uso.',
+    lead='Lo que pasa cerca de ti, ahora mismo: ofertas con cuenta atrás y eventos de tu zona, ordenados por cercanía. Marca tus favoritos, recibe avisos y canjea con un QR de un solo uso.',
     play='Google Play · próximamente', appstore='App Store · próximamente',
     note='Lanzamiento ciudad a ciudad en España. Gratis y sin anuncios.',
     float_a=('🏷️ 1 h 31 min', 'para canjear'), float_b=('📍 262 m', 'a pie desde ti'),
@@ -131,7 +131,7 @@ T = {
     steps=[('Abre y mira lo más cercano', 'Un feed a pantalla completa con lo que está pasando a tu alrededor: bares, restaurantes, peluquerías, gimnasios, tiendas, cultura y ocio nocturno.'),
            ('Guarda o canjea', 'Si es un evento, guárdalo en tus planes o en el calendario del móvil. Si es una oferta, pulsa «Conseguir el código» antes de que acabe la cuenta atrás.'),
            ('Enseña el QR', 'El negocio escanea tu código y listo. Cada código vale una sola vez; sin tarjetas, sin registros raros.')],
-    feat_eyebrow='Todo en una app', feat_h2='Pensada para el barrio, no para el algoritmo',
+    feat_eyebrow='Todo en una app', feat_h2='Pensada para tu zona, no para el algoritmo',
     feats=[('📍', 'Por cercanía', 'Lo que tienes a mano, ordenado por distancia. Filtra por categoría, precio, tipo y radio.'),
            ('🏷️', 'Ofertas', 'De unas horas a varios días, o cada semana, con cuenta atrás y plazas limitadas. Ideales para huecos de última hora.'),
            ('📅', 'Agenda y mapa', 'Todo lo que hay cada día en un calendario y en un mapa con los negocios que tienen algo activo.'),
@@ -184,7 +184,7 @@ T = {
     how_url='/en/how-it-works', how_more='Everything Klendar does →',
     how_title='How Klendar works',
     how_tab='How it works · Klendar',
-    how_desc='How Klendar works: offers with a countdown and events from your neighbourhood, sorted by distance; save them to your plans or redeem with a single-use QR code.',
+    how_desc='How Klendar works: offers with a countdown and events from your area, sorted by distance; save them to your plans or redeem with a single-use QR code.',
     band_h2='Got a bar, a shop or a venue?',
     band_text='Post a deal when you have a quiet hour and fill your events. No sales commission.',
     band_more='How it works for businesses', band_panel='Log in to my dashboard',
@@ -194,7 +194,7 @@ T = {
     nav_how='How it works', nav_biz='For businesses', nav_faq='FAQ', nav_support='Support',
     a_how='how-it-works', a_feat='features', a_screens='screenshots', a_biz='businesses', a_faq='faq',
     h1='Deals that run out. <em>Plans that begin.</em>',
-    lead='What\'s happening near you, right now: offers with a countdown and events from your neighbourhood, sorted by distance. Mark your favourites, get alerts and redeem with a single-use QR code.',
+    lead='What\'s happening near you, right now: offers with a countdown and events from your area, sorted by distance. Mark your favourites, get alerts and redeem with a single-use QR code.',
     play='Google Play · coming soon', appstore='App Store · coming soon',
     note='Launching city by city in Spain. Free, no ads.',
     float_a=('🏷️ 1 h 31 min', 'left to redeem'), float_b=('📍 262 m', 'walk from you'),
@@ -202,7 +202,7 @@ T = {
     steps=[('Open and see what\'s closest', 'A full-screen feed with what\'s going on around you: bars, restaurants, hairdressers, gyms, shops, culture and nightlife.'),
            ('Save or redeem', 'If it\'s an event, save it to your plans or your phone calendar. If it\'s an offer, tap “Get the code” before the countdown ends.'),
            ('Show the QR', 'The business scans your code and that\'s it. Each code works once; no cards, no weird sign-ups.')],
-    feat_eyebrow='All in one app', feat_h2='Built for the neighbourhood, not the algorithm',
+    feat_eyebrow='All in one app', feat_h2='Built for your area, not the algorithm',
     feats=[('📍', 'By distance', 'What\'s within reach, sorted by how close it is. Filter by category, price, type and radius.'),
            ('🏷️', 'Offers', 'From a few hours to several days, or every week, with a countdown and limited places. Perfect for last-minute gaps.'),
            ('📅', 'Agenda and map', 'Everything happening each day on a calendar and on a map of businesses with something live.'),
@@ -482,7 +482,7 @@ def footer(t, only_footer=True):
 # Francés, alemán e italiano también van a la inglesa; catalán, gallego y euskera, a la española
 # (la web pública solo está en español e inglés; «Tu cuenta» y el panel, en los ocho idiomas).
 # En un fichero y sin `defer` (la CSP no deja scripts en línea, §4zzz-csp): corre antes de pintar.
-LANG_REDIRECT = '<script src="/assets/portada-idioma.js?v=3"></script>'
+LANG_REDIRECT = '<script src="/assets/portada-idioma.js?v=4"></script>'
 
 
 def landing(t):

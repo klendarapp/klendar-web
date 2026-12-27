@@ -317,7 +317,7 @@ PAGINAS['prensa'] = (
 <p class="lead">Si estás escribiendo sobre Klendar, aquí tienes lo que necesitas. Para cualquier otra cosa: <a href="mailto:info@klendar.app">info@klendar.app</a>.</p>
 
 <h2>En dos líneas</h2>
-<p>Klendar es una app gratuita donde los negocios de barrio publican <strong>ofertas de última hora</strong> (con cuenta atrás y plazas limitadas) y <strong>eventos</strong>, y la gente de alrededor las ve y las canjea enseñando un código QR de un solo uso. No hay comisiones por canje: lo que se cobra en el local es del local.</p>
+<p>Klendar es una app gratuita donde los negocios locales publican <strong>ofertas de última hora</strong> (con cuenta atrás y plazas limitadas) y <strong>eventos</strong>, y la gente de alrededor las ve y las canjea enseñando un código QR de un solo uso. No hay comisiones por canje: lo que se cobra en el local es del local.</p>
 
 <h2>En un párrafo</h2>
 <p>Un bar con mesas vacías a media tarde, una peluquería con tres huecos el martes o una sala con entradas sin vender tienen el mismo problema: avisar a tiempo a quien está a dos calles. Klendar (klendar.app) convierte ese hueco en una publicación con caducidad que solo ve quien está cerca. Para el negocio es un panel donde publica en un minuto y valida los códigos en la puerta; para quien la usa, una lista honesta de lo que hay hoy alrededor, ordenada por cercanía o por lo que empieza antes, sin perfilado publicitario.</p>
@@ -341,7 +341,7 @@ PAGINAS['prensa'] = (
 <p class="lead">If you're writing about Klendar, here's what you need. For anything else: <a href="mailto:info@klendar.app">info@klendar.app</a>.</p>
 
 <h2>In two lines</h2>
-<p>Klendar is a free app where neighbourhood businesses publish <strong>last-minute deals</strong> (with a countdown and limited places) and <strong>events</strong>, and people nearby see them and redeem them by showing a single-use QR code. There's no commission per redemption: what the venue charges, the venue keeps.</p>
+<p>Klendar is a free app where local businesses publish <strong>last-minute deals</strong> (with a countdown and limited places) and <strong>events</strong>, and people nearby see them and redeem them by showing a single-use QR code. There's no commission per redemption: what the venue charges, the venue keeps.</p>
 
 <h2>In one paragraph</h2>
 <p>A bar with empty tables mid-afternoon, a hairdresser with three free slots on Tuesday or a venue with unsold tickets all share a problem: telling someone two streets away, in time. Klendar (klendar.app) turns that gap into a publication with an expiry that only people nearby see. For businesses, it's a dashboard where they post in a minute and validate codes at the door; for everyone else, an honest list of what's on around them today, sorted by distance or by what starts soonest, with no ad profiling.</p>
