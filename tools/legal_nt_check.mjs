@@ -116,8 +116,8 @@ const PAGINAS = [
       /Neither the fee nor the number of publications affects the order\./,
     ], [...YA_NO_EN, /What “featured” means/, /beyond that/], []],
   ], [
-    ['/precios', 'Ahora, gratis', PRECIOS_APAGADO.es, [...YA_NO_ES, ...NUNCA_PRECIO, /Qué es un «destacado»/], []],
-    ['/en/pricing', 'Free for now', PRECIOS_APAGADO.en, [...YA_NO_EN, ...NUNCA_PRECIO, /What “featured” means/], []],
+    ['/precios', 'Empieza gratis', PRECIOS_APAGADO.es, [...YA_NO_ES, ...NUNCA_PRECIO, /Qué es un «destacado»/], []],
+    ['/en/pricing', 'Start for free', PRECIOS_APAGADO.en, [...YA_NO_EN, ...NUNCA_PRECIO, /What “featured” means/], []],
   ]),
   // La landing nueva (22-12-2026) lo dice en «¿Quién sale antes en la app?»;
   // lo de «si algún día se puede, se dirá en cada una» sigue en /preguntas,

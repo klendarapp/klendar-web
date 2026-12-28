@@ -23,9 +23,9 @@
   "cuanto-cuesta": {
    "q": "Quant costa fer servir Klendar?",
    "a": "Per a qui busca plans, res. Per als negocis hi ha un sol pla, després de 30 dies de prova gratuïta; els detalls són a <a href=\"/precios\">preus</a>.",
-   "a_sin_precios": "Per a qui busca plans, res. Si tens un negoci, ara tampoc; més endavant serà de pagament: t’avisarem almenys 30 dies abans i tu decideixes si continues.",
+   "a_sin_precios": "Per a qui busca plans, res. Si tens un negoci, ara tampoc; quan passi a ser de pagament, t’avisarem almenys 30 dies abans. Si no et convenç, ho deixes.",
    "a_app": "Per a qui busca plans, res: Klendar és gratuït. El que bescanviïs o reservis, si costa alguna cosa, es paga al local.",
-   "v": "7b442468d0"
+   "v": "4f9044500b"
   },
   "cuenta-para-mirar": {
    "q": "Cal un compte per mirar?",
@@ -220,8 +220,8 @@
   "precio-negocio": {
    "q": "Quant em costa?",
    "a": "El <strong>proves gratis</strong>: 30 dies amb tot quan et dones d'alta. Després, un sol pla amb tot inclòs: 19,90 € + IVA al mes per local (24,08 € amb IVA), sense límits, sense permanència i sense comissió per bescanvi. <a href=\"/precios\">Mostra els preus</a>.",
-   "a_sin_precios": "<strong>Ara, res.</strong> Més endavant serà de pagament: t’avisarem almenys 30 dies abans i tu decideixes si continues. No es cobra res fins que triïs com pagar. Sense permanència i <strong>sense comissió per bescanvi</strong>.",
-   "v": "9dc0ff16e1"
+   "a_sin_precios": "<strong>Ara, res.</strong> Quan passi a ser de pagament, t’avisarem almenys 30 dies abans. Si no et convenç, ho deixes. No es cobra res fins que triïs com pagar. Sense permanència i <strong>sense comissió per bescanvi</strong>.",
+   "v": "fc70384998"
   },
   "comision": {
    "q": "Klendar es queda una comissió del que venc?",

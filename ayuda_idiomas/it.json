@@ -23,9 +23,9 @@
   "cuanto-cuesta": {
    "q": "Quanto costa usare Klendar?",
    "a": "Per chi cerca piani, niente. Per le attività c’è un solo piano, dopo 30 giorni di prova gratuita; i dettagli sono nella pagina dei <a href=\"/en/pricing\">prezzi</a>.",
-   "a_sin_precios": "Per chi cerca piani, niente. Se hai un’attività, per ora nemmeno; più avanti sarà a pagamento: ti avviseremo almeno 30 giorni prima e deciderai tu se continuare.",
+   "a_sin_precios": "Per chi cerca piani, niente. Se hai un’attività, per ora nemmeno; quando diventerà a pagamento, ti avviseremo almeno 30 giorni prima. Se non ti convince, lasci.",
    "a_app": "Per chi cerca piani, niente: Klendar è gratis. Quello che riscatti o prenoti, se costa qualcosa, si paga nel locale.",
-   "v": "7b442468d0"
+   "v": "4f9044500b"
   },
   "cuenta-para-mirar": {
    "q": "Serve un account per guardare?",
@@ -220,8 +220,8 @@
   "precio-negocio": {
    "q": "Quanto mi costa?",
    "a": "Lo <strong>provi gratis</strong>: 30 giorni con tutto incluso dalla registrazione. Poi, un solo piano con tutto incluso: 19,90 € + IVA al mese per locale (24,08 € IVA inclusa), senza limiti, senza vincoli e senza commissioni sui riscatti. <a href=\"/en/pricing\">Vedi i prezzi</a>.",
-   "a_sin_precios": "<strong>Per ora, niente.</strong> Più avanti sarà a pagamento: ti avviseremo almeno 30 giorni prima e deciderai tu se continuare. Non si paga nulla finché non scegli come pagare. Senza vincoli e <strong>senza commissioni sui riscatti</strong>.",
-   "v": "9dc0ff16e1"
+   "a_sin_precios": "<strong>Per ora, niente.</strong> Quando diventerà a pagamento, ti avviseremo almeno 30 giorni prima. Se non ti convince, lasci. Non si paga nulla finché non scegli come pagare. Senza vincoli e <strong>senza commissioni sui riscatti</strong>.",
+   "v": "fc70384998"
   },
   "comision": {
    "q": "Klendar prende una commissione su ciò che vendo?",

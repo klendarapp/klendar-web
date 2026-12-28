@@ -48,7 +48,7 @@ TEXTOS = {
     lead='Publicas una oferta o un evento en un minuto y lo ve <strong>quien está cerca y busca qué hacer</strong>. Vienen, te enseñan su código y lo validas con tu móvil.',
     alta='Dar de alta mi negocio', llamar='Llamar',
     nota='<strong>Empieza gratis</strong> · Sin comisión por canje · Sin permanencia',
-    alt_portada='Una oferta en Klendar: «2x1 en pizza al corte» en Forno Nata, a 6 minutos andando, con su cuenta atrás, las plazas que quedan y el botón «Conseguir el código».',
+    alt_portada='Una oferta en Klendar: «Tu oferta de hoy» en «Tu negocio», a 6 minutos andando, con su cuenta atrás, las plazas que quedan y el botón «Conseguir el código».',
     cifras=[('Empieza gratis', 'Cuando pase a ser de pago, te avisaremos al menos 30 días antes. Si no te convence, lo dejas.'),
             ('0 € por canje', 'Nunca cobramos comisión. Lo que cobras es tuyo entero.'),
             ('Solo tu móvil', 'Sin datáfono, sin aparatos y sin tocar tu caja.')],
@@ -135,7 +135,7 @@ TEXTOS = {
     lead='You post an offer or an event in a minute and it’s seen by <strong>people nearby looking for something to do</strong>. They come in, show you their code and you validate it with your phone.',
     alta='Register my business', llamar='Call',
     nota='<strong>Start for free</strong> · No commission per redemption · No lock-in',
-    alt_portada='An offer on Klendar: “2-for-1 pizza by the slice” at Forno Nata, a 6-minute walk away, with its countdown, the places left and the “Get the code” button.',
+    alt_portada='An offer on Klendar: “Tu oferta de hoy” (Your offer today) at “Tu negocio” (Your business), a 6-minute walk away, with its countdown, the places left and the “Get the code” button.',
     cifras=[('Start for free', 'When it becomes paid, we’ll let you know at least 30 days in advance. If it’s not for you, just leave.'),
             ('€0 per redemption', 'We never charge commission. What you take is all yours.'),
             ('Just your phone', 'No card terminal, no devices and no changes to your till.')],
@@ -222,7 +222,7 @@ TEXTOS = {
     lead='Publiques una oferta o un esdeveniment en un minut i ho veu <strong>qui és a prop i busca què fer</strong>. Vénen, t’ensenyen el seu codi i el valides amb el mòbil.',
     alta='Donar d’alta el meu negoci', llamar='Trucar',
     nota='<strong>Comença gratis</strong> · Sense comissió per bescanvi · Sense permanència',
-    alt_portada='Una oferta a Klendar: «2x1 en pizza al tall» a Forno Nata, a 6 minuts a peu, amb el compte enrere, les places que queden i el botó «Aconsegueix el codi».',
+    alt_portada='Una oferta a Klendar: «Tu oferta de hoy» (La teva oferta d’avui) a «Tu negocio» (El teu negoci), a 6 minuts a peu, amb el compte enrere, les places que queden i el botó «Aconsegueix el codi».',
     cifras=[('Comença gratis', 'Quan passi a ser de pagament, t’avisarem almenys 30 dies abans. Si no et convenç, ho deixes.'),
             ('0 € per bescanvi', 'Mai no cobrem comissió. El que cobres és tot teu.'),
             ('Només el teu mòbil', 'Sense datàfon, sense aparells i sense tocar la teva caixa.')],
@@ -309,7 +309,7 @@ TEXTOS = {
     lead='Publicas unha oferta ou un evento nun minuto e veo <strong>quen está preto e busca que facer</strong>. Veñen, amósanche o seu código e valídalo co teu móbil.',
     alta='Dar de alta o meu negocio', llamar='Chamar',
     nota='<strong>Empeza de balde</strong> · Sen comisión por canxe · Sen permanencia',
-    alt_portada='Unha oferta en Klendar: «2x1 en pizza ao corte» en Forno Nata, a 6 minutos a pé, coa súa conta atrás, as prazas que quedan e o botón «Conseguir o código».',
+    alt_portada='Unha oferta en Klendar: «Tu oferta de hoy» (A túa oferta de hoxe) en «Tu negocio» (O teu negocio), a 6 minutos a pé, coa súa conta atrás, as prazas que quedan e o botón «Conseguir o código».',
     cifras=[('Empeza de balde', 'Cando pase a ser de pago, avisarémoste polo menos 30 días antes. Se non te convence, déixalo.'),
             ('0 € por canxe', 'Nunca cobramos comisión. O que cobras é todo teu.'),
             ('Só o teu móbil', 'Sen datáfono, sen aparellos e sen tocar a túa caixa.')],
@@ -396,7 +396,7 @@ TEXTOS = {
     lead='Eskaintza edo ekitaldi bat minutu batean argitaratzen duzu, eta <strong>inguruan zer egin bilatzen ari denak</strong> ikusten du. Etortzen dira, beren kodea erakusten dizute eta zure mugikorrarekin baliozkotzen duzu.',
     alta='Eman alta nire negozioari', llamar='Deitu',
     nota='<strong>Hasi doan</strong> · Trukeko komisiorik gabe · Iraupen-konpromisorik gabe',
-    alt_portada='Eskaintza bat Klendarren: «2x1 pizza zatitan» Forno Natan, oinez 6 minutura, atzerako kontaketarekin, geratzen diren plazekin eta «Lortu kodea» botoiarekin.',
+    alt_portada='Eskaintza bat Klendarren: «Tu oferta de hoy» (Zure gaurko eskaintza), «Tu negocio» (Zure negozioa), oinez 6 minutura, atzerako kontaketarekin, geratzen diren plazekin eta «Lortu kodea» botoiarekin.',
     cifras=[('Hasi doan', 'Ordainpekoa izatera pasatzen denean, gutxienez 30 egun lehenago abisatuko dizugu. Konbentzitzen ez bazaitu, utzi eta kito.'),
             ('0 € trukeko', 'Ez dugu inoiz komisiorik kobratzen. Kobratzen duzuna osorik da zurea.'),
             ('Zure mugikorra soilik', 'Datafonorik gabe, gailurik gabe eta zure kutxa ukitu gabe.')],
@@ -483,7 +483,7 @@ TEXTOS = {
     lead='Tu publies une offre ou un événement en une minute et <strong>ceux qui sont à côté et cherchent quoi faire</strong> le voient. Ils viennent, te montrent leur code et tu le valides avec ton téléphone.',
     alta='Inscrire mon commerce', llamar='Appeler',
     nota='<strong>Commence gratuitement</strong> · Sans commission par utilisation · Sans engagement',
-    alt_portada='Une offre dans Klendar : « 2 pour 1 sur la pizza à la part » chez Forno Nata, à 6 minutes à pied, avec son compte à rebours, les places restantes et le bouton « Obtenir le code ».',
+    alt_portada='Une offre dans Klendar : « Tu oferta de hoy » (Ton offre du jour) chez « Tu negocio » (Ton commerce), à 6 minutes à pied, avec son compte à rebours, les places restantes et le bouton « Obtenir le code ».',
     cifras=[('Commence gratuitement', 'Quand ça deviendra payant, on te préviendra au moins 30 jours avant. Si ça ne te convainc pas, tu arrêtes.'),
             ('0 € par utilisation', 'Jamais de commission. Ce que tu encaisses est entièrement à toi.'),
             ('Juste ton téléphone', 'Sans TPE, sans appareil et sans toucher à ta caisse.')],
@@ -570,7 +570,7 @@ TEXTOS = {
     lead='Du veröffentlichst in einer Minute ein Angebot oder ein Event, und es sehen <strong>Leute in der Nähe, die etwas unternehmen wollen</strong>. Sie kommen vorbei, zeigen dir ihren Code, und du prüfst ihn mit deinem Handy.',
     alta='Mein Geschäft anmelden', llamar='Anrufen',
     nota='<strong>Starte kostenlos</strong> · Ohne Provision pro Einlösung · Ohne Mindestlaufzeit',
-    alt_portada='Ein Angebot in Klendar: „2 für 1 auf Pizza am Stück“ bei Forno Nata, 6 Minuten zu Fuß, mit Countdown, den freien Plätzen und dem Button „Code holen“.',
+    alt_portada='Ein Angebot in Klendar: „Tu oferta de hoy“ (Dein Angebot von heute) bei „Tu negocio“ (Dein Geschäft), 6 Minuten zu Fuß, mit Countdown, den freien Plätzen und dem Button „Code holen“.',
     cifras=[('Starte kostenlos', 'Wenn es kostenpflichtig wird, sagen wir dir mindestens 30 Tage vorher Bescheid. Überzeugt es dich nicht, hörst du einfach auf.'),
             ('0 € pro Einlösung', 'Wir nehmen nie Provision. Was du kassierst, gehört ganz dir.'),
             ('Nur dein Handy', 'Ohne Kartenterminal, ohne Geräte und ohne Eingriff in deine Kasse.')],
@@ -657,7 +657,7 @@ TEXTOS = {
     lead='Pubblichi un’offerta o un evento in un minuto e lo vede <strong>chi è nei dintorni e cerca cosa fare</strong>. Arrivano, ti mostrano il loro codice e lo convalidi con il telefono.',
     alta='Registra la mia attività', llamar='Chiama',
     nota='<strong>Inizia gratis</strong> · Senza commissioni per riscatto · Senza vincoli',
-    alt_portada='Un’offerta su Klendar: «2x1 sulla pizza al taglio» da Forno Nata, a 6 minuti a piedi, con il conto alla rovescia, i posti rimasti e il pulsante «Ottieni il codice».',
+    alt_portada='Un’offerta su Klendar: «Tu oferta de hoy» (La tua offerta di oggi) da «Tu negocio» (La tua attività), a 6 minuti a piedi, con il conto alla rovescia, i posti rimasti e il pulsante «Ottieni il codice».',
     cifras=[('Inizia gratis', 'Quando diventerà a pagamento, ti avviseremo almeno 30 giorni prima. Se non ti convince, lasci.'),
             ('0 € per riscatto', 'Non prendiamo mai commissioni. Quello che incassi è tutto tuo.'),
             ('Solo il tuo telefono', 'Senza POS, senza apparecchi e senza toccare la tua cassa.')],
@@ -787,10 +787,12 @@ def cuerpo(l):
     <a class="pill ghost" href="{tel}">{ICONO_TEL}{t['llamar']}</a></span>
   </div>'''
     cifras = ''.join(f'<div class="neg-cifra"><b>{b}</b><span>{s}</span></div>' for b, s in t['cifras'])
+    # Las pantallas dicen «Tu negocio» y «Tu oferta de hoy» (28-12): las pinta la
+    # app con `STORE_NEGOCIO=1` y `tool/store_screenshots.py negocio`.
     imgs = ('negocio-publicar', 'map', 'negocio-valido')
     pasos = ''.join(
         f'''    <li class="neg-paso"><div><h3>{h}</h3><p>{p}</p></div>
-      <figure><img src="/assets/screens/{img}.webp" width="540" height="1212" loading="lazy" alt="{alt}"></figure></li>
+      <figure><img src="/assets/screens/{img}.webp?v=20261228" width="540" height="1212" loading="lazy" alt="{alt}"></figure></li>
 ''' for (h, p, alt), img in zip(t['pasos'], imgs))
     gremios = ''.join(
         f'''<article class="neg-gremio"><p class="neg-etiqueta">{eti}</p><h3>{h}</h3><ul>'''
@@ -810,7 +812,7 @@ def cuerpo(l):
     {botones}
     <p class="neg-nota">{t['nota']}</p>
   </div>
-  <figure class="neg-movil"><img src="/assets/screens/negocio-descubre.webp" width="540" height="1212" alt="{t['alt_portada']}" fetchpriority="high"></figure>
+  <figure class="neg-movil"><img src="/assets/screens/negocio-descubre.webp?v=20261228" width="540" height="1212" alt="{t['alt_portada']}" fetchpriority="high"></figure>
 </section>
 
 <div class="neg-cifras">{cifras}</div>

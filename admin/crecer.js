@@ -108,7 +108,7 @@ ${quien} en Klendar que ${g.name} esté en la app${donde}. Por privacidad no com
 
 Klendar es una app y una web donde los negocios de cada ciudad publican ofertas con cuenta atrás y eventos con reserva de plaza. La gente los descubre por cercanía y los canjea con un código QR de un solo uso que validas con tu móvil. Puedes darte de alta por tu cuenta en unos 10 minutos y, si prefieres que te ayudemos, solo tienes que decírnoslo.
 
-Ahora no cuesta nada. Más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues. Nunca cobramos comisión por canje y no hay permanencia.
+Empieza gratis. Cuando pase a ser de pago, te avisaremos al menos 30 días antes. Si no te convence, lo dejas. Sin permanencia y sin comisión por canje.
 
 Si te interesa, entra en klendar.app/para-negocios o contesta a este mensaje. Si no, no te volveremos a escribir.
 

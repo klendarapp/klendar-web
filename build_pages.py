@@ -719,14 +719,14 @@ if not PRECIOS:
         PAGINAS[_slug] = tuple(_p)
     PAGINAS['precios'] = (
         'pricing',
-        'Ahora, gratis', 'Free for now',
-        'Ahora, tener tu negocio en Klendar es gratis. Más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues. Sin comisión por canje y sin permanencia.',
-        "For now, having your business on Klendar is free. Later on it will be paid: we'll let you know at least 30 days in advance and you decide whether to carry on. No commission per redemption and no lock-in.",
+        'Empieza gratis', 'Start for free',
+        'Ahora, tener tu negocio en Klendar es gratis. Cuando pase a ser de pago, te avisaremos al menos 30 días antes. Si no te convence, lo dejas. Sin comisión por canje y sin permanencia.',
+        "For now, having your business on Klendar is free. When it becomes paid, we'll let you know at least 30 days in advance. If it's not for you, just leave. No commission per redemption and no lock-in.",
         f'''
-<p class="lead"><strong>Ahora, tener tu negocio en Klendar no cuesta nada.</strong> Más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues.</p>
+<p class="lead"><strong>Ahora, tener tu negocio en Klendar no cuesta nada.</strong> Cuando pase a ser de pago, te avisaremos al menos 30 días antes. Si no te convence, lo dejas.</p>
 <p class="acciones" style="margin-top:18px"><a class="pill accent" href="/alta">Dar de alta mi negocio</a> <a class="pill ghost" href="/para-negocios">Cómo funciona</a></p>
 <ul>
-  <li><strong>Sin sorpresas.</strong> No se cobra nada hasta que elijas cómo pagar; si entonces no te compensa, lo dejas.</li>
+  <li><strong>Sin sorpresas.</strong> No se cobra nada hasta que elijas cómo pagar.</li>
   <li><strong>Nunca cobramos por canje.</strong> Ni porcentaje ni euros por código: lo que cobras en tu local es tuyo entero.</li>
   <li><strong>Sin permanencia.</strong> Lo dejas cuando quieras, sin penalización.</li>
   <li><strong>Varios locales con un solo acceso.</strong> Cada local tiene su propia suscripción; publicar en varios a la vez va incluido.</li>
@@ -735,10 +735,10 @@ if not PRECIOS:
 <p class="note">Lo legal, en las <a href="/negocios">condiciones para negocios</a>.</p>
 ''',
         f'''
-<p class="lead"><strong>Right now, having your business on Klendar costs nothing.</strong> Later on it will be paid: we'll let you know at least 30 days in advance and you decide whether to carry on.</p>
+<p class="lead"><strong>Right now, having your business on Klendar costs nothing.</strong> When it becomes paid, we'll let you know at least 30 days in advance. If it's not for you, just leave.</p>
 <p class="acciones" style="margin-top:18px"><a class="pill accent" href="/alta">Register my business</a> <a class="pill ghost" href="/en/for-business">How it works</a></p>
 <ul>
-  <li><strong>No surprises.</strong> Nothing is charged until you choose how to pay; if it isn't worth it for you then, you leave.</li>
+  <li><strong>No surprises.</strong> Nothing is charged until you choose how to pay.</li>
   <li><strong>We never charge per redemption.</strong> No percentage, no euros per code: what you charge at your venue is yours.</li>
   <li><strong>No lock-in.</strong> Leave whenever you like, with no penalty.</li>
   <li><strong>Several venues, one login.</strong> Each venue has its own subscription; publishing to several at once is included.</li>
@@ -751,7 +751,7 @@ if not PRECIOS:
 
 # El título de la pestaña cuando no es «<h1> · Klendar»: las que dicen
 # «Klendar» en el h1 (formato de la web, «Página · Klendar», sin repetir la
-# marca) y /precios, cuyo h1 es «Ahora, gratis». También va en og:title.
+# marca) y /precios, cuyo h1 es «Empieza gratis». También va en og:title.
 PESTANAS = {
     'precios': ('Precios · Klendar', 'Pricing · Klendar'),
     'para-entidades': ('Para ayuntamientos y asociaciones · Klendar', 'For councils and associations · Klendar'),
@@ -762,10 +762,10 @@ PESTANAS = {
 if __name__ == '__main__':
     # Con los precios encendidos, /precios y la portada volverían a enseñar la
     # cuota y la prueba de 30 días, que ya no se cuentan así (Iván, 22-12-2026:
-    # «Ahora, gratis», sin fechas): mejor no generar nada a medias.
+    # «Empieza gratis», sin fechas): mejor no generar nada a medias.
     if PRECIOS:
         raise SystemExit('PRECIOS está encendido (functions/_lib/chrome.js), pero desde el 22-12-2026 el precio se cuenta '
-                         'como «Ahora, gratis», sin fecha, cuota ni prueba de 30 días: rehaz los textos con precio de '
+                         'como «Empieza gratis», sin fecha, cuota ni prueba de 30 días: rehaz los textos con precio de '
                          'build_pages.py, build_site.py, paginas_idiomas.py y portada_idiomas.py antes de encenderlo.')
     # «Para negocios» (la página de los QR del kit): en los 8 idiomas, de negocios_pagina.py.
     import negocios_pagina as NP
@@ -786,7 +786,7 @@ if __name__ == '__main__':
             ('en', 'en/' + en_slug, t_en, d_en, b_en),
         ):
             path = '/' + slug
-            # /precios sin precios: «Ahora, gratis» y el aviso de 30 días, sin indexar.
+            # /precios sin precios: «Empieza gratis» y el aviso de 30 días, sin indexar.
             noindex = '<meta name="robots" content="noindex">' if es_slug == 'precios' and not PRECIOS else ''
             io.open(slug + '.html', 'w', encoding='utf-8', newline='\n').write(
                 doc_page(T[lang], path, title, desc, body,

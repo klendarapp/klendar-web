@@ -401,8 +401,8 @@ def _chrome(fn, *args):
 
 # Los precios del plan: el interruptor de `functions/_lib/chrome.js`
 # (`PRECIOS`). Apagados (Iván, 2026-11-11), la portada no da precio, cuota ni
-# fecha: ahora es gratis y «Más adelante será de pago: te avisaremos al menos 30
-# días antes y tú decides si sigues» (Iván, 24-12-2026; sin «mientras arranca»,
+# fecha: ahora es gratis y «Cuando pase a ser de pago, te avisaremos al
+# menos 30 días antes. Si no te convence, lo dejas» (Iván, 24-12-2026; sin «mientras arranca»,
 # «sin tarjeta» ni «en persona»). Nunca una fecha. Encendidos, build_site.py y build_pages.py no
 # generan nada (los textos con precio están por rehacer).
 PRECIOS = _chrome('precios')
@@ -410,17 +410,17 @@ SIN_PRECIOS = {
     'es': dict(
         band_text='Publica una oferta cuando tengas un hueco y llena tus eventos. Ahora es gratis, sin comisiones por venta y sin permanencia.',
         biz_sub='Publica una oferta cuando tengas un hueco, anuncia tus eventos y valida los canjes con la cámara del móvil. Sin comisiones por venta y sin permanencia.',
-        biz_note='¿Cuánto cuesta? Ahora, nada. Más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues.',
+        biz_note='¿Cuánto cuesta? Ahora, nada. Cuando pase a ser de pago, te avisaremos al menos 30 días antes. Si no te convence, lo dejas.',
     ),
     'en': dict(
         band_text='Post a deal when you have a quiet hour and fill your events. Free for now, with no sales commission and no lock-in.',
         biz_sub='Post an offer when you have a quiet hour, announce your events and validate redemptions with your phone camera. No sales commission and no lock-in.',
-        biz_note="What does it cost? Right now, nothing. Later on it will be paid: we'll let you know at least 30 days in advance and you decide whether to carry on.",
+        biz_note="What does it cost? Right now, nothing. When it becomes paid, we'll let you know at least 30 days in advance. If it's not for you, just leave.",
     ),
 }
 SIN_PRECIOS_FAQ = {
-    'es': ('¿Klendar es gratis?', 'Sí, para las personas usuarias es gratis y sin anuncios. Si tienes un negocio, ahora también lo es; más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues. Nunca cobramos comisión por canje.'),
-    'en': ('Is Klendar free?', "Yes, for users it's free and ad-free. If you run a business, it's free for now too; later on it will be paid: we'll let you know at least 30 days in advance and you decide whether to carry on. We never charge commission per redemption."),
+    'es': ('¿Klendar es gratis?', 'Sí, para las personas usuarias es gratis y sin anuncios. Si tienes un negocio, ahora también lo es; cuando pase a ser de pago, te avisaremos al menos 30 días antes. Si no te convence, lo dejas. Nunca cobramos comisión por canje.'),
+    'en': ('Is Klendar free?', "Yes, for users it's free and ad-free. If you run a business, it's free for now too; when it becomes paid, we'll let you know at least 30 days in advance. If it's not for you, just leave. We never charge commission per redemption."),
 }
 if not PRECIOS:
     for _l in ('es', 'en'):
@@ -651,7 +651,7 @@ def doc_page(t, path, title, desc, body, pestana=None, extra=''):
 SITEMAP_ES = ['/', '/como-funciona', '/descubre', '/explorar', '/partidos', '/grupos', '/agenda', '/para-negocios', '/para-entidades', '/precios', '/preguntas', '/novedades', '/prensa', '/sobre', '/accesibilidad', '/estado', '/fuentes', '/negocios', '/soporte', '/privacidad', '/terminos', '/aviso-legal', '/cookies', '/normas', '/eliminar-cuenta']
 SITEMAP_EN = ['/en', '/en/how-it-works', '/en/discover', '/en/explore', '/en/matches', '/en/groups', '/en/whats-on', '/en/for-business', '/en/for-organisations', '/en/pricing', '/en/faq', '/en/whats-new', '/en/press', '/en/about', '/en/accessibility', '/en/status', '/en/sources', '/en/business-terms', '/en/support', '/en/privacy', '/en/terms', '/en/legal-notice', '/en/cookies', '/en/community-guidelines', '/en/delete-account']
 ALT_PAIRS = dict(zip(SITEMAP_ES, SITEMAP_EN))
-# Con los precios apagados, /precios dice «Ahora, gratis» y lo demás en persona
+# Con los precios apagados, /precios dice «Empieza gratis» y lo demás en persona
 # (noindex): fuera del sitemap. ALT_PAIRS sigue con el par para el hreflang.
 if not PRECIOS:
     SITEMAP_ES = [p for p in SITEMAP_ES if p != '/precios']
@@ -768,7 +768,7 @@ def sitemap():
 if __name__ == '__main__':
     if PRECIOS:
         raise SystemExit('PRECIOS está encendido (functions/_lib/chrome.js), pero desde el 22-12-2026 el precio se cuenta '
-                         'como «Ahora, gratis», sin fecha, cuota ni prueba de 30 días: rehaz los textos con precio de '
+                         'como «Empieza gratis», sin fecha, cuota ni prueba de 30 días: rehaz los textos con precio de '
                          'build_site.py, build_pages.py, portada_idiomas.py y paginas_idiomas.py antes de encenderlo.')
     os.makedirs('en', exist_ok=True)
     io.open('index.html', 'w', encoding='utf-8', newline='\n').write(landing(T['es']))

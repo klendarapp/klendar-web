@@ -41,8 +41,8 @@ if (PRECIOS) {
   ok(paginaEs.includes('19,90') && paginaEs.includes('/precios'), '/preguntas sigue hablando de precios');
   ok(paginaEn.includes('19.90') && paginaEn.includes('/en/pricing'), '/en/faq también');
 } else {
-  ok(/Ahora, nada\.<\/strong> Más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues/.test(paginaEs) && !/19,90|24,08/.test(paginaEs), '/preguntas: «Ahora, nada» y el aviso de 30 días, sin precio');
-  ok(/Right now, nothing\.<\/strong> Later on it will be paid: we'll let you know at least 30 days in advance/.test(paginaEn) && !/19\.90|24\.08/.test(paginaEn), '/en/faq también');
+  ok(/Ahora, nada\.<\/strong> Cuando pase a ser de pago, te avisaremos al menos 30 días antes. Si no te convence, lo dejas/.test(paginaEs) && !/19,90|24,08/.test(paginaEs), '/preguntas: «Ahora, nada» y el aviso de 30 días, sin precio');
+  ok(/Right now, nothing\.<\/strong> When it becomes paid, we'll let you know at least 30 days in advance/.test(paginaEn) && !/19\.90|24\.08/.test(paginaEn), '/en/faq también');
 }
 
 // ── 2 y 3. «Personas bloqueadas» ────────────────────────────────────────────

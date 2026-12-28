@@ -10,9 +10,9 @@ export { PRECIOS };
 
 /** Lo que tiene que decir /precios (o /en/pricing) con el interruptor apagado. */
 export const PRECIOS_APAGADO = {
-  // Desde el 24-12-2026 (Iván), como el flyer: «Ahora, gratis», sin fecha, y tú decides si sigues.
-  es: [/Ahora, gratis/, /Más adelante será de pago: te avisaremos al menos 30 días antes y tú decides si sigues/],
-  en: [/Free for now/, /Later on it will be paid: we'll let you know at least 30 days in advance and you decide whether to carry on/],
+  // Desde el 28-12-2026 (Iván), como el flyer: «Empieza gratis», sin fecha, y si no te convence, lo dejas.
+  es: [/Empieza gratis/, /Cuando pase a ser de pago, te avisaremos al menos 30 días antes. Si no te convence, lo dejas/],
+  en: [/Start for free/, /When it becomes paid, we'll let you know at least 30 days in advance. If it's not for you, just leave/],
 };
 
 /** Lo que nunca sale con el interruptor apagado (en ninguna página). */

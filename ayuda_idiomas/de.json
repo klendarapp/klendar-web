@@ -23,9 +23,9 @@
   "cuanto-cuesta": {
    "q": "Was kostet Klendar?",
    "a": "Für alle, die Pläne suchen: nichts. Für Geschäfte gibt es einen einzigen Tarif, nach 30 Tagen kostenloser Testphase; die Details findest du unter <a href=\"/en/pricing\">Preise</a>.",
-   "a_sin_precios": "Für alle, die Pläne suchen: nichts. Wenn du ein Geschäft hast, im Moment auch nichts; später wird es kostenpflichtig: Wir sagen dir mindestens 30 Tage vorher Bescheid, und du entscheidest, ob du weitermachst.",
+   "a_sin_precios": "Für alle, die Pläne suchen: nichts. Wenn du ein Geschäft hast, im Moment auch nichts; wenn es kostenpflichtig wird, sagen wir dir mindestens 30 Tage vorher Bescheid. Überzeugt es dich nicht, hörst du einfach auf.",
    "a_app": "Für alle, die Pläne suchen: nichts, Klendar ist kostenlos. Was du einlöst oder reservierst, zahlst du im Lokal, falls es etwas kostet.",
-   "v": "7b442468d0"
+   "v": "4f9044500b"
   },
   "cuenta-para-mirar": {
    "q": "Brauche ich ein Konto, um mich umzusehen?",
@@ -220,8 +220,8 @@
   "precio-negocio": {
    "q": "Was kostet es mich?",
    "a": "Du <strong>testest kostenlos</strong>: 30 Tage mit allem ab der Anmeldung. Danach ein einziger Tarif mit allem inklusive: 19,90 € + MwSt. pro Monat und Lokal (24,08 € mit MwSt.), ohne Limits, ohne Mindestlaufzeit und ohne Provision pro Einlösung. <a href=\"/en/pricing\">Preise ansehen</a>.",
-   "a_sin_precios": "<strong>Im Moment nichts.</strong> Später wird es kostenpflichtig: Wir sagen dir mindestens 30 Tage vorher Bescheid, und du entscheidest, ob du weitermachst. Es wird nichts berechnet, bis du eine Zahlungsart wählst. Ohne Mindestlaufzeit und <strong>ohne Provision pro Einlösung</strong>.",
-   "v": "9dc0ff16e1"
+   "a_sin_precios": "<strong>Im Moment nichts.</strong> Wenn es kostenpflichtig wird, sagen wir dir mindestens 30 Tage vorher Bescheid. Überzeugt es dich nicht, hörst du einfach auf. Es wird nichts berechnet, bis du eine Zahlungsart wählst. Ohne Mindestlaufzeit und <strong>ohne Provision pro Einlösung</strong>.",
+   "v": "fc70384998"
   },
   "comision": {
    "q": "Bekommt Klendar eine Provision von dem, was ich verkaufe?",

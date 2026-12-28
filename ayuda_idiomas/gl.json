@@ -23,9 +23,9 @@
   "cuanto-cuesta": {
    "q": "Canto custa usar Klendar?",
    "a": "Para quen busca plans, nada. Para os negocios hai un só plan, despois de 30 días de proba gratis; os detalles están en <a href=\"/precios\">prezos</a>.",
-   "a_sin_precios": "Para quen busca plans, nada. Se tes un negocio, agora tampouco; máis adiante será de pago: avisarémoste polo menos 30 días antes e ti decides se segues.",
+   "a_sin_precios": "Para quen busca plans, nada. Se tes un negocio, agora tampouco; cando pase a ser de pago, avisarémoste polo menos 30 días antes. Se non te convence, déixalo.",
    "a_app": "Para quen busca plans, nada: Klendar é gratis. O que canxees ou reserves, se custa algo, págase no local.",
-   "v": "7b442468d0"
+   "v": "4f9044500b"
   },
   "cuenta-para-mirar": {
    "q": "Fai falta conta para mirar?",
@@ -220,8 +220,8 @@
   "precio-negocio": {
    "q": "Canto me custa?",
    "a": "<strong>Próbalo gratis</strong>: 30 días con todo ao darte de alta. Despois, un só plan con todo incluído: 19,90 € + IVE ao mes por local (24,08 € con IVE), sen límites, sen permanencia e sen comisión por canxe. <a href=\"/precios\">Ver prezos</a>.",
-   "a_sin_precios": "<strong>Agora, nada.</strong> Máis adiante será de pago: avisarémoste polo menos 30 días antes e ti decides se segues. Non se cobra nada ata que escollas como pagar. Sen permanencia e <strong>sen comisión por canxe</strong>.",
-   "v": "9dc0ff16e1"
+   "a_sin_precios": "<strong>Agora, nada.</strong> Cando pase a ser de pago, avisarémoste polo menos 30 días antes. Se non te convence, déixalo. Non se cobra nada ata que escollas como pagar. Sen permanencia e <strong>sen comisión por canxe</strong>.",
+   "v": "fc70384998"
   },
   "comision": {
    "q": "Klendar lévase unha comisión do que vendo?",
