@@ -916,6 +916,8 @@ function rrppFormularioHtml(o, datos) {
 
 /** Enseña u oculta las opciones según «Quién la ve» y «¿Para qué RRPP?». */
 function rrppFormularioEngancha(v) {
+  // Una entidad no tiene «Quién la ve» ni RRPP: sin esto no se abría su formulario.
+  if (!$('#rrppAlgunos', v)) return;
   const sync = () => {
     const aud = $('[name=audience]:checked', v)?.value || 'all';
     for (const sel of ['#rrppOpc', '#rrppCod', '#rrppRes']) { const el = $(sel, v); if (el) el.hidden = aud !== 'promoters'; }

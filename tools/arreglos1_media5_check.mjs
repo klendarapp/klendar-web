@@ -226,7 +226,11 @@ try {
 
   // ── A74: el calendario ─────────────────────────────────────────────────
   {
-    const d1 = diaMadrid(3);
+    // Los dos días, del mismo mes: el calendario solo enseña el suyo (el 28-12
+    // «dentro de 4 días» era enero y no estaba).
+    let n = 3;
+    while (diaMadrid(n).slice(0, 7) !== diaMadrid(n + 1).slice(0, 7)) n += 1;
+    const d1 = diaMadrid(n);
     const { ctx, p, errores } = await contexto(nav, { rpc: { business_closures: [{ id: 'k1', starts_on: d1, ends_on: d1, reason: 'Festivo' }] } });
     await p.goto(`${BASE}/panel/calendario/${d1}`, { waitUntil: 'networkidle' });
     await p.waitForSelector('#calPublicar');
@@ -235,8 +239,8 @@ try {
     ok(/cerrado/i.test(await celda.getAttribute('aria-label')), 'A74: el lector dice «cerrado»');
     ok(await p.locator('.cal-dia.cerrado').count() === 1, 'A74: solo ese');
     ok(/Ese día tienes cerrado: no se verá\./.test(await p.locator('#calDia').innerText()), 'A74: encima de «Publicar este día», «no se verá»');
-    await p.click(`.cal-dia[data-dia="${diaMadrid(4)}"]`);
-    await p.waitForFunction((d) => location.pathname.endsWith(d), diaMadrid(4));
+    await p.click(`.cal-dia[data-dia="${diaMadrid(n + 1)}"]`);
+    await p.waitForFunction((d) => location.pathname.endsWith(d), diaMadrid(n + 1));
     // La dirección cambia antes de pintar el día: se espera a que se pinte.
     await p.waitForFunction(() => !/no se verá/.test(document.querySelector('#calDia')?.innerText || ''), null, { timeout: 5000 }).catch(() => {});
     ok(!/no se verá/.test(await p.locator('#calDia').innerText()), 'A74: otro día, sin la línea');

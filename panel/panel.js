@@ -4962,7 +4962,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
       syncKind();
     });
   });
-  campo('first_visit').addEventListener('change', () => { vuelveConCodigo(); syncKind(); });
+  campo('first_visit')?.addEventListener('change', () => { vuelveConCodigo(); syncKind(); });
   $$('[name=no_code]', v).forEach((r) => r.addEventListener('change', () => { syncKind(); resumenes(); pintaPrevia(); }));
   rrppFormularioEngancha(v);
   // «Quién actúa» (panel/artistas.js): chips, buscador y «Añadir … como nuevo».
@@ -5461,7 +5461,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
   // Cualquier cambio del formulario se ve al momento en la tarjeta y en los
   // resúmenes.
   campo('before_closing').addEventListener('change', () => { estilo.before_closing = campo('before_closing').checked; });
-  campo('first_visit').addEventListener('change', () => { estilo.first_visit = campo('first_visit').checked; });
+  campo('first_visit')?.addEventListener('change', () => { estilo.first_visit = campo('first_visit').checked; });
   $('#form').addEventListener('input', () => { pintaPrevia(); resumenes(); });
   $('#form').addEventListener('change', () => { pintaPrevia(); resumenes(); });
 
@@ -5537,7 +5537,7 @@ async function offerForm(v, id, kindDefault, desde = null) {
     images = [...(d.images || [])];
     if (d.style) estilo = limpiaEstilo(d.style);
     campo('before_closing').checked = !!estilo.before_closing;
-    campo('first_visit').checked = !!estilo.first_visit;
+    if (campo('first_visit')) campo('first_visit').checked = !!estilo.first_visit;
     pon('no_code', d.style?.no_code === true ? 'si' : 'no');
     lugar.pon(d.venue_address ? { name: d.venue_name, address: d.venue_address, lat: d.venue_lat, lng: d.venue_lng } : null);
     renderPhotos(); pintaTipo(); syncKind(); syncDiscount(); pintaEstilo();
